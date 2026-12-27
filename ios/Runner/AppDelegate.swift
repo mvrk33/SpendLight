@@ -26,7 +26,15 @@ import UserNotifications
         switch call.method {
         case "clock":
           result(["elapsed": Self.elapsedMilliseconds(), "boot": Self.bootSession()])
-                case "hasUrlScheme":
+                case "openPage":
+          guard let text = call.arguments as? String, text.hasPrefix("https://"),
+            let url = URL(string: text)
+          else {
+            result(false)
+            return
+          }
+          UIApplication.shared.open(url) { result($0) }
+        case "hasUrlScheme":
           let types = Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes")
           let schemes = (types as? [[String: Any]] ?? [])
             .flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }

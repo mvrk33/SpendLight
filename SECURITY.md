@@ -1,0 +1,36 @@
+# Security
+
+## Report a problem
+
+Please report it **privately**, through
+[a private report on GitHub](https://github.com/mvrk33/spendlight/security/advisories/new),
+not as a public issue. Say what you did, what happened, and which version and
+phone you used. Never send real financial data or your passwords.
+
+You should get an answer within a week. Only the latest version gets fixes.
+
+## What is protected, and how
+
+- **Database:** always encrypted (SQLite3 Multiple Ciphers), with a random key
+  that Android Keystore or iOS Keychain protects. The app refuses to open a
+  database when encryption is not active.
+- **App lock:** optional. The PIN is stored as an Argon2id hash, and wrong tries
+  have growing waits. Locking closes the database. It controls who gets in and is
+  separate from the encryption.
+- **App switcher:** amounts are hidden there.
+- **Backup files and Google backup:** encrypted on the phone with
+  XChaCha20-Poly1305. See [docs/cloud.md](docs/cloud.md) for what whoever runs
+  the cloud can see.
+- **Phone backups:** left out of Android's own backup and device transfer.
+
+## What is not protected
+
+- A phone that is rooted, jailbroken or infected.
+- Someone who knows your PIN, or the passcode of the phone. The passcode can
+  reset a forgotten PIN.
+- CSV files, which are not encrypted.
+- A weak or forgotten backup password. Nobody can recover one.
+- A changed version of the app from somewhere else. Only install it from places
+  this project links to.
+
+Nobody outside the project has audited Spendlight yet.

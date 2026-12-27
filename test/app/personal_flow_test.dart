@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
@@ -544,6 +545,39 @@ void main() {
       handle.dispose();
     });
   }
+
+  testWidgets('About leads to the pages in the browser', (tester) async {
+    await pumpApp(tester, await openedDatabase());
+    final opened = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('spendlight/device'),
+      (call) async {
+        if (call.method != 'openPage') return null;
+        opened.add(call.arguments as String);
+        return opened.length < 2;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('spendlight/device'),
+        null,
+      ),
+    );
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('About Spendlight'));
+    await expectAccessible(tester);
+    await tester.tap(find.text('Privacy policy'));
+    await tester.pumpAndSettle();
+    expect(opened.single, endsWith('/PRIVACY.md'));
+    expect(find.byType(SnackBar), findsNothing);
+    // Without a browser the address is shown instead.
+    await tester.tap(find.text('Source code'));
+    await tester.pumpAndSettle();
+    expect(find.text(opened.last), findsOneWidget);
+    await reachAndTap(tester, find.text('Licences of what it is built with'));
+    expect(find.byType(LicensePage), findsOneWidget);
+  });
 }
 
 extension on SettingsStore {

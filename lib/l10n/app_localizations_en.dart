@@ -2825,4 +2825,49 @@ class TextsEn extends Texts {
   String cloudLast(String date) {
     return 'Last backup $date';
   }
+
+  @override
+  String get about => 'About Spendlight';
+
+  @override
+  String get aboutBody =>
+      'A private monthly money planner. Free and open source, with no ads, no tracking and no account needed.';
+
+  @override
+  String get aboutAdvice =>
+      'Spendlight helps you keep track. It does not give financial advice.';
+
+  @override
+  String get aboutPrivacy => 'Privacy policy';
+
+  @override
+  String get aboutPrivacyHint => 'What is kept where, and who can see it';
+
+  @override
+  String get aboutSource => 'Source code';
+
+  @override
+  String get aboutSourceHint =>
+      'Anyone may read, use and improve it (MIT licence)';
+
+  @override
+  String get aboutProblem => 'Report a problem or an idea';
+
+  @override
+  String get aboutProblemHint =>
+      'Everyone can read what you write there. Leave out your amounts.';
+
+  @override
+  String get aboutSecurity => 'Report a security problem';
+
+  @override
+  String get aboutLicences => 'Licences of what it is built with';
+
+  @override
+  String get opensBrowser => 'Opens the browser';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
 }

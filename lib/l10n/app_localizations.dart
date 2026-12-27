@@ -4661,6 +4661,84 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Last backup {date}'**
   String cloudLast(String date);
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About Spendlight'**
+  String get about;
+
+  /// No description provided for @aboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A private monthly money planner. Free and open source, with no ads, no tracking and no account needed.'**
+  String get aboutBody;
+
+  /// No description provided for @aboutAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Spendlight helps you keep track. It does not give financial advice.'**
+  String get aboutAdvice;
+
+  /// No description provided for @aboutPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get aboutPrivacy;
+
+  /// No description provided for @aboutPrivacyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is kept where, and who can see it'**
+  String get aboutPrivacyHint;
+
+  /// No description provided for @aboutSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get aboutSource;
+
+  /// No description provided for @aboutSourceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone may read, use and improve it (MIT licence)'**
+  String get aboutSourceHint;
+
+  /// No description provided for @aboutProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem or an idea'**
+  String get aboutProblem;
+
+  /// No description provided for @aboutProblemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can read what you write there. Leave out your amounts.'**
+  String get aboutProblemHint;
+
+  /// No description provided for @aboutSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a security problem'**
+  String get aboutSecurity;
+
+  /// No description provided for @aboutLicences.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences of what it is built with'**
+  String get aboutLicences;
+
+  /// No description provided for @opensBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the browser'**
+  String get opensBrowser;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String aboutVersion(String version);
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

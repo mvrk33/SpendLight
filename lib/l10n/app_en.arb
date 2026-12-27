@@ -1969,5 +1969,25 @@
         "type": "String"
       }
     }
+  },
+  "about": "About Spendlight",
+  "aboutBody": "A private monthly money planner. Free and open source, with no ads, no tracking and no account needed.",
+  "aboutAdvice": "Spendlight helps you keep track. It does not give financial advice.",
+  "aboutPrivacy": "Privacy policy",
+  "aboutPrivacyHint": "What is kept where, and who can see it",
+  "aboutSource": "Source code",
+  "aboutSourceHint": "Anyone may read, use and improve it (MIT licence)",
+  "aboutProblem": "Report a problem or an idea",
+  "aboutProblemHint": "Everyone can read what you write there. Leave out your amounts.",
+  "aboutSecurity": "Report a security problem",
+  "aboutLicences": "Licences of what it is built with",
+  "opensBrowser": "Opens the browser",
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
   }
 }

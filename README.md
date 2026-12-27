@@ -1,3 +1,5 @@
+<img src="docs/images/icon.png" alt="" width="96">
+
 # Spendlight
 
 A private, open-source monthly money planner for Android and iOS, made in India.
@@ -42,6 +44,12 @@ that it is not set up in this build. See [docs/cloud.md](docs/cloud.md).
 After changing database tables, run `dart run build_runner build`.
 See [docs/testing.md](docs/testing.md) for the checks and
 [docs/architecture.md](docs/architecture.md) for how the code is arranged.
+
+## Privacy, security and helping
+
+- [Privacy policy](PRIVACY.md)
+- [Security, and how to report a problem privately](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## License
 

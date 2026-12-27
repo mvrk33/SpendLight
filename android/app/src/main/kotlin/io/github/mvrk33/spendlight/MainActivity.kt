@@ -1,8 +1,10 @@
 package io.github.mvrk33.spendlight
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -107,6 +109,16 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    private fun openPage(url: String): Boolean {
+        if (!url.startsWith("https://")) return false
+        return try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
@@ -134,6 +146,7 @@ class MainActivity : FlutterFragmentActivity() {
                             mapOf("timeZone" to TimeZone.getDefault().id, "country" to country),
                         )
                     }
+                    "openPage" -> result.success(openPage(call.arguments as String))
                     "isSplit" -> result.success(isInMultiWindowMode)
                     else -> result.notImplemented()
                 }

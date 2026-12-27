@@ -12,6 +12,7 @@ import '../../ui/colour_names.dart';
 import '../../ui/dates.dart';
 import '../../ui/palette_for.dart';
 import '../../ui/tab_look.dart';
+import '../../domain/about.dart';
 import '../../domain/calendar.dart';
 import '../../domain/layout_prefs.dart';
 import '../../domain/look.dart';
@@ -164,6 +165,12 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
             subtitle: Text(texts.eraseHint, style: styles.labelMedium),
+          ),
+          const Divider(),
+          row(
+            texts.about,
+            () => context.push('/settings/about'),
+            hint: texts.aboutVersion(appVersion),
           ),
           const SizedBox(height: 16),
         ],

@@ -37,6 +37,7 @@ import '../features/plan/goal_screen.dart';
 import '../features/plan/goal_sheet.dart';
 import '../features/plan/money_sheets.dart';
 import '../features/plan/plan_screen.dart';
+import '../features/settings/about_screen.dart';
 import '../features/settings/colour_screen.dart';
 import '../features/settings/look_screen.dart';
 import '../features/settings/month_layout_screen.dart';
@@ -95,6 +96,10 @@ GoRouter createRouter() => GoRouter(
           builder: (context, state) => const ColourScreen(isAccent: false),
         ),
       ],
+    ),
+    GoRoute(
+      path: '/settings/about',
+      builder: (context, state) => const AboutScreen(),
     ),
     GoRoute(
       path: '/settings/tabs',

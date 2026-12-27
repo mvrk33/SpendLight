@@ -1,0 +1,93 @@
+# Privacy policy
+
+Spendlight keeps track of your money on your phone. It has no ads, no analytics,
+no tracking and no crash reporting. You do not need an account.
+
+*Last changed: 27 December 2026. Applies to the Spendlight app
+(`io.github.mvrk33.spendlight`), published by mvrk33 on GitHub.*
+
+## What stays on your phone
+
+Everything you enter: amounts, names, notes, dates, goals, limits and settings.
+It is kept in an encrypted database. Its key is protected by the security of your
+phone (Android Keystore or iOS Keychain).
+
+Nobody else gets this data, including the people who make Spendlight.
+
+- **PIN:** only a scrambled form is kept, from which the PIN cannot be read.
+- **Fingerprint and face:** your phone checks them. Spendlight only learns
+  whether it was you.
+- **Reminders:** their text is kept outside the encrypted database, because it
+  has to appear while the app is closed. It holds only how many bills are due and
+  when, unless you choose to show names or amounts.
+- **Country:** to suggest a currency, the app reads the time zone and the country
+  of your phone network. This stays on the phone. It never asks for your location.
+
+## Google backup, only if you turn it on
+
+This is off until you sign in with Google on the backup page. Spendlight then
+uses Google Firebase to keep a copy.
+
+**What is stored**
+
+- **Your backup, encrypted on your phone** with a password that only you know.
+  Neither Google nor the people who run Spendlight can read what is in it.
+- **Your Google name, picture and email address**, an account number, and when
+  you signed in. This comes with signing in and is used only to find your backup.
+- **When a backup was made and how large it is.**
+
+As with any connection, Google also sees the internet address of your phone.
+
+**What it is used for:** giving you your data back. It is not sold, not shared
+with anyone else and not used for ads.
+
+**Where:** on servers of Google, which can be outside your country. See
+[Privacy and Security in Firebase](https://firebase.google.com/support/privacy).
+
+**How long:** until you delete it. The four latest backups are kept, and older
+ones are replaced.
+
+### Deleting it
+
+- **In the app:** Settings, Backup and files, Google backup, *Delete the cloud
+  backup*. This removes every backup and the account at Firebase at once. Google
+  can keep copies in its own systems for a limited time.
+- **Without the app:** see [how to ask for deletion](docs/delete-account.md).
+
+*Turn off on this phone* and removing the app do not delete the backup. It is
+there for exactly that case.
+
+## Files you make
+
+Backup files are encrypted with your password. CSV files are not, and anyone who
+gets one can read it. Where you keep either is up to you and the app or service
+you save it to.
+
+## Deleting what is on the phone
+
+Settings, *Delete everything*, or remove the app.
+
+## Permissions
+
+| Permission | Why |
+|---|---|
+| Notifications | Bill reminders, if you turn them on |
+| Run after a restart | So that reminders still come |
+| Fingerprint or face | Opening the app, if you turn it on |
+| Internet | Google backup only |
+
+## Children
+
+Spendlight is not made for children and does not knowingly collect data about
+them.
+
+## Changes and questions
+
+Every change to this page can be seen in its
+[history](https://github.com/mvrk33/spendlight/commits/main/PRIVACY.md). Ask in
+the [issues](https://github.com/mvrk33/spendlight/issues), which are public, so
+leave out private details. For anything private, use the way described in
+[SECURITY.md](SECURITY.md).
+
+Copies of Spendlight that others build and publish can have a backup of their
+own. This policy does not cover those.

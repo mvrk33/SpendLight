@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_background">#12203A</color>
+    <!-- The background of the first page, so that nothing flashes. -->
+    <color name="page">#EEF2F6</color>
+</resources>
