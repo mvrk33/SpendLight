@@ -77,6 +77,15 @@ final class SuggestionChoices {
   bool saidNo(SuggestionKind kind, String about) =>
       no.containsKey(_hidden(kind, about));
 
+  /// Whether any of [kind] was turned down less than [days] days ago. A clock
+  /// that was wrong for a while must not silence it for years.
+  bool saidNoLately(SuggestionKind kind, Day today, {required int days}) =>
+      no.entries.any(
+        (entry) =>
+            entry.key.startsWith('${kind.name}:') &&
+            today.daysSince(entry.value).abs() < days,
+      );
+
   SuggestionChoices turned(SuggestionKind kind, {required bool on}) =>
       SuggestionChoices(
         off: on ? ({...off}..remove(kind)) : {...off, kind},

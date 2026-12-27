@@ -34,7 +34,6 @@ void main() {
       int? salary = salary,
       List<String> planned = const [],
       SuggestionChoices choices = all,
-      Day? answeredOn,
       StartDay startDay = const StartDay(1),
     }) => yearlyCostJustPaid(
       SpendingHistory(
@@ -46,7 +45,6 @@ void main() {
       salary: salary,
       planned: planned,
       choices: choices,
-      answeredOn: answeredOn,
     );
 
     test('asks for clear words only', () {
@@ -120,16 +118,28 @@ void main() {
       // The first question stays until it is answered.
       final first = asked(expenses)!;
       expect(first.name, 'LIC premium');
-      final no = SuggestionChoices.fromStored(
-        all.sayingNo(SuggestionKind.yearly, first.about, today).toStored(today),
-      );
-      expect(asked(expenses, choices: no)!.name, 'Road tax');
+      SuggestionChoices no(int daysAgo, {SuggestionChoices from = all}) =>
+          SuggestionChoices.fromStored(
+            from
+                .sayingNo(
+                  SuggestionKind.yearly,
+                  first.about,
+                  today.addDays(-daysAgo),
+                )
+                .toStored(today),
+          );
+      expect(asked(expenses, choices: no(0)), isNull);
+      expect(asked(expenses, choices: no(6)), isNull);
+      expect(asked(expenses, choices: no(7))!.name, 'Road tax');
+      expect(asked([expenses.last], choices: no(300)), isNull);
+      // The clock was a year ahead when it was answered.
+      expect(asked(expenses, choices: no(-365))!.name, 'Road tax');
+      // A No to something else does not count.
       expect(
-        asked(expenses, choices: no, answeredOn: today.addDays(-6)),
-        isNull,
-      );
-      expect(
-        asked(expenses, choices: no, answeredOn: today.addDays(-7)),
+        asked(
+          expenses,
+          choices: all.sayingNo(SuggestionKind.monthly, 'lic premium', today),
+        ),
         isNotNull,
       );
       final off = all.turned(SuggestionKind.yearly, on: false);
@@ -291,6 +301,92 @@ void main() {
       );
       final off = all.turned(SuggestionKind.yearly, on: false);
       expect(coming(costs, choices: off), isEmpty);
+    });
+
+    test('knows names in Indian scripts', () {
+      final gift = paid('ദീപാവലി സമ്മാനം', builtIn: 'gifts');
+      expect(coming([gift], also: [(Day(2025, 6, 20), true)]), hasLength(1));
+      expect(
+        coming(
+          [gift],
+          also: [(Day(2025, 6, 20), true)],
+          planned: ['സമ്മാനം ദീപാവലി'],
+        ),
+        isEmpty,
+      );
+      expect(coming([paid('LIC किस्त')]), hasLength(1));
+    });
+
+    test('shows the next one instead of what is planned', () {
+      final costs = [
+        paid('LIC', day: Day(2026, 5, 1)),
+        paid('Bike service', day: Day(2026, 6, 1)),
+        paid('Road tax', day: Day(2026, 7, 1)),
+      ];
+      expect(
+        [
+          for (final c in coming(costs, planned: ['LIC premium'])) c.name,
+        ],
+        ['Bike service', 'Road tax'],
+      );
+    });
+
+    test('keeps its promise of 14 to 90 days at every date', () {
+      for (var i = 0; i < 366 * 4; i++) {
+        final now = Day(2027, 1, 1).addDays(i);
+        final window = yearAgoWindow(now);
+        for (final day in [window.start, window.lastDay]) {
+          final cost = YearlyCost(
+            about: '',
+            name: '',
+            amount: 1,
+            paidOn: day,
+            years: 1,
+          );
+          // A leap day in between can move it by one.
+          expect(
+            cost.next(now).daysSince(now),
+            inInclusiveRange(13, 91),
+            reason: '$now $day',
+          );
+          // Three weeks around the day two years ago have to be read as well.
+          final before = Day.clamped(day.year - 1, day.month, day.day);
+          expect(yearlySeenFrom(now) <= before.addDays(-21), isTrue);
+        }
+      }
+    });
+
+    test('is quick with many different costs', () {
+      final many = [
+        for (var i = 0; i < 2500; i++)
+          paid(
+            'Gift ${String.fromCharCodes([97 + i % 26, 97 + i ~/ 26 % 26, 97 + i ~/ 676])}',
+            day: Day(2026, 5, 1),
+          ),
+      ];
+      final past = YearAgo(
+        payments: many,
+        seen: [
+          for (final p in many)
+            for (var i = 0; i < 9; i++)
+              (
+                key: p.key,
+                monthId: '2025-05',
+                day: Day(2025, 5, 1),
+                isPaid: true,
+              ),
+        ],
+      );
+      final watch = Stopwatch()..start();
+      final found = yearlyCostsComing(
+        past,
+        today: today,
+        salary: salary,
+        planned: [for (var i = 0; i < 50; i++) 'Some goal $i'],
+        choices: all,
+      );
+      expect(found, hasLength(2));
+      expect(watch.elapsedMilliseconds, lessThan(500));
     });
 
     test('shows two payments in one month once, with the latest', () {

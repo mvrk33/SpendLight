@@ -17,6 +17,7 @@ final class YearlyCost {
   });
 
   /// What a No to it is stored under, with [SuggestionKind.yearly].
+  /// Store one as well when a goal was made of it, which can have another name.
   final String about;
 
   /// As the user wrote it.
@@ -66,7 +67,8 @@ final class PastPayment {
   final String? builtIn;
 }
 
-/// That a note or a bill was there on a day. An open bill has no payment.
+/// That a note or a bill was there on a day. [isPaid] is false for an open bill
+/// and for an expense that had money back.
 typedef Occurrence = ({String key, String monthId, Day day, bool isPaid});
 
 /// What has to be known to say which costs may come again.
@@ -122,7 +124,7 @@ int leastYearlyAmount(int salary) => ceilDiv(salary, 20);
 
 /// A cost paid in the last days that probably comes again in a year, to ask
 /// about once. [planned] holds the names of all goals that are not done and of
-/// this month's bills. [answeredOn] is when this was last asked and answered.
+/// this month's bills. A No to any yearly cost keeps this quiet for a week.
 YearlyCost? yearlyCostJustPaid(
   SpendingHistory history, {
   required Day today,
@@ -130,11 +132,10 @@ YearlyCost? yearlyCostJustPaid(
   required int? salary,
   required Iterable<String> planned,
   required SuggestionChoices choices,
-  Day? answeredOn,
 }) {
   if (salary == null || salary <= 0) return null;
   if (!choices.wants(SuggestionKind.yearly)) return null;
-  if (answeredOn != null && today.daysSince(answeredOn) < _askEvery) {
+  if (choices.saidNoLately(SuggestionKind.yearly, today, days: _askEvery)) {
     return null;
   }
   // The oldest first, so that a question stays until it is answered.
@@ -190,6 +191,10 @@ List<YearlyCost> yearlyCostsComing(
   final least = leastYearlyAmount(salary);
   final lately = _monthsBefore(today, 13);
 
+  final seen = <String, List<Occurrence>>{};
+  for (final other in past.seen) {
+    (seen[other.key] ??= []).add(other);
+  }
   final latest = <String, PastPayment>{};
   for (final payment in past.payments) {
     if (payment.key.isEmpty || payment.amount < least) continue;
@@ -204,8 +209,7 @@ List<YearlyCost> yearlyCostsComing(
   final found = <YearlyCost>[];
   for (final payment in latest.values) {
     if (choices.saidNo(SuggestionKind.yearly, payment.id)) continue;
-    if (_isPlanned(payment.name, planned)) continue;
-    final same = past.seen.where((other) => other.key == payment.key);
+    final same = seen[payment.key] ?? const [];
     if (same.any((o) => o.day >= lately && o.monthId != payment.monthId)) {
       continue;
     }
@@ -231,5 +235,9 @@ List<YearlyCost> yearlyCostsComing(
     final byDay = a.paidOn.compareTo(b.paidOn);
     return byDay != 0 ? byDay : b.amount.compareTo(a.amount);
   });
-  return found.take(_most).toList();
+  // Last, because comparing names is slow and few are needed.
+  return found
+      .where((cost) => !_isPlanned(cost.name, planned))
+      .take(_most)
+      .toList();
 }

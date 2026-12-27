@@ -99,13 +99,8 @@ class HistoryStore {
 
   /// What `yearlyCostsComing` needs. It has its own query, because the history
   /// may not reach back that far. [salary] keeps small amounts out.
-  Future<YearAgo> yearAgo({required Day today, required int? salary}) =>
-      salary == null || salary <= 0
-      ? Future.value(const YearAgo())
-      // Together, so that no change can come between the parts.
-      : _db.transaction(() => _yearAgo(today, leastYearlyAmount(salary)));
-
-  Future<YearAgo> _yearAgo(Day today, int least) async {
+  Future<YearAgo> yearAgo({required Day today, required int? salary}) async {
+    if (salary == null || salary <= 0) return const YearAgo();
     final window = yearAgoWindow(today);
     final payments = await _db
         .customSelect(
@@ -126,7 +121,7 @@ class HistoryStore {
           variables: [
             Variable('${window.start}'),
             Variable('${window.end}'),
-            Variable(least),
+            Variable(leastYearlyAmount(salary)),
           ],
         )
         .map(
@@ -147,11 +142,14 @@ class HistoryStore {
     if (keys.isEmpty) return const YearAgo();
 
     // A skipped bill was not there that month. Planned expenses count, so
-    // nothing is announced that is already written down.
+    // nothing is announced that is already written down. What came back was not
+    // really paid, but it was there.
     const seen =
         'WITH seen AS ('
-        'SELECT note AS name, month_id, day, 1 AS is_paid FROM entries '
-        "WHERE kind = 'expense' AND deleted_at IS NULL "
+        'SELECT note AS name, month_id, day, NOT EXISTS (SELECT 1 '
+        'FROM entries b WHERE b.refers_to = e.id AND b.deleted_at IS NULL) '
+        "AS is_paid FROM entries e WHERE kind = 'expense' "
+        'AND deleted_at IS NULL '
         'UNION ALL '
         "SELECT i.name, i.month_id, $_billDay, i.status = 'paid' "
         'FROM fixed_items i JOIN budget_months m ON m.id = i.month_id '
@@ -167,10 +165,9 @@ class HistoryStore {
               .get())
         row.read<String>('name'),
     ];
-    final wanted = {
-      for (final name in names)
-        if (noteKey(name) case final key when keys.contains(key)) name: key,
-    };
+    final wanted = names.length > _manyRows
+        ? await Isolate.run(() => _withKeys(names, keys))
+        : _withKeys(names, keys);
     final rows = await _db
         .customSelect(
           '${seen}SELECT DISTINCT * FROM seen WHERE day >= ?1 '
@@ -194,6 +191,13 @@ class HistoryStore {
       ],
     );
   }
+
+  /// The [names] that have one of [keys], with that key.
+  static Map<String, String> _withKeys(List<String> names, Set<String> keys) =>
+      {
+        for (final name in names)
+          if (noteKey(name) case final key when keys.contains(key)) name: key,
+      };
 
   /// The day a bill was paid by the phone's clock, or else when it is due.
   static const _billDay =
