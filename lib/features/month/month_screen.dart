@@ -18,7 +18,6 @@ import '../../ui/dates.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
 import '../../ui/lamp.dart';
-import '../../ui/large_text.dart';
 import '../../ui/ledger.dart';
 import '../../ui/money_format.dart';
 import '../../ui/sheet.dart';
@@ -61,21 +60,22 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
     final data = layout == null ? null : _last;
     final summary = data?.summary(today);
     // What is still there from the month before must not be pressed.
-    final isOld = data != null && data.period != period;
+    final isOld = data != null && data.period.id != period.id;
     final hasAmounts = data != null && !data.needsSetup;
+
+    // Most months are those of the calendar, and need no dates.
+    final dates = period.start.day == 1 && period.secondLabel == null
+        ? null
+        : texts.dateRange(
+            shortDate(context, period.start),
+            shortDate(context, period.lastDay),
+          );
 
     return SuggestionPlace(
       builder: (context, suggestion) => HeroPage(
-        title: hasLargeText(context)
-            ? monthNameInShort(context, period)
-            : monthName(context, period),
-        // Most months are those of the calendar, and need no dates.
-        note: period.start.day == 1 && period.secondLabel == null
-            ? null
-            : texts.dateRange(
-                shortDate(context, period.start),
-                shortDate(context, period.lastDay),
-              ),
+        title: monthName(context, period),
+        shortTitle: monthNameInShort(context, period),
+        note: dates,
         isTitleLive: true,
         actions: [
           IconButton(
@@ -100,11 +100,15 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
             ? const SizedBox(height: 276)
             : IgnorePointer(
                 ignoring: isOld,
-                child: _hero(
-                  data,
-                  summary!,
-                  layout!,
-                  hasSuggestion: suggestion != null,
+                child: Padding(
+                  // Or the word at the arc would touch the dates.
+                  padding: EdgeInsets.only(top: dates == null ? 0 : 8),
+                  child: _hero(
+                    data,
+                    summary!,
+                    layout!,
+                    hasSuggestion: suggestion != null,
+                  ),
                 ),
               ),
         overlapping: suggestion,
@@ -150,7 +154,6 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
           onTap: () => context.push('/breakdown'),
           onAddSalary: () => context.push('/salary'),
         ),
-        if (hasLargeText(context)) const SizedBox(height: 22),
         _MonthLedger(
           data: data,
           summary: summary,

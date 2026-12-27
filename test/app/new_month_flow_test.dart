@@ -119,7 +119,7 @@ void main() {
     await tester.tap(find.text('Start empty'));
     await tester.pumpAndSettle();
     expect(findLeft('₹60,000'), findsOneWidget);
-    expect(find.text('March ended ₹2,300 over'), findsOneWidget);
+    expect(find.text('March ended ₹2,300\u00a0over'), findsOneWidget);
     await tester.tap(find.text('Decide'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start April lower'));

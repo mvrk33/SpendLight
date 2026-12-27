@@ -209,7 +209,7 @@ class TextsEn extends Texts {
   String get seeAll => 'See all';
 
   @override
-  String get fixedNone => 'Rent, bills, loans: add what you pay every month.';
+  String get fixedNone => 'Rent, bills and loans you pay every month.';
 
   @override
   String get addFixed => 'Add fixed expense';
@@ -479,7 +479,7 @@ class TextsEn extends Texts {
 
   @override
   String setUpHint(String month) {
-    return 'Copy your fixed expenses from $month to see what is left to spend.';
+    return 'Copy your fixed expenses from $month to see what is left.';
   }
 
   @override
@@ -1048,7 +1048,7 @@ class TextsEn extends Texts {
 
   @override
   String get balanceBody =>
-      'Count your bank account and cash, without savings. Leave out cash you already logged under Cash. Take away what you owe on cards, unless that card bill is one of your fixed expenses.';
+      'Count your bank account and cash, without savings. Leave out cash logged under Cash. Take away what you owe on cards, unless that bill is a fixed expense.';
 
   @override
   String get balanceSalary => 'My salary has arrived';

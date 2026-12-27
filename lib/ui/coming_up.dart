@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'buttons.dart';
@@ -239,6 +241,9 @@ class ComingUpTile extends StatelessWidget {
   static const _width = 166.0;
   static const _height = 104.0;
 
+  /// Wide enough for ten lakh beside "Mark paid". A longer amount shrinks.
+  static const _widest = 250.0;
+
   @override
   Widget build(BuildContext context) {
     final styles = TextStyles.of(context);
@@ -293,44 +298,61 @@ class ComingUpTile extends StatelessWidget {
                   ],
                 ),
               )
-            : SizedBox(
-                width: _width,
-                height: _height,
-                child: Padding(
-                  // The button is 38 high, and 48 to the touch.
-                  padding: const EdgeInsetsDirectional.fromSTEB(13, 12, 10, 5),
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        bottom: null,
-                        child: Row(
-                          spacing: 9,
-                          children: [
-                            IconTile(icon, tint: tint),
-                            Expanded(child: words),
-                          ],
-                        ),
-                      ),
-                      Positioned.fill(
-                        top: null,
-                        child: Row(
-                          spacing: 4,
-                          children: [
-                            Expanded(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: AlignmentDirectional.centerStart,
-                                child: money,
+            : ConstrainedBox(
+                constraints: BoxConstraints.tightFor(
+                  // Somewhat larger text needs somewhat more room.
+                  height:
+                      _height +
+                      math.max(MediaQuery.textScalerOf(context).scale(45), 45) -
+                      45,
+                ).copyWith(minWidth: _width, maxWidth: _widest),
+                child: IntrinsicWidth(
+                  child: Padding(
+                    // The button is 38 high, and 48 to the touch.
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      13,
+                      12,
+                      10,
+                      5,
+                    ),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        // The tile is as wide as this needs. A long name is
+                        // cut instead.
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Row(
+                            spacing: 4,
+                            children: [
+                              Expanded(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: money,
+                                ),
                               ),
-                            ),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 104),
-                              child: button,
-                            ),
-                          ],
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 114,
+                                ),
+                                child: button,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                        Positioned.fill(
+                          bottom: null,
+                          child: Row(
+                            spacing: 9,
+                            children: [
+                              IconTile(icon, tint: tint),
+                              Expanded(child: words),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

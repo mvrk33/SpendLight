@@ -183,7 +183,7 @@ class _RangePainter extends CustomPainter {
       ..drawRect(Offset.zero & size, Paint()..color = palette.track);
     if (low < 0) {
       canvas.drawRRect(
-        bar(at(low), at(math.min(high, 0)) - (high > 0 ? 2 : 0)),
+        bar(at(low), math.max(at(math.min(high, 0)) - (high > 0 ? 2 : 0), 0)),
         Paint()
           ..shader = stripes(
             palette.link,

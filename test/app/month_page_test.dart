@@ -8,8 +8,10 @@ import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/layout_prefs.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/ui/beam.dart';
 import 'package:spendlight/ui/coming_up.dart';
 import 'package:spendlight/ui/lamp.dart';
+import 'package:spendlight/ui/ledger.dart';
 import 'package:spendlight/ui/suggestion_card.dart';
 
 import 'pump_app.dart';
@@ -279,7 +281,7 @@ void main() {
         'CREATE TRIGGER full BEFORE UPDATE ON fixed_items '
         "BEGIN SELECT RAISE(ABORT, 'disk full'); END",
       );
-      await tester.tap(find.text('Mark paid'));
+      await tapTile(tester, find.text('Mark paid'));
       await tester.pumpAndSettle();
       expect(find.textContaining('could not be saved'), findsOneWidget);
       expect(find.text('Mark paid'), findsOneWidget);
@@ -358,6 +360,113 @@ void main() {
       handle.dispose();
     });
   }
+
+  testWidgets('a month without a lamp can follow while scrolled down', (
+    tester,
+  ) async {
+    await fillPast();
+    await open(tester);
+    final page = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    page.position.jumpTo(300);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Next month'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Set up May'), findsOneWidget);
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(FoldedLamp), findsOneWidget);
+  });
+
+  testWidgets('a long month keeps its name on one line', (tester) async {
+    final handle = tester.ensureSemantics();
+    await fillPast();
+    await open(tester, size: const Size(840, 1680));
+    final top = tester.getTopLeft(find.byType(Lamp)).dy;
+    for (var i = 0; i < 7; i++) {
+      await tester.tap(find.byTooltip('Previous month'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Sep 2026'), findsOneWidget);
+    // It is still read out in full.
+    expect(find.bySemanticsLabel('September 2026'), findsOneWidget);
+    expect(tester.getTopLeft(find.byType(Lamp)).dy, top);
+    handle.dispose();
+  });
+
+  testWidgets('somewhat larger text leaves a tile readable', (tester) async {
+    await store.setSalary(6000000, period: april, onlyThisMonth: false);
+    await bill('Internet', 100000, day: 15);
+    await open(tester, textScale: 1.3);
+    Rect place(String text) => tester.getRect(find.text(text).last);
+    expect(place('₹1,000').height, greaterThan(17));
+    for (final (above, button) in [
+      ('Not in yet', "It's in"),
+      ('Apr 15', 'Mark paid'),
+    ]) {
+      expect(place(above).bottom, lessThan(place(button).top));
+    }
+  });
+
+  testWidgets('a phone on its side shows what is left and where it went', (
+    tester,
+  ) async {
+    await store.setSalary(6000000, period: april, onlyThisMonth: false);
+    await bill('Internet', 100000, day: 15);
+    await open(tester, size: const Size(1680, 945));
+    // The camera is at one side.
+    tester.view.padding = const FakeViewPadding(left: 105);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final bar = tester.getRect(
+      find.descendant(of: find.byType(Lamp), matching: find.byType(Beam)),
+    );
+    final ledger = tester.getRect(find.byType(Ledger));
+    expect(ledger.top - bar.bottom, greaterThan(8));
+    expect(
+      tester.getBottomLeft(find.text('Fixed')).dy,
+      lessThan(tester.getTopLeft(find.byTooltip('Add expense')).dy),
+    );
+    final left = tester.getTopLeft(findLeft('₹59,000')).dx;
+    expect(left, greaterThan(40));
+    expect(tester.getTopLeft(find.text('April 2027')).dx, closeTo(left, 1));
+  });
+
+  testWidgets('a row added further down is simply there', (tester) async {
+    await store.setSalary(6000000, period: april, onlyThisMonth: false);
+    for (var i = 0; i < 40; i++) {
+      await spend(1000, testToday, note: 'Tea $i');
+    }
+    await open(tester);
+    await spend(5000, Day(2027, 4, 1), note: 'First');
+    await tester.pumpAndSettle();
+    expect(find.text('First'), findsNothing);
+    final page = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    page.position.jumpTo(page.position.maxScrollExtent);
+    await tester.pump();
+    page.position.jumpTo(page.position.maxScrollExtent);
+    await tester.pump();
+    final row = find.ancestor(
+      of: find.text('First'),
+      matching: find.byType(SizeTransition),
+    );
+    expect(tester.getSize(row).height, greaterThan(50));
+  });
+
+  testWidgets('says so when "Not now" could not be saved', (tester) async {
+    await store.setSalary(6000000, period: april, onlyThisMonth: false);
+    await open(tester);
+    expect(find.text('Missed a few entries?'), findsOneWidget);
+    await db.customStatement(
+      'CREATE TRIGGER full BEFORE INSERT ON settings '
+      "BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+    );
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('could not be saved'), findsOneWidget);
+    expect(find.text('Missed a few entries?'), findsOneWidget);
+  });
 
   for (final (scale, size) in [
     (1.0, const Size(840, 1680)),

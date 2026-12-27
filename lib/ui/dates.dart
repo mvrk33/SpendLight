@@ -19,7 +19,7 @@ String monthName(BuildContext context, Period period) {
   return monthOfYear(context, year, month);
 }
 
-/// For large text, where the whole name leaves no room for buttons beside it.
+/// For where the whole name leaves no room for the buttons beside it.
 String monthNameInShort(BuildContext context, Period period) {
   final (:year, :month) = period.label;
   String name(DateFormat format, int year, int month) =>

@@ -423,7 +423,7 @@ abstract class Texts {
   /// No description provided for @fixedNone.
   ///
   /// In en, this message translates to:
-  /// **'Rent, bills, loans: add what you pay every month.'**
+  /// **'Rent, bills and loans you pay every month.'**
   String get fixedNone;
 
   /// No description provided for @addFixed.
@@ -879,7 +879,7 @@ abstract class Texts {
   /// No description provided for @setUpHint.
   ///
   /// In en, this message translates to:
-  /// **'Copy your fixed expenses from {month} to see what is left to spend.'**
+  /// **'Copy your fixed expenses from {month} to see what is left.'**
   String setUpHint(String month);
 
   /// No description provided for @startEmpty.
@@ -1803,7 +1803,7 @@ abstract class Texts {
   /// No description provided for @balanceBody.
   ///
   /// In en, this message translates to:
-  /// **'Count your bank account and cash, without savings. Leave out cash you already logged under Cash. Take away what you owe on cards, unless that card bill is one of your fixed expenses.'**
+  /// **'Count your bank account and cash, without savings. Leave out cash logged under Cash. Take away what you owe on cards, unless that bill is a fixed expense.'**
   String get balanceBody;
 
   /// No description provided for @balanceSalary.

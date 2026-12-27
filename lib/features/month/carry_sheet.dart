@@ -7,6 +7,7 @@ import '../../state/goals.dart';
 import '../../state/providers.dart';
 import '../../ui/dates.dart';
 import '../../ui/goal_field.dart';
+import '../../ui/goal_look.dart';
 import '../../ui/icons.dart';
 import '../../ui/money_format.dart';
 import '../../ui/sheet.dart';
@@ -81,9 +82,11 @@ class _CarrySheetState extends ConsumerState<CarrySheet> with SavesOnce {
     final left = _left;
     if (data == null || left == null) return const SizedBox(height: 120);
     final month = shortMonthName(context, data.period);
+    final all = ref.watch(goalsProvider(data.period)).value ?? const [];
+    final types = {for (final view in all) view.goal.id: view.goal.type};
     // A leftover that changed was mostly dealt with before.
     final goals = left > 0 && data.carryDecidedOn == null
-        ? openGoals(ref.watch(goalsProvider(data.period)).value ?? const [])
+        ? openGoals(all)
         : const <GoalChoice>[];
 
     VoidCallback? choose(int carryIn, {String? toGoal}) => isSaving
@@ -106,7 +109,7 @@ class _CarrySheetState extends ConsumerState<CarrySheet> with SavesOnce {
             ),
             for (final goal in goals.take(3))
               AnswerRow(
-                icon: AppIcon.flag,
+                icon: goalIcon(types[goal.id]!),
                 text: texts.leftToGoal(goal.name),
                 onTap: choose(left, toGoal: goal.id),
               ),

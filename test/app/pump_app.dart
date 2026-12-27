@@ -307,6 +307,15 @@ Future<FakeOpen> pumpApp(
 Finder findLeft(String amount) =>
     find.descendant(of: find.byType(Lamp), matching: find.text(amount));
 
+/// Taps a button on a tile of "Coming up", which may first have to be scrolled
+/// into sight sideways.
+Future<void> tapTile(WidgetTester tester, Finder button) async {
+  // In the middle, clear of the title above and the bar below.
+  await Scrollable.ensureVisible(tester.element(button), alignment: 0.5);
+  await tester.pumpAndSettle();
+  await tester.tap(button);
+}
+
 Future<void> expectAccessible(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

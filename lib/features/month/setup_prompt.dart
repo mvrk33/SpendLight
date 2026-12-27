@@ -76,6 +76,8 @@ class _SetupPromptState extends ConsumerState<SetupPrompt> {
         ),
         LinkButton(
           texts.startEmpty,
+          // In line with the words above it.
+          start: isLarge ? 0 : 8,
           onPressed: _isStarting ? null : _startEmpty,
         ),
         if (widget.spent != 0)

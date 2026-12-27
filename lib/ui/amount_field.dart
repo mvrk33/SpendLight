@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import 'icons.dart';
 import 'money_format.dart';
+import 'text_styles.dart';
 
 /// A form field for an amount. Refuses unclear text instead of rounding it.
 class AmountField extends StatelessWidget {
@@ -39,6 +40,7 @@ class AmountField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextFormField(
     controller: controller,
+    style: TextStyles.of(context).fieldMoney.copyWith(fontSize: 20),
     autofocus: autofocus,
     onChanged: onChanged,
     keyboardType: TextInputType.numberWithOptions(

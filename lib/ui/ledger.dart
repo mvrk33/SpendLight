@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/month_rules.dart';
@@ -87,7 +89,9 @@ class Ledger extends StatelessWidget {
           else
             SizedBox(
               // The thin line of the card belongs to it.
-              height: outlook == null ? 62 : 61,
+              height:
+                  (outlook == null ? 24 : 23) +
+                  math.max(MediaQuery.textScalerOf(context).scale(38), 38),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -223,7 +227,7 @@ class _Part extends StatelessWidget {
                   padding: EdgeInsetsDirectional.only(
                     // Small phones need the room for the amounts.
                     start: MediaQuery.widthOf(context) < 350 ? 9 : 15,
-                    end: 4,
+                    end: MediaQuery.widthOf(context) < 350 ? 4 : 8,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,

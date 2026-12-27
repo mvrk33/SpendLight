@@ -84,6 +84,7 @@ class BreakdownSheet extends ConsumerWidget {
         const SizedBox(height: 10),
         _Total(
           label: s.isOver ? texts.overPlan : texts.leftToSpend,
+          hasLeft: s.left > 0,
           amount: BigAmount(
             s.left.abs(),
             format: format,
@@ -155,29 +156,42 @@ class _Line extends StatelessWidget {
             const SizedBox(width: 10),
           ],
           Expanded(
-            child: isLarge
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [name, figure],
+            child: Row(
+              children: [
+                Flexible(
+                  child: isLarge
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [name, figure],
+                          ),
+                        )
+                      : name,
+                ),
+                // Right behind the words, so that the amounts stay in line.
+                if (onChange != null)
+                  IconButton(
+                    onPressed: onChange,
+                    icon: LineIcon(
+                      AppIcon.pencil,
+                      size: 18,
+                      color: styles.link,
                     ),
-                  )
-                : name,
-          ),
-          if (onChange != null)
-            IconButton(
-              onPressed: onChange,
-              icon: LineIcon(AppIcon.pencil, size: 20, color: styles.link),
-              tooltip: '${Texts.of(context).change}: $label',
+                    tooltip: '${Texts.of(context).change}: $label',
+                  ),
+              ],
             ),
-          if (!isLarge)
+          ),
+          if (!isLarge) ...[
+            const SizedBox(width: 8),
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: MediaQuery.widthOf(context) * 0.4,
               ),
               child: FittedBox(fit: BoxFit.scaleDown, child: figure),
             ),
+          ],
         ],
       ),
     );
@@ -186,14 +200,28 @@ class _Line extends StatelessWidget {
 
 /// The result, as the lamp says it.
 class _Total extends StatelessWidget {
-  const _Total({required this.label, required this.amount});
+  const _Total({
+    required this.label,
+    required this.hasLeft,
+    required this.amount,
+  });
 
   final String label;
+
+  /// Then it has the gold of the lamp.
+  final bool hasLeft;
   final Widget amount;
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyles.of(context).section;
+    final name = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 10,
+      children: [
+        if (hasLeft) const PartKey(BeamPart.left),
+        Flexible(child: Text(label, style: TextStyles.of(context).section)),
+      ],
+    );
     return MergeSemantics(
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -201,19 +229,16 @@ class _Total extends StatelessWidget {
           borderRadius: BorderRadius.circular(Radii.key),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 13, 16, 13),
           child: hasLargeText(context)
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label, style: style),
-                    amount,
-                  ],
+                  children: [name, amount],
                 )
               : Row(
                   spacing: 12,
                   children: [
-                    Expanded(child: Text(label, style: style)),
+                    Expanded(child: name),
                     ConstrainedBox(
                       constraints: BoxConstraints(
                         maxWidth: MediaQuery.widthOf(context) * 0.5,

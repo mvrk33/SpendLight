@@ -23,7 +23,8 @@ import 'text_styles.dart';
 ///
 /// For the inside of a hero, over the full width of the page: put it below
 /// `HeroColours`, and do not clip it, because its light reaches further than
-/// its box. Large texts and very long amounts get a straight bar instead.
+/// its box. Large texts, very long amounts and phones on their side get a
+/// straight bar instead.
 class Lamp extends StatefulWidget {
   /// For a month, with a dot for each of its days.
   const Lamp({
@@ -125,9 +126,11 @@ class _LampState extends State<Lamp> with SingleTickerProviderStateMixin {
       counted: counted,
     );
 
-    // Shrunk any further, the number would no longer be the main thing.
     final isStraight =
         hasLargeText(context) ||
+        // The arc alone would fill the screen.
+        MediaQuery.heightOf(context) < 480 ||
+        // Shrunk any further, the number would no longer be the main thing.
         (widget.unlit == null &&
             summary.hasSalary &&
             amount(1).widthIn(context) > _Arc.room / 0.75);
@@ -345,6 +348,7 @@ class _Centre extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(
         top: math.max(shape.textTop * scale - growth, 0),
+        bottom: math.max(growth, 0),
       ),
       child: Align(
         alignment: Alignment.topCenter,
@@ -423,8 +427,21 @@ class _Straight extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final perDay = lamp.perDayIn(texts);
     final whole = lamp.wholeIn(context);
+    final perDay = switch (lamp.perDayIn(texts)) {
+      final perDay? => MoneyText(
+        perDay.text,
+        strong: [perDay.amount],
+        style: TextStyles.of(context).body
+            .copyWith(color: LampColours.pillText),
+      ),
+      null => null,
+    };
+    final amount = [
+      Text(lamp.labelIn(texts), style: lamp.labelStyle(context)),
+      number,
+    ];
+    final isWide = MediaQuery.widthOf(context) >= 480 && !hasLargeText(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 22),
       child: Column(
@@ -437,30 +454,45 @@ class _Straight extends StatelessWidget {
               onTap: lamp.onTap,
               child: SizedBox(
                 width: double.infinity,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(lamp.labelIn(texts), style: lamp.labelStyle(context)),
-                    number,
-                    if (perDay != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: MoneyText(
-                          perDay.text,
-                          strong: [perDay.amount],
-                          style: TextStyles.of(context).body
-                              .copyWith(color: LampColours.pillText),
-                        ),
+                child: isWide
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        spacing: 24,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: amount,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [?perDay, ?whole],
+                            ),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ...amount,
+                          if (perDay != null) ...[
+                            const SizedBox(height: 4),
+                            perDay,
+                          ],
+                          ?whole,
+                        ],
                       ),
-                    ?whole,
-                  ],
-                ),
               ),
             ),
           // An empty bar would say nothing.
           if (lamp.unlit == null) ...[
-            const SizedBox(height: 16),
+            SizedBox(height: isWide ? 8 : 16),
             Beam(summary: lamp.summary, format: lamp.format, hasLegend: false),
+            // The arc keeps its own distance from the ledger.
+            if (lamp.label == null) SizedBox(height: isWide ? 14 : 22),
           ],
         ],
       ),

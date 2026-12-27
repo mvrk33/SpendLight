@@ -158,7 +158,7 @@ void main() {
     await store.checkBalance(period: april, day: testToday, inHand: 4000000);
     await open(tester);
     expect(find.text('₹20,000'), findsWidgets);
-    await tester.tap(find.text('Mark paid'));
+    await tapTile(tester, find.text('Mark paid'));
     await tester.pumpAndSettle();
     expect(find.text('When did you pay Rent?'), findsOneWidget);
     await tapText(tester, 'Before the check');
@@ -175,9 +175,10 @@ void main() {
       dueDay: 5,
     );
     await open(tester);
-    await tester.tap(find.text('Mark paid'));
+    await tapTile(tester, find.text('Mark paid'));
     await tester.pumpAndSettle();
     expect(find.textContaining('When did you pay'), findsNothing);
+    expect(find.text('Rent: Paid'), findsOneWidget);
   });
 
   for (final scale in [1.0, 2.0]) {

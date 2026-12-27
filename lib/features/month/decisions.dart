@@ -128,6 +128,15 @@ class CheckDecision extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
+    Future<void> decline() async {
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        await ref.read(settingsStoreProvider).declineCheck(today);
+      } on Object {
+        messenger.showSnackBar(SnackBar(content: Text(texts.saveFailed)));
+      }
+    }
+
     return _Decision(
       icon: AppIcon.wallet,
       tint: MoneyTint.need,
@@ -136,7 +145,7 @@ class CheckDecision extends ConsumerWidget {
       action: texts.checkBalance,
       onAction: () => context.push('/balance'),
       other: texts.dismiss,
-      onOther: () => ref.read(settingsStoreProvider).declineCheck(today),
+      onOther: decline,
     );
   }
 }
@@ -158,7 +167,13 @@ class CarryDecision extends StatelessWidget {
   Widget build(BuildContext context) => _Decision(
     icon: AppIcon.history,
     tint: left > 0 ? MoneyTint.saving : MoneyTint.neutral,
-    text: carrySentence(context, data, left, format),
+    // "₹2,000 left" stays together at the end of a line.
+    text: carrySentence(
+      context,
+      data,
+      left,
+      format,
+    ).replaceFirst(RegExp(r' (?=\S+$)'), '\u00a0'),
     action: Texts.of(context).decide,
     onAction: () => context.push('/carry'),
   );

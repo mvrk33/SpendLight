@@ -131,7 +131,7 @@
   "seeBreakdown": "See how this is worked out",
   "fixedExpenses": "Fixed expenses",
   "seeAll": "See all",
-  "fixedNone": "Rent, bills, loans: add what you pay every month.",
+  "fixedNone": "Rent, bills and loans you pay every month.",
   "addFixed": "Add fixed expense",
   "editFixed": "Edit fixed expense",
   "fixedAllPaid": "Everything is paid.",
@@ -341,7 +341,7 @@
       }
     }
   },
-  "setUpHint": "Copy your fixed expenses from {month} to see what is left to spend.",
+  "setUpHint": "Copy your fixed expenses from {month} to see what is left.",
   "@setUpHint": {
     "placeholders": {
       "month": {
@@ -742,7 +742,7 @@
     }
   },
   "balanceTitle": "What do you have now?",
-  "balanceBody": "Count your bank account and cash, without savings. Leave out cash you already logged under Cash. Take away what you owe on cards, unless that card bill is one of your fixed expenses.",
+  "balanceBody": "Count your bank account and cash, without savings. Leave out cash logged under Cash. Take away what you owe on cards, unless that bill is a fixed expense.",
   "balanceSalary": "My salary has arrived",
   "balanceBills": "Have any of these been paid?",
   "balanceInHand": "Money you have",

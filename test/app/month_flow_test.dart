@@ -124,7 +124,7 @@ void main() {
   testWidgets('paying a bill does not count it twice', (tester) async {
     await fillMonth();
     await open(tester);
-    await tester.tap(find.bySemanticsLabel('Mark Rent as paid'));
+    await tapTile(tester, find.bySemanticsLabel('Mark Rent as paid'));
     await tester.pumpAndSettle();
     expect(findLeft('₹8,500'), findsOneWidget);
     expect(find.text('Rent'), findsNothing);

@@ -20,6 +20,7 @@ class HeroPage extends StatefulWidget {
   const HeroPage({
     required this.title,
     required this.slivers,
+    this.shortTitle,
     this.note,
     this.isTitleLive = false,
     this.actions = const [],
@@ -40,6 +41,10 @@ class HeroPage extends StatefulWidget {
   static const widest = 720.0;
 
   final String title;
+
+  /// Keeps the title on one line, for a page whose title changes while it is
+  /// looked at. It shows where [title] would have to shrink a lot.
+  final String? shortTitle;
 
   /// A second line below the title, such as the dates of the month.
   final String? note;
@@ -158,13 +163,17 @@ class _HeroPageState extends State<HeroPage>
     if (metrics == null || metrics.axis != Axis.vertical) return false;
     _offset.value = metrics.pixels;
     _pulled.value = math.max(-metrics.pixels, 0.0);
-    final way = _heightOf(_content) + _below - _heightOf(_folded);
+    final way = _heightOf(_content) + _below - _foldedHeight;
     _fold.value = way <= 0 ? 0 : (metrics.pixels / way).clamp(0.0, 1.0);
     return false;
   }
 
   /// How far the ink reaches below the hero, under the card.
   double get _below => widget.overlap * _cardSize.value;
+
+  /// A page can lose its short form while it is scrolled down, and what has just
+  /// been taken away must not be measured.
+  double get _foldedHeight => widget.folded == null ? 0 : _heightOf(_folded);
 
   @override
   Widget build(BuildContext context) {
@@ -190,9 +199,11 @@ class _HeroPageState extends State<HeroPage>
                 : _Footer(child: widget.footer!),
             body: LayoutBuilder(
               builder: (context, box) {
+                // Clear of the camera of a phone on its side.
+                final edges = MediaQuery.paddingOf(context);
                 final side = math.max(
                   (box.maxWidth - HeroPage.widest) / 2,
-                  0.0,
+                  math.max(edges.left, edges.right),
                 );
                 final fades = widget.footer == null && hasBack;
                 return Stack(
@@ -258,7 +269,7 @@ class _HeroPageState extends State<HeroPage>
             ground: ground,
             page: _page,
             content: _content,
-            folded: _folded,
+            folded: () => _foldedHeight,
             below: () => _below,
             offset: _offset,
             fold: _fold,
@@ -269,6 +280,7 @@ class _HeroPageState extends State<HeroPage>
         padding: EdgeInsets.symmetric(horizontal: side),
         child: _TitleRow(
           title: widget.title,
+          shortTitle: widget.shortTitle,
           note: widget.note,
           isLive: widget.isTitleLive,
           leading: widget.leading ?? (hasBack ? const _BackButton() : null),
@@ -285,19 +297,20 @@ class _HeroPageState extends State<HeroPage>
             // The hero already says all of this.
             child: ExcludeSemantics(
               child: IgnorePointer(
-                child: ClipRect(
-                  child: ValueListenableBuilder(
-                    valueListenable: _fold,
-                    // Not even its light is there before it comes out.
-                    builder: (context, fold, child) => Opacity(
+                child: ValueListenableBuilder(
+                  valueListenable: _fold,
+                  // Not even its light is there before it comes out.
+                  builder: (context, fold, child) => ClipRect(
+                    clipper: _FoldedClip(_slideOf(fold)),
+                    child: Opacity(
                       opacity: _slideOf(fold) > 0 ? 1 : 0,
                       child: FractionalTranslation(
                         translation: Offset(0, _slideOf(fold) - 1),
                         child: child,
                       ),
                     ),
-                    child: KeyedSubtree(key: _folded, child: folded),
                   ),
+                  child: KeyedSubtree(key: _folded, child: folded),
                 ),
               ),
             ),
@@ -371,6 +384,25 @@ double _heightOf(GlobalKey key) {
 
 /// The short form only comes once most of the hero has gone.
 double _slideOf(double fold) => ((fold - 0.55) / 0.45).clamp(0.0, 1.0);
+
+/// Hides the short form behind the title row until it has come out. Its light
+/// then reaches a little above it, or it would end in a straight line.
+class _FoldedClip extends CustomClipper<Rect> {
+  const _FoldedClip(this.slide);
+
+  final double slide;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(
+    0,
+    -30 * ((slide - 0.85) / 0.15).clamp(0.0, 1.0),
+    size.width,
+    size.height,
+  );
+
+  @override
+  bool shouldReclip(_FoldedClip old) => old.slide != slide;
+}
 
 class _Fold extends InheritedWidget {
   const _Fold({required this.fold, required super.child});
@@ -466,7 +498,7 @@ class _HeaderGround extends CustomPainter {
   final _Ground ground;
   final GlobalKey page;
   final GlobalKey content;
-  final GlobalKey folded;
+  final ValueGetter<double> folded;
   final ValueGetter<double> below;
   final ValueListenable<double> offset;
   final ValueListenable<double> fold;
@@ -476,10 +508,9 @@ class _HeaderGround extends CustomPainter {
     if (offset.value <= 0) return;
     final palette = ground.palette;
     final whole = size.height + _heightOf(content) + below();
-    final left = size.height + _heightOf(folded);
+    final left = size.height + folded();
     final hasGone = whole - offset.value <= left;
-    final shown =
-        size.height + _heightOf(folded) * (hasGone ? 1 : _slideOf(fold.value));
+    final shown = size.height + folded() * (hasGone ? 1 : _slideOf(fold.value));
 
     canvas.save();
     // Past the end only the shadow of the light theme follows.
@@ -516,6 +547,7 @@ class _HeaderGround extends CustomPainter {
 class _TitleRow extends StatelessWidget {
   const _TitleRow({
     required this.title,
+    required this.shortTitle,
     required this.note,
     required this.isLive,
     required this.leading,
@@ -523,6 +555,7 @@ class _TitleRow extends StatelessWidget {
   });
 
   final String title;
+  final String? shortTitle;
   final String? note;
   final bool isLive;
   final Widget? leading;
@@ -532,6 +565,9 @@ class _TitleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final styles = TextStyles.of(context);
     return SafeArea(
+      // The page keeps clear of the sides itself.
+      left: false,
+      right: false,
       bottom: false,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 52),
@@ -559,10 +595,9 @@ class _TitleRow extends StatelessWidget {
                           liveRegion: isLive,
                           namesRoute:
                               Theme.of(context).platform != TargetPlatform.iOS,
-                          child: Text(
+                          child: _Title(
                             title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                            short: shortTitle,
                             style: leading == null
                                 ? styles.monthTitle
                                 : styles.pageTitle,
@@ -587,6 +622,43 @@ class _TitleRow extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Title extends StatelessWidget {
+  const _Title(this.text, {required this.short, required this.style});
+
+  final String text;
+  final String? short;
+  final TextStyle style;
+
+  bool _nearlyFits(BuildContext context, double width) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: MediaQuery.boldTextOf(context)
+            ? style.copyWith(fontWeight: FontWeight.bold)
+            : style,
+      ),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+    )..layout();
+    final wanted = painter.width;
+    painter.dispose();
+    return wanted * 0.8 <= width;
+  }
+
+  @override
+  Widget build(BuildContext context) => short == null
+      ? Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: style)
+      : LayoutBuilder(
+          builder: (context, size) => FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: _nearlyFits(context, size.maxWidth)
+                ? Text(text, style: style)
+                : Text(short!, semanticsLabel: text, style: style),
+          ),
+        );
 }
 
 class _BackButton extends StatelessWidget {

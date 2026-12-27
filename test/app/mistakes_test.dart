@@ -185,7 +185,7 @@ void main() {
     await store.setSalary(6000000, period: april, onlyThisMonth: false);
     await bill('Rent', 800000);
     await open(tester);
-    await tester.tap(find.text('Mark paid'));
+    await tapTile(tester, find.text('Mark paid'));
     // First the check, then the message.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));

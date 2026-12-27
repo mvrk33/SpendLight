@@ -47,6 +47,8 @@ class _SpendingSectionState extends ConsumerState<SpendingSection> {
       for (final entry in widget.data.entries)
         if (!before.contains(entry.id)) entry.id,
     ]);
+    // One that is further down must not open up when it is scrolled to later.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _new.clear());
   }
 
   @override
