@@ -3231,7 +3231,7 @@ abstract class Texts {
   /// No description provided for @remindersWhen.
   ///
   /// In en, this message translates to:
-  /// **'When to remind'**
+  /// **'How long before the due day'**
   String get remindersWhen;
 
   /// No description provided for @onTheDay.
@@ -3239,6 +3239,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'On the day'**
   String get onTheDay;
+
+  /// No description provided for @daysShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String daysShort(int count);
 
   /// No description provided for @daysBefore.
   ///
@@ -4200,11 +4206,11 @@ abstract class Texts {
   /// **'Leaf'**
   String get colourLeaf;
 
-  /// No description provided for @colourClay.
+  /// No description provided for @colourSlate.
   ///
   /// In en, this message translates to:
-  /// **'Clay'**
-  String get colourClay;
+  /// **'Slate'**
+  String get colourSlate;
 
   /// No description provided for @colourLamplight.
   ///

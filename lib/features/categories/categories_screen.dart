@@ -62,6 +62,7 @@ class CategoriesScreen extends ConsumerWidget {
             key: ValueKey(used[index].id),
             trailing: MoveHandle(
               isSaid: true,
+              isOne: true,
               index: index,
               count: used.length,
               onMove: move,

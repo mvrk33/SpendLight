@@ -12,6 +12,7 @@ import '../../ui/colour_names.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
 import '../../ui/lamp_colours.dart';
+import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/palette_for.dart';
 import '../../ui/segments.dart';
@@ -127,6 +128,7 @@ class _ColourScreenState extends ConsumerState<ColourScreen> {
           ],
         ),
       ),
+      liftsFooter: true,
       footer: MainButton(texts.save, height: 56, onPressed: () => _save(used)),
       slivers: [
         SliverList.list(
@@ -177,6 +179,8 @@ class _ColourScreenState extends ConsumerState<ColourScreen> {
                   const SizedBox(height: 8),
                   TextField(
                     controller: _code,
+                    // What becomes of the colour stands below the field.
+                    scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 130),
                     autocorrect: false,
                     enableSuggestions: false,
                     textCapitalization: TextCapitalization.characters,
@@ -267,6 +271,25 @@ class _Preview extends StatelessWidget {
   Widget _content(BuildContext context) {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
+    // Three beside each other would leave the button no room for its word.
+    final isNarrow = hasLargeText(context) || MediaQuery.widthOf(context) < 350;
+    final button = MainButton(texts.save, height: 40, onPressed: () {});
+    final others = [
+      DecoratedBox(
+        decoration: ShapeDecoration(
+          color: palette.chosen,
+          shape: const StadiumBorder(),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          child: Text(
+            texts.today,
+            style: styles.smallButton.copyWith(color: palette.onChosen),
+          ),
+        ),
+      ),
+      Text(texts.change, style: styles.linkText),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -318,34 +341,22 @@ class _Preview extends StatelessWidget {
                     ),
                   ],
                 ),
-                Row(
-                  spacing: 10,
-                  children: [
-                    Expanded(
-                      child: MainButton(
-                        texts.save,
-                        height: 40,
-                        onPressed: () {},
-                      ),
-                    ),
-                    Container(
-                      height: 38,
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: ShapeDecoration(
-                        color: palette.chosen,
-                        shape: const StadiumBorder(),
-                      ),
-                      child: Text(
-                        texts.today,
-                        style: styles.smallButton.copyWith(
-                          color: palette.onChosen,
-                        ),
-                      ),
-                    ),
-                    Text(texts.change, style: styles.linkText),
-                  ],
-                ),
+                if (isNarrow) ...[
+                  button,
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: others,
+                  ),
+                ] else
+                  Row(
+                    spacing: 10,
+                    children: [
+                      Expanded(child: button),
+                      ...others,
+                    ],
+                  ),
               ],
             ),
           ),

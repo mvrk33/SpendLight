@@ -1448,8 +1448,16 @@
       }
     }
   },
-  "remindersWhen": "When to remind",
+  "remindersWhen": "How long before the due day",
   "onTheDay": "On the day",
+  "daysShort": "{count, plural, =1{1 day} other{{count} days}}",
+  "@daysShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "daysBefore": "{count, plural, =1{1 day before} other{{count} days before}}",
   "@daysBefore": {
     "placeholders": {
@@ -1934,7 +1942,7 @@
   "colourViolet": "Violet",
   "colourPlum": "Plum",
   "colourLeaf": "Leaf",
-  "colourClay": "Clay",
+  "colourSlate": "Slate",
   "colourLamplight": "Cool blue",
   "colourGrey": "Grey",
   "colourSea": "Sea",

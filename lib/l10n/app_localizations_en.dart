@@ -1969,10 +1969,21 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get remindersWhen => 'When to remind';
+  String get remindersWhen => 'How long before the due day';
 
   @override
   String get onTheDay => 'On the day';
+
+  @override
+  String daysShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
 
   @override
   String daysBefore(int count) {
@@ -2587,7 +2598,7 @@ class TextsEn extends Texts {
   String get colourLeaf => 'Leaf';
 
   @override
-  String get colourClay => 'Clay';
+  String get colourSlate => 'Slate';
 
   @override
   String get colourLamplight => 'Cool blue';

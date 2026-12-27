@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../ui/buttons.dart';
 import '../../ui/category_look.dart';
+import '../../ui/choice_field.dart';
 import '../../ui/icons.dart';
 import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
@@ -120,11 +121,20 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
                 builtIn: category.builtIn,
               ),
             ),
-            button: MainButton(
-              texts.deleteCategory,
+            button: FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 8,
+                ),
+                backgroundColor: Palette.of(context).over,
+                foregroundColor: Palette.of(context).background,
+              ),
               onPressed: isSaving
                   ? null
                   : () => saveOnce(() => _delete(category)),
+              child: Text(texts.deleteCategory, textAlign: TextAlign.center),
             ),
             children: _deleting(texts),
           )
@@ -148,27 +158,41 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
   List<Widget> _deleting(Texts texts) => [
     if (_uses > 0) ...[
       Text(texts.categoryInUse(_uses), style: TextStyles.of(context).body),
-      DropdownButtonFormField<String>(
-        initialValue: _moveTo ?? _others.first.id,
-        isExpanded: true,
-        style: TextStyles.of(context).body,
-        items: [
+      ChoiceField<String>(
+        label: texts.category,
+        chosen: _moveTo ?? _others.first.id,
+        choices: [
           for (final c in _others)
-            DropdownMenuItem(
-              value: c.id,
-              child: Text(
-                categoryName(texts, name: c.name, builtIn: c.builtIn),
+            (
+              c.id,
+              Row(
+                spacing: 12,
+                children: [
+                  LineIcon(
+                    categoryIcon(icon: c.icon, builtIn: c.builtIn),
+                    size: 22,
+                    color: categoryTint(
+                      bucket: c.bucket,
+                      builtIn: c.builtIn,
+                    ).ink(Palette.of(context)),
+                  ),
+                  Expanded(
+                    child: Text(
+                      categoryName(texts, name: c.name, builtIn: c.builtIn),
+                    ),
+                  ),
+                ],
               ),
             ),
         ],
-        onChanged: (id) => _moveTo = id,
+        onChanged: isSaving ? null : (id) => setState(() => _moveTo = id),
       ),
     ],
     saveError,
     Center(
       child: LinkButton(
         texts.cancel,
-        onPressed: () => setState(() => _isDeleting = false),
+        onPressed: isSaving ? null : () => setState(() => _isDeleting = false),
       ),
     ),
   ];

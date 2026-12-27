@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
@@ -21,6 +23,14 @@ import 'pump_app.dart';
 final calendar = MonthCalendar(const StartDay(1));
 final april = calendar.containing(testToday);
 
+/// A phone that shows its question until [answer] is given.
+class _SlowReminders extends FakeReminders {
+  final answer = Completer<void>();
+
+  @override
+  Future<void> ask() => answer.future;
+}
+
 void main() {
   late AppDatabase db;
   late SettingsStore settings;
@@ -34,12 +44,16 @@ void main() {
     WidgetTester tester, {
     double textScale = 1,
     Size size = const Size(1080, 2400),
+    FakeReminders? reminders,
+    DateTime Function()? clock,
   }) async {
     await pumpApp(
       tester,
       DatabaseOpened(db, isNew: false),
       textScale: textScale,
       size: size,
+      reminders: reminders,
+      clock: clock,
     );
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
@@ -220,6 +234,82 @@ void main() {
     await settings.setHideAmounts(true);
     await tester.pumpAndSettle();
     expect(find.textContaining('18,000'), findsNothing);
+  });
+
+  testWidgets('a reminder that has come today is not the next one', (
+    tester,
+  ) async {
+    await LedgerStore(db).addFixed(
+      period: april,
+      calendar: calendar,
+      name: 'Rent',
+      planned: 1800000,
+      categoryId: 'builtin-home',
+      dueDay: 13,
+    );
+    await settings.setReminders(
+      const ReminderSettings(isOn: true, newMonth: false),
+    );
+    var now = DateTime(2027, 4, 12, 8);
+    await openSettings(tester, clock: () => now);
+    await tapText(tester, 'Bill reminders');
+    expect(find.textContaining('Next reminder: Apr 12'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    now = DateTime(2027, 4, 12, 10);
+    await tapText(tester, 'Bill reminders');
+    expect(find.textContaining('Next reminder: Apr 12'), findsNothing);
+  });
+
+  testWidgets('the phone is asked again even if the page was left meanwhile', (
+    tester,
+  ) async {
+    final phone = _SlowReminders()..allowed = false;
+    await openSettings(tester, reminders: phone);
+    await tapText(tester, 'Bill reminders');
+    await tapText(tester, 'Remind me of bills');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('On, but blocked by your phone'), findsOneWidget);
+    phone.allowed = true;
+    phone.answer.complete();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('On, but blocked by your phone'), findsNothing);
+  });
+
+  testWidgets('an own colour can be saved from above the keyboard', (
+    tester,
+  ) async {
+    await openSettings(tester);
+    await tapText(tester, 'Theme and colours');
+    await reachAndTap(tester, find.text('Your own').first);
+    await tester.showKeyboard(find.byType(TextField));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 270 * 2.625);
+    await tester.enterText(find.byType(TextField), '#FF0000');
+    await tester.pumpAndSettle();
+    // What becomes of a colour that cannot be used is in sight as well.
+    final said = find.textContaining('too close to the colour');
+    expect(said.hitTestable(), findsOneWidget);
+    final save = find.text('Save').hitTestable();
+    await tester.tap(save);
+    await tester.tap(save, warnIfMissed: false);
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    // Only that one page has closed.
+    expect(find.text('Theme and colours'), findsOneWidget);
+    final look = await whilePumping(tester, settings.watchLook().first);
+    expect(look.accent, isNotNull);
+  });
+
+  testWidgets('the button in the colour preview keeps its word on one line', (
+    tester,
+  ) async {
+    await openSettings(tester, textScale: 2, size: const Size(840, 1680));
+    await tapText(tester, 'Theme and colours');
+    await reachAndTap(tester, find.text('Your own').first);
+    final word = tester.getSize(find.text('Save').first);
+    expect(word.width, greaterThan(word.height));
   });
 
   for (final (name, size, scale) in [

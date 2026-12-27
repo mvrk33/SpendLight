@@ -43,9 +43,7 @@ class ArrangeRow extends StatelessWidget {
     final styles = TextStyles.of(context);
     final hint = this.hint;
     final icon = this.icon;
-    final isBelow =
-        controls.length > 1 &&
-        (hasLargeText(context) || MediaQuery.widthOf(context) < 340);
+    final isBelow = controls.length > 1 && hasLargeText(context);
     final label = Row(
       spacing: 12,
       children: [

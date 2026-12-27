@@ -31,6 +31,7 @@ class HeroPage extends StatefulWidget {
     this.overlap = 40,
     this.cardGap = 10,
     this.footer,
+    this.liftsFooter = false,
     this.controller,
     super.key,
   });
@@ -79,6 +80,10 @@ class HeroPage extends StatefulWidget {
   /// Buttons that stay at the bottom, for pages without the bar.
   final Widget? footer;
 
+  /// Keeps [footer] above the keyboard, for a page with one field to save.
+  /// Where that leaves too little of the page, the keyboard covers it.
+  final bool liftsFooter;
+
   final ScrollController? controller;
 
   /// How far the hero has been scrolled away: 0 when it is open and 1 when only
@@ -109,10 +114,14 @@ class _HeroPageState extends State<HeroPage>
   final _header = GlobalKey();
   final _content = GlobalKey();
   final _folded = GlobalKey();
+  final _footer = GlobalKey();
 
   final _offset = ValueNotifier<double>(0);
   final _pulled = ValueNotifier<double>(0);
   final _fold = ValueNotifier<double>(0);
+
+  /// On a low screen the hero reaches down behind the buttons.
+  final _isFooterOnHero = ValueNotifier(false);
 
   late final _cardSize = AnimationController(
     vsync: this,
@@ -141,6 +150,7 @@ class _HeroPageState extends State<HeroPage>
     _offset.dispose();
     _pulled.dispose();
     _fold.dispose();
+    _isFooterOnHero.dispose();
     super.dispose();
   }
 
@@ -155,8 +165,18 @@ class _HeroPageState extends State<HeroPage>
     _pulled.value = math.max(-metrics.pixels, 0.0);
     final way = _heightOf(_content) + _below - _heightOf(_folded);
     _fold.value = way <= 0 ? 0 : (metrics.pixels / way).clamp(0.0, 1.0);
+    _isFooterOnHero.value =
+        _pageBelowHero(metrics.viewportDimension) < _heightOf(_footer) / 2;
     return false;
   }
+
+  /// How much of the page shows on a screen of this height.
+  double _pageBelowHero(double height) =>
+      height -
+      _heightOf(_header) -
+      _heightOf(_content) -
+      _below +
+      _offset.value;
 
   /// How far the ink reaches below the hero, under the card.
   double get _below => widget.overlap * _cardSize.value;
@@ -167,6 +187,9 @@ class _HeroPageState extends State<HeroPage>
     final hasBack =
         widget.leading != null || (ModalRoute.canPopOf(context) ?? false);
     final ground = _Ground(palette: palette, scene: widget.scene);
+    final footer = widget.footer;
+    final isLifted =
+        widget.liftsFooter && MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return AnnotatedRegion(
       value: barIconsFor(palette.hero),
@@ -180,17 +203,22 @@ class _HeroPageState extends State<HeroPage>
           Scaffold(
             backgroundColor: Colors.transparent,
             extendBody: true,
-            bottomNavigationBar: widget.footer == null
+            bottomNavigationBar: footer == null || isLifted
                 ? null
-                : _Footer(child: widget.footer!),
+                : ValueListenableBuilder(
+                    valueListenable: _isFooterOnHero,
+                    builder: (context, isOnHero, child) =>
+                        isOnHero ? HeroColours(child: child!) : child!,
+                    child: _Footer(key: _footer, child: footer),
+                  ),
             body: LayoutBuilder(
               builder: (context, box) {
                 final side = math.max(
                   (box.maxWidth - HeroPage.widest) / 2,
                   0.0,
                 );
-                final fades = widget.footer == null && hasBack;
-                return Stack(
+                final fades = footer == null && hasBack;
+                final page = Stack(
                   fit: StackFit.expand,
                   children: [
                     _Fold(
@@ -229,10 +257,29 @@ class _HeroPageState extends State<HeroPage>
                       ),
                     ),
                     if (fades)
-                      const Align(
+                      Align(
                         alignment: Alignment.bottomCenter,
-                        child: _LowFade(),
+                        child: IgnorePointer(
+                          child: CustomPaint(
+                            size: Size(box.maxWidth, _LowFade.height),
+                            painter: _LowFade(
+                              palette: palette,
+                              pageBelowHero: () =>
+                                  _pageBelowHero(box.maxHeight),
+                              repaint: Listenable.merge([_offset, _cardSize]),
+                            ),
+                          ),
+                        ),
                       ),
+                  ],
+                );
+                // Always in a column, so that the field stays the same one and
+                // keeps the keyboard it has opened.
+                return Column(
+                  children: [
+                    Expanded(child: page),
+                    if (footer != null && isLifted && box.maxHeight >= 320)
+                      _Footer(room: 12, child: footer),
                   ],
                 );
               },
@@ -593,9 +640,12 @@ class _BackButton extends StatelessWidget {
 
 /// What scrolls fades out behind the buttons at the bottom.
 class _Footer extends StatelessWidget {
-  const _Footer({required this.child});
+  const _Footer({required this.child, this.room = 22, super.key});
 
   final Widget child;
+
+  /// Between the buttons and what is below them.
+  final double room;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -604,7 +654,7 @@ class _Footer extends StatelessWidget {
     ),
     child: SafeArea(
       top: false,
-      minimum: const EdgeInsets.only(bottom: 22),
+      minimum: EdgeInsets.only(bottom: room),
       child: Align(
         alignment: Alignment.bottomCenter,
         heightFactor: 1,
@@ -620,16 +670,37 @@ class _Footer extends StatelessWidget {
   );
 }
 
-class _LowFade extends StatelessWidget {
-  const _LowFade();
+/// Lets the page end softly. On a low screen the hero can reach down here. It
+/// then fades into the dark, because a light page would lie on it like fog.
+class _LowFade extends CustomPainter {
+  _LowFade({
+    required this.palette,
+    required this.pageBelowHero,
+    required Listenable repaint,
+  }) : super(repaint: repaint);
+
+  static const height = 60.0;
+
+  final Palette palette;
+
+  /// How much of the page shows between the hero and the end of the screen.
+  final ValueGetter<double> pageBelowHero;
 
   @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: Palette.of(context).bottomFade(solidAt: 0.8),
-      ),
-      child: const SizedBox(height: 60, width: double.infinity),
-    ),
-  );
+  void paint(Canvas canvas, Size size) {
+    // Gone halfway, where the end of the hero passes through.
+    final light = (pageBelowHero() / (height / 2) - 1).clamp(-1.0, 1.0);
+    final ends = light < 0 ? palette.hero : palette;
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..color = Color.fromRGBO(0, 0, 0, light.abs())
+        ..shader = ends
+            .bottomFade(solidAt: 0.8)
+            .createShader(Offset.zero & size),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_LowFade old) => true;
 }

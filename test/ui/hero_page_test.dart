@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -174,6 +175,95 @@ void main() {
       tester.getBottomLeft(find.text('Row 19')).dy,
       lessThan(tester.getTopLeft(find.byType(FilledButton)).dy),
     );
+  });
+
+  testWidgets(
+    'a light page does not lie like fog on a hero that reaches down',
+    (tester) async {
+      final picture = GlobalKey();
+      await pump(
+        tester,
+        RepaintBoundary(
+          key: picture,
+          child: HeroPage(
+            title: 'April',
+            leading: const SizedBox(width: 48),
+            hero: const SizedBox(height: 900),
+            slivers: [rows(30)],
+          ),
+        ),
+      );
+      Future<double> lowest() async {
+        final box =
+            picture.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
+        final bytes = await tester.runAsync(() async {
+          final image = await box.toImage();
+          return image.toByteData();
+        });
+        // The middle of the last row of dots.
+        final at = (639 * 320 + 160) * 4;
+        return Color.fromARGB(
+          255,
+          bytes!.getUint8(at),
+          bytes.getUint8(at + 1),
+          bytes.getUint8(at + 2),
+        ).computeLuminance();
+      }
+
+      expect(await lowest(), lessThan(0.05));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
+      await tester.pumpAndSettle();
+      expect(await lowest(), greaterThan(0.7));
+    },
+  );
+
+  testWidgets('buttons in front of the hero wear its colours', (tester) async {
+    await pump(
+      tester,
+      HeroPage(
+        title: 'April',
+        hero: const SizedBox(height: 700),
+        footer: FilledButton(onPressed: () {}, child: const Text('Start')),
+        slivers: [rows(30)],
+      ),
+    );
+    await tester.pumpAndSettle();
+    Palette worn() => Palette.of(tester.element(find.text('Start')));
+    expect(worn(), Palette.day.hero);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(worn(), Palette.day);
+  });
+
+  testWidgets('a lifted button stays above the keyboard', (tester) async {
+    HeroPage page({required bool lifts}) => HeroPage(
+      title: 'Colour',
+      liftsFooter: lifts,
+      footer: FilledButton(onPressed: () {}, child: const Text('Save')),
+      slivers: const [SliverToBoxAdapter(child: TextField())],
+    );
+    double end() => tester.getBottomLeft(find.byType(FilledButton)).dy;
+
+    await pump(tester, page(lifts: true));
+    await tester.tap(find.byType(TextField));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+    await tester.pumpAndSettle();
+    expect(end(), lessThanOrEqualTo(640 - 260));
+    // Moving the button must not close the keyboard again.
+    expect(
+      tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .widget
+          .focusNode
+          .hasFocus,
+      isTrue,
+    );
+
+    await pump(tester, page(lifts: false));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+    await tester.pumpAndSettle();
+    expect(end(), greaterThan(640 - 260));
   });
 
   testWidgets('can be pulled down', (tester) async {

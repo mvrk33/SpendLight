@@ -88,6 +88,7 @@ class _MonthLayoutScreenState extends ConsumerState<MonthLayoutScreen> {
                   count: layout.order.length,
                   onMove: move,
                   name: name,
+                  isOne: true,
                 ),
               ],
             );

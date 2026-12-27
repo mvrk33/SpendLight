@@ -13,6 +13,7 @@ import '../../ui/dates.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
 import '../../ui/money_text.dart';
 import '../../ui/money_tint.dart';
@@ -46,13 +47,15 @@ class RemindersScreen extends ConsumerWidget {
     ).format(context);
 
     Future<void> turn(bool on) async {
+      // The page may be gone before the phone has been answered.
+      final container = ProviderScope.containerOf(context, listen: false);
       await store.setReminders(settings.change(isOn: on));
       if (!on) return;
       await scheduler.ask();
-      ref.invalidate(reminderStatusProvider);
+      container.invalidate(reminderStatusProvider);
     }
 
-    final now = DateTime.now();
+    final now = ref.watch(clockProvider)();
     final isPast = settings.minuteOfDay <= now.hour * 60 + now.minute;
     final next = input
         ?.plan(settings, today)
@@ -150,11 +153,14 @@ class RemindersScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(15, 8, 15, 8),
         child: Wrap(
           spacing: 8,
+          // Large ones have no room of their own around them.
+          runSpacing: hasLargeText(context) ? 8 : 0,
           children: [
             for (final days in ReminderSettings.choices)
               FilterChip(
                 label: Text(
-                  days == 0 ? texts.onTheDay : texts.daysBefore(days),
+                  days == 0 ? texts.onTheDay : texts.daysShort(days),
+                  semanticsLabel: days == 0 ? null : texts.daysBefore(days),
                 ),
                 // The fill says it, and the chips keep their width.
                 showCheckmark: false,

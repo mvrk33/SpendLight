@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -64,7 +66,7 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
             child: _Bar(
               layout: layout,
               isLeftHanded: isLeftHanded,
@@ -106,6 +108,7 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
                   count: layout.tabs.length,
                   onMove: move,
                   name: name,
+                  isOne: true,
                 ),
               ],
             );
@@ -214,6 +217,7 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final line = Palette.of(context).line;
+    final screen = math.min(MediaQuery.widthOf(context), 480.0);
     const corner = BorderRadius.all(Radius.circular(Radii.card));
     return ExcludeSemantics(
       child: ExcludeFocus(
@@ -238,16 +242,28 @@ class _Bar extends StatelessWidget {
                       removeLeft: true,
                       removeRight: true,
                       removeBottom: true,
-                      child: NavBar(
-                        tabs: [
-                          (icon: AppIcon.gauge, name: texts.tabMonth),
-                          for (final tab in layout.tabs)
-                            (icon: tabIcon(tab), name: tabName(texts, tab)),
-                        ],
-                        selected: 0,
-                        onSelected: (_) {},
-                        onAdd: () {},
-                        isLeftHanded: isLeftHanded,
+                      // As wide as on this phone and then a little smaller,
+                      // so that the names have the room they will have.
+                      child: LayoutBuilder(
+                        builder: (context, box) => FittedBox(
+                          child: SizedBox(
+                            width: math.max(box.maxWidth, screen),
+                            child: NavBar(
+                              tabs: [
+                                (icon: AppIcon.gauge, name: texts.tabMonth),
+                                for (final tab in layout.tabs)
+                                  (
+                                    icon: tabIcon(tab),
+                                    name: tabName(texts, tab),
+                                  ),
+                              ],
+                              selected: 0,
+                              onSelected: (_) {},
+                              onAdd: () {},
+                              isLeftHanded: isLeftHanded,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
