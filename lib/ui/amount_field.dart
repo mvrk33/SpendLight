@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'icons.dart';
 import 'money_format.dart';
 
 /// A form field for an amount. Refuses unclear text instead of rounding it.
@@ -32,7 +33,7 @@ class AmountField extends StatelessWidget {
   /// Allows an empty field.
   final bool isOptional;
   final String? helper;
-  final IconData? icon;
+  final AppIcon? icon;
   final ValueChanged<String>? onChanged;
 
   @override
@@ -49,7 +50,7 @@ class AmountField extends StatelessWidget {
       labelText: label,
       errorMaxLines: 3,
       helperText: helper,
-      prefixIcon: icon == null ? null : Icon(icon),
+      prefixIcon: icon == null ? null : LineIcon(icon!),
     ),
     autovalidateMode: AutovalidateMode.onUserInteractionIfError,
     validator: (text) {

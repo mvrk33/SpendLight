@@ -1,7 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import 'icons.dart';
 
 String goalTypeName(Texts texts, GoalType type) => switch (type) {
   GoalType.need => texts.goalNeed,
@@ -12,11 +11,11 @@ String goalTypeName(Texts texts, GoalType type) => switch (type) {
   GoalType.yearly => texts.goalYearly,
 };
 
-IconData goalIcon(GoalType type) => switch (type) {
-  GoalType.need => Icons.home_repair_service_outlined,
-  GoalType.want => Icons.star_outline,
-  GoalType.gift => Icons.card_giftcard_outlined,
-  GoalType.trip => Icons.flight_outlined,
-  GoalType.emergency => Icons.umbrella_outlined,
-  GoalType.yearly => Icons.event_repeat_outlined,
+AppIcon goalIcon(GoalType type) => switch (type) {
+  GoalType.need => AppIcon.wrench,
+  GoalType.want => AppIcon.star,
+  GoalType.gift => AppIcon.gift,
+  GoalType.trip => AppIcon.plane,
+  GoalType.emergency => AppIcon.umbrella,
+  GoalType.yearly => AppIcon.repeat,
 };

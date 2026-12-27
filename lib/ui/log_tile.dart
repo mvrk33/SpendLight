@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import 'icons.dart';
 import 'money_text.dart';
 import 'money_format.dart';
 import 'large_text.dart';
@@ -34,7 +35,7 @@ class LogTile extends StatelessWidget {
 
   /// The name and icon of the category.
   final String? category;
-  final IconData? icon;
+  final AppIcon? icon;
 
   /// What a goal paid, or got back.
   final int fromGoal;
@@ -99,11 +100,11 @@ class LogTile extends StatelessWidget {
     );
     return ListTile(
       onTap: onTap,
-      leading: Icon(switch (kind) {
-        LogKind.moneyBack => Icons.undo_outlined,
-        LogKind.income => Icons.south_west_outlined,
-        LogKind.setAside || LogKind.takeOut => Icons.flag_outlined,
-        _ => icon,
+      leading: LineIcon(switch (kind) {
+        LogKind.moneyBack => AppIcon.undo,
+        LogKind.income => AppIcon.incoming,
+        LogKind.setAside || LogKind.takeOut => AppIcon.flag,
+        _ => icon ?? AppIcon.dots,
       }, color: Palette.of(context).muted),
       title: Text(title, style: styles.bodyLarge),
       subtitle: placed.subtitle,

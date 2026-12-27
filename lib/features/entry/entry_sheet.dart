@@ -18,6 +18,7 @@ import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/category_look.dart';
+import '../../ui/icons.dart';
 import '../../ui/dates.dart';
 import '../../ui/goal_field.dart';
 import '../../ui/keypad.dart';
@@ -660,7 +661,7 @@ class _CategoryGrid extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
+                        LineIcon(
                           categoryIcon(
                             icon: category.icon,
                             builtIn: category.builtIn,

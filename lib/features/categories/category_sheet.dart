@@ -6,6 +6,7 @@ import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../ui/category_look.dart';
+import '../../ui/icons.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 
@@ -201,7 +202,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
                               : Colors.transparent,
                         ),
                       ),
-                      icon: Icon(value),
+                      icon: LineIcon(value),
                       tooltip: '${texts.icon}: ${iconName(texts, key)}',
                     ),
                 ],

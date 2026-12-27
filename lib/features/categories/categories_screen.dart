@@ -7,6 +7,7 @@ import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../ui/category_look.dart';
+import '../../ui/icons.dart';
 import '../../ui/move_handle.dart';
 
 class CategoriesScreen extends ConsumerWidget {
@@ -39,7 +40,7 @@ class CategoriesScreen extends ConsumerWidget {
       key: ValueKey(category.id),
       onTap: () => context.push('/categories/item/${category.id}'),
       contentPadding: const EdgeInsets.only(left: 16, right: 4),
-      leading: Icon(
+      leading: LineIcon(
         categoryIcon(icon: category.icon, builtIn: category.builtIn),
       ),
       title: Text(

@@ -13,6 +13,7 @@ import '../../ui/large_text.dart';
 import '../../ui/beam.dart';
 import '../../ui/dates.dart';
 import '../../ui/goal_look.dart';
+import '../../ui/icons.dart';
 import '../../ui/sheet.dart';
 import 'goal_tile.dart';
 
@@ -160,7 +161,7 @@ class GoalScreen extends ConsumerWidget {
                 Row(
                   spacing: 8,
                   children: [
-                    Icon(goalIcon(goal.type), size: 20),
+                    LineIcon(goalIcon(goal.type), size: 20),
                     Flexible(
                       child: Text(
                         goalTypeName(texts, goal.type),

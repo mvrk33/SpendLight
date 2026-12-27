@@ -8,6 +8,7 @@ import '../../ui/money_text.dart';
 import '../../ui/beam.dart';
 import '../../ui/dates.dart';
 import '../../ui/goal_look.dart';
+import '../../ui/icons.dart';
 import '../../ui/money_format.dart';
 
 /// What the plan means for a goal, in one sentence.
@@ -61,7 +62,7 @@ class GoalTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.only(left: 16, right: 4),
-      leading: Icon(goalIcon(view.goal.type)),
+      leading: LineIcon(goalIcon(view.goal.type)),
       title: Text(view.goal.name, style: styles.bodyLarge),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
