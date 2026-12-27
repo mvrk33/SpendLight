@@ -11,7 +11,6 @@ import '../../ui/dates.dart';
 import '../../ui/fact_row.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
-import '../../ui/problem_text.dart';
 import '../../ui/text_styles.dart';
 import 'backup_path.dart';
 import 'page_parts.dart';
@@ -43,8 +42,15 @@ class FoundBackup extends ConsumerStatefulWidget {
 }
 
 class _FoundBackupState extends ConsumerState<FoundBackup> {
+  final _scroll = ScrollController();
   var _isBusy = false;
   var _failed = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   /// During the first setup there is nothing yet that could be lost.
   bool get _hasData => !(ref.read(needsSetupProvider).value ?? false);
@@ -73,6 +79,7 @@ class _FoundBackupState extends ConsumerState<FoundBackup> {
           _isBusy = false;
           _failed = true;
         });
+        showStart(context, _scroll);
       }
       return;
     }
@@ -100,6 +107,7 @@ class _FoundBackupState extends ConsumerState<FoundBackup> {
       child: HeroPage(
         title: widget.title,
         actions: [if (_isBusy) const WorkingSign()],
+        controller: _scroll,
         space: 24,
         hero: Column(
           children: [
@@ -109,18 +117,19 @@ class _FoundBackupState extends ConsumerState<FoundBackup> {
                 to: AppIcon.phone,
                 state: _isBusy ? PathState.moving : PathState.off,
               ),
+              problem: _failed ? texts.restoreFailed : null,
             ),
-            if (_failed)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: ProblemText(texts.restoreFailed),
-              ),
+            if (_failed) const SizedBox(height: 16),
             _Holding(
               label: texts.restoreFound,
-              title: texts.restoreSaved(
-                momentName(context, found.createdAt.toLocal()),
+              title: texts.restoreHereSummary(found.months, found.entries),
+              text: texts.restoreSaved(
+                recentMomentName(
+                  context,
+                  found.createdAt.toLocal(),
+                  ref.watch(todayProvider),
+                ),
               ),
-              text: texts.restoreHereSummary(found.months, found.entries),
             ),
           ],
         ),

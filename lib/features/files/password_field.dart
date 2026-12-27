@@ -4,6 +4,7 @@ import '../../domain/cloud_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/cards.dart';
 import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
 import '../../ui/problem_text.dart';
 
 /// Hidden until the eye is tapped. The phone must not swap a typed quote or dash
@@ -17,6 +18,7 @@ class PasswordField extends StatefulWidget {
     this.validator,
     this.action,
     this.onSubmitted,
+    this.autofocus = false,
     super.key,
   });
 
@@ -29,6 +31,7 @@ class PasswordField extends StatefulWidget {
   /// The key at the corner of the keyboard.
   final TextInputAction? action;
   final VoidCallback? onSubmitted;
+  final bool autofocus;
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -42,6 +45,10 @@ class _PasswordFieldState extends State<PasswordField> {
     final texts = Texts.of(context);
     return TextFormField(
       controller: widget.controller,
+      autofocus: widget.autofocus,
+      scrollPadding: widget.action == TextInputAction.next
+          ? const EdgeInsets.all(20)
+          : roomForButton(context),
       obscureText: !_isShown,
       enableSuggestions: false,
       enableIMEPersonalizedLearning: false,
@@ -58,8 +65,9 @@ class _PasswordFieldState extends State<PasswordField> {
         // Large text gets a little smaller rather than losing its end.
         label: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.label)),
         helperText: widget.helper,
-        helperMaxLines: 3,
-        errorMaxLines: 3,
+        // As many as large text needs on a small phone.
+        helperMaxLines: 6,
+        errorMaxLines: 6,
         suffixIcon: IconButton(
           onPressed: () => setState(() => _isShown = !_isShown),
           icon: LineIcon(_isShown ? AppIcon.eyeOff : AppIcon.eye),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../ui/palette.dart';
 import '../../ui/text_styles.dart';
 
 /// Turns while something is going on. It stands in the title row, which never
@@ -27,11 +28,27 @@ class WorkingSign extends StatelessWidget {
   );
 }
 
+/// Moves a page back to its start, where it says what went wrong. Without that,
+/// a button further down would seem to do nothing.
+void showStart(BuildContext context, ScrollController scroll) {
+  if (!scroll.hasClients || scroll.offset <= 0) return;
+  if (MediaQuery.disableAnimationsOf(context)) {
+    scroll.jumpTo(0);
+  } else {
+    scroll.animateTo(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
+}
+
 /// The start of a page, in its ink room: a picture, what it is about, and what
 /// can be done.
 class PageStart extends StatelessWidget {
   const PageStart({
     this.picture,
+    this.problem,
     this.title,
     this.text,
     this.children = const [],
@@ -39,6 +56,10 @@ class PageStart extends StatelessWidget {
   });
 
   final Widget? picture;
+
+  /// What went wrong. Before the words, so that it is in sight with large text
+  /// as well.
+  final String? problem;
   final String? title;
   final String? text;
   final List<Widget> children;
@@ -54,6 +75,10 @@ class PageStart extends StatelessWidget {
           if (picture case final picture?) ...[
             picture,
             const SizedBox(height: 16),
+          ],
+          if (problem case final problem?) ...[
+            CentredProblem(problem),
+            if (title != null || text != null) const SizedBox(height: 14),
           ],
           if (title case final title?)
             Semantics(
@@ -78,6 +103,24 @@ class PageStart extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What went wrong, in the middle of the start of a page.
+class CentredProblem extends StatelessWidget {
+  const CentredProblem(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: TextStyles.of(context).body
+          .copyWith(color: Palette.of(context).over),
+    ),
+  );
 }
 
 /// A title, what it is for, and the card it is about.

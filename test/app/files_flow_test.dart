@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -9,6 +10,7 @@ import 'package:spendlight/data/backup/sealed_box.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 
 import '../data/memory_key_vault.dart';
@@ -132,7 +134,7 @@ void main() {
     );
     await open(tester, db);
     await openFiles(tester);
-    expect(find.textContaining('Undo the restore of'), findsNothing);
+    expect(find.text('Undo the restore'), findsNothing);
     files.next = (name: 'my.slbackup', bytes: backup);
     await tapText(tester, 'Check or restore a file');
     await tapText(tester, 'Choose a file');
@@ -141,17 +143,17 @@ void main() {
     await settleForReal(tester, () => shows('On this phone now'));
     expect(find.textContaining('undo it for 30 days'), findsOneWidget);
     await start(tester, 'Restore');
-    await settleForReal(tester, () => shows('Undo the restore of'));
+    await settleForReal(tester, () => shows('Undo the restore'));
     expect(
       (await db.select(db.entries).get()).any((e) => e.note == 'Only here'),
       isFalse,
     );
 
-    await reachAndTap(tester, find.textContaining('Undo the restore of'));
-    await start(tester, 'Undo the last restore');
+    await reachAndTap(tester, find.text('Undo the restore'));
+    await start(tester, 'Undo the restore');
     await settleForReal(tester, () => shows('Restore undone'));
     expect((await db.select(db.entries).get()).single.note, 'Only here');
-    expect(find.textContaining('Undo the restore of'), findsNothing);
+    expect(find.text('Undo the restore'), findsNothing);
   });
 
   testWidgets('other files are refused politely', (tester) async {
@@ -191,7 +193,7 @@ void main() {
     await tapText(tester, 'Import a CSV file');
     await tapText(tester, 'Choose a file');
     expect(find.textContaining('exported from Spendlight'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Import a CSV file'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Import'));
     await tester.pump();
     await settleForReal(tester, () => shows('0 added'));
     expect(find.textContaining('0 added'), findsOneWidget);
@@ -333,10 +335,154 @@ void main() {
     await tapText(tester, 'Choose a file');
     expect(find.text('Import 1 entry'), findsOneWidget);
     // The date column, which comes first.
+    final handle = tester.ensureSemantics();
     await reachAndTap(tester, find.text('Date').last);
+    expect(
+      tester.getSemantics(find.text('13/04/2027')),
+      isSemantics(label: 'Date\n13/04/2027', isSelected: true, isButton: true),
+    );
+    await expectAccessible(tester);
+    handle.dispose();
     await tapText(tester, 'Not in this file');
     expect(find.textContaining('to go on'), findsOneWidget);
     expect(find.textContaining('Import 1'), findsNothing);
+  });
+
+  testWidgets('another file can be chosen, and a bad one changes nothing', (
+    tester,
+  ) async {
+    await open(tester, memoryDatabase());
+    await openFiles(tester);
+    ({String name, Uint8List bytes}) file(String name, String text) =>
+        (name: name, bytes: Uint8List.fromList(utf8.encode(text)));
+    files.next = file('a.csv', 'Date,,Amount\n13/04/2027,Tea,-20\n');
+    await tapText(tester, 'Import a CSV file');
+    await tapText(tester, 'Choose a file');
+    expect(find.text('a.csv'), findsOneWidget);
+    // A column without a name still can be told from the others.
+    await reachAndTap(tester, find.text('Note'));
+    expect(find.text('Column 2'), findsOneWidget);
+    expect(find.text('Tea'), findsOneWidget);
+    await tapText(tester, 'Column 2');
+    await reachAndTap(tester, find.text('Choose another file').hitTestable());
+    expect(find.text('Import 1 entry'), findsOneWidget);
+
+    files.next = file('letter.csv', 'hello');
+    await reachAndTap(tester, find.text('Choose another file'));
+    expect(
+      find.textContaining('could not be read as a CSV').hitTestable(),
+      findsOneWidget,
+    );
+    expect(find.text('a.csv'), findsOneWidget);
+    expect(find.text('Import 1 entry'), findsOneWidget);
+
+    files.next = file(
+      'b.csv',
+      'Date;Betrag\n13.04.2027;-20,50\n14.04.2027;-1.030,00\n',
+    );
+    await reachAndTap(tester, find.text('Choose another file'));
+    expect(find.text('b.csv'), findsOneWidget);
+    expect(find.text('Import 2 entries'), findsOneWidget);
+    expect(find.textContaining('could not be read'), findsNothing);
+  });
+
+  testWidgets('hidden amounts stay hidden while importing', (tester) async {
+    final db = memoryDatabase();
+    await SettingsStore(db).setHideAmounts(true);
+    await open(tester, db);
+    await openFiles(tester);
+    files.next = (
+      name: 'a.csv',
+      bytes: Uint8List.fromList(
+        utf8.encode('Date,Details,Amount\n13/04/2027,Tea,-4321\n'),
+      ),
+    );
+    await tapText(tester, 'Import a CSV file');
+    await tapText(tester, 'Choose a file');
+    expect(find.text('Tea'), findsOneWidget);
+    await reachAndTap(tester, find.text('Category'));
+    expect(find.text('Amount'), findsWidgets);
+    expect(find.textContaining('4321'), findsNothing);
+    expect(find.textContaining('4,321'), findsNothing);
+  });
+
+  testWidgets('an import that fails says so in sight', (tester) async {
+    final db = memoryDatabase();
+    await open(tester, db);
+    await db.customStatement(
+      'CREATE TRIGGER full BEFORE INSERT ON entries '
+      "BEGIN SELECT RAISE(ABORT, 'full'); END",
+    );
+    await openFiles(tester);
+    files.next = (
+      name: 'a.csv',
+      bytes: Uint8List.fromList(
+        utf8.encode('Date,Text,Amount\n13/04/2027,Tea,-20\n'),
+      ),
+    );
+    await tapText(tester, 'Import a CSV file');
+    await tapText(tester, 'Choose a file');
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Import 1 entry'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('could not be read').hitTestable(),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the page stays until the phone has asked where to save', (
+    tester,
+  ) async {
+    final slow = _SlowFiles();
+    files = slow;
+    await open(tester, memoryDatabase());
+    await openFiles(tester);
+    await tapText(tester, 'Save a backup file');
+    for (final field in [0, 1]) {
+      await tester.enterText(find.byType(TextFormField).at(field), password);
+    }
+    await tester.tap(find.widgetWithText(FilledButton, 'Save a backup file'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Back'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    for (var i = 0; i < 200 && !slow.isAsked; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    slow.answer.complete(true);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNothing);
+    expect(find.textContaining('Backup saved'), findsOneWidget);
+  });
+
+  testWidgets('the keyboard leaves the field and its button in sight', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      DatabaseOpened(memoryDatabase(), isNew: false),
+      files: files,
+      vault: vault,
+      safetyFolder: folder,
+      size: const Size(360, 640) * 2.625,
+    );
+    await openFiles(tester);
+    await tapText(tester, 'Save a backup file');
+    final field = find.byType(TextFormField).last;
+    await tester.showKeyboard(field);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260 * 2.625);
+    await tester.pumpAndSettle();
+    final button = find.widgetWithText(FilledButton, 'Save a backup file');
+    expect(field.hitTestable(), findsOneWidget);
+    expect(button.hitTestable(), findsOneWidget);
+    expect(tester.getBottomLeft(button).dy, lessThanOrEqualTo(640 - 260));
   });
 
   testWidgets('erasing says what stays and wants the word', (tester) async {
@@ -369,4 +515,16 @@ void main() {
     expect(await totals(db), hasLength(2));
     await db.close();
   });
+}
+
+/// The phone's own page for saving, which stays open until it is answered.
+class _SlowFiles extends FakeFiles {
+  final answer = Completer<bool>();
+  var isAsked = false;
+
+  @override
+  Future<bool> save(String name, Uint8List bytes, String mimeType) {
+    isAsked = true;
+    return answer.future;
+  }
 }

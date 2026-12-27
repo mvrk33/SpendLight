@@ -2022,6 +2022,12 @@ abstract class Texts {
   /// **'Choose a backup file made by Spendlight. You will see what is in it before anything changes.'**
   String get restorePickBody;
 
+  /// No description provided for @restoreLookFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'You will see what is in it before anything changes.'**
+  String get restoreLookFirst;
+
   /// No description provided for @restoreStepFile.
   ///
   /// In en, this message translates to:
@@ -2097,7 +2103,7 @@ abstract class Texts {
   /// No description provided for @restoreUndo.
   ///
   /// In en, this message translates to:
-  /// **'Undo the last restore'**
+  /// **'Undo the restore'**
   String get restoreUndo;
 
   /// No description provided for @restoreUndoBody.
@@ -2193,8 +2199,14 @@ abstract class Texts {
   /// No description provided for @importFirst.
   ///
   /// In en, this message translates to:
-  /// **'The first ones'**
+  /// **'The first entries'**
   String get importFirst;
+
+  /// No description provided for @importNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importNow;
 
   /// No description provided for @importOwn.
   ///
@@ -2313,7 +2325,7 @@ abstract class Texts {
   /// No description provided for @restoreSaved.
   ///
   /// In en, this message translates to:
-  /// **'Saved {date}'**
+  /// **'Saved: {date}'**
   String restoreSaved(String date);
 
   /// No description provided for @restoreHereSummary.
@@ -2321,12 +2333,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'{months, plural, =1{1 month} other{{months} months}}, {entries, plural, =1{1 expense} other{{entries} expenses}}'**
   String restoreHereSummary(int months, int entries);
-
-  /// No description provided for @restoreUndoFrom.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo the restore of {date}'**
-  String restoreUndoFrom(String date);
 
   /// No description provided for @importColumn.
   ///
@@ -4674,17 +4680,29 @@ abstract class Texts {
   /// **'Change the backup password'**
   String get cloudChange;
 
+  /// No description provided for @cloudNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get cloudNewPassword;
+
   /// No description provided for @cloudChanged.
   ///
   /// In en, this message translates to:
   /// **'Backup password changed'**
   String get cloudChanged;
 
-  /// No description provided for @cloudChangeBody.
+  /// No description provided for @cloudChangeOpens.
   ///
   /// In en, this message translates to:
-  /// **'All your backups then open with the new one, and no longer with the old one. If somebody else knows the old one, delete the cloud backup and start a new one instead.'**
-  String get cloudChangeBody;
+  /// **'All your backups then open with the new one, and no longer with the old one.'**
+  String get cloudChangeOpens;
+
+  /// No description provided for @cloudChangeKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'If somebody else knows the old one, delete the cloud backup and start a new one instead.'**
+  String get cloudChangeKnown;
 
   /// No description provided for @cloudTurnOff.
   ///
@@ -4835,6 +4853,30 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'That did not work. Try again.'**
   String get cloudFailed;
+
+  /// No description provided for @cloudSeeWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'See what to do'**
+  String get cloudSeeWhat;
+
+  /// No description provided for @cloudLastWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {moment}'**
+  String cloudLastWhen(String moment);
+
+  /// No description provided for @momentToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {time}'**
+  String momentToday(String time);
+
+  /// No description provided for @momentYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday, {time}'**
+  String momentYesterday(String time);
 
   /// No description provided for @fromGoogle.
   ///

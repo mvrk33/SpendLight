@@ -167,6 +167,11 @@ class _HeroPageState extends State<HeroPage>
     final hasBack =
         widget.leading != null || (ModalRoute.canPopOf(context) ?? false);
     final ground = _Ground(palette: palette, scene: widget.scene);
+    // Then the keyboard ends the page, and a fade would lie on the field.
+    final isTyping =
+        hasBack &&
+        widget.footer == null &&
+        MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return AnnotatedRegion(
       value: barIconsFor(palette.hero),
@@ -228,7 +233,7 @@ class _HeroPageState extends State<HeroPage>
                         ),
                       ),
                     ),
-                    if (fades)
+                    if (fades && !isTyping)
                       const Align(
                         alignment: Alignment.bottomCenter,
                         child: _LowFade(),

@@ -793,6 +793,7 @@
   "restorePick": "Choose a file",
   "restorePickOther": "Choose another file",
   "restorePickBody": "Choose a backup file made by Spendlight. You will see what is in it before anything changes.",
+  "restoreLookFirst": "You will see what is in it before anything changes.",
   "restoreStepFile": "The backup file",
   "restoreStepPassword": "Its password",
   "restoreStepLook": "See what is in it",
@@ -805,7 +806,7 @@
   "restoreHere": "On this phone now",
   "restoreReplaces": "Restoring replaces what is on this phone. You can undo it for 30 days.",
   "restoreDone": "Backup restored",
-  "restoreUndo": "Undo the last restore",
+  "restoreUndo": "Undo the restore",
   "restoreUndoBody": "This brings back what was on this phone before. Anything entered since the restore is lost.",
   "restoreUndone": "Restore undone",
   "haveBackup": "I have a backup",
@@ -821,7 +822,8 @@
   "importNew": "To import",
   "importHere": "Already here",
   "importBad": "Unreadable",
-  "importFirst": "The first ones",
+  "importFirst": "The first entries",
+  "importNow": "Import",
   "importOwn": "This file was exported from Spendlight. Anything that is already here is left as it is.",
   "importColumns": "What do the columns mean?",
   "importNone": "Not in this file",
@@ -841,7 +843,7 @@
   "importTooLarge": "This file is too large.",
   "importBrokenOff": "The import was interrupted and nothing was added. Try again.",
   "importOtherMonths": "In this file, months start on another day than here. Set the same start day first, or restore a backup file instead.",
-  "restoreSaved": "Saved {date}",
+  "restoreSaved": "Saved: {date}",
   "@restoreSaved": {
     "placeholders": {
       "date": {
@@ -857,14 +859,6 @@
       },
       "entries": {
         "type": "int"
-      }
-    }
-  },
-  "restoreUndoFrom": "Undo the restore of {date}",
-  "@restoreUndoFrom": {
-    "placeholders": {
-      "date": {
-        "type": "String"
       }
     }
   },
@@ -2034,8 +2028,10 @@
   "cloudCopyGone": "A newer backup has taken its place. Choose again.",
   "cloudCopyDamaged": "This backup could not be opened. Choose another one.",
   "cloudChange": "Change the backup password",
+  "cloudNewPassword": "New password",
   "cloudChanged": "Backup password changed",
-  "cloudChangeBody": "All your backups then open with the new one, and no longer with the old one. If somebody else knows the old one, delete the cloud backup and start a new one instead.",
+  "cloudChangeOpens": "All your backups then open with the new one, and no longer with the old one.",
+  "cloudChangeKnown": "If somebody else knows the old one, delete the cloud backup and start a new one instead.",
   "cloudTurnOff": "Turn off on this phone",
   "cloudTurnOffBody": "This phone makes no more backups. What is in the cloud stays, and you can turn it on again with your backup password.",
   "cloudDelete": "Delete the cloud backup",
@@ -2061,6 +2057,31 @@
   "cloudUnsurePassword": "The connection broke at a bad moment. The old or the new password may count now. Change it once more, and only then write it down.",
   "cloudWrongAccount": "That is another Google account. To change it, turn off the backup on this phone first.",
   "cloudFailed": "That did not work. Try again.",
+  "cloudSeeWhat": "See what to do",
+  "cloudLastWhen": "Last backup: {moment}",
+  "@cloudLastWhen": {
+    "placeholders": {
+      "moment": {
+        "type": "String"
+      }
+    }
+  },
+  "momentToday": "Today, {time}",
+  "@momentToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "momentYesterday": "Yesterday, {time}",
+  "@momentYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "fromGoogle": "Get it from Google",
   "eraseFilesStay": "Backup files you have saved stay where they are.",
   "eraseCloudStays": "Your backups in the cloud stay, and so do backup files. To delete the cloud backup too, do that first under Backup and files.",

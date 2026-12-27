@@ -117,7 +117,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
             to: AppIcon.phone,
             state: _isBusy && file != null ? PathState.moving : PathState.off,
           ),
-          text: texts.restorePickBody,
+          text: file == null ? texts.restorePickBody : texts.restoreLookFirst,
         ),
         slivers: [
           SliverToBoxAdapter(
@@ -138,6 +138,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
                         PasswordField(
                           controller: _password,
                           label: texts.password,
+                          autofocus: true,
                           onSubmitted: _open,
                         ),
                         const SizedBox(height: 14),

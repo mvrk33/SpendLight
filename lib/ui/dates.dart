@@ -50,3 +50,14 @@ String dayName(BuildContext context, Day day, Day today) {
 /// A date with its year and the time, for backups.
 String momentName(BuildContext context, DateTime moment) =>
     DateFormat.yMMMd(_locale(context)).add_jm().format(moment);
+
+/// The same in fewer words for today and yesterday, where most backups are from.
+String recentMomentName(BuildContext context, DateTime moment, Day today) {
+  final texts = Texts.of(context);
+  final time = DateFormat.jm(_locale(context)).format(moment);
+  return switch (today.daysSince(Day.of(moment))) {
+    0 => texts.momentToday(time),
+    1 => texts.momentYesterday(time),
+    _ => momentName(context, moment),
+  };
+}

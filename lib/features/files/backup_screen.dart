@@ -81,35 +81,39 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    return Form(
-      key: _form,
-      child: HeroPage(
-        title: texts.backupSave,
-        actions: [if (_isBusy) const WorkingSign()],
-        space: 24,
-        hero: PageStart(
-          picture: BackupPath(
-            to: AppIcon.file,
-            state: _isBusy ? PathState.moving : PathState.off,
+    // The phone would otherwise ask where to save it on some other page.
+    return PopScope(
+      canPop: !_isBusy,
+      child: Form(
+        key: _form,
+        child: HeroPage(
+          title: texts.backupSave,
+          actions: [if (_isBusy) const WorkingSign()],
+          space: 24,
+          hero: PageStart(
+            picture: BackupPath(
+              to: AppIcon.file,
+              state: _isBusy ? PathState.moving : PathState.off,
+            ),
+            text: texts.backupPasswordBody,
           ),
-          text: texts.backupPasswordBody,
-        ),
-        slivers: [
-          SliverToBoxAdapter(
-            child: PasswordCard(
-              problem: _failed ? texts.fileFailed : null,
-              button: MainButton(
-                _isBusy ? texts.encrypting : texts.backupSave,
-                onPressed: _isBusy ? null : _save,
-              ),
-              child: NewPasswordFields(
-                controller: _password,
-                label: texts.password,
-                onSubmitted: _save,
+          slivers: [
+            SliverToBoxAdapter(
+              child: PasswordCard(
+                problem: _failed ? texts.fileFailed : null,
+                button: MainButton(
+                  _isBusy ? texts.encrypting : texts.backupSave,
+                  onPressed: _isBusy ? null : _save,
+                ),
+                child: NewPasswordFields(
+                  controller: _password,
+                  label: texts.password,
+                  onSubmitted: _save,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

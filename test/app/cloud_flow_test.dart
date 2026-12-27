@@ -79,6 +79,8 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await reachAndTap(tester, find.text('Backup and files'));
+    await tester.ensureVisible(find.textContaining(row));
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining(row));
     await tester.pump();
     // The page asks Google as soon as it is there.
@@ -395,9 +397,9 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     // The page looks for the copy again, among real files.
-    await settleForReal(tester, () => shows('Undo the restore of'));
-    await reachAndTap(tester, find.textContaining('Undo the restore of'));
-    await tester.tap(find.text('Undo the last restore').last);
+    await settleForReal(tester, () => shows('Undo the restore'));
+    await reachAndTap(tester, find.text('Undo the restore'));
+    await tester.tap(find.text('Undo the restore').last);
     await tester.pump();
     await settleForReal(tester, () => shows('Restore undone'));
     expect(stateIn(vault).pause, CloudPause.otherPhone);
@@ -470,6 +472,29 @@ void main() {
       findsOneWidget,
     );
     expect(slots(), hasLength(1));
+  });
+
+  testWidgets('a sign-in that breaks off is said in sight on a small phone', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      DatabaseOpened(memoryDatabase(), isNew: false),
+      vault: MemoryKeyVault(),
+      safetyFolder: folder,
+      textScale: 2,
+      size: const Size(320, 640) * 2.625,
+      cloud: google.config,
+      account: FakeGoogleAccount(null),
+    );
+    await openCloud(tester, 'Turn on backup');
+    await tapFor(tester, 'Continue with Google', 'was not finished');
+    final problem = find.textContaining('was not finished');
+    expect(problem.hitTestable(), findsOneWidget);
+    expect(
+      tester.getBottomLeft(problem).dy,
+      lessThan(tester.getTopLeft(find.text('Continue with Google')).dy),
+    );
   });
 
   testWidgets('the app does not lock behind the page of Google', (

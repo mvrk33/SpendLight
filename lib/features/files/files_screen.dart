@@ -103,8 +103,17 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
     final texts = Texts.of(context);
     final copies = ref.watch(safetyListProvider).value ?? const [];
 
-    Widget action(AppIcon icon, String title, VoidCallback onTap) =>
-        SettingRow(icon: icon, title: title, onTap: _isBusy ? null : onTap);
+    Widget action(
+      AppIcon icon,
+      String title,
+      VoidCallback onTap, {
+      String? details,
+    }) => SettingRow(
+      icon: icon,
+      title: title,
+      details: details,
+      onTap: _isBusy ? null : onTap,
+    );
 
     return PopScope(
       canPop: !_isBusy,
@@ -136,13 +145,16 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
                       for (final copy in copies)
                         action(
                           AppIcon.undo,
-                          texts.restoreUndoFrom(
-                            momentName(context, copy.madeAt),
-                          ),
+                          texts.restoreUndo,
                           () => _confirm(
                             texts.restoreUndo,
                             texts.restoreUndoBody,
                             (texts) => _undoRestore(texts, copy.id),
+                          ),
+                          details: recentMomentName(
+                            context,
+                            copy.madeAt,
+                            ref.watch(todayProvider),
                           ),
                         ),
                     ],
@@ -197,7 +209,7 @@ class _CloudCard extends ConsumerWidget {
     final button = !hasCloud
         ? null
         : cloud.needsUser
-        ? texts.cloudLook
+        ? texts.cloudSeeWhat
         : !cloud.isOn
         ? texts.cloudStart
         : null;
@@ -228,7 +240,13 @@ class _CloudCard extends ConsumerWidget {
                     ? texts.cloudBody
                     : lastAt == null
                     ? texts.cloudNever
-                    : texts.cloudLast(momentName(context, lastAt)),
+                    : texts.cloudLastWhen(
+                        recentMomentName(
+                          context,
+                          lastAt,
+                          ref.watch(todayProvider),
+                        ),
+                      ),
                 style: styles.bodySoft.copyWith(
                   color: cloud.needsUser ? styles.ink : null,
                 ),

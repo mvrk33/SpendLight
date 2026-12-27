@@ -1171,6 +1171,10 @@ class TextsEn extends Texts {
       'Choose a backup file made by Spendlight. You will see what is in it before anything changes.';
 
   @override
+  String get restoreLookFirst =>
+      'You will see what is in it before anything changes.';
+
+  @override
   String get restoreStepFile => 'The backup file';
 
   @override
@@ -1211,7 +1215,7 @@ class TextsEn extends Texts {
   String get restoreDone => 'Backup restored';
 
   @override
-  String get restoreUndo => 'Undo the last restore';
+  String get restoreUndo => 'Undo the restore';
 
   @override
   String get restoreUndoBody =>
@@ -1263,7 +1267,10 @@ class TextsEn extends Texts {
   String get importBad => 'Unreadable';
 
   @override
-  String get importFirst => 'The first ones';
+  String get importFirst => 'The first entries';
+
+  @override
+  String get importNow => 'Import';
 
   @override
   String get importOwn =>
@@ -1327,7 +1334,7 @@ class TextsEn extends Texts {
 
   @override
   String restoreSaved(String date) {
-    return 'Saved $date';
+    return 'Saved: $date';
   }
 
   @override
@@ -1345,11 +1352,6 @@ class TextsEn extends Texts {
       one: '1 expense',
     );
     return '$_temp0, $_temp1';
-  }
-
-  @override
-  String restoreUndoFrom(String date) {
-    return 'Undo the restore of $date';
   }
 
   @override
@@ -2827,11 +2829,18 @@ class TextsEn extends Texts {
   String get cloudChange => 'Change the backup password';
 
   @override
+  String get cloudNewPassword => 'New password';
+
+  @override
   String get cloudChanged => 'Backup password changed';
 
   @override
-  String get cloudChangeBody =>
-      'All your backups then open with the new one, and no longer with the old one. If somebody else knows the old one, delete the cloud backup and start a new one instead.';
+  String get cloudChangeOpens =>
+      'All your backups then open with the new one, and no longer with the old one.';
+
+  @override
+  String get cloudChangeKnown =>
+      'If somebody else knows the old one, delete the cloud backup and start a new one instead.';
 
   @override
   String get cloudTurnOff => 'Turn off on this phone';
@@ -2922,6 +2931,24 @@ class TextsEn extends Texts {
 
   @override
   String get cloudFailed => 'That did not work. Try again.';
+
+  @override
+  String get cloudSeeWhat => 'See what to do';
+
+  @override
+  String cloudLastWhen(String moment) {
+    return 'Last backup: $moment';
+  }
+
+  @override
+  String momentToday(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String momentYesterday(String time) {
+    return 'Yesterday, $time';
+  }
 
   @override
   String get fromGoogle => 'Get it from Google';

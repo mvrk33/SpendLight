@@ -8,6 +8,7 @@ import '../../ui/cards.dart';
 import '../../ui/fact_row.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/problem_text.dart';
 import '../../ui/text_styles.dart';
@@ -32,6 +33,7 @@ class _EraseScreenState extends ConsumerState<EraseScreen> {
   }
 
   Future<void> _erase() async {
+    if (_isErasing) return;
     setState(() {
       _isErasing = true;
       _failed = false;
@@ -92,6 +94,7 @@ class _EraseScreenState extends ConsumerState<EraseScreen> {
                       autocorrect: false,
                       enableSuggestions: false,
                       enabled: !_isErasing,
+                      scrollPadding: roomForButton(context),
                       textCapitalization: TextCapitalization.characters,
                       decoration: InputDecoration(
                         // Whoever cannot read the word cannot type it.
