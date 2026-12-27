@@ -83,7 +83,7 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
         expenseId: _expense!.id,
         amount: ref.read(moneyFormatProvider).parse(_amount.text)!,
         day: _day,
-        calendar: await ref.read(calendarProvider.future),
+        calendar: await ref.read(settingsStoreProvider).calendar(),
       );
 
   Future<void> _delete(EntryRow entry) async {

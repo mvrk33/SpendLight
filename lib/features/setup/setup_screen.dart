@@ -16,7 +16,10 @@ import '../../ui/pin_pad.dart';
 /// Three short questions, each of which can be skipped. Everything is saved
 /// together at the end.
 class SetupScreen extends ConsumerStatefulWidget {
-  const SetupScreen({super.key});
+  const SetupScreen({required this.restoreScreen, super.key});
+
+  /// Opened by someone who comes from another phone.
+  final Widget restoreScreen;
 
   @override
   ConsumerState<SetupScreen> createState() => _SetupScreenState();
@@ -267,6 +270,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             _step++;
           }),
           child: Text(texts.skip),
+        ),
+        TextButton(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(builder: (context) => widget.restoreScreen),
+          ),
+          child: Text(texts.haveBackup),
         ),
       ],
     );

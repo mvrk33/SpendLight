@@ -28,7 +28,7 @@ class _MonthStartSheetState extends ConsumerState<MonthStartSheet>
       _chosen = day;
       _effect = null;
     });
-    final calendar = await ref.read(calendarProvider.future);
+    final calendar = await ref.read(settingsStoreProvider).calendar();
     final effect = await ref
         .read(ledgerStoreProvider)
         .planStartDay(day, calendar: calendar, today: _today);
@@ -41,7 +41,7 @@ class _MonthStartSheetState extends ConsumerState<MonthStartSheet>
         .read(ledgerStoreProvider)
         .changeStartDay(
           day,
-          calendar: await ref.read(calendarProvider.future),
+          calendar: await ref.read(settingsStoreProvider).calendar(),
           today: _today,
         );
     if (result is StartDayBlocked) {

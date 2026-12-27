@@ -38,7 +38,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
 
   Future<void> _load() async {
     final texts = Texts.of(context);
-    final all = await ref.read(allCategoriesProvider.future);
+    final all = await ref.read(categoryStoreProvider).all();
     final id = widget.categoryId;
     final uses = id == null
         ? 0

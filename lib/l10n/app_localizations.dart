@@ -1865,6 +1865,444 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'After it'**
   String get paidAfter;
+
+  /// No description provided for @files.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup and files'**
+  String get files;
+
+  /// No description provided for @filesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save, restore, import and export'**
+  String get filesHint;
+
+  /// No description provided for @fileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'File saved'**
+  String get fileSaved;
+
+  /// No description provided for @fileFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Nothing was changed.'**
+  String get fileFailed;
+
+  /// No description provided for @backupFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup file'**
+  String get backupFile;
+
+  /// No description provided for @backupFileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Holds everything, encrypted with a password you choose. You can keep it anywhere.'**
+  String get backupFileBody;
+
+  /// No description provided for @backupSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a backup file'**
+  String get backupSave;
+
+  /// No description provided for @backupOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Check or restore a file'**
+  String get backupOpen;
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved. Use \"Check or restore a file\" to make sure it opens.'**
+  String get backupSaved;
+
+  /// No description provided for @backupPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password for this file. Nobody can recover it, so without it the backup is lost.'**
+  String get backupPasswordBody;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Several unrelated words are strong and easy to remember'**
+  String get passwordHint;
+
+  /// No description provided for @passwordRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Password once more'**
+  String get passwordRepeat;
+
+  /// No description provided for @passwordDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passwords are different'**
+  String get passwordDiffers;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get passwordHide;
+
+  /// No description provided for @encrypting.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypting…'**
+  String get encrypting;
+
+  /// No description provided for @opening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening…'**
+  String get opening;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
+  /// No description provided for @restorePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get restorePick;
+
+  /// No description provided for @restorePickOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another file'**
+  String get restorePickOther;
+
+  /// No description provided for @restorePickBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup file made by Spendlight. You will see what is in it before anything changes.'**
+  String get restorePickBody;
+
+  /// No description provided for @restoreOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get restoreOpen;
+
+  /// No description provided for @restoreWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That password does not open this file. If you are sure it is right, the file is damaged.'**
+  String get restoreWrongPassword;
+
+  /// No description provided for @restoreNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a newer version of Spendlight. Update the app first.'**
+  String get restoreNewer;
+
+  /// No description provided for @restoreNotOurs.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a complete Spendlight backup.'**
+  String get restoreNotOurs;
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be restored. Nothing was changed.'**
+  String get restoreFailed;
+
+  /// No description provided for @restoreFound.
+  ///
+  /// In en, this message translates to:
+  /// **'In this backup'**
+  String get restoreFound;
+
+  /// No description provided for @restoreHere.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone now'**
+  String get restoreHere;
+
+  /// No description provided for @restoreReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring replaces what is on this phone. You can undo it for 30 days.'**
+  String get restoreReplaces;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored'**
+  String get restoreDone;
+
+  /// No description provided for @restoreUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the last restore'**
+  String get restoreUndo;
+
+  /// No description provided for @restoreUndoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This brings back what was on this phone before. Anything entered since the restore is lost.'**
+  String get restoreUndoBody;
+
+  /// No description provided for @restoreUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore undone'**
+  String get restoreUndone;
+
+  /// No description provided for @haveBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a backup'**
+  String get haveBackup;
+
+  /// No description provided for @csv.
+  ///
+  /// In en, this message translates to:
+  /// **'Spreadsheet file (CSV)'**
+  String get csv;
+
+  /// No description provided for @csvBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For use in other programs. It holds your months, bills and entries, but not themes or categories you have not used.'**
+  String get csvBody;
+
+  /// No description provided for @csvExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as CSV'**
+  String get csvExport;
+
+  /// No description provided for @csvImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a CSV file'**
+  String get csvImport;
+
+  /// No description provided for @csvWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not encrypted. Anyone who gets it can read it.'**
+  String get csvWarning;
+
+  /// No description provided for @importPickBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file exported from Spendlight, a bank or another app.'**
+  String get importPickBody;
+
+  /// No description provided for @importOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was exported from Spendlight. Anything that is already here is left as it is.'**
+  String get importOwn;
+
+  /// No description provided for @importColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'What do the columns mean?'**
+  String get importColumns;
+
+  /// No description provided for @importNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in this file'**
+  String get importNone;
+
+  /// No description provided for @importDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get importDate;
+
+  /// No description provided for @importOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates are written'**
+  String get importOrder;
+
+  /// No description provided for @importDayFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Day, month, year'**
+  String get importDayFirst;
+
+  /// No description provided for @importMonthFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Month, day, year'**
+  String get importMonthFirst;
+
+  /// No description provided for @importYearFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Year, month, day'**
+  String get importYearFirst;
+
+  /// No description provided for @importSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you spent is'**
+  String get importSpent;
+
+  /// No description provided for @importNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative'**
+  String get importNegative;
+
+  /// No description provided for @importPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Positive'**
+  String get importPositive;
+
+  /// No description provided for @importAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in this file'**
+  String get importAll;
+
+  /// No description provided for @importDecimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts look like'**
+  String get importDecimal;
+
+  /// No description provided for @importHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'The first row holds column names'**
+  String get importHeader;
+
+  /// No description provided for @importNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the date and amount columns to go on.'**
+  String get importNeeds;
+
+  /// No description provided for @importUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be read as a CSV file.'**
+  String get importUnreadable;
+
+  /// No description provided for @importTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large.'**
+  String get importTooLarge;
+
+  /// No description provided for @importOtherMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'In this file, months start on another day than here. Set the same start day first, or restore a backup file instead.'**
+  String get importOtherMonths;
+
+  /// No description provided for @passwordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {count} characters'**
+  String passwordShort(int count);
+
+  /// No description provided for @restoreSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {date}. {months, plural, =1{1 month} other{{months} months}}, {entries, plural, =1{1 expense} other{{entries} expenses}}.'**
+  String restoreSummary(String date, int months, int entries);
+
+  /// No description provided for @restoreHereSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{months, plural, =1{1 month} other{{months} months}}, {entries, plural, =1{1 expense} other{{entries} expenses}}.'**
+  String restoreHereSummary(int months, int entries);
+
+  /// No description provided for @restoreUndoFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to how it was on {date}'**
+  String restoreUndoFrom(String date);
+
+  /// No description provided for @importColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {number}'**
+  String importColumn(int number);
+
+  /// No description provided for @importCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{valid} to import, {duplicates} already here, {rejected} unreadable'**
+  String importCounts(int valid, int duplicates, int rejected);
+
+  /// No description provided for @importBadDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}: no readable date'**
+  String importBadDate(int line);
+
+  /// No description provided for @importBadAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}: no readable amount'**
+  String importBadAmount(int line);
+
+  /// No description provided for @importMoreRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'And {count} more'**
+  String importMoreRejected(int count);
+
+  /// No description provided for @importButton.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to import} =1{Import 1 entry} other{Import {count} entries}}'**
+  String importButton(int count);
+
+  /// No description provided for @importDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry imported} other{{count} entries imported}}'**
+  String importDone(int count);
+
+  /// No description provided for @importOwnDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{added} added, {skipped} were already here'**
+  String importOwnDone(int added, int skipped);
+
+  /// No description provided for @importOtherCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is in {currency}, which is not the currency used here.'**
+  String importOtherCurrency(String currency);
+
+  /// No description provided for @importBadLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line} of this file could not be read. Nothing was imported.'**
+  String importBadLine(int line);
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

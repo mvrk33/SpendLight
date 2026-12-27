@@ -69,7 +69,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
   Future<void> _save() async {
     final format = ref.read(moneyFormatProvider);
     final store = ref.read(ledgerStoreProvider);
-    final calendar = await ref.read(calendarProvider.future);
+    final calendar = await ref.read(settingsStoreProvider).calendar();
     final amount = format.parse(_amount.text)!;
     if (_entry case final entry?) {
       await store.updateEntry(

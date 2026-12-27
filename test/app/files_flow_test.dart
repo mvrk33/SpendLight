@@ -1,0 +1,264 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/domain/calendar.dart';
+
+import '../data/memory_key_vault.dart';
+import '../data/sample_data.dart';
+import 'pump_app.dart';
+
+const password = 'several unrelated words';
+
+void main() {
+  late FakeFiles files;
+  late MemoryKeyVault vault;
+  late Directory folder;
+
+  setUp(() {
+    files = FakeFiles();
+    vault = MemoryKeyVault();
+    folder = Directory.systemTemp.createTempSync('spendlight_files');
+  });
+  tearDown(() => folder.deleteSync(recursive: true));
+
+  Future<void> open(
+    WidgetTester tester,
+    AppDatabase db, {
+    bool isSetUp = true,
+    double textScale = 1,
+  }) => pumpApp(
+    tester,
+    DatabaseOpened(db, isNew: !isSetUp),
+    files: files,
+    vault: vault,
+    safetyFolder: folder,
+    isSetUp: isSetUp,
+    textScale: textScale,
+  );
+
+  bool shows(String text) => find.textContaining(text).evaluate().isNotEmpty;
+
+  Future<void> tapText(WidgetTester tester, String text) =>
+      reachAndTap(tester, find.text(text));
+
+  /// For buttons whose work happens elsewhere while a progress bar moves.
+  Future<void> start(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text).hitTestable().last);
+    await tester.pump();
+  }
+
+  Future<void> openFiles(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Backup and files');
+  }
+
+  Future<Uint8List> makeBackup(WidgetTester tester, AppDatabase db) async {
+    await open(tester, db);
+    await openFiles(tester);
+    await tapText(tester, 'Save a backup file');
+    await tester.enterText(find.byType(TextFormField).first, 'short');
+    await tester.enterText(find.byType(TextFormField).last, 'other');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save a backup file'));
+    await tester.pumpAndSettle();
+    expect(find.text('Use at least 8 characters'), findsOneWidget);
+    expect(find.text('The two passwords are different'), findsOneWidget);
+    expect(files.saved, isEmpty);
+
+    await tester.enterText(find.byType(TextFormField).first, password);
+    await tester.enterText(find.byType(TextFormField).last, password);
+    await tester.tap(find.widgetWithText(FilledButton, 'Save a backup file'));
+    await tester.pump();
+    await settleForReal(tester, () => shows('Backup saved'));
+    expect(find.textContaining('Backup saved'), findsOneWidget);
+    return files.saved.values.single;
+  }
+
+  testWidgets('a new phone gets everything back from a file', (tester) async {
+    final old = memoryDatabase();
+    await whilePumping(tester, fillSample(old));
+    final backup = await makeBackup(tester, old);
+    final expected = await whilePumping(tester, totals(old));
+    await tester.pumpWidget(const SizedBox());
+
+    final db = memoryDatabase();
+    await open(tester, db, isSetUp: false);
+    await tapText(tester, 'I have a backup');
+    files.next = (name: 'my.slbackup', bytes: backup);
+    await tapText(tester, 'Choose a file');
+
+    await tester.enterText(find.byType(TextField), 'wrong password');
+    await start(tester, 'Open');
+    await settleForReal(tester, () => shows('does not open this file'));
+    expect(find.textContaining('does not open this file'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), password);
+    await start(tester, 'Open');
+    await settleForReal(tester, () => shows('In this backup'));
+    expect(find.textContaining('2 months'), findsOneWidget);
+    // Nothing is changed by looking.
+    expect(await db.select(db.entries).get(), isEmpty);
+    await start(tester, 'Restore');
+    await settleForReal(tester, () => shows('April 2027'));
+    expect(find.text('Backup restored'), findsOneWidget);
+    expect(await whilePumping(tester, totals(db)), expected);
+    // There was nothing to go back to.
+    expect(folder.listSync(), isEmpty);
+  });
+
+  testWidgets('a restore over existing data can be undone', (tester) async {
+    final old = memoryDatabase();
+    await whilePumping(tester, fillSample(old));
+    final backup = await makeBackup(tester, old);
+    await tester.pumpWidget(const SizedBox());
+
+    final db = memoryDatabase();
+    final calendar = MonthCalendar(const StartDay(1));
+    await LedgerStore(db).addEntry(
+      amount: 777700,
+      day: testToday,
+      calendar: calendar,
+      categoryId: 'builtin-fun',
+      note: 'Only here',
+    );
+    await open(tester, db);
+    await openFiles(tester);
+    expect(find.text('Undo the last restore'), findsNothing);
+    files.next = (name: 'my.slbackup', bytes: backup);
+    await tapText(tester, 'Check or restore a file');
+    await tapText(tester, 'Choose a file');
+    await tester.enterText(find.byType(TextField), password);
+    await start(tester, 'Open');
+    await settleForReal(tester, () => shows('On this phone now'));
+    expect(find.textContaining('undo it for 30 days'), findsOneWidget);
+    await start(tester, 'Restore');
+    await settleForReal(tester, () => shows('Undo the last restore'));
+    expect(
+      (await db.select(db.entries).get()).any((e) => e.note == 'Only here'),
+      isFalse,
+    );
+
+    await tapText(tester, 'Undo the last restore');
+    await start(tester, 'Undo the last restore');
+    await settleForReal(tester, () => shows('Restore undone'));
+    expect((await db.select(db.entries).get()).single.note, 'Only here');
+    expect(find.text('Undo the last restore'), findsNothing);
+  });
+
+  testWidgets('other files are refused politely', (tester) async {
+    await open(tester, memoryDatabase());
+    await openFiles(tester);
+    files.next = (
+      name: 'photo.jpg',
+      bytes: Uint8List.fromList(List.filled(900, 7)),
+    );
+    await tapText(tester, 'Check or restore a file');
+    await tapText(tester, 'Choose a file');
+    expect(find.textContaining('not a complete Spendlight'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Import a CSV file');
+    await tapText(tester, 'Choose a file');
+    expect(find.textContaining('could not be read as a CSV'), findsOneWidget);
+  });
+
+  testWidgets('exporting warns first and can be imported again', (
+    tester,
+  ) async {
+    final db = memoryDatabase();
+    await whilePumping(tester, fillSample(db));
+    await open(tester, db);
+    await openFiles(tester);
+    await tapText(tester, 'Export as CSV');
+    expect(find.textContaining('not encrypted'), findsOneWidget);
+    expect(files.saved, isEmpty);
+    await start(tester, 'Export as CSV');
+    await settleForReal(tester, () => shows('File saved'));
+    expect(find.text('File saved'), findsOneWidget);
+    final bytes = files.saved.values.single;
+    expect(utf8.decode(bytes), contains('Rent'));
+
+    files.next = (name: 'a.csv', bytes: bytes);
+    await tapText(tester, 'Import a CSV file');
+    await tapText(tester, 'Choose a file');
+    expect(find.textContaining('exported from Spendlight'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Import a CSV file'));
+    await tester.pump();
+    await settleForReal(tester, () => shows('0 added'));
+    expect(find.textContaining('0 added'), findsOneWidget);
+  });
+
+  testWidgets('a bank file is understood, shown, imported and undone', (
+    tester,
+  ) async {
+    final db = memoryDatabase();
+    await open(tester, db);
+    await openFiles(tester);
+    files.next = (
+      name: 'bank.csv',
+      bytes: Uint8List.fromList(
+        utf8.encode(
+          'Buchungsdatum;Details;Betrag\n'
+          '13.04.2027;Supermarket;-1.250,50\n'
+          '14.04.2027;Salary;30.000,00\n'
+          'bald;?;-5,00\n',
+        ),
+      ),
+    );
+    await tapText(tester, 'Import a CSV file');
+    await tapText(tester, 'Choose a file');
+    await tester.scrollUntilVisible(find.text('Import 2 entries'), 200);
+    expect(
+      find.text('2 to import, 0 already here, 1 unreadable'),
+      findsOneWidget,
+    );
+    expect(find.text('Line 4: no readable date'), findsOneWidget);
+    expect(find.text('₹1,250.50'), findsOneWidget);
+    expect(find.text('+₹30,000'), findsOneWidget);
+    expect(await db.select(db.entries).get(), isEmpty);
+    await tapText(tester, 'Import 2 entries');
+    expect(await db.select(db.entries).get(), hasLength(2));
+    await tapText(tester, 'Undo');
+    final left = await db.select(db.entries).get();
+    expect(left.every((e) => e.deletedAt != null), isTrue);
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('file screens are accessible at ${scale}x text', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await open(tester, memoryDatabase(), textScale: scale);
+      await openFiles(tester);
+      await expectAccessible(tester);
+      await tapText(tester, 'Save a backup file');
+      await expectAccessible(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      files.next = (
+        name: 'a.csv',
+        bytes: Uint8List.fromList(
+          utf8.encode('date,amount\n1/2/2027,-5\n2/2/2027,-6\n'),
+        ),
+      );
+      await tapText(tester, 'Import a CSV file');
+      await tapText(tester, 'Choose a file');
+      await expectAccessible(tester);
+      handle.dispose();
+    });
+  }
+
+  test('the sample is what the other tests think it is', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    await fillSample(db);
+    expect(await totals(db), hasLength(2));
+    await db.close();
+  });
+}

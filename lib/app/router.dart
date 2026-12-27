@@ -8,6 +8,10 @@ import '../features/categories/category_sheet.dart';
 import '../features/entry/entry_sheet.dart';
 import '../features/entry/money_back_sheet.dart';
 import '../features/erase/erase_screen.dart';
+import '../features/files/backup_screen.dart';
+import '../features/files/files_screen.dart';
+import '../features/files/import_screen.dart';
+import '../features/files/restore_screen.dart';
 import '../features/insights/insights_screen.dart';
 import '../features/lock/confirm_screen.dart';
 import '../features/lock/lock_settings_screen.dart';
@@ -50,6 +54,24 @@ GoRouter createRouter() => GoRouter(
       builder: (context, state) => const LockSettingsScreen(),
     ),
     GoRoute(path: '/erase', builder: (context, state) => const EraseScreen()),
+    GoRoute(
+      path: '/files',
+      builder: (context, state) => const FilesScreen(),
+      routes: [
+        GoRoute(
+          path: 'backup',
+          builder: (context, state) => const BackupScreen(),
+        ),
+        GoRoute(
+          path: 'restore',
+          builder: (context, state) => const RestoreScreen(),
+        ),
+        GoRoute(
+          path: 'import',
+          builder: (context, state) => const ImportScreen(),
+        ),
+      ],
+    ),
     GoRoute(
       path: '/categories',
       builder: (context, state) => const CategoriesScreen(),

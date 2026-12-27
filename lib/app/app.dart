@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../ui/palette.dart';
 import '../ui/theme.dart';
 import '../features/erase/erase_screen.dart';
+import '../features/files/restore_screen.dart';
 import '../features/lock/lock_screen.dart';
 import '../features/setup/setup_screen.dart';
 import '../state/lock.dart';
@@ -81,7 +82,7 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
     if (opened.isLoading) return const Scaffold();
     return switch (opened.value) {
       DatabaseOpened() => switch (needsSetup) {
-        true => _overlay(const SetupScreen()),
+        true => _overlay(const SetupScreen(restoreScreen: RestoreScreen())),
         false => page,
         null => const Scaffold(),
       },

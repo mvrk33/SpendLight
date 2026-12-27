@@ -1082,4 +1082,303 @@ class TextsEn extends Texts {
 
   @override
   String get paidAfter => 'After it';
+
+  @override
+  String get files => 'Backup and files';
+
+  @override
+  String get filesHint => 'Save, restore, import and export';
+
+  @override
+  String get fileSaved => 'File saved';
+
+  @override
+  String get fileFailed => 'That did not work. Nothing was changed.';
+
+  @override
+  String get backupFile => 'Backup file';
+
+  @override
+  String get backupFileBody =>
+      'Holds everything, encrypted with a password you choose. You can keep it anywhere.';
+
+  @override
+  String get backupSave => 'Save a backup file';
+
+  @override
+  String get backupOpen => 'Check or restore a file';
+
+  @override
+  String get backupSaved =>
+      'Backup saved. Use \"Check or restore a file\" to make sure it opens.';
+
+  @override
+  String get backupPasswordBody =>
+      'Choose a password for this file. Nobody can recover it, so without it the backup is lost.';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get passwordHint =>
+      'Several unrelated words are strong and easy to remember';
+
+  @override
+  String get passwordRepeat => 'Password once more';
+
+  @override
+  String get passwordDiffers => 'The two passwords are different';
+
+  @override
+  String get passwordShow => 'Show password';
+
+  @override
+  String get passwordHide => 'Hide password';
+
+  @override
+  String get encrypting => 'Encrypting…';
+
+  @override
+  String get opening => 'Opening…';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get restorePick => 'Choose a file';
+
+  @override
+  String get restorePickOther => 'Choose another file';
+
+  @override
+  String get restorePickBody =>
+      'Choose a backup file made by Spendlight. You will see what is in it before anything changes.';
+
+  @override
+  String get restoreOpen => 'Open';
+
+  @override
+  String get restoreWrongPassword =>
+      'That password does not open this file. If you are sure it is right, the file is damaged.';
+
+  @override
+  String get restoreNewer =>
+      'This backup was made by a newer version of Spendlight. Update the app first.';
+
+  @override
+  String get restoreNotOurs => 'This is not a complete Spendlight backup.';
+
+  @override
+  String get restoreFailed =>
+      'The backup could not be restored. Nothing was changed.';
+
+  @override
+  String get restoreFound => 'In this backup';
+
+  @override
+  String get restoreHere => 'On this phone now';
+
+  @override
+  String get restoreReplaces =>
+      'Restoring replaces what is on this phone. You can undo it for 30 days.';
+
+  @override
+  String get restoreDone => 'Backup restored';
+
+  @override
+  String get restoreUndo => 'Undo the last restore';
+
+  @override
+  String get restoreUndoBody =>
+      'This brings back what was on this phone before. Anything entered since the restore is lost.';
+
+  @override
+  String get restoreUndone => 'Restore undone';
+
+  @override
+  String get haveBackup => 'I have a backup';
+
+  @override
+  String get csv => 'Spreadsheet file (CSV)';
+
+  @override
+  String get csvBody =>
+      'For use in other programs. It holds your months, bills and entries, but not themes or categories you have not used.';
+
+  @override
+  String get csvExport => 'Export as CSV';
+
+  @override
+  String get csvImport => 'Import a CSV file';
+
+  @override
+  String get csvWarning =>
+      'This file is not encrypted. Anyone who gets it can read it.';
+
+  @override
+  String get importPickBody =>
+      'Choose a file exported from Spendlight, a bank or another app.';
+
+  @override
+  String get importOwn =>
+      'This file was exported from Spendlight. Anything that is already here is left as it is.';
+
+  @override
+  String get importColumns => 'What do the columns mean?';
+
+  @override
+  String get importNone => 'Not in this file';
+
+  @override
+  String get importDate => 'Date';
+
+  @override
+  String get importOrder => 'Dates are written';
+
+  @override
+  String get importDayFirst => 'Day, month, year';
+
+  @override
+  String get importMonthFirst => 'Month, day, year';
+
+  @override
+  String get importYearFirst => 'Year, month, day';
+
+  @override
+  String get importSpent => 'Money you spent is';
+
+  @override
+  String get importNegative => 'Negative';
+
+  @override
+  String get importPositive => 'Positive';
+
+  @override
+  String get importAll => 'Everything in this file';
+
+  @override
+  String get importDecimal => 'Amounts look like';
+
+  @override
+  String get importHeader => 'The first row holds column names';
+
+  @override
+  String get importNeeds => 'Choose the date and amount columns to go on.';
+
+  @override
+  String get importUnreadable => 'This file could not be read as a CSV file.';
+
+  @override
+  String get importTooLarge => 'This file is too large.';
+
+  @override
+  String get importOtherMonths =>
+      'In this file, months start on another day than here. Set the same start day first, or restore a backup file instead.';
+
+  @override
+  String passwordShort(int count) {
+    return 'Use at least $count characters';
+  }
+
+  @override
+  String restoreSummary(String date, int months, int entries) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      entries,
+      locale: localeName,
+      other: '$entries expenses',
+      one: '1 expense',
+    );
+    return 'Saved $date. $_temp0, $_temp1.';
+  }
+
+  @override
+  String restoreHereSummary(int months, int entries) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      entries,
+      locale: localeName,
+      other: '$entries expenses',
+      one: '1 expense',
+    );
+    return '$_temp0, $_temp1.';
+  }
+
+  @override
+  String restoreUndoFrom(String date) {
+    return 'Back to how it was on $date';
+  }
+
+  @override
+  String importColumn(int number) {
+    return 'Column $number';
+  }
+
+  @override
+  String importCounts(int valid, int duplicates, int rejected) {
+    return '$valid to import, $duplicates already here, $rejected unreadable';
+  }
+
+  @override
+  String importBadDate(int line) {
+    return 'Line $line: no readable date';
+  }
+
+  @override
+  String importBadAmount(int line) {
+    return 'Line $line: no readable amount';
+  }
+
+  @override
+  String importMoreRejected(int count) {
+    return 'And $count more';
+  }
+
+  @override
+  String importButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $count entries',
+      one: 'Import 1 entry',
+      zero: 'Nothing to import',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries imported',
+      one: '1 entry imported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importOwnDone(int added, int skipped) {
+    return '$added added, $skipped were already here';
+  }
+
+  @override
+  String importOtherCurrency(String currency) {
+    return 'This file is in $currency, which is not the currency used here.';
+  }
+
+  @override
+  String importBadLine(int line) {
+    return 'Line $line of this file could not be read. Nothing was imported.';
+  }
 }

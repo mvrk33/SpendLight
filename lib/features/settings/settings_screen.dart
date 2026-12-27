@@ -53,6 +53,12 @@ class SettingsScreen extends ConsumerWidget {
             title: Text(texts.categories, style: styles.bodyLarge),
             trailing: const Icon(Icons.chevron_right),
           ),
+          ListTile(
+            onTap: () => _afterConfirming(context, ref, '/files'),
+            title: Text(texts.files, style: styles.bodyLarge),
+            subtitle: Text(texts.filesHint, style: styles.labelMedium),
+            trailing: const Icon(Icons.chevron_right),
+          ),
           const Divider(),
           ListTile(
             onTap: () => _afterConfirming(context, ref, '/settings/lock'),

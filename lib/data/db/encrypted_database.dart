@@ -25,12 +25,32 @@ final class DatabaseKeyException implements Exception {
 const int databaseKeyLength = 32;
 
 /// Opens [file] with [key] on a background isolate.
-QueryExecutor openEncrypted(File file, Uint8List key) {
+QueryExecutor openEncrypted(
+  File file,
+  Uint8List key, {
+  required int schemaVersion,
+}) {
   final hex = _hex(key);
   return NativeDatabase.createInBackground(
     file,
-    setup: (db) => unlockDatabase(db, hex),
+    setup: (db) {
+      unlockDatabase(db, hex);
+      _keepBeforeUpgrade(db, file, schemaVersion);
+    },
   );
+}
+
+/// Where the previous version is kept while the new one proves itself.
+File copyBeforeUpgrade(File file) => File('${file.path}.before');
+
+/// An upgrade either happens completely or not at all. This copy is for the
+/// case that it completes but was wrong. It is encrypted like the original.
+void _keepBeforeUpgrade(sqlite.Database db, File file, int schemaVersion) {
+  final version = db.userVersion;
+  if (version == 0 || version >= schemaVersion) return;
+  // Moves recent changes into the file itself, so that the copy is complete.
+  db.select('PRAGMA wal_checkpoint(TRUNCATE)');
+  file.copySync(copyBeforeUpgrade(file).path);
 }
 
 /// Unlocks a raw connection. The order of these statements matters.

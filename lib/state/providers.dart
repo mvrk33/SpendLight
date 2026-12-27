@@ -178,7 +178,7 @@ class NeedsSetupNotifier extends AsyncNotifier<bool> {
     final settings = ref.watch(settingsStoreProvider);
     if (await settings.isSetUp()) return false;
     // Data from before there was a first run.
-    return !await ref.watch(ledgerStoreProvider).watchHasAmounts().first;
+    return !await ref.watch(ledgerStoreProvider).hasAmounts();
   }
 
   void done() => state = const AsyncData(false);

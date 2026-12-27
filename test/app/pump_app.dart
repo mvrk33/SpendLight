@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
@@ -6,13 +9,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/app/app.dart';
+import 'package:spendlight/data/backup/sealed_box.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/files/file_exchange.dart';
 import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/security/device_auth.dart';
 import 'package:spendlight/data/security/key_vault.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/state/files.dart';
 import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/state/providers.dart';
 
@@ -98,6 +104,21 @@ class FakeDevice implements DeviceAuth {
   }
 }
 
+/// Keeps saved files in memory and offers [next] when one is chosen.
+class FakeFiles implements FileExchange {
+  final saved = <String, Uint8List>{};
+  ({String name, Uint8List bytes})? next;
+
+  @override
+  Future<bool> save(String name, Uint8List bytes, String mimeType) async {
+    saved[name] = bytes;
+    return true;
+  }
+
+  @override
+  Future<({String name, Uint8List bytes})?> pick() async => next;
+}
+
 /// The real rules with a hash that is quick enough for tests.
 AppLock quickLock(KeyVault vault) =>
     AppLock(vault, hasher: (pin, salt) async => utf8.encode('$pin$salt'));
@@ -116,6 +137,8 @@ Future<FakeOpen> pumpApp(
   KeyVault? vault,
   FakeDevice? device,
   bool isSetUp = true,
+  FileExchange? files,
+  Directory? safetyFolder,
 }) async {
   tester.platformDispatcher
     ..textScaleFactorTestValue = textScale
@@ -140,6 +163,13 @@ Future<FakeOpen> pumpApp(
         keyVaultProvider.overrideWithValue(secrets),
         appLockProvider.overrideWithValue(quickLock(secrets)),
         deviceAuthProvider.overrideWithValue(device ?? FakeDevice()),
+        if (files != null) fileExchangeProvider.overrideWithValue(files),
+        safetyFolderProvider.overrideWith(
+          (ref) async => safetyFolder ?? Directory('build/no-such-folder'),
+        ),
+        passwordCostProvider.overrideWithValue(
+          const PasswordCost(memoryKib: 64, passes: 1),
+        ),
         todayProvider.overrideWith(FixedToday.new),
         deviceLocaleProvider.overrideWithValue(locale),
       ],
@@ -196,4 +226,32 @@ Future<void> reachAndTap(WidgetTester tester, Finder finder) async {
   }
   await tester.tap(finder.hitTestable().last);
   await tester.pumpAndSettle();
+}
+
+/// Lets work on other isolates and real files finish, which a test otherwise
+/// never waits for.
+Future<void> settleForReal(WidgetTester tester, bool Function() isDone) async {
+  for (var i = 0; i < 200 && !isDone(); i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  await tester.pumpAndSettle();
+}
+
+/// Waits for [work] while the test's clock keeps moving, which reading a stream
+/// needs.
+Future<T> whilePumping<T>(WidgetTester tester, Future<T> work) async {
+  (T,)? result;
+  Object? problem;
+  unawaited(
+    work.then((value) => result = (value,), onError: (Object e) => problem = e),
+  );
+  for (var i = 0; i < 2000 && result == null && problem == null; i++) {
+    await tester.pump(const Duration(milliseconds: 5));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+  }
+  if (problem case final error?) throw error;
+  return result!.$1;
 }

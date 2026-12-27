@@ -104,7 +104,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
   Future<void> _save(int? paidAt) async {
     final format = ref.read(moneyFormatProvider);
     final store = ref.read(ledgerStoreProvider);
-    final calendar = await ref.read(calendarProvider.future);
+    final calendar = await ref.read(settingsStoreProvider).calendar();
     final name = _name.text.trim();
     final planned = format.parse(_planned.text)!;
     final item = _item;

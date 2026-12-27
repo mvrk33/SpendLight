@@ -169,7 +169,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final format = ref.read(moneyFormatProvider);
     final store = ref.read(ledgerStoreProvider);
     final shown = ref.read(shownPeriodProvider);
-    final calendar = await ref.read(calendarProvider.future);
+    final calendar = await ref.read(settingsStoreProvider).calendar();
     await ref.read(settingsStoreProvider).setCurrency(format.currency);
     final id = await store.addEntry(
       amount: amount,
@@ -207,7 +207,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       entry.id,
       amount: _amount,
       day: _day,
-      calendar: await ref.read(calendarProvider.future),
+      calendar: await ref.read(settingsStoreProvider).calendar(),
       // Kept as it is when its category is no longer offered.
       categoryId: _categoryId,
       note: _note.text.trim(),

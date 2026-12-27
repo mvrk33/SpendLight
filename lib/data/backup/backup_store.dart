@@ -1,0 +1,153 @@
+import 'package:drift/native.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite;
+
+import '../db/app_database.dart';
+import '../stores/settings_store.dart';
+import 'schemas.dart';
+import 'sealed_box.dart';
+import 'snapshot.dart';
+
+/// Copies the whole database out, and back in.
+class BackupStore {
+  const BackupStore(this._db);
+
+  /// Only make sense on the phone they were saved on.
+  static const _leftOut = {'entryDraft', 'checkDeclined'};
+
+  final AppDatabase _db;
+
+  Future<Snapshot> read() => _db.transaction(() async {
+    final tables = <String, List<Map<String, Object?>>>{};
+    for (final table in _db.allTables) {
+      final name = table.actualTableName;
+      final rows = await _db.customSelect('SELECT * FROM "$name"').get();
+      tables[name] = [
+        for (final row in rows)
+          if (name != 'settings' || !_leftOut.contains(row.data['key']))
+            row.data,
+      ];
+    }
+    return Snapshot(
+      schema: _db.schemaVersion,
+      createdAt: DateTime.now(),
+      tables: tables,
+    );
+  });
+
+  /// Replaces everything with [snapshot], or changes nothing at all.
+  ///
+  /// It is first rebuilt in memory, with every rule of the real database, so a
+  /// damaged or made-up backup is refused before anything here is touched.
+  Future<void> replaceWith(Snapshot snapshot) async {
+    final rebuilt = await _rebuild(snapshot);
+    await _db.transaction(() async {
+      // Rows that belong together can then go in in any order.
+      await _db.customStatement('PRAGMA defer_foreign_keys = ON');
+      for (final table in _db.allTables) {
+        await _db.customStatement('DELETE FROM "${table.actualTableName}"');
+      }
+      await _db.batch((batch) {
+        for (final MapEntry(key: name, value: rows) in rebuilt.tables.entries) {
+          for (final row in rows) {
+            final columns = row.keys.toList();
+            batch.customStatement(
+              'INSERT INTO "$name" (${columns.map((c) => '"$c"').join(', ')}) '
+              'VALUES (${List.filled(columns.length, '?').join(', ')})',
+              [for (final column in columns) row[column]],
+            );
+          }
+        }
+      });
+      for (final MapEntry(key: name, value: rows) in rebuilt.tables.entries) {
+        final count = await _db
+            .customSelect('SELECT count(*) AS n FROM "$name"')
+            .getSingle();
+        if (count.read<int>('n') != rows.length) {
+          throw StateError('Not every row of $name was restored');
+        }
+      }
+      await _expectConsistent(_db);
+    });
+    _db.markTablesUpdated(_db.allTables);
+  }
+
+  /// Proves that a backup can be restored, without changing anything.
+  Future<void> check(Snapshot snapshot) => _rebuild(snapshot);
+
+  Future<Snapshot> _rebuild(Snapshot snapshot) async {
+    if (snapshot.schema > _db.schemaVersion) throw const NewerBackupException();
+    final statements = backupSchemas[snapshot.schema];
+    if (statements == null) throw const NotABackupException();
+
+    final copy = AppDatabase(
+      NativeDatabase.memory(setup: (raw) => _fill(raw, statements, snapshot)),
+    );
+    try {
+      // Opening it runs the same upgrades as on a phone.
+      final upgraded = await BackupStore(copy).read();
+      await _expectConsistent(copy);
+      // Reads every value the way the app will, so that nothing in a backup can
+      // stop the app from starting.
+      for (final table in copy.allTables) {
+        await copy.select(table).get();
+      }
+      final settings = SettingsStore(copy);
+      await settings.calendar();
+      await settings.currency();
+      await settings.theme();
+      return upgraded;
+    } on NotABackupException {
+      rethrow;
+    } on Object {
+      throw const NotABackupException();
+    } finally {
+      await copy.close();
+    }
+  }
+
+  static void _fill(
+    sqlite.Database raw,
+    List<String> statements,
+    Snapshot snapshot,
+  ) {
+    raw.execute('PRAGMA foreign_keys = OFF');
+    for (final statement in statements) {
+      raw.execute(statement);
+    }
+    final ours = {
+      for (final table in raw.select(
+        "SELECT name FROM sqlite_master WHERE type = 'table'",
+      ))
+        table['name'] as String,
+    };
+    raw.execute('BEGIN');
+    for (final MapEntry(key: name, value: rows) in snapshot.tables.entries) {
+      // Names from the file are compared with the real ones before any use.
+      if (!ours.contains(name)) throw const NotABackupException();
+      final known = {
+        for (final column in raw.select(
+          'SELECT name FROM pragma_table_info(?)',
+          [name],
+        ))
+          column['name'] as String,
+      };
+      for (final row in rows) {
+        if (!known.containsAll(row.keys)) throw const NotABackupException();
+        raw.execute(
+          'INSERT INTO "$name" (${row.keys.map((c) => '"$c"').join(', ')}) '
+          'VALUES (${List.filled(row.length, '?').join(', ')})',
+          row.values.toList(),
+        );
+      }
+    }
+    raw
+      ..execute('COMMIT')
+      ..execute('PRAGMA user_version = ${snapshot.schema}')
+      ..execute('PRAGMA foreign_keys = ON');
+  }
+
+  static Future<void> _expectConsistent(AppDatabase db) async {
+    final broken = await db.customSelect('PRAGMA foreign_key_check').get();
+    if (broken.isNotEmpty) throw const NotABackupException();
+  }
+}

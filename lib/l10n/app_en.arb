@@ -752,5 +752,194 @@
     }
   },
   "paidBefore": "Before the check",
-  "paidAfter": "After it"
+  "paidAfter": "After it",
+  "files": "Backup and files",
+  "filesHint": "Save, restore, import and export",
+  "fileSaved": "File saved",
+  "fileFailed": "That did not work. Nothing was changed.",
+  "backupFile": "Backup file",
+  "backupFileBody": "Holds everything, encrypted with a password you choose. You can keep it anywhere.",
+  "backupSave": "Save a backup file",
+  "backupOpen": "Check or restore a file",
+  "backupSaved": "Backup saved. Use \"Check or restore a file\" to make sure it opens.",
+  "backupPasswordBody": "Choose a password for this file. Nobody can recover it, so without it the backup is lost.",
+  "password": "Password",
+  "passwordHint": "Several unrelated words are strong and easy to remember",
+  "passwordRepeat": "Password once more",
+  "passwordDiffers": "The two passwords are different",
+  "passwordShow": "Show password",
+  "passwordHide": "Hide password",
+  "encrypting": "Encrypting…",
+  "opening": "Opening…",
+  "restore": "Restore",
+  "restorePick": "Choose a file",
+  "restorePickOther": "Choose another file",
+  "restorePickBody": "Choose a backup file made by Spendlight. You will see what is in it before anything changes.",
+  "restoreOpen": "Open",
+  "restoreWrongPassword": "That password does not open this file. If you are sure it is right, the file is damaged.",
+  "restoreNewer": "This backup was made by a newer version of Spendlight. Update the app first.",
+  "restoreNotOurs": "This is not a complete Spendlight backup.",
+  "restoreFailed": "The backup could not be restored. Nothing was changed.",
+  "restoreFound": "In this backup",
+  "restoreHere": "On this phone now",
+  "restoreReplaces": "Restoring replaces what is on this phone. You can undo it for 30 days.",
+  "restoreDone": "Backup restored",
+  "restoreUndo": "Undo the last restore",
+  "restoreUndoBody": "This brings back what was on this phone before. Anything entered since the restore is lost.",
+  "restoreUndone": "Restore undone",
+  "haveBackup": "I have a backup",
+  "csv": "Spreadsheet file (CSV)",
+  "csvBody": "For use in other programs. It holds your months, bills and entries, but not themes or categories you have not used.",
+  "csvExport": "Export as CSV",
+  "csvImport": "Import a CSV file",
+  "csvWarning": "This file is not encrypted. Anyone who gets it can read it.",
+  "importPickBody": "Choose a file exported from Spendlight, a bank or another app.",
+  "importOwn": "This file was exported from Spendlight. Anything that is already here is left as it is.",
+  "importColumns": "What do the columns mean?",
+  "importNone": "Not in this file",
+  "importDate": "Date",
+  "importOrder": "Dates are written",
+  "importDayFirst": "Day, month, year",
+  "importMonthFirst": "Month, day, year",
+  "importYearFirst": "Year, month, day",
+  "importSpent": "Money you spent is",
+  "importNegative": "Negative",
+  "importPositive": "Positive",
+  "importAll": "Everything in this file",
+  "importDecimal": "Amounts look like",
+  "importHeader": "The first row holds column names",
+  "importNeeds": "Choose the date and amount columns to go on.",
+  "importUnreadable": "This file could not be read as a CSV file.",
+  "importTooLarge": "This file is too large.",
+  "importOtherMonths": "In this file, months start on another day than here. Set the same start day first, or restore a backup file instead.",
+  "passwordShort": "Use at least {count} characters",
+  "@passwordShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreSummary": "Saved {date}. {months, plural, =1{1 month} other{{months} months}}, {entries, plural, =1{1 expense} other{{entries} expenses}}.",
+  "@restoreSummary": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      },
+      "entries": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreHereSummary": "{months, plural, =1{1 month} other{{months} months}}, {entries, plural, =1{1 expense} other{{entries} expenses}}.",
+  "@restoreHereSummary": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      },
+      "entries": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreUndoFrom": "Back to how it was on {date}",
+  "@restoreUndoFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "importColumn": "Column {number}",
+  "@importColumn": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "importCounts": "{valid} to import, {duplicates} already here, {rejected} unreadable",
+  "@importCounts": {
+    "placeholders": {
+      "valid": {
+        "type": "int"
+      },
+      "duplicates": {
+        "type": "int"
+      },
+      "rejected": {
+        "type": "int"
+      }
+    }
+  },
+  "importBadDate": "Line {line}: no readable date",
+  "@importBadDate": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "importBadAmount": "Line {line}: no readable amount",
+  "@importBadAmount": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "importMoreRejected": "And {count} more",
+  "@importMoreRejected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importButton": "{count, plural, =0{Nothing to import} =1{Import 1 entry} other{Import {count} entries}}",
+  "@importButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDone": "{count, plural, =1{1 entry imported} other{{count} entries imported}}",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importOwnDone": "{added} added, {skipped} were already here",
+  "@importOwnDone": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "importOtherCurrency": "This file is in {currency}, which is not the currency used here.",
+  "@importOtherCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "importBadLine": "Line {line} of this file could not be read. Nothing was imported.",
+  "@importBadLine": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  }
 }

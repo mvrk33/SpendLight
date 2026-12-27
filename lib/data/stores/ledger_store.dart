@@ -273,7 +273,11 @@ class LedgerStore {
 
   /// Once an amount exists the currency is locked, because changing it would
   /// only relabel the numbers.
-  Stream<bool> watchHasAmounts() => _db
+  Stream<bool> watchHasAmounts() => _hasAmounts().watchSingle();
+
+  Future<bool> hasAmounts() => _hasAmounts().getSingle();
+
+  Selectable<bool> _hasAmounts() => _db
       .customSelect(
         'SELECT EXISTS(SELECT 1 FROM salary_rates '
         'WHERE deleted_at IS NULL AND amount > 0) '
@@ -289,7 +293,6 @@ class LedgerStore {
           _db.entries,
         },
       )
-      .watchSingle()
       .map((row) => row.read<int>('found') == 1);
 
   Future<MonthData> _loadMonth(

@@ -35,8 +35,10 @@ class AppDatabase extends _$AppDatabase {
     await executor.close();
   }
 
+  static const currentVersion = 6;
+
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => currentVersion;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

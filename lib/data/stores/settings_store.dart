@@ -23,16 +23,25 @@ class SettingsStore {
     _theme,
   ).map((value) => ThemeChoice.values.asNameMap()[value] ?? ThemeChoice.system);
 
+  Future<ThemeChoice> theme() async =>
+      ThemeChoice.values.asNameMap()[await _read(_theme)] ?? ThemeChoice.system;
+
   Future<void> setTheme(ThemeChoice choice) => _write(_theme, choice.name);
 
   /// Null until the user has chosen one.
   Stream<String?> watchCurrency() =>
       _watch(_currency).map((value) => value as String?);
 
+  Future<String?> currency() async => await _read(_currency) as String?;
+
   Future<void> setCurrency(String code) => _write(_currency, code);
 
   Stream<MonthCalendar> watchCalendar() =>
       _watch(_monthStarts).map(MonthCalendar.fromStored);
+
+  /// Asked for directly. A provider only loads while a visible page uses it.
+  Future<MonthCalendar> calendar() async =>
+      MonthCalendar.fromStored(await _read(_monthStarts));
 
   Future<void> setCalendar(MonthCalendar calendar) =>
       _write(_monthStarts, calendar.toStored());

@@ -38,3 +38,7 @@ String dayName(BuildContext context, Day day, Day today) {
     _ => DateFormat.MMMEd(_locale(context)).format(day.toDateTime()),
   };
 }
+
+/// A date with its year and the time, for backups.
+String momentName(BuildContext context, DateTime moment) =>
+    DateFormat.yMMMd(_locale(context)).add_jm().format(moment);

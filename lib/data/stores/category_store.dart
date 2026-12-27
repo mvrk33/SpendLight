@@ -11,11 +11,22 @@ class CategoryStore {
   final AppDatabase _db;
 
   /// In the chosen order, including archived ones.
-  Stream<List<CategoryRow>> watchAll() =>
+  Stream<List<CategoryRow>> watchAll() => _all().watch();
+
+  SimpleSelectStatement<$CategoriesTable, CategoryRow> _all() =>
+      _db.select(_db.categories)
+        ..where((c) => c.deletedAt.isNull())
+        ..orderBy([(c) => OrderingTerm.asc(c.sortOrder)]);
+
+  /// The ones on offer, in the chosen order.
+  Future<List<CategoryRow>> offered() =>
       (_db.select(_db.categories)
-            ..where((c) => c.deletedAt.isNull())
+            ..where((c) => c.deletedAt.isNull() & c.archivedAt.isNull())
             ..orderBy([(c) => OrderingTerm.asc(c.sortOrder)]))
-          .watch();
+          .get();
+
+  /// In the chosen order, including archived ones.
+  Future<List<CategoryRow>> all() => _all().get();
 
   Future<String> add({
     required String name,
