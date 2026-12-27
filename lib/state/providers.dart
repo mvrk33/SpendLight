@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -138,6 +139,25 @@ class _LocaleObserver with WidgetsBindingObserver {
   void didChangeLocales(List<Locale>? locales) => onChanged();
 }
 
+/// Where the phone is, from its clock and network. Needs no permission.
+final placeProvider = FutureProvider<Place>((ref) async {
+  try {
+    final reply = await const MethodChannel('spendlight/device')
+        .invokeMapMethod<String, String?>('place');
+    return (timeZone: reply?['timeZone'], country: reply?['country']);
+  } on Object {
+    return (timeZone: null, country: null);
+  }
+});
+
+/// The currency to suggest until one is chosen.
+final defaultCurrencyProvider = Provider<String>(
+  (ref) => currencyFor(
+    ref.watch(deviceLocaleProvider),
+    place: ref.watch(placeProvider).value,
+  ),
+);
+
 final chosenCurrencyProvider = StreamProvider<String?>(
   (ref) => ref.watch(settingsStoreProvider).watchCurrency(),
 );
@@ -145,7 +165,8 @@ final chosenCurrencyProvider = StreamProvider<String?>(
 final moneyFormatProvider = Provider<MoneyFormat>((ref) {
   final locale = ref.watch(deviceLocaleProvider);
   return MoneyFormat(
-    ref.watch(chosenCurrencyProvider).value ?? currencyFor(locale),
+    ref.watch(chosenCurrencyProvider).value ??
+        ref.watch(defaultCurrencyProvider),
     locale,
     isHidden: ref.watch(hideAmountsProvider).value ?? false,
   );

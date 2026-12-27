@@ -1,12 +1,16 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
+import '../../data/stores/goal_store.dart';
 import '../../data/stores/ledger_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/goals.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/dates.dart';
@@ -28,6 +32,9 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
   late final Day _today = ref.read(todayProvider);
   final _paid = <String>{};
   var _salaryArrived = false;
+
+  /// Many people keep money for goals in the same account.
+  var _withGoals = false;
 
   @override
   void dispose() {
@@ -86,7 +93,17 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
     ];
     final open = openIn(data);
     final openBefore = openIn(data.previous);
-    final inHand = format.parse(_inHand.text);
+    // Open bills, of any month, still have their part of a goal in the account.
+    var forGoals = 0;
+    for (final goal
+        in ref.watch(goalsProvider(_period)).value ?? const <GoalView>[]) {
+      forGoals += max(goal.balance, 0) + goal.reserved;
+    }
+    for (final item in [...open, ...openBefore]) {
+      if (_paid.contains(item.id)) forGoals -= min(item.fromGoal, item.planned);
+    }
+    final typed = format.parse(_inHand.text);
+    final inHand = typed == null || !_withGoals ? typed : typed - forGoals;
     final gap = inHand == null
         ? null
         : data
@@ -160,6 +177,17 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
               allowNegative: true,
               onChanged: (_) => setState(() {}),
             ),
+            if (forGoals > 0)
+              CheckboxListTile(
+                value: _withGoals,
+                onChanged: (value) => setState(() => _withGoals = value!),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(
+                  texts.balanceWithGoals(format(forGoals)),
+                  style: styles.bodyLarge,
+                ),
+              ),
             if (gap != null)
               Text(
                 gap > 0
@@ -175,7 +203,10 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
                   ? null
                   : () {
                       if (_form.currentState!.validate()) {
-                        saveOnce(() => _save(format.parse(_inHand.text)!));
+                        final typed = format.parse(_inHand.text)!;
+                        saveOnce(
+                          () => _save(_withGoals ? typed - forGoals : typed),
+                        );
                       }
                     },
               child: Text(texts.save),

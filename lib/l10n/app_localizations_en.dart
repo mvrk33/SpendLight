@@ -25,13 +25,6 @@ class TextsEn extends Texts {
   String get settings => 'Settings';
 
   @override
-  String get planEmptyTitle => 'Plan what comes next';
-
-  @override
-  String get planEmptyBody =>
-      'Trips, gifts, needs and wants will be ranked here, most important first.';
-
-  @override
   String get insightsEmptyTitle => 'Nothing to compare yet';
 
   @override
@@ -870,7 +863,7 @@ class TextsEn extends Texts {
   String get billRent => 'Rent';
 
   @override
-  String get billHomeLoan => 'Home loan';
+  String get billHomeLoan => 'Home loan EMI';
 
   @override
   String get billElectricity => 'Electricity';
@@ -894,7 +887,7 @@ class TextsEn extends Texts {
   String get billFamily => 'Family support';
 
   @override
-  String get billLoan => 'Loan';
+  String get billLoan => 'Loan or EMI';
 
   @override
   String get billSubscriptions => 'Subscriptions';
@@ -1203,7 +1196,7 @@ class TextsEn extends Texts {
 
   @override
   String get csvBody =>
-      'For use in other programs. It holds your months, bills and entries, but not themes or categories you have not used.';
+      'For use in other programs. It holds your months, bills, entries and goals, but not limits, themes or categories you have not used.';
 
   @override
   String get csvExport => 'Export as CSV';
@@ -1421,4 +1414,488 @@ class TextsEn extends Texts {
   @override
   String get cardBillHint =>
       'Enter only what you do not log when you buy it. Logged purchases are already counted.';
+
+  @override
+  String get undoFailed => 'That could not be undone.';
+
+  @override
+  String get goalNeed => 'Need';
+
+  @override
+  String get goalWant => 'Want';
+
+  @override
+  String get goalGift => 'Gift';
+
+  @override
+  String get goalTrip => 'Trip';
+
+  @override
+  String get goalEmergency => 'Emergency fund';
+
+  @override
+  String get goalYearly => 'Yearly cost';
+
+  @override
+  String get goalFinished => 'Finished';
+
+  @override
+  String get goalPaused => 'Paused';
+
+  @override
+  String get goalReached => 'You have everything you need for this.';
+
+  @override
+  String get goalNoPlan => 'No date or monthly amount yet';
+
+  @override
+  String goalNoMoney(String amount) {
+    return 'Needs $amount a month, but no money is planned for it yet';
+  }
+
+  @override
+  String goalReadyIn(String month) {
+    return 'Ready in $month';
+  }
+
+  @override
+  String goalTooLate(String month, String date) {
+    return 'Ready in $month, but you need it by $date';
+  }
+
+  @override
+  String ofAmount(String amount, String total) {
+    return '$amount of $total';
+  }
+
+  @override
+  String goalShare(String amount) {
+    return '$amount this month';
+  }
+
+  @override
+  String goalShareShort(String amount, String needed) {
+    return '$amount this month, but it needs $needed';
+  }
+
+  @override
+  String get goalsNone =>
+      'What are you saving for? A trip, a gift, a new phone, a rainy day. Put the most important one first, and the monthly amount is shared out in that order.';
+
+  @override
+  String get goalAdd => 'Add goal';
+
+  @override
+  String get goalEdit => 'Edit goal';
+
+  @override
+  String get goalMove => 'Change the order';
+
+  @override
+  String get moveTop => 'Move to the top';
+
+  @override
+  String get moveBottom => 'Move to the bottom';
+
+  @override
+  String get goalsReordered => 'Order changed';
+
+  @override
+  String goalsFinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count finished goals',
+      one: '1 finished goal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsRunOut => 'The monthly amount runs out here';
+
+  @override
+  String get goalsTitle => 'Goals';
+
+  @override
+  String get goalsAmountNone => 'Choose how much goes to goals each month.';
+
+  @override
+  String goalsAmount(String amount) {
+    return '$amount a month for goals';
+  }
+
+  @override
+  String goalsUnused(String amount) {
+    return 'Goals do not need $amount of it this month. It stays free to spend.';
+  }
+
+  @override
+  String get goalsAmountChoose => 'Choose an amount';
+
+  @override
+  String get goalsAmountTitle => 'For goals each month';
+
+  @override
+  String get goalsAmountBody =>
+      'This is a plan. Money only counts as set aside when you say so.';
+
+  @override
+  String get goalsAmountLabel => 'Amount a month';
+
+  @override
+  String get paceGentle => 'Gentle';
+
+  @override
+  String get paceSteady => 'Steady';
+
+  @override
+  String get paceStrong => 'Strong';
+
+  @override
+  String get paceNote =>
+      'These are 10%, 20% and 35% of what is left after fixed expenses.';
+
+  @override
+  String setAsideAmount(String amount) {
+    return 'Set aside $amount';
+  }
+
+  @override
+  String get setAsideTitle => 'Set aside for goals';
+
+  @override
+  String goalsWaiting(String amount) {
+    return 'Set aside $amount for goals this month';
+  }
+
+  @override
+  String get goalCover => 'Take money from a goal to cover this';
+
+  @override
+  String get goalTarget => 'How much do you need?';
+
+  @override
+  String get goalOpening => 'Already saved, if any';
+
+  @override
+  String get goalPace => 'How do you want to save?';
+
+  @override
+  String get goalByDate => 'By a date';
+
+  @override
+  String get goalByMonth => 'A fixed amount a month';
+
+  @override
+  String get goalLater => 'Decide later';
+
+  @override
+  String get goalMonthly => 'Amount a month';
+
+  @override
+  String get goalRepeat => 'Comes again';
+
+  @override
+  String everyMonths(int count) {
+    return 'Every $count months';
+  }
+
+  @override
+  String goalEffect(String amount, String month) {
+    return 'That is $amount a month, ready in $month.';
+  }
+
+  @override
+  String get goalNoBank =>
+      'Spendlight only keeps count. It does not move money in your bank.';
+
+  @override
+  String get goalInIt => 'In this goal now';
+
+  @override
+  String goalSpent(String amount) {
+    return '$amount of it has been spent on this';
+  }
+
+  @override
+  String get goalNext => 'Plan the next one';
+
+  @override
+  String get goalAddMoney => 'Add money';
+
+  @override
+  String get goalTakeOut => 'Take money out';
+
+  @override
+  String get goalPause => 'Pause this goal';
+
+  @override
+  String get goalResume => 'Resume this goal';
+
+  @override
+  String get goalEnd => 'End this goal';
+
+  @override
+  String goalEnded(String name) {
+    return '$name: ended';
+  }
+
+  @override
+  String get goalHistory => 'History';
+
+  @override
+  String get goalSetAside => 'Set aside';
+
+  @override
+  String get goalTakenOut => 'Taken out';
+
+  @override
+  String get goalPurchase => 'Purchase';
+
+  @override
+  String get goalMoveSpent =>
+      'This money is no longer in the goal, or is kept for a bill, so this line has to stay.';
+
+  @override
+  String get goalMoveRemoved => 'Removed from the history';
+
+  @override
+  String get goalMoneyFreed => 'The money is back in this month';
+
+  @override
+  String get goalMoneyAdded => 'Set aside';
+
+  @override
+  String goalFree(String amount) {
+    return 'Take out the remaining $amount';
+  }
+
+  @override
+  String get goalNotEnough => 'There is not that much in the goal.';
+
+  @override
+  String get goalFrom => 'Take it from';
+
+  @override
+  String goalWithAmount(String name, String amount) {
+    return '$name: $amount';
+  }
+
+  @override
+  String goalLeftAfter(String amount) {
+    return 'Left to spend after this: $amount';
+  }
+
+  @override
+  String goalEndTitle(String amount) {
+    return 'Where should the $amount go?';
+  }
+
+  @override
+  String get goalEndMonth => 'Back into this month';
+
+  @override
+  String goalEndOther(String name) {
+    return 'To $name';
+  }
+
+  @override
+  String get goalEndKeep => 'Keep it saved';
+
+  @override
+  String get needs => 'Needs';
+
+  @override
+  String get wants => 'Wants';
+
+  @override
+  String get savings => 'Savings';
+
+  @override
+  String get budgetTitle => 'This month\'s limits';
+
+  @override
+  String get budgetChange => 'Change limits';
+
+  @override
+  String get budgetSet => 'Set limits';
+
+  @override
+  String get budgetCategory => 'Limit a category';
+
+  @override
+  String get budgetBody =>
+      'Limits are a guide. They are shown in Plan and never change what is left to spend.';
+
+  @override
+  String get budgetFromMine => 'From last month';
+
+  @override
+  String get budgetNoLimits => 'No limits';
+
+  @override
+  String budgetNeedsLow(String amount) {
+    return 'Your fixed needs alone are $amount, which is more than this.';
+  }
+
+  @override
+  String get budgetSavingsNote =>
+      'Savings is the same amount as the one for goals each month.';
+
+  @override
+  String get budgetLimit => 'Limit a month';
+
+  @override
+  String get budgetRemove => 'Remove this limit';
+
+  @override
+  String percentOfPay(int percent) {
+    return '$percent% of your salary';
+  }
+
+  @override
+  String limitOver(String amount, String limit) {
+    return '$amount over $limit';
+  }
+
+  @override
+  String get payFrom => 'Pay from';
+
+  @override
+  String get payFromMonth => 'This month\'s money';
+
+  @override
+  String goalPaysPart(String goal, String rest) {
+    return 'The goal pays $goal. The other $rest comes from this month.';
+  }
+
+  @override
+  String get goalPaysOnce =>
+      'Only for this month. Copies are paid from the month again.';
+
+  @override
+  String fromGoal(String amount) {
+    return '$amount from a goal';
+  }
+
+  @override
+  String paidFromGoals(String amount) {
+    return 'Goals paid another $amount. That was counted when it was set aside.';
+  }
+
+  @override
+  String leftToGoal(String name) {
+    return 'Put it into $name';
+  }
+
+  @override
+  String get incomeFor => 'What is it for?';
+
+  @override
+  String get incomeForMonth => 'This month';
+
+  @override
+  String balanceWithGoals(String amount) {
+    return 'This includes the $amount I have for goals';
+  }
+
+  @override
+  String get everyYear => 'Every year';
+
+  @override
+  String get everyTwoYears => 'Every 2 years';
+
+  @override
+  String goalEffectAlone(String amount) {
+    return 'That is $amount a month. After saving, choose how much goes to goals each month to see when it is ready.';
+  }
+
+  @override
+  String goalEffectNoRoom(String amount) {
+    return 'That is $amount a month, but the goals above it use up the monthly amount.';
+  }
+
+  @override
+  String goalEffectShort(String amount, String month) {
+    return 'That is $amount a month. With the amount you have for goals now, it is ready in $month.';
+  }
+
+  @override
+  String get goalsNoSalary =>
+      'Nothing can be set aside until this month has a salary that counts. It is missing or marked as late.';
+
+  @override
+  String get goalsNothingLeft =>
+      'Fixed expenses take everything this month, so nothing is left for goals.';
+
+  @override
+  String goalsLittleLeft(String amount) {
+    return 'After fixed expenses, only $amount is left for goals this month.';
+  }
+
+  @override
+  String goalReserved(String amount) {
+    return '$amount is kept for a bill you still have to pay';
+  }
+
+  @override
+  String goalStillToPay(String date) {
+    return '$date, still to pay';
+  }
+
+  @override
+  String get goalGone => 'This goal is no longer here.';
+
+  @override
+  String get goalNextBody =>
+      'This goal ends, and a new one starts for the next time.';
+
+  @override
+  String goalNextBodyDate(String date) {
+    return 'This goal ends, and a new one starts for $date.';
+  }
+
+  @override
+  String goalNextMoney(String amount) {
+    return 'The $amount still in it moves along.';
+  }
+
+  @override
+  String get goalNextGo => 'Start it';
+
+  @override
+  String get goalNextDone => 'The next one has started';
+
+  @override
+  String paceNeeded(String amount) {
+    return 'What your goals need, $amount';
+  }
+
+  @override
+  String moneyBackGoal(String amount, String goal) {
+    return '$amount goes back into $goal, because that paid for it. What is left to spend stays the same.';
+  }
+
+  @override
+  String moneyBackPart(String amount, String goal) {
+    return '$amount goes back into $goal, because that paid for it first. Only the rest lowers this month\'s spending.';
+  }
+
+  @override
+  String intoGoal(String amount) {
+    return '$amount into a goal';
+  }
+
+  @override
+  String incomeInGoal(String goal) {
+    return 'This was set aside for $goal. If you change or delete it, the goal changes too.';
+  }
+
+  @override
+  String get importGoalShort =>
+      'Together with what is here now, a goal would have paid more than it holds. Nothing was imported.';
+
+  @override
+  String get goalVeryLong => 'At this pace it takes more than 50 years.';
 }

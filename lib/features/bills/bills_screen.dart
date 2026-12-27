@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -92,18 +94,24 @@ class BillsScreen extends ConsumerWidget {
                             },
                     ),
                     title: Text(item.name, style: styles.bodyLarge),
-                    subtitle: Text(switch (item.status) {
-                      FixedStatus.skipped => texts.skipped,
-                      FixedStatus.paid
-                          when item.actual != null &&
-                              item.actual != item.planned =>
-                        texts.paidPlanned(format(item.planned)),
-                      FixedStatus.paid => texts.paid,
-                      FixedStatus.open when item.dueDate != null => texts.dueOn(
-                        shortDate(context, item.dueDate!),
-                      ),
-                      FixedStatus.open => texts.noDueDay,
-                    }, style: styles.labelMedium),
+                    subtitle: Text(
+                      switch (item.status) {
+                            FixedStatus.skipped => texts.skipped,
+                            FixedStatus.paid
+                                when item.actual != null &&
+                                    item.actual != item.planned =>
+                              texts.paidPlanned(format(item.planned)),
+                            FixedStatus.paid => texts.paid,
+                            FixedStatus.open when item.dueDate != null =>
+                              texts.dueOn(shortDate(context, item.dueDate!)),
+                            FixedStatus.open => texts.noDueDay,
+                          } +
+                          (item.fromGoal > 0 &&
+                                  item.status != FixedStatus.skipped
+                              ? ', ${texts.fromGoal(format(min(item.fromGoal, item.actual ?? item.planned)))}'
+                              : ''),
+                      style: styles.labelMedium,
+                    ),
                     trailing: Text(
                       format(
                         item.status == FixedStatus.paid

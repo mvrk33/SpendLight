@@ -10,6 +10,7 @@ import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show nowMillis;
+import 'goal_store.dart';
 import 'settings_store.dart';
 
 /// Everything saved for one month.
@@ -31,6 +32,9 @@ final class MonthData {
     this.check,
     this.nextCheck,
     this.cameBack = const {},
+    this.goalMoves = const [],
+    this.goalAmount,
+    this.limits = const {},
   });
 
   final Period period;
@@ -60,6 +64,15 @@ final class MonthData {
   final List<Period> copySources;
 
   final int? salaryReceivedAt;
+
+  /// Money set aside or taken out in this month, newest first.
+  final List<GoalMoveRow> goalMoves;
+
+  /// The monthly amount for goals. Null until one was chosen.
+  final int? goalAmount;
+
+  /// Limits that apply in this month, by `need`, `want` or category ID.
+  final Map<String, int> limits;
 
   /// The latest balance check in this month.
   final BalanceCheckRow? check;
@@ -118,20 +131,22 @@ final class MonthData {
     return left == decidedOn ? null : left;
   }
 
-  /// With [adding] and [carryIn], shows what the month would look like before
+  /// With [adding], [carryIn] and [setAside], shows what the month would look like before
   /// anything is saved.
   MonthSummary summary(
     Day today, {
     List<FixedItem> adding = const [],
     int? carryIn,
+    int setAside = 0,
   }) => MonthSummary.of(
-    input(adding: adding, carryIn: carryIn),
+    input(adding: adding, carryIn: carryIn, setAside: setAside),
     today: today,
   );
 
   MonthInput input({
     List<FixedItem> adding = const [],
     int? carryIn,
+    int setAside = 0,
     Set<String> alsoPaid = const {},
     bool salaryArrived = false,
   }) => MonthInput(
@@ -171,6 +186,7 @@ final class MonthData {
           actual: item.actual,
           status: alsoPaid.contains(item.id) ? FixedStatus.paid : item.status,
           paidAt: item.paidAt,
+          fromGoal: item.fromGoal,
           categoryId: item.categoryId,
           bucket: _bucketOf(item.categoryId),
         ),
@@ -184,7 +200,18 @@ final class MonthData {
           day: entry.day,
           categoryId: entry.categoryId,
           bucket: _bucketOf(entry.categoryId),
+          fromGoal: entry.fromGoal,
           recordedAt: entry.createdAt,
+        ),
+    ],
+    goalMoves: [
+      if (setAside > 0) GoalMove(kind: GoalMoveKind.setAside, amount: setAside),
+      for (final move in goalMoves)
+        GoalMove(
+          kind: move.kind,
+          amount: move.amount,
+          day: move.day,
+          recordedAt: move.createdAt,
         ),
     ],
   );
@@ -192,7 +219,15 @@ final class MonthData {
 
 /// What [LedgerStore.undoStart] needs to take a new month back.
 final class MonthStart {
-  const MonthStart._(this._before, this._batchId, this.added, this._setCarry);
+  const MonthStart._(
+    this._before,
+    this._batchId,
+    this.added,
+    this._setCarry,
+    this._goalMoves,
+  );
+
+  final List<String> _goalMoves;
 
   final MonthRow _before;
   final String _batchId;
@@ -281,6 +316,9 @@ class LedgerStore {
         _db.entries,
         _db.categories,
         _db.balanceChecks,
+        _db.goalMoves,
+        _db.goalAmounts,
+        _db.limits,
       ], () => _loadMonth(period, calendar));
 
   /// One look at a month, without watching it.
@@ -307,12 +345,20 @@ class LedgerStore {
         'WHERE salary_override > 0 OR carry_in <> 0) '
         'OR EXISTS(SELECT 1 FROM fixed_items '
         'WHERE deleted_at IS NULL AND (planned > 0 OR actual > 0)) '
-        'OR EXISTS(SELECT 1 FROM entries WHERE deleted_at IS NULL) AS found',
+        'OR EXISTS(SELECT 1 FROM entries WHERE deleted_at IS NULL) '
+        'OR EXISTS(SELECT 1 FROM goals WHERE deleted_at IS NULL) '
+        'OR EXISTS(SELECT 1 FROM goal_amounts '
+        'WHERE deleted_at IS NULL AND amount > 0) '
+        'OR EXISTS(SELECT 1 FROM limits '
+        'WHERE deleted_at IS NULL AND amount > 0) AS found',
         readsFrom: {
           _db.salaryRates,
           _db.budgetMonths,
           _db.fixedItems,
           _db.entries,
+          _db.goals,
+          _db.goalAmounts,
+          _db.limits,
         },
       )
       .map((row) => row.read<int>('found') == 1);
@@ -362,6 +408,39 @@ class LedgerStore {
               ..orderBy([(c) => OrderingTerm.desc(c.checkedAt)])
               ..limit(1))
             .getSingleOrNull();
+    final goalMoves =
+        await (_db.select(_db.goalMoves)
+              ..where((m) => m.monthId.equals(period.id) & m.deletedAt.isNull())
+              ..orderBy([
+                (m) => OrderingTerm.desc(m.day),
+                (m) => OrderingTerm.desc(m.rowId),
+              ]))
+            .get();
+    final goalAmount =
+        await (_db.select(_db.goalAmounts)
+              ..where(
+                (a) =>
+                    a.deletedAt.isNull() &
+                    a.fromMonth.isSmallerOrEqualValue(period.id),
+              )
+              ..orderBy([(a) => OrderingTerm.desc(a.fromMonth)])
+              ..limit(1))
+            .getSingleOrNull();
+    final limits = <String, int>{};
+    for (final limit
+        in await (_db.select(_db.limits)
+              ..where(
+                (l) =>
+                    l.deletedAt.isNull() &
+                    l.fromMonth.isSmallerOrEqualValue(period.id),
+              )
+              ..orderBy([(l) => OrderingTerm.asc(l.fromMonth)]))
+            .get()) {
+      final amount = limit.amount;
+      amount == null
+          ? limits.remove(limit.subject)
+          : limits[limit.subject] = amount;
+    }
     BalanceCheckRow? nextCheck;
     if (withPrevious) {
       nextCheck =
@@ -415,6 +494,7 @@ class LedgerStore {
       // A month nobody used has nothing left over worth asking about.
       if (data.fixed.isNotEmpty ||
           data.entries.isNotEmpty ||
+          data.goalMoves.isNotEmpty ||
           data.carryIn != 0 ||
           month?.carryDecidedOn != null) {
         previous = data;
@@ -427,6 +507,9 @@ class LedgerStore {
       check: check,
       nextCheck: nextCheck,
       cameBack: cameBack,
+      goalMoves: goalMoves,
+      goalAmount: goalAmount?.amount,
+      limits: limits,
       isSetUp: month?.isSetUp ?? false,
       carryIn: month?.carryIn ?? 0,
       carryDecidedOn: month?.carryDecidedOn,
@@ -563,6 +646,8 @@ class LedgerStore {
     required Period period,
     required List<({CopyRow row, int planned})> copy,
     ({int decidedOn, int carryIn})? carry,
+    Map<String, int> setAside = const {},
+    Day? today,
   }) => _db.transaction(() async {
     await _ensureMonth(period);
     final before = await (_db.select(
@@ -606,7 +691,19 @@ class LedgerStore {
             : Value(carry.decidedOn),
       ),
     );
-    return MonthStart._(before, batchId, added, carry != null);
+    final goals = GoalStore(_db);
+    final moves = [
+      for (final MapEntry(:key, :value) in setAside.entries)
+        if (value > 0)
+          await goals.addMove(
+            key,
+            kind: GoalMoveKind.setAside,
+            amount: value,
+            period: period,
+            day: today != null && period.contains(today) ? today : period.start,
+          ),
+    ];
+    return MonthStart._(before, batchId, added, carry != null, moves);
   });
 
   /// Takes back one [startMonth] and nothing else. Items that were paid or
@@ -618,6 +715,9 @@ class LedgerStore {
               i.updatedAt.equalsExp(i.createdAt),
         ))
         .write(FixedItemsCompanion(deletedAt: Value(nowMillis())));
+    if (start._goalMoves.isNotEmpty) {
+      await GoalStore(_db).removeMoves(start._goalMoves);
+    }
     await (_db.update(
       _db.budgetMonths,
     )..where((m) => m.id.equals(start._before.id))).write(
@@ -635,11 +735,14 @@ class LedgerStore {
     );
   });
 
-  /// A null [decidedOn] makes it undecided again.
-  Future<void> decideCarry(
+  /// A null [decidedOn] makes it undecided again. With [toGoal] the leftover is
+  /// brought over and set aside there, and the move is returned for Undo.
+  Future<String?> decideCarry(
     Period period, {
     required int? decidedOn,
     required int carryIn,
+    String? toGoal,
+    Day? today,
   }) => _db.transaction(() async {
     await _ensureMonth(period);
     await _writeMonth(
@@ -648,6 +751,14 @@ class LedgerStore {
         carryIn: Value(carryIn),
         carryDecidedOn: Value(decidedOn),
       ),
+    );
+    if (toGoal == null) return null;
+    return GoalStore(_db).addMove(
+      toGoal,
+      kind: GoalMoveKind.setAside,
+      amount: carryIn,
+      period: period,
+      day: today != null && period.contains(today) ? today : period.start,
     );
   });
 
@@ -676,7 +787,13 @@ class LedgerStore {
           'OR EXISTS(SELECT 1 FROM fixed_items i '
           'WHERE i.month_id = m.id AND i.deleted_at IS NULL) '
           'OR EXISTS(SELECT 1 FROM entries e '
-          'WHERE e.month_id = m.id AND e.deleted_at IS NULL))) '
+          'WHERE e.month_id = m.id AND e.deleted_at IS NULL) '
+          'OR EXISTS(SELECT 1 FROM goal_moves g '
+          'WHERE g.month_id = m.id AND g.deleted_at IS NULL))) '
+          'OR EXISTS(SELECT 1 FROM goal_amounts a '
+          'WHERE a.from_month > ?1 AND a.deleted_at IS NULL) '
+          'OR EXISTS(SELECT 1 FROM limits l '
+          'WHERE l.from_month > ?1 AND l.deleted_at IS NULL) '
           'OR EXISTS(SELECT 1 FROM salary_rates r '
           'WHERE r.from_month > ?1 AND r.deleted_at IS NULL) AS found',
           variables: [Variable(now.id)],
@@ -691,7 +808,11 @@ class LedgerStore {
     )..where((e) => e.monthId.equals(now.id) & e.deletedAt.isNull())).get();
     final items = await _liveItems(now.id);
     bool isOutside(Day? day) => day != null && day >= next.end;
+    final moves = await (_db.select(
+      _db.goalMoves,
+    )..where((m) => m.monthId.equals(now.id) & m.deletedAt.isNull())).get();
     if (entries.any((e) => isOutside(e.day)) ||
+        moves.any((m) => isOutside(m.day)) ||
         items.any(
           (i) => i.status != FixedStatus.open && isOutside(i.dueDate),
         )) {
@@ -739,6 +860,7 @@ class LedgerStore {
     for (final statement in [
       'DELETE FROM fixed_items WHERE month_id > ?1',
       'DELETE FROM balance_checks WHERE month_id > ?1',
+      'DELETE FROM goal_moves WHERE month_id > ?1',
       // Removed money back can point at an expense that goes too.
       'UPDATE entries SET refers_to = NULL WHERE deleted_at IS NOT NULL '
           'AND refers_to IN (SELECT id FROM entries WHERE month_id > ?1)',
@@ -796,6 +918,8 @@ class LedgerStore {
             status: const Value(FixedStatus.open),
             actual: const Value(null),
             paidAt: const Value(null),
+            goalId: item.goalId.present ? item.goalId : const Value(null),
+            fromGoal: item.fromGoal.present ? item.fromGoal : const Value(0),
             deletedAt: const Value(null),
           ),
           target: [
@@ -820,6 +944,8 @@ class LedgerStore {
     required String categoryId,
     int? dueDay,
     Day? lastDay,
+    String? goalId,
+    int fromGoal = 0,
   }) => _db.transaction(() async {
     await _ensureMonth(period);
     final seriesId = _uuid.v4();
@@ -852,9 +978,13 @@ class LedgerStore {
           categoryId: categoryId,
           planned: planned,
           dueDate: Value(date),
+          // A goal saves for one payment, not for every one in a long month.
+          goalId: Value(fromGoal > 0 && index == 0 ? goalId : null),
+          fromGoal: Value(index == 0 ? fromGoal : 0),
         ),
       );
     }
+    if (fromGoal > 0) await GoalStore(_db).expectEnoughIn({goalId});
     return first!;
   });
 
@@ -873,6 +1003,11 @@ class LedgerStore {
     required String categoryId,
     required int? dueDay,
     required Day? lastDay,
+    String? goalId,
+    int fromGoal = 0,
+    FixedStatus? status,
+    int? actual,
+    int? paidAt,
   }) => _db.transaction(() async {
     final series = await seriesOf(item);
     if (dueDay != series.dueDay || lastDay != series.lastDay) {
@@ -905,8 +1040,18 @@ class LedgerStore {
         name: Value(name),
         planned: Value(planned),
         categoryId: Value(categoryId),
+        goalId: Value(fromGoal > 0 ? goalId : null),
+        fromGoal: Value(fromGoal),
       ),
     );
+    if (fromGoal > 0) await GoalStore(_db).expectEnoughIn({goalId});
+    if (status != null) {
+      await switch (status) {
+        FixedStatus.open => markOpen(item.id),
+        FixedStatus.skipped => markSkipped(item.id),
+        FixedStatus.paid => markPaid(item.id, actual: actual, paidAt: paidAt),
+      };
+    }
   });
 
   /// [paidAt] is now unless it is known to have been earlier.
@@ -959,6 +1104,8 @@ class LedgerStore {
                   day: day,
                   categoryId: Value(item.categoryId),
                   note: Value(item.name),
+                  goalId: Value(item.goalId),
+                  fromGoal: Value(min(item.fromGoal, amount)),
                   createdAt: Value(item.paidAt ?? nowMillis()),
                 ),
               );
@@ -967,13 +1114,23 @@ class LedgerStore {
       });
 
   Future<void> _writeFixed(String id, FixedItemsCompanion change) =>
-      (_db.update(_db.fixedItems)..where((i) => i.id.equals(id))).write(
-        change.copyWith(updatedAt: Value(nowMillis())),
-      );
+      _db.transaction(() async {
+        await (_db.update(_db.fixedItems)..where((i) => i.id.equals(id))).write(
+          change.copyWith(updatedAt: Value(nowMillis())),
+        );
+        // Opening a skipped bill again takes the money of its goal once more.
+        final item = await (_db.select(
+          _db.fixedItems,
+        )..where((i) => i.id.equals(id))).getSingle();
+        if (item.goalId != null) {
+          await GoalStore(_db).expectEnoughIn({item.goalId});
+        }
+      });
 
   // Everyday spending
 
-  /// Income has no category and is never spending.
+  /// Income has no category and is never spending. With [toGoal] all of it is
+  /// set aside at once.
   Future<String> addEntry({
     required int amount,
     required Day day,
@@ -982,6 +1139,9 @@ class LedgerStore {
     EntryKind kind = EntryKind.expense,
     String note = '',
     int? recordedAt,
+    String? goalId,
+    int fromGoal = 0,
+    String? toGoal,
   }) => _db.transaction(() async {
     final period = calendar.containing(day);
     await _ensureMonth(period);
@@ -998,10 +1158,30 @@ class LedgerStore {
             categoryId: Value(categoryId),
             note: Value(note),
             createdAt: Value(recordedAt ?? nowMillis()),
+            goalId: Value(fromGoal > 0 ? goalId : null),
+            fromGoal: Value(fromGoal),
           ),
         );
+    if (fromGoal > 0) await GoalStore(_db).expectEnoughIn({goalId});
+    if (toGoal != null) {
+      await GoalStore(_db).addMove(
+        toGoal,
+        kind: GoalMoveKind.setAside,
+        amount: amount,
+        period: period,
+        day: day,
+        // The two belong together from now on.
+        batchId: id,
+      );
+    }
     return id;
   });
+
+  /// The money that was set aside from an income when it was entered.
+  Future<GoalMoveRow?> moveOfIncome(String entryId) =>
+      (_db.select(_db.goalMoves)
+            ..where((m) => m.batchId.equals(entryId) & m.deletedAt.isNull()))
+          .getSingleOrNull();
 
   Future<EntryRow?> entry(String id) => (_db.select(
     _db.entries,
@@ -1020,6 +1200,8 @@ class LedgerStore {
     required MonthCalendar calendar,
     required String? categoryId,
     required String note,
+    String? goalId,
+    int fromGoal = 0,
   }) => _db.transaction(() async {
     if (amount < await cameBackFor(id)) {
       throw const MoreCameBackException();
@@ -1034,8 +1216,25 @@ class LedgerStore {
         day: Value(day),
         categoryId: Value(categoryId),
         note: Value(note),
+        goalId: Value(fromGoal > 0 ? goalId : null),
+        fromGoal: Value(fromGoal),
       ),
     );
+    await _shareMoneyBack(id);
+    if (fromGoal > 0) await GoalStore(_db).expectEnoughIn({goalId});
+    if (await moveOfIncome(id) case final move?) {
+      await (_db.update(
+        _db.goalMoves,
+      )..where((m) => m.id.equals(move.id))).write(
+        GoalMovesCompanion(
+          amount: Value(amount),
+          monthId: Value(period.id),
+          day: Value(day),
+          updatedAt: Value(nowMillis()),
+        ),
+      );
+      await GoalStore(_db).expectEnoughIn({move.goalId});
+    }
     await (_db.update(_db.entries)..where((e) => e.refersTo.equals(id))).write(
       EntriesCompanion(
         categoryId: Value(categoryId),
@@ -1043,6 +1242,13 @@ class LedgerStore {
       ),
     );
   });
+
+  /// Money that came back for an expense, in the order it was entered.
+  Future<List<EntryRow>> moneyBackFor(String expenseId) =>
+      (_db.select(_db.entries)
+            ..where((e) => e.refersTo.equals(expenseId) & e.deletedAt.isNull())
+            ..orderBy([(e) => OrderingTerm.asc(e.rowId)]))
+          .get();
 
   /// How much of an expense has already come back, without [except].
   Future<int> cameBackFor(String expenseId, {String? except}) async {
@@ -1082,6 +1288,8 @@ class LedgerStore {
           day: Value(day),
         ),
       );
+      await _shareMoneyBack(expenseId);
+      await GoalStore(_db).expectEnoughIn({expense.goalId});
       return id;
     }
     final newId = _uuid.v4();
@@ -1099,8 +1307,41 @@ class LedgerStore {
             refersTo: Value(expenseId),
           ),
         );
+    await _shareMoneyBack(expenseId);
     return newId;
   });
+
+  /// Money that comes back for a purchase from a goal returns to the goal
+  /// first, up to what the goal paid.
+  Future<void> _shareMoneyBack(String expenseId) async {
+    final expense = await (_db.select(
+      _db.entries,
+    )..where((e) => e.id.equals(expenseId))).getSingle();
+    var left = expense.fromGoal;
+    final back =
+        await (_db.select(_db.entries)
+              ..where(
+                (e) => e.refersTo.equals(expenseId) & e.deletedAt.isNull(),
+              )
+              ..orderBy([
+                (e) => OrderingTerm.asc(e.day),
+                (e) => OrderingTerm.asc(e.rowId),
+              ]))
+            .get();
+    for (final row in back) {
+      final share = min(left, row.amount);
+      left -= share;
+      if (row.fromGoal != share || row.goalId != expense.goalId) {
+        await _writeEntry(
+          row.id,
+          EntriesCompanion(
+            goalId: Value(expense.goalId),
+            fromGoal: Value(share),
+          ),
+        );
+      }
+    }
+  }
 
   /// Deletes an entry together with money that came back for it, which would
   /// make no sense alone. Returns everything to restore for Undo.
@@ -1116,13 +1357,46 @@ class LedgerStore {
     for (final row in rows) {
       await _writeEntry(row.id, EntriesCompanion(deletedAt: now));
     }
+    // Money set aside from an income goes with it, at the same moment, which is
+    // how Undo finds it again.
+    if (await moveOfIncome(id) case final move?) {
+      await (_db.update(_db.goalMoves)..where((m) => m.id.equals(move.id)))
+          .write(GoalMovesCompanion(deletedAt: now, updatedAt: now));
+      await GoalStore(_db).expectEnoughIn({move.goalId});
+    }
+    // Without the money that came back, the goal may have paid too much.
+    if (rows.length == 1 && rows.single.kind == EntryKind.moneyBack) {
+      await _shareMoneyBack(rows.single.refersTo!);
+      await GoalStore(_db).expectEnoughIn({rows.single.goalId});
+    }
     return [for (final row in rows) row.id];
   });
 
   Future<void> restoreEntries(List<String> ids) => _db.transaction(() async {
     for (final id in ids) {
+      final row = await (_db.select(
+        _db.entries,
+      )..where((e) => e.id.equals(id))).getSingle();
+      if (row.deletedAt case final deletedAt?) {
+        await (_db.update(_db.goalMoves)..where(
+              (m) => m.batchId.equals(id) & m.deletedAt.equals(deletedAt),
+            ))
+            .write(
+              GoalMovesCompanion(
+                deletedAt: const Value(null),
+                updatedAt: Value(nowMillis()),
+              ),
+            );
+      }
       await _writeEntry(id, const EntriesCompanion(deletedAt: Value(null)));
     }
+    final rows = await (_db.select(
+      _db.entries,
+    )..where((e) => e.id.isIn(ids))).get();
+    if (rows.length == 1 && rows.single.kind == EntryKind.moneyBack) {
+      await _shareMoneyBack(rows.single.refersTo!);
+    }
+    await GoalStore(_db).expectEnoughIn({for (final row in rows) row.goalId});
   });
 
   // Balance checks
@@ -1217,6 +1491,9 @@ class LedgerStore {
       );
 
   // Shared
+
+  /// Makes the row of a month when something is first saved in it.
+  Future<void> ensureMonth(Period period) => _ensureMonth(period);
 
   Future<void> _ensureMonth(Period period) => _db
       .into(_db.budgetMonths)

@@ -30,6 +30,9 @@ String monthOfYear(BuildContext context, int year, int month) =>
 String shortDate(BuildContext context, Day day) =>
     DateFormat.MMMd(_locale(context)).format(day.toDateTime());
 
+String fullDate(BuildContext context, Day day) =>
+    DateFormat.yMMMd(_locale(context)).format(day.toDateTime());
+
 String dayName(BuildContext context, Day day, Day today) {
   final texts = Texts.of(context);
   return switch (today.daysSince(day)) {

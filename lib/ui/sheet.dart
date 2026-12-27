@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 import 'palette.dart';
 
@@ -94,7 +95,11 @@ mixin SavesOnce<T extends StatefulWidget> on State<T> {
       if (mounted) {
         setState(() {
           isSaving = false;
-          _problem = describeError(error) ?? Texts.of(context).saveFailed;
+          _problem =
+              describeError(error) ??
+              (error is NotEnoughInGoalException
+                  ? Texts.of(context).goalNotEnough
+                  : Texts.of(context).saveFailed);
         });
       }
     }
@@ -133,7 +138,17 @@ void showUndo(
         persist: MediaQuery.accessibleNavigationOf(messenger.context),
         showCloseIcon: MediaQuery.accessibleNavigationOf(messenger.context),
         duration: const Duration(seconds: 6),
-        action: SnackBarAction(label: texts.undo, onPressed: undo),
+        action: SnackBarAction(
+          label: texts.undo,
+          onPressed: () async {
+            try {
+              await undo();
+            } on Object {
+              // For example when the money has been spent meanwhile.
+              messenger.showSnackBar(SnackBar(content: Text(texts.undoFailed)));
+            }
+          },
+        ),
       ),
     );
 }

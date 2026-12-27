@@ -18,8 +18,15 @@ import UIKit
     keyVault.attach(messenger: messenger)
     FlutterMethodChannel(name: "spendlight/device", binaryMessenger: messenger)
       .setMethodCallHandler { call, result in
-        guard call.method == "clock" else { return result(FlutterMethodNotImplemented) }
-        result(["elapsed": Self.elapsedMilliseconds(), "boot": Self.bootSession()])
+        switch call.method {
+        case "clock":
+          result(["elapsed": Self.elapsedMilliseconds(), "boot": Self.bootSession()])
+        case "place":
+          // iOS no longer tells the country of the network.
+          result(["timeZone": TimeZone.current.identifier])
+        default:
+          result(FlutterMethodNotImplemented)
+        }
       }
   }
 

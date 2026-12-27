@@ -7,11 +7,14 @@ import '../../data/stores/ledger_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/copy_plan.dart';
 import '../../domain/models.dart';
+import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/goals.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/beam.dart';
 import '../../ui/dates.dart';
+import '../../ui/goal_field.dart';
 import '../../ui/money_format.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
@@ -40,8 +43,12 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
   final _skipped = <String>{};
   final _amounts = <String, int>{};
 
-  /// Null until chosen. Leaving it open is allowed: nothing is carried then.
-  bool? _carry;
+  /// `carry`, `fresh` or the ID of a goal. Null until chosen. Leaving it open
+  /// is allowed: nothing is carried then.
+  String? _carry;
+
+  /// Whether this month's part for goals is set aside as well.
+  var _setAside = true;
 
   int _amountOf(CopyRow row) =>
       _amounts[row.source.seriesId] ?? row.source.planned;
@@ -50,6 +57,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     MonthData data,
     List<CopyRow> chosen,
     int? leftover,
+    Map<String, int> setAside,
   ) async {
     if (_saving) return;
     setState(() => _saving = true);
@@ -64,7 +72,9 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
         copy: [for (final row in chosen) (row: row, planned: _amountOf(row))],
         carry: leftover == null || carry == null
             ? null
-            : (decidedOn: leftover, carryIn: carry ? leftover : 0),
+            : (decidedOn: leftover, carryIn: carry == 'fresh' ? 0 : leftover),
+        setAside: setAside,
+        today: ref.read(todayProvider),
       );
       HapticFeedback.lightImpact();
       showUndo(
@@ -129,11 +139,14 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     ];
     // Once the month is set up, the Month screen asks this instead.
     final leftover = data.isSetUp ? null : data.undecidedCarry(today);
-    final summary = data.summary(
+    final goals = ref.watch(goalsProvider(data.period)).value;
+    if (goals == null) return Scaffold(appBar: AppBar(title: title));
+    MonthSummary summaryWith(int setAside) => data.summary(
       today,
+      setAside: setAside,
       carryIn: leftover == null || _carry == null
           ? null
-          : (_carry! ? leftover : 0),
+          : (_carry == 'fresh' ? 0 : leftover),
       adding: [
         for (final row in chosen)
           for (final _ in row.dueDates)
@@ -144,6 +157,39 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
             ),
       ],
     );
+    // A leftover that changed was mostly dealt with before.
+    final toGoal =
+        leftover != null && leftover > 0 && data.carryDecidedOn == null
+        ? openGoals(goals).take(3).toList()
+        : const <GoalChoice>[];
+    final extra = {
+      for (final goal in toGoal)
+        if (goal.id == _carry) goal.id: leftover!,
+    };
+    // Only for the month in progress. Before that the money is not there yet,
+    // and once it is set up the Month screen offers it.
+
+    final suggested = {
+      if (!data.isSetUp && data.period.contains(today))
+        for (final share in planGoals(
+          plannedGoals(goals, extra: extra),
+          data,
+          calendar,
+          summaryWith(extra.values.fold(0, (a, b) => a + b)),
+          exponent: format.exponent,
+        ).shares)
+          if (share.suggested > 0) share.id: share.suggested,
+    };
+    // Setting more aside than is left would only make the month go over.
+    if (suggested.values.fold(0, (a, b) => a + b) >
+        summaryWith(extra.values.fold(0, (a, b) => a + b)).left) {
+      suggested.clear();
+    }
+    final setAside = {
+      for (final id in {...extra.keys, if (_setAside) ...suggested.keys})
+        id: (extra[id] ?? 0) + (_setAside ? suggested[id] ?? 0 : 0),
+    };
+    final summary = summaryWith(setAside.values.fold(0, (a, b) => a + b));
     final month = shortMonthName(context, data.period);
     final ended = [
       for (final row in plan.rows)
@@ -203,13 +249,14 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                 style: styles.titleMedium,
               ),
             ),
-            RadioGroup<bool>(
+            RadioGroup<String>(
               groupValue: _carry,
               onChanged: (value) => setState(() => _carry = value),
               child: Column(
                 children: [
                   RadioListTile(
-                    value: true,
+                    value: 'carry',
+
                     title: Text(
                       leftover > 0
                           ? texts.carryLeft(month)
@@ -217,11 +264,41 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                       style: styles.bodyLarge,
                     ),
                   ),
+                  for (final goal in toGoal)
+                    RadioListTile(
+                      value: goal.id,
+                      title: Text(
+                        texts.leftToGoal(goal.name),
+                        style: styles.bodyLarge,
+                      ),
+                    ),
                   RadioListTile(
-                    value: false,
+                    value: 'fresh',
                     title: Text(texts.carryFresh, style: styles.bodyLarge),
                   ),
                 ],
+              ),
+            ),
+            const Divider(),
+          ],
+          if (suggested.isNotEmpty) ...[
+            CheckboxListTile(
+              value: _setAside,
+              onChanged: (value) => setState(() => _setAside = value!),
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(
+                texts.setAsideAmount(
+                  format(suggested.values.fold(0, (a, b) => a + b)),
+                ),
+                style: styles.bodyLarge,
+              ),
+              subtitle: Text(
+                [
+                  for (final view in goals)
+                    if (suggested[view.goal.id] case final amount?)
+                      texts.goalWithAmount(view.goal.name, format(amount)),
+                ].join('\n'),
+                style: styles.labelMedium,
               ),
             ),
             const Divider(),
@@ -300,7 +377,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
         child: FilledButton(
           onPressed: _saving || (data.isSetUp && chosen.isEmpty)
               ? null
-              : () => _start(data, chosen, leftover),
+              : () => _start(data, chosen, leftover, setAside),
           child: Text(
             data.isSetUp || data.fixed.isNotEmpty
                 ? texts.addCount(chosen.length)

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,11 +11,13 @@ import '../../data/stores/settings_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/money.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/goals.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
+import '../../ui/goal_field.dart';
 import '../../ui/keypad.dart';
 import '../../ui/money_format.dart';
 import '../../ui/palette.dart';
@@ -40,6 +44,42 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   late Day _day = ref.read(todayProvider);
   String? _categoryId;
 
+  /// The goal that pays, as far as it can.
+  String? _goalId;
+
+  /// Whether a goal was picked just now, rather than saved earlier.
+  var _isGoalNew = false;
+
+  /// What that goal pays for this expense already, less what came back to it.
+  var _goalUsed = 0;
+
+  /// Everything that came back. It goes to the goal first.
+  var _cameBack = 0;
+
+  /// How much of [amount] the chosen goal pays. An expense that is changed keeps
+  /// its share, also when the goal has more by now, unless it paid everything.
+  int _fromGoal(int amount) {
+    final entry = _entry;
+    final goalId = _goalId;
+    if (goalId == null) return 0;
+    final goal = _choices.where((g) => g.id == goalId).firstOrNull;
+    final most = min(amount, max(goal?.available ?? 0, 0));
+    return entry != null &&
+            !_isGoalNew &&
+            entry.goalId == goalId &&
+            entry.fromGoal < entry.amount
+        ? min(most, entry.fromGoal)
+        : most;
+  }
+
+  List<GoalChoice> get _choices => payingGoals(
+    ref.read(goalsProvider(ref.read(currentPeriodProvider))).value ?? const [],
+    current: _entry?.goalId,
+    chosen: _goalId,
+    used: _goalUsed,
+    back: _cameBack,
+  );
+
   @override
   void initState() {
     super.initState();
@@ -65,6 +105,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       'typed': _typed,
       'day': '$_day',
       'note': _note.text,
+      'goal': _goalId,
     });
   }
 
@@ -82,6 +123,10 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       _day = entry.day;
       _categoryId = entry.categoryId;
       _note.text = entry.note;
+      _goalId = entry.goalId;
+      _cameBack = await ref.read(ledgerStoreProvider).cameBackFor(entry.id);
+      if (!mounted) return;
+      _goalUsed = max(entry.fromGoal - _cameBack, 0);
     } else {
       final draft = await _settings.takeEntryDraft();
       if (!mounted) return;
@@ -89,6 +134,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         _typed = draft['typed']! as String;
         _day = Day.parse(draft['day']! as String);
         _note.text = draft['note']! as String;
+        _goalId = draft['goal'] as String?;
       }
     }
     setState(() => _ready = true);
@@ -211,6 +257,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       categoryId: category.id,
       note: _note.text.trim(),
       recordedAt: recordedAt,
+      goalId: _goalId,
+      fromGoal: _fromGoal(amount),
     );
     if (!mounted) return;
     final period = calendar.containing(_day);
@@ -245,6 +293,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       // Kept as it is when its category is no longer offered.
       categoryId: _categoryId,
       note: _note.text.trim(),
+      goalId: _goalId,
+      fromGoal: _fromGoal(amount),
     );
   }
 
@@ -270,7 +320,12 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final today = ref.watch(todayProvider);
     final calendar = ref.watch(calendarProvider).value;
     final categories = ref.watch(categoriesProvider).value ?? const [];
-    if (!_ready || calendar == null) return const SizedBox(height: 200);
+    final goals = ref.watch(goalsProvider(ref.watch(currentPeriodProvider)));
+    if (!_ready || calendar == null || goals.value == null) {
+      return const SizedBox(height: 200);
+    }
+    final choices = _choices;
+    final fromGoal = _fromGoal(_amount);
 
     final entry = _entry;
     final enabled = _amount > 0 && !isSaving;
@@ -343,6 +398,27 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
             inputFormatters: [LengthLimitingTextInputFormatter(200)],
             decoration: InputDecoration(labelText: texts.note),
           ),
+          if (choices.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            GoalField(
+              label: texts.payFrom,
+              none: texts.payFromMonth,
+              choices: choices,
+              format: format,
+              chosen: _goalId,
+              onChanged: (id) => setState(() {
+                _goalId = id;
+                _isGoalNew = true;
+              }),
+              // Said before saving, because the rest comes out of the month.
+              note: _goalId != null && fromGoal < _amount
+                  ? texts.goalPaysPart(
+                      format(fromGoal),
+                      format(_amount - fromGoal),
+                    )
+                  : null,
+            ),
+          ],
           const SizedBox(height: 12),
           saveError,
           if (entry == null)

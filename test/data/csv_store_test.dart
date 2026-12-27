@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/files/csv_store.dart';
 import 'package:spendlight/data/stores/category_store.dart';
+import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
@@ -286,5 +287,54 @@ void main() {
     );
     final s = (await store.month(period, calendar)).summary(sampleToday);
     expect((s.untracked, s.left), (0, 9500));
+  });
+
+  test('an old file cannot make a goal pay more than it holds', () async {
+    final calendar = MonthCalendar(const StartDay(1));
+    final april = calendar.containing(Day(2027, 4, 1));
+    final goals = GoalStore(other);
+    final ledger = LedgerStore(other);
+    final id = await goals.add(name: 'Goa', type: GoalType.trip, target: 5000);
+    await goals.setAside({id: 1000}, period: april, day: april.start);
+    final expense = await ledger.addEntry(
+      amount: 800,
+      day: april.start,
+      calendar: calendar,
+      categoryId: 'builtin-fun',
+      goalId: id,
+      fromGoal: 800,
+    );
+    final rows = readCsv(
+      await CsvStore(other)
+          .export(currency: 'INR', categoryName: (c) => c.name ?? c.builtIn!),
+    );
+    await ledger.deleteEntry(expense);
+    await goals.addMove(
+      id,
+      kind: GoalMoveKind.takeOut,
+      amount: 1000,
+      period: april,
+      day: april.start,
+    );
+    await expectLater(
+      CsvStore(other).importOwn(rows),
+      throwsA(isA<NotEnoughInGoalException>()),
+    );
+    expect((await ledger.month(april, calendar)).entries, isEmpty);
+  });
+
+  test('income stays tied to its goal through a file', () async {
+    final calendar = MonthCalendar(const StartDay(1));
+    final ledger = LedgerStore(db);
+    final goal = (await db.select(db.goals).get()).first.id;
+    final id = await ledger.addEntry(
+      kind: EntryKind.income,
+      amount: 700,
+      day: Day(2027, 4, 2),
+      calendar: calendar,
+      toGoal: goal,
+    );
+    await CsvStore(other).importOwn(readCsv(await export()));
+    expect((await LedgerStore(other).moveOfIncome(id))!.goalId, goal);
   });
 }

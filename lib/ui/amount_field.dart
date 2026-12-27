@@ -13,6 +13,9 @@ class AmountField extends StatelessWidget {
     this.allowZero = true,
     this.allowNegative = false,
     this.autofocus = false,
+    this.isOptional = false,
+    this.helper,
+    this.icon,
     this.onChanged,
     super.key,
   });
@@ -25,6 +28,11 @@ class AmountField extends StatelessWidget {
   /// For an overdrawn account.
   final bool allowNegative;
   final bool autofocus;
+
+  /// Allows an empty field.
+  final bool isOptional;
+  final String? helper;
+  final IconData? icon;
   final ValueChanged<String>? onChanged;
 
   @override
@@ -37,9 +45,15 @@ class AmountField extends StatelessWidget {
       signed: allowNegative,
     ),
     inputFormatters: [LengthLimitingTextInputFormatter(20)],
-    decoration: InputDecoration(labelText: label, errorMaxLines: 3),
+    decoration: InputDecoration(
+      labelText: label,
+      errorMaxLines: 3,
+      helperText: helper,
+      prefixIcon: icon == null ? null : Icon(icon),
+    ),
     autovalidateMode: AutovalidateMode.onUserInteractionIfError,
     validator: (text) {
+      if (isOptional && (text ?? '').trim().isEmpty) return null;
       final amount = format.parse(text ?? '');
       if (amount == null ||
           (!allowNegative && amount < 0) ||

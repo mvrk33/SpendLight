@@ -1,7 +1,9 @@
 # Spendlight
 
-A private, open-source monthly money planner for Android and iOS. Plan the month
-from your salary and fixed expenses, log what you spend, and see what is left.
+A private, open-source monthly money planner for Android and iOS, made in India.
+It starts in rupees and follows where your phone is, and other currencies work
+too. Plan the month from your salary and fixed expenses, log what you spend, and
+see what is left.
 
 **Early development. Do not rely on it for real records yet.**
 
@@ -10,6 +12,9 @@ from your salary and fixed expenses, log what you spend, and see what is left.
 | Android | In development, tested on an emulator |
 | iOS | Not tested on a device |
 
+- Copy fixed expenses into the next month in one go.
+- Rank goals such as trips, gifts and yearly costs, and see when each is ready.
+- Optional limits for needs, wants and single categories.
 - Works offline, with no account.
 - Data is encrypted on the phone.
 - Optional app lock with a PIN, fingerprint or face.

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +7,7 @@ import '../../data/db/app_database.dart';
 import '../../data/stores/ledger_store.dart';
 import '../../domain/calendar.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/goals.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/dates.dart';
@@ -30,6 +33,7 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
   final _amount = TextEditingController();
   EntryRow? _expense;
   EntryRow? _entry;
+  var _backs = const <EntryRow>[];
   var _most = 0;
   late Day _day = ref.read(todayProvider);
 
@@ -52,8 +56,10 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
     }
     final most =
         expense.amount - await store.cameBackFor(expense.id, except: id);
+    final backs = await store.moneyBackFor(expense.id);
     if (!mounted) return;
     setState(() {
+      _backs = backs;
       _expense = expense;
       _entry = entry;
       _most = most;
@@ -107,6 +113,26 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
     final entry = _entry;
+    final EntryRow expense = _expense!;
+    // It returns to the goal first, up to what the goal paid.
+    final typed = format.parse(_amount.text) ?? 0;
+    // Shared out by day, and on one day in the order of entry.
+    final own = _backs.indexWhere((e) => e.id == entry?.id);
+    var other = 0;
+    for (final (index, back) in _backs.indexed) {
+      if (back.id != entry?.id &&
+          (back.day < _day || (back.day == _day && (own < 0 || index < own)))) {
+        other += back.amount;
+      }
+    }
+    final int toGoal =
+        min<int>(expense.fromGoal, other + typed) -
+        min<int>(expense.fromGoal, other);
+    final goal = ref
+        .watch(goalsProvider(ref.watch(currentPeriodProvider)))
+        .value
+        ?.where((g) => g.goal.id == expense.goalId)
+        .firstOrNull;
 
     return Form(
       key: _form,
@@ -118,13 +144,21 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
           spacing: 12,
           children: [
             SheetTitle(texts.moneyBack),
-            Text(texts.moneyBackHint, style: styles.bodyMedium),
+            Text(
+              goal == null || toGoal <= 0
+                  ? texts.moneyBackHint
+                  : toGoal < typed
+                  ? texts.moneyBackPart(format(toGoal), goal.goal.name)
+                  : texts.moneyBackGoal(format(toGoal), goal.goal.name),
+              style: styles.bodyMedium,
+            ),
             AmountField(
               controller: _amount,
               format: format,
               label: '${texts.amount} (${format.currency})',
               allowZero: false,
               autofocus: true,
+              onChanged: (_) => setState(() {}),
             ),
             Align(
               alignment: AlignmentDirectional.centerStart,

@@ -81,7 +81,16 @@ final class MonthInput {
         expected -= item.charge;
       }
     }
-    return expected - goalMoves.fold(0, (sum, move) => sum + move.charge);
+    for (final move in goalMoves) {
+      final day = move.day;
+      // Without a day it is only planned, so it comes after any check.
+      if (day != null &&
+          (day < moment.day ||
+              (day == moment.day && move.recordedAt <= moment.at))) {
+        expected -= move.charge;
+      }
+    }
+    return expected;
   }
 }
 
@@ -122,6 +131,7 @@ final class MonthSummary {
     required this.needs,
     required this.wants,
     required this.unsorted,
+    required this.byCategory,
     required this.hasSalary,
     required this.salaryNotReceived,
   });
@@ -132,6 +142,7 @@ final class MonthSummary {
     var spentToday = 0;
     var paidFromGoals = 0;
     final buckets = <Bucket?, int>{};
+    final categories = <String?, int>{};
 
     void addToBucket(Bucket? bucket, int amount) =>
         buckets[bucket] = (buckets[bucket] ?? 0) + amount;
@@ -147,6 +158,8 @@ final class MonthSummary {
           ? entry.fromGoal
           : -entry.fromGoal;
       addToBucket(entry.bucket, entry.spent);
+      categories[entry.categoryId] =
+          (categories[entry.categoryId] ?? 0) + entry.spent;
     }
 
     var fixedPaid = 0;
@@ -159,6 +172,8 @@ final class MonthSummary {
       }
       paidFromGoals += item.coveredByGoal;
       addToBucket(item.bucket, item.charge);
+      categories[item.categoryId] =
+          (categories[item.categoryId] ?? 0) + item.charge;
     }
 
     // Missing money was spent on something. Extra money is not income, only a
@@ -188,6 +203,7 @@ final class MonthSummary {
       needs: buckets[Bucket.need] ?? 0,
       wants: buckets[Bucket.want] ?? 0,
       unsorted: buckets[null] ?? 0,
+      byCategory: categories,
     );
   }
 
@@ -219,6 +235,9 @@ final class MonthSummary {
   final int needs;
   final int wants;
   final int unsorted;
+
+  /// Bills and spending together, without what goals paid for.
+  final Map<String?, int> byCategory;
 
   int get savings => goals;
 

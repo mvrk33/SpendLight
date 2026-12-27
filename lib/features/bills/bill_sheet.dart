@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,11 +7,13 @@ import '../../data/db/app_database.dart';
 import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/goals.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
+import '../../ui/goal_field.dart';
 import '../../ui/sheet.dart';
 
 /// Adds a fixed expense, or edits one in the month being shown.
@@ -38,6 +42,48 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
   var _categoryId = 'builtin-home';
   int? _dueDay;
   Day? _lastDay;
+
+  /// The goal that pays this month's payment, as far as it can.
+  String? _goalId;
+
+  /// Whether a goal was picked just now, rather than saved earlier.
+  var _isGoalNew = false;
+
+  /// What the goal has set apart for this bill already.
+  int get _goalUsed {
+    final item = _item;
+    if (item == null || item.status == FixedStatus.skipped) return 0;
+    return min(item.fromGoal, item.actual ?? item.planned);
+  }
+
+  List<GoalChoice> get _choices => payingGoals(
+    ref.read(goalsProvider(ref.read(currentPeriodProvider))).value ?? const [],
+    current: _item?.goalId,
+    chosen: _goalId,
+    used: _goalUsed,
+  );
+
+  /// How much of [amount] the goal pays. A bill that is changed keeps its share,
+  /// also when the goal has more by now, unless it paid everything.
+  int _fromGoal(int amount) {
+    final item = _item;
+    if (_goalId == null) return 0;
+    final goal = _choices.where((g) => g.id == _goalId).firstOrNull;
+    final most = min(amount, max(goal?.available ?? 0, 0));
+    return item != null &&
+            !_isGoalNew &&
+            item.goalId == _goalId &&
+            item.fromGoal < (item.actual ?? item.planned)
+        ? min(most, item.fromGoal)
+        : most;
+  }
+
+  /// What this month's payment comes to, as typed so far.
+  int get _charge =>
+      ref
+          .read(moneyFormatProvider)
+          .parse(_status == FixedStatus.paid ? _actual.text : _planned.text) ??
+      0;
 
   /// Whether the paid amount was entered separately. Until then it follows the
   /// planned amount.
@@ -73,6 +119,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       _dueDay = series!.dueDay;
       _lastDay = series.lastDay;
       _hasOwnActual = item.actual != null;
+      _goalId = item.goalId;
     }
     setState(() => _ready = true);
   }
@@ -119,6 +166,8 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
         categoryId: _categoryId,
         dueDay: _dueDay,
         lastDay: _lastDay,
+        goalId: _goalId,
+        fromGoal: _fromGoal(planned),
       );
       return;
     }
@@ -130,16 +179,12 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       categoryId: _categoryId,
       dueDay: _dueDay,
       lastDay: _lastDay,
+      goalId: _goalId,
+      fromGoal: _fromGoal(_charge),
+      status: _status,
+      actual: _hasOwnActual ? format.parse(_actual.text) : null,
+      paidAt: item.paidAt ?? paidAt,
     );
-    await switch (_status) {
-      FixedStatus.open => store.markOpen(item.id),
-      FixedStatus.skipped => store.markSkipped(item.id),
-      FixedStatus.paid => store.markPaid(
-        item.id,
-        actual: _hasOwnActual ? format.parse(_actual.text) : null,
-        paidAt: item.paidAt ?? paidAt,
-      ),
-    };
   }
 
   Future<void> _delete(FixedItemRow item) async {
@@ -234,7 +279,12 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     final texts = Texts.of(context);
     final format = ref.watch(moneyFormatProvider);
     final categories = ref.watch(categoriesProvider).value ?? const [];
-    if (!_ready || categories.isEmpty) return const SizedBox(height: 200);
+    final goals = ref.watch(goalsProvider(ref.watch(currentPeriodProvider)));
+    if (!_ready || categories.isEmpty || goals.value == null) {
+      return const SizedBox(height: 200);
+    }
+    final choices = _choices;
+    final fromGoal = _fromGoal(_charge);
     final item = _item;
     // The usual suggestion may have been archived or deleted.
     if (item == null && !categories.any((c) => c.id == _categoryId)) {
@@ -270,6 +320,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
               controller: _planned,
               format: format,
               label: '${texts.amount} (${format.currency})',
+              onChanged: (_) => setState(() {}),
             ),
             DropdownButtonFormField<String>(
               initialValue: categories.any((c) => c.id == _categoryId)
@@ -341,9 +392,29 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
                   controller: _actual,
                   format: format,
                   label: texts.actualAmount,
-                  onChanged: (_) => _hasOwnActual = true,
+                  onChanged: (_) => setState(() => _hasOwnActual = true),
                 ),
             ],
+            if (choices.isNotEmpty && _status != FixedStatus.skipped)
+              GoalField(
+                label: texts.payFrom,
+                none: texts.payFromMonth,
+                choices: choices,
+                format: format,
+                chosen: _goalId,
+                onChanged: (id) => setState(() {
+                  _goalId = id;
+                  _isGoalNew = true;
+                }),
+                note: _goalId == null
+                    ? null
+                    : fromGoal < _charge
+                    ? texts.goalPaysPart(
+                        format(fromGoal),
+                        format(_charge - fromGoal),
+                      )
+                    : texts.goalPaysOnce,
+              ),
             saveError,
             FilledButton(
               onPressed: isSaving ? null : _saveTapped,

@@ -5,9 +5,11 @@ import '../../data/db/app_database.dart';
 import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/goals.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/dates.dart';
+import '../../ui/goal_field.dart';
 import '../../ui/sheet.dart';
 
 /// Money besides the salary, such as a bonus.
@@ -25,6 +27,11 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
   final _amount = TextEditingController();
   final _note = TextEditingController();
   EntryRow? _entry;
+  String? _goalId;
+
+  /// The goal this income was set aside for when it was entered.
+  String? _linkedGoal;
+
   var _ready = false;
 
   late Day _day = _firstDay();
@@ -55,6 +62,9 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
       _amount.text = ref.read(moneyFormatProvider).editable(entry.amount);
       _note.text = entry.note;
       _day = entry.day;
+      final move = await ref.read(ledgerStoreProvider).moveOfIncome(id);
+      if (!mounted) return;
+      _linkedGoal = move?.goalId;
     }
     setState(() => _ready = true);
   }
@@ -88,6 +98,8 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
         day: _day,
         calendar: calendar,
         note: _note.text.trim(),
+        // Money that has not come yet cannot be set aside.
+        toGoal: _day > ref.read(todayProvider) ? null : _goalId,
       );
     }
   }
@@ -112,6 +124,11 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
     final entry = _entry;
+    final all =
+        ref.watch(goalsProvider(ref.watch(currentPeriodProvider))).value ??
+        const [];
+    final goals = openGoals(all, chosen: _goalId);
+    final linked = all.where((g) => g.goal.id == _linkedGoal).firstOrNull;
     return Form(
       key: _form,
       child: SingleChildScrollView(
@@ -148,7 +165,9 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
                     context: context,
                     initialDate: DateTime(_day.year, _day.month, _day.day),
                     firstDate: DateTime(today.year - 10),
-                    lastDate: DateTime(today.year + 1, 12, 31),
+                    lastDate: linked == null
+                        ? DateTime(today.year + 1, 12, 31)
+                        : DateTime(today.year, today.month, today.day),
                   );
                   if (picked != null && mounted) {
                     setState(() => _day = Day.of(picked));
@@ -158,6 +177,20 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
                 label: Text(dayName(context, _day, today)),
               ),
             ),
+            if (linked != null)
+              Text(
+                texts.incomeInGoal(linked.goal.name),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            if (entry == null && goals.isNotEmpty && _day <= today)
+              GoalField(
+                label: texts.incomeFor,
+                none: texts.incomeForMonth,
+                choices: goals,
+                format: null,
+                chosen: _goalId,
+                onChanged: (id) => setState(() => _goalId = id),
+              ),
             saveError,
             FilledButton(
               onPressed: isSaving

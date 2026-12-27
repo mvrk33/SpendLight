@@ -9,6 +9,7 @@ import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/goals.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/beam.dart';
@@ -106,6 +107,10 @@ class _MonthBody extends ConsumerWidget {
             SliverToBoxAdapter(
               child: _CarryRow(data: data, left: left, format: format),
             ),
+        if (!data.needsSetup && data.period.contains(today))
+          SliverToBoxAdapter(
+            child: _GoalRow(data: data, summary: summary, format: format),
+          ),
         const SliverToBoxAdapter(child: Divider()),
         SliverToBoxAdapter(
           child: _FixedSection(data: data, summary: summary, format: format),
@@ -385,6 +390,41 @@ class _CarryRow extends StatelessWidget {
   }
 }
 
+/// What there is to do for goals: set this month's part aside, or take some
+/// back when more was spent than planned.
+class _GoalRow extends ConsumerWidget {
+  const _GoalRow({
+    required this.data,
+    required this.summary,
+    required this.format,
+  });
+
+  final MonthData data;
+  final MonthSummary summary;
+  final MoneyFormat format;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final styles = Theme.of(context).textTheme;
+    final goals = ref.watch(goalsProvider(data.period)).value;
+    if (goals == null || !summary.hasSalary) return const SizedBox.shrink();
+    final suggested = ref.watch(goalPlanProvider(data.period))?.suggested ?? 0;
+    final (path, text) = summary.isOver && goals.any((g) => g.balance > 0)
+        ? ('/goals/take', texts.goalCover)
+        // Setting more aside than is left would only make the month go over.
+        : suggested > 0 && suggested <= summary.left
+        ? ('/goals/set-aside', texts.goalsWaiting(format(suggested)))
+        : (null, '');
+    if (path == null) return const SizedBox.shrink();
+    return ListTile(
+      onTap: () => context.push(path),
+      title: Text(text, style: styles.bodyLarge),
+      trailing: const Icon(Icons.chevron_right),
+    );
+  }
+}
+
 class _FixedSection extends ConsumerStatefulWidget {
   const _FixedSection({
     required this.data,
@@ -563,7 +603,10 @@ class _EntryTile extends StatelessWidget {
         leading: Icon(Icons.undo_outlined, color: Palette.of(context).muted),
         title: Text(texts.moneyBack, style: styles.bodyLarge),
         subtitle: Text(
-          entry.note.isEmpty ? name : entry.note,
+          [
+            entry.note.isEmpty ? name : entry.note,
+            if (entry.fromGoal > 0) texts.intoGoal(format(entry.fromGoal)),
+          ].join(', '),
           style: styles.labelMedium,
         ),
         trailing: Text('+${format(entry.amount)}', style: _amountStyle(styles)),
@@ -571,6 +614,7 @@ class _EntryTile extends StatelessWidget {
     }
     final details = [
       if (entry.note.isNotEmpty) name,
+      if (entry.fromGoal > 0) texts.fromGoal(format(entry.fromGoal)),
       if (cameBack > 0) texts.cameBack(format(cameBack)),
     ].join(', ');
     return ListTile(

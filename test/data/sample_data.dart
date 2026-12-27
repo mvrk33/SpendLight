@@ -1,5 +1,6 @@
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/stores/category_store.dart';
+import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
@@ -85,6 +86,33 @@ Future<void> fillSample(AppDatabase db) async {
     calendar: calendar,
     note: '+Bonus',
   );
+  final goals = GoalStore(db);
+  await goals.setMonthlyAmount(1000000, period: april);
+  await goals.setLimits({'want': 900000}, period: april);
+  final trip = await goals.add(
+    name: '=Goa trip',
+    type: GoalType.trip,
+    target: 3000000,
+    opening: 200000,
+    date: Day(2027, 12, 20),
+  );
+  await goals.setAside({trip: 700000}, period: april, day: april.start);
+  await goals.setAside({trip: 300000}, period: may, day: may.start);
+  final booking = await store.addEntry(
+    amount: 500000,
+    day: sampleToday,
+    calendar: calendar,
+    categoryId: 'builtin-fun',
+    note: 'Hotel',
+    goalId: trip,
+    fromGoal: 400000,
+  );
+  await store.saveMoneyBack(
+    expenseId: booking,
+    amount: 50000,
+    day: sampleToday,
+    calendar: calendar,
+  );
   await store.checkBalance(period: may, day: sampleToday, inHand: 4000000);
   // Removed rows are kept for Undo, but must never come back by themselves.
   await store.deleteEntry(
@@ -116,9 +144,15 @@ Future<List<Object?>> totals(AppDatabase db) async {
           s.untracked,
           s.balanceAdjustment,
           s.left,
+          s.goals,
+          s.paidFromGoals,
           '${s.needs}/${s.wants}/${s.unsorted}',
           data.entries.length,
           data.fixed.map((f) => '${f.name}${f.dueDate}${f.status}').join(),
+          [
+            for (final g in await GoalStore(db).all(period))
+              '${g.goal.name} ${g.balance} ${g.missing}',
+          ].join(),
         );
       }(),
   ];

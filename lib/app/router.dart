@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/bills/bill_sheet.dart';
 import '../features/bills/bills_screen.dart';
+import '../features/budget/budget_sheet.dart';
+import '../features/budget/category_limit_sheet.dart';
 import '../features/categories/categories_screen.dart';
 import '../features/categories/category_sheet.dart';
 import '../features/entry/entry_sheet.dart';
@@ -23,9 +25,13 @@ import '../features/month/month_screen.dart';
 import '../features/month/salary_sheet.dart';
 import '../features/month/salary_status_sheet.dart';
 import '../features/new_month/new_month_screen.dart';
+import '../features/plan/goal_screen.dart';
+import '../features/plan/goal_sheet.dart';
+import '../features/plan/money_sheets.dart';
 import '../features/plan/plan_screen.dart';
 import '../features/settings/month_start_sheet.dart';
 import '../features/settings/settings_screen.dart';
+import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/sheet.dart';
 
@@ -82,6 +88,31 @@ GoRouter createRouter() => GoRouter(
       path: '/new-month',
       builder: (context, state) => const NewMonthScreen(),
     ),
+    _sheet('/goals/new', (_) => const GoalSheet()),
+    _sheet('/goals/amount', (_) => const GoalAmountSheet()),
+    _sheet('/goals/set-aside', (_) => const SetAsideSheet()),
+    _sheet(
+      '/goals/take',
+      (_) => const GoalMoveSheet(goalId: null, kind: GoalMoveKind.takeOut),
+    ),
+    GoRoute(
+      path: '/goals/item/:id',
+      builder: (context, state) =>
+          GoalScreen(goalId: state.pathParameters['id']!),
+    ),
+    _sheet('/goals/item/:id/edit', (id) => GoalSheet(goalId: id)),
+    _sheet('/goals/item/:id/end', (id) => EndGoalSheet(goalId: id!)),
+    _sheet(
+      '/goals/item/:id/add',
+      (id) => GoalMoveSheet(goalId: id, kind: GoalMoveKind.setAside),
+    ),
+    _sheet(
+      '/goals/item/:id/take',
+      (id) => GoalMoveSheet(goalId: id, kind: GoalMoveKind.takeOut),
+    ),
+    _sheet('/budget', (_) => const BudgetSheet()),
+    _sheet('/budget/new-category', (_) => const CategoryLimitSheet()),
+    _sheet('/budget/category/:id', (id) => CategoryLimitSheet(categoryId: id)),
     _sheet('/bills/new', (_) => const BillSheet()),
     _sheet('/bills/item/:id', (id) => BillSheet(itemId: id)),
     _sheet('/entry/new', (_) => const EntrySheet()),

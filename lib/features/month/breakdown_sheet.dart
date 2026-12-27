@@ -54,6 +54,14 @@ class BreakdownSheet extends ConsumerWidget {
           ),
           _Line(texts.lineFixedOpen, minus(s.fixedOpen)),
           if (s.goals != 0) _Line(texts.lineGoals, minus(s.goals)),
+          if (s.paidFromGoals > 0)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                texts.paidFromGoals(format(s.paidFromGoals)),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
           if (s.balanceAdjustment != 0)
             _Line(
               texts.lineAdjustment,

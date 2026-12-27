@@ -19,6 +19,10 @@ part 'app_database.g.dart';
     FixedItems,
     Entries,
     BalanceChecks,
+    Goals,
+    GoalMoves,
+    GoalAmounts,
+    Limits,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -35,7 +39,7 @@ class AppDatabase extends _$AppDatabase {
     await executor.close();
   }
 
-  static const currentVersion = 6;
+  static const currentVersion = 7;
 
   @override
   int get schemaVersion => currentVersion;
@@ -63,6 +67,10 @@ class AppDatabase extends _$AppDatabase {
             fixedItems,
             entries,
             balanceChecks,
+            goals,
+            goalMoves,
+            goalAmounts,
+            limits,
           ]) {
             await m.createTable(table);
           }
@@ -88,6 +96,20 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(entries, entries.batchId);
             await m.createTable(balanceChecks);
             await _addCategoriesOfVersion6();
+          }
+          if (from < 7) {
+            for (final table in <TableInfo<Table, Object?>>[
+              goals,
+              goalMoves,
+              goalAmounts,
+              limits,
+            ]) {
+              await m.createTable(table);
+            }
+            await m.addColumn(fixedItems, fixedItems.goalId);
+            await m.addColumn(fixedItems, fixedItems.fromGoal);
+            await m.addColumn(entries, entries.goalId);
+            await m.addColumn(entries, entries.fromGoal);
           }
         }
         await customStatement('PRAGMA user_version = $to');

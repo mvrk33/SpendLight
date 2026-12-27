@@ -97,6 +97,72 @@ class Beam extends StatelessWidget {
   }
 }
 
+/// How much of something is reached or used, in the pattern of [part].
+class PatternBar extends StatelessWidget {
+  const PatternBar({
+    required this.part,
+    required this.share,
+    this.isOver = false,
+    super.key,
+  });
+
+  final BeamPart part;
+
+  /// From 0 to 1. Anything outside is drawn as the nearest end.
+  final double share;
+  final bool isOver;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      size: const Size(double.infinity, 10),
+      painter: _PatternBarPainter(
+        part: part,
+        share: share.clamp(0, 1),
+        isOver: isOver,
+        palette: Palette.of(context),
+      ),
+    ),
+  );
+}
+
+class _PatternBarPainter extends CustomPainter {
+  const _PatternBarPainter({
+    required this.part,
+    required this.share,
+    required this.isOver,
+    required this.palette,
+  });
+
+  final BeamPart part;
+  final double share;
+  final bool isOver;
+  final Palette palette;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, _corner),
+      Paint()..color = palette.line,
+    );
+    if (share <= 0) return;
+    _paintPart(
+      canvas,
+      Rect.fromLTWH(0, 0, math.max(size.width * share, 6), size.height),
+      part,
+      palette,
+      over: isOver,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PatternBarPainter old) =>
+      old.part != part ||
+      old.share != share ||
+      old.isOver != isOver ||
+      old.palette != palette;
+}
+
 class _LegendItem extends StatelessWidget {
   const _LegendItem({
     required this.part,

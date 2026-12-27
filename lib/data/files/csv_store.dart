@@ -10,6 +10,7 @@ import '../../domain/models.dart';
 import '../../domain/money.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show nowMillis;
+import '../stores/goal_store.dart';
 import '../stores/ledger_store.dart';
 import '../stores/settings_store.dart';
 
@@ -106,7 +107,7 @@ class CsvStore {
       row(
         'file',
         name: currency,
-        details: {'version': 1, 'months': calendar.toStored()},
+        details: {'version': 2, 'months': calendar.toStored()},
       ),
       for (final c in categories.values)
         if (c.deletedAt == null && !_isUntouched(c))
@@ -144,6 +145,43 @@ class CsvStore {
           month: r.fromMonth,
           amount: amount(r.amount),
         ),
+      for (final a in await live(_db.goalAmounts, _db.goalAmounts.deletedAt))
+        row(
+          'goal_amount',
+          id: a.fromMonth,
+          month: a.fromMonth,
+          amount: amount(a.amount),
+        ),
+      for (final g in await live(_db.goals, _db.goals.deletedAt))
+        row(
+          'goal',
+          id: g.id,
+          date: g.date == null ? '' : '${g.date}',
+          name: g.name,
+          amount: amount(g.target),
+          status: g.state.name,
+          details: {
+            'type': g.type.name,
+            'opening': g.opening,
+            'monthly': g.monthly,
+            'rank': g.rank,
+            'repeatMonths': g.repeatMonths,
+            'dueDay': g.dueDay,
+          },
+        ),
+      for (final m in await live(_db.goalMoves, _db.goalMoves.deletedAt))
+        row(
+          switch (m.kind) {
+            GoalMoveKind.setAside => 'set_aside',
+            GoalMoveKind.takeOut => 'take_out',
+          },
+          id: m.id,
+          month: m.monthId,
+          date: '${m.day}',
+          amount: amount(m.amount),
+          refersTo: m.goalId,
+          details: {'savedAt': m.createdAt, 'income': m.batchId},
+        ),
       for (final i in await live(_db.fixedItems, _db.fixedItems.deletedAt))
         row(
           'fixed',
@@ -161,6 +199,8 @@ class CsvStore {
             'dueDay': series[i.seriesId]?.dueDay,
             'lastDay': series[i.seriesId]?.lastDay?.toString(),
             'paidAt': i.paidAt,
+            'goal': i.goalId,
+            'fromGoal': i.fromGoal == 0 ? null : i.fromGoal,
           },
         ),
       for (final e in await live(_db.entries, _db.entries.deletedAt))
@@ -177,7 +217,11 @@ class CsvStore {
           amount: amount(e.amount),
           categoryId: e.categoryId,
           refersTo: e.refersTo ?? '',
-          details: {'savedAt': e.createdAt},
+          details: {
+            'savedAt': e.createdAt,
+            'goal': e.goalId,
+            'fromGoal': e.fromGoal == 0 ? null : e.fromGoal,
+          },
         ),
       for (final c in await live(
         _db.balanceChecks,
@@ -216,7 +260,7 @@ class CsvStore {
       final currency = about.name;
       final exponent = currencyExponent(currency);
       final calendar = MonthCalendar.fromStored(about.details['months']);
-      if (about.type != 'file' || (about.details['version']! as int) > 1) {
+      if (about.type != 'file' || (about.details['version']! as int) > 2) {
         throw const FormatException();
       }
 
@@ -272,6 +316,47 @@ class CsvStore {
               amount: amount(row.amount),
             ),
           ),
+          'goal_amount' => await _addNew(
+            _db.goalAmounts,
+            _db.goalAmounts.fromMonth.equals(row.id),
+            GoalAmountsCompanion.insert(
+              fromMonth: row.id,
+              amount: amount(row.amount),
+            ),
+          ),
+          'goal' => await _addNew(
+            _db.goals,
+            _db.goals.id.equals(row.id),
+            GoalsCompanion.insert(
+              id: row.id,
+              name: row.name,
+              type: GoalType.values.byName(row.details['type']! as String),
+              target: amount(row.amount),
+              opening: Value(row.details['opening'] as int? ?? 0),
+              date: Value(row.date.isEmpty ? null : Day.parse(row.date)),
+              dueDay: Value(row.details['dueDay'] as int?),
+              monthly: Value(row.details['monthly'] as int?),
+              rank: row.details['rank'] as int? ?? 1000,
+              repeatMonths: Value(row.details['repeatMonths'] as int?),
+              state: Value(GoalState.values.byName(row.status)),
+            ),
+          ),
+          'set_aside' || 'take_out' => await _addNew(
+            _db.goalMoves,
+            _db.goalMoves.id.equals(row.id),
+            GoalMovesCompanion.insert(
+              id: row.id,
+              goalId: row.refersTo,
+              monthId: row.month,
+              kind: row.type == 'set_aside'
+                  ? GoalMoveKind.setAside
+                  : GoalMoveKind.takeOut,
+              amount: amount(row.amount),
+              day: Day.parse(row.date),
+              batchId: Value(row.details['income'] as String?),
+              createdAt: Value(row.details['savedAt'] as int? ?? nowMillis()),
+            ),
+          ),
           'fixed' => await _addFixed(row, amount, optional),
           'expense' || 'money_back' || 'income' => await _addNew(
             _db.entries,
@@ -289,6 +374,8 @@ class CsvStore {
               categoryId: Value(await _categoryOf(row)),
               note: Value(row.name),
               refersTo: Value(row.refersTo.isEmpty ? null : row.refersTo),
+              goalId: Value(row.details['goal'] as String?),
+              fromGoal: Value(row.details['fromGoal'] as int? ?? 0),
               createdAt: Value(row.details['savedAt'] as int? ?? nowMillis()),
             ),
           ),
@@ -310,6 +397,12 @@ class CsvStore {
       line = 0;
       final broken = await _db.customSelect('PRAGMA foreign_key_check').get();
       if (broken.isNotEmpty) throw const FormatException();
+      // Together with what is here already, a goal could have paid too much.
+      await GoalStore(_db).expectEnoughIn({
+        for (final goal in await _db.select(_db.goals).get()) goal.id,
+      });
+    } on NotEnoughInGoalException {
+      rethrow;
     } on OtherCurrencyException {
       rethrow;
     } on OtherMonthsException {
@@ -336,7 +429,8 @@ class CsvStore {
             'AND deleted_at IS NULL) OR EXISTS(SELECT 1 FROM fixed_items '
             'WHERE month_id = ?1 AND deleted_at IS NULL) '
             'OR EXISTS(SELECT 1 FROM balance_checks WHERE month_id = ?1 '
-            'AND deleted_at IS NULL) AS used',
+            'AND deleted_at IS NULL) OR EXISTS(SELECT 1 FROM goal_moves '
+            'WHERE month_id = ?1 AND deleted_at IS NULL) AS used',
             variables: [Variable(month.id)],
           )
           .getSingle();
@@ -458,6 +552,8 @@ class CsvStore {
         status: Value(FixedStatus.values.byName(row.status)),
         dueDate: Value(row.date.isEmpty ? null : Day.parse(row.date)),
         paidAt: Value(row.details['paidAt'] as int?),
+        goalId: Value(row.details['goal'] as String?),
+        fromGoal: Value(row.details['fromGoal'] as int? ?? 0),
       ),
     );
   }

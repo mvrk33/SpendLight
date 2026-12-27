@@ -2357,6 +2357,819 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
   }
 }
 
+class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GoalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    clientDefault: nowMillis,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    clientDefault: nowMillis,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<GoalType, String> type =
+      GeneratedColumn<String>(
+        'type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<GoalType>($GoalsTable.$convertertype);
+  static const VerificationMeta _targetMeta = const VerificationMeta('target');
+  @override
+  late final GeneratedColumn<int> target = GeneratedColumn<int>(
+    'target',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(target).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _openingMeta = const VerificationMeta(
+    'opening',
+  );
+  @override
+  late final GeneratedColumn<int> opening = GeneratedColumn<int>(
+    'opening',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(opening).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Day?, String> date =
+      GeneratedColumn<String>(
+        'date',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Day?>($GoalsTable.$converterdaten);
+  static const VerificationMeta _dueDayMeta = const VerificationMeta('dueDay');
+  @override
+  late final GeneratedColumn<int> dueDay = GeneratedColumn<int>(
+    'due_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _monthlyMeta = const VerificationMeta(
+    'monthly',
+  );
+  @override
+  late final GeneratedColumn<int> monthly = GeneratedColumn<int>(
+    'monthly',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(monthly).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rankMeta = const VerificationMeta('rank');
+  @override
+  late final GeneratedColumn<int> rank = GeneratedColumn<int>(
+    'rank',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _repeatMonthsMeta = const VerificationMeta(
+    'repeatMonths',
+  );
+  @override
+  late final GeneratedColumn<int> repeatMonths = GeneratedColumn<int>(
+    'repeat_months',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<GoalState, String> state =
+      GeneratedColumn<String>(
+        'state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('active'),
+      ).withConverter<GoalState>($GoalsTable.$converterstate);
+  @override
+  List<GeneratedColumn> get $columns => [
+    createdAt,
+    updatedAt,
+    deletedAt,
+    id,
+    name,
+    type,
+    target,
+    opening,
+    date,
+    dueDay,
+    monthly,
+    rank,
+    repeatMonths,
+    state,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'goals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Goal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('target')) {
+      context.handle(
+        _targetMeta,
+        target.isAcceptableOrUnknown(data['target']!, _targetMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetMeta);
+    }
+    if (data.containsKey('opening')) {
+      context.handle(
+        _openingMeta,
+        opening.isAcceptableOrUnknown(data['opening']!, _openingMeta),
+      );
+    }
+    if (data.containsKey('due_day')) {
+      context.handle(
+        _dueDayMeta,
+        dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta),
+      );
+    }
+    if (data.containsKey('monthly')) {
+      context.handle(
+        _monthlyMeta,
+        monthly.isAcceptableOrUnknown(data['monthly']!, _monthlyMeta),
+      );
+    }
+    if (data.containsKey('rank')) {
+      context.handle(
+        _rankMeta,
+        rank.isAcceptableOrUnknown(data['rank']!, _rankMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rankMeta);
+    }
+    if (data.containsKey('repeat_months')) {
+      context.handle(
+        _repeatMonthsMeta,
+        repeatMonths.isAcceptableOrUnknown(
+          data['repeat_months']!,
+          _repeatMonthsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Goal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Goal(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      type: $GoalsTable.$convertertype.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}type'],
+        )!,
+      ),
+      target: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target'],
+      )!,
+      opening: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}opening'],
+      )!,
+      date: $GoalsTable.$converterdaten.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}date'],
+        ),
+      ),
+      dueDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}due_day'],
+      ),
+      monthly: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monthly'],
+      ),
+      rank: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rank'],
+      )!,
+      repeatMonths: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}repeat_months'],
+      ),
+      state: $GoalsTable.$converterstate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}state'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $GoalsTable createAlias(String alias) {
+    return $GoalsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<GoalType, String, String> $convertertype =
+      const EnumNameConverter<GoalType>(GoalType.values);
+  static TypeConverter<Day, String> $converterdate = const DayConverter();
+  static TypeConverter<Day?, String?> $converterdaten =
+      NullAwareTypeConverter.wrap($converterdate);
+  static JsonTypeConverter2<GoalState, String, String> $converterstate =
+      const EnumNameConverter<GoalState>(GoalState.values);
+  @override
+  bool get isStrict => true;
+}
+
+class Goal extends DataClass implements Insertable<Goal> {
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  final String id;
+  final String name;
+  final GoalType type;
+  final int target;
+
+  /// Saved before the goal was made. It belongs to no month.
+  final int opening;
+
+  /// When the money is needed. A goal has a date, a monthly amount or neither.
+  final Day? date;
+
+  /// The day of the month [date] was first set to. A repeat due on the 31st
+  /// must not stay on the 28th after February.
+  final int? dueDay;
+  final int? monthly;
+
+  /// Most important first.
+  final int rank;
+
+  /// For costs that come again, such as insurance every 12 months.
+  final int? repeatMonths;
+  final GoalState state;
+  const Goal({
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.target,
+    required this.opening,
+    this.date,
+    this.dueDay,
+    this.monthly,
+    required this.rank,
+    this.repeatMonths,
+    required this.state,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    {
+      map['type'] = Variable<String>($GoalsTable.$convertertype.toSql(type));
+    }
+    map['target'] = Variable<int>(target);
+    map['opening'] = Variable<int>(opening);
+    if (!nullToAbsent || date != null) {
+      map['date'] = Variable<String>($GoalsTable.$converterdaten.toSql(date));
+    }
+    if (!nullToAbsent || dueDay != null) {
+      map['due_day'] = Variable<int>(dueDay);
+    }
+    if (!nullToAbsent || monthly != null) {
+      map['monthly'] = Variable<int>(monthly);
+    }
+    map['rank'] = Variable<int>(rank);
+    if (!nullToAbsent || repeatMonths != null) {
+      map['repeat_months'] = Variable<int>(repeatMonths);
+    }
+    {
+      map['state'] = Variable<String>($GoalsTable.$converterstate.toSql(state));
+    }
+    return map;
+  }
+
+  GoalsCompanion toCompanion(bool nullToAbsent) {
+    return GoalsCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      id: Value(id),
+      name: Value(name),
+      type: Value(type),
+      target: Value(target),
+      opening: Value(opening),
+      date: date == null && nullToAbsent ? const Value.absent() : Value(date),
+      dueDay: dueDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDay),
+      monthly: monthly == null && nullToAbsent
+          ? const Value.absent()
+          : Value(monthly),
+      rank: Value(rank),
+      repeatMonths: repeatMonths == null && nullToAbsent
+          ? const Value.absent()
+          : Value(repeatMonths),
+      state: Value(state),
+    );
+  }
+
+  factory Goal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Goal(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      type: $GoalsTable.$convertertype.fromJson(
+        serializer.fromJson<String>(json['type']),
+      ),
+      target: serializer.fromJson<int>(json['target']),
+      opening: serializer.fromJson<int>(json['opening']),
+      date: serializer.fromJson<Day?>(json['date']),
+      dueDay: serializer.fromJson<int?>(json['dueDay']),
+      monthly: serializer.fromJson<int?>(json['monthly']),
+      rank: serializer.fromJson<int>(json['rank']),
+      repeatMonths: serializer.fromJson<int?>(json['repeatMonths']),
+      state: $GoalsTable.$converterstate.fromJson(
+        serializer.fromJson<String>(json['state']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'type': serializer.toJson<String>(
+        $GoalsTable.$convertertype.toJson(type),
+      ),
+      'target': serializer.toJson<int>(target),
+      'opening': serializer.toJson<int>(opening),
+      'date': serializer.toJson<Day?>(date),
+      'dueDay': serializer.toJson<int?>(dueDay),
+      'monthly': serializer.toJson<int?>(monthly),
+      'rank': serializer.toJson<int>(rank),
+      'repeatMonths': serializer.toJson<int?>(repeatMonths),
+      'state': serializer.toJson<String>(
+        $GoalsTable.$converterstate.toJson(state),
+      ),
+    };
+  }
+
+  Goal copyWith({
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? id,
+    String? name,
+    GoalType? type,
+    int? target,
+    int? opening,
+    Value<Day?> date = const Value.absent(),
+    Value<int?> dueDay = const Value.absent(),
+    Value<int?> monthly = const Value.absent(),
+    int? rank,
+    Value<int?> repeatMonths = const Value.absent(),
+    GoalState? state,
+  }) => Goal(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    id: id ?? this.id,
+    name: name ?? this.name,
+    type: type ?? this.type,
+    target: target ?? this.target,
+    opening: opening ?? this.opening,
+    date: date.present ? date.value : this.date,
+    dueDay: dueDay.present ? dueDay.value : this.dueDay,
+    monthly: monthly.present ? monthly.value : this.monthly,
+    rank: rank ?? this.rank,
+    repeatMonths: repeatMonths.present ? repeatMonths.value : this.repeatMonths,
+    state: state ?? this.state,
+  );
+  Goal copyWithCompanion(GoalsCompanion data) {
+    return Goal(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      type: data.type.present ? data.type.value : this.type,
+      target: data.target.present ? data.target.value : this.target,
+      opening: data.opening.present ? data.opening.value : this.opening,
+      date: data.date.present ? data.date.value : this.date,
+      dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
+      monthly: data.monthly.present ? data.monthly.value : this.monthly,
+      rank: data.rank.present ? data.rank.value : this.rank,
+      repeatMonths: data.repeatMonths.present
+          ? data.repeatMonths.value
+          : this.repeatMonths,
+      state: data.state.present ? data.state.value : this.state,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Goal(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('type: $type, ')
+          ..write('target: $target, ')
+          ..write('opening: $opening, ')
+          ..write('date: $date, ')
+          ..write('dueDay: $dueDay, ')
+          ..write('monthly: $monthly, ')
+          ..write('rank: $rank, ')
+          ..write('repeatMonths: $repeatMonths, ')
+          ..write('state: $state')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    deletedAt,
+    id,
+    name,
+    type,
+    target,
+    opening,
+    date,
+    dueDay,
+    monthly,
+    rank,
+    repeatMonths,
+    state,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Goal &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.type == this.type &&
+          other.target == this.target &&
+          other.opening == this.opening &&
+          other.date == this.date &&
+          other.dueDay == this.dueDay &&
+          other.monthly == this.monthly &&
+          other.rank == this.rank &&
+          other.repeatMonths == this.repeatMonths &&
+          other.state == this.state);
+}
+
+class GoalsCompanion extends UpdateCompanion<Goal> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> id;
+  final Value<String> name;
+  final Value<GoalType> type;
+  final Value<int> target;
+  final Value<int> opening;
+  final Value<Day?> date;
+  final Value<int?> dueDay;
+  final Value<int?> monthly;
+  final Value<int> rank;
+  final Value<int?> repeatMonths;
+  final Value<GoalState> state;
+  final Value<int> rowid;
+  const GoalsCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.type = const Value.absent(),
+    this.target = const Value.absent(),
+    this.opening = const Value.absent(),
+    this.date = const Value.absent(),
+    this.dueDay = const Value.absent(),
+    this.monthly = const Value.absent(),
+    this.rank = const Value.absent(),
+    this.repeatMonths = const Value.absent(),
+    this.state = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GoalsCompanion.insert({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String id,
+    required String name,
+    required GoalType type,
+    required int target,
+    this.opening = const Value.absent(),
+    this.date = const Value.absent(),
+    this.dueDay = const Value.absent(),
+    this.monthly = const Value.absent(),
+    required int rank,
+    this.repeatMonths = const Value.absent(),
+    this.state = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       type = Value(type),
+       target = Value(target),
+       rank = Value(rank);
+  static Insertable<Goal> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? type,
+    Expression<int>? target,
+    Expression<int>? opening,
+    Expression<String>? date,
+    Expression<int>? dueDay,
+    Expression<int>? monthly,
+    Expression<int>? rank,
+    Expression<int>? repeatMonths,
+    Expression<String>? state,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (type != null) 'type': type,
+      if (target != null) 'target': target,
+      if (opening != null) 'opening': opening,
+      if (date != null) 'date': date,
+      if (dueDay != null) 'due_day': dueDay,
+      if (monthly != null) 'monthly': monthly,
+      if (rank != null) 'rank': rank,
+      if (repeatMonths != null) 'repeat_months': repeatMonths,
+      if (state != null) 'state': state,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GoalsCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? id,
+    Value<String>? name,
+    Value<GoalType>? type,
+    Value<int>? target,
+    Value<int>? opening,
+    Value<Day?>? date,
+    Value<int?>? dueDay,
+    Value<int?>? monthly,
+    Value<int>? rank,
+    Value<int?>? repeatMonths,
+    Value<GoalState>? state,
+    Value<int>? rowid,
+  }) {
+    return GoalsCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      id: id ?? this.id,
+      name: name ?? this.name,
+      type: type ?? this.type,
+      target: target ?? this.target,
+      opening: opening ?? this.opening,
+      date: date ?? this.date,
+      dueDay: dueDay ?? this.dueDay,
+      monthly: monthly ?? this.monthly,
+      rank: rank ?? this.rank,
+      repeatMonths: repeatMonths ?? this.repeatMonths,
+      state: state ?? this.state,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(
+        $GoalsTable.$convertertype.toSql(type.value),
+      );
+    }
+    if (target.present) {
+      map['target'] = Variable<int>(target.value);
+    }
+    if (opening.present) {
+      map['opening'] = Variable<int>(opening.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(
+        $GoalsTable.$converterdaten.toSql(date.value),
+      );
+    }
+    if (dueDay.present) {
+      map['due_day'] = Variable<int>(dueDay.value);
+    }
+    if (monthly.present) {
+      map['monthly'] = Variable<int>(monthly.value);
+    }
+    if (rank.present) {
+      map['rank'] = Variable<int>(rank.value);
+    }
+    if (repeatMonths.present) {
+      map['repeat_months'] = Variable<int>(repeatMonths.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(
+        $GoalsTable.$converterstate.toSql(state.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalsCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('type: $type, ')
+          ..write('target: $target, ')
+          ..write('opening: $opening, ')
+          ..write('date: $date, ')
+          ..write('dueDay: $dueDay, ')
+          ..write('monthly: $monthly, ')
+          ..write('rank: $rank, ')
+          ..write('repeatMonths: $repeatMonths, ')
+          ..write('state: $state, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $FixedItemsTable extends FixedItems
     with TableInfo<$FixedItemsTable, FixedItemRow> {
   @override
@@ -2520,6 +3333,31 @@ class $FixedItemsTable extends FixedItems
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
+  @override
+  late final GeneratedColumn<String> goalId = GeneratedColumn<String>(
+    'goal_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES goals (id)',
+    ),
+  );
+  static const VerificationMeta _fromGoalMeta = const VerificationMeta(
+    'fromGoal',
+  );
+  @override
+  late final GeneratedColumn<int> fromGoal = GeneratedColumn<int>(
+    'from_goal',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(fromGoal).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _batchIdMeta = const VerificationMeta(
     'batchId',
   );
@@ -2547,6 +3385,8 @@ class $FixedItemsTable extends FixedItems
     status,
     dueDate,
     paidAt,
+    goalId,
+    fromGoal,
     batchId,
   ];
   @override
@@ -2642,6 +3482,18 @@ class $FixedItemsTable extends FixedItems
         paidAt.isAcceptableOrUnknown(data['paid_at']!, _paidAtMeta),
       );
     }
+    if (data.containsKey('goal_id')) {
+      context.handle(
+        _goalIdMeta,
+        goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta),
+      );
+    }
+    if (data.containsKey('from_goal')) {
+      context.handle(
+        _fromGoalMeta,
+        fromGoal.isAcceptableOrUnknown(data['from_goal']!, _fromGoalMeta),
+      );
+    }
     if (data.containsKey('batch_id')) {
       context.handle(
         _batchIdMeta,
@@ -2721,6 +3573,14 @@ class $FixedItemsTable extends FixedItems
         DriftSqlType.int,
         data['${effectivePrefix}paid_at'],
       ),
+      goalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal_id'],
+      ),
+      fromGoal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}from_goal'],
+      )!,
       batchId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}batch_id'],
@@ -2762,6 +3622,11 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
   /// When it was marked as paid, in UTC milliseconds.
   final int? paidAt;
 
+  /// The goal that pays for it, and how much. That money left the month when
+  /// it was set aside, so it is not taken out again.
+  final String? goalId;
+  final int fromGoal;
+
   /// The bulk copy that added it, so that the copy can be undone as one.
   final String? batchId;
   const FixedItemRow({
@@ -2779,6 +3644,8 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
     required this.status,
     this.dueDate,
     this.paidAt,
+    this.goalId,
+    required this.fromGoal,
     this.batchId,
   });
   @override
@@ -2812,6 +3679,10 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
     if (!nullToAbsent || paidAt != null) {
       map['paid_at'] = Variable<int>(paidAt);
     }
+    if (!nullToAbsent || goalId != null) {
+      map['goal_id'] = Variable<String>(goalId);
+    }
+    map['from_goal'] = Variable<int>(fromGoal);
     if (!nullToAbsent || batchId != null) {
       map['batch_id'] = Variable<String>(batchId);
     }
@@ -2842,6 +3713,10 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
       paidAt: paidAt == null && nullToAbsent
           ? const Value.absent()
           : Value(paidAt),
+      goalId: goalId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(goalId),
+      fromGoal: Value(fromGoal),
       batchId: batchId == null && nullToAbsent
           ? const Value.absent()
           : Value(batchId),
@@ -2870,6 +3745,8 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
       ),
       dueDate: serializer.fromJson<Day?>(json['dueDate']),
       paidAt: serializer.fromJson<int?>(json['paidAt']),
+      goalId: serializer.fromJson<String?>(json['goalId']),
+      fromGoal: serializer.fromJson<int>(json['fromGoal']),
       batchId: serializer.fromJson<String?>(json['batchId']),
     );
   }
@@ -2893,6 +3770,8 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
       ),
       'dueDate': serializer.toJson<Day?>(dueDate),
       'paidAt': serializer.toJson<int?>(paidAt),
+      'goalId': serializer.toJson<String?>(goalId),
+      'fromGoal': serializer.toJson<int>(fromGoal),
       'batchId': serializer.toJson<String?>(batchId),
     };
   }
@@ -2912,6 +3791,8 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
     FixedStatus? status,
     Value<Day?> dueDate = const Value.absent(),
     Value<int?> paidAt = const Value.absent(),
+    Value<String?> goalId = const Value.absent(),
+    int? fromGoal,
     Value<String?> batchId = const Value.absent(),
   }) => FixedItemRow(
     createdAt: createdAt ?? this.createdAt,
@@ -2928,6 +3809,8 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
     status: status ?? this.status,
     dueDate: dueDate.present ? dueDate.value : this.dueDate,
     paidAt: paidAt.present ? paidAt.value : this.paidAt,
+    goalId: goalId.present ? goalId.value : this.goalId,
+    fromGoal: fromGoal ?? this.fromGoal,
     batchId: batchId.present ? batchId.value : this.batchId,
   );
   FixedItemRow copyWithCompanion(FixedItemsCompanion data) {
@@ -2950,6 +3833,8 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
       status: data.status.present ? data.status.value : this.status,
       dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
       paidAt: data.paidAt.present ? data.paidAt.value : this.paidAt,
+      goalId: data.goalId.present ? data.goalId.value : this.goalId,
+      fromGoal: data.fromGoal.present ? data.fromGoal.value : this.fromGoal,
       batchId: data.batchId.present ? data.batchId.value : this.batchId,
     );
   }
@@ -2971,6 +3856,8 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
           ..write('status: $status, ')
           ..write('dueDate: $dueDate, ')
           ..write('paidAt: $paidAt, ')
+          ..write('goalId: $goalId, ')
+          ..write('fromGoal: $fromGoal, ')
           ..write('batchId: $batchId')
           ..write(')'))
         .toString();
@@ -2992,6 +3879,8 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
     status,
     dueDate,
     paidAt,
+    goalId,
+    fromGoal,
     batchId,
   );
   @override
@@ -3012,6 +3901,8 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
           other.status == this.status &&
           other.dueDate == this.dueDate &&
           other.paidAt == this.paidAt &&
+          other.goalId == this.goalId &&
+          other.fromGoal == this.fromGoal &&
           other.batchId == this.batchId);
 }
 
@@ -3030,6 +3921,8 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
   final Value<FixedStatus> status;
   final Value<Day?> dueDate;
   final Value<int?> paidAt;
+  final Value<String?> goalId;
+  final Value<int> fromGoal;
   final Value<String?> batchId;
   final Value<int> rowid;
   const FixedItemsCompanion({
@@ -3047,6 +3940,8 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
     this.status = const Value.absent(),
     this.dueDate = const Value.absent(),
     this.paidAt = const Value.absent(),
+    this.goalId = const Value.absent(),
+    this.fromGoal = const Value.absent(),
     this.batchId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3065,6 +3960,8 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
     this.status = const Value.absent(),
     this.dueDate = const Value.absent(),
     this.paidAt = const Value.absent(),
+    this.goalId = const Value.absent(),
+    this.fromGoal = const Value.absent(),
     this.batchId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3088,6 +3985,8 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
     Expression<String>? status,
     Expression<String>? dueDate,
     Expression<int>? paidAt,
+    Expression<String>? goalId,
+    Expression<int>? fromGoal,
     Expression<String>? batchId,
     Expression<int>? rowid,
   }) {
@@ -3106,6 +4005,8 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
       if (status != null) 'status': status,
       if (dueDate != null) 'due_date': dueDate,
       if (paidAt != null) 'paid_at': paidAt,
+      if (goalId != null) 'goal_id': goalId,
+      if (fromGoal != null) 'from_goal': fromGoal,
       if (batchId != null) 'batch_id': batchId,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3126,6 +4027,8 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
     Value<FixedStatus>? status,
     Value<Day?>? dueDate,
     Value<int?>? paidAt,
+    Value<String?>? goalId,
+    Value<int>? fromGoal,
     Value<String?>? batchId,
     Value<int>? rowid,
   }) {
@@ -3144,6 +4047,8 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
       status: status ?? this.status,
       dueDate: dueDate ?? this.dueDate,
       paidAt: paidAt ?? this.paidAt,
+      goalId: goalId ?? this.goalId,
+      fromGoal: fromGoal ?? this.fromGoal,
       batchId: batchId ?? this.batchId,
       rowid: rowid ?? this.rowid,
     );
@@ -3198,6 +4103,12 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
     if (paidAt.present) {
       map['paid_at'] = Variable<int>(paidAt.value);
     }
+    if (goalId.present) {
+      map['goal_id'] = Variable<String>(goalId.value);
+    }
+    if (fromGoal.present) {
+      map['from_goal'] = Variable<int>(fromGoal.value);
+    }
     if (batchId.present) {
       map['batch_id'] = Variable<String>(batchId.value);
     }
@@ -3224,6 +4135,8 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
           ..write('status: $status, ')
           ..write('dueDate: $dueDate, ')
           ..write('paidAt: $paidAt, ')
+          ..write('goalId: $goalId, ')
+          ..write('fromGoal: $fromGoal, ')
           ..write('batchId: $batchId, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3360,6 +4273,31 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, EntryRow> {
       'REFERENCES entries (id)',
     ),
   );
+  static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
+  @override
+  late final GeneratedColumn<String> goalId = GeneratedColumn<String>(
+    'goal_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES goals (id)',
+    ),
+  );
+  static const VerificationMeta _fromGoalMeta = const VerificationMeta(
+    'fromGoal',
+  );
+  @override
+  late final GeneratedColumn<int> fromGoal = GeneratedColumn<int>(
+    'from_goal',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(fromGoal).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _batchIdMeta = const VerificationMeta(
     'batchId',
   );
@@ -3384,6 +4322,8 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, EntryRow> {
     categoryId,
     note,
     refersTo,
+    goalId,
+    fromGoal,
     batchId,
   ];
   @override
@@ -3455,6 +4395,18 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, EntryRow> {
         refersTo.isAcceptableOrUnknown(data['refers_to']!, _refersToMeta),
       );
     }
+    if (data.containsKey('goal_id')) {
+      context.handle(
+        _goalIdMeta,
+        goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta),
+      );
+    }
+    if (data.containsKey('from_goal')) {
+      context.handle(
+        _fromGoalMeta,
+        fromGoal.isAcceptableOrUnknown(data['from_goal']!, _fromGoalMeta),
+      );
+    }
     if (data.containsKey('batch_id')) {
       context.handle(
         _batchIdMeta,
@@ -3518,6 +4470,14 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, EntryRow> {
         DriftSqlType.string,
         data['${effectivePrefix}refers_to'],
       ),
+      goalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal_id'],
+      ),
+      fromGoal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}from_goal'],
+      )!,
       batchId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}batch_id'],
@@ -3552,6 +4512,11 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
   /// For money back, the expense it belongs to.
   final String? refersTo;
 
+  /// The goal that paid for it, and how much. For money back, the part that
+  /// returns to the goal.
+  final String? goalId;
+  final int fromGoal;
+
   /// The import that added it, so that the import can be undone as one.
   final String? batchId;
   const EntryRow({
@@ -3566,6 +4531,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
     this.categoryId,
     required this.note,
     this.refersTo,
+    this.goalId,
+    required this.fromGoal,
     this.batchId,
   });
   @override
@@ -3592,6 +4559,10 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
     if (!nullToAbsent || refersTo != null) {
       map['refers_to'] = Variable<String>(refersTo);
     }
+    if (!nullToAbsent || goalId != null) {
+      map['goal_id'] = Variable<String>(goalId);
+    }
+    map['from_goal'] = Variable<int>(fromGoal);
     if (!nullToAbsent || batchId != null) {
       map['batch_id'] = Variable<String>(batchId);
     }
@@ -3617,6 +4588,10 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
       refersTo: refersTo == null && nullToAbsent
           ? const Value.absent()
           : Value(refersTo),
+      goalId: goalId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(goalId),
+      fromGoal: Value(fromGoal),
       batchId: batchId == null && nullToAbsent
           ? const Value.absent()
           : Value(batchId),
@@ -3642,6 +4617,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
       categoryId: serializer.fromJson<String?>(json['categoryId']),
       note: serializer.fromJson<String>(json['note']),
       refersTo: serializer.fromJson<String?>(json['refersTo']),
+      goalId: serializer.fromJson<String?>(json['goalId']),
+      fromGoal: serializer.fromJson<int>(json['fromGoal']),
       batchId: serializer.fromJson<String?>(json['batchId']),
     );
   }
@@ -3662,6 +4639,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
       'categoryId': serializer.toJson<String?>(categoryId),
       'note': serializer.toJson<String>(note),
       'refersTo': serializer.toJson<String?>(refersTo),
+      'goalId': serializer.toJson<String?>(goalId),
+      'fromGoal': serializer.toJson<int>(fromGoal),
       'batchId': serializer.toJson<String?>(batchId),
     };
   }
@@ -3678,6 +4657,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
     Value<String?> categoryId = const Value.absent(),
     String? note,
     Value<String?> refersTo = const Value.absent(),
+    Value<String?> goalId = const Value.absent(),
+    int? fromGoal,
     Value<String?> batchId = const Value.absent(),
   }) => EntryRow(
     createdAt: createdAt ?? this.createdAt,
@@ -3691,6 +4672,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
     categoryId: categoryId.present ? categoryId.value : this.categoryId,
     note: note ?? this.note,
     refersTo: refersTo.present ? refersTo.value : this.refersTo,
+    goalId: goalId.present ? goalId.value : this.goalId,
+    fromGoal: fromGoal ?? this.fromGoal,
     batchId: batchId.present ? batchId.value : this.batchId,
   );
   EntryRow copyWithCompanion(EntriesCompanion data) {
@@ -3708,6 +4691,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
           : this.categoryId,
       note: data.note.present ? data.note.value : this.note,
       refersTo: data.refersTo.present ? data.refersTo.value : this.refersTo,
+      goalId: data.goalId.present ? data.goalId.value : this.goalId,
+      fromGoal: data.fromGoal.present ? data.fromGoal.value : this.fromGoal,
       batchId: data.batchId.present ? data.batchId.value : this.batchId,
     );
   }
@@ -3726,6 +4711,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
           ..write('categoryId: $categoryId, ')
           ..write('note: $note, ')
           ..write('refersTo: $refersTo, ')
+          ..write('goalId: $goalId, ')
+          ..write('fromGoal: $fromGoal, ')
           ..write('batchId: $batchId')
           ..write(')'))
         .toString();
@@ -3744,6 +4731,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
     categoryId,
     note,
     refersTo,
+    goalId,
+    fromGoal,
     batchId,
   );
   @override
@@ -3761,6 +4750,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
           other.categoryId == this.categoryId &&
           other.note == this.note &&
           other.refersTo == this.refersTo &&
+          other.goalId == this.goalId &&
+          other.fromGoal == this.fromGoal &&
           other.batchId == this.batchId);
 }
 
@@ -3776,6 +4767,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
   final Value<String?> categoryId;
   final Value<String> note;
   final Value<String?> refersTo;
+  final Value<String?> goalId;
+  final Value<int> fromGoal;
   final Value<String?> batchId;
   final Value<int> rowid;
   const EntriesCompanion({
@@ -3790,6 +4783,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     this.categoryId = const Value.absent(),
     this.note = const Value.absent(),
     this.refersTo = const Value.absent(),
+    this.goalId = const Value.absent(),
+    this.fromGoal = const Value.absent(),
     this.batchId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3805,6 +4800,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     this.categoryId = const Value.absent(),
     this.note = const Value.absent(),
     this.refersTo = const Value.absent(),
+    this.goalId = const Value.absent(),
+    this.fromGoal = const Value.absent(),
     this.batchId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3824,6 +4821,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     Expression<String>? categoryId,
     Expression<String>? note,
     Expression<String>? refersTo,
+    Expression<String>? goalId,
+    Expression<int>? fromGoal,
     Expression<String>? batchId,
     Expression<int>? rowid,
   }) {
@@ -3839,6 +4838,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
       if (categoryId != null) 'category_id': categoryId,
       if (note != null) 'note': note,
       if (refersTo != null) 'refers_to': refersTo,
+      if (goalId != null) 'goal_id': goalId,
+      if (fromGoal != null) 'from_goal': fromGoal,
       if (batchId != null) 'batch_id': batchId,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3856,6 +4857,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     Value<String?>? categoryId,
     Value<String>? note,
     Value<String?>? refersTo,
+    Value<String?>? goalId,
+    Value<int>? fromGoal,
     Value<String?>? batchId,
     Value<int>? rowid,
   }) {
@@ -3871,6 +4874,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
       categoryId: categoryId ?? this.categoryId,
       note: note ?? this.note,
       refersTo: refersTo ?? this.refersTo,
+      goalId: goalId ?? this.goalId,
+      fromGoal: fromGoal ?? this.fromGoal,
       batchId: batchId ?? this.batchId,
       rowid: rowid ?? this.rowid,
     );
@@ -3916,6 +4921,12 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     if (refersTo.present) {
       map['refers_to'] = Variable<String>(refersTo.value);
     }
+    if (goalId.present) {
+      map['goal_id'] = Variable<String>(goalId.value);
+    }
+    if (fromGoal.present) {
+      map['from_goal'] = Variable<int>(fromGoal.value);
+    }
     if (batchId.present) {
       map['batch_id'] = Variable<String>(batchId.value);
     }
@@ -3939,6 +4950,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
           ..write('categoryId: $categoryId, ')
           ..write('note: $note, ')
           ..write('refersTo: $refersTo, ')
+          ..write('goalId: $goalId, ')
+          ..write('fromGoal: $fromGoal, ')
           ..write('batchId: $batchId, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -4458,6 +5471,1406 @@ class BalanceChecksCompanion extends UpdateCompanion<BalanceCheckRow> {
   }
 }
 
+class $GoalMovesTable extends GoalMoves
+    with TableInfo<$GoalMovesTable, GoalMoveRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GoalMovesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    clientDefault: nowMillis,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    clientDefault: nowMillis,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
+  @override
+  late final GeneratedColumn<String> goalId = GeneratedColumn<String>(
+    'goal_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES goals (id)',
+    ),
+  );
+  static const VerificationMeta _monthIdMeta = const VerificationMeta(
+    'monthId',
+  );
+  @override
+  late final GeneratedColumn<String> monthId = GeneratedColumn<String>(
+    'month_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES budget_months (id)',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<GoalMoveKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<GoalMoveKind>($GoalMovesTable.$converterkind);
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+    'amount',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(amount).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Day, String> day =
+      GeneratedColumn<String>(
+        'day',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Day>($GoalMovesTable.$converterday);
+  static const VerificationMeta _batchIdMeta = const VerificationMeta(
+    'batchId',
+  );
+  @override
+  late final GeneratedColumn<String> batchId = GeneratedColumn<String>(
+    'batch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    createdAt,
+    updatedAt,
+    deletedAt,
+    id,
+    goalId,
+    monthId,
+    kind,
+    amount,
+    day,
+    batchId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'goal_moves';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GoalMoveRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('goal_id')) {
+      context.handle(
+        _goalIdMeta,
+        goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_goalIdMeta);
+    }
+    if (data.containsKey('month_id')) {
+      context.handle(
+        _monthIdMeta,
+        monthId.isAcceptableOrUnknown(data['month_id']!, _monthIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_monthIdMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('batch_id')) {
+      context.handle(
+        _batchIdMeta,
+        batchId.isAcceptableOrUnknown(data['batch_id']!, _batchIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GoalMoveRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GoalMoveRow(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      goalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal_id'],
+      )!,
+      monthId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}month_id'],
+      )!,
+      kind: $GoalMovesTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+      day: $GoalMovesTable.$converterday.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}day'],
+        )!,
+      ),
+      batchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}batch_id'],
+      ),
+    );
+  }
+
+  @override
+  $GoalMovesTable createAlias(String alias) {
+    return $GoalMovesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<GoalMoveKind, String, String> $converterkind =
+      const EnumNameConverter<GoalMoveKind>(GoalMoveKind.values);
+  static TypeConverter<Day, String> $converterday = const DayConverter();
+  @override
+  bool get isStrict => true;
+}
+
+class GoalMoveRow extends DataClass implements Insertable<GoalMoveRow> {
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  final String id;
+  final String goalId;
+  final String monthId;
+  final GoalMoveKind kind;
+  final int amount;
+  final Day day;
+
+  /// Moves that were made together, so that they can be undone as one.
+  final String? batchId;
+  const GoalMoveRow({
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.id,
+    required this.goalId,
+    required this.monthId,
+    required this.kind,
+    required this.amount,
+    required this.day,
+    this.batchId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['id'] = Variable<String>(id);
+    map['goal_id'] = Variable<String>(goalId);
+    map['month_id'] = Variable<String>(monthId);
+    {
+      map['kind'] = Variable<String>(
+        $GoalMovesTable.$converterkind.toSql(kind),
+      );
+    }
+    map['amount'] = Variable<int>(amount);
+    {
+      map['day'] = Variable<String>($GoalMovesTable.$converterday.toSql(day));
+    }
+    if (!nullToAbsent || batchId != null) {
+      map['batch_id'] = Variable<String>(batchId);
+    }
+    return map;
+  }
+
+  GoalMovesCompanion toCompanion(bool nullToAbsent) {
+    return GoalMovesCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      id: Value(id),
+      goalId: Value(goalId),
+      monthId: Value(monthId),
+      kind: Value(kind),
+      amount: Value(amount),
+      day: Value(day),
+      batchId: batchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(batchId),
+    );
+  }
+
+  factory GoalMoveRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GoalMoveRow(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      id: serializer.fromJson<String>(json['id']),
+      goalId: serializer.fromJson<String>(json['goalId']),
+      monthId: serializer.fromJson<String>(json['monthId']),
+      kind: $GoalMovesTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      amount: serializer.fromJson<int>(json['amount']),
+      day: serializer.fromJson<Day>(json['day']),
+      batchId: serializer.fromJson<String?>(json['batchId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'id': serializer.toJson<String>(id),
+      'goalId': serializer.toJson<String>(goalId),
+      'monthId': serializer.toJson<String>(monthId),
+      'kind': serializer.toJson<String>(
+        $GoalMovesTable.$converterkind.toJson(kind),
+      ),
+      'amount': serializer.toJson<int>(amount),
+      'day': serializer.toJson<Day>(day),
+      'batchId': serializer.toJson<String?>(batchId),
+    };
+  }
+
+  GoalMoveRow copyWith({
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? id,
+    String? goalId,
+    String? monthId,
+    GoalMoveKind? kind,
+    int? amount,
+    Day? day,
+    Value<String?> batchId = const Value.absent(),
+  }) => GoalMoveRow(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    id: id ?? this.id,
+    goalId: goalId ?? this.goalId,
+    monthId: monthId ?? this.monthId,
+    kind: kind ?? this.kind,
+    amount: amount ?? this.amount,
+    day: day ?? this.day,
+    batchId: batchId.present ? batchId.value : this.batchId,
+  );
+  GoalMoveRow copyWithCompanion(GoalMovesCompanion data) {
+    return GoalMoveRow(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      id: data.id.present ? data.id.value : this.id,
+      goalId: data.goalId.present ? data.goalId.value : this.goalId,
+      monthId: data.monthId.present ? data.monthId.value : this.monthId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      day: data.day.present ? data.day.value : this.day,
+      batchId: data.batchId.present ? data.batchId.value : this.batchId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalMoveRow(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('id: $id, ')
+          ..write('goalId: $goalId, ')
+          ..write('monthId: $monthId, ')
+          ..write('kind: $kind, ')
+          ..write('amount: $amount, ')
+          ..write('day: $day, ')
+          ..write('batchId: $batchId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    deletedAt,
+    id,
+    goalId,
+    monthId,
+    kind,
+    amount,
+    day,
+    batchId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GoalMoveRow &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.id == this.id &&
+          other.goalId == this.goalId &&
+          other.monthId == this.monthId &&
+          other.kind == this.kind &&
+          other.amount == this.amount &&
+          other.day == this.day &&
+          other.batchId == this.batchId);
+}
+
+class GoalMovesCompanion extends UpdateCompanion<GoalMoveRow> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> id;
+  final Value<String> goalId;
+  final Value<String> monthId;
+  final Value<GoalMoveKind> kind;
+  final Value<int> amount;
+  final Value<Day> day;
+  final Value<String?> batchId;
+  final Value<int> rowid;
+  const GoalMovesCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.id = const Value.absent(),
+    this.goalId = const Value.absent(),
+    this.monthId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.day = const Value.absent(),
+    this.batchId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GoalMovesCompanion.insert({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String id,
+    required String goalId,
+    required String monthId,
+    required GoalMoveKind kind,
+    required int amount,
+    required Day day,
+    this.batchId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       goalId = Value(goalId),
+       monthId = Value(monthId),
+       kind = Value(kind),
+       amount = Value(amount),
+       day = Value(day);
+  static Insertable<GoalMoveRow> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? id,
+    Expression<String>? goalId,
+    Expression<String>? monthId,
+    Expression<String>? kind,
+    Expression<int>? amount,
+    Expression<String>? day,
+    Expression<String>? batchId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (id != null) 'id': id,
+      if (goalId != null) 'goal_id': goalId,
+      if (monthId != null) 'month_id': monthId,
+      if (kind != null) 'kind': kind,
+      if (amount != null) 'amount': amount,
+      if (day != null) 'day': day,
+      if (batchId != null) 'batch_id': batchId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GoalMovesCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? id,
+    Value<String>? goalId,
+    Value<String>? monthId,
+    Value<GoalMoveKind>? kind,
+    Value<int>? amount,
+    Value<Day>? day,
+    Value<String?>? batchId,
+    Value<int>? rowid,
+  }) {
+    return GoalMovesCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      id: id ?? this.id,
+      goalId: goalId ?? this.goalId,
+      monthId: monthId ?? this.monthId,
+      kind: kind ?? this.kind,
+      amount: amount ?? this.amount,
+      day: day ?? this.day,
+      batchId: batchId ?? this.batchId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (goalId.present) {
+      map['goal_id'] = Variable<String>(goalId.value);
+    }
+    if (monthId.present) {
+      map['month_id'] = Variable<String>(monthId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $GoalMovesTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<String>(
+        $GoalMovesTable.$converterday.toSql(day.value),
+      );
+    }
+    if (batchId.present) {
+      map['batch_id'] = Variable<String>(batchId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalMovesCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('id: $id, ')
+          ..write('goalId: $goalId, ')
+          ..write('monthId: $monthId, ')
+          ..write('kind: $kind, ')
+          ..write('amount: $amount, ')
+          ..write('day: $day, ')
+          ..write('batchId: $batchId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GoalAmountsTable extends GoalAmounts
+    with TableInfo<$GoalAmountsTable, GoalAmountRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GoalAmountsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    clientDefault: nowMillis,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    clientDefault: nowMillis,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fromMonthMeta = const VerificationMeta(
+    'fromMonth',
+  );
+  @override
+  late final GeneratedColumn<String> fromMonth = GeneratedColumn<String>(
+    'from_month',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+    'amount',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(amount).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    createdAt,
+    updatedAt,
+    deletedAt,
+    fromMonth,
+    amount,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'goal_amounts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GoalAmountRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('from_month')) {
+      context.handle(
+        _fromMonthMeta,
+        fromMonth.isAcceptableOrUnknown(data['from_month']!, _fromMonthMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fromMonthMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {fromMonth};
+  @override
+  GoalAmountRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GoalAmountRow(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      fromMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}from_month'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+    );
+  }
+
+  @override
+  $GoalAmountsTable createAlias(String alias) {
+    return $GoalAmountsTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class GoalAmountRow extends DataClass implements Insertable<GoalAmountRow> {
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  final String fromMonth;
+  final int amount;
+  const GoalAmountRow({
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.fromMonth,
+    required this.amount,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['from_month'] = Variable<String>(fromMonth);
+    map['amount'] = Variable<int>(amount);
+    return map;
+  }
+
+  GoalAmountsCompanion toCompanion(bool nullToAbsent) {
+    return GoalAmountsCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      fromMonth: Value(fromMonth),
+      amount: Value(amount),
+    );
+  }
+
+  factory GoalAmountRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GoalAmountRow(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      fromMonth: serializer.fromJson<String>(json['fromMonth']),
+      amount: serializer.fromJson<int>(json['amount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'fromMonth': serializer.toJson<String>(fromMonth),
+      'amount': serializer.toJson<int>(amount),
+    };
+  }
+
+  GoalAmountRow copyWith({
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? fromMonth,
+    int? amount,
+  }) => GoalAmountRow(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    fromMonth: fromMonth ?? this.fromMonth,
+    amount: amount ?? this.amount,
+  );
+  GoalAmountRow copyWithCompanion(GoalAmountsCompanion data) {
+    return GoalAmountRow(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      fromMonth: data.fromMonth.present ? data.fromMonth.value : this.fromMonth,
+      amount: data.amount.present ? data.amount.value : this.amount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalAmountRow(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('fromMonth: $fromMonth, ')
+          ..write('amount: $amount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(createdAt, updatedAt, deletedAt, fromMonth, amount);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GoalAmountRow &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.fromMonth == this.fromMonth &&
+          other.amount == this.amount);
+}
+
+class GoalAmountsCompanion extends UpdateCompanion<GoalAmountRow> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> fromMonth;
+  final Value<int> amount;
+  final Value<int> rowid;
+  const GoalAmountsCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.fromMonth = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GoalAmountsCompanion.insert({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String fromMonth,
+    required int amount,
+    this.rowid = const Value.absent(),
+  }) : fromMonth = Value(fromMonth),
+       amount = Value(amount);
+  static Insertable<GoalAmountRow> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? fromMonth,
+    Expression<int>? amount,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (fromMonth != null) 'from_month': fromMonth,
+      if (amount != null) 'amount': amount,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GoalAmountsCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? fromMonth,
+    Value<int>? amount,
+    Value<int>? rowid,
+  }) {
+    return GoalAmountsCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      fromMonth: fromMonth ?? this.fromMonth,
+      amount: amount ?? this.amount,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (fromMonth.present) {
+      map['from_month'] = Variable<String>(fromMonth.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalAmountsCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('fromMonth: $fromMonth, ')
+          ..write('amount: $amount, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LimitsTable extends Limits with TableInfo<$LimitsTable, LimitRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LimitsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    clientDefault: nowMillis,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    clientDefault: nowMillis,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fromMonthMeta = const VerificationMeta(
+    'fromMonth',
+  );
+  @override
+  late final GeneratedColumn<String> fromMonth = GeneratedColumn<String>(
+    'from_month',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subjectMeta = const VerificationMeta(
+    'subject',
+  );
+  @override
+  late final GeneratedColumn<String> subject = GeneratedColumn<String>(
+    'subject',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+    'amount',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(amount).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    createdAt,
+    updatedAt,
+    deletedAt,
+    fromMonth,
+    subject,
+    amount,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'limits';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LimitRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('from_month')) {
+      context.handle(
+        _fromMonthMeta,
+        fromMonth.isAcceptableOrUnknown(data['from_month']!, _fromMonthMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fromMonthMeta);
+    }
+    if (data.containsKey('subject')) {
+      context.handle(
+        _subjectMeta,
+        subject.isAcceptableOrUnknown(data['subject']!, _subjectMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_subjectMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {fromMonth, subject};
+  @override
+  LimitRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LimitRow(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      fromMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}from_month'],
+      )!,
+      subject: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subject'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      ),
+    );
+  }
+
+  @override
+  $LimitsTable createAlias(String alias) {
+    return $LimitsTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class LimitRow extends DataClass implements Insertable<LimitRow> {
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  final String fromMonth;
+
+  /// `need`, `want`, or the ID of a category.
+  final String subject;
+
+  /// Null when there is no limit from then on.
+  final int? amount;
+  const LimitRow({
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.fromMonth,
+    required this.subject,
+    this.amount,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['from_month'] = Variable<String>(fromMonth);
+    map['subject'] = Variable<String>(subject);
+    if (!nullToAbsent || amount != null) {
+      map['amount'] = Variable<int>(amount);
+    }
+    return map;
+  }
+
+  LimitsCompanion toCompanion(bool nullToAbsent) {
+    return LimitsCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      fromMonth: Value(fromMonth),
+      subject: Value(subject),
+      amount: amount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amount),
+    );
+  }
+
+  factory LimitRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LimitRow(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      fromMonth: serializer.fromJson<String>(json['fromMonth']),
+      subject: serializer.fromJson<String>(json['subject']),
+      amount: serializer.fromJson<int?>(json['amount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'fromMonth': serializer.toJson<String>(fromMonth),
+      'subject': serializer.toJson<String>(subject),
+      'amount': serializer.toJson<int?>(amount),
+    };
+  }
+
+  LimitRow copyWith({
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? fromMonth,
+    String? subject,
+    Value<int?> amount = const Value.absent(),
+  }) => LimitRow(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    fromMonth: fromMonth ?? this.fromMonth,
+    subject: subject ?? this.subject,
+    amount: amount.present ? amount.value : this.amount,
+  );
+  LimitRow copyWithCompanion(LimitsCompanion data) {
+    return LimitRow(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      fromMonth: data.fromMonth.present ? data.fromMonth.value : this.fromMonth,
+      subject: data.subject.present ? data.subject.value : this.subject,
+      amount: data.amount.present ? data.amount.value : this.amount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LimitRow(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('fromMonth: $fromMonth, ')
+          ..write('subject: $subject, ')
+          ..write('amount: $amount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(createdAt, updatedAt, deletedAt, fromMonth, subject, amount);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LimitRow &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.fromMonth == this.fromMonth &&
+          other.subject == this.subject &&
+          other.amount == this.amount);
+}
+
+class LimitsCompanion extends UpdateCompanion<LimitRow> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> fromMonth;
+  final Value<String> subject;
+  final Value<int?> amount;
+  final Value<int> rowid;
+  const LimitsCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.fromMonth = const Value.absent(),
+    this.subject = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LimitsCompanion.insert({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String fromMonth,
+    required String subject,
+    this.amount = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : fromMonth = Value(fromMonth),
+       subject = Value(subject);
+  static Insertable<LimitRow> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? fromMonth,
+    Expression<String>? subject,
+    Expression<int>? amount,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (fromMonth != null) 'from_month': fromMonth,
+      if (subject != null) 'subject': subject,
+      if (amount != null) 'amount': amount,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LimitsCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? fromMonth,
+    Value<String>? subject,
+    Value<int?>? amount,
+    Value<int>? rowid,
+  }) {
+    return LimitsCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      fromMonth: fromMonth ?? this.fromMonth,
+      subject: subject ?? this.subject,
+      amount: amount ?? this.amount,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (fromMonth.present) {
+      map['from_month'] = Variable<String>(fromMonth.value);
+    }
+    if (subject.present) {
+      map['subject'] = Variable<String>(subject.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LimitsCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('fromMonth: $fromMonth, ')
+          ..write('subject: $subject, ')
+          ..write('amount: $amount, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4466,9 +6879,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BudgetMonthsTable budgetMonths = $BudgetMonthsTable(this);
   late final $SalaryRatesTable salaryRates = $SalaryRatesTable(this);
   late final $FixedSeriesTable fixedSeries = $FixedSeriesTable(this);
+  late final $GoalsTable goals = $GoalsTable(this);
   late final $FixedItemsTable fixedItems = $FixedItemsTable(this);
   late final $EntriesTable entries = $EntriesTable(this);
   late final $BalanceChecksTable balanceChecks = $BalanceChecksTable(this);
+  late final $GoalMovesTable goalMoves = $GoalMovesTable(this);
+  late final $GoalAmountsTable goalAmounts = $GoalAmountsTable(this);
+  late final $LimitsTable limits = $LimitsTable(this);
   late final Index entriesByMonth = Index(
     'entries_by_month',
     'CREATE INDEX entries_by_month ON entries (month_id, day)',
@@ -4483,9 +6900,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     budgetMonths,
     salaryRates,
     fixedSeries,
+    goals,
     fixedItems,
     entries,
     balanceChecks,
+    goalMoves,
+    goalAmounts,
+    limits,
     entriesByMonth,
   ];
 }
@@ -5206,6 +7627,24 @@ final class $$BudgetMonthsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$GoalMovesTable, List<GoalMoveRow>>
+  _goalMovesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.goalMoves,
+    aliasName: 'budget_months__id__goal_moves__month_id',
+  );
+
+  $$GoalMovesTableProcessedTableManager get goalMovesRefs {
+    final manager = $$GoalMovesTableTableManager(
+      $_db,
+      $_db.goalMoves,
+    ).filter((f) => f.monthId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_goalMovesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$BudgetMonthsTableFilterComposer
@@ -5346,6 +7785,31 @@ class $$BudgetMonthsTableFilterComposer
           }) => $$BalanceChecksTableFilterComposer(
             $db: $db,
             $table: $db.balanceChecks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> goalMovesRefs(
+    Expression<bool> Function($$GoalMovesTableFilterComposer f) f,
+  ) {
+    final $$GoalMovesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.goalMoves,
+      getReferencedColumn: (t) => t.monthId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalMovesTableFilterComposer(
+            $db: $db,
+            $table: $db.goalMoves,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5554,6 +8018,31 @@ class $$BudgetMonthsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> goalMovesRefs<T extends Object>(
+    Expression<T> Function($$GoalMovesTableAnnotationComposer a) f,
+  ) {
+    final $$GoalMovesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.goalMoves,
+      getReferencedColumn: (t) => t.monthId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalMovesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.goalMoves,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BudgetMonthsTableTableManager
@@ -5573,6 +8062,7 @@ class $$BudgetMonthsTableTableManager
             bool fixedItemsRefs,
             bool entriesRefs,
             bool balanceChecksRefs,
+            bool goalMovesRefs,
           })
         > {
   $$BudgetMonthsTableTableManager(_$AppDatabase db, $BudgetMonthsTable table)
@@ -5659,6 +8149,7 @@ class $$BudgetMonthsTableTableManager
                 fixedItemsRefs = false,
                 entriesRefs = false,
                 balanceChecksRefs = false,
+                goalMovesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -5666,6 +8157,7 @@ class $$BudgetMonthsTableTableManager
                     if (fixedItemsRefs) db.fixedItems,
                     if (entriesRefs) db.entries,
                     if (balanceChecksRefs) db.balanceChecks,
+                    if (goalMovesRefs) db.goalMoves,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -5730,6 +8222,26 @@ class $$BudgetMonthsTableTableManager
                           referencedColumn: 'month_id',
                           typedResults: items,
                         ),
+                      if (goalMovesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MonthRow,
+                          $BudgetMonthsTable,
+                          GoalMoveRow,
+                          $GoalMovesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BudgetMonthsTableReferences
+                              ._goalMovesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BudgetMonthsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).goalMovesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'month_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -5754,6 +8266,7 @@ typedef $$BudgetMonthsTableProcessedTableManager =
         bool fixedItemsRefs,
         bool entriesRefs,
         bool balanceChecksRefs,
+        bool goalMovesRefs,
       })
     >;
 typedef $$SalaryRatesTableCreateCompanionBuilder =
@@ -6287,6 +8800,671 @@ typedef $$FixedSeriesTableProcessedTableManager =
       FixedSeriesRow,
       PrefetchHooks Function({bool fixedItemsRefs})
     >;
+typedef $$GoalsTableCreateCompanionBuilder = GoalsCompanion Function({
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int?> deletedAt,
+  required String id,
+  required String name,
+  required GoalType type,
+  required int target,
+  Value<int> opening,
+  Value<Day?> date,
+  Value<int?> dueDay,
+  Value<int?> monthly,
+  required int rank,
+  Value<int?> repeatMonths,
+  Value<GoalState> state,
+  Value<int> rowid,
+});
+typedef $$GoalsTableUpdateCompanionBuilder = GoalsCompanion Function({
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int?> deletedAt,
+  Value<String> id,
+  Value<String> name,
+  Value<GoalType> type,
+  Value<int> target,
+  Value<int> opening,
+  Value<Day?> date,
+  Value<int?> dueDay,
+  Value<int?> monthly,
+  Value<int> rank,
+  Value<int?> repeatMonths,
+  Value<GoalState> state,
+  Value<int> rowid,
+});
+
+final class $$GoalsTableReferences
+    extends BaseReferences<_$AppDatabase, $GoalsTable, Goal> {
+  $$GoalsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$FixedItemsTable, List<FixedItemRow>>
+  _fixedItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.fixedItems,
+    aliasName: 'goals__id__fixed_items__goal_id',
+  );
+
+  $$FixedItemsTableProcessedTableManager get fixedItemsRefs {
+    final manager = $$FixedItemsTableTableManager(
+      $_db,
+      $_db.fixedItems,
+    ).filter((f) => f.goalId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_fixedItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$EntriesTable, List<EntryRow>> _entriesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.entries,
+    aliasName: 'goals__id__entries__goal_id',
+  );
+
+  $$EntriesTableProcessedTableManager get entriesRefs {
+    final manager = $$EntriesTableTableManager(
+      $_db,
+      $_db.entries,
+    ).filter((f) => f.goalId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_entriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$GoalMovesTable, List<GoalMoveRow>>
+  _goalMovesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.goalMoves,
+    aliasName: 'goals__id__goal_moves__goal_id',
+  );
+
+  $$GoalMovesTableProcessedTableManager get goalMovesRefs {
+    final manager = $$GoalMovesTableTableManager(
+      $_db,
+      $_db.goalMoves,
+    ).filter((f) => f.goalId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_goalMovesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$GoalsTableFilterComposer extends Composer<_$AppDatabase, $GoalsTable> {
+  $$GoalsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<GoalType, GoalType, String> get type =>
+      $composableBuilder(
+        column: $table.type,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get opening => $composableBuilder(
+    column: $table.opening,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Day?, Day, String> get date =>
+      $composableBuilder(
+        column: $table.date,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get dueDay => $composableBuilder(
+    column: $table.dueDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get monthly => $composableBuilder(
+    column: $table.monthly,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rank => $composableBuilder(
+    column: $table.rank,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get repeatMonths => $composableBuilder(
+    column: $table.repeatMonths,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<GoalState, GoalState, String> get state =>
+      $composableBuilder(
+        column: $table.state,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  Expression<bool> fixedItemsRefs(
+    Expression<bool> Function($$FixedItemsTableFilterComposer f) f,
+  ) {
+    final $$FixedItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fixedItems,
+      getReferencedColumn: (t) => t.goalId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FixedItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.fixedItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> entriesRefs(
+    Expression<bool> Function($$EntriesTableFilterComposer f) f,
+  ) {
+    final $$EntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.goalId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> goalMovesRefs(
+    Expression<bool> Function($$GoalMovesTableFilterComposer f) f,
+  ) {
+    final $$GoalMovesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.goalMoves,
+      getReferencedColumn: (t) => t.goalId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalMovesTableFilterComposer(
+            $db: $db,
+            $table: $db.goalMoves,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$GoalsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GoalsTable> {
+  $$GoalsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get opening => $composableBuilder(
+    column: $table.opening,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dueDay => $composableBuilder(
+    column: $table.dueDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get monthly => $composableBuilder(
+    column: $table.monthly,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rank => $composableBuilder(
+    column: $table.rank,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get repeatMonths => $composableBuilder(
+    column: $table.repeatMonths,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GoalsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GoalsTable> {
+  $$GoalsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<GoalType, String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<int> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => column);
+
+  GeneratedColumn<int> get opening =>
+      $composableBuilder(column: $table.opening, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Day?, String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<int> get dueDay =>
+      $composableBuilder(column: $table.dueDay, builder: (column) => column);
+
+  GeneratedColumn<int> get monthly =>
+      $composableBuilder(column: $table.monthly, builder: (column) => column);
+
+  GeneratedColumn<int> get rank =>
+      $composableBuilder(column: $table.rank, builder: (column) => column);
+
+  GeneratedColumn<int> get repeatMonths => $composableBuilder(
+    column: $table.repeatMonths,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<GoalState, String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  Expression<T> fixedItemsRefs<T extends Object>(
+    Expression<T> Function($$FixedItemsTableAnnotationComposer a) f,
+  ) {
+    final $$FixedItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fixedItems,
+      getReferencedColumn: (t) => t.goalId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FixedItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fixedItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> entriesRefs<T extends Object>(
+    Expression<T> Function($$EntriesTableAnnotationComposer a) f,
+  ) {
+    final $$EntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.goalId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> goalMovesRefs<T extends Object>(
+    Expression<T> Function($$GoalMovesTableAnnotationComposer a) f,
+  ) {
+    final $$GoalMovesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.goalMoves,
+      getReferencedColumn: (t) => t.goalId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalMovesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.goalMoves,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$GoalsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GoalsTable,
+          Goal,
+          $$GoalsTableFilterComposer,
+          $$GoalsTableOrderingComposer,
+          $$GoalsTableAnnotationComposer,
+          $$GoalsTableCreateCompanionBuilder,
+          $$GoalsTableUpdateCompanionBuilder,
+          (Goal, $$GoalsTableReferences),
+          Goal,
+          PrefetchHooks Function({
+            bool fixedItemsRefs,
+            bool entriesRefs,
+            bool goalMovesRefs,
+          })
+        > {
+  $$GoalsTableTableManager(_$AppDatabase db, $GoalsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GoalsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GoalsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GoalsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<GoalType> type = const Value.absent(),
+                Value<int> target = const Value.absent(),
+                Value<int> opening = const Value.absent(),
+                Value<Day?> date = const Value.absent(),
+                Value<int?> dueDay = const Value.absent(),
+                Value<int?> monthly = const Value.absent(),
+                Value<int> rank = const Value.absent(),
+                Value<int?> repeatMonths = const Value.absent(),
+                Value<GoalState> state = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalsCompanion(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                id: id,
+                name: name,
+                type: type,
+                target: target,
+                opening: opening,
+                date: date,
+                dueDay: dueDay,
+                monthly: monthly,
+                rank: rank,
+                repeatMonths: repeatMonths,
+                state: state,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                required String id,
+                required String name,
+                required GoalType type,
+                required int target,
+                Value<int> opening = const Value.absent(),
+                Value<Day?> date = const Value.absent(),
+                Value<int?> dueDay = const Value.absent(),
+                Value<int?> monthly = const Value.absent(),
+                required int rank,
+                Value<int?> repeatMonths = const Value.absent(),
+                Value<GoalState> state = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalsCompanion.insert(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                id: id,
+                name: name,
+                type: type,
+                target: target,
+                opening: opening,
+                date: date,
+                dueDay: dueDay,
+                monthly: monthly,
+                rank: rank,
+                repeatMonths: repeatMonths,
+                state: state,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GoalsTable, Goal>(table),
+                  $$GoalsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                fixedItemsRefs = false,
+                entriesRefs = false,
+                goalMovesRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (fixedItemsRefs) db.fixedItems,
+                    if (entriesRefs) db.entries,
+                    if (goalMovesRefs) db.goalMoves,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (fixedItemsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Goal,
+                          $GoalsTable,
+                          FixedItemRow,
+                          $FixedItemsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GoalsTableReferences
+                              ._fixedItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GoalsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).fixedItemsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'goal_id',
+                          typedResults: items,
+                        ),
+                      if (entriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Goal,
+                          $GoalsTable,
+                          EntryRow,
+                          $EntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GoalsTableReferences
+                              ._entriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GoalsTableReferences(db, table, p0).entriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'goal_id',
+                          typedResults: items,
+                        ),
+                      if (goalMovesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Goal,
+                          $GoalsTable,
+                          GoalMoveRow,
+                          $GoalMovesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GoalsTableReferences
+                              ._goalMovesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GoalsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).goalMovesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'goal_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$GoalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GoalsTable,
+      Goal,
+      $$GoalsTableFilterComposer,
+      $$GoalsTableOrderingComposer,
+      $$GoalsTableAnnotationComposer,
+      $$GoalsTableCreateCompanionBuilder,
+      $$GoalsTableUpdateCompanionBuilder,
+      (Goal, $$GoalsTableReferences),
+      Goal,
+      PrefetchHooks Function({
+        bool fixedItemsRefs,
+        bool entriesRefs,
+        bool goalMovesRefs,
+      })
+    >;
 typedef $$FixedItemsTableCreateCompanionBuilder = FixedItemsCompanion Function({
   Value<int> createdAt,
   Value<int> updatedAt,
@@ -6302,6 +9480,8 @@ typedef $$FixedItemsTableCreateCompanionBuilder = FixedItemsCompanion Function({
   Value<FixedStatus> status,
   Value<Day?> dueDate,
   Value<int?> paidAt,
+  Value<String?> goalId,
+  Value<int> fromGoal,
   Value<String?> batchId,
   Value<int> rowid,
 });
@@ -6320,6 +9500,8 @@ typedef $$FixedItemsTableUpdateCompanionBuilder = FixedItemsCompanion Function({
   Value<FixedStatus> status,
   Value<Day?> dueDate,
   Value<int?> paidAt,
+  Value<String?> goalId,
+  Value<int> fromGoal,
   Value<String?> batchId,
   Value<int> rowid,
 });
@@ -6373,6 +9555,23 @@ final class $$FixedItemsTableReferences
       $_db.categories,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $GoalsTable _goalIdTable(_$AppDatabase db) =>
+      db.goals.createAlias('fixed_items__goal_id__goals__id');
+
+  $$GoalsTableProcessedTableManager? get goalId {
+    final $_column = $_itemColumn<String>('goal_id');
+    if ($_column == null) return null;
+    final manager = $$GoalsTableTableManager(
+      $_db,
+      $_db.goals,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_goalIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -6443,6 +9642,11 @@ class $$FixedItemsTableFilterComposer
 
   ColumnFilters<int> get paidAt => $composableBuilder(
     column: $table.paidAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fromGoal => $composableBuilder(
+    column: $table.fromGoal,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6519,6 +9723,29 @@ class $$FixedItemsTableFilterComposer
     );
     return composer;
   }
+
+  $$GoalsTableFilterComposer get goalId {
+    final $$GoalsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableFilterComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$FixedItemsTableOrderingComposer
@@ -6582,6 +9809,11 @@ class $$FixedItemsTableOrderingComposer
 
   ColumnOrderings<int> get paidAt => $composableBuilder(
     column: $table.paidAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fromGoal => $composableBuilder(
+    column: $table.fromGoal,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6658,6 +9890,29 @@ class $$FixedItemsTableOrderingComposer
     );
     return composer;
   }
+
+  $$GoalsTableOrderingComposer get goalId {
+    final $$GoalsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableOrderingComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$FixedItemsTableAnnotationComposer
@@ -6703,6 +9958,9 @@ class $$FixedItemsTableAnnotationComposer
 
   GeneratedColumn<int> get paidAt =>
       $composableBuilder(column: $table.paidAt, builder: (column) => column);
+
+  GeneratedColumn<int> get fromGoal =>
+      $composableBuilder(column: $table.fromGoal, builder: (column) => column);
 
   GeneratedColumn<String> get batchId =>
       $composableBuilder(column: $table.batchId, builder: (column) => column);
@@ -6775,6 +10033,29 @@ class $$FixedItemsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$GoalsTableAnnotationComposer get goalId {
+    final $$GoalsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$FixedItemsTableTableManager
@@ -6790,7 +10071,12 @@ class $$FixedItemsTableTableManager
           $$FixedItemsTableUpdateCompanionBuilder,
           (FixedItemRow, $$FixedItemsTableReferences),
           FixedItemRow,
-          PrefetchHooks Function({bool monthId, bool seriesId, bool categoryId})
+          PrefetchHooks Function({
+            bool monthId,
+            bool seriesId,
+            bool categoryId,
+            bool goalId,
+          })
         > {
   $$FixedItemsTableTableManager(_$AppDatabase db, $FixedItemsTable table)
     : super(
@@ -6819,6 +10105,8 @@ class $$FixedItemsTableTableManager
                 Value<FixedStatus> status = const Value.absent(),
                 Value<Day?> dueDate = const Value.absent(),
                 Value<int?> paidAt = const Value.absent(),
+                Value<String?> goalId = const Value.absent(),
+                Value<int> fromGoal = const Value.absent(),
                 Value<String?> batchId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FixedItemsCompanion(
@@ -6836,6 +10124,8 @@ class $$FixedItemsTableTableManager
                 status: status,
                 dueDate: dueDate,
                 paidAt: paidAt,
+                goalId: goalId,
+                fromGoal: fromGoal,
                 batchId: batchId,
                 rowid: rowid,
               ),
@@ -6855,6 +10145,8 @@ class $$FixedItemsTableTableManager
                 Value<FixedStatus> status = const Value.absent(),
                 Value<Day?> dueDate = const Value.absent(),
                 Value<int?> paidAt = const Value.absent(),
+                Value<String?> goalId = const Value.absent(),
+                Value<int> fromGoal = const Value.absent(),
                 Value<String?> batchId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FixedItemsCompanion.insert(
@@ -6872,6 +10164,8 @@ class $$FixedItemsTableTableManager
                 status: status,
                 dueDate: dueDate,
                 paidAt: paidAt,
+                goalId: goalId,
+                fromGoal: fromGoal,
                 batchId: batchId,
                 rowid: rowid,
               ),
@@ -6884,7 +10178,12 @@ class $$FixedItemsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({monthId = false, seriesId = false, categoryId = false}) {
+              ({
+                monthId = false,
+                seriesId = false,
+                categoryId = false,
+                goalId = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [],
@@ -6937,6 +10236,17 @@ class $$FixedItemsTableTableManager
                                 .id,
                           ) as T;
                         }
+                        if (goalId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.goalId,
+                            referencedTable: $$FixedItemsTableReferences
+                                ._goalIdTable(db),
+                            referencedColumn: $$FixedItemsTableReferences
+                                ._goalIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
                         return state;
                       },
@@ -6961,7 +10271,12 @@ typedef $$FixedItemsTableProcessedTableManager =
       $$FixedItemsTableUpdateCompanionBuilder,
       (FixedItemRow, $$FixedItemsTableReferences),
       FixedItemRow,
-      PrefetchHooks Function({bool monthId, bool seriesId, bool categoryId})
+      PrefetchHooks Function({
+        bool monthId,
+        bool seriesId,
+        bool categoryId,
+        bool goalId,
+      })
     >;
 typedef $$EntriesTableCreateCompanionBuilder = EntriesCompanion Function({
   Value<int> createdAt,
@@ -6975,6 +10290,8 @@ typedef $$EntriesTableCreateCompanionBuilder = EntriesCompanion Function({
   Value<String?> categoryId,
   Value<String> note,
   Value<String?> refersTo,
+  Value<String?> goalId,
+  Value<int> fromGoal,
   Value<String?> batchId,
   Value<int> rowid,
 });
@@ -6990,6 +10307,8 @@ typedef $$EntriesTableUpdateCompanionBuilder = EntriesCompanion Function({
   Value<String?> categoryId,
   Value<String> note,
   Value<String?> refersTo,
+  Value<String?> goalId,
+  Value<int> fromGoal,
   Value<String?> batchId,
   Value<int> rowid,
 });
@@ -7048,6 +10367,23 @@ final class $$EntriesTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static $GoalsTable _goalIdTable(_$AppDatabase db) =>
+      db.goals.createAlias('entries__goal_id__goals__id');
+
+  $$GoalsTableProcessedTableManager? get goalId {
+    final $_column = $_itemColumn<String>('goal_id');
+    if ($_column == null) return null;
+    final manager = $$GoalsTableTableManager(
+      $_db,
+      $_db.goals,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_goalIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 }
 
 class $$EntriesTableFilterComposer
@@ -7098,6 +10434,11 @@ class $$EntriesTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fromGoal => $composableBuilder(
+    column: $table.fromGoal,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7174,6 +10515,29 @@ class $$EntriesTableFilterComposer
     );
     return composer;
   }
+
+  $$GoalsTableFilterComposer get goalId {
+    final $$GoalsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableFilterComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$EntriesTableOrderingComposer
@@ -7222,6 +10586,11 @@ class $$EntriesTableOrderingComposer
 
   ColumnOrderings<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fromGoal => $composableBuilder(
+    column: $table.fromGoal,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7298,6 +10667,29 @@ class $$EntriesTableOrderingComposer
     );
     return composer;
   }
+
+  $$GoalsTableOrderingComposer get goalId {
+    final $$GoalsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableOrderingComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$EntriesTableAnnotationComposer
@@ -7332,6 +10724,9 @@ class $$EntriesTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get fromGoal =>
+      $composableBuilder(column: $table.fromGoal, builder: (column) => column);
 
   GeneratedColumn<String> get batchId =>
       $composableBuilder(column: $table.batchId, builder: (column) => column);
@@ -7404,6 +10799,29 @@ class $$EntriesTableAnnotationComposer
     );
     return composer;
   }
+
+  $$GoalsTableAnnotationComposer get goalId {
+    final $$GoalsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$EntriesTableTableManager
@@ -7419,7 +10837,12 @@ class $$EntriesTableTableManager
           $$EntriesTableUpdateCompanionBuilder,
           (EntryRow, $$EntriesTableReferences),
           EntryRow,
-          PrefetchHooks Function({bool monthId, bool categoryId, bool refersTo})
+          PrefetchHooks Function({
+            bool monthId,
+            bool categoryId,
+            bool refersTo,
+            bool goalId,
+          })
         > {
   $$EntriesTableTableManager(_$AppDatabase db, $EntriesTable table)
     : super(
@@ -7445,6 +10868,8 @@ class $$EntriesTableTableManager
                 Value<String?> categoryId = const Value.absent(),
                 Value<String> note = const Value.absent(),
                 Value<String?> refersTo = const Value.absent(),
+                Value<String?> goalId = const Value.absent(),
+                Value<int> fromGoal = const Value.absent(),
                 Value<String?> batchId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EntriesCompanion(
@@ -7459,6 +10884,8 @@ class $$EntriesTableTableManager
                 categoryId: categoryId,
                 note: note,
                 refersTo: refersTo,
+                goalId: goalId,
+                fromGoal: fromGoal,
                 batchId: batchId,
                 rowid: rowid,
               ),
@@ -7475,6 +10902,8 @@ class $$EntriesTableTableManager
                 Value<String?> categoryId = const Value.absent(),
                 Value<String> note = const Value.absent(),
                 Value<String?> refersTo = const Value.absent(),
+                Value<String?> goalId = const Value.absent(),
+                Value<int> fromGoal = const Value.absent(),
                 Value<String?> batchId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EntriesCompanion.insert(
@@ -7489,6 +10918,8 @@ class $$EntriesTableTableManager
                 categoryId: categoryId,
                 note: note,
                 refersTo: refersTo,
+                goalId: goalId,
+                fromGoal: fromGoal,
                 batchId: batchId,
                 rowid: rowid,
               ),
@@ -7501,7 +10932,12 @@ class $$EntriesTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({monthId = false, categoryId = false, refersTo = false}) {
+              ({
+                monthId = false,
+                categoryId = false,
+                refersTo = false,
+                goalId = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [],
@@ -7554,6 +10990,17 @@ class $$EntriesTableTableManager
                                 .id,
                           ) as T;
                         }
+                        if (goalId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.goalId,
+                            referencedTable: $$EntriesTableReferences
+                                ._goalIdTable(db),
+                            referencedColumn: $$EntriesTableReferences
+                                ._goalIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
                         return state;
                       },
@@ -7578,7 +11025,12 @@ typedef $$EntriesTableProcessedTableManager =
       $$EntriesTableUpdateCompanionBuilder,
       (EntryRow, $$EntriesTableReferences),
       EntryRow,
-      PrefetchHooks Function({bool monthId, bool categoryId, bool refersTo})
+      PrefetchHooks Function({
+        bool monthId,
+        bool categoryId,
+        bool refersTo,
+        bool goalId,
+      })
     >;
 typedef $$BalanceChecksTableCreateCompanionBuilder =
     BalanceChecksCompanion Function({
@@ -7958,6 +11410,929 @@ typedef $$BalanceChecksTableProcessedTableManager =
       BalanceCheckRow,
       PrefetchHooks Function({bool monthId})
     >;
+typedef $$GoalMovesTableCreateCompanionBuilder = GoalMovesCompanion Function({
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int?> deletedAt,
+  required String id,
+  required String goalId,
+  required String monthId,
+  required GoalMoveKind kind,
+  required int amount,
+  required Day day,
+  Value<String?> batchId,
+  Value<int> rowid,
+});
+typedef $$GoalMovesTableUpdateCompanionBuilder = GoalMovesCompanion Function({
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int?> deletedAt,
+  Value<String> id,
+  Value<String> goalId,
+  Value<String> monthId,
+  Value<GoalMoveKind> kind,
+  Value<int> amount,
+  Value<Day> day,
+  Value<String?> batchId,
+  Value<int> rowid,
+});
+
+final class $$GoalMovesTableReferences
+    extends BaseReferences<_$AppDatabase, $GoalMovesTable, GoalMoveRow> {
+  $$GoalMovesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $GoalsTable _goalIdTable(_$AppDatabase db) =>
+      db.goals.createAlias('goal_moves__goal_id__goals__id');
+
+  $$GoalsTableProcessedTableManager get goalId {
+    final $_column = $_itemColumn<String>('goal_id')!;
+
+    final manager = $$GoalsTableTableManager(
+      $_db,
+      $_db.goals,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_goalIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BudgetMonthsTable _monthIdTable(_$AppDatabase db) =>
+      db.budgetMonths.createAlias('goal_moves__month_id__budget_months__id');
+
+  $$BudgetMonthsTableProcessedTableManager get monthId {
+    final $_column = $_itemColumn<String>('month_id')!;
+
+    final manager = $$BudgetMonthsTableTableManager(
+      $_db,
+      $_db.budgetMonths,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_monthIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GoalMovesTableFilterComposer
+    extends Composer<_$AppDatabase, $GoalMovesTable> {
+  $$GoalMovesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<GoalMoveKind, GoalMoveKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Day, Day, String> get day =>
+      $composableBuilder(
+        column: $table.day,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get batchId => $composableBuilder(
+    column: $table.batchId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$GoalsTableFilterComposer get goalId {
+    final $$GoalsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableFilterComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BudgetMonthsTableFilterComposer get monthId {
+    final $$BudgetMonthsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthId,
+      referencedTable: $db.budgetMonths,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BudgetMonthsTableFilterComposer(
+            $db: $db,
+            $table: $db.budgetMonths,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GoalMovesTableOrderingComposer
+    extends Composer<_$AppDatabase, $GoalMovesTable> {
+  $$GoalMovesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get batchId => $composableBuilder(
+    column: $table.batchId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$GoalsTableOrderingComposer get goalId {
+    final $$GoalsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableOrderingComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BudgetMonthsTableOrderingComposer get monthId {
+    final $$BudgetMonthsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthId,
+      referencedTable: $db.budgetMonths,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BudgetMonthsTableOrderingComposer(
+            $db: $db,
+            $table: $db.budgetMonths,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GoalMovesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GoalMovesTable> {
+  $$GoalMovesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<GoalMoveKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Day, String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<String> get batchId =>
+      $composableBuilder(column: $table.batchId, builder: (column) => column);
+
+  $$GoalsTableAnnotationComposer get goalId {
+    final $$GoalsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BudgetMonthsTableAnnotationComposer get monthId {
+    final $$BudgetMonthsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthId,
+      referencedTable: $db.budgetMonths,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BudgetMonthsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.budgetMonths,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GoalMovesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GoalMovesTable,
+          GoalMoveRow,
+          $$GoalMovesTableFilterComposer,
+          $$GoalMovesTableOrderingComposer,
+          $$GoalMovesTableAnnotationComposer,
+          $$GoalMovesTableCreateCompanionBuilder,
+          $$GoalMovesTableUpdateCompanionBuilder,
+          (GoalMoveRow, $$GoalMovesTableReferences),
+          GoalMoveRow,
+          PrefetchHooks Function({bool goalId, bool monthId})
+        > {
+  $$GoalMovesTableTableManager(_$AppDatabase db, $GoalMovesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GoalMovesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GoalMovesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GoalMovesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> goalId = const Value.absent(),
+                Value<String> monthId = const Value.absent(),
+                Value<GoalMoveKind> kind = const Value.absent(),
+                Value<int> amount = const Value.absent(),
+                Value<Day> day = const Value.absent(),
+                Value<String?> batchId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalMovesCompanion(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                id: id,
+                goalId: goalId,
+                monthId: monthId,
+                kind: kind,
+                amount: amount,
+                day: day,
+                batchId: batchId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                required String id,
+                required String goalId,
+                required String monthId,
+                required GoalMoveKind kind,
+                required int amount,
+                required Day day,
+                Value<String?> batchId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalMovesCompanion.insert(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                id: id,
+                goalId: goalId,
+                monthId: monthId,
+                kind: kind,
+                amount: amount,
+                day: day,
+                batchId: batchId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GoalMovesTable, GoalMoveRow>(table),
+                  $$GoalMovesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({goalId = false, monthId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (goalId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.goalId,
+                        referencedTable: $$GoalMovesTableReferences
+                            ._goalIdTable(db),
+                        referencedColumn: $$GoalMovesTableReferences
+                            ._goalIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (monthId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.monthId,
+                        referencedTable: $$GoalMovesTableReferences
+                            ._monthIdTable(db),
+                        referencedColumn: $$GoalMovesTableReferences
+                            ._monthIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$GoalMovesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GoalMovesTable,
+      GoalMoveRow,
+      $$GoalMovesTableFilterComposer,
+      $$GoalMovesTableOrderingComposer,
+      $$GoalMovesTableAnnotationComposer,
+      $$GoalMovesTableCreateCompanionBuilder,
+      $$GoalMovesTableUpdateCompanionBuilder,
+      (GoalMoveRow, $$GoalMovesTableReferences),
+      GoalMoveRow,
+      PrefetchHooks Function({bool goalId, bool monthId})
+    >;
+typedef $$GoalAmountsTableCreateCompanionBuilder =
+    GoalAmountsCompanion Function({
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      required String fromMonth,
+      required int amount,
+      Value<int> rowid,
+    });
+typedef $$GoalAmountsTableUpdateCompanionBuilder =
+    GoalAmountsCompanion Function({
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<String> fromMonth,
+      Value<int> amount,
+      Value<int> rowid,
+    });
+
+class $$GoalAmountsTableFilterComposer
+    extends Composer<_$AppDatabase, $GoalAmountsTable> {
+  $$GoalAmountsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fromMonth => $composableBuilder(
+    column: $table.fromMonth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GoalAmountsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GoalAmountsTable> {
+  $$GoalAmountsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fromMonth => $composableBuilder(
+    column: $table.fromMonth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GoalAmountsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GoalAmountsTable> {
+  $$GoalAmountsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get fromMonth =>
+      $composableBuilder(column: $table.fromMonth, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+}
+
+class $$GoalAmountsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GoalAmountsTable,
+          GoalAmountRow,
+          $$GoalAmountsTableFilterComposer,
+          $$GoalAmountsTableOrderingComposer,
+          $$GoalAmountsTableAnnotationComposer,
+          $$GoalAmountsTableCreateCompanionBuilder,
+          $$GoalAmountsTableUpdateCompanionBuilder,
+          (
+            GoalAmountRow,
+            BaseReferences<_$AppDatabase, $GoalAmountsTable, GoalAmountRow>,
+          ),
+          GoalAmountRow,
+          PrefetchHooks Function()
+        > {
+  $$GoalAmountsTableTableManager(_$AppDatabase db, $GoalAmountsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GoalAmountsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GoalAmountsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GoalAmountsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> fromMonth = const Value.absent(),
+                Value<int> amount = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalAmountsCompanion(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                fromMonth: fromMonth,
+                amount: amount,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                required String fromMonth,
+                required int amount,
+                Value<int> rowid = const Value.absent(),
+              }) => GoalAmountsCompanion.insert(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                fromMonth: fromMonth,
+                amount: amount,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GoalAmountsTable, GoalAmountRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $GoalAmountsTable,
+                    GoalAmountRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GoalAmountsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GoalAmountsTable,
+      GoalAmountRow,
+      $$GoalAmountsTableFilterComposer,
+      $$GoalAmountsTableOrderingComposer,
+      $$GoalAmountsTableAnnotationComposer,
+      $$GoalAmountsTableCreateCompanionBuilder,
+      $$GoalAmountsTableUpdateCompanionBuilder,
+      (
+        GoalAmountRow,
+        BaseReferences<_$AppDatabase, $GoalAmountsTable, GoalAmountRow>,
+      ),
+      GoalAmountRow,
+      PrefetchHooks Function()
+    >;
+typedef $$LimitsTableCreateCompanionBuilder = LimitsCompanion Function({
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int?> deletedAt,
+  required String fromMonth,
+  required String subject,
+  Value<int?> amount,
+  Value<int> rowid,
+});
+typedef $$LimitsTableUpdateCompanionBuilder = LimitsCompanion Function({
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int?> deletedAt,
+  Value<String> fromMonth,
+  Value<String> subject,
+  Value<int?> amount,
+  Value<int> rowid,
+});
+
+class $$LimitsTableFilterComposer
+    extends Composer<_$AppDatabase, $LimitsTable> {
+  $$LimitsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fromMonth => $composableBuilder(
+    column: $table.fromMonth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subject => $composableBuilder(
+    column: $table.subject,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LimitsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LimitsTable> {
+  $$LimitsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fromMonth => $composableBuilder(
+    column: $table.fromMonth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subject => $composableBuilder(
+    column: $table.subject,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LimitsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LimitsTable> {
+  $$LimitsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get fromMonth =>
+      $composableBuilder(column: $table.fromMonth, builder: (column) => column);
+
+  GeneratedColumn<String> get subject =>
+      $composableBuilder(column: $table.subject, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+}
+
+class $$LimitsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LimitsTable,
+          LimitRow,
+          $$LimitsTableFilterComposer,
+          $$LimitsTableOrderingComposer,
+          $$LimitsTableAnnotationComposer,
+          $$LimitsTableCreateCompanionBuilder,
+          $$LimitsTableUpdateCompanionBuilder,
+          (LimitRow, BaseReferences<_$AppDatabase, $LimitsTable, LimitRow>),
+          LimitRow,
+          PrefetchHooks Function()
+        > {
+  $$LimitsTableTableManager(_$AppDatabase db, $LimitsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LimitsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LimitsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LimitsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> fromMonth = const Value.absent(),
+                Value<String> subject = const Value.absent(),
+                Value<int?> amount = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LimitsCompanion(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                fromMonth: fromMonth,
+                subject: subject,
+                amount: amount,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                required String fromMonth,
+                required String subject,
+                Value<int?> amount = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LimitsCompanion.insert(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                fromMonth: fromMonth,
+                subject: subject,
+                amount: amount,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LimitsTable, LimitRow>(table),
+                  BaseReferences<_$AppDatabase, $LimitsTable, LimitRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LimitsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LimitsTable,
+      LimitRow,
+      $$LimitsTableFilterComposer,
+      $$LimitsTableOrderingComposer,
+      $$LimitsTableAnnotationComposer,
+      $$LimitsTableCreateCompanionBuilder,
+      $$LimitsTableUpdateCompanionBuilder,
+      (LimitRow, BaseReferences<_$AppDatabase, $LimitsTable, LimitRow>),
+      LimitRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7972,10 +12347,18 @@ class $AppDatabaseManager {
       $$SalaryRatesTableTableManager(_db, _db.salaryRates);
   $$FixedSeriesTableTableManager get fixedSeries =>
       $$FixedSeriesTableTableManager(_db, _db.fixedSeries);
+  $$GoalsTableTableManager get goals =>
+      $$GoalsTableTableManager(_db, _db.goals);
   $$FixedItemsTableTableManager get fixedItems =>
       $$FixedItemsTableTableManager(_db, _db.fixedItems);
   $$EntriesTableTableManager get entries =>
       $$EntriesTableTableManager(_db, _db.entries);
   $$BalanceChecksTableTableManager get balanceChecks =>
       $$BalanceChecksTableTableManager(_db, _db.balanceChecks);
+  $$GoalMovesTableTableManager get goalMoves =>
+      $$GoalMovesTableTableManager(_db, _db.goalMoves);
+  $$GoalAmountsTableTableManager get goalAmounts =>
+      $$GoalAmountsTableTableManager(_db, _db.goalAmounts);
+  $$LimitsTableTableManager get limits =>
+      $$LimitsTableTableManager(_db, _db.limits);
 }

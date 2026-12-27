@@ -14,8 +14,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/app_lock.dart';
+import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/models.dart';
 
 import '../test/app/pump_app.dart';
 import '../test/data/memory_key_vault.dart';
@@ -156,6 +158,62 @@ void main() {
       await tester.pumpAndSettle();
       await shoot('4-bills');
       await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      final goals = GoalStore(db);
+      for (final (name, type, target, opening, date, monthly) in [
+        ('Rainy day', GoalType.emergency, 9000000, 2000000, null, 300000),
+        ('Goa trip', GoalType.trip, 2400000, 600000, Day(2027, 8, 10), null),
+        ('Mum\'s birthday', GoalType.gift, 500000, 0, Day(2027, 6, 2), null),
+        ('New phone', GoalType.want, 4500000, 0, null, 500000),
+      ]) {
+        await goals.add(
+          name: name,
+          type: type,
+          target: target,
+          opening: opening,
+          date: date,
+          monthly: monthly,
+        );
+      }
+      await goals.setMonthlyAmount(1000000, period: month);
+      await goals.setLimits({
+        'need': 3000000,
+        'want': 150000,
+        'builtin-groceries': 400000,
+      }, period: month);
+      await tester.pumpAndSettle();
+      await shoot('10-month-goals');
+      await tester.tap(find.text('Plan'));
+      await tester.pumpAndSettle();
+      await shoot('11-plan');
+      await tester.drag(
+        find.byType(CustomScrollView).last,
+        const Offset(0, -900),
+      );
+      await tester.pumpAndSettle();
+      await shoot('12-plan-limits');
+      await tester.drag(
+        find.byType(CustomScrollView).last,
+        const Offset(0, 900),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Set aside'));
+      await tester.pumpAndSettle();
+      await shoot('13-set-aside');
+      await tester.tap(find.textContaining('Set aside').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Goa trip'));
+      await tester.pumpAndSettle();
+      await shoot('14-goal');
+      await tester.tap(find.byTooltip('Edit goal'));
+      await tester.pumpAndSettle();
+      await shoot('15-goal-edit');
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Month'));
       await tester.pumpAndSettle();
 
       await store.addEntry(

@@ -20,6 +20,11 @@
 - Dates are calendar days without times, so travel cannot move an expense.
 - What is missing after a balance check is worked out from the records each
   time and never stored, so later corrections cannot count anything twice.
+- Money for a goal counts once, when it is set aside. What the goal then pays for
+  takes nothing more from the month. A goal never pays more than it holds, and
+  every store method that could break this checks it in its own transaction.
+- The planner in `goal_plan.dart` only suggests. Limits only warn. Neither ever
+  changes what is left to spend.
 - A backup is rebuilt in full, in memory, before anything on the phone changes.
 
 ## Changing the tables

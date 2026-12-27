@@ -57,13 +57,43 @@ void main() {
     expect(f.whileTyping('12.5'), '12.5');
   });
 
-  test('finds the usual currency of a region', () {
-    expect(currencyFor(const Locale('en', 'IN')), 'INR');
-    expect(currencyFor(const Locale('en', 'US')), 'USD');
-    // Regions that intl has no language data for.
-    expect(currencyFor(const Locale('es', 'AR')), 'ARS');
-    expect(currencyFor(const Locale('en', 'NG')), 'NGN');
-    expect(currencyFor(const Locale('en', 'DE')), 'EUR');
-    expect(currencyFor(const Locale('xx', 'YY')), isNotEmpty);
+  group('the currency to start with', () {
+    const us = Locale('en', 'US');
+    Place place({String? zone, String? country}) =>
+        (timeZone: zone, country: country);
+
+    test('is rupees in India, whatever the language', () {
+      expect(currencyFor(us, place: place(zone: 'Asia/Kolkata')), 'INR');
+      expect(
+        currencyFor(
+          us,
+          place: place(zone: 'Asia/Calcutta', country: 'us'),
+        ),
+        'INR',
+      );
+      expect(currencyFor(us, place: place(country: 'in')), 'INR');
+      expect(currencyFor(const Locale('en', 'IN')), 'INR');
+      expect(currencyFor(const Locale('hi')), 'INR');
+    });
+
+    test('follows the place elsewhere', () {
+      Place at(String country) => place(zone: 'Europe/Paris', country: country);
+      expect(currencyFor(us, place: at('fr')), 'EUR');
+      expect(currencyFor(us, place: at('gb')), 'GBP');
+      expect(currencyFor(const Locale('en', 'IN'), place: at('ae')), 'AED');
+      expect(currencyFor(us, place: place(zone: 'America/New_York')), 'USD');
+      expect(currencyFor(const Locale('es', 'AR')), 'ARS');
+      expect(currencyFor(const Locale('ru', 'RU'), place: at('ru')), 'RUB');
+      expect(currencyFor(us, place: at('ec')), 'USD');
+      expect(currencyFor(us, place: at('me')), 'EUR');
+      expect(currencyFor(us, place: at('')), 'USD');
+    });
+
+    test('is rupees when nothing is known', () {
+      expect(currencyFor(const Locale('xx', 'YY')), 'INR');
+      expect(currencyFor(const Locale('en')), 'INR');
+      expect(currencies.first, 'INR');
+      expect(currencies.toSet(), hasLength(currencies.length));
+    });
   });
 }

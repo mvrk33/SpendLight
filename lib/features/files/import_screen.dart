@@ -7,6 +7,7 @@ import '../../data/files/csv_store.dart';
 import '../../data/files/file_exchange.dart';
 import '../../domain/csv_codec.dart';
 import '../../domain/csv_import.dart';
+import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/files.dart';
 import '../../state/lock.dart';
@@ -54,6 +55,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       _problem = texts.importOtherCurrency(e.currency);
     } on OtherMonthsException {
       _problem = texts.importOtherMonths;
+    } on NotEnoughInGoalException {
+      _problem = texts.importGoalShort;
     } on BadFileException catch (e) {
       _problem = texts.importBadLine(e.line);
     } on FileTooLargeException {

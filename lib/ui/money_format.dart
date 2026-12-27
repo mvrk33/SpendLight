@@ -110,46 +110,186 @@ class MoneyFormat {
         ]);
 }
 
-/// The usual currency for the phone's region.
-String currencyFor(Locale locale) {
-  // `intl` knows languages rather than countries, so on its own it would offer
-  // euros in Argentina.
-  final country = locale.countryCode?.toUpperCase();
-  if (_currencyOf[country] case final code?) return code;
-  if (_euroCountries.contains(country)) return 'EUR';
-  try {
-    return NumberFormat.simpleCurrency(
-          locale: Intl.canonicalizedLocale(locale.toLanguageTag()),
-        ).currencyName ??
-        'USD';
-  } on Object {
-    // The region is unknown to intl.
-    return 'USD';
+/// Where the phone is, as far as it tells without asking for permission.
+typedef Place = ({String? timeZone, String? country});
+
+/// The currency to start with. Spendlight is made for India first, so that is
+/// rupees unless the phone is clearly somewhere else.
+///
+/// The language says little: many phones in India are set to US English.
+String currencyFor(Locale locale, {Place? place}) {
+  if (_indianTimeZones.contains(place?.timeZone)) return _home;
+  for (final country in [place?.country, locale.countryCode]) {
+    if (country == null || country.length != 2) continue;
+    final code = country.toUpperCase();
+    for (final MapEntry(key: currency, value: countries)
+        in _countriesOf.entries) {
+      if (countries.contains(code)) return currency;
+    }
   }
+  return _home;
 }
 
-const _euroCountries = {
-  'AT', 'BE', 'BG', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', //
-  'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SI', 'SK',
+const _home = 'INR';
+
+const _indianTimeZones = {'Asia/Kolkata', 'Asia/Calcutta'};
+
+/// Every currency in use, and the countries that use it. Rupees first, then by
+/// name.
+const _countriesOf = {
+  'INR': 'IN',
+  'AED': 'AE',
+  'AFN': 'AF',
+  'ALL': 'AL',
+  'AMD': 'AM',
+  'AOA': 'AO',
+  'ARS': 'AR',
+  'AUD': 'AU CC CX HM KI NF NR TV',
+  'AWG': 'AW',
+  'AZN': 'AZ',
+  'BAM': 'BA',
+  'BBD': 'BB',
+  'BDT': 'BD',
+  'BHD': 'BH',
+  'BIF': 'BI',
+  'BMD': 'BM',
+  'BND': 'BN',
+  'BOB': 'BO',
+  'BRL': 'BR',
+  'BSD': 'BS',
+  'BTN': 'BT',
+  'BWP': 'BW',
+  'BYN': 'BY',
+  'BZD': 'BZ',
+  'CAD': 'CA',
+  'CDF': 'CD',
+  'CHF': 'CH LI',
+  'CLP': 'CL',
+  'CNY': 'CN',
+  'COP': 'CO',
+  'CRC': 'CR',
+  'CUP': 'CU',
+  'CVE': 'CV',
+  'CZK': 'CZ',
+  'DJF': 'DJ',
+  'DKK': 'DK FO GL',
+  'DOP': 'DO',
+  'DZD': 'DZ',
+  'EGP': 'EG',
+  'ERN': 'ER',
+  'ETB': 'ET',
+  'EUR': 'AD AT AX BE BG BL CY DE EE ES FI FR GF GP GR HR IE IT LT LU LV MC ME MF MQ MT NL PM PT RE SI SK SM TF VA XK YT',
+  'FJD': 'FJ',
+  'FKP': 'FK',
+  'GBP': 'GB GG GS IM JE',
+  'GEL': 'GE',
+  'GHS': 'GH',
+  'GIP': 'GI',
+  'GMD': 'GM',
+  'GNF': 'GN',
+  'GTQ': 'GT',
+  'GYD': 'GY',
+  'HKD': 'HK',
+  'HNL': 'HN',
+  'HTG': 'HT',
+  'HUF': 'HU',
+  'IDR': 'ID',
+  'ILS': 'IL PS',
+  'IQD': 'IQ',
+  'IRR': 'IR',
+  'ISK': 'IS',
+  'JMD': 'JM',
+  'JOD': 'JO',
+  'JPY': 'JP',
+  'KES': 'KE',
+  'KGS': 'KG',
+  'KHR': 'KH',
+  'KMF': 'KM',
+  'KPW': 'KP',
+  'KRW': 'KR',
+  'KWD': 'KW',
+  'KYD': 'KY',
+  'KZT': 'KZ',
+  'LAK': 'LA',
+  'LBP': 'LB',
+  'LKR': 'LK',
+  'LRD': 'LR',
+  'LSL': 'LS',
+  'LYD': 'LY',
+  'MAD': 'EH MA',
+  'MDL': 'MD',
+  'MGA': 'MG',
+  'MKD': 'MK',
+  'MMK': 'MM',
+  'MNT': 'MN',
+  'MOP': 'MO',
+  'MRU': 'MR',
+  'MUR': 'MU',
+  'MVR': 'MV',
+  'MWK': 'MW',
+  'MXN': 'MX',
+  'MYR': 'MY',
+  'MZN': 'MZ',
+  'NAD': 'NA',
+  'NGN': 'NG',
+  'NIO': 'NI',
+  'NOK': 'BV NO SJ',
+  'NPR': 'NP',
+  'NZD': 'CK NU NZ PN TK',
+  'OMR': 'OM',
+  'PAB': 'PA',
+  'PEN': 'PE',
+  'PGK': 'PG',
+  'PHP': 'PH',
+  'PKR': 'PK',
+  'PLN': 'PL',
+  'PYG': 'PY',
+  'QAR': 'QA',
+  'RON': 'RO',
+  'RSD': 'RS',
+  'RUB': 'RU',
+  'RWF': 'RW',
+  'SAR': 'SA',
+  'SBD': 'SB',
+  'SCR': 'SC',
+  'SDG': 'SD',
+  'SEK': 'SE',
+  'SGD': 'SG',
+  'SHP': 'SH',
+  'SLE': 'SL',
+  'SOS': 'SO',
+  'SRD': 'SR',
+  'SSP': 'SS',
+  'STN': 'ST',
+  'SYP': 'SY',
+  'SZL': 'SZ',
+  'THB': 'TH',
+  'TJS': 'TJ',
+  'TMT': 'TM',
+  'TND': 'TN',
+  'TOP': 'TO',
+  'TRY': 'TR',
+  'TTD': 'TT',
+  'TWD': 'TW',
+  'TZS': 'TZ',
+  'UAH': 'UA',
+  'UGX': 'UG',
+  'USD': 'AS BQ EC FM GU IO MH MP PR PW SV TC TL UM US VG',
+  'UYU': 'UY',
+  'UZS': 'UZ',
+  'VES': 'VE',
+  'VND': 'VN',
+  'VUV': 'VU',
+  'WST': 'WS',
+  'XAF': 'CF CG CM GA GQ TD',
+  'XCD': 'AG AI DM GD KN LC MS VC',
+  'XCG': 'CW SX',
+  'XOF': 'BF BJ CI GW ML NE SN TG',
+  'XPF': 'NC PF WF',
+  'YER': 'YE',
+  'ZAR': 'ZA',
+  'ZMW': 'ZM',
+  'ZWG': 'ZW',
 };
 
-const _currencyOf = {
-  'AE': 'AED', 'AR': 'ARS', 'AU': 'AUD', 'BD': 'BDT', 'BH': 'BHD', //
-  'BR': 'BRL', 'CA': 'CAD', 'CH': 'CHF', 'CL': 'CLP', 'CN': 'CNY',
-  'CO': 'COP', 'CZ': 'CZK', 'DK': 'DKK', 'EG': 'EGP', 'GB': 'GBP',
-  'HK': 'HKD', 'HU': 'HUF', 'ID': 'IDR', 'IL': 'ILS', 'IN': 'INR',
-  'JP': 'JPY', 'KE': 'KES', 'KR': 'KRW', 'KW': 'KWD', 'LK': 'LKR',
-  'MX': 'MXN', 'MY': 'MYR', 'NG': 'NGN', 'NO': 'NOK', 'NP': 'NPR',
-  'NZ': 'NZD', 'OM': 'OMR', 'PE': 'PEN', 'PH': 'PHP', 'PK': 'PKR',
-  'PL': 'PLN', 'QA': 'QAR', 'RO': 'RON', 'SA': 'SAR', 'SE': 'SEK',
-  'SG': 'SGD', 'TH': 'THB', 'TR': 'TRY', 'TW': 'TWD', 'UA': 'UAH',
-  'US': 'USD', 'VN': 'VND', 'ZA': 'ZAR',
-};
-
-const commonCurrencies = [
-  'AED', 'ARS', 'AUD', 'BDT', 'BHD', 'BRL', 'CAD', 'CHF', 'CLP', 'CNY', //
-  'COP', 'CZK', 'DKK', 'EGP', 'EUR', 'GBP', 'HKD', 'HUF', 'IDR', 'ILS',
-  'INR', 'JPY', 'KES', 'KRW', 'KWD', 'LKR', 'MXN', 'MYR', 'NGN', 'NOK',
-  'NPR', 'NZD', 'OMR', 'PEN', 'PHP', 'PKR', 'PLN', 'QAR', 'RON', 'SAR',
-  'SEK', 'SGD', 'THB', 'TRY', 'TWD', 'UAH', 'USD', 'VND', 'ZAR',
-];
+final currencies = _countriesOf.keys.toList(growable: false);

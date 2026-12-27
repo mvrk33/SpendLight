@@ -12,7 +12,10 @@ void main() {
     expect(find.text('Spent this month'), findsOneWidget);
     await tester.tap(find.text('Plan'));
     await tester.pumpAndSettle();
-    expect(find.text('Plan what comes next'), findsOneWidget);
+    expect(
+      find.text('Choose how much goes to goals each month.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Insights'));
     await tester.pumpAndSettle();
     expect(find.text('Nothing to compare yet'), findsOneWidget);

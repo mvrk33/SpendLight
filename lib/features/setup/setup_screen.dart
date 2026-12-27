@@ -68,7 +68,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   MoneyFormat get _format {
     final locale = ref.read(deviceLocaleProvider);
-    return MoneyFormat(_currency ?? currencyFor(locale), locale);
+    return MoneyFormat(_currency ?? ref.read(defaultCurrencyProvider), locale);
   }
 
   List<(String, String, String)> _commonBills(Texts texts) => [
@@ -150,6 +150,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = Theme.of(context).textTheme;
+    // The phone answers a moment after the first page is drawn.
+    ref.watch(defaultCurrencyProvider);
     return PopScope(
       canPop: _step == 0,
       onPopInvokedWithResult: (didPop, _) {
@@ -230,6 +232,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       body: texts.setupSalaryBody,
       children: [
         DropdownButtonFormField<String>(
+          key: ValueKey(format.currency),
           initialValue: format.currency,
           isExpanded: true,
           decoration: InputDecoration(
@@ -238,7 +241,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             helperMaxLines: 3,
           ),
           items: [
-            for (final code in {format.currency, ...commonCurrencies})
+            for (final code in {...currencies, format.currency})
               DropdownMenuItem(value: code, child: Text(code)),
           ],
           onChanged: (code) => setState(() => _currency = code),

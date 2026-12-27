@@ -73,7 +73,7 @@ void main() {
     }
   });
 
-  for (var version = 1; version <= 5; version++) {
+  for (var version = 1; version < AppDatabase.currentVersion; version++) {
     test('version $version upgrades with everything still there', () async {
       final fresh = AppDatabase(NativeDatabase.memory());
       final db = AppDatabase(
@@ -86,7 +86,12 @@ void main() {
       final categories = await db.select(db.categories).get();
       expect(
         categories.map((c) => c.builtIn),
-        containsAll(['home', 'fun', 'cash', 'cardBill']),
+        // Databases made by version 6 or later start with the last two.
+        containsAll([
+          'home',
+          'fun',
+          if (version < 6) ...['cash', 'cardBill'],
+        ]),
       );
       if (version > 1) {
         final data = await LedgerStore(db).watchMonth(april, calendar).first;
@@ -115,12 +120,8 @@ void main() {
 
   test('a failed upgrade leaves the old version exactly as it was', () async {
     final raw = sqlite.sqlite3.openInMemory();
-    create(raw, 5);
-    // Makes the last part of the upgrade fail.
-    raw.execute(
-      'CREATE TRIGGER stop BEFORE INSERT ON categories BEGIN '
-      "SELECT RAISE(ABORT, 'interrupted'); END",
-    );
+    // The last step adds columns, so it fails when one is there already.
+    create(raw, 5, extra: 'ALTER TABLE entries ADD COLUMN from_goal INTEGER');
     final db = AppDatabase(
       NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
     );

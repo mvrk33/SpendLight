@@ -144,6 +144,13 @@ class FixedItems extends Table with Tracked {
   /// When it was marked as paid, in UTC milliseconds.
   IntColumn get paidAt => integer().nullable()();
 
+  /// The goal that pays for it, and how much. That money left the month when
+  /// it was set aside, so it is not taken out again.
+  TextColumn get goalId => text().nullable().references(Goals, #id)();
+  IntColumn get fromGoal => integer()
+      .withDefault(const Constant(0))
+      .check(fromGoal.isBiggerOrEqualValue(0))();
+
   /// The bulk copy that added it, so that the copy can be undone as one.
   TextColumn get batchId => text().nullable()();
 
@@ -171,6 +178,13 @@ class Entries extends Table with Tracked {
   /// For money back, the expense it belongs to.
   TextColumn get refersTo => text().nullable().references(Entries, #id)();
 
+  /// The goal that paid for it, and how much. For money back, the part that
+  /// returns to the goal.
+  TextColumn get goalId => text().nullable().references(Goals, #id)();
+  IntColumn get fromGoal => integer()
+      .withDefault(const Constant(0))
+      .check(fromGoal.isBiggerOrEqualValue(0))();
+
   /// The import that added it, so that the import can be undone as one.
   TextColumn get batchId => text().nullable()();
 
@@ -190,4 +204,81 @@ class BalanceChecks extends Table with Tracked {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Something to save for. How much is in it is always worked out from the moves
+/// and purchases.
+class Goals extends Table with Tracked {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get type => textEnum<GoalType>()();
+  IntColumn get target => integer().check(target.isBiggerThanValue(0))();
+
+  /// Saved before the goal was made. It belongs to no month.
+  IntColumn get opening => integer()
+      .withDefault(const Constant(0))
+      .check(opening.isBiggerOrEqualValue(0))();
+
+  /// When the money is needed. A goal has a date, a monthly amount or neither.
+  TextColumn get date => text().map(const DayConverter()).nullable()();
+
+  /// The day of the month [date] was first set to. A repeat due on the 31st
+  /// must not stay on the 28th after February.
+  IntColumn get dueDay => integer().nullable()();
+  IntColumn get monthly =>
+      integer().nullable().check(monthly.isBiggerThanValue(0))();
+
+  /// Most important first.
+  IntColumn get rank => integer()();
+
+  /// For costs that come again, such as insurance every 12 months.
+  IntColumn get repeatMonths => integer().nullable()();
+  TextColumn get state =>
+      textEnum<GoalState>().withDefault(const Constant('active'))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('GoalMoveRow')
+class GoalMoves extends Table with Tracked {
+  TextColumn get id => text()();
+  TextColumn get goalId => text().references(Goals, #id)();
+  TextColumn get monthId => text().references(BudgetMonths, #id)();
+  TextColumn get kind => textEnum<GoalMoveKind>()();
+  IntColumn get amount => integer().check(amount.isBiggerThanValue(0))();
+  TextColumn get day => text().map(const DayConverter())();
+
+  /// Moves that were made together, so that they can be undone as one.
+  TextColumn get batchId => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// The monthly amount for goals from a month onward. It is also the savings
+/// part of the budget: one number, changed in either place.
+@DataClassName('GoalAmountRow')
+class GoalAmounts extends Table with Tracked {
+  TextColumn get fromMonth => text()();
+  IntColumn get amount => integer().check(amount.isBiggerOrEqualValue(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {fromMonth};
+}
+
+/// Limits from a month onward. They warn, and never change what is left.
+@DataClassName('LimitRow')
+class Limits extends Table with Tracked {
+  TextColumn get fromMonth => text()();
+
+  /// `need`, `want`, or the ID of a category.
+  TextColumn get subject => text()();
+
+  /// Null when there is no limit from then on.
+  IntColumn get amount =>
+      integer().nullable().check(amount.isBiggerOrEqualValue(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {fromMonth, subject};
 }

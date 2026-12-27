@@ -87,7 +87,7 @@ class _SalarySheetState extends ConsumerState<SalarySheet> with SavesOnce {
                   helperMaxLines: 3,
                 ),
                 items: [
-                  for (final code in {format.currency, ...commonCurrencies})
+                  for (final code in {...currencies, format.currency})
                     DropdownMenuItem(value: code, child: Text(code)),
                 ],
                 onChanged: (code) =>

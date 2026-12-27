@@ -120,18 +120,6 @@ abstract class Texts {
   /// **'Settings'**
   String get settings;
 
-  /// No description provided for @planEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan what comes next'**
-  String get planEmptyTitle;
-
-  /// No description provided for @planEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Trips, gifts, needs and wants will be ranked here, most important first.'**
-  String get planEmptyBody;
-
   /// No description provided for @insightsEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -1539,7 +1527,7 @@ abstract class Texts {
   /// No description provided for @billHomeLoan.
   ///
   /// In en, this message translates to:
-  /// **'Home loan'**
+  /// **'Home loan EMI'**
   String get billHomeLoan;
 
   /// No description provided for @billElectricity.
@@ -1587,7 +1575,7 @@ abstract class Texts {
   /// No description provided for @billLoan.
   ///
   /// In en, this message translates to:
-  /// **'Loan'**
+  /// **'Loan or EMI'**
   String get billLoan;
 
   /// No description provided for @billSubscriptions.
@@ -2085,7 +2073,7 @@ abstract class Texts {
   /// No description provided for @csvBody.
   ///
   /// In en, this message translates to:
-  /// **'For use in other programs. It holds your months, bills and entries, but not themes or categories you have not used.'**
+  /// **'For use in other programs. It holds your months, bills, entries and goals, but not limits, themes or categories you have not used.'**
   String get csvBody;
 
   /// No description provided for @csvExport.
@@ -2369,6 +2357,774 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Enter only what you do not log when you buy it. Logged purchases are already counted.'**
   String get cardBillHint;
+
+  /// No description provided for @undoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That could not be undone.'**
+  String get undoFailed;
+
+  /// No description provided for @goalNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Need'**
+  String get goalNeed;
+
+  /// No description provided for @goalWant.
+  ///
+  /// In en, this message translates to:
+  /// **'Want'**
+  String get goalWant;
+
+  /// No description provided for @goalGift.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift'**
+  String get goalGift;
+
+  /// No description provided for @goalTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get goalTrip;
+
+  /// No description provided for @goalEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency fund'**
+  String get goalEmergency;
+
+  /// No description provided for @goalYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly cost'**
+  String get goalYearly;
+
+  /// No description provided for @goalFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get goalFinished;
+
+  /// No description provided for @goalPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get goalPaused;
+
+  /// No description provided for @goalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You have everything you need for this.'**
+  String get goalReached;
+
+  /// No description provided for @goalNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No date or monthly amount yet'**
+  String get goalNoPlan;
+
+  /// No description provided for @goalNoMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs {amount} a month, but no money is planned for it yet'**
+  String goalNoMoney(String amount);
+
+  /// No description provided for @goalReadyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready in {month}'**
+  String goalReadyIn(String month);
+
+  /// No description provided for @goalTooLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready in {month}, but you need it by {date}'**
+  String goalTooLate(String month, String date);
+
+  /// No description provided for @ofAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} of {total}'**
+  String ofAmount(String amount, String total);
+
+  /// No description provided for @goalShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} this month'**
+  String goalShare(String amount);
+
+  /// No description provided for @goalShareShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} this month, but it needs {needed}'**
+  String goalShareShort(String amount, String needed);
+
+  /// No description provided for @goalsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you saving for? A trip, a gift, a new phone, a rainy day. Put the most important one first, and the monthly amount is shared out in that order.'**
+  String get goalsNone;
+
+  /// No description provided for @goalAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add goal'**
+  String get goalAdd;
+
+  /// No description provided for @goalEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit goal'**
+  String get goalEdit;
+
+  /// No description provided for @goalMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the order'**
+  String get goalMove;
+
+  /// No description provided for @moveTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to the top'**
+  String get moveTop;
+
+  /// No description provided for @moveBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to the bottom'**
+  String get moveBottom;
+
+  /// No description provided for @goalsReordered.
+  ///
+  /// In en, this message translates to:
+  /// **'Order changed'**
+  String get goalsReordered;
+
+  /// No description provided for @goalsFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 finished goal} other{{count} finished goals}}'**
+  String goalsFinished(int count);
+
+  /// No description provided for @goalsRunOut.
+  ///
+  /// In en, this message translates to:
+  /// **'The monthly amount runs out here'**
+  String get goalsRunOut;
+
+  /// No description provided for @goalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get goalsTitle;
+
+  /// No description provided for @goalsAmountNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how much goes to goals each month.'**
+  String get goalsAmountNone;
+
+  /// No description provided for @goalsAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month for goals'**
+  String goalsAmount(String amount);
+
+  /// No description provided for @goalsUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals do not need {amount} of it this month. It stays free to spend.'**
+  String goalsUnused(String amount);
+
+  /// No description provided for @goalsAmountChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an amount'**
+  String get goalsAmountChoose;
+
+  /// No description provided for @goalsAmountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For goals each month'**
+  String get goalsAmountTitle;
+
+  /// No description provided for @goalsAmountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a plan. Money only counts as set aside when you say so.'**
+  String get goalsAmountBody;
+
+  /// No description provided for @goalsAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount a month'**
+  String get goalsAmountLabel;
+
+  /// No description provided for @paceGentle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle'**
+  String get paceGentle;
+
+  /// No description provided for @paceSteady.
+  ///
+  /// In en, this message translates to:
+  /// **'Steady'**
+  String get paceSteady;
+
+  /// No description provided for @paceStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get paceStrong;
+
+  /// No description provided for @paceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These are 10%, 20% and 35% of what is left after fixed expenses.'**
+  String get paceNote;
+
+  /// No description provided for @setAsideAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside {amount}'**
+  String setAsideAmount(String amount);
+
+  /// No description provided for @setAsideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside for goals'**
+  String get setAsideTitle;
+
+  /// No description provided for @goalsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside {amount} for goals this month'**
+  String goalsWaiting(String amount);
+
+  /// No description provided for @goalCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Take money from a goal to cover this'**
+  String get goalCover;
+
+  /// No description provided for @goalTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'How much do you need?'**
+  String get goalTarget;
+
+  /// No description provided for @goalOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Already saved, if any'**
+  String get goalOpening;
+
+  /// No description provided for @goalPace.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to save?'**
+  String get goalPace;
+
+  /// No description provided for @goalByDate.
+  ///
+  /// In en, this message translates to:
+  /// **'By a date'**
+  String get goalByDate;
+
+  /// No description provided for @goalByMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'A fixed amount a month'**
+  String get goalByMonth;
+
+  /// No description provided for @goalLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide later'**
+  String get goalLater;
+
+  /// No description provided for @goalMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount a month'**
+  String get goalMonthly;
+
+  /// No description provided for @goalRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Comes again'**
+  String get goalRepeat;
+
+  /// No description provided for @everyMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {count} months'**
+  String everyMonths(int count);
+
+  /// No description provided for @goalEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'That is {amount} a month, ready in {month}.'**
+  String goalEffect(String amount, String month);
+
+  /// No description provided for @goalNoBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Spendlight only keeps count. It does not move money in your bank.'**
+  String get goalNoBank;
+
+  /// No description provided for @goalInIt.
+  ///
+  /// In en, this message translates to:
+  /// **'In this goal now'**
+  String get goalInIt;
+
+  /// No description provided for @goalSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} of it has been spent on this'**
+  String goalSpent(String amount);
+
+  /// No description provided for @goalNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan the next one'**
+  String get goalNext;
+
+  /// No description provided for @goalAddMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Add money'**
+  String get goalAddMoney;
+
+  /// No description provided for @goalTakeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Take money out'**
+  String get goalTakeOut;
+
+  /// No description provided for @goalPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause this goal'**
+  String get goalPause;
+
+  /// No description provided for @goalResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume this goal'**
+  String get goalResume;
+
+  /// No description provided for @goalEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End this goal'**
+  String get goalEnd;
+
+  /// No description provided for @goalEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: ended'**
+  String goalEnded(String name);
+
+  /// No description provided for @goalHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get goalHistory;
+
+  /// No description provided for @goalSetAside.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside'**
+  String get goalSetAside;
+
+  /// No description provided for @goalTakenOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken out'**
+  String get goalTakenOut;
+
+  /// No description provided for @goalPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase'**
+  String get goalPurchase;
+
+  /// No description provided for @goalMoveSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'This money is no longer in the goal, or is kept for a bill, so this line has to stay.'**
+  String get goalMoveSpent;
+
+  /// No description provided for @goalMoveRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the history'**
+  String get goalMoveRemoved;
+
+  /// No description provided for @goalMoneyFreed.
+  ///
+  /// In en, this message translates to:
+  /// **'The money is back in this month'**
+  String get goalMoneyFreed;
+
+  /// No description provided for @goalMoneyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside'**
+  String get goalMoneyAdded;
+
+  /// No description provided for @goalFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out the remaining {amount}'**
+  String goalFree(String amount);
+
+  /// No description provided for @goalNotEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'There is not that much in the goal.'**
+  String get goalNotEnough;
+
+  /// No description provided for @goalFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Take it from'**
+  String get goalFrom;
+
+  /// No description provided for @goalWithAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {amount}'**
+  String goalWithAmount(String name, String amount);
+
+  /// No description provided for @goalLeftAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to spend after this: {amount}'**
+  String goalLeftAfter(String amount);
+
+  /// No description provided for @goalEndTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should the {amount} go?'**
+  String goalEndTitle(String amount);
+
+  /// No description provided for @goalEndMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Back into this month'**
+  String get goalEndMonth;
+
+  /// No description provided for @goalEndOther.
+  ///
+  /// In en, this message translates to:
+  /// **'To {name}'**
+  String goalEndOther(String name);
+
+  /// No description provided for @goalEndKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it saved'**
+  String get goalEndKeep;
+
+  /// No description provided for @needs.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs'**
+  String get needs;
+
+  /// No description provided for @wants.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants'**
+  String get wants;
+
+  /// No description provided for @savings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get savings;
+
+  /// No description provided for @budgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s limits'**
+  String get budgetTitle;
+
+  /// No description provided for @budgetChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change limits'**
+  String get budgetChange;
+
+  /// No description provided for @budgetSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set limits'**
+  String get budgetSet;
+
+  /// No description provided for @budgetCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit a category'**
+  String get budgetCategory;
+
+  /// No description provided for @budgetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits are a guide. They are shown in Plan and never change what is left to spend.'**
+  String get budgetBody;
+
+  /// No description provided for @budgetFromMine.
+  ///
+  /// In en, this message translates to:
+  /// **'From last month'**
+  String get budgetFromMine;
+
+  /// No description provided for @budgetNoLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'No limits'**
+  String get budgetNoLimits;
+
+  /// No description provided for @budgetNeedsLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fixed needs alone are {amount}, which is more than this.'**
+  String budgetNeedsLow(String amount);
+
+  /// No description provided for @budgetSavingsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings is the same amount as the one for goals each month.'**
+  String get budgetSavingsNote;
+
+  /// No description provided for @budgetLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit a month'**
+  String get budgetLimit;
+
+  /// No description provided for @budgetRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this limit'**
+  String get budgetRemove;
+
+  /// No description provided for @percentOfPay.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of your salary'**
+  String percentOfPay(int percent);
+
+  /// No description provided for @limitOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over {limit}'**
+  String limitOver(String amount, String limit);
+
+  /// No description provided for @payFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay from'**
+  String get payFrom;
+
+  /// No description provided for @payFromMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s money'**
+  String get payFromMonth;
+
+  /// No description provided for @goalPaysPart.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal pays {goal}. The other {rest} comes from this month.'**
+  String goalPaysPart(String goal, String rest);
+
+  /// No description provided for @goalPaysOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for this month. Copies are paid from the month again.'**
+  String get goalPaysOnce;
+
+  /// No description provided for @fromGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} from a goal'**
+  String fromGoal(String amount);
+
+  /// No description provided for @paidFromGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals paid another {amount}. That was counted when it was set aside.'**
+  String paidFromGoals(String amount);
+
+  /// No description provided for @leftToGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Put it into {name}'**
+  String leftToGoal(String name);
+
+  /// No description provided for @incomeFor.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it for?'**
+  String get incomeFor;
+
+  /// No description provided for @incomeForMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get incomeForMonth;
+
+  /// No description provided for @balanceWithGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'This includes the {amount} I have for goals'**
+  String balanceWithGoals(String amount);
+
+  /// No description provided for @everyYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Every year'**
+  String get everyYear;
+
+  /// No description provided for @everyTwoYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2 years'**
+  String get everyTwoYears;
+
+  /// No description provided for @goalEffectAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'That is {amount} a month. After saving, choose how much goes to goals each month to see when it is ready.'**
+  String goalEffectAlone(String amount);
+
+  /// No description provided for @goalEffectNoRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'That is {amount} a month, but the goals above it use up the monthly amount.'**
+  String goalEffectNoRoom(String amount);
+
+  /// No description provided for @goalEffectShort.
+  ///
+  /// In en, this message translates to:
+  /// **'That is {amount} a month. With the amount you have for goals now, it is ready in {month}.'**
+  String goalEffectShort(String amount, String month);
+
+  /// No description provided for @goalsNoSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing can be set aside until this month has a salary that counts. It is missing or marked as late.'**
+  String get goalsNoSalary;
+
+  /// No description provided for @goalsNothingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed expenses take everything this month, so nothing is left for goals.'**
+  String get goalsNothingLeft;
+
+  /// No description provided for @goalsLittleLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'After fixed expenses, only {amount} is left for goals this month.'**
+  String goalsLittleLeft(String amount);
+
+  /// No description provided for @goalReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is kept for a bill you still have to pay'**
+  String goalReserved(String amount);
+
+  /// No description provided for @goalStillToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, still to pay'**
+  String goalStillToPay(String date);
+
+  /// No description provided for @goalGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal is no longer here.'**
+  String get goalGone;
+
+  /// No description provided for @goalNextBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal ends, and a new one starts for the next time.'**
+  String get goalNextBody;
+
+  /// No description provided for @goalNextBodyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal ends, and a new one starts for {date}.'**
+  String goalNextBodyDate(String date);
+
+  /// No description provided for @goalNextMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'The {amount} still in it moves along.'**
+  String goalNextMoney(String amount);
+
+  /// No description provided for @goalNextGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Start it'**
+  String get goalNextGo;
+
+  /// No description provided for @goalNextDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The next one has started'**
+  String get goalNextDone;
+
+  /// No description provided for @paceNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'What your goals need, {amount}'**
+  String paceNeeded(String amount);
+
+  /// No description provided for @moneyBackGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} goes back into {goal}, because that paid for it. What is left to spend stays the same.'**
+  String moneyBackGoal(String amount, String goal);
+
+  /// No description provided for @moneyBackPart.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} goes back into {goal}, because that paid for it first. Only the rest lowers this month\'s spending.'**
+  String moneyBackPart(String amount, String goal);
+
+  /// No description provided for @intoGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} into a goal'**
+  String intoGoal(String amount);
+
+  /// No description provided for @incomeInGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'This was set aside for {goal}. If you change or delete it, the goal changes too.'**
+  String incomeInGoal(String goal);
+
+  /// No description provided for @importGoalShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Together with what is here now, a goal would have paid more than it holds. Nothing was imported.'**
+  String get importGoalShort;
+
+  /// No description provided for @goalVeryLong.
+  ///
+  /// In en, this message translates to:
+  /// **'At this pace it takes more than 50 years.'**
+  String get goalVeryLong;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

@@ -15,6 +15,10 @@ enum EntryKind { expense, moneyBack, income }
 
 enum GoalMoveKind { setAside, takeOut }
 
+enum GoalType { need, want, gift, trip, emergency, yearly }
+
+enum GoalState { active, paused, done }
+
 /// One fixed expense in one month.
 final class FixedItem {
   const FixedItem({
@@ -120,11 +124,26 @@ final class BalanceCheck {
 
 /// Money set aside for a goal, or taken back out to spend.
 final class GoalMove {
-  const GoalMove({required this.kind, required this.amount})
-    : assert(amount > 0);
+  const GoalMove({
+    required this.kind,
+    required this.amount,
+    this.day,
+    this.recordedAt = 0,
+  }) : assert(amount > 0);
 
   final GoalMoveKind kind;
   final int amount;
 
+  /// Null for a move that is only being planned.
+  final Day? day;
+
+  /// When it was saved, in UTC milliseconds.
+  final int recordedAt;
+
   int get charge => kind == GoalMoveKind.setAside ? amount : -amount;
+}
+
+/// More would be taken out of a goal than is in it.
+final class NotEnoughInGoalException implements Exception {
+  const NotEnoughInGoalException();
 }
