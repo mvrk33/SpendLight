@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'icons.dart';
 import 'large_text.dart';
 import 'money_text.dart';
 import 'palette.dart';
@@ -39,12 +40,12 @@ class AmountStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final styles = TextStyles.of(context);
     final less = _StepButton(
-      icon: Icons.remove_rounded,
+      icon: AppIcon.minus,
       label: lessLabel,
       onPressed: onLess,
     );
     final more = _StepButton(
-      icon: Icons.add_rounded,
+      icon: AppIcon.plus,
       label: moreLabel,
       onPressed: onMore,
     );
@@ -107,7 +108,7 @@ class _StepButton extends StatelessWidget {
     required this.onPressed,
   });
 
-  final IconData icon;
+  final AppIcon icon;
   final String label;
   final VoidCallback? onPressed;
 
@@ -116,7 +117,7 @@ class _StepButton extends StatelessWidget {
     final palette = Palette.of(context);
     return IconButton(
       onPressed: onPressed,
-      icon: Icon(icon),
+      icon: LineIcon(icon, size: 22, stroke: 2.2),
       tooltip: label,
       style: IconButton.styleFrom(
         fixedSize: const Size.square(50),

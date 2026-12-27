@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'drawing.dart';
 import 'palette.dart';
 import 'surfaces.dart';
+import 'svg_path.dart';
+import 'money_tint.dart';
 
 /// The icons of the app. Each is a line on a square of 24, and most have a part
 /// that is lightly filled.
@@ -416,7 +419,7 @@ class _IconPainter extends CustomPainter {
   /// Read once, because the same few icons stand in every row of a list.
   static final _paths = <String, Path>{};
 
-  static Path _path(String data) => _paths[data] ??= pathFrom(data);
+  static Path _path(String data) => _paths[data] ??= svgPath(data);
 
   @override
   void paint(Canvas canvas, Size room) {
@@ -453,85 +456,9 @@ class _IconPainter extends CustomPainter {
       old.isMirrored != isMirrored;
 }
 
-/// Reads the part of the SVG path language that the icons use. Every letter is
-/// followed by the numbers of exactly one step.
-@visibleForTesting
-Path pathFrom(String data) {
-  final path = Path();
-  var start = Offset.zero;
-  var at = Offset.zero;
-  for (final step in RegExp('([a-zA-Z])([^a-zA-Z]*)').allMatches(data)) {
-    final letter = step[1]!;
-    final n = [
-      for (final number in RegExp(r'-?(\d+\.?\d*|\.\d+)').allMatches(step[2]!))
-        double.parse(number[0]!),
-    ];
-    final from = letter == letter.toLowerCase() ? at : Offset.zero;
-    Offset point(int first) => from + Offset(n[first], n[first + 1]);
-    switch (letter.toUpperCase()) {
-      case 'M':
-        at = start = point(0);
-        path.moveTo(at.dx, at.dy);
-      case 'L':
-        at = point(0);
-        path.lineTo(at.dx, at.dy);
-      case 'H':
-        at = Offset(from.dx + n[0], at.dy);
-        path.lineTo(at.dx, at.dy);
-      case 'V':
-        at = Offset(at.dx, from.dy + n[0]);
-        path.lineTo(at.dx, at.dy);
-      case 'C':
-        final a = point(0), b = point(2);
-        at = point(4);
-        path.cubicTo(a.dx, a.dy, b.dx, b.dy, at.dx, at.dy);
-      case 'A':
-        at = point(5);
-        path.arcToPoint(
-          at,
-          radius: Radius.elliptical(n[0], n[1]),
-          rotation: n[2],
-          largeArc: n[3] == 1,
-          clockwise: n[4] == 1,
-        );
-      case 'Z':
-        at = start;
-        path.close();
-      default:
-        throw FormatException('No such step', letter);
-    }
-  }
-  return path;
-}
-
-/// What the colour of a tile says. Never the only sign: the name of the category
-/// always stands beside it.
-enum TileTint {
-  need,
-  want,
-  saving,
-
-  /// Neither, such as cash.
-  neutral;
-
-  Color fill(Palette palette) => switch (this) {
-    need => palette.needTile,
-    want => palette.wantTile,
-    saving => palette.savingTile,
-    neutral => palette.field,
-  };
-
-  Color ink(Palette palette) => switch (this) {
-    need => palette.needInk,
-    want => palette.wantInk,
-    saving => palette.savingInk,
-    neutral => palette.muted,
-  };
-}
-
 /// An icon on a tinted tile, for the start of a row.
 class IconTile extends StatelessWidget {
-  const IconTile(this.icon, {this.tint = TileTint.neutral, super.key})
+  const IconTile(this.icon, {this.tint = MoneyTint.neutral, super.key})
     : size = 38,
       _iconSize = 22,
       _radius = Radii.iconTile;
@@ -540,14 +467,14 @@ class IconTile extends StatelessWidget {
   /// take 42.
   const IconTile.category(
     this.icon, {
-    this.tint = TileTint.neutral,
+    this.tint = MoneyTint.neutral,
     this.size = 46,
     super.key,
   }) : _iconSize = 24,
        _radius = Radii.categoryTile;
 
   final AppIcon icon;
-  final TileTint tint;
+  final MoneyTint tint;
   final double size;
   final double _iconSize;
   final double _radius;
@@ -559,7 +486,7 @@ class IconTile extends StatelessWidget {
       dimension: size,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: tint.fill(palette),
+          color: tint.tile(palette),
           borderRadius: BorderRadius.circular(_radius),
         ),
         child: LineIcon(icon, size: _iconSize, color: tint.ink(palette)),
@@ -601,24 +528,7 @@ class _DashedEdge extends CustomPainter {
           const Radius.circular(Radii.categoryTile - 0.75),
         ),
       );
-    final metric = edge.computeMetrics().single;
-    // Whole dashes only, so that the last one does not touch the first.
-    final count = (metric.length / 4.6).round();
-    final step = metric.length / count;
-    final dashes = Path();
-    for (var i = 0; i < count; i++) {
-      dashes.addPath(
-        metric.extractPath(i * step, (i + 0.65) * step),
-        Offset.zero,
-      );
-    }
-    canvas.drawPath(
-      dashes,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
+    drawDashes(canvas, edge, color, off: 1.6);
   }
 
   @override

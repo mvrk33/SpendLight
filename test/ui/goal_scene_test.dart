@@ -58,7 +58,9 @@ Future<void> _pump(
         ),
         child: Directionality(textDirection: direction, child: page!),
       ),
-      home: Scaffold(body: SingleChildScrollView(child: child)),
+      home: child is GoalPage
+          ? child
+          : Scaffold(body: SingleChildScrollView(child: child)),
     ),
   );
 }
@@ -68,24 +70,18 @@ Widget _scene({
   int saved = 600000,
   int target = 2400000,
   bool isHidden = false,
+  Widget? card,
 }) {
   final format = _format(isHidden: isHidden);
-  return GoalScene(
+  return GoalPage(
+    title: 'Goa trip',
     art: art,
     saved: saved,
     target: target,
     format: format,
-    header: Row(
-      children: [
-        IconButton(
-          onPressed: () {},
-          tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back),
-        ),
-        const Expanded(child: Text('Goa trip')),
-      ],
-    ),
-    child: Builder(
+    card: card,
+    slivers: const [SliverToBoxAdapter(child: SizedBox(height: 1200))],
+    amounts: Builder(
       builder: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -103,6 +99,11 @@ Widget _scene({
     ),
   );
 }
+
+/// The painted ground below the title row.
+final _ground = find.byWidgetPredicate(
+  (w) => w is CustomPaint && '${w.painter.runtimeType}' == '_ScrollingGround',
+);
 
 Widget _chart({
   int saved = 600000,
@@ -138,12 +139,7 @@ List<double> _bars(WidgetTester tester) => [
 /// The pixels of the scene without its texts.
 Future<({ByteData bytes, int width})> _painting(WidgetTester tester) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(
-    find
-        .descendant(
-          of: find.byType(GoalScene),
-          matching: find.byType(RepaintBoundary),
-        )
-        .first,
+    find.ancestor(of: _ground, matching: find.byType(RepaintBoundary)).first,
   );
   return (await tester.runAsync(() async {
     final image = await boundary.toImage();
@@ -218,21 +214,23 @@ void main() {
               textSize: textSize,
               isStill: true,
             );
-            final size = tester.getSize(find.byType(GoalScene));
+            final place = tester.getRect(_ground);
             final end = textSize > 1 ? 368.0 : 390 * 0.6615 - 50;
-            final texts = Rect.fromLTRB(22, 62, end, size.height - bottom);
+            final texts = Rect.fromLTRB(22, 14, end, place.height - bottom);
             final label = Rect.fromLTRB(
               22,
-              62,
+              14,
               math.min(end, 22 + 160 * textSize),
-              62 + 20 * textSize,
+              14 + 20 * textSize,
             );
             final image = await _painting(tester);
             final ink = Palette.night.ink;
             expect(_worst(image, texts, ink), greaterThan(4.5));
             expect(_worst(image, label, Palette.night.muted), greaterThan(4.5));
             if (textSize == 1) {
-              final mark = tester.getRect(find.text('₹24,000').first);
+              final mark = tester
+                  .getRect(find.text('₹24,000').first)
+                  .translate(0, -place.top);
               expect(_worst(image, mark, Colors.white), greaterThan(4.5));
             }
           }
@@ -241,8 +239,12 @@ void main() {
     }
 
     testWidgets('is as high as in the design', (tester) async {
-      await _pump(tester, _scene());
-      expect(tester.getSize(find.byType(GoalScene)).height, 300);
+      await _pump(
+        tester,
+        _scene(card: const SizedBox(key: Key('card'), height: 100)),
+      );
+      // 344 without the clock, which is 44 high there, and the card covers 38.
+      expect(tester.getRect(find.byKey(const Key('card'))).top, 262);
     });
 
     for (final direction in TextDirection.values) {

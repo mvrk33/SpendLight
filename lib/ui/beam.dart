@@ -1,10 +1,10 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/month_rules.dart';
 import '../l10n/app_localizations.dart';
+import 'drawing.dart';
 import 'lamp_colours.dart';
 import 'money_format.dart';
 import 'money_text.dart';
@@ -61,28 +61,11 @@ class MoneyParts {
 
   /// How long each part is when [room] is there for all. Every part is at least
   /// [smallest] long, so that it can be seen. The others give way for that.
-  List<double> sizes(double room, {required double smallest}) {
-    double least(int i) => smallest * _presence[i];
-    final sizes = List.filled(_shares.length, 0.0);
-    final small = <int>{};
-    while (true) {
-      var rest = room * math.min(_shares.fold(0.0, (sum, s) => sum + s), 1);
-      var sum = 0.0;
-      for (var i = 0; i < sizes.length; i++) {
-        small.contains(i) ? rest -= least(i) : sum += _shares[i];
-      }
-      final before = small.length;
-      for (var i = 0; i < sizes.length; i++) {
-        if (small.contains(i)) continue;
-        sizes[i] = sum <= 0 ? 0 : _shares[i] / sum * math.max(rest, 0);
-        if (sizes[i] < least(i)) {
-          sizes[i] = least(i);
-          small.add(i);
-        }
-      }
-      if (small.length == before) return sizes;
-    }
-  }
+  List<double> sizes(double room, {required double smallest}) => sizesFor(
+    room * math.min(_shares.fold(0.0, (sum, share) => sum + share), 1),
+    _shares,
+    [for (final presence in _presence) smallest * presence],
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -129,6 +112,7 @@ class Beam extends StatelessWidget {
     required this.format,
     this.typed = 0,
     this.hasLegend = true,
+    this.hasHalo = false,
     super.key,
   });
 
@@ -142,6 +126,10 @@ class Beam extends StatelessWidget {
 
   /// The four amounts in words below the bar.
   final bool hasLegend;
+
+  /// The warm haze behind the gold, for the one bar of a hero that has no arc.
+  /// It reaches far beyond the bar.
+  final bool hasHalo;
 
   @override
   Widget build(BuildContext context) {
@@ -163,7 +151,7 @@ class Beam extends StatelessWidget {
           curve: Curves.easeOutCubic,
           builder: (context, parts, _) => CustomPaint(
             size: const Size(double.infinity, height),
-            painter: _BeamPainter(parts, palette, direction),
+            painter: _BeamPainter(parts, palette, direction, hasHalo: hasHalo),
           ),
         ),
       ),
@@ -234,57 +222,6 @@ class PartKey extends StatelessWidget {
   );
 }
 
-/// How much of something is reached or used: a limit or a goal.
-///
-/// What goes over a limit is striped behind the solid part.
-class PatternBar extends StatelessWidget {
-  const PatternBar({
-    required this.part,
-    required this.share,
-    this.isOver = false,
-    super.key,
-  });
-
-  /// Gives the colour: [BeamPart.fixed] for needs, [BeamPart.spent] for wants
-  /// and categories, [BeamPart.goals] for savings.
-  final BeamPart part;
-
-  /// From 0 to 1, or more when [isOver].
-  final double share;
-  final bool isOver;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: CustomPaint(
-      size: const Size(double.infinity, 10),
-      painter: _PatternBarPainter(
-        part: part,
-        share: share,
-        isOver: isOver,
-        palette: Palette.of(context),
-        direction: Directionality.of(context),
-      ),
-    ),
-  );
-}
-
-/// Stripes at 45 degrees, which mean spent money or more than a limit. Drawn as
-/// a repeating gradient, so nothing has to be clipped.
-Shader stripes(Color stripe, Color between, {double on = 3, double off = 3}) {
-  final length = on + off;
-  final edge = on / length;
-  // A little softness between the colours keeps the slanted edges smooth.
-  const soft = 0.05;
-  final end = Offset(length, length) / math.sqrt2;
-  return ui.Gradient.linear(
-    Offset.zero,
-    end,
-    [stripe, stripe, between, between, stripe],
-    [0, edge - soft, edge + soft, 1 - 2 * soft, 1],
-    TileMode.repeated,
-  );
-}
-
 /// Bars start on the right where people read from there.
 void _mirror(Canvas canvas, Size size, TextDirection direction) {
   if (direction == TextDirection.rtl) {
@@ -304,7 +241,12 @@ RRect _bar(Rect rect, {required double start, required double end}) =>
     ).scaleRadii();
 
 class _BeamPainter extends CustomPainter {
-  const _BeamPainter(this.parts, this.palette, this.direction);
+  const _BeamPainter(
+    this.parts,
+    this.palette,
+    this.direction, {
+    required this.hasHalo,
+  });
 
   static const _gap = 3.0;
   static const _smallest = 7.0;
@@ -312,6 +254,7 @@ class _BeamPainter extends CustomPainter {
   final MoneyParts parts;
   final Palette palette;
   final TextDirection direction;
+  final bool hasHalo;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -349,6 +292,13 @@ class _BeamPainter extends CustomPainter {
     // The light first, so that it falls behind the other parts. On a white page
     // it would only look like dirt.
     if (shapes[BeamPart.left] case final gold? when palette.isDark) {
+      if (hasHalo) {
+        paintHalo(
+          canvas,
+          Rect.fromCenter(center: gold.center, width: 230, height: 150),
+          strength: parts.presenceOf(BeamPart.left),
+        );
+      }
       for (final glow in goldBeamGlow) {
         canvas.drawRRect(gold.inflate(glow.spreadRadius), glow.toPaint());
       }
@@ -376,7 +326,8 @@ class _BeamPainter extends CustomPainter {
   bool shouldRepaint(_BeamPainter old) =>
       old.parts != parts ||
       old.palette != palette ||
-      old.direction != direction;
+      old.direction != direction ||
+      old.hasHalo != hasHalo;
 }
 
 class _KeyPainter extends CustomPainter {
@@ -419,81 +370,4 @@ class _KeyPainter extends CustomPainter {
   @override
   bool shouldRepaint(_KeyPainter old) =>
       old.part != part || old.palette != palette;
-}
-
-class _PatternBarPainter extends CustomPainter {
-  const _PatternBarPainter({
-    required this.part,
-    required this.share,
-    required this.isOver,
-    required this.palette,
-    required this.direction,
-  });
-
-  final BeamPart part;
-  final double share;
-  final bool isOver;
-  final Palette palette;
-  final TextDirection direction;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    _mirror(canvas, size, direction);
-    const round = 5.0;
-    final whole = Offset.zero & size;
-    canvas.drawRRect(
-      _bar(whole, start: round, end: round),
-      Paint()..color = palette.track,
-    );
-
-    // Over a limit the whole bar is what was used, and the limit lies within.
-    // A limit of nothing has no solid part at all.
-    final solid = !isOver
-        ? share.clamp(0.0, 1.0)
-        : share > 1
-        ? 1 / share
-        : 0.0;
-    final width = solid <= 0 ? 0.0 : math.max(size.width * solid, size.height);
-    if (width > 0) {
-      final rect = Rect.fromLTWH(0, 0, width, size.height);
-      final paint = Paint();
-      switch (part) {
-        case BeamPart.fixed:
-          paint.color = palette.need;
-        case BeamPart.goals:
-          paint.color = palette.saving;
-        case BeamPart.spent || BeamPart.typed:
-          paint.color = palette.want;
-        case BeamPart.left:
-          paint.shader = const LinearGradient(colors: LampColours.goldBeam)
-              .createShader(rect);
-      }
-      canvas.drawRRect(
-        _bar(rect, start: round, end: isOver ? 2 : round),
-        paint,
-      );
-    }
-    if (isOver) {
-      // A little over still has to be seen.
-      final start = width == 0 ? 0.0 : math.min(width + 2, size.width - 8);
-      final rect = Rect.fromLTRB(start, 0, size.width, size.height);
-      canvas.drawRRect(
-        _bar(rect, start: width == 0 ? round : 2, end: round),
-        Paint()
-          ..shader = stripes(
-            palette.needInk,
-            palette.needInk.withValues(alpha: 0),
-            on: 2,
-          ),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_PatternBarPainter old) =>
-      old.part != part ||
-      old.share != share ||
-      old.isOver != isOver ||
-      old.palette != palette ||
-      old.direction != direction;
 }

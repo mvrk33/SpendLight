@@ -8,8 +8,10 @@ import '../../domain/calendar.dart';
 import '../../domain/insight_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../dates.dart';
+import '../drawing.dart';
 import '../large_text.dart';
 import '../money_format.dart';
+import '../money_text.dart';
 import '../palette.dart';
 import '../text_styles.dart';
 import 'chart_parts.dart';
@@ -139,7 +141,11 @@ class DayByDay extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 5),
-        ChartSentence(sentence, amounts: [amount, ?amountBefore]),
+        MoneyText(
+          sentence,
+          strong: [amount, ?amountBefore],
+          style: styles.bodySoft,
+        ),
         if (pace.reason == NoPace.startedPartway)
           note(texts.pacePartway(beforeName)),
         if (month.summary.untracked > 0 ||

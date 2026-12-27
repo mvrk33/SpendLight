@@ -8,11 +8,14 @@ import '../domain/month_rules.dart';
 import '../l10n/app_localizations.dart';
 import 'beam.dart';
 import 'big_amount.dart';
+import 'drawing.dart';
 import 'lamp_colours.dart';
 import 'large_text.dart';
 import 'money_format.dart';
 import 'money_text.dart';
 import 'palette.dart';
+import 'pill.dart';
+import 'surfaces.dart';
 import 'text_styles.dart';
 
 /// What is left to spend, under an arc of all the money of the month. The part
@@ -230,17 +233,16 @@ extension on Lamp {
   }
 
   /// Null outside the current month, and when nothing is left to divide.
-  Widget? perDayIn(Texts texts, TextStyle style) {
+  ({String text, String amount})? perDayIn(Texts texts) {
     final days = summary.daysLeft;
     final perDay = summary.perDay;
     if (label != null || days == null || perDay == null || summary.isOver) {
       return null;
     }
     final amount = format.roughly(perDay);
-    return MoneyText(
-      days == 1 ? texts.perDayLast : texts.perDay(amount, days),
-      strong: amount,
-      style: style.copyWith(color: LampColours.pillText),
+    return (
+      text: days == 1 ? texts.perDayLast : texts.perDay(amount, days),
+      amount: amount,
     );
   }
 
@@ -302,7 +304,6 @@ class _Centre extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = TextStyles.of(context);
     final scaler = MediaQuery.textScalerOf(context);
     final room = _Arc.room * scale;
 
@@ -326,7 +327,7 @@ class _Centre extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: width * scale),
       child: FittedBox(fit: BoxFit.scaleDown, child: child),
     );
-    final perDay = lamp.perDayIn(texts, styles.body);
+    final perDay = lamp.perDayIn(texts);
     final whole = lamp.wholeIn(context);
     // Larger texts grow upwards into the arc, where there is room.
     final growth = scaler.scale(20) - 20;
@@ -354,7 +355,10 @@ class _Centre extends StatelessWidget {
               if (perDay != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 7),
-                  child: fitted(_Pill(child: perDay), 232),
+                  child: fitted(
+                    Pill.lamp(perDay.text, strong: perDay.amount),
+                    232,
+                  ),
                 ),
               if (whole != null)
                 Padding(
@@ -367,23 +371,6 @@ class _Centre extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 33),
-    padding: const EdgeInsets.fromLTRB(14, 5, 14, 3),
-    decoration: const ShapeDecoration(
-      color: LampColours.pill,
-      shape: StadiumBorder(side: BorderSide(color: LampColours.pillEdge)),
-    ),
-    child: Center(widthFactor: 1, heightFactor: 1, child: child),
-  );
 }
 
 /// Nothing can be left to spend before there is a salary.
@@ -425,7 +412,7 @@ class _Straight extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final perDay = lamp.perDayIn(texts, TextStyles.of(context).body);
+    final perDay = lamp.perDayIn(texts);
     final whole = lamp.wholeIn(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 22),
@@ -450,7 +437,12 @@ class _Straight extends StatelessWidget {
                     if (perDay != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: perDay,
+                        child: MoneyText(
+                          perDay.text,
+                          strong: [perDay.amount],
+                          style: TextStyles.of(context).body
+                              .copyWith(color: LampColours.pillText),
+                        ),
                       ),
                     ?whole,
                   ],
@@ -463,6 +455,40 @@ class _Straight extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The lamp once it has scrolled away: the straight bar and what is left. For
+/// `HeroPage.folded`.
+class FoldedLamp extends StatelessWidget {
+  const FoldedLamp({required this.summary, required this.format, super.key});
+
+  final MonthSummary summary;
+  final MoneyFormat format;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(22, 4, 22, 14),
+    child: Row(
+      spacing: 14,
+      children: [
+        Expanded(
+          child: Beam(summary: summary, format: format, hasLegend: false),
+        ),
+        if (summary.hasSalary)
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.widthOf(context) * 0.45,
+            ),
+            child: BigAmount(
+              summary.left,
+              format: format,
+              style: TextStyles.of(context).rateMoney,
+              isShort: true,
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 /// Where everything is in the arc. Lengths are for a page 390 wide, from the
@@ -598,15 +624,10 @@ class _LightPainter extends CustomPainter {
     shape.enter(canvas, size);
 
     final strength = parts.presenceOf(BeamPart.left);
-    Color faded(Color color, [double opacity = 1]) =>
-        color.withValues(alpha: color.a * opacity * strength);
-    canvas.drawCircle(
-      shape.halo,
-      shape.haloRadius,
-      Paint()
-        ..shader = ui.Gradient.radial(shape.halo, shape.haloRadius, [
-          for (final color in LampColours.halo) faded(color),
-        ], LampColours.haloStops),
+    paintHalo(
+      canvas,
+      Rect.fromCircle(center: shape.halo, radius: shape.haloRadius),
+      strength: strength,
     );
     for (var i = 0; i < 16; i++) {
       shape.draw(
@@ -614,7 +635,9 @@ class _LightPainter extends CustomPainter {
         gold.from,
         gold.to,
         _line(gold.stroke + 62 - 3.8 * i)
-          ..color = faded(LampColours.arcGlow, 0.006 + 0.0052 * i),
+          ..color = LampColours.arcGlow.withValues(
+            alpha: (0.006 + 0.0052 * i) * strength,
+          ),
       );
     }
   }

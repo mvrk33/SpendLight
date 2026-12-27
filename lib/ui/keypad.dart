@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'icons.dart';
 import 'palette.dart';
 import 'surfaces.dart';
 import 'text_styles.dart';
@@ -100,7 +101,7 @@ class Keypad extends StatelessWidget {
     );
 
     final erase = key(
-      face: Icon(Icons.backspace_outlined, size: 24, color: color),
+      face: LineIcon(AppIcon.backspace, size: 26, color: color),
       onTap: onPress == null ? null : () => onPress!('<'),
       label: texts.eraseDigit,
       isFilled: !isForPin,
@@ -109,7 +110,7 @@ class Keypad extends StatelessWidget {
         ? typing('.')
         : onBiometrics != null
         ? key(
-            face: Icon(Icons.fingerprint, size: 32, color: palette.ink),
+            face: LineIcon(AppIcon.fingerprint, size: 32, color: palette.ink),
             onTap: onBiometrics,
             label: texts.useBiometrics,
             isFilled: false,

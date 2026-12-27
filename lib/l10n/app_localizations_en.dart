@@ -167,6 +167,12 @@ class TextsEn extends Texts {
   String get addSalary => 'Add salary';
 
   @override
+  String get partFixed => 'Fixed';
+
+  @override
+  String get partSpent => 'Spent';
+
+  @override
   String beamFixed(String amount) {
     return 'Fixed $amount';
   }
@@ -1765,11 +1771,6 @@ class TextsEn extends Texts {
   @override
   String percentOfPay(int percent) {
     return '$percent% of your salary';
-  }
-
-  @override
-  String limitOver(String amount, String limit) {
-    return '$amount over $limit';
   }
 
   @override

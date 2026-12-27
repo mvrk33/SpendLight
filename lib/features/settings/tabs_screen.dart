@@ -5,6 +5,7 @@ import '../../domain/layout_prefs.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/layout.dart';
 import '../../state/providers.dart';
+import '../../ui/icons.dart';
 import '../../ui/move_handle.dart';
 import '../../ui/sheet.dart';
 import '../../ui/tab_look.dart';
@@ -65,7 +66,7 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
               ArrangeRow(
                 name: texts.tabMonth,
                 hint: texts.tabsMonthHint,
-                icon: Icons.calendar_today_outlined,
+                icon: AppIcon.gauge,
                 controls: const [],
               ),
             ],

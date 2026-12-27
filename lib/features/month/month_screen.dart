@@ -10,22 +10,21 @@ import '../../domain/layout_prefs.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/cloud.dart';
 import '../../state/goals.dart';
 import '../../state/layout.dart';
 import '../../state/limits.dart';
-import '../../state/pay_bill.dart';
-import '../../state/cloud.dart';
 import '../../state/lock.dart';
+import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
-
-import '../../ui/money_text.dart';
-import '../../ui/large_text.dart';
 import '../../ui/beam.dart';
 import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
-import '../../ui/limit_tile.dart';
+import '../../ui/large_text.dart';
+import '../../ui/limit_bar.dart';
 import '../../ui/log_tile.dart';
 import '../../ui/money_format.dart';
+import '../../ui/money_text.dart';
 import '../../ui/nav_bar.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
@@ -689,18 +688,21 @@ class _LimitsSection extends StatelessWidget {
             ),
           ),
         for (final line in lines)
-          LimitTile(
-            name: line.name,
-            amount: line.amount,
-            limit: line.limit,
-            part: line.part,
-            canBeOver: line.canBeOver,
-            format: format,
-            onTap: !isNow
-                ? null
-                : line.categoryId == null
-                ? () => context.push('/budget')
-                : () => context.push('/budget/category/${line.categoryId}'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: LimitBar(
+              name: line.name,
+              amount: line.amount,
+              limit: line.limit,
+              tint: line.tint,
+              canBeOver: line.canBeOver,
+              format: format,
+              onTap: !isNow
+                  ? null
+                  : line.categoryId == null
+                  ? () => context.push('/budget')
+                  : () => context.push('/budget/category/${line.categoryId}'),
+            ),
           ),
       ],
     );

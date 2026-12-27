@@ -2,12 +2,13 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
-import '../money_format.dart';
-import '../money_text.dart';
-import '../palette.dart';
-import '../text_styles.dart';
-import 'chart_parts.dart';
+import '../l10n/app_localizations.dart';
+import 'drawing.dart';
+import 'money_format.dart';
+import 'money_text.dart';
+import 'palette.dart';
+import 'text_styles.dart';
+import 'money_tint.dart';
 
 /// An amount beside its limit, with a bar below. What goes over the limit is the
 /// striped end of the bar, without any red or warning, because a limit only
@@ -17,7 +18,7 @@ class LimitBar extends StatelessWidget {
     required this.name,
     required this.amount,
     required this.limit,
-    required this.color,
+    required this.tint,
     required this.format,
     this.canBeOver = true,
     this.onTap,
@@ -29,9 +30,7 @@ class LimitBar extends StatelessWidget {
 
   /// Without one there is no bar.
   final int? limit;
-
-  /// Of the bar, such as `Palette.need`.
-  final Color color;
+  final MoneyTint tint;
   final MoneyFormat format;
 
   /// Saving more than planned is no problem.
@@ -42,7 +41,6 @@ class LimitBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
-    final palette = Palette.of(context);
     final limit = this.limit;
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -65,7 +63,7 @@ class LimitBar extends StatelessWidget {
                     ? format(amount)
                     : texts.ofAmount(format(amount), format(limit)),
                 style: styles.body.copyWith(
-                  color: palette.muted,
+                  color: styles.muted,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -73,20 +71,10 @@ class LimitBar extends StatelessWidget {
           ),
           // The bar would give away how much it is.
           if (limit != null && !format.isHidden)
-            ExcludeSemantics(
-              child: CustomPaint(
-                size: const Size(double.infinity, 10),
-                painter: _LimitPainter(
-                  amount: math.max(amount, 0),
-                  limit: math.max(limit, 0),
-                  canBeOver: canBeOver,
-                  color: color,
-                  track: palette.track,
-                  over: palette.link,
-                  isRightToLeft:
-                      Directionality.of(context) == TextDirection.rtl,
-                ),
-              ),
+            PatternBar(
+              tint: tint,
+              share: limit <= 0 ? (amount > 0 ? 1 : 0) : amount / limit,
+              isOver: canBeOver && amount > limit,
             ),
         ],
       ),
@@ -109,20 +97,56 @@ class LimitBar extends StatelessWidget {
   }
 }
 
-class _LimitPainter extends CustomPainter {
-  const _LimitPainter({
-    required this.amount,
-    required this.limit,
-    required this.canBeOver,
+/// How much of something is reached or used. What goes over a limit is striped
+/// behind the solid part. It says nothing to a screen reader, so the amounts
+/// have to stand beside it.
+class PatternBar extends StatelessWidget {
+  const PatternBar({
+    required this.tint,
+    required this.share,
+    this.isOver = false,
+    super.key,
+  });
+
+  static const height = 10.0;
+
+  final MoneyTint tint;
+
+  /// From 0 to 1, or more when [isOver].
+  final double share;
+  final bool isOver;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Palette.of(context);
+    return ExcludeSemantics(
+      child: CustomPaint(
+        size: const Size(double.infinity, height),
+        painter: _BarPainter(
+          share: share,
+          isOver: isOver,
+          color: tint.shape(palette),
+          track: palette.track,
+          over: palette.link,
+          isRightToLeft: Directionality.of(context) == TextDirection.rtl,
+        ),
+      ),
+    );
+  }
+}
+
+class _BarPainter extends CustomPainter {
+  const _BarPainter({
+    required this.share,
+    required this.isOver,
     required this.color,
     required this.track,
     required this.over,
     required this.isRightToLeft,
   });
 
-  final int amount;
-  final int limit;
-  final bool canBeOver;
+  final double share;
+  final bool isOver;
   final Color color;
   final Color track;
   final Color over;
@@ -153,33 +177,40 @@ class _LimitPainter extends CustomPainter {
         );
 
     final fill = Paint()..color = color;
-    if (!canBeOver || amount <= limit) {
+    if (!isOver) {
       part(0, size.width, Paint()..color = track, round, round);
-      if (amount == 0) return;
-      final share = limit == 0 ? 1.0 : math.min(amount / limit, 1.0);
-      part(0, math.max(size.width * share, 10), fill, round, round);
+      if (share > 0) {
+        final end = math.max(size.width * math.min(share, 1), size.height);
+        part(0, end.toDouble(), fill, round, round);
+      }
       return;
     }
-    // The whole bar is what was spent. Its two parts are never too small to see.
-    final end = limit == 0
+    // The whole bar is what was used, and the limit lies within. Neither part
+    // is ever too small to see. A limit of nothing has no solid part at all.
+    final end = share <= 1
         ? 0.0
-        : (size.width * limit / amount).clamp(10.0, size.width - 14);
+        : (size.width / share).clamp(size.height, size.width - 14);
     if (end > 0) part(0, end, fill, round, flat);
     final from = end > 0 ? end + 2 : 0.0;
     part(
       from,
       size.width,
-      stripes(Offset(from, 0), stripe: over, on: 2, off: 3),
+      Paint()
+        ..shader = stripes(
+          over,
+          over.withValues(alpha: 0),
+          on: 2,
+          from: Offset(from, 0),
+        ),
       end > 0 ? flat : round,
       round,
     );
   }
 
   @override
-  bool shouldRepaint(_LimitPainter old) =>
-      old.amount != amount ||
-      old.limit != limit ||
-      old.canBeOver != canBeOver ||
+  bool shouldRepaint(_BarPainter old) =>
+      old.share != share ||
+      old.isOver != isOver ||
       old.color != color ||
       old.track != track ||
       old.over != over ||

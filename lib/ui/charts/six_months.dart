@@ -8,6 +8,7 @@ import '../../domain/insight_rules.dart';
 import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../dates.dart';
+import '../drawing.dart';
 import '../large_text.dart';
 import '../money_format.dart';
 import '../palette.dart';

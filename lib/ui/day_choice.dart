@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/calendar.dart';
 import '../l10n/app_localizations.dart';
 import 'dates.dart';
+import 'icons.dart';
 import 'large_text.dart';
 import 'palette.dart';
 import 'text_styles.dart';
@@ -42,7 +43,7 @@ class DayChoice extends StatelessWidget {
       ),
       _Part(
         text: isOther ? shortDate(context, day) : null,
-        icon: Icons.calendar_today_outlined,
+        icon: AppIcon.calendar,
         label: texts.pickDate,
         isChosen: isOther,
         onTap: onOther,
@@ -80,7 +81,7 @@ class _Part extends StatelessWidget {
   });
 
   final String? text;
-  final IconData? icon;
+  final AppIcon? icon;
   final String? label;
   final bool isChosen;
   final VoidCallback onTap;
@@ -122,7 +123,7 @@ class _Part extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (icon case final icon?)
-                    Icon(icon, size: 20, color: colour),
+                    LineIcon(icon, size: 20, color: colour),
                   if (icon != null && text != null) const SizedBox(width: 6),
                   if (text != null)
                     Flexible(

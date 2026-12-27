@@ -1,7 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-
 import '../domain/layout_prefs.dart';
 import '../l10n/app_localizations.dart';
+import 'icons.dart';
 
 String tabName(Texts texts, AppTab tab) => switch (tab) {
   AppTab.plan => texts.tabPlan,
@@ -10,11 +9,11 @@ String tabName(Texts texts, AppTab tab) => switch (tab) {
   AppTab.activity => texts.tabActivity,
 };
 
-IconData tabIcon(AppTab tab) => switch (tab) {
-  AppTab.plan => Icons.flag_outlined,
-  AppTab.insights => Icons.bar_chart_rounded,
-  AppTab.bills => Icons.receipt_long_outlined,
-  AppTab.activity => Icons.history,
+AppIcon tabIcon(AppTab tab) => switch (tab) {
+  AppTab.plan => AppIcon.flag,
+  AppTab.insights => AppIcon.bars,
+  AppTab.bills => AppIcon.receipt,
+  AppTab.activity => AppIcon.history,
 };
 
 /// The page itself, for opening it from anywhere. The bar has its own copies.

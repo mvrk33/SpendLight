@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/look.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
-import '../../ui/beam.dart';
 import '../../ui/colour_math.dart';
 import '../../ui/colour_names.dart';
+import '../../ui/lamp_colours.dart';
 import '../../ui/palette.dart';
 import '../../ui/palette_for.dart';
 import '../../ui/sheet.dart';
@@ -247,7 +247,19 @@ class _Preview extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 10,
                     children: [
-                      const PatternBar(part: BeamPart.left, share: 0.6),
+                      FractionallySizedBox(
+                        widthFactor: 0.6,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Container(
+                          height: 10,
+                          decoration: const ShapeDecoration(
+                            gradient: LinearGradient(
+                              colors: LampColours.goldBeam,
+                            ),
+                            shape: StadiumBorder(),
+                          ),
+                        ),
+                      ),
                       Text(
                         texts.colourExample,
                         style: Theme.of(context).textTheme.bodyMedium,

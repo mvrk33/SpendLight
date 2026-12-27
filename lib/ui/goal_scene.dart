@@ -1,126 +1,146 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
 import 'goal_art.dart';
 import 'goal_picture.dart';
+import 'hero_page.dart';
 import 'lamp_colours.dart';
 import 'large_text.dart';
 import 'money_format.dart';
 import 'palette.dart';
-import 'surfaces.dart';
 import 'svg_path.dart';
 import 'text_styles.dart';
-import 'theme.dart';
 
-/// The hero of the page of a goal: a painted evening in which a light climbs
+/// The page of a goal. Its hero is a painted evening in which a light climbs
 /// towards its mark as money is set aside.
 ///
-/// It is as high as its content needs, and that content wears the colours of a
-/// hero. The picture says nothing the texts do not say, so screen readers skip
-/// it.
-class GoalScene extends StatelessWidget {
-  const GoalScene({
+/// The picture says nothing the texts do not say, so screen readers skip it.
+class GoalPage extends StatefulWidget {
+  const GoalPage({
+    required this.title,
     required this.art,
     required this.saved,
     required this.target,
     required this.format,
-    required this.header,
-    required this.child,
+    required this.amounts,
+    required this.slivers,
+    this.actions = const [],
+    this.card,
+    this.footer,
     super.key,
   });
 
+  /// The name of the goal.
+  final String title;
   final GoalArt art;
   final int saved;
   final int target;
   final MoneyFormat format;
 
-  /// The row with the back button and the name, from the top of the screen. It
-  /// leaves room for the clock itself.
-  final Widget header;
+  /// What is in the goal, in words. It stays on the side where the picture is
+  /// empty, or above the whole picture when the text is large.
+  final Widget amounts;
+  final List<Widget> actions;
 
-  /// The amounts. They stay on the side where the picture is empty, or above
-  /// the whole picture when the text is large.
-  final Widget child;
+  /// Lies over the end of the picture, with how much the goal gets each month.
+  final Widget? card;
 
-  /// How far across the light climbs.
-  static const _across = 0.6615;
+  /// What is below the card.
+  final List<Widget> slivers;
+
+  /// The buttons that stay at the bottom.
+  final Widget? footer;
+
+  @override
+  State<GoalPage> createState() => _GoalPageState();
+}
+
+class _GoalPageState extends State<GoalPage>
+    with SingleTickerProviderStateMixin {
+  /// How far the light has climbed, from 0 to 1.
+  late final _part = AnimationController(vsync: this, value: _wanted);
+
+  double get _wanted => goalPart(widget.saved, widget.target, widget.format);
+
+  @override
+  void didUpdateWidget(GoalPage old) {
+    super.didUpdateWidget(old);
+    if (_wanted == goalPart(old.saved, old.target, old.format)) return;
+    // Showing hidden amounts again must not look like money being set aside.
+    if (MediaQuery.disableAnimationsOf(context) ||
+        widget.format.isHidden != old.format.isHidden) {
+      _part.value = _wanted;
+    } else {
+      _part.animateTo(
+        _wanted,
+        duration: const Duration(milliseconds: 700),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _part.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final palette = Palette.of(context);
     final isLarge = hasLargeText(context);
-    final clock = MediaQuery.paddingOf(context).top;
-    final mark = isLarge ? null : clock + 68;
     return LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth;
-        return CustomPaint(
-          painter: HeroPainter(palette),
-          child: Stack(
+        // The page keeps its texts in the middle on a tablet, while the picture
+        // fills it.
+        final side = math.max((width - HeroPage.widest) / 2, 0.0);
+        return HeroPage(
+          title: widget.title,
+          actions: widget.actions,
+          scene: _GoalScene(
+            art: widget.art,
+            part: _part,
+            hasMark: !isLarge,
+            isDarkPage: Palette.of(context).isDark,
+            isMirrored: Directionality.of(context) == TextDirection.rtl,
+          ),
+          overlapping: widget.card,
+          overlap: _covered,
+          cardGap: 0,
+          space: _covered,
+          footer: widget.footer,
+          slivers: widget.slivers,
+          hero: Stack(
             children: [
-              Positioned.fill(
-                child: ExcludeSemantics(
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(end: goalPart(saved, target, format)),
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 700),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, part, _) => Stack(
-                      children: [
-                        Positioned.fill(
-                          child: RepaintBoundary(
-                            child: CustomPaint(
-                              painter: _ScenePainter(
-                                art: art,
-                                part: part,
-                                clock: clock,
-                                mark: mark,
-                                isDarkPage: palette.isDark,
-                                isMirrored:
-                                    Directionality.of(context) ==
-                                    TextDirection.rtl,
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (mark != null && !format.isHidden)
-                          _MarkLabel(
-                            text: format(target),
-                            y: mark,
-                            // Steps aside when the light arrives.
-                            start:
-                                width * _across +
-                                16 +
-                                24 * ((part - 0.6) / 0.25).clamp(0, 1),
-                          ),
-                      ],
-                    ),
+              if (!isLarge && !widget.format.isHidden)
+                AnimatedBuilder(
+                  animation: _part,
+                  builder: (context, _) => _MarkLabel(
+                    text: widget.format(widget.target),
+                    // Steps aside when the light arrives.
+                    start:
+                        width * _across -
+                        side +
+                        16 +
+                        24 * ((_part.value - 0.6) / 0.25).clamp(0, 1),
                   ),
                 ),
-              ),
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: width,
-                  minHeight: clock + 300,
+                constraints: const BoxConstraints(
+                  minWidth: double.infinity,
+                  minHeight: 210,
                 ),
-                child: HeroColours(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      header,
-                      Padding(
-                        padding: EdgeInsetsDirectional.fromSTEB(
-                          22,
-                          14,
-                          isLarge ? 22 : width * (1 - _across) + 50,
-                          isLarge ? _roomBelow : 138,
-                        ),
-                        child: child,
-                      ),
-                    ],
+                child: Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    22,
+                    14,
+                    isLarge ? 22 : width * (1 - _across) - side + 50,
+                    // Large text leaves the light its whole way below it.
+                    isLarge ? 232 : 100,
                   ),
+                  child: widget.amounts,
                 ),
               ),
             ],
@@ -131,32 +151,40 @@ class GoalScene extends StatelessWidget {
   }
 }
 
-/// What the light needs below large text: its whole way, and the ground.
-const _roomBelow = 270.0;
+/// How far across the light climbs.
+const _across = 0.6615;
 
-/// From the horizon to the bottom. A card covers the lowest 38.
+/// How much of the picture the card covers.
+const _covered = 38.0;
+
+/// Where the mark hangs, below the row with the title.
+const _markTop = 16.0;
+
+/// From the horizon to the bottom.
 const _groundHeight = 68.0;
 
 class _MarkLabel extends StatelessWidget {
-  const _MarkLabel({required this.text, required this.y, required this.start});
+  const _MarkLabel({required this.text, required this.start});
 
   final String text;
-  final double y;
   final double start;
 
   @override
   Widget build(BuildContext context) => PositionedDirectional(
-    top: y - 16,
+    top: _markTop - 16,
     height: 32,
     start: start,
     end: 8,
-    child: FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: AlignmentDirectional.centerStart,
-      child: Text(
-        text,
-        maxLines: 1,
-        style: TextStyles.of(context).blockMoney.copyWith(color: Colors.white),
+    child: ExcludeSemantics(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          text,
+          maxLines: 1,
+          style: TextStyles.of(context).blockMoney
+              .copyWith(color: Colors.white),
+        ),
       ),
     ),
   );
@@ -269,7 +297,8 @@ class _Mood {
   final Color hills;
 }
 
-/// Around the name, below the bar with the clock.
+/// Around the name: how far across a phone, how far below the clock, and how
+/// bright.
 const _stars = [
   (42.0, 16.0, 0.55),
   (80.0, 50.0, 0.4),
@@ -314,12 +343,11 @@ final _cloud = svgPath(
   'M0 24a12 12 0 0 1 8-22 18 18 0 0 1 34-4 13 13 0 0 1 12 26z',
 );
 
-class _ScenePainter extends CustomPainter {
-  const _ScenePainter({
+class _GoalScene extends HeroScene {
+  const _GoalScene({
     required this.art,
     required this.part,
-    required this.clock,
-    required this.mark,
+    required this.hasMark,
     required this.isDarkPage,
     required this.isMirrored,
   });
@@ -327,14 +355,11 @@ class _ScenePainter extends CustomPainter {
   final GoalArt art;
 
   /// How far the light has climbed, from 0 to 1.
-  final double part;
+  final Animation<double> part;
 
-  /// How high the bar with the clock is.
-  final double clock;
-
-  /// Where the mark hangs. Null puts it a fixed way above the horizon, below
-  /// large text.
-  final double? mark;
+  /// Whether the mark hangs beside the amounts. Otherwise it is a fixed way
+  /// above the horizon, below large text.
+  final bool hasMark;
   final bool isDarkPage;
 
   /// Texts start at the other side in some languages, and so does the empty
@@ -342,40 +367,32 @@ class _ScenePainter extends CustomPainter {
   final bool isMirrored;
 
   @override
-  void paint(Canvas canvas, Size size) {
+  Listenable get repaint => part;
+
+  @override
+  void paint(Canvas canvas, Size size, double top) {
     final mood = _Mood.of(art);
     final horizon = size.height - _groundHeight;
-    final x = size.width * GoalScene._across;
-    final top = mark ?? horizon - 150;
+    final x = size.width * _across;
+    final mark = hasMark ? top + _markTop : horizon - 150;
 
-    canvas.save();
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size);
     if (isMirrored) {
       canvas
         ..translate(size.width, 0)
         ..scale(-1, 1);
     }
-    if (isDarkPage) {
-      canvas.clipRect(Offset.zero & size);
-    } else {
-      const corner = Radius.circular(Radii.hero);
-      canvas.clipRRect(
-        RRect.fromRectAndCorners(
-          Offset.zero & size,
-          bottomLeft: corner,
-          bottomRight: corner,
-        ),
-      );
-    }
-
     canvas
       ..save()
       ..clipRect(Rect.fromLTWH(0, 0, size.width, horizon));
-    _paintSky(canvas, mood, Size(size.width, horizon));
+    _paintSky(canvas, mood, Size(size.width, horizon), top);
     _paintLight(
       canvas,
       mood,
-      Offset(x, _lerp(horizon - 14, top, part)),
-      top: top,
+      Offset(x, _lerp(horizon - 14, mark, part.value)),
+      top: mark,
       horizon: horizon,
     );
     canvas
@@ -390,7 +407,7 @@ class _ScenePainter extends CustomPainter {
 
   static double _lerp(double a, double b, double t) => a + (b - a) * t;
 
-  void _paintSky(Canvas canvas, _Mood mood, Size size) {
+  void _paintSky(Canvas canvas, _Mood mood, Size size, double top) {
     canvas.drawRect(
       Offset.zero & size,
       Paint()
@@ -403,7 +420,7 @@ class _ScenePainter extends CustomPainter {
     );
     for (final (x, y, strength) in _stars) {
       canvas.drawCircle(
-        Offset(x / _width * size.width, clock + y),
+        Offset(x / _width * size.width, top - 52 + y),
         1.2,
         Paint()..color = Colors.white.withValues(alpha: strength),
       );
@@ -676,13 +693,4 @@ class _ScenePainter extends CustomPainter {
     draw(canvas);
     canvas.restore();
   }
-
-  @override
-  bool shouldRepaint(_ScenePainter old) =>
-      old.art != art ||
-      old.part != part ||
-      old.clock != clock ||
-      old.mark != mark ||
-      old.isDarkPage != isDarkPage ||
-      old.isMirrored != isMirrored;
 }

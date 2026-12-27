@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 import 'app_page.dart';
+import 'icons.dart';
 import 'palette.dart';
 import 'surfaces.dart';
 import 'text_styles.dart';
@@ -214,7 +215,7 @@ class SheetTitle extends StatelessWidget {
     children: [
       IconButton(
         onPressed: () => closeSheet(context),
-        icon: const Icon(Icons.close),
+        icon: const LineIcon(AppIcon.close),
         color: Palette.of(context).ink,
         tooltip: Texts.of(context).close,
       ),
@@ -342,7 +343,7 @@ class SettingsButton extends StatelessWidget {
       ? const SizedBox.shrink()
       : IconButton(
           onPressed: () => context.push('/settings'),
-          icon: const Icon(Icons.settings_outlined),
+          icon: const LineIcon(AppIcon.gear),
           tooltip: Texts.of(context).settings,
         );
 }

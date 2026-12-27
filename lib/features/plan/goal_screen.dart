@@ -8,13 +8,14 @@ import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
 import '../../state/providers.dart';
-import '../../ui/money_text.dart';
-import '../../ui/large_text.dart';
-import '../../ui/beam.dart';
 import '../../ui/dates.dart';
 import '../../ui/goal_look.dart';
 import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
+import '../../ui/limit_bar.dart';
+import '../../ui/money_text.dart';
 import '../../ui/sheet.dart';
+import '../../ui/money_tint.dart';
 import 'goal_tile.dart';
 
 final _historyProvider = StreamProvider.autoDispose
@@ -183,7 +184,7 @@ class GoalScreen extends ConsumerWidget {
                 Text(texts.goalInIt, style: styles.bodyMedium),
                 const SizedBox(height: 12),
                 PatternBar(
-                  part: BeamPart.goals,
+                  tint: MoneyTint.saving,
                   share: format.isHidden ? 0 : view.saved / goal.target,
                 ),
                 const SizedBox(height: 8),

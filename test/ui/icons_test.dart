@@ -7,6 +7,8 @@ import 'package:spendlight/ui/category_look.dart';
 import 'package:spendlight/ui/colour_math.dart';
 import 'package:spendlight/ui/goal_look.dart';
 import 'package:spendlight/ui/icons.dart';
+import 'package:spendlight/ui/svg_path.dart';
+import 'package:spendlight/ui/money_tint.dart';
 import 'package:spendlight/ui/palette.dart';
 import 'package:spendlight/ui/theme.dart';
 
@@ -44,7 +46,7 @@ void main() {
         if (icon.fill case final fill?) (fill, 0.0),
       ]) {
         final inside = const Rect.fromLTRB(0, 0, 24, 24).deflate(room);
-        final parts = pathFrom(data).computeMetrics().toList();
+        final parts = svgPath(data).computeMetrics().toList();
         expect(parts, isNotEmpty, reason: icon.name);
         for (final part in parts) {
           for (var i = 0; i <= 50; i++) {
@@ -63,7 +65,7 @@ void main() {
   });
 
   test('a step that nobody knows is not drawn as something else', () {
-    expect(() => pathFrom('M1 1Q2 2 3 3'), throwsFormatException);
+    expect(() => svgPath('M1 1Q2 2 3 3'), throwsFormatException);
   });
 
   test('saved categories keep their icons', () {
@@ -87,13 +89,13 @@ void main() {
   });
 
   test('categories that can hold anything take no side', () {
-    expect(categoryTint(bucket: Bucket.need), TileTint.need);
-    expect(categoryTint(bucket: Bucket.want, builtIn: 'fun'), TileTint.want);
-    expect(categoryTint(), TileTint.neutral);
+    expect(categoryTint(bucket: Bucket.need), MoneyTint.need);
+    expect(categoryTint(bucket: Bucket.want, builtIn: 'fun'), MoneyTint.want);
+    expect(categoryTint(), MoneyTint.neutral);
     for (final key in {...unsortedCategories, 'other'}) {
       expect(
         categoryTint(bucket: Bucket.want, builtIn: key),
-        TileTint.neutral,
+        MoneyTint.neutral,
         reason: key,
       );
     }
@@ -101,8 +103,8 @@ void main() {
 
   test('icons stand out from their tiles', () {
     for (final palette in _palettes.values) {
-      for (final tint in TileTint.values) {
-        final tile = Color.alphaBlend(tint.fill(palette), palette.card);
+      for (final tint in MoneyTint.values) {
+        final tile = Color.alphaBlend(tint.tile(palette), palette.card);
         expect(contrast(tint.ink(palette), tile), greaterThan(4.5));
       }
     }
@@ -184,7 +186,7 @@ void main() {
         children: [
           LineIcon(AppIcon.lock, label: 'Locked'),
           LineIcon(AppIcon.home),
-          IconTile(AppIcon.home, tint: TileTint.need),
+          IconTile(AppIcon.home, tint: MoneyTint.need),
         ],
       ),
     );
@@ -211,7 +213,7 @@ void main() {
         Column(
           children: [
             ListTile(
-              leading: const IconTile(AppIcon.basket, tint: TileTint.need),
+              leading: const IconTile(AppIcon.basket, tint: MoneyTint.need),
               title: const Text('Monthly groceries from the market'),
               trailing: IconButton(
                 onPressed: () {},
@@ -219,7 +221,7 @@ void main() {
                 icon: const LineIcon(AppIcon.close),
               ),
             ),
-            for (final tint in TileTint.values)
+            for (final tint in MoneyTint.values)
               IconTile.category(AppIcon.paw, tint: tint),
             const IconTile.category(AppIcon.dots, size: 42),
             const NewTile(),

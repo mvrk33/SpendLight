@@ -1,12 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/domain/models.dart';
-import 'package:spendlight/ui/charts/chart_parts.dart';
-import 'package:spendlight/ui/charts/limit_bar.dart';
+import 'package:spendlight/ui/limit_bar.dart';
 import 'package:spendlight/ui/charts/plan_blocks.dart';
+import 'package:spendlight/ui/charts/chart_parts.dart';
+import 'package:spendlight/ui/drawing.dart';
+import 'package:spendlight/ui/money_tint.dart';
+import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/palette.dart';
 
 import '../../../tool/preview_test.dart' show loadFonts;
+import '../show.dart' show findIcon;
 import 'chart_samples.dart';
 
 void main() {
@@ -398,7 +402,7 @@ void main() {
       await tester.pumpWidget(
         chartPage(plan([part('A', 100000), part('B', 0)], unused: 50000)),
       );
-      expect(find.byIcon(Icons.flight_outlined), findsOneWidget);
+      expect(findIcon(AppIcon.plane), findsOneWidget);
       expect(find.text('Free'), findsOneWidget);
       expect(find.text('₹500'), findsOneWidget);
       await tester.pumpWidget(chartPage(plan([part('B', 0)])));
@@ -415,7 +419,7 @@ void main() {
           name: 'Needs',
           amount: 3463050,
           limit: 3000000,
-          color: Palette.night.need,
+          tint: MoneyTint.need,
           format: format,
         ),
       ),

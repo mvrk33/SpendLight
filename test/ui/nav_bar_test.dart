@@ -5,18 +5,14 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/nav_bar.dart';
 import 'package:spendlight/ui/text_styles.dart';
 
 import 'show.dart';
 
 void main() {
-  const icons = [
-    Icons.speed,
-    Icons.flag_outlined,
-    Icons.bar_chart,
-    Icons.history,
-  ];
+  const icons = [AppIcon.gauge, AppIcon.flag, AppIcon.bars, AppIcon.history];
   final add = find.byTooltip('Add expense');
 
   Widget page(
@@ -43,7 +39,7 @@ void main() {
     bottomNavigationBar: NavBar(
       tabs: [
         for (final (index, name) in names.indexed)
-          (icon: Icon(icons[index]), name: name),
+          (icon: icons[index], name: name),
       ],
       selected: selected,
       onSelected: onSelected ?? (_) {},

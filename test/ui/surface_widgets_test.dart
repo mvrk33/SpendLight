@@ -11,6 +11,7 @@ import 'package:spendlight/ui/cards.dart';
 import 'package:spendlight/ui/day_choice.dart';
 import 'package:spendlight/ui/empty_state.dart';
 import 'package:spendlight/ui/hero_page.dart';
+import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/list_row.dart';
 import 'package:spendlight/ui/money_format.dart';
 import 'package:spendlight/ui/palette.dart';
@@ -18,8 +19,10 @@ import 'package:spendlight/ui/pill.dart';
 import 'package:spendlight/ui/section_header.dart';
 import 'package:spendlight/ui/suggestion_card.dart';
 import 'package:spendlight/ui/theme.dart';
+import 'package:spendlight/ui/money_tint.dart';
 
 import '../../tool/preview_test.dart' show loadFonts;
+import 'show.dart';
 
 final _today = Day(2027, 4, 12);
 final _money = MoneyFormat('INR', const Locale('en', 'IN'));
@@ -35,18 +38,14 @@ Widget _everything(MoneyFormat money) => HeroPage(
   actions: [
     IconButton(
       onPressed: _nothing,
-      icon: const Icon(Icons.settings_outlined),
+      icon: const LineIcon(AppIcon.gear),
       tooltip: 'Settings',
     ),
   ],
   hero: Column(
     children: [
-      Pill.lamp('${money(123600)} a day for 19 days', amount: money(123600)),
-      const LinkButton(
-        'Change',
-        icon: Icon(Icons.edit_outlined),
-        onPressed: _nothing,
-      ),
+      Pill.lamp('${money(123600)} a day for 19 days', strong: money(123600)),
+      const LinkButton('Change', icon: AppIcon.pencil, onPressed: _nothing),
       const MainButton(
         'Set aside',
         kind: MainButtonKind.setAside,
@@ -55,8 +54,8 @@ Widget _everything(MoneyFormat money) => HeroPage(
     ],
   ),
   overlapping: SuggestionCard(
-    icon: const Icon(Icons.shopping_basket_outlined),
-    kind: TileKind.need,
+    icon: AppIcon.basket,
+    tint: MoneyTint.need,
     text: 'Groceries, about ${money(245000)}. Make it a fixed expense?',
     reason: 'Because you added this 3 months in a row.',
     accept: 'Make it fixed',
@@ -83,7 +82,7 @@ Widget _everything(MoneyFormat money) => HeroPage(
           onLink: _nothing,
           action: IconButton(
             onPressed: _nothing,
-            icon: const Icon(Icons.search_rounded),
+            icon: const LineIcon(AppIcon.search),
             tooltip: 'Search',
           ),
         ),
@@ -91,7 +90,7 @@ Widget _everything(MoneyFormat money) => HeroPage(
           isLit: true,
           children: [
             ListRow(
-              leading: const IconTile(icon: Icon(Icons.home_outlined)),
+              leading: const IconTile(AppIcon.home),
               title: 'A name that is much longer than there is room for',
               details: '15 April',
               amount: money(1154325050),
@@ -131,14 +130,14 @@ Widget _everything(MoneyFormat money) => HeroPage(
           lineStart: GroupedList.settingLine,
           children: [
             SwitchRow(
-              icon: Icon(Icons.visibility_off_outlined),
+              icon: AppIcon.eyeOff,
               title: 'Hide amounts',
               details: 'Shows dots instead of amounts',
               isOn: false,
               onChanged: _change,
             ),
             SettingRow(
-              icon: Icon(Icons.download_outlined),
+              icon: AppIcon.download,
               title: 'Backup and files',
               value: 'Last backup today',
               onTap: _nothing,
@@ -158,7 +157,7 @@ Widget _everything(MoneyFormat money) => HeroPage(
           ),
         ),
         const EmptyState(
-          icon: Icon(Icons.receipt_long_outlined),
+          icon: AppIcon.receipt,
           title: 'Nothing here yet',
           body: 'What you spend shows up here.',
           action: PillButton('Add a bill', onPressed: _nothing),
@@ -357,7 +356,7 @@ void main() {
     );
     await tester.tap(find.text('Yesterday'));
     expect(days, [Day(2027, 4, 11)]);
-    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.tap(findIcon(AppIcon.calendar));
     expect(opened, 1);
 
     await pump(tester, choice(Day(2027, 4, 3)));
@@ -371,7 +370,7 @@ void main() {
       tester,
       only(
         SuggestionCard(
-          icon: const Icon(Icons.home_outlined),
+          icon: AppIcon.home,
           text: 'Make it fixed?',
           reason: 'Three months in a row.',
           accept: 'Yes',
@@ -397,7 +396,7 @@ void main() {
     final size = tester.getSize(find.byType(PillButton));
     await pump(tester, pill(isDone: true));
     expect(tester.getSize(find.byType(PillButton)), size);
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(findIcon(AppIcon.check), findsOneWidget);
     await tester.tap(find.byType(PillButton));
     expect(taps, 0);
   });

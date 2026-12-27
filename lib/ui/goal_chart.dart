@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/goal_steps.dart';
 import '../l10n/app_localizations.dart';
 import 'dates.dart';
+import 'drawing.dart';
 import 'money_format.dart';
 import 'palette.dart';
 import 'text_styles.dart';
@@ -212,23 +212,10 @@ class _BarPainter extends CustomPainter {
     );
     canvas.drawRRect(bar, Paint()..color = colour);
     if (added <= 0) return;
-    // Stripes of 3 with 3 between them, at 45 degrees. The colours blend over
-    // a fraction of a pixel, or their edges would look torn.
-    final step = 6 * math.sqrt1_2;
     canvas
       ..save()
       ..clipRect(Rect.fromLTWH(0, 0, size.width, math.max(added, 2)))
-      ..drawRRect(
-        bar,
-        Paint()
-          ..shader = ui.Gradient.linear(
-            Offset.zero,
-            Offset(step, step),
-            [stripe, stripe, colour, colour, stripe],
-            const [0, 0.44, 0.52, 0.92, 1],
-            TileMode.repeated,
-          ),
-      )
+      ..drawRRect(bar, Paint()..shader = stripes(stripe, colour))
       ..restore();
   }
 

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'icons.dart';
 import 'palette.dart';
 
 /// One colour to choose, with its name below. The name says the same as the
@@ -33,7 +34,9 @@ class SwatchTile extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(width: 1.5, color: Palette.of(context).muted),
         ),
-        child: isChosen ? Icon(Icons.check, size: 20, color: check) : null,
+        child: isChosen
+            ? LineIcon(AppIcon.check, size: 18, stroke: 2.6, color: check)
+            : null,
       ),
     ),
   );
@@ -72,7 +75,14 @@ class SwatchTile extends StatelessWidget {
               ),
             ),
             if (isChosen)
-              Center(child: Icon(Icons.check, size: 20, color: palette.ink)),
+              Center(
+                child: LineIcon(
+                  AppIcon.check,
+                  size: 18,
+                  stroke: 2.6,
+                  color: palette.ink,
+                ),
+              ),
           ],
         ),
       ),
@@ -95,7 +105,7 @@ class SwatchTile extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(width: 1.5, color: Palette.of(context).muted),
         ),
-        child: Icon(Icons.add, size: 20, color: Palette.of(context).ink),
+        child: LineIcon(AppIcon.plus, size: 20, color: Palette.of(context).ink),
       ),
     ),
   );

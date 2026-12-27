@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'icons.dart';
 import 'large_text.dart';
 import 'palette.dart';
 import 'text_styles.dart';
@@ -149,7 +150,7 @@ class PillButton extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 Opacity(opacity: 0, alwaysIncludeSemantics: true, child: words),
-                const Icon(Icons.check_rounded, size: 20),
+                const LineIcon(AppIcon.check, size: 18, stroke: 2.6),
               ],
             ),
     );
@@ -164,8 +165,9 @@ class LinkButton extends StatelessWidget {
     this.label,
     this.icon,
     this.hasArrow = false,
-    this.colour,
-    this.weight,
+    this.color,
+    this.isQuiet = false,
+    this.start = 8,
     super.key,
   });
 
@@ -173,47 +175,55 @@ class LinkButton extends StatelessWidget {
 
   /// For a screen reader, when the words do not say what they are about.
   final String? label;
-  final Widget? icon;
+  final AppIcon? icon;
   final bool hasArrow;
 
   /// Another colour than that of links, such as mint for setting aside.
-  final Color? colour;
+  final Color? color;
 
-  /// Lighter than usual for what is less important than its neighbours.
-  final FontWeight? weight;
+  /// Softer than usual, for what is less important than its neighbours.
+  final bool isQuiet;
+
+  /// How far the words start from the edge that reacts to a touch.
+  final double start;
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => TextButton(
-    onPressed: onPressed,
-    style: ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
-      padding: const WidgetStatePropertyAll(
-        EdgeInsetsDirectional.only(start: 8, end: 8),
-      ),
-      foregroundColor: colour == null ? null : WidgetStatePropertyAll(colour),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icon case final icon?) ...[
-          IconTheme.merge(data: const IconThemeData(size: 18), child: icon),
-          const SizedBox(width: 4),
-        ],
-        Flexible(
-          child: Text(
-            text,
-            semanticsLabel: label,
-            style: TextStyle(fontWeight: weight),
-          ),
+  Widget build(BuildContext context) {
+    final color = this.color ?? (isQuiet ? Palette.of(context).muted : null);
+    return TextButton(
+      onPressed: onPressed,
+      style: ButtonStyle(
+        minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+        padding: WidgetStatePropertyAll(
+          EdgeInsetsDirectional.only(start: start, end: 8),
         ),
-        if (hasArrow) ...[
-          const SizedBox(width: 1),
-          const Icon(Icons.chevron_right_rounded, size: 20),
+        foregroundColor: color == null ? null : WidgetStatePropertyAll(color),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon case final icon?) ...[
+            LineIcon(icon, size: 18, stroke: icon == AppIcon.plus ? 2.2 : null),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              text,
+              semanticsLabel: label,
+              style: isQuiet
+                  ? const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500)
+                  : null,
+            ),
+          ),
+          if (hasArrow) ...[
+            const SizedBox(width: 3),
+            const LineIcon(AppIcon.next, size: 18),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// A round check, for a bill that is taken along or not.
@@ -266,7 +276,12 @@ class CheckCircle extends StatelessWidget {
                       ),
               ),
               child: isOn
-                  ? Icon(Icons.check_rounded, size: 20, color: palette.onCheck)
+                  ? LineIcon(
+                      AppIcon.check,
+                      size: 18,
+                      stroke: 2.6,
+                      color: palette.onCheck,
+                    )
                   : null,
             ),
           ),

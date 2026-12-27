@@ -1,40 +1,15 @@
-/// What the charts have in common: stripes, dashes, keys, and rows that say the
-/// same as a chart in words.
+/// What the charts have in common: titles, keys, and rows that say the same as a
+/// chart in words.
 library;
-
-import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../drawing.dart';
+import '../icons.dart';
 import '../money_text.dart';
 import '../palette.dart';
 import '../text_styles.dart';
-
-/// Shares [room] out by [parts], but gives none less than its [smallest]. What
-/// that takes comes from the others in proportion. The smallest sizes have to
-/// fit into the room.
-List<double> sizesFor(double room, List<int> parts, List<double> smallest) {
-  final raised = <int>{};
-  while (true) {
-    var left = room;
-    var sum = 0;
-    for (var i = 0; i < parts.length; i++) {
-      raised.contains(i) ? left -= smallest[i] : sum += parts[i];
-    }
-    final sizes = [
-      for (var i = 0; i < parts.length; i++)
-        raised.contains(i) ? smallest[i] : left * parts[i] / math.max(sum, 1),
-    ];
-    final short = [
-      for (var i = 0; i < parts.length; i++)
-        if (!raised.contains(i) && sizes[i] < smallest[i]) i,
-    ];
-    if (short.isEmpty) return sizes;
-    raised.addAll(short);
-  }
-}
 
 /// Lays out text the way [Text] would, to measure it or to paint it in a chart.
 @immutable
@@ -90,57 +65,6 @@ class Lettering {
 
   @override
   int get hashCode => Object.hash(_scaler, _direction, _isBold);
-}
-
-/// Stripes at 45 degrees, [on] pixels of [stripe] and [off] pixels of [ground].
-/// One gradient that repeats, so it costs no more than a plain colour.
-Paint stripes(
-  Offset start, {
-  required Color stripe,
-  required double on,
-  required double off,
-  Color ground = const Color(0x00000000),
-}) {
-  final step = (on + off) / math.sqrt2;
-  final turn = on / (on + off);
-  return Paint()
-    ..shader = ui.Gradient.linear(
-      start,
-      start + Offset(step, step),
-      [stripe, stripe, ground, ground],
-      [0, turn, turn, 1],
-      TileMode.repeated,
-    );
-}
-
-/// Draws [path] as dashes. They are stretched a little, so that a closed shape
-/// has no broken one where it ends.
-void drawDashes(
-  Canvas canvas,
-  Path path,
-  Color color, {
-  double width = 1.5,
-  double on = 3,
-  double off = 3,
-}) {
-  final dashes = Path();
-  for (final line in path.computeMetrics()) {
-    final count = math.max(1, (line.length / (on + off)).round());
-    final step = line.length / count;
-    for (var i = 0; i < count; i++) {
-      dashes.addPath(
-        line.extractPath(i * step, i * step + step * on / (on + off)),
-        Offset.zero,
-      );
-    }
-  }
-  canvas.drawPath(
-    dashes,
-    Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width,
-  );
 }
 
 /// The small square that tells what a colour or an outline stands for.
@@ -216,40 +140,6 @@ class ChartTitle extends StatelessWidget {
   );
 }
 
-/// A sentence in which the amounts stand out.
-class ChartSentence extends StatelessWidget {
-  const ChartSentence(this.text, {this.amounts = const [], super.key});
-
-  final String text;
-
-  /// As they are written in [text].
-  final List<String> amounts;
-
-  @override
-  Widget build(BuildContext context) {
-    final styles = TextStyles.of(context);
-    final spans = <TextSpan>[];
-    var from = 0;
-    for (final amount in amounts) {
-      final at = text.indexOf(amount, from);
-      if (at < 0) continue;
-      spans
-        ..add(TextSpan(text: text.substring(from, at)))
-        ..add(
-          TextSpan(
-            text: amount,
-            style: styles.inText.copyWith(
-              fontVariations: const [FontVariation.width(110)],
-            ),
-          ),
-        );
-      from = at + amount.length;
-    }
-    spans.add(TextSpan(text: text.substring(from)));
-    return Text.rich(TextSpan(children: spans), style: styles.bodySoft);
-  }
-}
-
 /// One line of a chart in words: a name and an amount that move under each other
 /// when they do not fit, and what there is to say about them.
 class ChartRow extends StatelessWidget {
@@ -266,8 +156,7 @@ class ChartRow extends StatelessWidget {
   final String amount;
   final String? note;
 
-  /// Its colour and size are set here.
-  final Widget? icon;
+  final AppIcon? icon;
   final VoidCallback? onTap;
 
   @override
@@ -287,10 +176,7 @@ class ChartRow extends StatelessWidget {
               children: [
                 if (icon case final icon?)
                   ExcludeSemantics(
-                    child: IconTheme.merge(
-                      data: IconThemeData(size: 24, color: palette.muted),
-                      child: icon,
-                    ),
+                    child: LineIcon(icon, size: 24, color: palette.muted),
                   ),
                 Expanded(
                   child: Column(

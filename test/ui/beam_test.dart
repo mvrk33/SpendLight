@@ -2,9 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/beam.dart';
+import 'package:spendlight/ui/limit_bar.dart';
 import 'package:spendlight/ui/money_format.dart';
 import 'package:spendlight/ui/palette.dart';
 import 'package:spendlight/ui/theme.dart';
+import 'package:spendlight/ui/money_tint.dart';
 
 import 'sample_month.dart';
 
@@ -159,7 +161,7 @@ void main() {
       tester,
       Column(
         children: [
-          for (final part in BeamPart.values)
+          for (final tint in MoneyTint.values)
             for (final (share, isOver) in [
               (-1.0, false),
               (0.0, false),
@@ -168,7 +170,7 @@ void main() {
               (1.0001, true),
               (900.0, true),
             ])
-              PatternBar(part: part, share: share, isOver: isOver),
+              PatternBar(tint: tint, share: share, isOver: isOver),
         ],
       ),
     );

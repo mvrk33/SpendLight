@@ -36,6 +36,9 @@
   available, and an accent only ever marks what can be pressed or is chosen.
 - Every page starts with a hero that is dark in both themes. Whatever is inside
   stands in `HeroColours` and takes its colours from there, never from the page.
+  `HeroPage` does this for every page, and `GoalPage` for a goal.
+- What a shared widget looks like is drawn by `flutter test tool/gallery_test.dart`
+  to `build/gallery`, in dark and light. Look there after a change in `lib/ui`.
 - How the app is arranged is read forgivingly: what is unknown or damaged is left
   out. What money is counted by, such as the calendar, is read strictly.
 - Pages scroll on beneath the bar, so each one ends with `roomBelow(context)`

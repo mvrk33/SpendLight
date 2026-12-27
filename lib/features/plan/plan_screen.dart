@@ -10,7 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
 import '../../state/limits.dart';
 import '../../state/providers.dart';
-import '../../ui/limit_tile.dart';
+import '../../ui/limit_bar.dart';
 import '../../ui/money_format.dart';
 import '../../ui/move_handle.dart';
 import '../../ui/nav_bar.dart';
@@ -268,16 +268,19 @@ class _Budget extends StatelessWidget {
           ),
         ),
         for (final line in limitLines(texts, data, summary))
-          LimitTile(
-            name: line.name,
-            amount: line.amount,
-            limit: line.limit,
-            part: line.part,
-            canBeOver: line.canBeOver,
-            format: format,
-            onTap: line.categoryId == null
-                ? null
-                : () => context.push('/budget/category/${line.categoryId}'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: LimitBar(
+              name: line.name,
+              amount: line.amount,
+              limit: line.limit,
+              tint: line.tint,
+              canBeOver: line.canBeOver,
+              format: format,
+              onTap: line.categoryId == null
+                  ? null
+                  : () => context.push('/budget/category/${line.categoryId}'),
+            ),
           ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),

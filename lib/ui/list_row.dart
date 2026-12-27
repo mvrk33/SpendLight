@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'cards.dart';
+import 'icons.dart';
 import 'large_text.dart';
 import 'money_text.dart';
 import 'palette.dart';
@@ -93,7 +94,7 @@ class SettingRow extends StatelessWidget {
     super.key,
   });
 
-  final Widget icon;
+  final AppIcon icon;
   final String title;
   final String? details;
   final String? value;
@@ -133,7 +134,7 @@ class SwitchRow extends StatelessWidget {
     super.key,
   });
 
-  final Widget? icon;
+  final AppIcon? icon;
   final String title;
   final String? details;
   final bool isOn;
@@ -173,24 +174,18 @@ class RowArrow extends StatelessWidget {
   const RowArrow({super.key});
 
   @override
-  Widget build(BuildContext context) => Icon(
-    Icons.chevron_right_rounded,
-    size: 22,
-    color: Palette.of(context).quiet,
-  );
+  Widget build(BuildContext context) =>
+      LineIcon(AppIcon.next, size: 20, color: Palette.of(context).quiet);
 }
 
 class _SettingIcon extends StatelessWidget {
   const _SettingIcon(this.icon);
 
-  final Widget icon;
+  final AppIcon icon;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: IconTheme.merge(
-      data: IconThemeData(size: 24, color: Palette.of(context).link),
-      child: icon,
-    ),
+    child: LineIcon(icon, size: 24, color: Palette.of(context).link),
   );
 }
 

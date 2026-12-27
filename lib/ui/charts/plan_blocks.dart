@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../drawing.dart';
+import '../icons.dart';
 import '../lamp_colours.dart';
 import '../large_text.dart';
 import '../money_format.dart';
@@ -13,7 +15,7 @@ import 'chart_parts.dart';
 /// What one goal gets out of the monthly amount.
 typedef PlanPart = ({
   String name,
-  Widget icon,
+  AppIcon icon,
   int amount,
 
   /// It needs more this month than it gets.
@@ -193,13 +195,7 @@ class PlanBlocks extends StatelessWidget {
                     onTap: part.onTap,
                     child: words(
                       format(part.amount),
-                      IconTheme.merge(
-                        data: const IconThemeData(
-                          size: 20,
-                          color: PlanColours.ink,
-                        ),
-                        child: part.icon,
-                      ),
+                      LineIcon(part.icon, size: 20, color: PlanColours.ink),
                     ),
                   ),
                 if (rest.isNotEmpty)
@@ -247,13 +243,7 @@ class _GroundPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) => canvas.drawRect(
     Offset.zero & size,
     isStriped
-        ? stripes(
-            Offset.zero,
-            stripe: color,
-            ground: PlanColours.stripe,
-            on: 5,
-            off: 5,
-          )
+        ? (Paint()..shader = stripes(color, PlanColours.stripe, on: 5, off: 5))
         : (Paint()..color = color),
   );
 

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../ui/icons.dart';
 import '../../ui/palette.dart';
 
 /// Says where something ended up after it was moved, for people who do not see
@@ -31,7 +32,7 @@ class ArrangeRow extends StatelessWidget {
 
   final String name;
   final String? hint;
-  final IconData? icon;
+  final AppIcon? icon;
   final List<Widget> controls;
 
   @override
@@ -43,7 +44,7 @@ class ArrangeRow extends StatelessWidget {
     final label = Row(
       spacing: 16,
       children: [
-        if (icon != null) Icon(icon, color: Palette.of(context).ink),
+        if (icon != null) LineIcon(icon, color: Palette.of(context).ink),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

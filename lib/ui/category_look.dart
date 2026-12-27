@@ -1,6 +1,7 @@
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 import 'icons.dart';
+import 'money_tint.dart';
 
 String categoryName(Texts texts, {String? name, String? builtIn}) =>
     name ??
@@ -61,13 +62,13 @@ AppIcon categoryIcon({String? icon, String? builtIn}) =>
 const _neutral = {'cash', 'cardBill', 'other'};
 
 /// The tint of the tile of a category. Without a [bucket] it is neutral.
-TileTint categoryTint({Bucket? bucket, String? builtIn}) =>
+MoneyTint categoryTint({Bucket? bucket, String? builtIn}) =>
     _neutral.contains(builtIn)
-    ? TileTint.neutral
+    ? MoneyTint.neutral
     : switch (bucket) {
-        Bucket.need => TileTint.need,
-        Bucket.want => TileTint.want,
-        null => TileTint.neutral,
+        Bucket.need => MoneyTint.need,
+        Bucket.want => MoneyTint.want,
+        null => MoneyTint.neutral,
       };
 
 /// For screen readers, and shown on a long press.

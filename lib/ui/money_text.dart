@@ -10,7 +10,7 @@ class MoneyText extends StatelessWidget {
   const MoneyText(
     this.text, {
     this.style,
-    this.strong,
+    this.strong = const [],
     this.textAlign,
     super.key,
   });
@@ -18,8 +18,9 @@ class MoneyText extends StatelessWidget {
   final String text;
   final TextStyle? style;
 
-  /// The amount within [text] that stands out, written the same way.
-  final String? strong;
+  /// The amounts within [text] that stand out, in their order and written the
+  /// same way.
+  final List<String> strong;
   final TextAlign? textAlign;
 
   @override
@@ -27,30 +28,29 @@ class MoneyText extends StatelessWidget {
     final label = text.contains(hiddenAmount)
         ? text.replaceAll(hiddenAmount, Texts.of(context).amountHidden)
         : null;
-    final strong = this.strong ?? '';
-    final at = strong.isEmpty ? -1 : text.indexOf(strong);
-    if (at < 0) {
-      return Text(
-        text,
-        style: style,
-        textAlign: textAlign,
-        semanticsLabel: label,
-      );
+    final bold = TextStyles.of(context).inText.stretched(110);
+    final parts = <TextSpan>[];
+    var from = 0;
+    for (final amount in strong) {
+      final at = amount.isEmpty ? -1 : text.indexOf(amount, from);
+      if (at < 0) continue;
+      parts
+        ..add(TextSpan(text: text.substring(from, at)))
+        ..add(TextSpan(text: amount, style: bold));
+      from = at + amount.length;
     }
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: text.substring(0, at)),
-          TextSpan(
-            text: strong,
-            style: TextStyles.of(context).inText.stretched(110),
-          ),
-          TextSpan(text: text.substring(at + strong.length)),
-        ],
-      ),
-      style: style,
-      textAlign: textAlign,
-      semanticsLabel: label,
-    );
+    return parts.isEmpty
+        ? Text(text, style: style, textAlign: textAlign, semanticsLabel: label)
+        : Text.rich(
+            TextSpan(
+              children: [
+                ...parts,
+                TextSpan(text: text.substring(from)),
+              ],
+            ),
+            style: style,
+            textAlign: textAlign,
+            semanticsLabel: label,
+          );
   }
 }

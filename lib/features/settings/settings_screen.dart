@@ -3,6 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/backup/cloud/cloud_backup.dart';
+import '../../domain/about.dart';
+import '../../domain/calendar.dart';
+import '../../domain/layout_prefs.dart';
+import '../../domain/look.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/cloud.dart';
 import '../../state/layout.dart';
 import '../../state/lock.dart';
@@ -10,13 +15,9 @@ import '../../state/providers.dart';
 import '../../state/reminders.dart';
 import '../../ui/colour_names.dart';
 import '../../ui/dates.dart';
+import '../../ui/icons.dart';
 import '../../ui/palette_for.dart';
 import '../../ui/tab_look.dart';
-import '../../domain/about.dart';
-import '../../domain/calendar.dart';
-import '../../domain/layout_prefs.dart';
-import '../../domain/look.dart';
-import '../../l10n/app_localizations.dart';
 
 String startDayName(Texts texts, StartDay day) =>
     day.isLast ? texts.monthStartLast : texts.monthStartDay(day.day);
@@ -45,10 +46,10 @@ class SettingsScreen extends ConsumerWidget {
       String name,
       VoidCallback onTap, {
       String? hint,
-      IconData? icon,
+      AppIcon? icon,
     }) => ListTile(
       onTap: onTap,
-      leading: icon == null ? null : Icon(icon),
+      leading: icon == null ? null : LineIcon(icon),
       title: Text(name, style: styles.bodyLarge),
       subtitle: hint == null ? null : Text(hint, style: styles.labelMedium),
       trailing: const Icon(Icons.chevron_right),

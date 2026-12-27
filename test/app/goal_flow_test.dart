@@ -294,7 +294,7 @@ void main() {
     expect(find.text('30% of your salary'), findsOneWidget);
     await type(tester, 'Wants', '15,000');
     await tapText(tester, 'Save');
-    expect(find.text('₹5,000 over ₹15,000'), findsOneWidget);
+    expect(find.text('₹20,000 of ₹15,000'), findsOneWidget);
     // Savings and the monthly amount for goals are one number.
     expect(find.text('₹12,000 a month for goals'), findsOneWidget);
     expect(await left(), 4000000);

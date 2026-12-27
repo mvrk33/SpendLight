@@ -79,6 +79,8 @@
   "salaryNotReceived": "Includes salary not received yet",
   "addSalaryHint": "Add your salary to see what is left to spend.",
   "addSalary": "Add salary",
+  "partFixed": "Fixed",
+  "partSpent": "Spent",
   "beamFixed": "Fixed {amount}",
   "@beamFixed": {
     "placeholders": {
@@ -1218,17 +1220,6 @@
     "placeholders": {
       "percent": {
         "type": "int"
-      }
-    }
-  },
-  "limitOver": "{amount} over {limit}",
-  "@limitOver": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "limit": {
-        "type": "String"
       }
     }
   },

@@ -360,6 +360,18 @@ abstract class Texts {
   /// **'Add salary'**
   String get addSalary;
 
+  /// No description provided for @partFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get partFixed;
+
+  /// No description provided for @partSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get partSpent;
+
   /// No description provided for @beamFixed.
   ///
   /// In en, this message translates to:
@@ -2939,12 +2951,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'{percent}% of your salary'**
   String percentOfPay(int percent);
-
-  /// No description provided for @limitOver.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} over {limit}'**
-  String limitOver(String amount, String limit);
 
   /// No description provided for @payFrom.
   ///

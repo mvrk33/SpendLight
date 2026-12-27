@@ -43,12 +43,40 @@ class AngledGradient extends LinearGradient {
     final way = Offset(math.sin(angle), -math.cos(angle));
     final half =
         way * ((rect.width * way.dx).abs() + (rect.height * way.dy).abs()) / 2;
+    final places =
+        stops ??
+        [for (var i = 0; i < colors.length; i++) i / (colors.length - 1)];
+    const steps = 6;
     return ui.Gradient.linear(
       rect.center - half,
       rect.center + half,
-      colors,
-      stops ??
-          [for (var i = 0; i < colors.length; i++) i / (colors.length - 1)],
+      [
+        colors.first,
+        for (var i = 1; i < colors.length; i++)
+          for (var step = 1; step <= steps; step++)
+            _between(colors[i - 1], colors[i], step / steps),
+      ],
+      [
+        places.first,
+        for (var i = 1; i < places.length; i++)
+          for (var step = 1; step <= steps; step++)
+            ui.lerpDouble(places[i - 1], places[i], step / steps)!,
+      ],
+    );
+  }
+
+  /// Colours that differ in strength mix as in the design: the stronger one
+  /// counts more. Otherwise gold turns grey on its way to a faint blue.
+  static Color _between(Color a, Color b, double t) {
+    final alpha = ui.lerpDouble(a.a, b.a, t)!;
+    if (alpha == 0) return b.withValues(alpha: 0);
+    double mix(double x, double y) =>
+        ui.lerpDouble(x * a.a, y * b.a, t)! / alpha;
+    return Color.from(
+      alpha: alpha,
+      red: mix(a.r, b.r),
+      green: mix(a.g, b.g),
+      blue: mix(a.b, b.b),
     );
   }
 
@@ -79,12 +107,16 @@ class GradientEdge extends ShapeBorder {
     if (rect.isEmpty) return;
     final outline = _outline(rect);
     if (wash case final wash?) {
-      canvas.drawRRect(outline, Paint()..shader = wash.createShader(rect));
+      canvas.drawRRect(
+        outline.deflate(1),
+        Paint()..shader = wash.createShader(rect),
+      );
     }
     canvas.drawRRect(
       outline.deflate(0.5),
       Paint()
         ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
         ..shader = edge.createShader(rect),
     );
   }
@@ -110,7 +142,10 @@ class GradientEdge extends ShapeBorder {
     Rect rect,
     Paint paint, {
     TextDirection? textDirection,
-  }) => canvas.drawRRect(_outline(rect), paint);
+  }) =>
+      // The line lies beside the fill and not on it, or it would hardly show on
+      // a white card.
+      canvas.drawRRect(_outline(rect).deflate(1), paint);
 
   @override
   ShapeBorder scale(double t) =>
@@ -267,6 +302,19 @@ final goldBeamGlow = [
     color: LampColours.beamGlowWide,
   ),
 ];
+
+/// The round haze behind the gold of an arc or a bar. The gold itself draws it,
+/// so that it is there exactly as long as there is money left.
+void paintHalo(Canvas canvas, Rect place, {double strength = 1}) =>
+    canvas.drawOval(
+      place,
+      Paint()
+        ..color = Color.fromRGBO(0, 0, 0, strength)
+        ..shader = const RadialGradient(
+          colors: LampColours.halo,
+          stops: LampColours.haloStops,
+        ).createShader(place),
+    );
 
 /// The cool light in the top corner, as wide on every phone.
 void _paintSky(Canvas canvas, Rect rect, Color sky) {

@@ -7,11 +7,13 @@ import 'package:spendlight/domain/month_rules.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/category_look.dart';
 import 'package:spendlight/ui/charts/day_by_day.dart';
-import 'package:spendlight/ui/charts/limit_bar.dart';
+import 'package:spendlight/ui/limit_bar.dart';
 import 'package:spendlight/ui/charts/money_blocks.dart';
 import 'package:spendlight/ui/charts/plan_blocks.dart';
 import 'package:spendlight/ui/charts/six_months.dart';
+import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/money_format.dart';
+import 'package:spendlight/ui/money_tint.dart';
 import 'package:spendlight/ui/palette.dart';
 import 'package:spendlight/ui/surfaces.dart';
 import 'package:spendlight/ui/theme.dart';
@@ -162,7 +164,7 @@ const order = [
   'loans',
 ];
 
-Widget iconOf(String? id) => Icon(categoryIcon(builtIn: id));
+AppIcon iconOf(String? id) => categoryIcon(builtIn: id);
 
 /// One chart on a card or, with [isHero], in a hero, as on its page.
 Widget chartPage(
@@ -242,7 +244,7 @@ PlanPart part(
   VoidCallback? onTap,
 }) => (
   name: name,
-  icon: const Icon(Icons.flight_outlined),
+  icon: AppIcon.plane,
   amount: amount,
   isShort: isShort,
   onTap: onTap ?? () {},
@@ -296,7 +298,7 @@ Widget everything({MoneyFormat? money, bool asTable = false}) => Builder(
               name: 'Needs',
               amount: 3463050,
               limit: 3000000,
-              color: Palette.of(context).need,
+              tint: MoneyTint.need,
               format: money ?? format,
               onTap: () {},
             ),
@@ -304,7 +306,7 @@ Widget everything({MoneyFormat? money, bool asTable = false}) => Builder(
               name: 'Wants',
               amount: 195900,
               limit: 1800000,
-              color: Palette.of(context).want,
+              tint: MoneyTint.want,
               format: money ?? format,
             ),
           ],

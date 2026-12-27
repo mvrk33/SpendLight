@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
-import 'lamp_colours.dart';
+import 'icons.dart';
 import 'palette.dart';
 import 'surfaces.dart';
 import 'text_styles.dart';
@@ -24,8 +24,7 @@ class HeroPage extends StatefulWidget {
     this.actions = const [],
     this.leading,
     this.hero,
-    this.space = 14,
-    this.halo,
+    this.space = 12,
     this.scene,
     this.folded,
     this.overlapping,
@@ -36,10 +35,8 @@ class HeroPage extends StatefulWidget {
     super.key,
   });
 
-  /// The haze behind the gold of the month, and behind that of a new month, from
-  /// the middle of the page and the top of [hero].
-  static const monthHalo = Rect.fromLTWH(5, -26, 250, 250);
-  static const newMonthHalo = Rect.fromLTWH(1, -26, 230, 230);
+  /// No wider than this, on a tablet.
+  static const widest = 720.0;
 
   final String title;
 
@@ -59,12 +56,9 @@ class HeroPage extends StatefulWidget {
   /// Between the end of [hero] and the end of the ink.
   final double space;
 
-  /// Where the warm haze lies, while there is gold for it to come from.
-  final Rect? halo;
-
   /// A picture over the whole ink, from the top of the phone, such as the
-  /// sunset of a trip. The page rounds its corners.
-  final CustomPainter? scene;
+  /// sunset of a trip.
+  final HeroScene? scene;
 
   /// The short form of [hero]. It slides out below the title row while the hero
   /// leaves the screen.
@@ -97,10 +91,20 @@ class HeroPage extends StatefulWidget {
   State<HeroPage> createState() => _HeroPageState();
 }
 
+/// Paints the ink of a [HeroPage]. The page rounds its corners.
+abstract class HeroScene {
+  const HeroScene();
+
+  /// Tells when to paint again.
+  Listenable? get repaint;
+
+  /// [size] is the whole ink from the top of the phone. The hero begins at
+  /// [top], below the row with the title.
+  void paint(Canvas canvas, Size size, double top);
+}
+
 class _HeroPageState extends State<HeroPage>
     with SingleTickerProviderStateMixin {
-  static const _widest = 720.0;
-
   final _page = GlobalKey();
   final _header = GlobalKey();
   final _content = GlobalKey();
@@ -162,11 +166,7 @@ class _HeroPageState extends State<HeroPage>
     final palette = Palette.of(context);
     final hasBack =
         widget.leading != null || (ModalRoute.canPopOf(context) ?? false);
-    final ground = _Ground(
-      palette: palette,
-      scene: widget.scene,
-      halo: widget.halo,
-    );
+    final ground = _Ground(palette: palette, scene: widget.scene);
 
     return AnnotatedRegion(
       value: barIconsFor(palette.hero),
@@ -185,7 +185,10 @@ class _HeroPageState extends State<HeroPage>
                 : _Footer(child: widget.footer!),
             body: LayoutBuilder(
               builder: (context, box) {
-                final side = math.max((box.maxWidth - _widest) / 2, 0.0);
+                final side = math.max(
+                  (box.maxWidth - HeroPage.widest) / 2,
+                  0.0,
+                );
                 final fades = widget.footer == null && hasBack;
                 return Stack(
                   fit: StackFit.expand,
@@ -211,8 +214,14 @@ class _HeroPageState extends State<HeroPage>
                                 MediaQuery.paddingOf(context).bottom +
                                     (fades ? 52 : 24),
                               ),
-                              sliver: SliverMainAxisGroup(
-                                slivers: widget.slivers,
+                              // What is in it need not keep clear of the bar
+                              // a second time.
+                              sliver: MediaQuery.removePadding(
+                                context: context,
+                                removeBottom: true,
+                                child: SliverMainAxisGroup(
+                                  slivers: widget.slivers,
+                                ),
                               ),
                             ),
                           ],
@@ -273,9 +282,13 @@ class _HeroPageState extends State<HeroPage>
                 child: ClipRect(
                   child: ValueListenableBuilder(
                     valueListenable: _fold,
-                    builder: (context, fold, child) => FractionalTranslation(
-                      translation: Offset(0, _slideOf(fold) - 1),
-                      child: child,
+                    // Not even its light is there before it comes out.
+                    builder: (context, fold, child) => Opacity(
+                      opacity: _slideOf(fold) > 0 ? 1 : 0,
+                      child: FractionalTranslation(
+                        translation: Offset(0, _slideOf(fold) - 1),
+                        child: child,
+                      ),
                     ),
                     child: KeyedSubtree(key: _folded, child: folded),
                   ),
@@ -365,26 +378,17 @@ class _Fold extends InheritedWidget {
 /// What a hero stands on. The part that scrolls and the title row that stays
 /// both draw it, so that no seam shows between them.
 class _Ground {
-  const _Ground({
-    required this.palette,
-    required this.scene,
-    required this.halo,
-  });
+  const _Ground({required this.palette, required this.scene});
 
   final Palette palette;
-  final CustomPainter? scene;
-  final Rect? halo;
+  final HeroScene? scene;
 
-  /// [top] is where the hero begins, below the title row.
-  /// [warmth] dims the haze.
-  void paint(
-    Canvas canvas,
-    Size size, {
-    required double top,
-    double warmth = 1,
-  }) {
+  /// [top] is where the hero begins, below the title row. [veil] darkens a
+  /// picture, so that the title is readable on every part of it.
+  void paint(Canvas canvas, Size size, {required double top, double veil = 0}) {
     HeroPainter(palette).paint(canvas, size);
-    if (scene == null && halo == null) return;
+    final scene = this.scene;
+    if (scene == null) return;
     canvas.save();
     if (!palette.isDark) {
       const corner = Radius.circular(Radii.hero);
@@ -396,17 +400,11 @@ class _Ground {
         ),
       );
     }
-    scene?.paint(canvas, size);
-    if (halo case final halo?) {
-      final place = halo.shift(Offset(size.width / 2, top));
-      canvas.drawOval(
-        place,
-        Paint()
-          ..color = Color.fromRGBO(0, 0, 0, warmth)
-          ..shader = const RadialGradient(
-            colors: LampColours.halo,
-            stops: LampColours.haloStops,
-          ).createShader(place),
+    scene.paint(canvas, size, top);
+    if (veil > 0) {
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()..color = palette.hero.background.withValues(alpha: veil),
       );
     }
     canvas.restore();
@@ -421,7 +419,7 @@ class _ScrollingGround extends CustomPainter {
     required this.header,
     required this.below,
     required this.pulled,
-  }) : super(repaint: Listenable.merge([pulled, ground.scene]));
+  }) : super(repaint: Listenable.merge([pulled, ground.scene?.repaint]));
 
   final _Ground ground;
   final GlobalKey header;
@@ -457,7 +455,7 @@ class _HeaderGround extends CustomPainter {
     required this.below,
     required this.offset,
     required this.fold,
-  }) : super(repaint: Listenable.merge([offset, fold, ground.scene]));
+  }) : super(repaint: Listenable.merge([offset, fold, ground.scene?.repaint]));
 
   final _Ground ground;
   final GlobalKey page;
@@ -490,8 +488,7 @@ class _HeaderGround extends CustomPainter {
       canvas,
       Size(size.width, math.max(whole, left)),
       top: size.height,
-      // The gold it comes from has gone as well.
-      warmth: 1 - _slideOf(fold.value),
+      veil: 0.55 * math.min(offset.value / 40, 1),
     );
     canvas.restore();
 
@@ -589,7 +586,7 @@ class _BackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     onPressed: () => Navigator.maybePop(context),
-    icon: const Icon(Icons.arrow_back_rounded),
+    icon: const LineIcon(AppIcon.back),
     tooltip: Texts.of(context).back,
   );
 }
@@ -612,7 +609,7 @@ class _Footer extends StatelessWidget {
         alignment: Alignment.bottomCenter,
         heightFactor: 1,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
+          constraints: const BoxConstraints(maxWidth: HeroPage.widest),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
             child: child,

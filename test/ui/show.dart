@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
+import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/palette.dart';
 import 'package:spendlight/ui/theme.dart';
 
@@ -39,6 +40,10 @@ Future<void> show(
   );
   await tester.pumpAndSettle();
 }
+
+/// Finds an icon of the app, the way `find.byIcon` finds those of Material.
+Finder findIcon(AppIcon icon) =>
+    find.byWidgetPredicate((w) => w is LineIcon && w.icon == icon);
 
 Future<void> expectAccessible(WidgetTester tester) async {
   expect(tester.takeException(), isNull);

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/ui/app_page.dart';
+import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/keypad.dart';
 import 'package:spendlight/ui/pin_pad.dart';
 import 'package:spendlight/ui/sheet.dart';
@@ -25,7 +26,7 @@ void main() {
       await tester.tapAt(one.centerRight + const Offset(2, 0));
       await tester.tapAt(one.bottomCenter + const Offset(0, 4));
       await tester.tap(find.widgetWithText(InkWell, '.'));
-      await tester.tap(find.byIcon(Icons.backspace_outlined));
+      await tester.tap(findIcon(AppIcon.backspace));
       expect(typed, ['1', '4', '.', '<']);
     });
 
@@ -101,7 +102,7 @@ void main() {
         for (final digit in ['1', '2', '3']) {
           await tester.tap(find.text(digit));
         }
-        await tester.tap(find.byIcon(Icons.backspace_outlined));
+        await tester.tap(findIcon(AppIcon.backspace));
         await tester.pumpAndSettle();
         expect(counts, [1, 2, 3, 2]);
         expect(dots(tester).where((d) => d.color!.a == 1), hasLength(2));
@@ -148,7 +149,7 @@ void main() {
       tester,
     ) async {
       await show(tester, pad());
-      expect(find.byIcon(Icons.fingerprint), findsNothing);
+      expect(findIcon(AppIcon.fingerprint), findsNothing);
       var asked = 0;
       await show(tester, pad(onBiometrics: () => asked++));
       await tester.tap(find.bySemanticsLabel('Use fingerprint or face'));

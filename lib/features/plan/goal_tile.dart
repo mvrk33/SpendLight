@@ -4,12 +4,13 @@ import '../../data/stores/goal_store.dart';
 import '../../domain/goal_plan.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
-import '../../ui/money_text.dart';
-import '../../ui/beam.dart';
 import '../../ui/dates.dart';
 import '../../ui/goal_look.dart';
 import '../../ui/icons.dart';
+import '../../ui/limit_bar.dart';
 import '../../ui/money_format.dart';
+import '../../ui/money_text.dart';
+import '../../ui/money_tint.dart';
 
 /// What the plan means for a goal, in one sentence.
 String goalSentence(
@@ -69,7 +70,7 @@ class GoalTile extends StatelessWidget {
         children: [
           const SizedBox(height: 4),
           PatternBar(
-            part: BeamPart.goals,
+            tint: MoneyTint.saving,
             share: format.isHidden ? 0 : view.saved / view.goal.target,
           ),
           const SizedBox(height: 4),

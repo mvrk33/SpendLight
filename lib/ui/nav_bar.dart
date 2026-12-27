@@ -4,13 +4,13 @@ import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'icons.dart';
 import 'palette.dart';
 import 'surfaces.dart';
 import 'text_styles.dart';
 
-/// One place in the bar. The [icon] is 24 large and takes its colour from the
-/// [IconTheme].
-typedef NavTab = ({Widget icon, String name});
+/// One place in the bar.
+typedef NavTab = ({AppIcon icon, String name});
 
 /// How much a page leaves free below its last line, so that it can be scrolled
 /// clear of the bar. Pages without the bar get the usual end of a page.
@@ -103,7 +103,7 @@ class NavBar extends StatelessWidget {
               minimumSize: WidgetStatePropertyAll(Size(64, _height)),
             ),
             onPressed: onAdd,
-            icon: const Icon(Icons.add_rounded, size: 28),
+            icon: const LineIcon(AppIcon.plus, size: 28, stroke: 2.4),
             label: Text(Texts.of(context).add),
           ),
         ),
@@ -279,10 +279,7 @@ class _Tab extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 1,
             children: [
-              IconTheme(
-                data: IconThemeData(size: 24, color: style.color),
-                child: tab.icon,
-              ),
+              LineIcon(tab.icon, size: 24, color: style.color),
               Text(
                 tab.name,
                 semanticsLabel: '${tab.name}\n$place',
@@ -309,11 +306,13 @@ class _AddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton.filled(
     onPressed: onPressed,
-    style: const ButtonStyle(
-      fixedSize: WidgetStatePropertyAll(Size.square(NavBar._height)),
-      padding: WidgetStatePropertyAll(EdgeInsets.zero),
+    style: ButtonStyle(
+      fixedSize: const WidgetStatePropertyAll(Size.square(NavBar._height)),
+      padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+      // Otherwise the colour of icons on a page wins over that of the button.
+      foregroundColor: WidgetStatePropertyAll(Palette.of(context).onAccent),
     ),
-    icon: const Icon(Icons.add_rounded, size: 32),
+    icon: const LineIcon(AppIcon.plus, size: 28, stroke: 2.4),
     tooltip: Texts.of(context).add,
   );
 }

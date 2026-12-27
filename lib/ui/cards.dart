@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/models.dart';
 import 'palette.dart';
 import 'surfaces.dart';
 
@@ -215,77 +214,4 @@ class _Corners extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_Corners old) => old.radius != radius;
-}
-
-/// What the colour of an [IconTile] says. It never says it alone: the name is
-/// always next to it.
-enum TileKind {
-  need,
-  want,
-  saving,
-  plain;
-
-  /// Categories that are neither, such as cash, are plain.
-  static TileKind of(Bucket? bucket) => switch (bucket) {
-    Bucket.need => need,
-    Bucket.want => want,
-    null => plain,
-  };
-
-  Color fill(Palette palette) => switch (this) {
-    need => palette.needTile,
-    want => palette.wantTile,
-    saving => palette.savingTile,
-    plain => palette.field,
-  };
-
-  Color ink(Palette palette) => switch (this) {
-    need => palette.needInk,
-    want => palette.wantInk,
-    saving => palette.savingInk,
-    plain => palette.muted,
-  };
-}
-
-/// An icon on a small tile, in front of a name. The icon gets its size and
-/// colour from here.
-class IconTile extends StatelessWidget {
-  const IconTile({
-    required this.icon,
-    this.kind = TileKind.plain,
-    this.size = 38,
-    super.key,
-  });
-
-  final Widget icon;
-  final TileKind kind;
-
-  /// 38 in rows. 46 above the name of a category, or 42 on small phones.
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = Palette.of(context);
-    final isLarge = size > 40;
-    return ExcludeSemantics(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: kind.fill(palette),
-          borderRadius: BorderRadius.circular(
-            isLarge ? Radii.categoryTile : Radii.iconTile,
-          ),
-        ),
-        child: SizedBox.square(
-          dimension: size,
-          child: IconTheme.merge(
-            data: IconThemeData(
-              size: isLarge ? 24 : 22,
-              color: kind.ink(palette),
-            ),
-            child: Center(child: icon),
-          ),
-        ),
-      ),
-    );
-  }
 }

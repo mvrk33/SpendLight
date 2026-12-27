@@ -11,11 +11,13 @@ import 'package:spendlight/domain/layout_prefs.dart';
 import 'package:spendlight/domain/look.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/ui/colour_math.dart';
+import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/keypad.dart';
-import 'package:spendlight/ui/limit_tile.dart';
+import 'package:spendlight/ui/limit_bar.dart';
 import 'package:spendlight/ui/nav_bar.dart';
 import 'package:spendlight/ui/palette.dart';
 
+import '../ui/show.dart' show findIcon;
 import 'pump_app.dart';
 
 final calendar = MonthCalendar(const StartDay(1));
@@ -159,7 +161,7 @@ void main() {
       await GoalStore(db).setLimits({'want': 5000}, period: april);
       await spend(7000);
       await open(tester);
-      expect(find.byType(LimitTile), findsNothing);
+      expect(find.byType(LimitBar), findsNothing);
       await tapText(tester, 'Arrange this page');
       await tester.tap(find.byType(Switch).at(1));
       await tester.tap(find.byType(Switch).at(2));
@@ -168,7 +170,7 @@ void main() {
       await tapText(tester, 'Move to the top');
       await back(tester);
       expect(find.text('Fixed expenses'), findsNothing);
-      expect(find.text('₹20 over ₹50'), findsOneWidget);
+      expect(find.text('₹70 of ₹50'), findsOneWidget);
       final spending = tester.getTopLeft(find.text('Spending')).dy;
       expect(spending, lessThan(tester.getTopLeft(find.text('Limits')).dy));
     });
@@ -341,7 +343,7 @@ void main() {
       await back(tester);
       expect(x(find.byTooltip('Add expense')), lessThan(100));
       await add(tester);
-      expect(x(find.byIcon(Icons.backspace_outlined)), lessThan(150));
+      expect(x(findIcon(AppIcon.backspace)), lessThan(150));
     });
   });
 
@@ -463,7 +465,7 @@ void main() {
         await open(tester);
         final plus = find.descendant(
           of: find.byTooltip('Add expense'),
-          matching: find.byType(Icon),
+          matching: find.byType(LineIcon),
         );
         final icon = tester.element(plus);
         final button = tester.widget<Material>(

@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import 'buttons.dart';
 import 'cards.dart';
+import 'icons.dart';
 import 'money_text.dart';
 import 'surfaces.dart';
 import 'text_styles.dart';
+import 'money_tint.dart';
 
 /// One thing the app offers to do, why it does so, and three answers. There is
 /// never more than one on a page.
@@ -18,13 +20,13 @@ class SuggestionCard extends StatelessWidget {
     required this.onAccept,
     required this.onDecline,
     required this.onStop,
-    this.kind = TileKind.plain,
+    this.tint = MoneyTint.neutral,
     this.margin = cardMargin,
     super.key,
   });
 
-  final Widget icon;
-  final TileKind kind;
+  final AppIcon icon;
+  final MoneyTint tint;
   final String text;
   final String reason;
 
@@ -55,7 +57,7 @@ class SuggestionCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                IconTile(icon: icon, kind: kind),
+                IconTile(icon, tint: tint),
                 const SizedBox(width: 10),
                 Expanded(
                   child: MergeSemantics(
@@ -70,14 +72,17 @@ class SuggestionCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        MoneyText(reason, style: styles.rowDetail),
+                        MoneyText(
+                          reason,
+                          style: styles.rowDetail.copyWith(height: 18 / 14),
+                        ),
                       ],
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 4),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -94,8 +99,7 @@ class SuggestionCard extends StatelessWidget {
                   child: LinkButton(
                     texts.suggestionStop,
                     label: texts.suggestionStopLabel,
-                    colour: styles.muted,
-                    weight: FontWeight.w500,
+                    isQuiet: true,
                     onPressed: onStop,
                   ),
                 ),

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'cards.dart';
+import 'icons.dart';
 import 'nav_bar.dart';
 import 'text_styles.dart';
 
@@ -16,7 +16,7 @@ class EmptyState extends StatelessWidget {
 
   final String title;
   final String body;
-  final Widget? icon;
+  final AppIcon? icon;
 
   /// A button that starts it.
   final Widget? action;
@@ -32,7 +32,7 @@ class EmptyState extends StatelessWidget {
           child: Column(
             children: [
               if (icon case final icon?) ...[
-                IconTile(icon: icon, size: 46),
+                IconTile.category(icon),
                 const SizedBox(height: 14),
               ],
               Semantics(

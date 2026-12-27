@@ -63,6 +63,7 @@ ThemeData themeFor(Palette palette) {
     canvasColor: palette.background,
     extensions: [palette, styles, _HeroTheme(hero)],
     textTheme: styles.theme,
+    iconTheme: IconThemeData(color: palette.ink),
     splashColor: pressed(palette.ink),
     highlightColor: pressed(palette.ink),
     disabledColor: palette.quiet,

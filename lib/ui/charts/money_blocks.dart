@@ -6,9 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/insight_rules.dart';
 import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
+import '../drawing.dart';
+import '../icons.dart';
 import '../lamp_colours.dart';
 import '../large_text.dart';
 import '../money_format.dart';
+import '../money_text.dart';
 import '../palette.dart';
 import '../surfaces.dart';
 import '../text_styles.dart';
@@ -42,8 +45,7 @@ class MoneyBlocks extends StatefulWidget {
   /// Null is spending without a category.
   final String Function(String? id) nameOf;
 
-  /// Its colour and size are set here.
-  final Widget Function(String? id) iconOf;
+  final AppIcon Function(String? id) iconOf;
   final MoneyFormat format;
   final ValueChanged<String?>? onOpen;
 
@@ -62,6 +64,7 @@ class _MoneyBlocksState extends State<MoneyBlocks> {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
+    final styles = TextStyles.of(context);
     final format = widget.format;
     if (format.isHidden) return const HiddenChart();
 
@@ -116,9 +119,10 @@ class _MoneyBlocksState extends State<MoneyBlocks> {
                       if (map != null)
                         ChartKey.dashed(Palette.of(context).link),
                       Expanded(
-                        child: ChartSentence(
+                        child: MoneyText(
                           texts.chartBillsOpen(format(_summary.fixedOpen)),
-                          amounts: [format(_summary.fixedOpen)],
+                          strong: [format(_summary.fixedOpen)],
+                          style: styles.bodySoft,
                         ),
                       ),
                     ],
@@ -127,9 +131,10 @@ class _MoneyBlocksState extends State<MoneyBlocks> {
               if (_summary.paidFromGoals > 0)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: ChartSentence(
+                  child: MoneyText(
                     texts.insightsGoals(format(_summary.paidFromGoals)),
-                    amounts: [format(_summary.paidFromGoals)],
+                    strong: [format(_summary.paidFromGoals)],
+                    style: styles.bodySoft,
                   ),
                 ),
             ],
@@ -174,7 +179,7 @@ class _MoneyBlocksState extends State<MoneyBlocks> {
       String name,
       int amount, {
       String? spoken,
-      Widget? icon,
+      AppIcon? icon,
       int open = 0,
       VoidCallback? onTap,
       bool? isExpanded,
@@ -248,7 +253,7 @@ class _Block {
   /// Of the whole month, in percent.
   final String? share;
   final String spoken;
-  final Widget? icon;
+  final AppIcon? icon;
 
   /// The part that is bills nobody has paid yet, from 0 to 1.
   final double open;
@@ -520,10 +525,7 @@ class _FirstBlock extends StatelessWidget {
           Row(
             children: [
               if (block.icon case final icon?)
-                IconTheme.merge(
-                  data: IconThemeData(size: 24, color: ink),
-                  child: icon,
-                ),
+                LineIcon(icon, size: 24, color: ink),
               Expanded(
                 child: Text(
                   block.share ?? '',
@@ -610,10 +612,7 @@ class _SideBlock extends StatelessWidget {
                 : Row(
                     children: [
                       const SizedBox(width: 4),
-                      IconTheme.merge(
-                        data: IconThemeData(size: 24, color: styles.ink),
-                        child: icon,
-                      ),
+                      LineIcon(icon, size: 24, color: styles.ink),
                       const SizedBox(width: 11),
                       Expanded(child: words),
                     ],

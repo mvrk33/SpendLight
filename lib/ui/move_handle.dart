@@ -2,6 +2,7 @@ import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'icons.dart';
 import 'palette.dart';
 
 /// Moves a row of a list: by dragging, or with a menu, because not everybody
@@ -35,7 +36,7 @@ class MoveHandle extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         PopupMenuButton<int>(
-          iconColor: ink,
+          icon: LineIcon(AppIcon.more, color: ink),
           tooltip: texts.moveItem(name),
           onSelected: (to) {
             onMove(index, to);
@@ -62,7 +63,7 @@ class MoveHandle extends StatelessWidget {
             index: index,
             child: SizedBox.square(
               dimension: 48,
-              child: Icon(Icons.drag_handle, color: ink),
+              child: LineIcon(AppIcon.grip, size: 20, stroke: 2.6, color: ink),
             ),
           ),
         ),

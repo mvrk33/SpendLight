@@ -128,7 +128,7 @@ class TextStyles extends ThemeExtension<TextStyles> {
   late final settingTitle = _text(16.5, 20, 550);
 
   /// The second line of a row, reasons and hints.
-  late final rowDetail = _text(14, 17.5, 400, color: muted);
+  late final rowDetail = _text(14, 17, 400, color: muted);
 
   /// Above an amount, and what a value is.
   late final label = _text(16, 20, 400, color: muted);

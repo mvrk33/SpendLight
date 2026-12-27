@@ -1,10 +1,14 @@
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'buttons.dart';
+import 'large_text.dart';
+import 'icons.dart';
 import 'money_text.dart';
 import 'text_styles.dart';
 
-/// The title above a card, with a short note beside it and a link to more.
+/// The title above a card, with a short note beside it and a link to more. Use
+/// [Section] where the card is not a long list.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     required this.title,
@@ -13,6 +17,7 @@ class SectionHeader extends StatelessWidget {
     this.link,
     this.linkLabel,
     this.linkIcon,
+    this.opensPage = true,
     this.onLink,
     super.key,
   });
@@ -29,16 +34,22 @@ class SectionHeader extends StatelessWidget {
   /// The link for a screen reader. "See all" alone does not say what.
   final String? linkLabel;
 
-  /// In front of the link, such as a plus. Without one it ends in an arrow.
-  final Widget? linkIcon;
+  /// In front of the link, such as a plus.
+  final AppIcon? linkIcon;
+
+  /// Then a link without an icon ends in an arrow.
+  final bool opensPage;
   final VoidCallback? onLink;
+
+  /// Then it is higher than a plain title.
+  bool get hasButton => action != null || link != null;
 
   @override
   Widget build(BuildContext context) {
     final styles = TextStyles.of(context);
     final note = this.note;
     final link = this.link;
-    final hasButton = action != null || link != null;
+    final space = hasLargeText(context) ? 8.0 : 0.0;
     return ConstrainedBox(
       // As high as the link has to be for a finger.
       constraints: BoxConstraints(
@@ -46,11 +57,7 @@ class SectionHeader extends StatelessWidget {
         minWidth: double.infinity,
       ),
       child: Padding(
-        // Words end level with the cards, and an arrow a little further out.
-        padding: EdgeInsetsDirectional.only(
-          start: 14,
-          end: linkIcon == null ? 7 : 12,
-        ),
+        padding: EdgeInsetsDirectional.fromSTEB(14, space, 12, space),
         // Large text moves the link to its own line.
         child: Wrap(
           alignment: WrapAlignment.spaceBetween,
@@ -71,7 +78,12 @@ class SectionHeader extends StatelessWidget {
                   if (note != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: MoneyText(note, style: styles.sectionNote),
+                      child: MoneyText(
+                        note,
+                        style: styles.sectionNote
+                            .stretched(102)
+                            .copyWith(fontFeatures: styles.inText.fontFeatures),
+                      ),
                     ),
                 ],
               ),
@@ -91,7 +103,9 @@ class SectionHeader extends StatelessWidget {
                         link,
                         label: linkLabel,
                         icon: linkIcon,
-                        hasArrow: linkIcon == null && onLink != null,
+                        // Close to the button before it.
+                        start: action == null ? 8 : 1,
+                        hasArrow: opensPage && linkIcon == null,
                         onPressed: onLink,
                       ),
                     ),
@@ -102,6 +116,69 @@ class SectionHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A [SectionHeader] with its card. The card begins right below the words, where
+/// a button in the header still reacts to a touch.
+class Section extends StatelessWidget {
+  const Section({required this.header, required this.child, super.key});
+
+  final SectionHeader header;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    // From the bottom, so that the header lies on top.
+    verticalDirection: VerticalDirection.up,
+    children: [
+      child,
+      // Large words need all of that room themselves.
+      header.hasButton && !hasLargeText(context)
+          ? _Tucked(child: header)
+          : header,
+    ],
+  );
+}
+
+/// Takes less room than its child and still gets all touches on it.
+class _Tucked extends SingleChildRenderObjectWidget {
+  const _Tucked({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderTucked();
+}
+
+class _RenderTucked extends RenderProxyBox {
+  /// The same as its child when the words need more than one line.
+  static double _heightFor(double child) => child > 48 ? child : child - 7;
+
+  @override
+  void performLayout() {
+    child!.layout(constraints, parentUsesSize: true);
+    size = constraints.constrain(
+      Size(child!.size.width, _heightFor(child!.size.height)),
+    );
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final whole = child!.getDryLayout(constraints);
+    return constraints.constrain(Size(whole.width, _heightFor(whole.height)));
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _heightFor(child!.getMinIntrinsicHeight(width));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _heightFor(child!.getMaxIntrinsicHeight(width));
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      child!.hitTest(result, position: position);
 }
 
 /// The small title above a group of settings.

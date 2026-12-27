@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/layout_prefs.dart';
+import '../domain/models.dart';
 import '../features/activity/activity_screen.dart';
 import '../features/bills/bill_sheet.dart';
 import '../features/bills/bills_screen.dart';
@@ -15,7 +16,6 @@ import '../features/entry/money_back_sheet.dart';
 import '../features/erase/erase_screen.dart';
 import '../features/files/backup_screen.dart';
 import '../features/files/cloud_screen.dart';
-
 import '../features/files/files_screen.dart';
 import '../features/files/import_screen.dart';
 import '../features/files/restore_screen.dart';
@@ -44,10 +44,10 @@ import '../features/settings/quick_entry_screen.dart';
 import '../features/settings/reminders_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/tabs_screen.dart';
-import '../state/layout.dart';
-import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import '../state/layout.dart';
 import '../ui/app_page.dart';
+import '../ui/icons.dart';
 import '../ui/nav_bar.dart';
 import '../ui/page_width.dart';
 import '../ui/sheet.dart';
@@ -210,9 +210,9 @@ class _TabShell extends ConsumerWidget {
             shell.goBranch(branches[index], initialLocation: index == selected),
         onAdd: () => context.push('/entry/new'),
         tabs: [
-          (icon: const Icon(Icons.speed_rounded), name: texts.tabMonth),
+          (icon: AppIcon.gauge, name: texts.tabMonth),
           for (final tab in tabs)
-            (icon: Icon(tabIcon(tab)), name: tabName(texts, tab)),
+            (icon: tabIcon(tab), name: tabName(texts, tab)),
         ],
       ),
     );
