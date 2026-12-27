@@ -5,227 +5,401 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/db/app_database.dart';
+import '../../data/stores/ledger_store.dart';
+import '../../domain/calendar.dart';
 import '../../domain/models.dart';
+import '../../domain/month_rules.dart';
 import '../../domain/reminder_plan.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../state/reminders.dart';
-import '../../ui/money_text.dart';
-import '../../ui/large_text.dart';
+import '../../ui/big_amount.dart';
+import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
+import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
+import '../../ui/empty_state.dart';
+import '../../ui/hero_page.dart';
+import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
+import '../../ui/list_row.dart';
+import '../../ui/money_format.dart';
+import '../../ui/money_text.dart';
+import '../../ui/money_tint.dart';
+import '../../ui/section_header.dart';
 import '../../ui/sheet.dart';
+import '../../ui/surfaces.dart';
+import '../../ui/text_styles.dart';
+import 'bills_bar.dart';
 
 /// Every fixed expense of the month being shown.
-class BillsScreen extends ConsumerWidget {
+class BillsScreen extends ConsumerStatefulWidget {
   const BillsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BillsScreen> createState() => _BillsScreenState();
+}
+
+class _BillsScreenState extends ConsumerState<BillsScreen> {
+  /// Stays on the page while another month is read, or everything would vanish
+  /// for a moment.
+  MonthData? _last;
+
+  Future<void> _setPaid(
+    MonthData data,
+    FixedItemRow item, {
+    required bool isPaid,
+  }) async {
+    HapticFeedback.selectionClick();
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
-    final data = ref.watch(shownMonthProvider).value;
-    final format = ref.watch(moneyFormatProvider);
+    final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(ledgerStoreProvider);
+    if (isPaid) {
+      final when = await whenPaid(context, data, item, ref.read(todayProvider));
+      if (!when.go) return;
+      return store.markPaid(item.id, paidAt: when.at);
+    }
+    await store.markOpen(item.id);
+    // The amount that was paid goes with it, so offer it back.
+    showUndo(
+      messenger,
+      texts,
+      texts.markedUnpaid(item.name),
+      () => store.markPaid(item.id, actual: item.actual, paidAt: item.paidAt),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final month = ref.watch(shownMonthProvider);
+    if (month.value case final data?) _last = data;
+    if (month.hasError) _last = null;
+    final data = _last;
+    final format = ref.watch(moneyFormatProvider);
     final months = ref.read(monthOffsetProvider.notifier);
     final today = ref.watch(todayProvider);
-    final summary = data?.summary(today);
     final reminders = ref.watch(reminderSettingsProvider);
+    final hasBills = data != null && data.fixed.isNotEmpty;
+    // Asked once, where it matters. Either answer is the last word.
+    final offersReminders =
+        hasBills &&
+        reminders.hasValue &&
+        reminders.value == null &&
+        data.fixed.any((item) => item.status == FixedStatus.open);
+    // For example after moving to a new phone.
+    final isBlocked =
+        (reminders.value?.isOn ?? false) &&
+        ref.watch(reminderStatusProvider).value?.allowed == false;
 
-    return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 72,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(texts.fixedExpenses, maxLines: 1),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                monthName(context, ref.watch(shownPeriodProvider)),
-                style: styles.labelMedium,
-                maxLines: 1,
+    return HeroPage(
+      title: texts.tabBills,
+      actions: [
+        IconButton(
+          onPressed: () => months.move(-1),
+          icon: const LineIcon(AppIcon.previous),
+          tooltip: texts.previousMonth,
+        ),
+        IconButton(
+          onPressed:
+              ref.watch(monthOffsetProvider) < MonthOffsetNotifier.furthestAhead
+              ? () => months.move(1)
+              : null,
+          icon: const LineIcon(AppIcon.next),
+          tooltip: texts.nextMonth,
+        ),
+        const SettingsButton(),
+      ],
+      hero: hasBills
+          ? _Hero(data: data, summary: data.summary(today), format: format)
+          : null,
+      space: hasBills ? 24 : 12,
+      cardGap: 16,
+      overlapping: offersReminders
+          ? _ReminderOffer(
+              onDeclined: () => ref
+                  .read(settingsStoreProvider)
+                  .setReminders(const ReminderSettings()),
+            )
+          : null,
+      slivers: [
+        if (isBlocked) const SliverToBoxAdapter(child: _Blocked()),
+        if (data != null && !hasBills)
+          SliverToBoxAdapter(child: _NoBills(data: data)),
+        if (hasBills) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: SectionHeader(
+                title: texts.billsCount(data.fixed.length),
+                link: texts.addBill,
+                linkIcon: AppIcon.plus,
+                onLink: () => context.push('/bills/new'),
               ),
             ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            onPressed: () => months.move(-1),
-            icon: const Icon(Icons.chevron_left),
-            tooltip: texts.previousMonth,
           ),
-          IconButton(
-            onPressed:
-                ref.watch(monthOffsetProvider) <
-                    MonthOffsetNotifier.furthestAhead
-                ? () => months.move(1)
-                : null,
-            icon: const Icon(Icons.chevron_right),
-            tooltip: texts.nextMonth,
+          SliverGroupedList(
+            count: data.fixed.length,
+            // The lines start under the names.
+            lineStart: _Leading.hasTile(context) ? 106 : 65,
+            itemBuilder: (context, index) {
+              final item = data.fixed[index];
+              return ListRow(
+                key: ValueKey(item.id),
+                padding: const EdgeInsetsDirectional.only(start: 5, end: 17),
+                leading: _Leading(
+                  item: item,
+                  category: data.categories[item.categoryId],
+                  onChanged: item.status == FixedStatus.skipped
+                      ? null
+                      : (isPaid) => _setPaid(data, item, isPaid: isPaid),
+                ),
+                title: item.name,
+                details: _details(context, item, format, today: today),
+                amount: format(
+                  item.status == FixedStatus.paid
+                      ? item.actual ?? item.planned
+                      : item.planned,
+                ),
+                isQuiet: item.status == FixedStatus.skipped,
+                onTap: () => context.push('/bills/item/${item.id}'),
+              );
+            },
           ),
-          const SettingsButton(),
-          const SizedBox(width: 4),
+          if (data.copySources.isNotEmpty)
+            SliverToBoxAdapter(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
+                  child: LinkButton(
+                    texts.copyFromAnother,
+                    hasArrow: true,
+                    onPressed: () => context.push('/new-month'),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+String _details(
+  BuildContext context,
+  FixedItemRow item,
+  MoneyFormat format, {
+  required Day today,
+}) {
+  final texts = Texts.of(context);
+  final state = switch (item.status) {
+    FixedStatus.skipped => texts.skipped,
+    FixedStatus.paid when item.actual != null && item.actual != item.planned =>
+      texts.paidPlanned(format(item.planned)),
+    FixedStatus.paid => texts.paid,
+    FixedStatus.open when item.dueDate != null =>
+      item.dueDate! < today
+          ? texts.wasDue(shortDate(context, item.dueDate!))
+          : texts.dueOn(shortDate(context, item.dueDate!)),
+    FixedStatus.open => texts.noDueDay,
+  };
+  if (item.fromGoal <= 0 || item.status == FixedStatus.skipped) return state;
+  final fromGoal = min(item.fromGoal, item.actual ?? item.planned);
+  return '$state, ${texts.fromGoal(format(fromGoal))}';
+}
+
+/// What is still to pay, and a bar with a part for each bill.
+class _Hero extends StatelessWidget {
+  const _Hero({
+    required this.data,
+    required this.summary,
+    required this.format,
+  });
+
+  final MonthData data;
+  final MonthSummary summary;
+  final MoneyFormat format;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final styles = TextStyles.of(context);
+    // Not from the amounts: a bill that a goal pays for takes nothing more from
+    // the month, and is still to be paid.
+    final hasOpen = data.fixed.any((item) => item.status == FixedStatus.open);
+    final isDone =
+        !hasOpen && data.fixed.any((item) => item.status == FixedStatus.paid);
+    final month = monthName(context, data.period);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 6, 22, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Read out as one after the month is changed or a bill is ticked.
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isDone
+                        ? texts.billsAllPaid(month)
+                        : hasOpen
+                        ? texts.billsOpen(month)
+                        : texts.billsNoneOpen(month),
+                    style: styles.label,
+                  ),
+                  BigAmount(
+                    isDone ? summary.fixedPaid : summary.fixedOpen,
+                    format: format,
+                  ),
+                  if (summary.fixedPaid < summary.fixed)
+                    MoneyText(
+                      texts.billsPaidOf(
+                        format(summary.fixedPaid),
+                        format(summary.fixed),
+                      ),
+                      strong: [
+                        format(summary.fixedPaid),
+                        format(summary.fixed),
+                      ],
+                      style: styles.bodySoft,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          BillsBar(bills: data.input().fixed, isHidden: format.isHidden),
         ],
       ),
-      body: data == null || summary == null
-          ? const SizedBox.shrink()
-          : ListView(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: Text(
-                    data.fixed.isEmpty
-                        ? texts.fixedNone
-                        : texts.fixedPaidOf(
-                            format(summary.fixedPaid),
-                            format(summary.fixedOpen),
-                          ),
-                    style: styles.bodyMedium,
-                  ),
+    );
+  }
+}
+
+class _Leading extends StatelessWidget {
+  const _Leading({
+    required this.item,
+    required this.category,
+    required this.onChanged,
+  });
+
+  final FixedItemRow item;
+  final CategoryRow? category;
+  final ValueChanged<bool>? onChanged;
+
+  /// Small phones and large text need its room for the name.
+  static bool hasTile(BuildContext context) =>
+      !hasLargeText(context) && MediaQuery.widthOf(context) >= 350;
+
+  @override
+  Widget build(BuildContext context) {
+    final check = CheckCircle(
+      isOn: item.status == FixedStatus.paid,
+      label: Texts.of(context).markPaid(item.name),
+      onChanged: onChanged,
+    );
+    if (!hasTile(context)) return check;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 3,
+      children: [
+        check,
+        IconTile(
+          billIcon(item.name, icon: category?.icon, builtIn: category?.builtIn),
+          tint: item.status == FixedStatus.skipped
+              ? MoneyTint.neutral
+              : categoryTint(
+                  bucket: category?.bucket,
+                  builtIn: category?.builtIn,
                 ),
-                // Asked once, where it matters. Either answer is the last word.
-                if ((reminders.value?.isOn ?? false) &&
-                    ref.watch(reminderStatusProvider).value?.allowed == false)
-                  // For example after moving to a new phone.
-                  ListTile(
-                    onTap: () => context.push('/settings/reminders'),
-                    title: Text(
-                      texts.remindersBlocked,
-                      style: styles.bodyLarge,
+        ),
+      ],
+    );
+  }
+}
+
+class _NoBills extends StatelessWidget {
+  const _NoBills({required this.data});
+
+  final MonthData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    void add() => context.push('/bills/new');
+    return Padding(
+      padding: const EdgeInsets.only(top: 36),
+      child: data.needsSetup
+          ? EmptyState(
+              icon: AppIcon.repeat,
+              title: texts.billsNone(monthName(context, data.period)),
+              body: texts.setUpHint(
+                shortMonthName(context, data.copySources.first),
+              ),
+              action: Column(
+                spacing: 4,
+                children: [
+                  FilledButton(
+                    onPressed: () => context.push('/new-month'),
+                    child: Text(
+                      texts.setUpMonth(shortMonthName(context, data.period)),
                     ),
-                    trailing: const Icon(Icons.chevron_right),
                   ),
-                if (reminders.hasValue &&
-                    reminders.value == null &&
-                    data.fixed.any((item) => item.status == FixedStatus.open))
-                  _ReminderOffer(
-                    onDeclined: () => ref
-                        .read(settingsStoreProvider)
-                        .setReminders(const ReminderSettings()),
-                  ),
-                for (final item in data.fixed)
-                  Builder(
-                    builder: (context) {
-                      final placed = placeAmount(
-                        context,
-                        subtitle: Text(
-                          switch (item.status) {
-                                FixedStatus.skipped => texts.skipped,
-                                FixedStatus.paid
-                                    when item.actual != null &&
-                                        item.actual != item.planned =>
-                                  texts.paidPlanned(format(item.planned)),
-                                FixedStatus.paid => texts.paid,
-                                FixedStatus.open when item.dueDate != null =>
-                                  item.dueDate! < today
-                                      ? texts.wasDue(
-                                          shortDate(context, item.dueDate!),
-                                        )
-                                      : texts.dueOn(
-                                          shortDate(context, item.dueDate!),
-                                        ),
-                                FixedStatus.open => texts.noDueDay,
-                              } +
-                              (item.fromGoal > 0 &&
-                                      item.status != FixedStatus.skipped
-                                  ? ', ${texts.fromGoal(format(min(item.fromGoal, item.actual ?? item.planned)))}'
-                                  : ''),
-                          style: styles.labelMedium,
-                        ),
-                        amount: MoneyText(
-                          format(
-                            item.status == FixedStatus.paid
-                                ? item.actual ?? item.planned
-                                : item.planned,
-                          ),
-                          style: styles.bodyLarge!.copyWith(
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                            decoration: item.status == FixedStatus.skipped
-                                ? TextDecoration.lineThrough
-                                : null,
-                          ),
-                        ),
-                      );
-                      return ListTile(
-                        onTap: () => context.push('/bills/item/${item.id}'),
-                        contentPadding: const EdgeInsets.only(
-                          left: 4,
-                          right: 16,
-                        ),
-                        leading: Checkbox(
-                          value: item.status == FixedStatus.paid,
-                          semanticLabel: texts.markPaid(item.name),
-                          onChanged: item.status == FixedStatus.skipped
-                              ? null
-                              : (paid) async {
-                                  HapticFeedback.selectionClick();
-                                  final messenger = ScaffoldMessenger.of(
-                                    context,
-                                  );
-                                  if (paid!) {
-                                    final when = await whenPaid(
-                                      context,
-                                      data,
-                                      item,
-                                      ref.read(todayProvider),
-                                    );
-                                    if (!when.go) return;
-                                    return store.markPaid(
-                                      item.id,
-                                      paidAt: when.at,
-                                    );
-                                  }
-                                  await store.markOpen(item.id);
-                                  // The amount that was paid goes with it, so
-                                  // offer it back.
-                                  showUndo(
-                                    messenger,
-                                    texts,
-                                    texts.markedUnpaid(item.name),
-                                    () => store.markPaid(
-                                      item.id,
-                                      actual: item.actual,
-                                      paidAt: item.paidAt,
-                                    ),
-                                  );
-                                },
-                        ),
-                        title: Text(item.name, style: styles.bodyLarge),
-                        subtitle: placed.subtitle,
-                        trailing: placed.trailing,
-                      );
-                    },
-                  ),
-                if (data.needsSetup)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                    child: FilledButton(
+                  LinkButton(texts.addBill, icon: AppIcon.plus, onPressed: add),
+                ],
+              ),
+            )
+          : EmptyState(
+              icon: AppIcon.receipt,
+              title: texts.billsNone(monthName(context, data.period)),
+              body: texts.fixedNone,
+              action: Column(
+                spacing: 4,
+                children: [
+                  FilledButton(onPressed: add, child: Text(texts.addBill)),
+                  if (data.copySources.isNotEmpty)
+                    LinkButton(
+                      texts.copyFromAnother,
                       onPressed: () => context.push('/new-month'),
-                      child: Text(
-                        texts.setUpMonth(shortMonthName(context, data.period)),
-                      ),
                     ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: FilledButton(
-                    onPressed: () => context.push('/bills/new'),
-                    child: Text(texts.addFixed),
-                  ),
-                ),
-                if (data.copySources.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: TextButton(
-                      onPressed: () => context.push('/new-month'),
-                      child: Text(texts.copyFromAnother),
-                    ),
-                  ),
-              ],
+                ],
+              ),
             ),
     );
   }
+}
+
+class _Blocked extends StatelessWidget {
+  const _Blocked();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 14),
+    child: SurfaceCard(
+      radius: Radii.list,
+      padding: const EdgeInsets.all(13),
+      onTap: () => context.push('/settings/reminders'),
+      child: Row(
+        spacing: 12,
+        children: [
+          const IconTile(AppIcon.bell),
+          Expanded(
+            child: Text(
+              Texts.of(context).remindersBlocked,
+              style: TextStyles.of(context).body,
+            ),
+          ),
+          const RowArrow(),
+        ],
+      ),
+    ),
+  );
 }
 
 class _ReminderOffer extends StatelessWidget {
@@ -236,35 +410,39 @@ class _ReminderOffer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return SurfaceCard(
+      isLit: true,
+      radius: Radii.list,
+      padding: const EdgeInsets.fromLTRB(13, 13, 13, 5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          Row(
+            spacing: 10,
             children: [
-              Text(texts.remindersOffer, style: styles.titleMedium),
-              Wrap(
-                spacing: 8,
-                children: [
-                  TextButton(
-                    onPressed: () => context.push('/settings/reminders'),
-                    child: Text(texts.remindersChoose),
-                  ),
-                  TextButton(
-                    onPressed: onDeclined,
-                    child: Text(texts.remindersNo),
-                  ),
-                ],
+              const IconTile(AppIcon.bell, tint: MoneyTint.need),
+              Expanded(
+                child: Text(
+                  texts.remindersOffer,
+                  style: TextStyles.of(context).body
+                      .copyWith(fontWeight: FontWeight.w600),
+                ),
               ),
             ],
           ),
-        ),
-        const Divider(),
-      ],
+          Wrap(
+            spacing: 4,
+            children: [
+              PillButton(
+                texts.remindersChoose,
+                onPressed: () => context.push('/settings/reminders'),
+              ),
+              LinkButton(texts.remindersNo, onPressed: onDeclined),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

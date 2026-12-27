@@ -213,14 +213,48 @@ class TextsEn extends Texts {
   String get addFixed => 'Add fixed expense';
 
   @override
-  String get editFixed => 'Edit fixed expense';
-
-  @override
   String get fixedAllPaid => 'Everything is paid.';
 
   @override
-  String fixedPaidOf(String paid, String open) {
-    return '$paid paid, $open still to pay';
+  String get addBill => 'Add a bill';
+
+  @override
+  String get editBill => 'Edit bill';
+
+  @override
+  String billsOpen(String month) {
+    return 'Still to pay in $month';
+  }
+
+  @override
+  String billsAllPaid(String month) {
+    return 'All paid for $month';
+  }
+
+  @override
+  String billsNoneOpen(String month) {
+    return 'Nothing to pay in $month';
+  }
+
+  @override
+  String billsPaidOf(String paid, String whole) {
+    return '$paid of $whole paid';
+  }
+
+  @override
+  String billsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billsNone(String month) {
+    return 'No bills in $month';
   }
 
   @override
@@ -291,6 +325,9 @@ class TextsEn extends Texts {
 
   @override
   String get actualAmount => 'Amount you paid';
+
+  @override
+  String get plannedAmount => 'Planned amount';
 
   @override
   String get category => 'Category';
@@ -470,7 +507,9 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get leftAfterSetup => 'Left to spend with this plan';
+  String leftAfterSetup(String month) {
+    return 'Left to spend in $month';
+  }
 
   @override
   String get shortAfterSetup => 'Short with this plan';
@@ -479,13 +518,37 @@ class TextsEn extends Texts {
   String get copyFrom => 'Copy from';
 
   @override
-  String get selectAll => 'Select all';
+  String copyFromMonth(String month) {
+    return 'From $month';
+  }
 
   @override
-  String get selectNone => 'Select none';
+  String billsToCopy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills to copy',
+      one: '1 bill to copy',
+      zero: 'Nothing to copy',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get alreadyAdded => 'Already added';
+  String billsToCopySome(int chosen, int count) {
+    return '$chosen of $count bills to copy';
+  }
+
+  @override
+  String get selectAll => 'Turn all on';
+
+  @override
+  String get selectNone => 'Turn all off';
+
+  @override
+  String billsAlready(String month) {
+    return 'Already in $month';
+  }
 
   @override
   String endedNote(String names, String amount) {
@@ -512,8 +575,8 @@ class TextsEn extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Add $count fixed expenses',
-      one: 'Add 1 fixed expense',
+      other: 'Add $count bills',
+      one: 'Add 1 bill',
       zero: 'Nothing to add',
     );
     return '$_temp0';
@@ -524,8 +587,8 @@ class TextsEn extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$month is ready with $count fixed expenses',
-      one: '$month is ready with 1 fixed expense',
+      other: '$month is ready with $count bills',
+      one: '$month is ready with 1 bill',
       zero: '$month is ready',
     );
     return '$_temp0';
@@ -3298,7 +3361,7 @@ class TextsEn extends Texts {
   String get alsoPaid => 'You also paid';
 
   @override
-  String alsoPaidRow(String name, String amount) {
+  String nameWithAmount(String name, String amount) {
     return '$name $amount';
   }
 

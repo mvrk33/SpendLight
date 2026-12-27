@@ -11,10 +11,17 @@ import '../../state/goals.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
+import '../../ui/buttons.dart';
 import '../../ui/category_look.dart';
+import '../../ui/choice_field.dart';
 import '../../ui/dates.dart';
 import '../../ui/goal_field.dart';
+import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
+import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
+import '../../ui/surfaces.dart';
+import '../../ui/text_styles.dart';
 
 /// Adds a fixed expense, or edits one in the month being shown.
 class BillSheet extends ConsumerStatefulWidget {
@@ -137,8 +144,20 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     super.dispose();
   }
 
+  var _isAsking = false;
+
   Future<void> _saveTapped() async {
-    if (!_form.currentState!.validate()) return;
+    // A second tap would ask when it was paid once more.
+    if (_isAsking || !_form.currentState!.validate()) return;
+    _isAsking = true;
+    try {
+      await _askAndSave();
+    } finally {
+      _isAsking = false;
+    }
+  }
+
+  Future<void> _askAndSave() async {
     int? paidAt;
     final item = _item;
     if (item != null &&
@@ -303,168 +322,241 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
 
     return Form(
       key: _form,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Column(
+      child: SheetBody(
+        title: item == null ? texts.addBill : texts.editBill,
+        button: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
           children: [
-            SheetTitle(item == null ? texts.addFixed : texts.editFixed),
-            TextFormField(
-              controller: _name,
-              autofocus: item == null,
-              // Keyboards learn from what is typed.
-              enableIMEPersonalizedLearning: false,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(labelText: texts.name),
-              maxLength: 60,
-              buildCounter: (
-                _, {
-                required currentLength,
-                required isFocused,
-                required maxLength,
-              }) => null,
-              validator: (text) =>
-                  (text ?? '').trim().isEmpty ? texts.nameMissing : null,
-            ),
-            AmountField(
-              controller: _planned,
-              format: format,
-              label: '${texts.amount} (${format.currency})',
-              onChanged: (_) => setState(() {}),
-            ),
-            DropdownButtonFormField<String>(
-              initialValue: categories.any((c) => c.id == _categoryId)
-                  ? _categoryId
-                  : null,
-              isExpanded: true,
-              style: Theme.of(context).textTheme.bodyLarge,
-              decoration: InputDecoration(labelText: texts.category),
-              items: [
-                for (final c in categories)
-                  DropdownMenuItem(
-                    value: c.id,
-                    child: Text(
-                      categoryName(texts, name: c.name, builtIn: c.builtIn),
-                    ),
-                  ),
-              ],
-              onChanged: (id) => setState(() => _categoryId = id!),
-            ),
-            if (_categoryId == 'builtin-cardBill')
-              Text(
-                texts.cardBillHint,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            DropdownButtonFormField<int?>(
-              initialValue: _dueDay,
-              isExpanded: true,
-              style: Theme.of(context).textTheme.bodyLarge,
-              decoration: InputDecoration(labelText: texts.dueDay),
-              items: [
-                DropdownMenuItem(value: null, child: Text(texts.noDueDay)),
-                for (var day = 1; day <= 31; day++)
-                  DropdownMenuItem(value: day, child: Text('$day')),
-              ],
-              onChanged: (day) => setState(() => _dueDay = day),
-            ),
-            if (_dueDay != null)
-              DropdownButtonFormField<BillReminder>(
-                initialValue: _reminder,
-                isExpanded: true,
-                style: Theme.of(context).textTheme.bodyLarge,
-                decoration: InputDecoration(
-                  labelText: texts.reminder,
-                  helperText: _reminder == BillReminder.automatic
-                      ? texts.reminderAutomaticHint
-                      : null,
-                  helperMaxLines: 4,
-                ),
-                items: [
-                  for (final (reminder, name) in [
-                    (BillReminder.toPay, texts.reminderToPay),
-                    (BillReminder.automatic, texts.reminderPaidAutomatically),
-                    (BillReminder.off, texts.reminderOff),
-                  ])
-                    DropdownMenuItem(value: reminder, child: Text(name)),
-                ],
-                onChanged: (reminder) => setState(() => _reminder = reminder!),
-              ),
-            DropdownButtonFormField<Day?>(
-              initialValue: _lastDay,
-              isExpanded: true,
-              style: Theme.of(context).textTheme.bodyLarge,
-              decoration: InputDecoration(labelText: texts.lastPayment),
-              items: [
-                DropdownMenuItem(value: null, child: Text(texts.noLastPayment)),
-                for (final (day, name) in _endMonths(context))
-                  DropdownMenuItem(value: day, child: Text(name)),
-              ],
-              onChanged: (day) => _lastDay = day,
-            ),
-            if (item != null) ...[
-              SegmentedButton<FixedStatus>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: FixedStatus.open,
-                    label: Text(texts.statusOpen),
-                  ),
-                  ButtonSegment(
-                    value: FixedStatus.paid,
-                    label: Text(texts.statusPaid),
-                  ),
-                  ButtonSegment(
-                    value: FixedStatus.skipped,
-                    label: Text(texts.statusSkipped),
-                  ),
-                ],
-                selected: {_status},
-                onSelectionChanged: (chosen) =>
-                    setState(() => _status = chosen.single),
-              ),
-              if (_status == FixedStatus.paid)
-                AmountField(
-                  controller: _actual,
-                  format: format,
-                  label: texts.actualAmount,
-                  onChanged: (_) => setState(() => _hasOwnActual = true),
-                ),
-            ],
-            if (choices.isNotEmpty && _status != FixedStatus.skipped)
-              GoalField(
-                label: texts.payFrom,
-                none: texts.payFromMonth,
-                choices: choices,
-                format: format,
-                chosen: _goalId,
-                onChanged: (id) => setState(() {
-                  _goalId = id;
-                  _isGoalNew = true;
-                }),
-                note: _goalId == null
-                    ? null
-                    : fromGoal < _charge
-                    ? texts.goalPaysPart(
-                        format(fromGoal),
-                        format(_charge - fromGoal),
-                      )
-                    : texts.goalPaysOnce,
-              ),
             saveError,
-            FilledButton(
-              onPressed: isSaving ? null : _saveTapped,
-              child: Text(texts.save),
-            ),
-            if (item != null)
-              TextButton(
-                onPressed: isSaving ? null : () => _delete(item),
-                child: Text(texts.delete),
-              ),
+            MainButton(texts.save, onPressed: isSaving ? null : _saveTapped),
           ],
         ),
+        children: [
+          // What an open bill is opened for most often comes first.
+          if (item != null) ...[
+            _StatusChoice(
+              status: _status,
+              onChanged: (status) => setState(() => _status = status),
+            ),
+            if (_status == FixedStatus.paid)
+              AmountField(
+                controller: _actual,
+                format: format,
+                label: texts.actualAmount,
+                onChanged: (_) => setState(() => _hasOwnActual = true),
+              ),
+          ],
+          TextFormField(
+            controller: _name,
+            autofocus: item == null,
+            // Keyboards learn from what is typed.
+            enableIMEPersonalizedLearning: false,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(labelText: texts.name),
+            maxLength: 60,
+            buildCounter: (
+              _, {
+              required currentLength,
+              required isFocused,
+              required maxLength,
+            }) => null,
+            validator: (text) =>
+                (text ?? '').trim().isEmpty ? texts.nameMissing : null,
+          ),
+          AmountField(
+            controller: _planned,
+            format: format,
+            // Two amounts stand here once the bill is paid.
+            label: _status == FixedStatus.paid
+                ? '${texts.plannedAmount} (${format.currency})'
+                : '${texts.amount} (${format.currency})',
+            onChanged: (_) => setState(() {}),
+          ),
+          ChoiceField<String?>(
+            label: texts.category,
+            chosen: categories.any((c) => c.id == _categoryId)
+                ? _categoryId
+                : null,
+            choices: [for (final c in categories) (c.id, _CategoryName(c))],
+            onChanged: (id) => setState(() => _categoryId = id!),
+          ),
+          if (_categoryId == 'builtin-cardBill')
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                texts.cardBillHint,
+                style: TextStyles.of(context).bodySoft,
+              ),
+            ),
+          ChoiceField<int?>(
+            label: texts.dueDay,
+            chosen: _dueDay,
+            choices: [
+              (null, Text(texts.noDueDay)),
+              for (var day = 1; day <= 31; day++) (day, Text('$day')),
+            ],
+            onChanged: (day) => setState(() => _dueDay = day),
+          ),
+          if (_dueDay != null)
+            ChoiceField<BillReminder>(
+              label: texts.reminder,
+              helper: _reminder == BillReminder.automatic
+                  ? texts.reminderAutomaticHint
+                  : null,
+              chosen: _reminder,
+              choices: [
+                (BillReminder.toPay, Text(texts.reminderToPay)),
+                (BillReminder.automatic, Text(texts.reminderPaidAutomatically)),
+                (BillReminder.off, Text(texts.reminderOff)),
+              ],
+              onChanged: (reminder) => setState(() => _reminder = reminder),
+            ),
+          ChoiceField<Day?>(
+            label: texts.lastPayment,
+            chosen: _lastDay,
+            choices: [
+              (null, Text(texts.noLastPayment)),
+              for (final (day, name) in _endMonths(context)) (day, Text(name)),
+            ],
+            onChanged: (day) => setState(() => _lastDay = day),
+          ),
+          if (choices.isNotEmpty && _status != FixedStatus.skipped)
+            GoalField(
+              label: texts.payFrom,
+              none: texts.payFromMonth,
+              choices: choices,
+              format: format,
+              chosen: _goalId,
+              onChanged: (id) => setState(() {
+                _goalId = id;
+                _isGoalNew = true;
+              }),
+              note: _goalId == null
+                  ? null
+                  : fromGoal < _charge
+                  ? texts.goalPaysPart(
+                      format(fromGoal),
+                      format(_charge - fromGoal),
+                    )
+                  : texts.goalPaysOnce,
+            ),
+          if (item != null)
+            Center(
+              child: LinkButton(
+                texts.delete,
+                color: Palette.of(context).over,
+                onPressed: isSaving ? null : () => _delete(item),
+              ),
+            ),
+        ],
       ),
     );
   }
+}
+
+/// Whether a bill is still to pay, paid or skipped. With large text they stand
+/// below each other.
+class _StatusChoice extends StatelessWidget {
+  const _StatusChoice({required this.status, required this.onChanged});
+
+  final FixedStatus status;
+  final ValueChanged<FixedStatus> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final palette = Palette.of(context);
+    final styles = TextStyles.of(context);
+    final isLarge = hasLargeText(context);
+    final radius = BorderRadius.circular(isLarge ? Radii.key : 24);
+    final parts = [
+      for (final (value, name) in [
+        (FixedStatus.open, texts.statusOpen),
+        (FixedStatus.paid, texts.statusPaid),
+        (FixedStatus.skipped, texts.statusSkipped),
+      ])
+        MergeSemantics(
+          child: Semantics(
+            button: true,
+            selected: value == status,
+            inMutuallyExclusiveGroup: true,
+            child: InkWell(
+              onTap: () => onChanged(value),
+              borderRadius: radius,
+              child: Padding(
+                // The part itself is smaller than what reacts to a finger.
+                padding: const EdgeInsets.all(4),
+                child: AnimatedContainer(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 150),
+                  constraints: const BoxConstraints(minHeight: 40),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: radius,
+                    color: value == status
+                        ? palette.chosen
+                        : palette.chosen.withValues(alpha: 0),
+                  ),
+                  child: Text(
+                    name,
+                    textAlign: TextAlign.center,
+                    style: styles.smallButton.copyWith(
+                      color: value == status ? palette.onChosen : palette.muted,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+    ];
+    return Material(
+      color: palette.field,
+      borderRadius: radius,
+      child: isLarge
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: parts,
+            )
+          : Row(children: [for (final part in parts) Expanded(child: part)]),
+    );
+  }
+}
+
+/// A category in the list, with its icon.
+class _CategoryName extends StatelessWidget {
+  const _CategoryName(this.category);
+
+  final CategoryRow category;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 12,
+    children: [
+      LineIcon(
+        categoryIcon(icon: category.icon, builtIn: category.builtIn),
+        size: 22,
+        color: categoryTint(
+          bucket: category.bucket,
+          builtIn: category.builtIn,
+        ).ink(Palette.of(context)),
+      ),
+      Expanded(
+        child: Text(
+          categoryName(
+            Texts.of(context),
+            name: category.name,
+            builtIn: category.builtIn,
+          ),
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    ],
+  );
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'choice_field.dart';
 import 'money_format.dart';
 
 /// A goal to choose, with the money it can give.
@@ -32,20 +33,16 @@ class GoalField extends StatelessWidget {
   final String? note;
 
   @override
-  Widget build(BuildContext context) => DropdownButtonFormField<String?>(
-    initialValue: choices.any((c) => c.id == chosen) ? chosen : null,
-    isExpanded: true,
-    decoration: InputDecoration(
-      labelText: label,
-      helperText: note,
-      helperMaxLines: 3,
-    ),
-    items: [
-      DropdownMenuItem(value: null, child: Text(none)),
+  Widget build(BuildContext context) => ChoiceField<String?>(
+    label: label,
+    helper: note,
+    chosen: choices.any((c) => c.id == chosen) ? chosen : null,
+    choices: [
+      (null, Text(none)),
       for (final goal in choices)
-        DropdownMenuItem(
-          value: goal.id,
-          child: Text(
+        (
+          goal.id,
+          Text(
             format == null
                 ? goal.name
                 : Texts.of(context)

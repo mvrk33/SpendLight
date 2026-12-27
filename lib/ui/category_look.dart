@@ -1,4 +1,5 @@
 import '../domain/models.dart';
+import '../domain/note_key.dart';
 import '../l10n/app_localizations.dart';
 import 'icons.dart';
 import 'money_tint.dart';
@@ -57,6 +58,48 @@ const categoryIcons = {
 
 AppIcon categoryIcon({String? icon, String? builtIn}) =>
     categoryIcons[icon ?? builtIn] ?? AppIcon.dots;
+
+/// Words that say more about a bill than its category does. An internet bill and
+/// electricity are both utilities. The first one that is in the name counts.
+const _billWords = {
+  'car': AppIcon.car,
+  'internet': AppIcon.wifi,
+  'broadband': AppIcon.wifi,
+  'wifi': AppIcon.wifi,
+  'fibre': AppIcon.wifi,
+  'fiber': AppIcon.wifi,
+  'phone': AppIcon.phone,
+  'mobile': AppIcon.phone,
+  'recharge': AppIcon.phone,
+  'postpaid': AppIcon.phone,
+  'prepaid': AppIcon.phone,
+  'insurance': AppIcon.umbrella,
+  'school': AppIcon.cap,
+  'college': AppIcon.cap,
+  'tuition': AppIcon.cap,
+  'gym': AppIcon.dumbbell,
+  'netflix': AppIcon.subscriptions,
+  'hotstar': AppIcon.subscriptions,
+  'spotify': AppIcon.subscriptions,
+  // Last, because the internet at home is still the internet.
+  'rent': AppIcon.home,
+  'house': AppIcon.home,
+  'home': AppIcon.home,
+};
+
+/// The icon of a bill: by its name when that is clear, or else that of its
+/// category. An [icon] that someone chose for the category always counts.
+AppIcon billIcon(String name, {String? icon, String? builtIn}) {
+  if (icon == null) {
+    // "Wi-Fi" would be two words.
+    final words = noteKey(name.toLowerCase().replaceAll('wi-fi', 'wifi'))
+        .split(' ');
+    for (final MapEntry(key: word, value: icon) in _billWords.entries) {
+      if (words.contains(word)) return icon;
+    }
+  }
+  return categoryIcon(icon: icon, builtIn: builtIn);
+}
 
 /// These can hold anything, so their colour takes no side.
 const _neutral = {'cash', 'cardBill', 'other'};

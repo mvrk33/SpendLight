@@ -4,25 +4,40 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/ledger_store.dart';
+import '../../domain/bill_habits.dart';
 import '../../domain/calendar.dart';
 import '../../domain/copy_plan.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
+import '../../domain/note_key.dart';
+import '../../domain/suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
+import '../../state/month_hints.dart';
 import '../../state/providers.dart';
-import '../../ui/amount_field.dart';
-import '../../ui/beam.dart';
+import '../../state/suggestion_texts.dart';
+import '../../state/suggestions.dart';
+import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
+import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
+import '../../ui/empty_state.dart';
 import '../../ui/goal_field.dart';
+import '../../ui/hero_page.dart';
+import '../../ui/icons.dart';
+import '../../ui/lamp.dart';
+import '../../ui/large_text.dart';
+import '../../ui/list_row.dart';
 import '../../ui/money_format.dart';
-import '../../ui/palette.dart';
+import '../../ui/money_text.dart';
+import '../../ui/money_tint.dart';
+import '../../ui/section_header.dart';
 import '../../ui/sheet.dart';
-
-final _sourcesProvider = FutureProvider.autoDispose
-    .family<List<CopySource>, Period>(
-      (ref, period) => ref.watch(ledgerStoreProvider).copySources(period),
-    );
+import '../../ui/text_styles.dart';
+import 'amount_sheet.dart';
+import 'bill_row.dart';
+import 'carry_card.dart';
+import 'plan_sum.dart';
 
 /// Plans a month in one go: pick what to copy, see what is left, confirm.
 /// Nothing is saved before the button at the bottom.
@@ -39,9 +54,19 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
   Period? _from;
   var _saving = false;
 
+  /// Whether bills are added to a month that has some already. Decided when the
+  /// page opens: a bill added from here must not change what the button does.
+  bool? _isAdding;
+
   /// Unticked series, and amounts that differ from the month copied from.
   final _skipped = <String>{};
   final _amounts = <String, int>{};
+
+  /// Series whose better amount was taken, with the amount before it.
+  final _better = <String, int>{};
+
+  /// What was ticked under "You also paid".
+  final _alsoPaid = <String, MonthlyExpense>{};
 
   /// `carry`, `fresh` or the ID of a goal. Null until chosen. Leaving it open
   /// is allowed: nothing is carried then.
@@ -54,11 +79,12 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
       _amounts[row.source.seriesId] ?? row.source.planned;
 
   Future<void> _start(
-    MonthData data,
-    List<CopyRow> chosen,
-    int? leftover,
-    Map<String, int> setAside,
-  ) async {
+    MonthData data, {
+    required List<CopyRow> copy,
+    required List<NewBill> newBills,
+    required int? leftover,
+    required Map<String, int> setAside,
+  }) async {
     if (_saving) return;
     setState(() => _saving = true);
     final texts = Texts.of(context);
@@ -69,10 +95,14 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
       final carry = _carry;
       final start = await store.startMonth(
         period: data.period,
-        copy: [for (final row in chosen) (row: row, planned: _amountOf(row))],
+        copy: [for (final row in copy) (row: row, planned: _amountOf(row))],
+        newBills: newBills,
         carry: leftover == null || carry == null
             ? null
-            : (decidedOn: leftover, carryIn: carry == 'fresh' ? 0 : leftover),
+            : (
+                decidedOn: leftover,
+                carryIn: carry == CarryCard.fresh ? 0 : leftover,
+              ),
         setAside: setAside,
         today: ref.read(todayProvider),
       );
@@ -91,40 +121,126 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     }
   }
 
-  Future<void> _editAmount(CopyRow row, MoneyFormat format) async {
-    final amount = await showDialog<int>(
-      context: context,
-      builder: (context) => _AmountDialog(
-        name: row.source.name,
-        amount: _amountOf(row),
-        format: format,
-      ),
-    );
-    if (amount != null && mounted) {
-      setState(() => _amounts[row.source.seriesId] = amount);
+  Future<void> _copyFrom(Period from) async {
+    // Read first, so that the page does not become empty in between.
+    final sources = copySourcesProvider(from);
+    final reading = ref.listenManual(sources, (_, _) {});
+    try {
+      await ref.read(sources.future);
+      if (!mounted) return;
+      setState(() {
+        _from = from;
+        _skipped.clear();
+        _amounts.clear();
+        _better.clear();
+      });
+      await WidgetsBinding.instance.endOfFrame;
+    } finally {
+      reading.close();
     }
+  }
+
+  void _edit(CopyRow row, MoneyFormat format) => showAmountSheet(
+    context,
+    name: row.source.name,
+    amount: _amountOf(row),
+    format: format,
+    onSave: (amount) {
+      if (!mounted) return;
+      setState(() {
+        _amounts[row.source.seriesId] = amount;
+        _better.remove(row.source.seriesId);
+      });
+    },
+  );
+
+  Future<void> _stopSuggestions() async {
+    final texts = Texts.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final undo = await ref.read(suggestionActionsProvider).stop({
+        SuggestionKind.amounts,
+        SuggestionKind.monthly,
+      });
+      showUndo(messenger, texts, texts.suggestionsStopped, undo);
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(texts.saveFailed)));
+    }
+  }
+
+  /// What was offered for a bill, for as long as it can be taken or taken back.
+  Offer? _offerFor(CopyRow row, BetterAmount? better, MoneyFormat format) {
+    if (better == null) return null;
+    final id = row.source.seriesId;
+    final (:chip, :reason) = betterAmountText(
+      context,
+      better,
+      format,
+      to: _period,
+    );
+    if (_better[id] case final before?) {
+      return Offer(
+        action: Texts.of(context).undo,
+        reason: reason,
+        onTap: () => setState(() {
+          _amounts[id] = before;
+          _better.remove(id);
+        }),
+      );
+    }
+    final amount = _amountOf(row);
+    if (amount == better.amount) return null;
+    return Offer(
+      action: chip,
+      reason: reason,
+      onTap: () => setState(() {
+        _better[id] = amount;
+        _amounts[id] = better.amount;
+      }),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
     final data = ref.watch(monthDataProvider(_period)).value;
     final calendar = ref.watch(calendarProvider).value;
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
-    final title = Text(
-      data == null
-          ? ''
-          : texts.newMonthTitle(shortMonthName(context, data.period)),
-    );
-    if (data == null || calendar == null || data.copySources.isEmpty) {
-      return Scaffold(appBar: AppBar(title: title));
+    final month = shortMonthName(context, _period);
+    final title = texts.newMonthTitle(month);
+    if (data == null || calendar == null) {
+      return HeroPage(title: title, slivers: const []);
+    }
+    if (data.copySources.isEmpty) {
+      return HeroPage(
+        title: title,
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 36),
+              child: EmptyState(
+                icon: AppIcon.receipt,
+                title: texts.billsToCopy(0),
+                body: texts.fixedNone,
+                action: FilledButton(
+                  onPressed: () => context.push('/bills/new'),
+                  child: Text(texts.addBill),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
     }
 
     final from = _from ?? data.copySources.first;
-    final sources = ref.watch(_sourcesProvider(from)).value;
-    if (sources == null) return Scaffold(appBar: AppBar(title: title));
+    final sources = ref.watch(copySourcesProvider(from)).value;
+    final goals = ref.watch(goalsProvider(data.period)).value;
+    if (sources == null || goals == null) {
+      return HeroPage(title: title, slivers: const []);
+    }
+    final isAdding = _isAdding ??= data.isSetUp || data.fixed.isNotEmpty;
 
     final plan = CopyPlan.of(
       from: sources,
@@ -137,16 +253,43 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
       for (final row in ready)
         if (!_skipped.contains(row.source.seriesId)) row,
     ];
+    final copying = (from: from, to: data.period);
+    final payments = ref.watch(billPaymentsProvider(copying)).value;
+    final names = {
+      for (final item in data.fixed) noteKey(item.name),
+      for (final source in sources) noteKey(source.name),
+    };
+    // What is ticked stays, also when no more of these are wanted. Not once it
+    // is a bill in one of the lists, or it would count twice.
+    final alsoPaid = {
+      for (final expense in ref.watch(alsoPaidProvider(copying)))
+        expense.key: expense,
+      for (final MapEntry(:key, value: expense) in _alsoPaid.entries)
+        if (!names.contains(noteKey(expense.label))) key: expense,
+    };
+    final newBills = [
+      for (final expense in alsoPaid.values)
+        if (_alsoPaid.containsKey(expense.key))
+          expense.billIn(data.period, calendar),
+    ];
+    final better = {
+      if (payments != null)
+        for (final row in ready)
+          row.source.seriesId: betterAmount(
+            row,
+            paid: payments[row.source.seriesId] ?? const [],
+            to: data.period,
+          ),
+    };
+
     // Once the month is set up, the Month screen asks this instead.
     final leftover = data.isSetUp ? null : data.undecidedCarry(today);
-    final goals = ref.watch(goalsProvider(data.period)).value;
-    if (goals == null) return Scaffold(appBar: AppBar(title: title));
     MonthSummary summaryWith(int setAside) => data.summary(
       today,
       setAside: setAside,
       carryIn: leftover == null || _carry == null
           ? null
-          : (_carry == 'fresh' ? 0 : leftover),
+          : (_carry == CarryCard.fresh ? 0 : leftover),
       adding: [
         for (final row in chosen)
           for (final _ in row.dueDates)
@@ -155,6 +298,9 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
               name: row.source.name,
               planned: _amountOf(row),
             ),
+        for (final bill in newBills)
+          for (final _ in bill.dueDates)
+            FixedItem(id: bill.name, name: bill.name, planned: bill.planned),
       ],
     );
     // A leftover that changed was mostly dealt with before.
@@ -166,368 +312,459 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
       for (final goal in toGoal)
         if (goal.id == _carry) goal.id: leftover!,
     };
+    final afterExtra = summaryWith(extra.values.fold(0, (a, b) => a + b));
     // Only for the month in progress. Before that the money is not there yet,
     // and once it is set up the Month screen offers it.
-
     final suggested = {
       if (!data.isSetUp && data.period.contains(today))
         for (final share in planGoals(
           plannedGoals(goals, extra: extra),
           data,
           calendar,
-          summaryWith(extra.values.fold(0, (a, b) => a + b)),
+          afterExtra,
           exponent: format.exponent,
         ).shares)
           if (share.suggested > 0) share.id: share.suggested,
     };
     // Setting more aside than is left would only make the month go over.
-    if (suggested.values.fold(0, (a, b) => a + b) >
-        summaryWith(extra.values.fold(0, (a, b) => a + b)).left) {
+    if (suggested.values.fold(0, (a, b) => a + b) > afterExtra.left) {
       suggested.clear();
     }
     final setAside = {
       for (final id in {...extra.keys, if (_setAside) ...suggested.keys})
         id: (extra[id] ?? 0) + (_setAside ? suggested[id] ?? 0 : 0),
     };
-    final summary = summaryWith(setAside.values.fold(0, (a, b) => a + b));
-    final month = shortMonthName(context, data.period);
     final ended = [
       for (final row in plan.rows)
         if (row.state == CopyState.ended) row.source.name,
     ];
+    final summary = summaryWith(setAside.values.fold(0, (a, b) => a + b));
+    final count = chosen.length + newBills.length;
+    final hasOffers =
+        alsoPaid.isNotEmpty ||
+        better.values.any(
+          (offer) => offer != null && offer.reason != AmountReason.lastPaid,
+        );
+    final previous = shortMonthName(context, calendar.before(data.period));
 
-    return Scaffold(
-      appBar: AppBar(title: title),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 16),
+    final hasRoom = _FromMonth.fitsBeside(context, title: title, from: from);
+    final canChange = data.copySources.length > 1;
+    Widget sourceMenu(Widget child) => _SourceMenu(
+      sources: data.copySources,
+      chosen: from,
+      onChosen: _copyFrom,
+      child: child,
+    );
+
+    return HeroPage(
+      title: title,
+      actions: [
+        if (hasRoom)
+          canChange
+              ? sourceMenu(_FromMonth(from, canChange: true))
+              : _FromMonth(from, canChange: false),
+      ],
+      hero: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (summary.hasSalary)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    summary.isOver
-                        ? texts.shortAfterSetup
-                        : texts.leftAfterSetup,
-                    style: styles.bodyMedium,
-                  ),
-                  Text(
-                    format(summary.left.abs()),
-                    style: styles.headlineSmall!.copyWith(
-                      fontSize: 32,
-                      color: summary.isOver ? Palette.of(context).over : null,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Beam(summary: summary, format: format),
-                ],
-              ),
-            )
-          else
-            ListTile(
-              onTap: () => context.push('/salary'),
-              title: Text(texts.addSalaryHint, style: styles.bodyLarge),
-              trailing: const Icon(Icons.chevron_right),
-            ),
-          const Divider(),
-          if (leftover != null) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Text(
-                leftover > 0
-                    ? texts.endedLeft(
-                        shortMonthName(context, data.previous!.period),
-                        format(leftover),
-                      )
-                    : texts.endedOver(
-                        shortMonthName(context, data.previous!.period),
-                        format(-leftover),
-                      ),
-                style: styles.titleMedium,
-              ),
-            ),
-            RadioGroup<String>(
-              groupValue: _carry,
-              onChanged: (value) => setState(() => _carry = value),
-              child: Column(
-                children: [
-                  RadioListTile(
-                    value: 'carry',
-
-                    title: Text(
-                      leftover > 0
-                          ? texts.carryLeft(month)
-                          : texts.carryOver(month),
-                      style: styles.bodyLarge,
-                    ),
-                  ),
-                  for (final goal in toGoal)
-                    RadioListTile(
-                      value: goal.id,
-                      title: Text(
-                        texts.leftToGoal(goal.name),
-                        style: styles.bodyLarge,
-                      ),
-                    ),
-                  RadioListTile(
-                    value: 'fresh',
-                    title: Text(texts.carryFresh, style: styles.bodyLarge),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(),
-          ],
-          if (suggested.isNotEmpty) ...[
-            CheckboxListTile(
-              value: _setAside,
-              onChanged: (value) => setState(() => _setAside = value!),
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(
-                texts.setAsideAmount(
-                  format(suggested.values.fold(0, (a, b) => a + b)),
-                ),
-                style: styles.bodyLarge,
-              ),
-              subtitle: Text(
-                [
-                  for (final view in goals)
-                    if (suggested[view.goal.id] case final amount?)
-                      texts.goalWithAmount(view.goal.name, format(amount)),
-                ].join('\n'),
-                style: styles.labelMedium,
-              ),
-            ),
-            const Divider(),
-          ],
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: DropdownButtonFormField<Period>(
-              initialValue: from,
-              isExpanded: true,
-              style: Theme.of(context).textTheme.bodyLarge,
-              decoration: InputDecoration(labelText: texts.copyFrom),
-              items: [
-                for (final source in data.copySources)
-                  DropdownMenuItem(
-                    value: source,
-                    child: Text(monthName(context, source)),
-                  ),
-              ],
-              onChanged: (period) => setState(() {
-                if (period == from) return;
-                _from = period;
-                _skipped.clear();
-                _amounts.clear();
-              }),
-            ),
+          Lamp.half(
+            summary: summary,
+            format: format,
+            label: summary.isOver
+                ? texts.shortAfterSetup
+                : texts.leftAfterSetup(month),
+            onAddSalary: () => context.push('/salary'),
           ),
-          if (ready.length > 1)
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: TextButton(
-                  onPressed: () => setState(() {
-                    if (chosen.length == ready.length) {
-                      _skipped.addAll(ready.map((r) => r.source.seriesId));
-                    } else {
-                      _skipped.clear();
-                    }
-                  }),
-                  child: Text(
-                    chosen.length == ready.length
-                        ? texts.selectNone
-                        : texts.selectAll,
-                  ),
-                ),
-              ),
-            ),
-          for (final row in plan.rows)
-            if (row.state != CopyState.ended)
-              _CopyTile(
-                row: row,
-                amount: _amountOf(row),
-                format: format,
-                isChosen: !_skipped.contains(row.source.seriesId),
-                onChosen: (chosen) => setState(
-                  () => chosen
-                      ? _skipped.remove(row.source.seriesId)
-                      : _skipped.add(row.source.seriesId),
-                ),
-                onEdit: () => _editAmount(row, format),
-                onUseActual: () => setState(
-                  () => _amounts[row.source.seriesId] = row.differentActual!,
-                ),
-              ),
-          if (ended.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Text(
-                texts.endedNote(ended.join(', '), format(plan.freed)),
-                style: styles.bodyMedium,
-              ),
+          if (summary.hasSalary)
+            PlanSum(
+              summary: summary,
+              format: format,
+              previousMonth: previous,
+              onSalary: () => context.push('/salary'),
             ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-        child: FilledButton(
-          onPressed: _saving || (data.isSetUp && chosen.isEmpty)
-              ? null
-              : () => _start(data, chosen, leftover, setAside),
-          child: Text(
-            data.isSetUp || data.fixed.isNotEmpty
-                ? texts.addCount(chosen.length)
-                : texts.startMonth(month),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CopyTile extends StatelessWidget {
-  const _CopyTile({
-    required this.row,
-    required this.amount,
-    required this.format,
-    required this.isChosen,
-    required this.onChosen,
-    required this.onEdit,
-    required this.onUseActual,
-  });
-
-  final CopyRow row;
-  final int amount;
-  final MoneyFormat format;
-  final bool isChosen;
-  final ValueChanged<bool> onChosen;
-  final VoidCallback onEdit;
-  final VoidCallback onUseActual;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
-    final isReady = row.state == CopyState.ready;
-    final actual = row.differentActual;
-    final details = !isReady
-        ? texts.alreadyAdded
-        : [
-            for (final date in row.dueDates)
-              if (date != null) texts.dueOn(shortDate(context, date)),
-          ].join(', ');
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: CheckboxListTile(
-                value: isReady ? isChosen : true,
-                onChanged: isReady ? (value) => onChosen(value!) : null,
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: const EdgeInsets.only(left: 4),
-                title: Text(row.source.name, style: styles.bodyLarge),
-                subtitle: details.isEmpty
-                    ? null
-                    : Text(details, style: styles.labelMedium),
-              ),
+      // The button for the salary needs more room below it than a line of text.
+      space: summary.hasSalary ? 10 : 24,
+      cardGap: 6,
+      folded: summary.hasSalary
+          ? FoldedLamp(summary: summary, format: format)
+          : null,
+      overlapping: leftover == null
+          ? null
+          : CarryCard(
+              title: leftover > 0
+                  ? texts.endedLeft(previous, format(leftover))
+                  : texts.endedOver(previous, format(-leftover)),
+              amount: format(leftover.abs()),
+              choices: [
+                (
+                  CarryCard.carry,
+                  leftover > 0
+                      ? texts.carryLeft(month)
+                      : texts.carryOver(month),
+                ),
+                for (final goal in toGoal)
+                  (goal.id, texts.leftToGoal(goal.name)),
+                (CarryCard.fresh, texts.carryFresh),
+              ],
+              chosen: _carry,
+              onChosen: (carry) => setState(() => _carry = carry),
             ),
-            if (isReady)
+      footer: MainButton(
+        // Without a bill there is nothing to add, but the month can still begin.
+        isAdding && (data.isSetUp || count > 0)
+            ? texts.addCount(count)
+            : texts.startMonth(month),
+        height: 56,
+        onPressed: _saving || (data.isSetUp && count == 0)
+            ? null
+            : () => _start(
+                data,
+                copy: chosen,
+                newBills: newBills,
+                leftover: leftover,
+                setAside: setAside,
+              ),
+      ),
+      slivers: [
+        SliverList.list(
+          children: [
+            if (!hasRoom && canChange)
               Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: MergeSemantics(
-                  child: Semantics(
-                    label: texts.editAmountOf(row.source.name),
-                    child: TextButton(
-                      onPressed: onEdit,
-                      child: Text(
-                        format(amount),
-                        style: const TextStyle(
-                          fontFeatures: [FontFeature.tabularFigures()],
-                          decoration: TextDecoration.underline,
-                        ),
+                padding: const EdgeInsets.only(top: 14),
+                child: sourceMenu(
+                  GroupedList(
+                    children: [
+                      SettingRow(
+                        icon: AppIcon.calendar,
+                        title: texts.copyFrom,
+                        value: monthName(context, from),
+                        // The menu around it takes the tap.
+                        onTap: null,
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
+            // What the month has already says enough when all of it was copied.
+            if (ready.isNotEmpty || data.fixed.isEmpty)
+              _section(
+                isLit: true,
+                header: SectionHeader(
+                  title: chosen.isEmpty || chosen.length == ready.length
+                      ? texts.billsToCopy(ready.length)
+                      : texts.billsToCopySome(chosen.length, ready.length),
+                  link: ready.length < 2
+                      ? null
+                      : chosen.length == ready.length
+                      ? texts.selectNone
+                      : texts.selectAll,
+                  opensPage: false,
+                  onLink: () => setState(
+                    () => chosen.length == ready.length
+                        ? _skipped.addAll(ready.map((r) => r.source.seriesId))
+                        : _skipped.clear(),
+                  ),
+                ),
+                rows: [
+                  for (final row in ready)
+                    _copyRow(
+                      data,
+                      row,
+                      format,
+                      offer: _offerFor(
+                        row,
+                        better[row.source.seriesId],
+                        format,
+                      ),
+                    ),
+                ],
+              ),
+            if (data.fixed.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Section(
+                  header: SectionHeader(title: texts.billsAlready(month)),
+                  child: GroupedList(
+                    children: [
+                      for (final item in data.fixed)
+                        ListRow(
+                          key: ValueKey(item.id),
+                          leading: IconTile(
+                            _iconOf(data, item.name, item.categoryId),
+                            tint: _tintOf(data, item.categoryId),
+                          ),
+                          title: item.name,
+                          details: item.status == FixedStatus.skipped
+                              ? texts.skipped
+                              : item.dueDate == null
+                              ? null
+                              : shortDate(context, item.dueDate!),
+                          amount: format(item.actual ?? item.planned),
+                          isQuiet: item.status == FixedStatus.skipped,
+                          onTap: () => context.push('/bills/item/${item.id}'),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            if (alsoPaid.isNotEmpty)
+              _section(
+                header: SectionHeader(title: texts.alsoPaid),
+                rows: [
+                  for (final expense in alsoPaid.values)
+                    BillRow(
+                      key: ValueKey(expense.key),
+                      name: expense.label,
+                      details: texts.alsoPaidHint,
+                      icon: _iconOf(data, expense.label, expense.categoryId),
+                      tint: _tintOf(data, expense.categoryId),
+                      amount: format(expense.amount),
+                      isOn: _alsoPaid.containsKey(expense.key),
+                      isOffer: true,
+                      onChanged: (isOn) => setState(
+                        () => isOn
+                            ? _alsoPaid[expense.key] = expense
+                            : _alsoPaid.remove(expense.key),
+                      ),
+                    ),
+                ],
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                children: [
+                  LinkButton(
+                    texts.addBill,
+                    icon: AppIcon.plus,
+                    onPressed: () => context.push('/bills/new'),
+                  ),
+                  if (hasOffers)
+                    LinkButton(
+                      texts.suggestionsStop,
+                      label: texts.suggestionStopLabel,
+                      isQuiet: true,
+                      onPressed: _stopSuggestions,
+                    ),
+                ],
+              ),
+            ),
+            if (suggested.isNotEmpty)
+              _section(
+                header: SectionHeader(title: texts.goalsTitle),
+                rows: [
+                  BillRow(
+                    name: texts.setAsideAmount(
+                      format(suggested.values.fold(0, (a, b) => a + b)),
+                    ),
+                    details: [
+                      for (final view in goals)
+                        if (suggested[view.goal.id] case final amount?)
+                          texts.goalWithAmount(view.goal.name, format(amount)),
+                    ].join('\n'),
+                    icon: AppIcon.flag,
+                    tint: MoneyTint.saving,
+                    isOn: _setAside,
+                    isOffer: true,
+                    onChanged: (isOn) => setState(() => _setAside = isOn),
+                  ),
+                ],
+              ),
+            if (ended.isNotEmpty)
+              _EndedNote(names: ended.join(', '), freed: format(plan.freed)),
           ],
         ),
-        if (isReady && isChosen && actual != null && amount != actual)
-          Padding(
-            padding: const EdgeInsets.only(left: 64, bottom: 4),
-            child: ActionChip(
-              label: Text(texts.useActual(format(actual))),
-              onPressed: onUseActual,
-            ),
-          ),
       ],
     );
   }
-}
 
-class _AmountDialog extends StatefulWidget {
-  const _AmountDialog({
-    required this.name,
-    required this.amount,
-    required this.format,
-  });
-
-  final String name;
-  final int amount;
-  final MoneyFormat format;
-
-  @override
-  State<_AmountDialog> createState() => _AmountDialogState();
-}
-
-class _AmountDialogState extends State<_AmountDialog> {
-  final _form = GlobalKey<FormState>();
-  late final _text = TextEditingController(
-    text: widget.format.editable(widget.amount),
+  /// A title, and its rows on one card. Without rows the title says it all.
+  Widget _section({
+    required SectionHeader header,
+    required List<Widget> rows,
+    bool isLit = false,
+  }) => Padding(
+    padding: const EdgeInsets.only(top: 10),
+    child: rows.isEmpty
+        ? header
+        : Section(
+            header: header,
+            child: GroupedList(
+              isLit: isLit,
+              lineStart: BillRow.lineStart(context),
+              lineEnd: BillRow.lineEnd,
+              children: rows,
+            ),
+          ),
   );
 
+  Widget _copyRow(
+    MonthData data,
+    CopyRow row,
+    MoneyFormat format, {
+    required Offer? offer,
+  }) {
+    final id = row.source.seriesId;
+    final isOn = !_skipped.contains(id);
+    return BillRow(
+      key: ValueKey(id),
+      name: row.source.name,
+      details: [
+        for (final date in row.dueDates)
+          if (date != null) shortDate(context, date),
+      ].join(', '),
+      icon: _iconOf(data, row.source.name, row.source.categoryId),
+      tint: _tintOf(data, row.source.categoryId),
+      amount: format(_amountOf(row)),
+      isOn: isOn,
+      onChanged: (isOn) =>
+          setState(() => isOn ? _skipped.remove(id) : _skipped.add(id)),
+      onEdit: () => _edit(row, format),
+      offer: isOn ? offer : null,
+    );
+  }
+
+  AppIcon _iconOf(MonthData data, String name, String categoryId) {
+    final category = data.categories[categoryId];
+    return billIcon(name, icon: category?.icon, builtIn: category?.builtIn);
+  }
+
+  MoneyTint _tintOf(MonthData data, String categoryId) {
+    final category = data.categories[categoryId];
+    return categoryTint(bucket: category?.bucket, builtIn: category?.builtIn);
+  }
+}
+
+/// Chooses the month to copy from.
+class _SourceMenu extends StatelessWidget {
+  const _SourceMenu({
+    required this.sources,
+    required this.chosen,
+    required this.onChosen,
+    required this.child,
+  });
+
+  final List<Period> sources;
+  final Period chosen;
+  final ValueChanged<Period> onChosen;
+  final Widget child;
+
   @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
+  Widget build(BuildContext context) => PopupMenuButton<Period>(
+    tooltip: Texts.of(context).copyFrom,
+    position: PopupMenuPosition.under,
+    clipBehavior: Clip.antiAlias,
+    borderRadius: BorderRadius.circular(24),
+    onSelected: (period) {
+      if (period != chosen) onChosen(period);
+    },
+    itemBuilder: (context) => [
+      for (final source in sources)
+        PopupMenuItem(
+          value: source,
+          child: Semantics(
+            selected: source == chosen,
+            child: Row(
+              spacing: 12,
+              children: [
+                Expanded(child: Text(monthName(context, source))),
+                if (source == chosen) const LineIcon(AppIcon.check, size: 20),
+              ],
+            ),
+          ),
+        ),
+    ],
+    child: child,
+  );
+}
+
+/// "From April", at the end of the title row.
+class _FromMonth extends StatelessWidget {
+  const _FromMonth(this.from, {required this.canChange});
+
+  final Period from;
+  final bool canChange;
+
+  /// Whether it fits into the title row without breaking the title. With large
+  /// text or on a small phone it often does not.
+  static bool fitsBeside(
+    BuildContext context, {
+    required String title,
+    required Period from,
+  }) {
+    final styles = TextStyles.of(context);
+    // The back button, the arrow, and the space around them.
+    const others = 112;
+    final texts = Texts.of(context);
+    final words = texts.copyFromMonth(shortMonthName(context, from));
+    return widthOfText(
+              context,
+              title,
+              styles.pageTitle,
+              // As much as the title grows at most.
+              scaler: MediaQuery.textScalerOf(context)
+                  .clamp(maxScaleFactor: 1.5),
+            ) +
+            widthOfText(context, words, styles.linkText) +
+            others <=
+        MediaQuery.widthOf(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    return AlertDialog(
-      scrollable: true,
-      title: Text(widget.name),
-      content: Form(
-        key: _form,
-        child: AmountField(
-          controller: _text,
-          format: widget.format,
-          label: '${texts.amount} (${widget.format.currency})',
-          autofocus: true,
+    final styles = TextStyles.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 3,
+          children: [
+            Text(
+              Texts.of(context).copyFromMonth(shortMonthName(context, from)),
+              style: canChange ? styles.linkText : styles.bodySoft,
+            ),
+            if (canChange) LineIcon(AppIcon.down, size: 18, color: styles.link),
+          ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(texts.cancel),
-        ),
-        TextButton(
-          onPressed: () {
-            if (!_form.currentState!.validate()) return;
-            Navigator.pop(context, widget.format.parse(_text.text));
-          },
-          child: Text(texts.save),
-        ),
-      ],
     );
   }
+}
+
+/// Good news: what has been paid off, and what that frees.
+class _EndedNote extends StatelessWidget {
+  const _EndedNote({required this.names, required this.freed});
+
+  final String names;
+  final String freed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(22, 10, 22, 0),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        const IconTile(AppIcon.check, tint: MoneyTint.saving),
+        Expanded(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 38),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              heightFactor: 1,
+              child: MoneyText(
+                Texts.of(context).endedNote(names, freed),
+                strong: [freed],
+                style: TextStyles.of(context).bodySoft,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

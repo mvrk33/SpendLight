@@ -37,6 +37,9 @@ class EmptyState extends StatelessWidget {
               ],
               Semantics(
                 header: true,
+                // Read out when a page becomes empty, as after going to
+                // another month.
+                liveRegion: true,
                 child: Text(
                   title,
                   style: styles.section,

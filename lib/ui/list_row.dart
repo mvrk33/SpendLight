@@ -49,7 +49,20 @@ class ListRow extends StatelessWidget {
     final quiet = Palette.of(context).quiet;
     TextStyle seen(TextStyle style) =>
         isQuiet ? style.copyWith(color: quiet) : style;
+    final amount = this.amount;
+    // Long ones would push the name away.
+    final money = (amount?.length ?? 0) > 11
+        ? styles.rowMoneySmall
+        : styles.rowMoney;
     return _Row(
+      hasRoom: amount == null
+          ? null
+          : (width) => namesFit(
+              context,
+              title,
+              styles.rowTitle,
+              width: width - widthOfText(context, amount, money),
+            ),
       leading: leading,
       title: Text(
         title,
@@ -65,13 +78,7 @@ class ListRow extends StatelessWidget {
         // Smaller rather than on two lines, where it reads as two amounts.
         final amount? => FittedBox(
           fit: BoxFit.scaleDown,
-          child: MoneyText(
-            amount,
-            style: seen(
-              // Long ones would push the name away.
-              amount.length > 11 ? styles.rowMoneySmall : styles.rowMoney,
-            ),
-          ),
+          child: MoneyText(amount, style: seen(money)),
         ),
         null => null,
       },
@@ -197,6 +204,7 @@ class _Row extends StatelessWidget {
     this.leading,
     this.details,
     this.end,
+    this.hasRoom,
     this.trailing,
     this.trailingGap = 12,
     this.onTap,
@@ -211,6 +219,10 @@ class _Row extends StatelessWidget {
 
   /// The amount or value, which goes below the title when the text is large.
   final Widget? end;
+
+  /// Whether the title has room beside [end] in this width. Without this it
+  /// always has.
+  final bool Function(double width)? hasRoom;
   final Widget? trailing;
   final double trailingGap;
   final VoidCallback? onTap;
@@ -218,48 +230,13 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLarge = hasLargeText(context);
-    final gap = isLarge ? 2.0 : 0.0;
-    // High enough for a finger, also where a screen reader outlines it.
-    final words = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
-      child: Row(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: isLarge ? 10 : 7),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  title,
-                  if (details case final details?) ...[
-                    SizedBox(height: gap),
-                    details,
-                  ],
-                  if (end case final end? when isLarge) ...[
-                    SizedBox(height: gap),
-                    end,
-                  ],
-                ],
-              ),
-            ),
-          ),
-          if (end case final end? when !isLarge) ...[
-            const SizedBox(width: 12),
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.widthOf(context) * 0.42,
-              ),
-              child: DefaultTextStyle.merge(
-                textAlign: TextAlign.end,
-                child: end,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
+    final hasRoom = this.hasRoom;
+    final words = hasRoom == null || hasLargeText(context)
+        ? _words(context)
+        : LayoutBuilder(
+            builder: (context, box) =>
+                _words(context, isTight: !hasRoom(box.maxWidth - _endGap)),
+          );
 
     return InkWell(
       onTap: onTap,
@@ -294,6 +271,64 @@ class _Row extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  static const _endGap = 12.0;
+
+  /// [isTight] gives the title the whole width, with the amount at the end of
+  /// the line below.
+  Widget _words(BuildContext context, {bool isTight = false}) {
+    final isLarge = hasLargeText(context);
+    final gap = isLarge ? 2.0 : 0.0;
+    // High enough for a finger, also where a screen reader outlines it.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: isLarge ? 10 : 7),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  title,
+                  if (end case final end? when isTight)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(child: details ?? const SizedBox.shrink()),
+                        const SizedBox(width: _endGap),
+                        end,
+                      ],
+                    )
+                  else if (details case final details?) ...[
+                    SizedBox(height: gap),
+                    details,
+                  ],
+                  if (end case final end? when isLarge) ...[
+                    SizedBox(height: gap),
+                    end,
+                  ],
+                ],
+              ),
+            ),
+          ),
+          if (end case final end? when !isLarge && !isTight) ...[
+            const SizedBox(width: _endGap),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.widthOf(context) * 0.42,
+              ),
+              child: DefaultTextStyle.merge(
+                textAlign: TextAlign.end,
+                child: end,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

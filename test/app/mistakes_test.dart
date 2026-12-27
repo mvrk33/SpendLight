@@ -7,6 +7,8 @@ import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/state/providers.dart';
+import 'package:spendlight/ui/buttons.dart';
+import 'package:spendlight/ui/list_row.dart';
 
 import 'pump_app.dart';
 
@@ -158,12 +160,12 @@ void main() {
     await open(tester);
     await tester.tap(find.text('See all').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(CheckCircle));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(find.text('Paid, planned ₹1,000'), findsOneWidget);
-    expect(find.text('₹1,200'), findsOneWidget);
+    expect(find.widgetWithText(ListRow, '₹1,200'), findsOneWidget);
   });
 
   testWidgets('a double tap on a bill does not pay the next one', (
