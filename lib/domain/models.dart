@@ -9,6 +9,15 @@ enum Bucket { need, want }
 
 enum SalaryState { expected, received, late }
 
+/// What a bill needs from the user.
+enum BillReminder {
+  toPay,
+
+  /// The bank or UPI AutoPay takes it. Only the balance has to be there.
+  automatic,
+  off,
+}
+
 enum FixedStatus { open, paid, skipped }
 
 enum EntryKind { expense, moneyBack, income }

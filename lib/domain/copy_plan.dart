@@ -3,6 +3,7 @@
 library;
 
 import 'calendar.dart';
+import 'models.dart';
 
 /// When a fixed expense has to be paid in [period]: once for each date, a single
 /// null when it has no due day, and nothing after its last day.
@@ -28,6 +29,7 @@ final class CopySource {
     this.actual,
     this.dueDay,
     this.lastDay,
+    this.reminder = BillReminder.toPay,
   });
 
   final String seriesId;
@@ -41,6 +43,7 @@ final class CopySource {
 
   /// Nothing is due after this day, for loans that end.
   final Day? lastDay;
+  final BillReminder reminder;
 }
 
 enum CopyState {

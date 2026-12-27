@@ -13,6 +13,7 @@ import 'package:spendlight/data/backup/sealed_box.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/files/file_exchange.dart';
+import 'package:spendlight/data/reminders/reminder_scheduler.dart';
 import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/security/device_auth.dart';
 import 'package:spendlight/data/security/key_vault.dart';
@@ -119,6 +120,71 @@ class FakeFiles implements FileExchange {
   Future<({String name, Uint8List bytes})?> pick() async => next;
 }
 
+/// A phone that remembers what it was asked to remind of.
+class FakeReminders implements ReminderScheduler {
+  bool allowed = true;
+  bool stopped = false;
+
+  /// Null until something was planned, or after it was cleared.
+  List<ReminderNote>? notes;
+  int? minuteOfDay;
+  int replaced = 0;
+  int cleared = 0;
+  int asked = 0;
+  int tested = 0;
+  String? tap;
+  void Function()? _onTap;
+
+  void tapNow(String open) {
+    tap = open;
+    _onTap?.call();
+  }
+
+  @override
+  set onTap(void Function()? callback) => _onTap = callback;
+
+  @override
+  Future<ReminderStatus> status() async => (allowed: allowed, stopped: stopped);
+
+  @override
+  Future<void> ask() async => asked++;
+
+  @override
+  Future<void> replace(
+    List<ReminderNote> notes, {
+    required int minuteOfDay,
+    required String channel,
+    required String hidden,
+  }) async {
+    this.notes = notes;
+    this.minuteOfDay = minuteOfDay;
+    replaced++;
+  }
+
+  @override
+  Future<void> clear() async {
+    notes = null;
+    cleared++;
+  }
+
+  @override
+  Future<void> test({
+    required String title,
+    required String text,
+    required String channel,
+  }) async => tested++;
+
+  @override
+  Future<void> openSettings({bool ofApp = false}) async {}
+
+  @override
+  Future<String?> takeTap() async {
+    final result = tap;
+    tap = null;
+    return result;
+  }
+}
+
 /// The real rules with a hash that is quick enough for tests.
 AppLock quickLock(KeyVault vault) => AppLock(
   vault,
@@ -143,6 +209,7 @@ Future<FakeOpen> pumpApp(
   bool isSetUp = true,
   FileExchange? files,
   Directory? safetyFolder,
+  FakeReminders? reminders,
 }) async {
   tester.platformDispatcher
     ..textScaleFactorTestValue = textScale
@@ -167,6 +234,9 @@ Future<FakeOpen> pumpApp(
         keyVaultProvider.overrideWithValue(secrets),
         appLockProvider.overrideWithValue(quickLock(secrets)),
         deviceAuthProvider.overrideWithValue(device ?? FakeDevice()),
+        reminderSchedulerProvider.overrideWithValue(
+          reminders ?? FakeReminders(),
+        ),
         if (files != null) fileExchangeProvider.overrideWithValue(files),
         safetyFolderProvider.overrideWith(
           (ref) async => safetyFolder ?? Directory('build/no-such-folder'),

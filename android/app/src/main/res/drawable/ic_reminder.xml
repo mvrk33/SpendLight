@@ -1,0 +1,11 @@
+<!-- Only its shape is used, in the colour of the status bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,3h14v18l-2.33,-1.6l-2.33,1.6l-2.34,-1.6l-2.33,1.6l-2.34,-1.6l-2.33,1.6zM8,8v2h8v-2zM8,12v2h6v-2z"
+        android:fillType="evenOdd" />
+</vector>

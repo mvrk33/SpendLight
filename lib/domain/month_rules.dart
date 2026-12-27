@@ -132,6 +132,7 @@ final class MonthSummary {
     required this.wants,
     required this.unsorted,
     required this.byCategory,
+    required this.everydayByDay,
     required this.hasSalary,
     required this.salaryNotReceived,
   });
@@ -143,6 +144,7 @@ final class MonthSummary {
     var paidFromGoals = 0;
     final buckets = <Bucket?, int>{};
     final categories = <String?, int>{};
+    final days = <Day, int>{};
 
     void addToBucket(Bucket? bucket, int amount) =>
         buckets[bucket] = (buckets[bucket] ?? 0) + amount;
@@ -153,6 +155,7 @@ final class MonthSummary {
         continue;
       }
       everyday += entry.spent;
+      days[entry.day] = (days[entry.day] ?? 0) + entry.spent;
       if (entry.day == today) spentToday += entry.spent;
       paidFromGoals += entry.kind == EntryKind.expense
           ? entry.fromGoal
@@ -204,6 +207,7 @@ final class MonthSummary {
       wants: buckets[Bucket.want] ?? 0,
       unsorted: buckets[null] ?? 0,
       byCategory: categories,
+      everydayByDay: days,
     );
   }
 
@@ -238,6 +242,21 @@ final class MonthSummary {
 
   /// Bills and spending together, without what goals paid for.
   final Map<String?, int> byCategory;
+
+  /// Everyday spending by the day it happened.
+  final Map<Day, int> everydayByDay;
+
+  /// Everything but goals. The same as needs, wants and unsorted together.
+  int get billsAndSpending => fixed + spent;
+
+  int inCategories(Iterable<String?> ids) =>
+      ids.fold(0, (sum, id) => sum + (byCategory[id] ?? 0));
+
+  /// Everyday spending up to and including [day].
+  int everydayThrough(Day day) => everydayByDay.entries.fold(
+    0,
+    (sum, entry) => entry.key <= day ? sum + entry.value : sum,
+  );
 
   int get savings => goals;
 

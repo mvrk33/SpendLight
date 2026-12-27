@@ -213,6 +213,51 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
+      // Earlier months, so that the charts have something to show.
+      for (var back = 1; back <= 5; back++) {
+        final period = calendar.step(month, -back);
+        await store.addFixed(
+          period: period,
+          calendar: calendar,
+          name: 'Rent',
+          planned: 1800000 + back * 60000,
+          categoryId: 'builtin-home',
+        );
+        await store.startMonth(period: period, copy: const []);
+        for (var day = 1; day <= 28; day += 3) {
+          await store.addEntry(
+            amount: 40000 + (day * back * 7919) % 90000,
+            day: period.start.addDays(day - 1),
+            calendar: calendar,
+            categoryId: day.isEven ? 'builtin-fun' : 'builtin-groceries',
+          );
+        }
+        await goals.setAside(
+          {(await goals.all(month)).first.goal.id: 500000 + back * 90000},
+          period: period,
+          day: period.start,
+        );
+      }
+      await tester.tap(find.text('Insights'));
+      await tester.pumpAndSettle();
+      await shoot('16-insights');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -760));
+      await tester.pumpAndSettle();
+      await shoot('17-insights-pace');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -900));
+      await tester.pumpAndSettle();
+      await shoot('18-insights-trend');
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bill reminders'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Switch).first);
+      await tester.pumpAndSettle();
+      await shoot('19-reminders');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Month'));
       await tester.pumpAndSettle();
 

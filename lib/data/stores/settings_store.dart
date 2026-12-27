@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../domain/calendar.dart';
+import '../../domain/reminder_plan.dart';
 import '../db/app_database.dart';
 
 enum ThemeChoice { system, light, dark, black }
@@ -16,6 +17,8 @@ class SettingsStore {
   static const _setUp = 'setUp';
   static const _checkDeclined = 'checkDeclined';
   static const _entryDraft = 'entryDraft';
+  static const _reminders = 'reminders';
+  static const _insightTables = 'insightTables';
 
   final AppDatabase _db;
 
@@ -50,6 +53,20 @@ class SettingsStore {
       _watch(_hideAmounts).map((value) => value == true);
 
   Future<void> setHideAmounts(bool hide) => _write(_hideAmounts, hide);
+
+  /// Null until the user has decided about reminders.
+  Stream<ReminderSettings?> watchReminders() => _watch(
+    _reminders,
+  ).map((value) => value == null ? null : ReminderSettings.fromStored(value));
+
+  Future<void> setReminders(ReminderSettings settings) =>
+      _write(_reminders, settings.toStored());
+
+  /// Whether Insights shows tables instead of charts.
+  Stream<bool> watchInsightTables() =>
+      _watch(_insightTables).map((value) => value == true);
+
+  Future<void> setInsightTables(bool tables) => _write(_insightTables, tables);
 
   Future<bool> isSetUp() async => await _read(_setUp) == true;
 

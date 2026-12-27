@@ -198,6 +198,10 @@ class CsvStore {
             'occurrence': i.occurrence,
             'dueDay': series[i.seriesId]?.dueDay,
             'lastDay': series[i.seriesId]?.lastDay?.toString(),
+            'reminder': switch (series[i.seriesId]?.reminder) {
+              null || BillReminder.toPay => null,
+              final reminder => reminder.name,
+            },
             'paidAt': i.paidAt,
             'goal': i.goalId,
             'fromGoal': i.fromGoal == 0 ? null : i.fromGoal,
@@ -527,6 +531,10 @@ class CsvStore {
               final String day => Day.parse(day),
               _ => null,
             }),
+            reminder: Value(
+              BillReminder.values.asNameMap()[row.details['reminder']] ??
+                  BillReminder.toPay,
+            ),
           ),
           mode: InsertMode.insertOrIgnore,
         );

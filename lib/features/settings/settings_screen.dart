@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../state/lock.dart';
 import '../../state/providers.dart';
+import '../../state/reminders.dart';
 import '../../data/stores/settings_store.dart';
 import '../../domain/calendar.dart';
 import '../../l10n/app_localizations.dart';
@@ -51,6 +52,19 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             onTap: () => context.push('/categories'),
             title: Text(texts.categories, style: styles.bodyLarge),
+            trailing: const Icon(Icons.chevron_right),
+          ),
+          ListTile(
+            onTap: () => context.push('/settings/reminders'),
+            title: Text(texts.reminders, style: styles.bodyLarge),
+            subtitle: Text(
+              !(ref.watch(reminderSettingsProvider).value?.isOn ?? false)
+                  ? texts.lockOff
+                  : ref.watch(reminderStatusProvider).value?.allowed ?? true
+                  ? texts.lockOn
+                  : texts.remindersOnBlocked,
+              style: styles.labelMedium,
+            ),
             trailing: const Icon(Icons.chevron_right),
           ),
           ListTile(

@@ -1,14 +1,18 @@
 import Flutter
 import UIKit
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let keyVault = KeyVault()
+  private let reminders = Reminders()
 
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Before launching ends, or a tap that started the app would be lost.
+    UNUserNotificationCenter.current().delegate = reminders
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -16,6 +20,7 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     let messenger = engineBridge.applicationRegistrar.messenger()
     keyVault.attach(messenger: messenger)
+    reminders.attach(messenger: messenger)
     FlutterMethodChannel(name: "spendlight/device", binaryMessenger: messenger)
       .setMethodCallHandler { call, result in
         switch call.method {

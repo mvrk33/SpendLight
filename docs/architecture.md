@@ -25,6 +25,12 @@
   every store method that could break this checks it in its own transaction.
 - The planner in `goal_plan.dart` only suggests. Limits only warn. Neither ever
   changes what is left to spend.
+- Reminders are shown while the app is locked, so their text is kept outside the
+  encrypted database: in `reminders.json` on Android, and by iOS itself. By
+  default it holds only how many bills are due and when. Anything more is the
+  user's choice. While the data is not open, nothing about reminders changes.
+- Insights compares equal numbers of finished days and says nothing when a
+  comparison would not be fair. It shows amounts, never scores.
 - A backup is rebuilt in full, in memory, before anything on the phone changes.
 
 ## Changing the tables

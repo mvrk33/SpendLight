@@ -116,6 +116,8 @@ class FixedSeries extends Table with Tracked {
   /// Nothing is due after this day, for loans that end. A date rather than a
   /// month, so that changing the start day cannot move it.
   TextColumn get lastDay => text().map(const DayConverter()).nullable()();
+  TextColumn get reminder =>
+      textEnum<BillReminder>().withDefault(const Constant('toPay'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

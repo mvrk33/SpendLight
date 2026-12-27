@@ -14,6 +14,7 @@ import '../features/setup/setup_screen.dart';
 import '../state/lock.dart';
 import 'privacy_cover.dart';
 import 'recovery_screen.dart';
+import 'reminder_keeper.dart';
 import 'router.dart';
 
 class SpendlightApp extends ConsumerStatefulWidget {
@@ -75,8 +76,12 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
       routerConfig: _router,
       // The gate sits above every page, so no link or restored page can show
       // anything before the database is open.
-      builder: (context, page) =>
-          PrivacyCover(child: _gate(page!, lock, opened, needsSetup)),
+      builder: (context, page) => PrivacyCover(
+        child: ReminderKeeper(
+          router: _router,
+          child: _gate(page!, lock, opened, needsSetup),
+        ),
+      ),
     );
   }
 

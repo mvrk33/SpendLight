@@ -3125,6 +3125,510 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'At this pace it takes more than 50 years.'**
   String get goalVeryLong;
+
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill reminders'**
+  String get reminders;
+
+  /// No description provided for @remindersTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me of bills'**
+  String get remindersTurnOn;
+
+  /// No description provided for @remindersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone shows them, also while Spendlight is locked.'**
+  String get remindersHint;
+
+  /// No description provided for @remindersBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone does not let Spendlight show notifications, so reminders cannot arrive.'**
+  String get remindersBlocked;
+
+  /// No description provided for @remindersStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone stops Spendlight in the background, so reminders will not arrive.'**
+  String get remindersStopped;
+
+  /// No description provided for @openPhoneSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open phone settings'**
+  String get openPhoneSettings;
+
+  /// No description provided for @reminderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No bills to remind you of right now.'**
+  String get reminderNone;
+
+  /// No description provided for @reminderNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next reminder: {date}, around {time}'**
+  String reminderNext(String date, String time);
+
+  /// No description provided for @remindersNoDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bill has no due day, so it gets no reminder} other{{count} bills have no due day, so they get no reminder}}'**
+  String remindersNoDay(int count);
+
+  /// No description provided for @remindersWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When to remind'**
+  String get remindersWhen;
+
+  /// No description provided for @onTheDay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the day'**
+  String get onTheDay;
+
+  /// No description provided for @daysBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day before} other{{count} days before}}'**
+  String daysBefore(int count);
+
+  /// No description provided for @remindersTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Around {time}'**
+  String remindersTime(String time);
+
+  /// No description provided for @remindersTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To save battery, your phone may show it a little later.'**
+  String get remindersTimeHint;
+
+  /// No description provided for @remindersNewMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Also remind me to set up a new month'**
+  String get remindersNewMonth;
+
+  /// No description provided for @remindersShow.
+  ///
+  /// In en, this message translates to:
+  /// **'What a reminder shows'**
+  String get remindersShow;
+
+  /// No description provided for @remindersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Only how many bills'**
+  String get remindersCount;
+
+  /// No description provided for @remindersNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Their names'**
+  String get remindersNames;
+
+  /// No description provided for @remindersAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Names and amounts'**
+  String get remindersAmounts;
+
+  /// No description provided for @remindersCountNote.
+  ///
+  /// In en, this message translates to:
+  /// **'To show this while Spendlight is locked, your phone keeps the number of bills and their dates outside the encrypted data.'**
+  String get remindersCountNote;
+
+  /// No description provided for @remindersNamesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'To show this while Spendlight is locked, your phone keeps it outside the encrypted data. Other people may see it on your screen.'**
+  String get remindersNamesNote;
+
+  /// No description provided for @remindersMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders not arriving?'**
+  String get remindersMissing;
+
+  /// No description provided for @remindersMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Some phones stop apps that are not in use, which also stops reminders. In the settings of your phone, let Spendlight start by itself and use the battery without limits. Reminders also need you to open Spendlight at least once every two months.'**
+  String get remindersMissingBody;
+
+  /// No description provided for @reminderTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a test reminder'**
+  String get reminderTest;
+
+  /// No description provided for @reminderTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test reminder'**
+  String get reminderTestTitle;
+
+  /// No description provided for @reminderTestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill reminders can reach you.'**
+  String get reminderTestBody;
+
+  /// No description provided for @reminderTestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Spendlight now. The test arrives in a minute or two.'**
+  String get reminderTestSent;
+
+  /// No description provided for @reminderHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a reminder'**
+  String get reminderHidden;
+
+  /// No description provided for @reminderDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bill} other{{count} bills}} due {date}'**
+  String reminderDue(int count, String date);
+
+  /// No description provided for @reminderDueSeveral.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bills due from {first} to {last}'**
+  String reminderDueSeveral(int count, String first, String last);
+
+  /// No description provided for @reminderOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Spendlight for the details.'**
+  String get reminderOpen;
+
+  /// No description provided for @reminderMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more'**
+  String reminderMore(int count);
+
+  /// No description provided for @reminderAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 is paid automatically. Keep enough money in your account.} other{{count} are paid automatically. Keep enough money in your account.}}'**
+  String reminderAutomatic(int count);
+
+  /// No description provided for @reminderAlsoSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} is ready to be set up.'**
+  String reminderAlsoSetUp(String month);
+
+  /// No description provided for @reminderSetUpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy your bills from last month.'**
+  String get reminderSetUpBody;
+
+  /// No description provided for @reminderLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Spendlight to keep getting reminders'**
+  String get reminderLast;
+
+  /// No description provided for @reminderLastBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The bills of the coming months are not planned yet.'**
+  String get reminderLastBody;
+
+  /// No description provided for @remindersOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a reminder before bills are due?'**
+  String get remindersOffer;
+
+  /// No description provided for @remindersChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose reminders'**
+  String get remindersChoose;
+
+  /// No description provided for @remindersNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get remindersNo;
+
+  /// No description provided for @wasDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Was due {date}'**
+  String wasDue(String date);
+
+  /// No description provided for @reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get reminder;
+
+  /// No description provided for @reminderToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me to pay'**
+  String get reminderToPay;
+
+  /// No description provided for @reminderPaidAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid automatically'**
+  String get reminderPaidAutomatically;
+
+  /// No description provided for @reminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder'**
+  String get reminderOff;
+
+  /// No description provided for @reminderAutomaticHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For UPI AutoPay, EMIs and standing orders. You are reminded a day or more before, to have enough money in the account. Mark it as paid yourself.'**
+  String get reminderAutomaticHint;
+
+  /// No description provided for @noDueDayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get noDueDayShort;
+
+  /// No description provided for @noCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get noCategory;
+
+  /// No description provided for @insightsHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Charts are hidden together with your amounts.'**
+  String get insightsHidden;
+
+  /// No description provided for @showAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show amounts'**
+  String get showAmounts;
+
+  /// No description provided for @insightsNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show for {month} yet.'**
+  String insightsNothing(String month);
+
+  /// No description provided for @insightsWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it went'**
+  String get insightsWhere;
+
+  /// No description provided for @insightsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in bills and spending.'**
+  String insightsTotal(String amount);
+
+  /// No description provided for @insightsTotalTop.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in bills and spending, the most in {category}: {top}.'**
+  String insightsTotalTop(String amount, String category, String top);
+
+  /// No description provided for @insightsOpenBills.
+  ///
+  /// In en, this message translates to:
+  /// **'This includes {amount} of bills that are not paid yet.'**
+  String insightsOpenBills(String amount);
+
+  /// No description provided for @insightsGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals paid another {amount}, which is not in here.'**
+  String insightsGoals(String amount);
+
+  /// No description provided for @insightsSmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} smaller categories'**
+  String insightsSmaller(int count);
+
+  /// No description provided for @insightsUntracked.
+  ///
+  /// In en, this message translates to:
+  /// **'From your balance check'**
+  String get insightsUntracked;
+
+  /// No description provided for @insightsNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'More came back than was spent'**
+  String get insightsNegative;
+
+  /// No description provided for @insightsPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday spending, day by day'**
+  String get insightsPace;
+
+  /// No description provided for @paceWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills are not included.'**
+  String get paceWhat;
+
+  /// No description provided for @paceNoUntracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending you did not log is not included either.'**
+  String get paceNoUntracked;
+
+  /// No description provided for @paceNoGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'What goals paid is not included.'**
+  String get paceNoGoals;
+
+  /// No description provided for @paceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{what}: {amount}'**
+  String paceLine(String what, String amount);
+
+  /// No description provided for @paceSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'So far: {amount}'**
+  String paceSoFar(String amount);
+
+  /// No description provided for @paceWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} days of {month}'**
+  String paceWhole(int count, String month);
+
+  /// No description provided for @paceFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{First day of {month}} other{First {count} days of {month}}}'**
+  String paceFirst(int count, String month);
+
+  /// No description provided for @paceBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}, {month}: {before}'**
+  String paceBoth(String amount, String month, String before);
+
+  /// No description provided for @pacePartway.
+  ///
+  /// In en, this message translates to:
+  /// **'You started partway through {month}, so there is nothing fair to compare with yet.'**
+  String pacePartway(String month);
+
+  /// No description provided for @insightsTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Six months'**
+  String get insightsTrend;
+
+  /// No description provided for @insightsGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs, wants and savings'**
+  String get insightsGroups;
+
+  /// No description provided for @insightsTables.
+  ///
+  /// In en, this message translates to:
+  /// **'Show tables instead of charts'**
+  String get insightsTables;
+
+  /// No description provided for @stateEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing saved'**
+  String get stateEmpty;
+
+  /// No description provided for @stateSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'so far'**
+  String get stateSoFar;
+
+  /// No description provided for @stateNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'bills not added'**
+  String get stateNotSetUp;
+
+  /// No description provided for @statePartway.
+  ///
+  /// In en, this message translates to:
+  /// **'from {date}'**
+  String statePartway(String date);
+
+  /// No description provided for @stateNothingLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'no spending logged'**
+  String get stateNothingLogged;
+
+  /// No description provided for @trendLater.
+  ///
+  /// In en, this message translates to:
+  /// **'This becomes a chart once a second month has something in it.'**
+  String get trendLater;
+
+  /// No description provided for @openMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {month}'**
+  String openMonth(String month);
+
+  /// No description provided for @dueDayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Due day'**
+  String get dueDayShort;
+
+  /// No description provided for @trendOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'An outline is a month that is not complete.'**
+  String get trendOutline;
+
+  /// No description provided for @trendGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories count as needs or wants the way they are set now.'**
+  String get trendGroups;
+
+  /// No description provided for @remindersOnBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'On, but blocked by your phone'**
+  String get remindersOnBlocked;
+
+  /// No description provided for @insightsNoSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'No bills or spending in {month}.'**
+  String insightsNoSpending(String month);
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

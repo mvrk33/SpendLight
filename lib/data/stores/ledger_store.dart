@@ -8,6 +8,7 @@ import '../../domain/calendar.dart';
 import '../../domain/copy_plan.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
+import '../../domain/reminder_plan.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show nowMillis;
 import 'goal_store.dart';
@@ -15,7 +16,7 @@ import 'settings_store.dart';
 
 /// Everything saved for one month.
 final class MonthData {
-  const MonthData({
+  MonthData({
     required this.period,
     required this.salary,
     required this.salaryState,
@@ -125,11 +126,15 @@ final class MonthData {
         before.period.end > today) {
       return null;
     }
-    final left = before.summary(today).left;
+    final left = before._left;
     final decidedOn = carryDecidedOn;
     if (decidedOn == null) return left == 0 ? null : left;
     return left == decidedOn ? null : left;
   }
+
+  /// What the month has left. Kept, because the month after asks for it time and
+  /// again, and a long row of months would be added up over and over.
+  late final int _left = summary(period.start).left;
 
   /// With [adding], [carryIn] and [setAside], shows what the month would look like before
   /// anything is saved.
@@ -142,6 +147,21 @@ final class MonthData {
     input(adding: adding, carryIn: carryIn, setAside: setAside),
     today: today,
   );
+
+  List<FixedItem> _fixedItems(Set<String> alsoPaid) => [
+    for (final item in fixed)
+      FixedItem(
+        id: item.id,
+        name: item.name,
+        planned: item.planned,
+        actual: item.actual,
+        status: alsoPaid.contains(item.id) ? FixedStatus.paid : item.status,
+        paidAt: item.paidAt,
+        fromGoal: item.fromGoal,
+        categoryId: item.categoryId,
+        bucket: _bucketOf(item.categoryId),
+      ),
+  ];
 
   MonthInput input({
     List<FixedItem> adding = const [],
@@ -157,14 +177,12 @@ final class MonthData {
     carryIn: carryIn ?? this.carryIn,
     previous: switch (previous) {
       final before? => PreviousMonth(
-        fixed: before.input(alsoPaid: alsoPaid).fixed,
+        fixed: before._fixedItems(alsoPaid),
         salary: before.salary ?? 0,
         salaryReceivedAt: before.salaryState == SalaryState.received
             ? before.salaryReceivedAt ?? 0
             : 0,
-        isInCarry:
-            this.carryIn != 0 &&
-            carryDecidedOn == before.summary(period.start).left,
+        isInCarry: this.carryIn != 0 && carryDecidedOn == before._left,
       ),
       null => null,
     },
@@ -176,21 +194,7 @@ final class MonthData {
       ),
       null => null,
     },
-    fixed: [
-      ...adding,
-      for (final item in fixed)
-        FixedItem(
-          id: item.id,
-          name: item.name,
-          planned: item.planned,
-          actual: item.actual,
-          status: alsoPaid.contains(item.id) ? FixedStatus.paid : item.status,
-          paidAt: item.paidAt,
-          fromGoal: item.fromGoal,
-          categoryId: item.categoryId,
-          bucket: _bucketOf(item.categoryId),
-        ),
-    ],
+    fixed: [...adding, ..._fixedItems(alsoPaid)],
     entries: [
       for (final entry in entries)
         Entry(
@@ -215,6 +219,63 @@ final class MonthData {
         ),
     ],
   );
+}
+
+/// Everything the Insights screen looks at.
+final class InsightsData {
+  const InsightsData({
+    required this.months,
+    required this.before,
+    required this.oldest,
+    required this.firstLogged,
+  });
+
+  /// Oldest first. The last one is the month being shown.
+  final List<MonthData> months;
+
+  /// The month before all of them.
+  final MonthData before;
+
+  /// The first month with anything in it. Null when nothing was ever saved.
+  final Period? oldest;
+
+  /// The day of the first expense ever logged.
+  final Day? firstLogged;
+}
+
+/// What reminders are planned from.
+final class ReminderInput {
+  const ReminderInput({
+    required this.saved,
+    required this.before,
+    required this.months,
+    required this.calendar,
+  });
+
+  /// Every open bill, in any month.
+  final List<ReminderBill> saved;
+
+  /// The latest earlier month with bills.
+  final ReminderMonth? before;
+
+  /// This month and the next two.
+  final List<ReminderMonth> months;
+  final MonthCalendar calendar;
+
+  List<PlannedReminder> plan(ReminderSettings settings, Day today) {
+    final expected = expectedBills(
+      before: before,
+      months: months,
+      calendar: calendar,
+    );
+    return planReminders(
+      bills: [...saved, ...expected.bills],
+      toSetUp: expected.toSetUp,
+      settings: settings,
+      today: today,
+      end: months.last.period.end,
+    );
+  }
 }
 
 /// What [LedgerStore.undoStart] needs to take a new month back.
@@ -363,27 +424,67 @@ class LedgerStore {
       )
       .map((row) => row.read<int>('found') == 1);
 
-  Future<MonthData> _loadMonth(
-    Period period,
-    MonthCalendar calendar, {
-    bool withPrevious = true,
-  }) => _db.transaction(() async {
-    final month = await (_db.select(
-      _db.budgetMonths,
-    )..where((m) => m.id.equals(period.id))).getSingleOrNull();
-    final rate =
+  Future<MonthData> _loadMonth(Period period, MonthCalendar calendar) => _db
+      .transaction(() async => (await _loadMonths(period, 1, calendar)).single);
+
+  /// Loads [count] months that end with [last], oldest first, in the same few
+  /// queries however many there are.
+  ///
+  /// Every month knows the one before it. What a balance check means depends on
+  /// that month, so the month before a checked one is loaded as well. Otherwise
+  /// a month would come to another amount when seen from the next. Of such an
+  /// older month only the bills and the salary count. Its entries are left out
+  /// unless they can matter, or years of them would be read for one month.
+  Future<List<MonthData>> _loadMonths(
+    Period last,
+    int count,
+    MonthCalendar calendar,
+  ) async {
+    final checks = <String, BalanceCheckRow>{
+      for (final check
+          in await (_db.select(_db.balanceChecks)
+                ..where((c) => c.deletedAt.isNull())
+                ..orderBy([(c) => OrderingTerm.asc(c.checkedAt)]))
+              .get())
+        // The latest one of each month stays.
+        check.monthId: check,
+    };
+    final periods = [last];
+    void addOlder() => periods.insert(0, calendar.before(periods.first));
+    while (periods.length < count + 1) {
+      addOlder();
+    }
+    final months = {
+      for (final month in await _db.select(_db.budgetMonths).get())
+        month.id: month,
+    };
+    final withEntries = [for (final period in periods) period.id];
+    while (true) {
+      final check = checks[periods.first.id];
+      if (check == null) break;
+      final month = months[periods.first.id];
+      addOlder();
+      final before = months[periods.first.id];
+      // Only then does it matter what the older month had left.
+      if (month == null ||
+          month.carryIn == 0 ||
+          before?.salaryState != SalaryState.received ||
+          (before?.salaryReceivedAt ?? 0) <= check.checkedAt) {
+        break;
+      }
+      withEntries.add(periods.first.id);
+    }
+    final ids = [for (final period in periods) period.id];
+
+    final rates =
         await (_db.select(_db.salaryRates)
-              ..where(
-                (r) =>
-                    r.deletedAt.isNull() &
-                    r.fromMonth.isSmallerOrEqualValue(period.id),
-              )
-              ..orderBy([(r) => OrderingTerm.desc(r.fromMonth)])
-              ..limit(1))
-            .getSingleOrNull();
-    final fixed =
-        await (_db.select(_db.fixedItems)
-              ..where((i) => i.monthId.equals(period.id) & i.deletedAt.isNull())
+              ..where((r) => r.deletedAt.isNull())
+              ..orderBy([(r) => OrderingTerm.asc(r.fromMonth)]))
+            .get();
+    final fixed = <String, List<FixedItemRow>>{};
+    for (final item
+        in await (_db.select(_db.fixedItems)
+              ..where((i) => i.monthId.isIn(ids) & i.deletedAt.isNull())
               ..orderBy([
                 (i) =>
                     OrderingTerm(expression: i.dueDate, nulls: NullsOrder.last),
@@ -391,83 +492,47 @@ class LedgerStore {
                 // Copies share one time, so keep the order they were added in.
                 (i) => OrderingTerm.asc(i.rowId),
               ]))
-            .get();
-    final entries =
-        await (_db.select(_db.entries)
-              ..where((e) => e.monthId.equals(period.id) & e.deletedAt.isNull())
+            .get()) {
+      (fixed[item.monthId] ??= []).add(item);
+    }
+    final entries = <String, List<EntryRow>>{};
+    for (final entry
+        in await (_db.select(_db.entries)
+              ..where((e) => e.monthId.isIn(withEntries) & e.deletedAt.isNull())
               ..orderBy([
                 (e) => OrderingTerm.desc(e.day),
                 (e) => OrderingTerm.desc(e.createdAt),
                 (e) => OrderingTerm.desc(e.rowId),
               ]))
-            .get();
-    final categories = await _db.select(_db.categories).get();
-    final check =
-        await (_db.select(_db.balanceChecks)
-              ..where((c) => c.monthId.equals(period.id) & c.deletedAt.isNull())
-              ..orderBy([(c) => OrderingTerm.desc(c.checkedAt)])
-              ..limit(1))
-            .getSingleOrNull();
-    final goalMoves =
-        await (_db.select(_db.goalMoves)
-              ..where((m) => m.monthId.equals(period.id) & m.deletedAt.isNull())
+            .get()) {
+      (entries[entry.monthId] ??= []).add(entry);
+    }
+    final goalMoves = <String, List<GoalMoveRow>>{};
+    for (final move
+        in await (_db.select(_db.goalMoves)
+              ..where((m) => m.monthId.isIn(ids) & m.deletedAt.isNull())
               ..orderBy([
                 (m) => OrderingTerm.desc(m.day),
                 (m) => OrderingTerm.desc(m.rowId),
               ]))
-            .get();
-    final goalAmount =
-        await (_db.select(_db.goalAmounts)
-              ..where(
-                (a) =>
-                    a.deletedAt.isNull() &
-                    a.fromMonth.isSmallerOrEqualValue(period.id),
-              )
-              ..orderBy([(a) => OrderingTerm.desc(a.fromMonth)])
-              ..limit(1))
-            .getSingleOrNull();
-    final limits = <String, int>{};
-    for (final limit
-        in await (_db.select(_db.limits)
-              ..where(
-                (l) =>
-                    l.deletedAt.isNull() &
-                    l.fromMonth.isSmallerOrEqualValue(period.id),
-              )
-              ..orderBy([(l) => OrderingTerm.asc(l.fromMonth)]))
             .get()) {
-      final amount = limit.amount;
-      amount == null
-          ? limits.remove(limit.subject)
-          : limits[limit.subject] = amount;
+      (goalMoves[move.monthId] ??= []).add(move);
     }
-    BalanceCheckRow? nextCheck;
-    if (withPrevious) {
-      nextCheck =
-          await (_db.select(_db.balanceChecks)
-                ..where(
-                  (c) =>
-                      c.monthId.equals(calendar.after(period).id) &
-                      c.deletedAt.isNull(),
-                )
-                ..orderBy([(c) => OrderingTerm.desc(c.checkedAt)])
-                ..limit(1))
-              .getSingleOrNull();
-    }
-    final cameBack = {
-      for (final row
-          in await _db
-              .customSelect(
-                'SELECT b.refers_to AS id, sum(b.amount) AS total '
-                'FROM entries b JOIN entries e ON e.id = b.refers_to '
-                'WHERE e.month_id = ?1 AND b.deleted_at IS NULL '
-                'GROUP BY b.refers_to',
-                variables: [Variable(period.id)],
-              )
-              .get())
-        row.read<String>('id'): row.read<int>('total'),
+    final goalAmounts =
+        await (_db.select(_db.goalAmounts)
+              ..where((a) => a.deletedAt.isNull())
+              ..orderBy([(a) => OrderingTerm.asc(a.fromMonth)]))
+            .get();
+    final limitRows =
+        await (_db.select(_db.limits)
+              ..where((l) => l.deletedAt.isNull())
+              ..orderBy([(l) => OrderingTerm.asc(l.fromMonth)]))
+            .get();
+    final categories = {
+      for (final category in await _db.select(_db.categories).get())
+        category.id: category,
     };
-    final sources =
+    final withBills =
         await (_db.selectOnly(_db.budgetMonths, distinct: true)
               ..join([
                 innerJoin(
@@ -478,7 +543,7 @@ class LedgerStore {
                 ),
               ])
               ..addColumns([_db.budgetMonths.startDay, _db.budgetMonths.endDay])
-              ..where(_db.budgetMonths.id.isSmallerThanValue(period.id))
+              ..where(_db.budgetMonths.id.isSmallerThanValue(last.id))
               ..orderBy([OrderingTerm.desc(_db.budgetMonths.id)]))
             .map(
               (row) => Period(
@@ -487,41 +552,124 @@ class LedgerStore {
               ),
             )
             .get();
-    MonthData? previous;
-    if (withPrevious) {
-      final before = calendar.before(period);
-      final data = await _loadMonth(before, calendar, withPrevious: false);
-      // A month nobody used has nothing left over worth asking about.
-      if (data.fixed.isNotEmpty ||
-          data.entries.isNotEmpty ||
-          data.goalMoves.isNotEmpty ||
-          data.carryIn != 0 ||
-          month?.carryDecidedOn != null) {
-        previous = data;
+    final cameBack = {
+      for (final row
+          in await _db
+              .customSelect(
+                'SELECT b.refers_to AS id, sum(b.amount) AS total '
+                'FROM entries b JOIN entries e ON e.id = b.refers_to '
+                'WHERE e.month_id = ?1 AND b.deleted_at IS NULL '
+                'GROUP BY b.refers_to',
+                variables: [Variable(last.id)],
+              )
+              .get())
+        row.read<String>('id'): row.read<int>('total'),
+    };
+
+    final loaded = <MonthData>[];
+    for (final period in periods) {
+      final id = period.id;
+      final month = months[id];
+      bool applies(String from) => from.compareTo(id) <= 0;
+      final before = loaded.lastOrNull;
+      final limits = <String, int>{};
+      for (final limit in limitRows) {
+        if (!applies(limit.fromMonth)) continue;
+        final amount = limit.amount;
+        amount == null
+            ? limits.remove(limit.subject)
+            : limits[limit.subject] = amount;
       }
+      loaded.add(
+        MonthData(
+          period: month == null ? period : Period(month.startDay, month.endDay),
+          salaryIsForThisMonthOnly: month?.salaryOverride != null,
+          salaryReceivedAt: month?.salaryReceivedAt,
+          check: checks[id],
+          nextCheck: checks[calendar.after(period).id],
+          cameBack: period == last ? cameBack : const {},
+          goalMoves: goalMoves[id] ?? const [],
+          goalAmount: goalAmounts
+              .where((a) => applies(a.fromMonth))
+              .lastOrNull
+              ?.amount,
+          limits: limits,
+          isSetUp: month?.isSetUp ?? false,
+          carryIn: month?.carryIn ?? 0,
+          carryDecidedOn: month?.carryDecidedOn,
+          // A month nobody used has nothing left over worth asking about.
+          previous:
+              before != null &&
+                  (before.fixed.isNotEmpty ||
+                      before.entries.isNotEmpty ||
+                      before.goalMoves.isNotEmpty ||
+                      before.carryIn != 0 ||
+                      month?.carryDecidedOn != null)
+              ? before
+              : null,
+          copySources: [
+            for (final source in withBills)
+              if (source.id.compareTo(id) < 0) source,
+          ],
+          salary:
+              month?.salaryOverride ??
+              rates.where((r) => applies(r.fromMonth)).lastOrNull?.amount,
+          salaryState: month?.salaryState ?? SalaryState.expected,
+          fixed: fixed[id] ?? const [],
+          entries: entries[id] ?? const [],
+          categories: categories,
+        ),
+      );
     }
-    return MonthData(
-      period: month == null ? period : Period(month.startDay, month.endDay),
-      salaryIsForThisMonthOnly: month?.salaryOverride != null,
-      salaryReceivedAt: month?.salaryReceivedAt,
-      check: check,
-      nextCheck: nextCheck,
-      cameBack: cameBack,
-      goalMoves: goalMoves,
-      goalAmount: goalAmount?.amount,
-      limits: limits,
-      isSetUp: month?.isSetUp ?? false,
-      carryIn: month?.carryIn ?? 0,
-      carryDecidedOn: month?.carryDecidedOn,
-      previous: previous,
-      copySources: sources,
-      salary: month?.salaryOverride ?? rate?.amount,
-      salaryState: month?.salaryState ?? SalaryState.expected,
-      fixed: fixed,
-      entries: entries,
-      categories: {for (final c in categories) c.id: c},
-    );
-  });
+    return loaded.sublist(loaded.length - count);
+  }
+
+  /// The six months that end with [last] and the one before them, to compare
+  /// with.
+  Stream<InsightsData> watchInsights(Period last, MonthCalendar calendar) =>
+      _reload(
+        [
+          _db.budgetMonths,
+          _db.salaryRates,
+          _db.fixedItems,
+          _db.entries,
+          _db.categories,
+          _db.balanceChecks,
+          _db.goalMoves,
+        ],
+        () => _db.transaction(() async {
+          final [before, ...months] = await _loadMonths(last, 7, calendar);
+          final first = await _db
+              .customSelect(
+                'SELECT m.start_day AS start FROM budget_months m WHERE '
+                'EXISTS(SELECT 1 FROM entries x WHERE x.month_id = m.id '
+                'AND x.deleted_at IS NULL) OR '
+                'EXISTS(SELECT 1 FROM fixed_items x WHERE x.month_id = m.id '
+                'AND x.deleted_at IS NULL) OR '
+                'EXISTS(SELECT 1 FROM goal_moves x WHERE x.month_id = m.id '
+                'AND x.deleted_at IS NULL) OR '
+                'EXISTS(SELECT 1 FROM balance_checks x WHERE x.month_id = m.id '
+                'AND x.deleted_at IS NULL) ORDER BY m.id LIMIT 1',
+              )
+              .getSingleOrNull();
+          final logged = await _db
+              .customSelect(
+                'SELECT day FROM entries WHERE deleted_at IS NULL '
+                "AND kind <> 'income' ORDER BY month_id, day LIMIT 1",
+              )
+              .getSingleOrNull();
+          return InsightsData(
+            months: months,
+            before: before,
+            oldest: first == null
+                ? null
+                : calendar.containing(Day.parse(first.read<String>('start'))),
+            firstLogged: logged == null
+                ? null
+                : Day.parse(logged.read<String>('day')),
+          );
+        }),
+      );
 
   /// Saves everything from the first run at once, so that stopping halfway
   /// leaves an empty app rather than half a plan.
@@ -635,6 +783,7 @@ class LedgerStore {
             categoryId: item.categoryId,
             dueDay: series.dueDay,
             lastDay: series.lastDay,
+            reminder: series.reminder,
           );
         }(),
     ];
@@ -761,6 +910,79 @@ class LedgerStore {
       day: today != null && period.contains(today) ? today : period.start,
     );
   });
+
+  // Reminders
+
+  /// The bills that reminders are planned from: every saved one that is still
+  /// to come, and what is needed to foresee the next months.
+  Stream<ReminderInput> watchReminders(Day today, MonthCalendar calendar) =>
+      _reload(
+        [_db.budgetMonths, _db.fixedItems, _db.fixedSeries],
+        () => _db.transaction(() async {
+          final now = calendar.containing(today);
+          final next = calendar.after(now);
+          Future<ReminderMonth> month(Period period) async {
+            final row = await (_db.select(
+              _db.budgetMonths,
+            )..where((m) => m.id.equals(period.id))).getSingleOrNull();
+            return ReminderMonth(
+              period: period,
+              isSetUp: row?.isSetUp ?? false,
+              bills: await _reminderBills(
+                _db.fixedItems.monthId.equals(period.id),
+              ),
+              sources: await copySources(period),
+            );
+          }
+
+          final before =
+              await (_db.selectOnly(_db.fixedItems)
+                    ..addColumns([_db.fixedItems.monthId])
+                    ..where(
+                      _db.fixedItems.deletedAt.isNull() &
+                          _db.fixedItems.monthId.isSmallerThanValue(now.id),
+                    )
+                    ..orderBy([OrderingTerm.desc(_db.fixedItems.monthId)])
+                    ..limit(1))
+                  .getSingleOrNull();
+          final beforeId = before?.read(_db.fixedItems.monthId);
+          final beforeRow = beforeId == null
+              ? null
+              : await (_db.select(
+                  _db.budgetMonths,
+                )..where((m) => m.id.equals(beforeId))).getSingle();
+          return ReminderInput(
+            saved: await _reminderBills(
+              _db.fixedItems.status.equalsValue(FixedStatus.open),
+            ),
+            before: beforeRow == null
+                ? null
+                : await month(Period(beforeRow.startDay, beforeRow.endDay)),
+            months: [
+              for (final period in [now, next, calendar.after(next)])
+                await month(period),
+            ],
+            calendar: calendar,
+          );
+        }),
+      );
+
+  Future<List<ReminderBill>> _reminderBills(Expression<bool> filter) async => [
+    for (final row in await (_db.select(_db.fixedItems).join([
+      innerJoin(
+        _db.fixedSeries,
+        _db.fixedSeries.id.equalsExp(_db.fixedItems.seriesId),
+      ),
+    ])..where(_db.fixedItems.deletedAt.isNull() & filter)).get())
+      ReminderBill(
+        seriesId: row.readTable(_db.fixedItems).seriesId,
+        name: row.readTable(_db.fixedItems).name,
+        planned: row.readTable(_db.fixedItems).planned,
+        dueDate: row.readTable(_db.fixedItems).dueDate,
+        reminder: row.readTable(_db.fixedSeries).reminder,
+        isOpen: row.readTable(_db.fixedItems).status == FixedStatus.open,
+      ),
+  ];
 
   // Changing the day months start on
 
@@ -944,6 +1166,7 @@ class LedgerStore {
     required String categoryId,
     int? dueDay,
     Day? lastDay,
+    BillReminder reminder = BillReminder.toPay,
     String? goalId,
     int fromGoal = 0,
   }) => _db.transaction(() async {
@@ -956,6 +1179,7 @@ class LedgerStore {
             id: seriesId,
             dueDay: Value(dueDay),
             lastDay: Value(lastDay),
+            reminder: Value(reminder),
           ),
         );
     final dates = paymentsIn(
@@ -1003,6 +1227,7 @@ class LedgerStore {
     required String categoryId,
     required int? dueDay,
     required Day? lastDay,
+    BillReminder? reminder,
     String? goalId,
     int fromGoal = 0,
     FixedStatus? status,
@@ -1010,13 +1235,16 @@ class LedgerStore {
     int? paidAt,
   }) => _db.transaction(() async {
     final series = await seriesOf(item);
-    if (dueDay != series.dueDay || lastDay != series.lastDay) {
+    if (dueDay != series.dueDay ||
+        lastDay != series.lastDay ||
+        (reminder ?? series.reminder) != series.reminder) {
       await (_db.update(
         _db.fixedSeries,
       )..where((s) => s.id.equals(item.seriesId))).write(
         FixedSeriesCompanion(
           dueDay: Value(dueDay),
           lastDay: Value(lastDay),
+          reminder: Value.absentIfNull(reminder),
           updatedAt: Value(nowMillis()),
         ),
       );
@@ -1515,6 +1743,7 @@ class LedgerStore {
     StreamSubscription<Object?>? updates;
     var running = false;
     var again = false;
+    var missed = false;
 
     Future<void> run() async {
       if (running) {
@@ -1540,7 +1769,14 @@ class LedgerStore {
         // Listening before the first load, so no change can slip in between.
         updates = _db
             .tableUpdates(TableUpdateQuery.onAllTables(tables))
-            .listen((_) => run());
+            .listen((_) => controller.isPaused ? missed = true : run());
+        run();
+      },
+      // A page behind another one looks again when it comes back, not after
+      // every change meanwhile.
+      onResume: () {
+        if (!missed) return;
+        missed = false;
         run();
       },
       onCancel: () => updates?.cancel(),

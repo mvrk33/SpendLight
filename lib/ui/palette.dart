@@ -30,7 +30,7 @@ class Palette extends ThemeExtension<Palette> {
     light: Color(0xFFFFB51F),
     need: Color(0xFF2B5FD9),
     want: Color(0xFFB4501A),
-    saving: Color(0xFF0A7565),
+    saving: Color(0xFF008062),
     over: Color(0xFFA8154F),
   );
 
@@ -42,9 +42,9 @@ class Palette extends ThemeExtension<Palette> {
     muted: Color(0xFF9DABC0),
     line: Color(0xFF2A3750),
     light: Color(0xFFFFC247),
-    need: Color(0xFF7BA3FA),
-    want: Color(0xFFE59158),
-    saving: Color(0xFF2FC0A8),
+    need: Color(0xFF6F99F2),
+    want: Color(0xFFD98650),
+    saving: Color(0xFF27B39C),
     over: Color(0xFFFF8FB8),
   );
 
@@ -56,9 +56,9 @@ class Palette extends ThemeExtension<Palette> {
     muted: Color(0xFF9DABC0),
     line: Color(0xFF232E42),
     light: Color(0xFFFFC247),
-    need: Color(0xFF7BA3FA),
-    want: Color(0xFFE59158),
-    saving: Color(0xFF2FC0A8),
+    need: Color(0xFF6F99F2),
+    want: Color(0xFFD98650),
+    saving: Color(0xFF27B39C),
     over: Color(0xFFFF8FB8),
   );
 

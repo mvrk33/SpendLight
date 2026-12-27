@@ -66,6 +66,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     super.dispose();
   }
 
+  final _dueDays = <String, int?>{};
+
+  static Widget _wide(BuildContext context, int flex, Widget child) =>
+      MediaQuery.textScalerOf(context).scale(10) > 13
+      ? SizedBox(width: double.infinity, child: child)
+      : Expanded(flex: flex, child: child);
+
   MoneyFormat get _format {
     final locale = ref.read(deviceLocaleProvider);
     return MoneyFormat(_currency ?? ref.read(defaultCurrencyProvider), locale);
@@ -131,7 +138,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       name: name,
                       categoryId: 'builtin-$category',
                       planned: planned,
-                      dueDay: null,
+                      dueDay: _dueDays[id],
                     ),
             ],
           );
@@ -335,6 +342,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   if (isChosen) {
                     _bills[id] = TextEditingController();
                   } else {
+                    _dueDays.remove(id);
                     final amount = _bills.remove(id);
                     // Its field is still on the screen until the next frame.
                     WidgetsBinding.instance.addPostFrameCallback(
@@ -349,12 +357,45 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           if (_bills[id] case final amount?)
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: AmountField(
+              child: Flex(
                 key: ValueKey(id),
-                controller: amount,
-                format: format,
-                label: name,
-                onChanged: (_) => setState(() {}),
+                // Beside each other, unless the text is large.
+                direction: MediaQuery.textScalerOf(context).scale(10) > 13
+                    ? Axis.vertical
+                    : Axis.horizontal,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 16,
+                children: [
+                  _wide(
+                    context,
+                    3,
+                    AmountField(
+                      controller: amount,
+                      format: format,
+                      label: name,
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  _wide(
+                    context,
+                    2,
+                    DropdownButtonFormField<int?>(
+                      initialValue: _dueDays[id],
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: texts.dueDayShort),
+                      items: [
+                        DropdownMenuItem(
+                          value: null,
+                          child: Text(texts.noDueDayShort),
+                        ),
+                        for (var day = 1; day <= 31; day++)
+                          DropdownMenuItem(value: day, child: Text('$day')),
+                      ],
+                      onChanged: (day) => _dueDays[id] = day,
+                    ),
+                  ),
+                ],
               ),
             ),
         if (salary != null) ...[

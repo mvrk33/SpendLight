@@ -42,6 +42,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
   var _categoryId = 'builtin-home';
   int? _dueDay;
   Day? _lastDay;
+  var _reminder = BillReminder.toPay;
 
   /// The goal that pays this month's payment, as far as it can.
   String? _goalId;
@@ -118,6 +119,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       _categoryId = item.categoryId;
       _dueDay = series!.dueDay;
       _lastDay = series.lastDay;
+      _reminder = series.reminder;
       _hasOwnActual = item.actual != null;
       _goalId = item.goalId;
     }
@@ -166,6 +168,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
         categoryId: _categoryId,
         dueDay: _dueDay,
         lastDay: _lastDay,
+        reminder: _reminder,
         goalId: _goalId,
         fromGoal: _fromGoal(planned),
       );
@@ -179,6 +182,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       categoryId: _categoryId,
       dueDay: _dueDay,
       lastDay: _lastDay,
+      reminder: _reminder,
       goalId: _goalId,
       fromGoal: _fromGoal(_charge),
       status: _status,
@@ -353,8 +357,29 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
                 for (var day = 1; day <= 31; day++)
                   DropdownMenuItem(value: day, child: Text('$day')),
               ],
-              onChanged: (day) => _dueDay = day,
+              onChanged: (day) => setState(() => _dueDay = day),
             ),
+            if (_dueDay != null)
+              DropdownButtonFormField<BillReminder>(
+                initialValue: _reminder,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: texts.reminder,
+                  helperText: _reminder == BillReminder.automatic
+                      ? texts.reminderAutomaticHint
+                      : null,
+                  helperMaxLines: 4,
+                ),
+                items: [
+                  for (final (reminder, name) in [
+                    (BillReminder.toPay, texts.reminderToPay),
+                    (BillReminder.automatic, texts.reminderPaidAutomatically),
+                    (BillReminder.off, texts.reminderOff),
+                  ])
+                    DropdownMenuItem(value: reminder, child: Text(name)),
+                ],
+                onChanged: (reminder) => setState(() => _reminder = reminder!),
+              ),
             DropdownButtonFormField<Day?>(
               initialValue: _lastDay,
               isExpanded: true,

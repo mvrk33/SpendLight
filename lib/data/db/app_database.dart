@@ -39,7 +39,7 @@ class AppDatabase extends _$AppDatabase {
     await executor.close();
   }
 
-  static const currentVersion = 7;
+  static const currentVersion = 8;
 
   @override
   int get schemaVersion => currentVersion;
@@ -111,6 +111,7 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(entries, entries.goalId);
             await m.addColumn(entries, entries.fromGoal);
           }
+          if (from < 8) await m.addColumn(fixedSeries, fixedSeries.reminder);
         }
         await customStatement('PRAGMA user_version = $to');
       });

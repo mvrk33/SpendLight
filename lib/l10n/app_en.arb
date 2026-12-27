@@ -1409,5 +1409,297 @@
     }
   },
   "importGoalShort": "Together with what is here now, a goal would have paid more than it holds. Nothing was imported.",
-  "goalVeryLong": "At this pace it takes more than 50 years."
+  "goalVeryLong": "At this pace it takes more than 50 years.",
+  "reminders": "Bill reminders",
+  "remindersTurnOn": "Remind me of bills",
+  "remindersHint": "Your phone shows them, also while Spendlight is locked.",
+  "remindersBlocked": "Your phone does not let Spendlight show notifications, so reminders cannot arrive.",
+  "remindersStopped": "Your phone stops Spendlight in the background, so reminders will not arrive.",
+  "openPhoneSettings": "Open phone settings",
+  "reminderNone": "No bills to remind you of right now.",
+  "reminderNext": "Next reminder: {date}, around {time}",
+  "@reminderNext": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNoDay": "{count, plural, =1{1 bill has no due day, so it gets no reminder} other{{count} bills have no due day, so they get no reminder}}",
+  "@remindersNoDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersWhen": "When to remind",
+  "onTheDay": "On the day",
+  "daysBefore": "{count, plural, =1{1 day before} other{{count} days before}}",
+  "@daysBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersTime": "Around {time}",
+  "@remindersTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersTimeHint": "To save battery, your phone may show it a little later.",
+  "remindersNewMonth": "Also remind me to set up a new month",
+  "remindersShow": "What a reminder shows",
+  "remindersCount": "Only how many bills",
+  "remindersNames": "Their names",
+  "remindersAmounts": "Names and amounts",
+  "remindersCountNote": "To show this while Spendlight is locked, your phone keeps the number of bills and their dates outside the encrypted data.",
+  "remindersNamesNote": "To show this while Spendlight is locked, your phone keeps it outside the encrypted data. Other people may see it on your screen.",
+  "remindersMissing": "Reminders not arriving?",
+  "remindersMissingBody": "Some phones stop apps that are not in use, which also stops reminders. In the settings of your phone, let Spendlight start by itself and use the battery without limits. Reminders also need you to open Spendlight at least once every two months.",
+  "reminderTest": "Send a test reminder",
+  "reminderTestTitle": "Test reminder",
+  "reminderTestBody": "Bill reminders can reach you.",
+  "reminderTestSent": "Close Spendlight now. The test arrives in a minute or two.",
+  "reminderHidden": "You have a reminder",
+  "reminderDue": "{count, plural, =1{1 bill} other{{count} bills}} due {date}",
+  "@reminderDue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDueSeveral": "{count} bills due from {first} to {last}",
+  "@reminderDueSeveral": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderOpen": "Open Spendlight for the details.",
+  "reminderMore": "{count} more",
+  "@reminderMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderAutomatic": "{count, plural, =1{1 is paid automatically. Keep enough money in your account.} other{{count} are paid automatically. Keep enough money in your account.}}",
+  "@reminderAutomatic": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderAlsoSetUp": "{month} is ready to be set up.",
+  "@reminderAlsoSetUp": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSetUpBody": "Copy your bills from last month.",
+  "reminderLast": "Open Spendlight to keep getting reminders",
+  "reminderLastBody": "The bills of the coming months are not planned yet.",
+  "remindersOffer": "Get a reminder before bills are due?",
+  "remindersChoose": "Choose reminders",
+  "remindersNo": "No thanks",
+  "wasDue": "Was due {date}",
+  "@wasDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminder": "Reminder",
+  "reminderToPay": "Remind me to pay",
+  "reminderPaidAutomatically": "Paid automatically",
+  "reminderOff": "No reminder",
+  "reminderAutomaticHint": "For UPI AutoPay, EMIs and standing orders. You are reminded a day or more before, to have enough money in the account. Mark it as paid yourself.",
+  "noDueDayShort": "None",
+  "noCategory": "No category",
+  "insightsHidden": "Charts are hidden together with your amounts.",
+  "showAmounts": "Show amounts",
+  "insightsNothing": "Nothing to show for {month} yet.",
+  "@insightsNothing": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsWhere": "Where it went",
+  "insightsTotal": "{amount} in bills and spending.",
+  "@insightsTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsTotalTop": "{amount} in bills and spending, the most in {category}: {top}.",
+  "@insightsTotalTop": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "top": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsOpenBills": "This includes {amount} of bills that are not paid yet.",
+  "@insightsOpenBills": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsGoals": "Goals paid another {amount}, which is not in here.",
+  "@insightsGoals": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsSmaller": "{count} smaller categories",
+  "@insightsSmaller": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsUntracked": "From your balance check",
+  "insightsNegative": "More came back than was spent",
+  "insightsPace": "Everyday spending, day by day",
+  "paceWhat": "Bills are not included.",
+  "paceNoUntracked": "Spending you did not log is not included either.",
+  "paceNoGoals": "What goals paid is not included.",
+  "paceLine": "{what}: {amount}",
+  "@paceLine": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paceSoFar": "So far: {amount}",
+  "@paceSoFar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paceWhole": "All {count} days of {month}",
+  "@paceWhole": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "paceFirst": "{count, plural, =1{First day of {month}} other{First {count} days of {month}}}",
+  "@paceFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "paceBoth": "{amount}, {month}: {before}",
+  "@paceBoth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "pacePartway": "You started partway through {month}, so there is nothing fair to compare with yet.",
+  "@pacePartway": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsTrend": "Six months",
+  "insightsGroups": "Needs, wants and savings",
+  "insightsTables": "Show tables instead of charts",
+  "stateEmpty": "nothing saved",
+  "stateSoFar": "so far",
+  "stateNotSetUp": "bills not added",
+  "statePartway": "from {date}",
+  "@statePartway": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stateNothingLogged": "no spending logged",
+  "trendLater": "This becomes a chart once a second month has something in it.",
+  "openMonth": "Open {month}",
+  "@openMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dueDayShort": "Due day",
+  "trendOutline": "An outline is a month that is not complete.",
+  "trendGroups": "Categories count as needs or wants the way they are set now.",
+  "remindersOnBlocked": "On, but blocked by your phone",
+  "insightsNoSpending": "No bills or spending in {month}.",
+  "@insightsNoSpending": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  }
 }

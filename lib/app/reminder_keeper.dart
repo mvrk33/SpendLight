@@ -1,0 +1,150 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../data/db/database_home.dart';
+import '../domain/reminder_plan.dart';
+import '../l10n/app_localizations.dart';
+import '../state/providers.dart';
+import '../state/reminders.dart';
+
+/// Keeps the phone's reminders the same as the plan, and opens the right page
+/// when one is tapped. It sits above every page, because a bill can change on
+/// any of them.
+class ReminderKeeper extends ConsumerStatefulWidget {
+  const ReminderKeeper({required this.router, required this.child, super.key});
+
+  final GoRouter router;
+  final Widget child;
+
+  @override
+  ConsumerState<ReminderKeeper> createState() => _ReminderKeeperState();
+}
+
+class _ReminderKeeperState extends ConsumerState<ReminderKeeper> {
+  late final AppLifecycleListener _lifecycle;
+
+  /// What the phone was told last, to leave it alone when nothing changed.
+  Object? _told;
+
+  /// Waits until the app is unlocked.
+  String? _tap;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(reminderSchedulerProvider).onTap = _takeTap;
+    // A tap that was not followed by unlocking the app is forgotten.
+    _lifecycle = AppLifecycleListener(onHide: () => _tap = null);
+    _takeTap();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _takeTap() async {
+    try {
+      final tap = await ref.read(reminderSchedulerProvider).takeTap();
+      if (tap == null || tap.isEmpty || !mounted) return;
+      _tap = tap;
+      _follow();
+    } on Object {
+      // The app has opened. That is most of what a tap is for.
+    }
+  }
+
+  Future<void> _follow() async {
+    final tap = _tap;
+    final isOpen =
+        ref.read(openResultProvider).value is DatabaseOpened &&
+        ref.read(needsSetupProvider).value == false;
+    // The page that opens needs to know when months start.
+    final calendar = isOpen ? ref.read(calendarProvider).value : null;
+    if (tap == null || calendar == null) return;
+    _tap = null;
+    final offset = monthOffsetOf(tap, calendar, ref.read(todayProvider));
+    if (offset == null) return;
+    ref.read(monthOffsetProvider.notifier).show(offset);
+    final data = await ref
+        .read(ledgerStoreProvider)
+        .month(
+          calendar.step(calendar.containing(ref.read(todayProvider)), offset),
+          calendar,
+        );
+    if (!mounted) return;
+    widget.router.go('/month');
+    // The bills of a month that was not started are offered for copying.
+    unawaited(widget.router.push(data.needsSetup ? '/new-month' : '/bills'));
+  }
+
+  Future<void> _tell(List<PlannedReminder> plan) async {
+    final scheduler = ref.read(reminderSchedulerProvider);
+    final texts = Texts.of(context);
+    final settings =
+        ref.read(reminderSettingsProvider).value ?? const ReminderSettings();
+    final calendar = ref.read(calendarProvider).value;
+    final notes = plan.isEmpty || calendar == null
+        ? null
+        : [
+            for (final reminder in plan)
+              noteFor(
+                context,
+                reminder,
+                detail: settings.detail,
+                format: ref.read(moneyFormatProvider),
+                calendar: calendar,
+              ),
+          ];
+    final all = notes == null
+        ? ''
+        : [
+            settings.minuteOfDay,
+            for (final n in notes) '${n.id} ${n.until} ${n.title} ${n.text}',
+          ].join('\n');
+    if (all == _told) return;
+    _told = all;
+    try {
+      if (notes == null) {
+        await scheduler.clear();
+      } else {
+        await scheduler.replace(
+          notes,
+          minuteOfDay: settings.minuteOfDay,
+          channel: texts.reminders,
+          hidden: texts.reminderHidden,
+        );
+      }
+    } on Object {
+      // Tried again with the next change, or when the app starts.
+      if (_told == all) _told = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Everything a tap has to wait for. Looked at again after each change,
+    // because one of them can be ready before anybody listens to it.
+    if (ref.watch(openResultProvider).value is DatabaseOpened) {
+      ref
+        ..watch(needsSetupProvider)
+        ..watch(calendarProvider);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _follow();
+      });
+    }
+    // Names or amounts that were hidden must also go from what is planned.
+    ref.watch(moneyFormatProvider);
+    final plan = ref.watch(reminderPlanProvider);
+    if (plan != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _tell(plan);
+      });
+    }
+    return widget.child;
+  }
+}

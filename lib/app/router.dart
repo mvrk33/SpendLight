@@ -14,6 +14,7 @@ import '../features/files/backup_screen.dart';
 import '../features/files/files_screen.dart';
 import '../features/files/import_screen.dart';
 import '../features/files/restore_screen.dart';
+import '../features/insights/category_month_sheet.dart';
 import '../features/insights/insights_screen.dart';
 import '../features/lock/confirm_screen.dart';
 import '../features/lock/lock_settings_screen.dart';
@@ -30,6 +31,7 @@ import '../features/plan/goal_sheet.dart';
 import '../features/plan/money_sheets.dart';
 import '../features/plan/plan_screen.dart';
 import '../features/settings/month_start_sheet.dart';
+import '../features/settings/reminders_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
@@ -58,6 +60,14 @@ GoRouter createRouter() => GoRouter(
     GoRoute(
       path: '/settings/lock',
       builder: (context, state) => const LockSettingsScreen(),
+    ),
+    GoRoute(
+      path: '/settings/reminders',
+      builder: (context, state) => const RemindersScreen(),
+    ),
+    _sheet(
+      '/insights/category/:id',
+      (id) => CategoryMonthSheet(categoryId: id == 'none' ? null : id),
     ),
     GoRoute(path: '/erase', builder: (context, state) => const EraseScreen()),
     GoRoute(

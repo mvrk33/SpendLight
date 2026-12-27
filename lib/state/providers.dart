@@ -13,6 +13,7 @@ import '../domain/calendar.dart';
 import '../ui/money_format.dart';
 import '../data/db/app_database.dart';
 import '../data/db/database_home.dart';
+import '../data/reminders/reminder_scheduler.dart';
 import '../data/security/key_vault.dart';
 import '../data/stores/category_store.dart';
 import '../data/stores/ledger_store.dart';
@@ -20,6 +21,10 @@ import '../data/stores/settings_store.dart';
 import 'lock.dart';
 
 final keyVaultProvider = Provider<KeyVault>((ref) => const PlatformKeyVault());
+
+final reminderSchedulerProvider = Provider<ReminderScheduler>(
+  (ref) => PlatformReminderScheduler(),
+);
 
 final databaseHomeProvider = FutureProvider<DatabaseHome>((ref) async {
   final support = await getApplicationSupportDirectory();
@@ -61,10 +66,16 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
   Future<void> eraseEverything() async {
     final home = await ref.read(databaseHomeProvider.future);
     await _close?.call();
+    // What reminders say is kept outside the database. Failing here must not
+    // keep the rest from being erased.
+    try {
+      await ref.read(reminderSchedulerProvider).clear();
+    } on Object catch (_) {}
     await home.eraseEverything();
     ref
       ..invalidate(lockProvider)
       ..invalidate(monthOffsetProvider)
+      ..invalidate(insightsOffsetProvider)
       ..invalidateSelf();
   }
 
@@ -235,6 +246,22 @@ class MonthOffsetNotifier extends Notifier<int> {
   }
 
   void toCurrent() => state = 0;
+
+  void show(int offset) =>
+      state = offset > furthestAhead ? furthestAhead : offset;
+}
+
+/// Months away from the current one that Insights shows. It has its own, so
+/// that looking back there does not move the Month screen.
+final insightsOffsetProvider = NotifierProvider<InsightsOffsetNotifier, int>(
+  InsightsOffsetNotifier.new,
+);
+
+class InsightsOffsetNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void show(int offset) => state = offset > 0 ? 0 : offset;
 }
 
 /// The month being looked at.

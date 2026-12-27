@@ -37,6 +37,7 @@ class _MonthStartSheetState extends ConsumerState<MonthStartSheet>
 
   Future<void> _save(StartDay day) async {
     final months = ref.read(monthOffsetProvider.notifier);
+    final insights = ref.read(insightsOffsetProvider.notifier);
     final result = await ref
         .read(ledgerStoreProvider)
         .changeStartDay(
@@ -49,6 +50,7 @@ class _MonthStartSheetState extends ConsumerState<MonthStartSheet>
       throw StateError('blocked');
     }
     months.toCurrent();
+    insights.show(0);
   }
 
   @override

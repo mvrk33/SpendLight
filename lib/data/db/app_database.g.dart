@@ -2010,6 +2010,16 @@ class $FixedSeriesTable extends FixedSeries
         requiredDuringInsert: false,
       ).withConverter<Day?>($FixedSeriesTable.$converterlastDayn);
   @override
+  late final GeneratedColumnWithTypeConverter<BillReminder, String> reminder =
+      GeneratedColumn<String>(
+        'reminder',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('toPay'),
+      ).withConverter<BillReminder>($FixedSeriesTable.$converterreminder);
+  @override
   List<GeneratedColumn> get $columns => [
     createdAt,
     updatedAt,
@@ -2017,6 +2027,7 @@ class $FixedSeriesTable extends FixedSeries
     id,
     dueDay,
     lastDay,
+    reminder,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2094,6 +2105,12 @@ class $FixedSeriesTable extends FixedSeries
           data['${effectivePrefix}last_day'],
         ),
       ),
+      reminder: $FixedSeriesTable.$converterreminder.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}reminder'],
+        )!,
+      ),
     );
   }
 
@@ -2105,6 +2122,8 @@ class $FixedSeriesTable extends FixedSeries
   static TypeConverter<Day, String> $converterlastDay = const DayConverter();
   static TypeConverter<Day?, String?> $converterlastDayn =
       NullAwareTypeConverter.wrap($converterlastDay);
+  static JsonTypeConverter2<BillReminder, String, String> $converterreminder =
+      const EnumNameConverter<BillReminder>(BillReminder.values);
   @override
   bool get isStrict => true;
 }
@@ -2121,6 +2140,7 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
   /// Nothing is due after this day, for loans that end. A date rather than a
   /// month, so that changing the start day cannot move it.
   final Day? lastDay;
+  final BillReminder reminder;
   const FixedSeriesRow({
     required this.createdAt,
     required this.updatedAt,
@@ -2128,6 +2148,7 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
     required this.id,
     this.dueDay,
     this.lastDay,
+    required this.reminder,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2144,6 +2165,11 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
     if (!nullToAbsent || lastDay != null) {
       map['last_day'] = Variable<String>(
         $FixedSeriesTable.$converterlastDayn.toSql(lastDay),
+      );
+    }
+    {
+      map['reminder'] = Variable<String>(
+        $FixedSeriesTable.$converterreminder.toSql(reminder),
       );
     }
     return map;
@@ -2163,6 +2189,7 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
       lastDay: lastDay == null && nullToAbsent
           ? const Value.absent()
           : Value(lastDay),
+      reminder: Value(reminder),
     );
   }
 
@@ -2178,6 +2205,9 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
       id: serializer.fromJson<String>(json['id']),
       dueDay: serializer.fromJson<int?>(json['dueDay']),
       lastDay: serializer.fromJson<Day?>(json['lastDay']),
+      reminder: $FixedSeriesTable.$converterreminder.fromJson(
+        serializer.fromJson<String>(json['reminder']),
+      ),
     );
   }
   @override
@@ -2190,6 +2220,9 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
       'id': serializer.toJson<String>(id),
       'dueDay': serializer.toJson<int?>(dueDay),
       'lastDay': serializer.toJson<Day?>(lastDay),
+      'reminder': serializer.toJson<String>(
+        $FixedSeriesTable.$converterreminder.toJson(reminder),
+      ),
     };
   }
 
@@ -2200,6 +2233,7 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
     String? id,
     Value<int?> dueDay = const Value.absent(),
     Value<Day?> lastDay = const Value.absent(),
+    BillReminder? reminder,
   }) => FixedSeriesRow(
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -2207,6 +2241,7 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
     id: id ?? this.id,
     dueDay: dueDay.present ? dueDay.value : this.dueDay,
     lastDay: lastDay.present ? lastDay.value : this.lastDay,
+    reminder: reminder ?? this.reminder,
   );
   FixedSeriesRow copyWithCompanion(FixedSeriesCompanion data) {
     return FixedSeriesRow(
@@ -2216,6 +2251,7 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
       id: data.id.present ? data.id.value : this.id,
       dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
       lastDay: data.lastDay.present ? data.lastDay.value : this.lastDay,
+      reminder: data.reminder.present ? data.reminder.value : this.reminder,
     );
   }
 
@@ -2227,14 +2263,22 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
           ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('dueDay: $dueDay, ')
-          ..write('lastDay: $lastDay')
+          ..write('lastDay: $lastDay, ')
+          ..write('reminder: $reminder')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(createdAt, updatedAt, deletedAt, id, dueDay, lastDay);
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    deletedAt,
+    id,
+    dueDay,
+    lastDay,
+    reminder,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2244,7 +2288,8 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
           other.deletedAt == this.deletedAt &&
           other.id == this.id &&
           other.dueDay == this.dueDay &&
-          other.lastDay == this.lastDay);
+          other.lastDay == this.lastDay &&
+          other.reminder == this.reminder);
 }
 
 class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
@@ -2254,6 +2299,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
   final Value<String> id;
   final Value<int?> dueDay;
   final Value<Day?> lastDay;
+  final Value<BillReminder> reminder;
   final Value<int> rowid;
   const FixedSeriesCompanion({
     this.createdAt = const Value.absent(),
@@ -2262,6 +2308,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
     this.id = const Value.absent(),
     this.dueDay = const Value.absent(),
     this.lastDay = const Value.absent(),
+    this.reminder = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FixedSeriesCompanion.insert({
@@ -2271,6 +2318,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
     required String id,
     this.dueDay = const Value.absent(),
     this.lastDay = const Value.absent(),
+    this.reminder = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id);
   static Insertable<FixedSeriesRow> custom({
@@ -2280,6 +2328,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
     Expression<String>? id,
     Expression<int>? dueDay,
     Expression<String>? lastDay,
+    Expression<String>? reminder,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2289,6 +2338,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
       if (id != null) 'id': id,
       if (dueDay != null) 'due_day': dueDay,
       if (lastDay != null) 'last_day': lastDay,
+      if (reminder != null) 'reminder': reminder,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2300,6 +2350,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
     Value<String>? id,
     Value<int?>? dueDay,
     Value<Day?>? lastDay,
+    Value<BillReminder>? reminder,
     Value<int>? rowid,
   }) {
     return FixedSeriesCompanion(
@@ -2309,6 +2360,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
       id: id ?? this.id,
       dueDay: dueDay ?? this.dueDay,
       lastDay: lastDay ?? this.lastDay,
+      reminder: reminder ?? this.reminder,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2336,6 +2388,11 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
         $FixedSeriesTable.$converterlastDayn.toSql(lastDay.value),
       );
     }
+    if (reminder.present) {
+      map['reminder'] = Variable<String>(
+        $FixedSeriesTable.$converterreminder.toSql(reminder.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2351,6 +2408,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
           ..write('id: $id, ')
           ..write('dueDay: $dueDay, ')
           ..write('lastDay: $lastDay, ')
+          ..write('reminder: $reminder, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8486,6 +8544,7 @@ typedef $$FixedSeriesTableCreateCompanionBuilder =
       required String id,
       Value<int?> dueDay,
       Value<Day?> lastDay,
+      Value<BillReminder> reminder,
       Value<int> rowid,
     });
 typedef $$FixedSeriesTableUpdateCompanionBuilder =
@@ -8496,6 +8555,7 @@ typedef $$FixedSeriesTableUpdateCompanionBuilder =
       Value<String> id,
       Value<int?> dueDay,
       Value<Day?> lastDay,
+      Value<BillReminder> reminder,
       Value<int> rowid,
     });
 
@@ -8562,6 +8622,12 @@ class $$FixedSeriesTableFilterComposer
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
+  ColumnWithTypeConverterFilters<BillReminder, BillReminder, String>
+  get reminder => $composableBuilder(
+    column: $table.reminder,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
   Expression<bool> fixedItemsRefs(
     Expression<bool> Function($$FixedItemsTableFilterComposer f) f,
   ) {
@@ -8626,6 +8692,11 @@ class $$FixedSeriesTableOrderingComposer
     column: $table.lastDay,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get reminder => $composableBuilder(
+    column: $table.reminder,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FixedSeriesTableAnnotationComposer
@@ -8654,6 +8725,9 @@ class $$FixedSeriesTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<Day?, String> get lastDay =>
       $composableBuilder(column: $table.lastDay, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<BillReminder, String> get reminder =>
+      $composableBuilder(column: $table.reminder, builder: (column) => column);
 
   Expression<T> fixedItemsRefs<T extends Object>(
     Expression<T> Function($$FixedItemsTableAnnotationComposer a) f,
@@ -8715,6 +8789,7 @@ class $$FixedSeriesTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<int?> dueDay = const Value.absent(),
                 Value<Day?> lastDay = const Value.absent(),
+                Value<BillReminder> reminder = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FixedSeriesCompanion(
                 createdAt: createdAt,
@@ -8723,6 +8798,7 @@ class $$FixedSeriesTableTableManager
                 id: id,
                 dueDay: dueDay,
                 lastDay: lastDay,
+                reminder: reminder,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8733,6 +8809,7 @@ class $$FixedSeriesTableTableManager
                 required String id,
                 Value<int?> dueDay = const Value.absent(),
                 Value<Day?> lastDay = const Value.absent(),
+                Value<BillReminder> reminder = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FixedSeriesCompanion.insert(
                 createdAt: createdAt,
@@ -8741,6 +8818,7 @@ class $$FixedSeriesTableTableManager
                 id: id,
                 dueDay: dueDay,
                 lastDay: lastDay,
+                reminder: reminder,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -15,6 +15,8 @@ see what is left.
 - Copy fixed expenses into the next month in one go.
 - Rank goals such as trips, gifts and yearly costs, and see when each is ready.
 - Optional limits for needs, wants and single categories.
+- See where money went, without scores or advice.
+- Bill reminders that work offline and hide names and amounts by default.
 - Works offline, with no account.
 - Data is encrypted on the phone.
 - Optional app lock with a PIN, fingerprint or face.

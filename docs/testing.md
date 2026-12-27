@@ -5,7 +5,7 @@
 | Analysis | `dart analyze lib test tool` |
 | Rules, database and screens | `flutter test` |
 | Draw the screens to `build/previews`, no phone needed | `flutter test tool/preview_test.dart` |
-| Android key storage, on a device | `cd android` then `./gradlew app:connectedDebugAndroidTest -PcheckApp=true` |
+| Android key storage and reminders, on a device | `cd android` then `./gradlew app:connectedDebugAndroidTest -PcheckApp=true` |
 | Release build on a device | See below |
 
 ## Release build check

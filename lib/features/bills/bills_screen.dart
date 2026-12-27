@@ -6,9 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models.dart';
+import '../../domain/reminder_plan.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
+import '../../state/reminders.dart';
 import '../../ui/dates.dart';
 import '../../ui/sheet.dart';
 
@@ -23,7 +25,9 @@ class BillsScreen extends ConsumerWidget {
     final data = ref.watch(shownMonthProvider).value;
     final format = ref.watch(moneyFormatProvider);
     final store = ref.read(ledgerStoreProvider);
-    final summary = data?.summary(ref.watch(todayProvider));
+    final today = ref.watch(todayProvider);
+    final summary = data?.summary(today);
+    final reminders = ref.watch(reminderSettingsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -56,6 +60,26 @@ class BillsScreen extends ConsumerWidget {
                     style: styles.bodyMedium,
                   ),
                 ),
+                // Asked once, where it matters. Either answer is the last word.
+                if ((reminders.value?.isOn ?? false) &&
+                    ref.watch(reminderStatusProvider).value?.allowed == false)
+                  // For example after moving to a new phone.
+                  ListTile(
+                    onTap: () => context.push('/settings/reminders'),
+                    title: Text(
+                      texts.remindersBlocked,
+                      style: styles.bodyLarge,
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                  ),
+                if (reminders.hasValue &&
+                    reminders.value == null &&
+                    data.fixed.any((item) => item.status == FixedStatus.open))
+                  _ReminderOffer(
+                    onDeclined: () => ref
+                        .read(settingsStoreProvider)
+                        .setReminders(const ReminderSettings()),
+                  ),
                 for (final item in data.fixed)
                   ListTile(
                     onTap: () => context.push('/bills/item/${item.id}'),
@@ -103,7 +127,13 @@ class BillsScreen extends ConsumerWidget {
                               texts.paidPlanned(format(item.planned)),
                             FixedStatus.paid => texts.paid,
                             FixedStatus.open when item.dueDate != null =>
-                              texts.dueOn(shortDate(context, item.dueDate!)),
+                              item.dueDate! < today
+                                  ? texts.wasDue(
+                                      shortDate(context, item.dueDate!),
+                                    )
+                                  : texts.dueOn(
+                                      shortDate(context, item.dueDate!),
+                                    ),
                             FixedStatus.open => texts.noDueDay,
                           } +
                           (item.fromGoal > 0 &&
@@ -143,6 +173,47 @@ class BillsScreen extends ConsumerWidget {
                   ),
               ],
             ),
+    );
+  }
+}
+
+class _ReminderOffer extends StatelessWidget {
+  const _ReminderOffer({required this.onDeclined});
+
+  final VoidCallback onDeclined;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final styles = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(texts.remindersOffer, style: styles.titleMedium),
+              Wrap(
+                spacing: 8,
+                children: [
+                  TextButton(
+                    onPressed: () => context.push('/settings/reminders'),
+                    child: Text(texts.remindersChoose),
+                  ),
+                  TextButton(
+                    onPressed: onDeclined,
+                    child: Text(texts.remindersNo),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const Divider(),
+      ],
     );
   }
 }

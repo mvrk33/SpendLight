@@ -1898,4 +1898,350 @@ class TextsEn extends Texts {
 
   @override
   String get goalVeryLong => 'At this pace it takes more than 50 years.';
+
+  @override
+  String get reminders => 'Bill reminders';
+
+  @override
+  String get remindersTurnOn => 'Remind me of bills';
+
+  @override
+  String get remindersHint =>
+      'Your phone shows them, also while Spendlight is locked.';
+
+  @override
+  String get remindersBlocked =>
+      'Your phone does not let Spendlight show notifications, so reminders cannot arrive.';
+
+  @override
+  String get remindersStopped =>
+      'Your phone stops Spendlight in the background, so reminders will not arrive.';
+
+  @override
+  String get openPhoneSettings => 'Open phone settings';
+
+  @override
+  String get reminderNone => 'No bills to remind you of right now.';
+
+  @override
+  String reminderNext(String date, String time) {
+    return 'Next reminder: $date, around $time';
+  }
+
+  @override
+  String remindersNoDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills have no due day, so they get no reminder',
+      one: '1 bill has no due day, so it gets no reminder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindersWhen => 'When to remind';
+
+  @override
+  String get onTheDay => 'On the day';
+
+  @override
+  String daysBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days before',
+      one: '1 day before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remindersTime(String time) {
+    return 'Around $time';
+  }
+
+  @override
+  String get remindersTimeHint =>
+      'To save battery, your phone may show it a little later.';
+
+  @override
+  String get remindersNewMonth => 'Also remind me to set up a new month';
+
+  @override
+  String get remindersShow => 'What a reminder shows';
+
+  @override
+  String get remindersCount => 'Only how many bills';
+
+  @override
+  String get remindersNames => 'Their names';
+
+  @override
+  String get remindersAmounts => 'Names and amounts';
+
+  @override
+  String get remindersCountNote =>
+      'To show this while Spendlight is locked, your phone keeps the number of bills and their dates outside the encrypted data.';
+
+  @override
+  String get remindersNamesNote =>
+      'To show this while Spendlight is locked, your phone keeps it outside the encrypted data. Other people may see it on your screen.';
+
+  @override
+  String get remindersMissing => 'Reminders not arriving?';
+
+  @override
+  String get remindersMissingBody =>
+      'Some phones stop apps that are not in use, which also stops reminders. In the settings of your phone, let Spendlight start by itself and use the battery without limits. Reminders also need you to open Spendlight at least once every two months.';
+
+  @override
+  String get reminderTest => 'Send a test reminder';
+
+  @override
+  String get reminderTestTitle => 'Test reminder';
+
+  @override
+  String get reminderTestBody => 'Bill reminders can reach you.';
+
+  @override
+  String get reminderTestSent =>
+      'Close Spendlight now. The test arrives in a minute or two.';
+
+  @override
+  String get reminderHidden => 'You have a reminder';
+
+  @override
+  String reminderDue(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$_temp0 due $date';
+  }
+
+  @override
+  String reminderDueSeveral(int count, String first, String last) {
+    return '$count bills due from $first to $last';
+  }
+
+  @override
+  String get reminderOpen => 'Open Spendlight for the details.';
+
+  @override
+  String reminderMore(int count) {
+    return '$count more';
+  }
+
+  @override
+  String reminderAutomatic(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count are paid automatically. Keep enough money in your account.',
+      one: '1 is paid automatically. Keep enough money in your account.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderAlsoSetUp(String month) {
+    return '$month is ready to be set up.';
+  }
+
+  @override
+  String get reminderSetUpBody => 'Copy your bills from last month.';
+
+  @override
+  String get reminderLast => 'Open Spendlight to keep getting reminders';
+
+  @override
+  String get reminderLastBody =>
+      'The bills of the coming months are not planned yet.';
+
+  @override
+  String get remindersOffer => 'Get a reminder before bills are due?';
+
+  @override
+  String get remindersChoose => 'Choose reminders';
+
+  @override
+  String get remindersNo => 'No thanks';
+
+  @override
+  String wasDue(String date) {
+    return 'Was due $date';
+  }
+
+  @override
+  String get reminder => 'Reminder';
+
+  @override
+  String get reminderToPay => 'Remind me to pay';
+
+  @override
+  String get reminderPaidAutomatically => 'Paid automatically';
+
+  @override
+  String get reminderOff => 'No reminder';
+
+  @override
+  String get reminderAutomaticHint =>
+      'For UPI AutoPay, EMIs and standing orders. You are reminded a day or more before, to have enough money in the account. Mark it as paid yourself.';
+
+  @override
+  String get noDueDayShort => 'None';
+
+  @override
+  String get noCategory => 'No category';
+
+  @override
+  String get insightsHidden => 'Charts are hidden together with your amounts.';
+
+  @override
+  String get showAmounts => 'Show amounts';
+
+  @override
+  String insightsNothing(String month) {
+    return 'Nothing to show for $month yet.';
+  }
+
+  @override
+  String get insightsWhere => 'Where it went';
+
+  @override
+  String insightsTotal(String amount) {
+    return '$amount in bills and spending.';
+  }
+
+  @override
+  String insightsTotalTop(String amount, String category, String top) {
+    return '$amount in bills and spending, the most in $category: $top.';
+  }
+
+  @override
+  String insightsOpenBills(String amount) {
+    return 'This includes $amount of bills that are not paid yet.';
+  }
+
+  @override
+  String insightsGoals(String amount) {
+    return 'Goals paid another $amount, which is not in here.';
+  }
+
+  @override
+  String insightsSmaller(int count) {
+    return '$count smaller categories';
+  }
+
+  @override
+  String get insightsUntracked => 'From your balance check';
+
+  @override
+  String get insightsNegative => 'More came back than was spent';
+
+  @override
+  String get insightsPace => 'Everyday spending, day by day';
+
+  @override
+  String get paceWhat => 'Bills are not included.';
+
+  @override
+  String get paceNoUntracked =>
+      'Spending you did not log is not included either.';
+
+  @override
+  String get paceNoGoals => 'What goals paid is not included.';
+
+  @override
+  String paceLine(String what, String amount) {
+    return '$what: $amount';
+  }
+
+  @override
+  String paceSoFar(String amount) {
+    return 'So far: $amount';
+  }
+
+  @override
+  String paceWhole(int count, String month) {
+    return 'All $count days of $month';
+  }
+
+  @override
+  String paceFirst(int count, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'First $count days of $month',
+      one: 'First day of $month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String paceBoth(String amount, String month, String before) {
+    return '$amount, $month: $before';
+  }
+
+  @override
+  String pacePartway(String month) {
+    return 'You started partway through $month, so there is nothing fair to compare with yet.';
+  }
+
+  @override
+  String get insightsTrend => 'Six months';
+
+  @override
+  String get insightsGroups => 'Needs, wants and savings';
+
+  @override
+  String get insightsTables => 'Show tables instead of charts';
+
+  @override
+  String get stateEmpty => 'nothing saved';
+
+  @override
+  String get stateSoFar => 'so far';
+
+  @override
+  String get stateNotSetUp => 'bills not added';
+
+  @override
+  String statePartway(String date) {
+    return 'from $date';
+  }
+
+  @override
+  String get stateNothingLogged => 'no spending logged';
+
+  @override
+  String get trendLater =>
+      'This becomes a chart once a second month has something in it.';
+
+  @override
+  String openMonth(String month) {
+    return 'Open $month';
+  }
+
+  @override
+  String get dueDayShort => 'Due day';
+
+  @override
+  String get trendOutline => 'An outline is a month that is not complete.';
+
+  @override
+  String get trendGroups =>
+      'Categories count as needs or wants the way they are set now.';
+
+  @override
+  String get remindersOnBlocked => 'On, but blocked by your phone';
+
+  @override
+  String insightsNoSpending(String month) {
+    return 'No bills or spending in $month.';
+  }
 }

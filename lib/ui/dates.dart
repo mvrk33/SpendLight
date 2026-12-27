@@ -24,6 +24,11 @@ String shortMonthName(BuildContext context, Period period) =>
     DateFormat.MMMM(_locale(context))
         .format(DateTime.utc(period.label.year, period.label.month));
 
+/// The shortest form, for the foot of a chart.
+String tinyMonthName(BuildContext context, Period period) =>
+    DateFormat.MMM(_locale(context))
+        .format(DateTime.utc(period.label.year, period.label.month));
+
 String monthOfYear(BuildContext context, int year, int month) =>
     DateFormat.yMMMM(_locale(context)).format(DateTime.utc(year, month));
 
