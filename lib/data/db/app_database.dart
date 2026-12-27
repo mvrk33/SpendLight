@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -21,6 +22,17 @@ part 'app_database.g.dart';
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
+
+  /// Closes the file without waiting for whoever is still watching it.
+  ///
+  /// Drift first waits until every watcher has seen the end of its stream. A
+  /// page that is hidden has paused its streams and never does, so the file,
+  /// and the key to it, would stay open for as long as the app runs.
+  @override
+  Future<void> close() async {
+    unawaited(streamQueries.close());
+    await executor.close();
+  }
 
   @override
   int get schemaVersion => 5;
