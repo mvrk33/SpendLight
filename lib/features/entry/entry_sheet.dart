@@ -275,6 +275,11 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
                 style: styles.bodyLarge!.copyWith(color: palette.over),
               ),
             ),
+          if (entry == null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(texts.chooseCategory, style: styles.labelMedium),
+            ),
           _CategoryGrid(
             categories: categories,
             selected: entry == null ? null : _categoryId,

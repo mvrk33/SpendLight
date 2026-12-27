@@ -205,7 +205,7 @@ class _Headline extends StatelessWidget {
               Text(
                 days == 1
                     ? texts.perDayLast
-                    : texts.perDay(format(perDay), days),
+                    : texts.perDay(format.roughly(perDay), days),
                 style: styles.bodyLarge,
               ),
             if (summary.salaryNotReceived > 0 && days != null)

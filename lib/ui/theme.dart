@@ -8,7 +8,8 @@ ThemeData themeFor(Palette palette) {
     brightness: palette.brightness,
     primary: palette.ink,
     onPrimary: palette.background,
-    secondary: palette.saving,
+    // Not the savings colour, which only ever means savings.
+    secondary: palette.ink,
     onSecondary: palette.background,
     error: palette.over,
     onError: palette.background,
@@ -50,6 +51,13 @@ ThemeData themeFor(Palette palette) {
       indicatorColor: palette.line,
       elevation: 0,
       height: 68,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected)
+              ? palette.ink
+              : palette.muted,
+        ),
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(

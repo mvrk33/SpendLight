@@ -66,7 +66,7 @@ void main() {
     expect(find.text('Left to spend'), findsOneWidget);
     expect(find.text('₹60,000'), findsOneWidget);
     // 60,000 over the 19 days left.
-    expect(find.text('₹3,157.89 a day for 19 days'), findsOneWidget);
+    expect(find.text('₹3,157 a day for 19 days'), findsOneWidget);
     expect(find.text('Includes salary not received yet'), findsOneWidget);
   });
 
@@ -85,7 +85,7 @@ void main() {
     await fillMonth();
     await open(tester);
     expect(find.text('₹8,500'), findsOneWidget);
-    expect(find.text('₹447.36 a day for 19 days'), findsOneWidget);
+    expect(find.text('₹447 a day for 19 days'), findsOneWidget);
     // Three unpaid bills, and a note that there is one more.
     expect(find.text('Rent'), findsOneWidget);
     expect(find.text('Family'), findsNothing);

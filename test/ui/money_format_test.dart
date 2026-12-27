@@ -15,6 +15,13 @@ void main() {
     expect(format('KWD', 'en', 'US').plain(1234), '1.234');
   });
 
+  test('rounds a daily guide down, never up', () {
+    final f = format('INR', 'en', 'IN');
+    expect(f.roughly(44799), '₹447');
+    expect(f.roughly(50), '₹0.50');
+    expect(f.roughly(0), '₹0');
+  });
+
   test('puts the sign in front, also below one unit', () {
     expect(format('USD', 'en', 'US')(-50), '\u2212\$0.50');
     expect(format('USD', 'en', 'US').plain(-123456), '\u22121,234.56');

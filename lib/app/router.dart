@@ -95,29 +95,30 @@ class _BottomBar extends StatelessWidget {
   final Widget navigation;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
-    ),
-    child: Row(
-      children: [
-        Expanded(child: navigation),
-        SafeArea(
-          top: false,
-          left: false,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 4, right: 16),
-            child: SizedBox.square(
-              dimension: 56,
-              child: IconButton.filled(
-                onPressed: () => context.push('/entry/new'),
-                icon: const Icon(Icons.add, size: 28),
-                tooltip: Texts.of(context).add,
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const Divider(),
+      Row(
+        children: [
+          Expanded(child: navigation),
+          SafeArea(
+            top: false,
+            left: false,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 4, right: 16),
+              child: SizedBox.square(
+                dimension: 56,
+                child: IconButton.filled(
+                  onPressed: () => context.push('/entry/new'),
+                  icon: const Icon(Icons.add, size: 28),
+                  tooltip: Texts.of(context).add,
+                ),
               ),
             ),
           ),
-        ),
-      ],
-    ),
+        ],
+      ),
+    ],
   );
 }

@@ -58,6 +58,13 @@ class MoneyFormat {
     return '$sign$whole$decimalSeparator${_localDigits(digits)}';
   }
 
+  /// Rounded down to whole units, for guides such as an amount per day. Never
+  /// use it for a total. Amounts below one unit are shown exactly.
+  String roughly(int minor) {
+    final size = pow10(exponent);
+    return this(minor < size ? minor : minor - minor % size);
+  }
+
   /// What to put in a text field that edits [minor].
   String editable(int minor) => plain(minor);
 
