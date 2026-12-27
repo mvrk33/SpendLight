@@ -45,6 +45,7 @@ final class FixedItem {
     this.dueDay,
     this.dueDate,
     this.paidAt,
+    this.seriesId,
   }) : assert(planned >= 0),
        assert(actual == null || actual >= 0),
        assert(fromGoal >= 0);
@@ -66,6 +67,9 @@ final class FixedItem {
 
   /// When it was marked as paid, in UTC milliseconds.
   final int? paidAt;
+
+  /// The same for the same bill in every month.
+  final String? seriesId;
 
   /// The full cost, before any goal money.
   int get cost => switch (status) {

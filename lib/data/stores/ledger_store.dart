@@ -160,6 +160,8 @@ final class MonthData {
         fromGoal: item.fromGoal,
         categoryId: item.categoryId,
         bucket: _bucketOf(item.categoryId),
+        dueDate: item.dueDate,
+        seriesId: item.seriesId,
       ),
   ];
 
@@ -312,6 +314,14 @@ final class BalanceUndo {
   final String _id;
   final Set<String> _paid;
   final MonthRow? _month;
+}
+
+/// What [LedgerStore.undoPayWithEntry] needs.
+final class PaidWithEntry {
+  const PaidWithEntry._(this._billId, this._entries);
+
+  final String _billId;
+  final List<String> _entries;
 }
 
 enum StartDayProblem { alreadyChanging, laterMonthInUse, laterDaysInUse }
@@ -1339,6 +1349,53 @@ class LedgerStore {
               );
         }
         await deleteFixed(item.id);
+      });
+
+  /// Turns an expense into the payment of an open bill, because both were the
+  /// same money. Returns null and changes nothing when they no longer fit, for
+  /// example because the bill was ticked meanwhile.
+  Future<PaidWithEntry?> payWithEntry({
+    required String billId,
+    required String entryId,
+  }) => _db.transaction(() async {
+    final bill = await fixedItem(billId);
+    final expense = await entry(entryId);
+    if (bill == null ||
+        expense == null ||
+        bill.monthId != expense.monthId ||
+        bill.status != FixedStatus.open ||
+        expense.kind != EntryKind.expense ||
+        bill.fromGoal > 0 ||
+        expense.fromGoal > 0 ||
+        await cameBackFor(entryId) > 0) {
+      return null;
+    }
+    final check =
+        await (_db.select(_db.balanceChecks)
+              ..where(
+                (c) => c.monthId.equals(bill.monthId) & c.deletedAt.isNull(),
+              )
+              ..orderBy([(c) => OrderingTerm.desc(c.checkedAt)])
+              ..limit(1))
+            .getSingleOrNull();
+    // On the same side of the balance check as the expense was, or the missing
+    // amount would change.
+    var paidAt = expense.createdAt;
+    if (check != null) {
+      final at = check.checkedAt;
+      final wasBefore =
+          expense.day < check.day || (expense.day == check.day && paidAt <= at);
+      paidAt = wasBefore ? min(paidAt, at) : max(paidAt, at + 1);
+    }
+    final removed = await deleteEntry(entryId);
+    await markPaid(billId, actual: expense.amount, paidAt: paidAt);
+    return PaidWithEntry._(billId, removed);
+  });
+
+  Future<void> undoPayWithEntry(PaidWithEntry undo) =>
+      _db.transaction(() async {
+        await markOpen(undo._billId);
+        await restoreEntries(undo._entries);
       });
 
   Future<void> _writeFixed(String id, FixedItemsCompanion change) =>
