@@ -1462,7 +1462,7 @@ class TextsEn extends Texts {
   String get goalPaused => 'Paused';
 
   @override
-  String get goalReached => 'You have everything you need for this.';
+  String get goalReached => 'Saved in full';
 
   @override
   String get goalNoPlan => 'No date or monthly amount yet';
@@ -1480,6 +1480,11 @@ class TextsEn extends Texts {
   @override
   String goalTooLate(String month, String date) {
     return 'Ready in $month, but you need it by $date';
+  }
+
+  @override
+  String goalTooLateShort(String month) {
+    return 'Ready in $month, too late';
   }
 
   @override
@@ -1585,8 +1590,7 @@ class TextsEn extends Texts {
   String get paceStrong => 'Strong';
 
   @override
-  String get paceNote =>
-      'These are 10%, 20% and 35% of what is left after fixed expenses.';
+  String get paceNote => '10%, 20% or 35% of what fixed expenses leave.';
 
   @override
   String setAsideAmount(String amount) {
@@ -1620,10 +1624,10 @@ class TextsEn extends Texts {
   String get goalDate => 'Ready by';
 
   @override
-  String get goalByMonth => 'A fixed amount a month';
+  String get goalByMonth => 'Each month';
 
   @override
-  String get goalLater => 'Decide later';
+  String get goalLater => 'Later';
 
   @override
   String get goalMonthly => 'Amount a month';
@@ -1733,6 +1737,16 @@ class TextsEn extends Texts {
 
   @override
   String get goalSetAside => 'Set aside';
+
+  @override
+  String takeOutAmount(String amount) {
+    return 'Take out $amount';
+  }
+
+  @override
+  String saveAmount(String amount) {
+    return 'Save $amount';
+  }
 
   @override
   String get goalTakenOut => 'Taken out';
@@ -1912,7 +1926,7 @@ class TextsEn extends Texts {
 
   @override
   String get goalsNoSalary =>
-      'Nothing can be set aside until this month has a salary that counts. It is missing or marked as late.';
+      'Goals wait for this month\'s salary. It is missing or marked as late.';
 
   @override
   String get goalsNothingLeft =>
@@ -1952,9 +1966,7 @@ class TextsEn extends Texts {
   String get goalNextDone => 'The next one has started';
 
   @override
-  String paceNeeded(String amount) {
-    return 'What your goals need, $amount';
-  }
+  String get paceNeeded => 'What your goals need';
 
   @override
   String moneyBackGoal(String amount, String goal) {

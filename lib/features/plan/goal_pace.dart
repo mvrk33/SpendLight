@@ -21,17 +21,23 @@ import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
 import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
-import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
 import 'goal_row.dart';
 
+/// An amount a month that minus and plus have led to, and what to keep of it.
+/// Null when the date alone asks for that much.
+typedef TriedPace = ({int amount, int? monthly});
+
 /// What a goal gets each month and where that leads. Minus and plus show at once
-/// what another amount would do. Nothing changes before Save.
-class GoalPace extends ConsumerStatefulWidget {
+/// what another amount would do. Nothing changes before it is saved, with the
+/// buttons at the bottom of the page.
+class GoalPace extends ConsumerWidget {
   const GoalPace({
     required this.view,
     required this.share,
     required this.period,
+    required this.tried,
+    required this.onTry,
     super.key,
   });
 
@@ -41,58 +47,17 @@ class GoalPace extends ConsumerStatefulWidget {
   final GoalShare? share;
   final Period period;
 
-  @override
-  ConsumerState<GoalPace> createState() => _GoalPaceState();
-}
-
-class _GoalPaceState extends ConsumerState<GoalPace> {
   /// The amount that is being tried out.
-  int? _tried;
+  final int? tried;
+  final ValueChanged<TriedPace?> onTry;
 
   @override
-  void didUpdateWidget(GoalPace old) {
-    super.didUpdateWidget(old);
-    // Saved, or changed somewhere else.
-    if (old.view.goal != widget.view.goal) _tried = null;
-  }
-
-  Future<void> _save(int? monthly, String amount) async {
+  Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final store = ref.read(goalStoreProvider);
-    final goal = widget.view.goal;
-    Future<void> write(int? monthly) => store.update(
-      goal.id,
-      name: goal.name,
-      type: goal.type,
-      target: goal.target,
-      opening: goal.opening,
-      date: goal.date,
-      monthly: monthly,
-      repeatMonths: goal.repeatMonths,
-    );
-    try {
-      await write(monthly);
-    } on Object {
-      messenger.showSnackBar(SnackBar(content: Text(texts.saveFailed)));
-      return;
-    }
-    showUndo(
-      messenger,
-      texts,
-      texts.goalPaceSaved(amount),
-      () => write(goal.monthly),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    final view = widget.view;
     final goal = view.goal;
     if (goal.state != GoalState.active || view.missing == 0) {
       return _Standing(
-        icon: goal.state == GoalState.paused ? AppIcon.history : AppIcon.check,
+        icon: goal.state == GoalState.paused ? AppIcon.pause : AppIcon.check,
         tint: goal.state == GoalState.paused
             ? MoneyTint.neutral
             : MoneyTint.saving,
@@ -115,10 +80,10 @@ class _GoalPaceState extends ConsumerState<GoalPace> {
     }
 
     final format = ref.watch(moneyFormatProvider);
-    final goals = ref.watch(goalsProvider(widget.period)).value;
-    final data = ref.watch(monthDataProvider(widget.period)).value;
+    final goals = ref.watch(goalsProvider(period)).value;
+    final data = ref.watch(monthDataProvider(period)).value;
     final calendar = ref.watch(calendarProvider).value;
-    final planned = widget.share;
+    final planned = share;
     if (planned == null || goals == null || data == null || calendar == null) {
       return const SizedBox(height: 0);
     }
@@ -139,9 +104,9 @@ class _GoalPaceState extends ConsumerState<GoalPace> {
 
     // With a date, less than this would be too late.
     final least = goal.date == null ? 0 : shareWith(null).needed;
-    final tried = _tried;
-    final share = tried == null ? planned : shareWith(tried);
-    final amount = share.needed;
+    final tried = this.tried;
+    final shown = tried == null ? planned : shareWith(tried);
+    final amount = shown.needed;
     int? next({required bool up}) => nextPace(
       amount,
       up: up,
@@ -151,10 +116,16 @@ class _GoalPaceState extends ConsumerState<GoalPace> {
     final more = next(up: true);
     var less = next(up: false);
     if ((less ?? 0) < least) less = amount > least ? least : null;
-    void tryOut(int amount) =>
-        setState(() => _tried = amount == planned.needed ? null : amount);
+    void tryOut(int amount) => onTry(
+      amount == planned.needed
+          ? null
+          : (
+              amount: amount,
+              monthly: goal.date != null && amount <= least ? null : amount,
+            ),
+    );
 
-    final outlook = _Outlook(view: view, share: share, format: format);
+    final outlook = _Outlook(view: view, share: shown, format: format);
     // There is little room between minus and plus on a small phone.
     final isNarrow =
         MediaQuery.widthOf(context) < 350 && !hasLargeText(context);
@@ -176,47 +147,20 @@ class _GoalPaceState extends ConsumerState<GoalPace> {
             const SizedBox(height: 6),
             Semantics(liveRegion: true, child: outlook),
           ],
-          AnimatedSize(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: tried != null
-                ? Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 8,
-                      children: [
-                        LinkButton(
-                          texts.cancel,
-                          onPressed: () => setState(() => _tried = null),
-                        ),
-                        PillButton(
-                          texts.save,
-                          onPressed: () => _save(
-                            // Then the date alone says how much it is.
-                            goal.date != null && tried <= least ? null : tried,
-                            format(tried),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : share.share == 0 && share.needed > 0
-                ? Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Center(
-                      child: PillButton(
-                        texts.goalsAmountChoose,
-                        onPressed: () => context.push('/goals/amount'),
-                      ),
-                    ),
-                  )
-                : const SizedBox(width: double.infinity),
-          ),
-          if (share.missing.isNotEmpty) ...[
+          // Nothing reaches it, however long it waits.
+          if (tried == null &&
+              shown.share == 0 &&
+              shown.needed > 0 &&
+              shown.reachedIn == null) ...[
+            const SizedBox(height: 8),
+            Center(
+              child: PillButton(
+                texts.goalsAmountChoose,
+                onPressed: () => context.push('/goals/amount'),
+              ),
+            ),
+          ],
+          if (shown.missing.isNotEmpty) ...[
             const SizedBox(height: 14),
             GoalChart(
               saved: view.saved,
@@ -224,8 +168,8 @@ class _GoalPaceState extends ConsumerState<GoalPace> {
               steps: goalSteps(
                 saved: view.saved,
                 target: goal.target,
-                missing: share.missing,
-                first: widget.period,
+                missing: shown.missing,
+                first: period,
                 calendar: calendar,
               ),
             ),

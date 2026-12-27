@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/db/app_database.dart';
 import '../../data/stores/goal_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/models.dart';
@@ -28,19 +29,64 @@ import 'goal_pace.dart';
 
 /// One goal: how far it is, what it gets each month, and everything that can be
 /// done with it.
-class GoalScreen extends ConsumerWidget {
+class GoalScreen extends ConsumerStatefulWidget {
   const GoalScreen({required this.goalId, super.key});
 
   final String goalId;
 
+  @override
+  ConsumerState<GoalScreen> createState() => _GoalScreenState();
+}
+
+class _GoalScreenState extends ConsumerState<GoalScreen> {
+  String get goalId => widget.goalId;
+
+  /// Another amount a month that is being tried out for a goal as it was then.
+  ({Goal goal, TriedPace pace})? _tried;
+  var _isBusy = false;
+
+  /// One change at a time, so that a double tap does nothing twice.
+  Future<void> _once(Future<void> Function() change) async {
+    if (_isBusy) return;
+    _isBusy = true;
+    final messenger = ScaffoldMessenger.of(context);
+    final texts = Texts.of(context);
+    try {
+      await change();
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(texts.saveFailed)));
+    } finally {
+      _isBusy = false;
+    }
+  }
+
+  Future<void> _savePace(Goal goal, TriedPace pace) async {
+    final texts = Texts.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final store = ref.read(goalStoreProvider);
+    final amount = ref.read(moneyFormatProvider)(pace.amount);
+    Future<void> write(int? monthly) => store.update(
+      goal.id,
+      name: goal.name,
+      type: goal.type,
+      target: goal.target,
+      opening: goal.opening,
+      date: goal.date,
+      monthly: monthly,
+      repeatMonths: goal.repeatMonths,
+    );
+    await write(pace.monthly);
+    if (mounted) setState(() => _tried = null);
+    showUndo(
+      messenger,
+      texts,
+      texts.goalPaceSaved(amount),
+      () => write(goal.monthly),
+    );
+  }
+
   /// Says what will happen first, because it ends this goal.
-  Future<void> _startNext(
-    BuildContext context,
-    WidgetRef ref,
-    GoalView view,
-    Period period,
-    Day today,
-  ) async {
+  Future<void> _startNext(GoalView view, Period period, Day today) async {
     final texts = Texts.of(context);
     final date = GoalStore.nextDate(view.goal, today);
     final isSure = await showDialog<bool>(
@@ -80,7 +126,7 @@ class GoalScreen extends ConsumerWidget {
         );
       },
     );
-    if (isSure != true || !context.mounted) return;
+    if (isSure != true || !mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(goalStoreProvider);
     final next = await store.startNext(view, period: period, day: today);
@@ -91,11 +137,14 @@ class GoalScreen extends ConsumerWidget {
       texts.goalNextDone,
       () => store.undoNext(view, next),
     );
-    if (context.mounted) context.pushReplacement('/goals/item/${next.id}');
+    // Not in place of another page, when someone went back meanwhile.
+    if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+      context.pushReplacement('/goals/item/${next.id}');
+    }
   }
 
   /// Asks first where the money goes, if there is any.
-  Future<void> _end(BuildContext context, WidgetRef ref, GoalView view) async {
+  Future<void> _end(GoalView view) async {
     if (view.balance > 0) {
       await context.push('/goals/item/$goalId/end');
       return;
@@ -113,16 +162,10 @@ class GoalScreen extends ConsumerWidget {
           ? store.restore(goalId)
           : store.setState(goalId, view.goal.state),
     );
-    if (context.mounted) Navigator.pop(context);
+    if (mounted) closeSheet(context);
   }
 
-  Future<void> _free(
-    BuildContext context,
-    WidgetRef ref,
-    GoalView view,
-    Period period,
-    Day today,
-  ) async {
+  Future<void> _free(GoalView view, Period period, Day today) async {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(goalStoreProvider);
@@ -142,7 +185,7 @@ class GoalScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final period = ref.watch(currentPeriodProvider);
     final today = ref.watch(todayProvider);
@@ -182,6 +225,10 @@ class GoalScreen extends ConsumerWidget {
         ((view.missing == 0 && view.spent > view.reserved) ||
             (date != null && date < today));
     final suggested = share?.suggested ?? 0;
+    // Forgotten once the goal itself has changed.
+    final tried = goal.state == GoalState.active && _tried?.goal == goal
+        ? _tried!.pace
+        : null;
     // Two large buttons would cover half of a small phone.
     final isLarge = hasLargeText(context);
 
@@ -196,34 +243,56 @@ class GoalScreen extends ConsumerWidget {
           isDone: isDone,
           isPaused: goal.state != GoalState.active,
           onEdit: () => context.push('/goals/item/$goalId/edit'),
-          onPause: () => ref
-              .read(goalStoreProvider)
-              .setState(
-                goalId,
-                goal.state == GoalState.active
-                    ? GoalState.paused
-                    : GoalState.active,
-              ),
-          onEnd: () => _end(context, ref, view),
+          onPause: () => _once(
+            () => ref
+                .read(goalStoreProvider)
+                .setState(
+                  goalId,
+                  goal.state == GoalState.active
+                      ? GoalState.paused
+                      : GoalState.active,
+                ),
+          ),
+          onEnd: () => _once(() => _end(view)),
         ),
       ],
       amounts: _Amounts(view: view, format: format),
-      card: GoalPace(view: view, share: share, period: period),
-      footer: isDone
+      card: GoalPace(
+        view: view,
+        share: share,
+        period: period,
+        tried: tried?.amount,
+        onTry: (pace) => setState(
+          () => _tried = pace == null ? null : (goal: goal, pace: pace),
+        ),
+      ),
+      footer: tried != null
+          ? _Appearing(
+              key: const ValueKey('try'),
+              child: _TryButtons(
+                amount: format(tried.amount),
+                onCancel: () => setState(() => _tried = null),
+                onSave: () => _once(() => _savePace(goal, tried)),
+              ),
+            )
+          : isDone
           ? view.balance <= 0
                 ? null
                 : MainButton(
                     texts.goalFree(format(view.balance)),
                     height: 56,
-                    onPressed: () => _free(context, ref, view, period, today),
+                    onPressed: () => _once(() => _free(view, period, today)),
                   )
-          : _Buttons(
-              canTake: view.balance > 0 && !isLarge,
-              add: suggested > 0
-                  ? texts.setAsideAmount(format(suggested))
-                  : texts.goalAddMoney,
-              onAdd: () => context.push('/goals/item/$goalId/add'),
-              onTake: () => context.push('/goals/item/$goalId/take'),
+          : _Appearing(
+              key: const ValueKey('money'),
+              child: _Buttons(
+                canTake: view.balance > 0 && !isLarge,
+                add: suggested > 0
+                    ? texts.setAsideAmount(format(suggested))
+                    : texts.goalAddMoney,
+                onAdd: () => context.push('/goals/item/$goalId/add'),
+                onTake: () => context.push('/goals/item/$goalId/take'),
+              ),
             ),
       slivers: [
         if (isLarge && !isDone && view.balance > 0)
@@ -254,7 +323,7 @@ class GoalScreen extends ConsumerWidget {
                       null => null,
                     },
                     trailing: const RowArrow(),
-                    onTap: () => _startNext(context, ref, view, period, today),
+                    onTap: () => _once(() => _startNext(view, period, today)),
                   ),
                 ],
               ),
@@ -373,6 +442,70 @@ class _Buttons extends StatelessWidget {
             ),
             main: main,
           );
+  }
+}
+
+/// While another amount a month is tried out.
+class _TryButtons extends StatelessWidget {
+  const _TryButtons({
+    required this.amount,
+    required this.onCancel,
+    required this.onSave,
+  });
+
+  final String amount;
+  final VoidCallback onCancel;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    // Large words fill the button without the amount, which stands above.
+    final isLarge = hasLargeText(context);
+    return Row(
+      children: [
+        Expanded(
+          flex: isLarge ? 158 : 124,
+          child: MainButton(
+            texts.cancel,
+            kind: MainButtonKind.outline,
+            height: 56,
+            onPressed: onCancel,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          flex: isLarge ? 122 : 216,
+          child: MainButton(
+            isLarge ? texts.save : texts.saveAmount(amount),
+            height: 56,
+            onPressed: onSave,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Buttons that take the place of others. They react only once they are there,
+/// so that the second half of a double tap does not press the new one.
+class _Appearing extends StatelessWidget {
+  const _Appearing({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final isCalm = MediaQuery.disableAnimationsOf(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.3, end: 1),
+      duration: const Duration(milliseconds: 300),
+      builder: (context, seen, child) => AbsorbPointer(
+        absorbing: seen < 1,
+        child: Opacity(opacity: isCalm ? 1 : seen, child: child),
+      ),
+      child: child,
+    );
   }
 }
 

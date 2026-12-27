@@ -2445,7 +2445,7 @@ abstract class Texts {
   /// No description provided for @goalReached.
   ///
   /// In en, this message translates to:
-  /// **'You have everything you need for this.'**
+  /// **'Saved in full'**
   String get goalReached;
 
   /// No description provided for @goalNoPlan.
@@ -2471,6 +2471,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Ready in {month}, but you need it by {date}'**
   String goalTooLate(String month, String date);
+
+  /// No description provided for @goalTooLateShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready in {month}, too late'**
+  String goalTooLateShort(String month);
 
   /// No description provided for @ofAmount.
   ///
@@ -2631,7 +2637,7 @@ abstract class Texts {
   /// No description provided for @paceNote.
   ///
   /// In en, this message translates to:
-  /// **'These are 10%, 20% and 35% of what is left after fixed expenses.'**
+  /// **'10%, 20% or 35% of what fixed expenses leave.'**
   String get paceNote;
 
   /// No description provided for @setAsideAmount.
@@ -2691,13 +2697,13 @@ abstract class Texts {
   /// No description provided for @goalByMonth.
   ///
   /// In en, this message translates to:
-  /// **'A fixed amount a month'**
+  /// **'Each month'**
   String get goalByMonth;
 
   /// No description provided for @goalLater.
   ///
   /// In en, this message translates to:
-  /// **'Decide later'**
+  /// **'Later'**
   String get goalLater;
 
   /// No description provided for @goalMonthly.
@@ -2879,6 +2885,18 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Set aside'**
   String get goalSetAside;
+
+  /// No description provided for @takeOutAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out {amount}'**
+  String takeOutAmount(String amount);
+
+  /// No description provided for @saveAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {amount}'**
+  String saveAmount(String amount);
 
   /// No description provided for @goalTakenOut.
   ///
@@ -3159,7 +3177,7 @@ abstract class Texts {
   /// No description provided for @goalsNoSalary.
   ///
   /// In en, this message translates to:
-  /// **'Nothing can be set aside until this month has a salary that counts. It is missing or marked as late.'**
+  /// **'Goals wait for this month\'s salary. It is missing or marked as late.'**
   String get goalsNoSalary;
 
   /// No description provided for @goalsNothingLeft.
@@ -3219,8 +3237,8 @@ abstract class Texts {
   /// No description provided for @paceNeeded.
   ///
   /// In en, this message translates to:
-  /// **'What your goals need, {amount}'**
-  String paceNeeded(String amount);
+  /// **'What your goals need'**
+  String get paceNeeded;
 
   /// No description provided for @moneyBackGoal.
   ///

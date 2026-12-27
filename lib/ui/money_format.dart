@@ -47,6 +47,7 @@ class MoneyFormat {
 
   NumberSymbols get _symbols => _numbers.symbols;
   String get decimalSeparator => _symbols.DECIMAL_SEP;
+  String get groupSeparator => _symbols.GROUP_SEP;
 
   /// With the currency sign. Decimals are left out when they are all zero.
   String call(int minor) {

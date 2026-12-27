@@ -986,7 +986,7 @@
   "goalYearly": "Yearly cost",
   "goalFinished": "Finished",
   "goalPaused": "Paused",
-  "goalReached": "You have everything you need for this.",
+  "goalReached": "Saved in full",
   "goalNoPlan": "No date or monthly amount yet",
   "goalNoMoney": "Needs {amount} a month, but no money is planned for it yet",
   "goalReadyIn": "Ready in {month}",
@@ -998,6 +998,14 @@
     }
   },
   "goalTooLate": "Ready in {month}, but you need it by {date}",
+  "goalTooLateShort": "Ready in {month}, too late",
+  "@goalTooLateShort": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "ofAmount": "{amount} of {total}",
   "@ofAmount": {
     "placeholders": {
@@ -1089,7 +1097,7 @@
   "paceGentle": "Gentle",
   "paceSteady": "Steady",
   "paceStrong": "Strong",
-  "paceNote": "These are 10%, 20% and 35% of what is left after fixed expenses.",
+  "paceNote": "10%, 20% or 35% of what fixed expenses leave.",
   "setAsideAmount": "Set aside {amount}",
   "@setAsideAmount": {
     "placeholders": {
@@ -1113,8 +1121,8 @@
   "goalPace": "How do you want to save?",
   "goalByDate": "By a date",
   "goalDate": "Ready by",
-  "goalByMonth": "A fixed amount a month",
-  "goalLater": "Decide later",
+  "goalByMonth": "Each month",
+  "goalLater": "Later",
   "goalMonthly": "Amount a month",
   "goalRepeat": "Comes again",
   "everyMonths": "Every {count} months",
@@ -1211,6 +1219,22 @@
   "goalHistory": "History",
   "goalChartNow": "Now",
   "goalSetAside": "Set aside",
+  "takeOutAmount": "Take out {amount}",
+  "@takeOutAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saveAmount": "Save {amount}",
+  "@saveAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "goalTakenOut": "Taken out",
   "goalPurchase": "Purchase",
   "goalMoveSpent": "This money is no longer in the goal, or is kept for a bill, so this line has to stay.",
@@ -1402,7 +1426,7 @@
       }
     }
   },
-  "goalsNoSalary": "Nothing can be set aside until this month has a salary that counts. It is missing or marked as late.",
+  "goalsNoSalary": "Goals wait for this month's salary. It is missing or marked as late.",
   "goalsNothingLeft": "Fixed expenses take everything this month, so nothing is left for goals.",
   "goalsLittleLeft": "After fixed expenses, only {amount} is left for goals this month.",
   "@goalsLittleLeft": {
@@ -1440,14 +1464,7 @@
   },
   "goalNextGo": "Start it",
   "goalNextDone": "The next one has started",
-  "paceNeeded": "What your goals need, {amount}",
-  "@paceNeeded": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
+  "paceNeeded": "What your goals need",
   "moneyBackGoal": "{amount} goes back into {goal}, because that paid for it. What is left to spend stays the same.",
   "@moneyBackGoal": {
     "placeholders": {

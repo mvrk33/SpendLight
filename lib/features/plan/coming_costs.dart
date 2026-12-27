@@ -67,17 +67,18 @@ class _Cost extends ConsumerWidget {
       today: ref.watch(todayProvider),
     );
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(13, 10, 17, 4),
-      child: Row(
+      // As in the one suggestion of the Month screen.
+      padding: const EdgeInsetsDirectional.fromSTEB(13, 10, 13, 4),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const IconTile(AppIcon.repeat, tint: MoneyTint.saving),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                MergeSemantics(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const IconTile(AppIcon.repeat, tint: MoneyTint.saving),
+              const SizedBox(width: 12),
+              Expanded(
+                child: MergeSemantics(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -95,27 +96,26 @@ class _Cost extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 4,
-                  children: [
-                    PillButton(
-                      texts.yearlySave,
-                      label: texts.comingSaveFor(cost.name),
-                      // The sheet says that this is settled once it has saved.
-                      onPressed: () => context.push('/goals/new', extra: cost),
-                    ),
-                    LinkButton(
-                      texts.comingNo,
-                      label: texts.comingNoTo(cost.name),
-                      onPressed: () => ref
-                          .read(suggestionActionsProvider)
-                          .settleYearly(cost),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 4,
+            children: [
+              PillButton(
+                texts.yearlySave,
+                label: texts.comingSaveFor(cost.name),
+                // The sheet says that this is settled once it has saved.
+                onPressed: () => context.push('/goals/new', extra: cost),
+              ),
+              LinkButton(
+                texts.comingNo,
+                label: texts.comingNoTo(cost.name),
+                onPressed: () =>
+                    ref.read(suggestionActionsProvider).settleYearly(cost),
+              ),
+            ],
           ),
         ],
       ),

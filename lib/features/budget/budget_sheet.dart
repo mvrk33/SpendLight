@@ -49,7 +49,7 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> with SavesOnce {
 
   void _fill({int? needs, int? wants, int? savings}) {
     final format = ref.read(moneyFormatProvider);
-    String text(int? amount) => amount == null ? '' : format.editable(amount);
+    String text(int? amount) => amount == null ? '' : format.plain(amount);
     setState(() {
       _needs.text = text(needs);
       _wants.text = text(wants);
@@ -79,7 +79,7 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> with SavesOnce {
     if (data == null) return const SizedBox(height: 200);
     if (!_isFilled) {
       _isFilled = true;
-      String text(int? amount) => amount == null ? '' : format.editable(amount);
+      String text(int? amount) => amount == null ? '' : format.plain(amount);
       _needs.text = text(data.limits['need']);
       _wants.text = text(data.limits['want']);
       _savings.text = text(data.goalAmount);
@@ -165,7 +165,8 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> with SavesOnce {
             AmountField(
               controller: field,
               format: format,
-              label: '$name (${format.currency})',
+              label: name,
+              hasSign: true,
               isOptional: true,
               helper: salary > 0 && (_read(field) ?? 0) > 0
                   ? texts.percentOfPay((_read(field)! * 100 / salary).round())

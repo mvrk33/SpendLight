@@ -14,6 +14,7 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/goal_steps.dart';
 import 'package:spendlight/domain/month_rules.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
+import 'package:spendlight/ui/amount_field.dart';
 import 'package:spendlight/ui/amount_stepper.dart';
 import 'package:spendlight/ui/beam.dart';
 import 'package:spendlight/ui/big_amount.dart';
@@ -41,6 +42,7 @@ import 'package:spendlight/ui/money_text.dart';
 import 'package:spendlight/ui/money_tint.dart';
 import 'package:spendlight/ui/nav_bar.dart';
 import 'package:spendlight/ui/palette.dart';
+import 'package:spendlight/ui/pill_choice.dart';
 import 'package:spendlight/ui/pill.dart';
 import 'package:spendlight/ui/pin_pad.dart';
 import 'package:spendlight/ui/section_header.dart';
@@ -960,6 +962,23 @@ Widget _sheet() => Builder(
           children: [
             const TextField(decoration: InputDecoration(labelText: 'Needs')),
             const TextField(decoration: InputDecoration(labelText: 'Wants')),
+            for (final isMain in [false, true])
+              AmountField(
+                controller: TextEditingController(text: '1,25,000'),
+                format: _money,
+                label: 'Amount',
+                hasSign: true,
+                isMain: isMain,
+              ),
+            PillChoice(
+              choices: const [
+                (0, 'By a date'),
+                (1, 'Each month'),
+                (2, 'Later'),
+              ],
+              chosen: 0,
+              onChanged: (_) {},
+            ),
             Wrap(
               spacing: 8,
               children: [

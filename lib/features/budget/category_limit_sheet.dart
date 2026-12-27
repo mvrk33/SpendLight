@@ -67,7 +67,7 @@ class _CategoryLimitSheetState extends ConsumerState<CategoryLimitSheet>
     if (!_isFilled) {
       _isFilled = true;
       if (data.limits[_categoryId] case final limit?) {
-        _amount.text = format.editable(limit);
+        _amount.text = format.plain(limit);
       }
     }
 
@@ -158,7 +158,8 @@ class _CategoryLimitSheetState extends ConsumerState<CategoryLimitSheet>
           AmountField(
             controller: _amount,
             format: format,
-            label: '${texts.budgetLimit} (${format.currency})',
+            label: texts.budgetLimit,
+            isMain: true,
             autofocus: true,
             onChanged: (_) => setState(() {}),
           ),

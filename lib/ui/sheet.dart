@@ -163,32 +163,35 @@ class SheetBody extends StatelessWidget {
             child: isRoomy ? top : null,
           ),
           Flexible(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                isRoomy ? 8 : 0,
-                20,
-                isRoomy && button != null ? 12 : end,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (!isRoomy) top,
-                  Column(
-                    // Found again wherever it stands. A field that is made
-                    // anew loses the keyboard it has just opened.
-                    key: const ValueKey('fields'),
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: spacing,
-                    children: children,
-                  ),
-                  if (!isRoomy && button != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: button,
+            child: _FadingEnd(
+              isOn: isRoomy && button != null,
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  isRoomy ? 8 : 0,
+                  20,
+                  isRoomy && button != null ? _FadingEnd.height : end,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!isRoomy) top,
+                    Column(
+                      // Found again wherever it stands. A field that is made
+                      // anew loses the keyboard it has just opened.
+                      key: const ValueKey('fields'),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: spacing,
+                      children: children,
                     ),
-                ],
+                    if (!isRoomy && button != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: button,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -201,6 +204,44 @@ class SheetBody extends StatelessWidget {
       );
     },
   );
+}
+
+/// What scrolls fades out above the button instead of being cut off there.
+class _FadingEnd extends StatelessWidget {
+  const _FadingEnd({required this.isOn, required this.child});
+
+  static const height = 16.0;
+
+  final bool isOn;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = Palette.of(context).surface;
+    return Stack(
+      children: [
+        child,
+        if (isOn)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: height,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [surface.withValues(alpha: 0), surface],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// The title in the middle, and at the start the way out. It keeps its height

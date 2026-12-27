@@ -14,13 +14,15 @@ import '../../ui/palette.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 
-/// What the plan means for a goal, in one sentence.
+/// What the plan means for a goal, in one sentence. The list has only room for a
+/// short one.
 String goalSentence(
   BuildContext context,
   GoalView view,
   GoalShare? share,
-  MoneyFormat format,
-) {
+  MoneyFormat format, {
+  bool isShort = false,
+}) {
   final texts = Texts.of(context);
   if (view.goal.state == GoalState.done) return texts.goalFinished;
   if (view.goal.state == GoalState.paused) return texts.goalPaused;
@@ -36,9 +38,10 @@ String goalSentence(
   }
   final month = monthName(context, reached);
   final date = view.goal.date;
-  return date != null && reached.start > date
-      ? texts.goalTooLate(month, fullDate(context, date))
-      : texts.goalReadyIn(month);
+  if (date == null || reached.start <= date) return texts.goalReadyIn(month);
+  return isShort
+      ? texts.goalTooLateShort(month)
+      : texts.goalTooLate(month, fullDate(context, date));
 }
 
 /// A goal in the list: its picture joined to those before and after it, how far
@@ -107,7 +110,7 @@ class GoalRow extends StatelessWidget {
           GoalShare(reachedIn: null, needed: > 0 && final needed)
               when !hasAmount =>
             texts.goalNeedsMonthly(format(needed)),
-          _ => goalSentence(context, view, share, format),
+          _ => goalSentence(context, view, share, format, isShort: true),
         }, style: styles.rowDetail),
         if (isStacked) ?month,
       ],

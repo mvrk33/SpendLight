@@ -102,7 +102,7 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
           : plan.shares.where((s) => s.id == goalId).firstOrNull?.suggested ??
                 0;
       if (fill > 0) {
-        final text = format.editable(fill);
+        final text = format.plain(fill);
         // Chosen as a whole, so that typing replaces it.
         _amount.value = TextEditingValue(
           text: text,
@@ -116,9 +116,14 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
     return Form(
       key: _form,
       child: SheetBody(
-        title: _isTaking ? texts.goalTakeOut : texts.goalAddMoney,
+        title: _isTaking ? texts.goalTakeOut : texts.goalSetAside,
         button: MainButton(
-          texts.save,
+          switch ((_isTaking, amount > 0)) {
+            (true, true) => texts.takeOutAmount(format(amount)),
+            (true, false) => texts.goalTakeOutShort,
+            (false, true) => texts.setAsideAmount(format(amount)),
+            (false, false) => texts.goalSetAside,
+          },
           kind: _isTaking ? MainButtonKind.primary : MainButtonKind.setAside,
           onPressed: isSaving
               ? null
@@ -157,7 +162,8 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
           AmountField(
             controller: _amount,
             format: format,
-            label: '${texts.amount} (${format.currency})',
+            label: texts.amount,
+            isMain: true,
             allowZero: false,
             autofocus: true,
             onChanged: (_) => setState(() {}),
@@ -296,7 +302,7 @@ class _SetAsideSheetState extends ConsumerState<SetAsideSheet> with SavesOnce {
       _amounts.putIfAbsent(view.goal.id, () {
         final suggested = shares[view.goal.id]?.suggested ?? 0;
         return TextEditingController(
-          text: suggested == 0 ? '' : format.editable(suggested),
+          text: suggested == 0 ? '' : format.plain(suggested),
         );
       });
     }
@@ -362,6 +368,7 @@ class _GoalAmount extends StatelessWidget {
         controller: controller,
         format: format,
         label: texts.amount,
+        hasSign: true,
         isOptional: true,
         onChanged: (_) => onChanged(),
       ),
@@ -379,126 +386,6 @@ class _GoalAmount extends StatelessWidget {
               Expanded(flex: 130, child: field),
             ],
           );
-  }
-}
-
-/// How much goes to goals each month.
-class GoalAmountSheet extends ConsumerStatefulWidget {
-  const GoalAmountSheet({super.key});
-
-  @override
-  ConsumerState<GoalAmountSheet> createState() => _GoalAmountSheetState();
-}
-
-class _GoalAmountSheetState extends ConsumerState<GoalAmountSheet>
-    with SavesOnce {
-  final _form = GlobalKey<FormState>();
-  final _amount = TextEditingController();
-  late final Period _period = ref.read(currentPeriodProvider);
-  var _isFilled = false;
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    final format = ref.read(moneyFormatProvider);
-    await ref.read(settingsStoreProvider).setCurrency(format.currency);
-    await ref
-        .read(goalStoreProvider)
-        .setMonthlyAmount(format.parse(_amount.text)!, period: _period);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    final styles = TextStyles.of(context);
-    final format = ref.watch(moneyFormatProvider);
-    final data = ref.watch(monthDataProvider(_period)).value;
-    if (data == null) return const SizedBox(height: 200);
-    if (!_isFilled) {
-      _isFilled = true;
-      if (data.goalAmount case final amount?) {
-        _amount.text = format.editable(amount);
-      }
-    }
-    final summary = data.summary(ref.watch(todayProvider));
-    final needed =
-        ref
-            .watch(goalPlanProvider(_period))
-            ?.shares
-            .fold(0, (sum, share) => sum + share.needed) ??
-        0;
-    // A share of what is left after bills is fair at any income. A share of
-    // the whole pay is not.
-    final spare = max(summary.moneyIn - summary.fixed, 0);
-    int part(int percent) {
-      final whole = spare * percent ~/ 100;
-      final step = pow(10, format.exponent).toInt() * 100;
-      return whole >= step ? whole - whole % step : whole;
-    }
-
-    final chosen = _amount.text.trim().isEmpty
-        ? null
-        : format.parse(_amount.text);
-    final paces = [
-      if (needed > 0) (texts.paceNeeded(format(needed)), needed),
-      if (spare > 0)
-        for (final (name, percent) in [
-          (texts.paceGentle, 10),
-          (texts.paceSteady, 20),
-          (texts.paceStrong, 35),
-        ])
-          ('$name, ${format(part(percent))}', part(percent)),
-    ];
-
-    return Form(
-      key: _form,
-      child: SheetBody(
-        title: texts.goalsAmountTitle,
-        button: MainButton(
-          texts.save,
-          onPressed: isSaving
-              ? null
-              : () {
-                  if (_form.currentState!.validate()) saveOnce(_save);
-                },
-        ),
-        children: [
-          Text(texts.goalsAmountBody, style: styles.bodySoft),
-          AmountField(
-            controller: _amount,
-            format: format,
-            label: '${texts.goalsAmountLabel} (${format.currency})',
-            autofocus: true,
-            onChanged: (_) => setState(() {}),
-          ),
-          if (paces.isNotEmpty)
-            Wrap(
-              spacing: 8,
-              runSpacing: hasLargeText(context) ? 8 : 0,
-              children: [
-                for (final (name, amount) in paces)
-                  ChoiceChip(
-                    // Large text needs a second line.
-                    label: Text(name, maxLines: 2, softWrap: true),
-                    labelPadding: hasLargeText(context)
-                        ? const EdgeInsets.symmetric(horizontal: 14)
-                        : null,
-                    showCheckmark: false,
-                    selected: amount == chosen,
-                    onSelected: (_) =>
-                        setState(() => _amount.text = format.editable(amount)),
-                  ),
-              ],
-            ),
-          if (spare > 0) Text(texts.paceNote, style: styles.rowDetail),
-          saveError,
-        ],
-      ),
-    );
   }
 }
 

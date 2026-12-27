@@ -15,10 +15,13 @@ import '../../state/suggestions.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
 import '../../ui/dates.dart';
+import '../../ui/goal_art.dart';
 import '../../ui/goal_look.dart';
+import '../../ui/goal_picture.dart';
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
+import '../../ui/pill_choice.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
@@ -74,8 +77,8 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
       _view = view;
       _type = goal.type;
       _name.text = goal.name;
-      _target.text = format.editable(goal.target);
-      _opening.text = goal.opening == 0 ? '' : format.editable(goal.opening);
+      _target.text = format.plain(goal.target);
+      _opening.text = goal.opening == 0 ? '' : format.plain(goal.opening);
       _date = goal.date ?? _date;
       _repeat = goal.repeatMonths ?? 12;
       _pace = goal.date != null
@@ -84,12 +87,12 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
           ? _Pace.monthly
           : _Pace.later;
       if (goal.monthly case final monthly?) {
-        _monthly.text = format.editable(monthly);
+        _monthly.text = format.plain(monthly);
       }
     } else if (widget.cost case final cost?) {
       _type = GoalType.yearly;
       _name.text = cost.name.characters.take(_longestName).string;
-      _target.text = ref.read(moneyFormatProvider).editable(cost.amount);
+      _target.text = ref.read(moneyFormatProvider).plain(cost.amount);
       _date = cost.next(_today);
     }
     setState(() => _isReady = true);
@@ -249,20 +252,35 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
                 ),
             ],
           ),
-          TextFormField(
-            controller: _name,
-            maxLength: _longestName,
-            // Keyboards learn from what is typed.
-            enableIMEPersonalizedLearning: false,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: texts.name, counterText: ''),
-            validator: (text) =>
-                (text ?? '').trim().isEmpty ? texts.nameMissing : null,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Follows what is chosen and typed, as the list will show it.
+              GoalPicture(art: goalArt(_type, _name.text), size: 54),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextFormField(
+                  controller: _name,
+                  onChanged: (_) => setState(() {}),
+                  maxLength: _longestName,
+                  // Keyboards learn from what is typed.
+                  enableIMEPersonalizedLearning: false,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: texts.name,
+                    counterText: '',
+                  ),
+                  validator: (text) =>
+                      (text ?? '').trim().isEmpty ? texts.nameMissing : null,
+                ),
+              ),
+            ],
           ),
           AmountField(
             controller: _target,
             format: format,
-            label: '${texts.goalTarget} (${format.currency})',
+            label: texts.goalTarget,
+            hasSign: true,
             allowZero: false,
             onChanged: (_) => setState(() {}),
           ),
@@ -270,6 +288,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
             controller: _opening,
             format: format,
             label: texts.goalOpening,
+            hasSign: true,
             isOptional: true,
             onChanged: (_) => setState(() {}),
           ),
@@ -305,43 +324,14 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
               child: Text(texts.goalPace, style: styles.section),
             ),
           ),
-          RadioGroup<_Pace>(
-            groupValue: _pace,
-            onChanged: (pace) => setState(() => _pace = pace!),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: palette.field,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(Radii.tile)),
-                ),
-              ),
-              child: Material(
-                type: MaterialType.transparency,
-                child: Column(
-                  children: [
-                    for (final (pace, name) in [
-                      (_Pace.date, texts.goalByDate),
-                      (_Pace.monthly, texts.goalByMonth),
-                      (_Pace.later, texts.goalLater),
-                    ])
-                      RadioListTile(
-                        value: pace,
-                        visualDensity: const VisualDensity(vertical: -2),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                        ),
-                        horizontalTitleGap: 4,
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.all(
-                            Radius.circular(Radii.tile),
-                          ),
-                        ),
-                        title: Text(name, style: styles.settingTitle),
-                      ),
-                  ],
-                ),
-              ),
-            ),
+          PillChoice(
+            choices: [
+              (_Pace.date, texts.goalByDate),
+              (_Pace.monthly, texts.goalByMonth),
+              (_Pace.later, texts.goalLater),
+            ],
+            chosen: _pace,
+            onChanged: (pace) => setState(() => _pace = pace),
           ),
           if (_pace == _Pace.date)
             _DateField(
@@ -358,7 +348,8 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
             AmountField(
               controller: _monthly,
               format: format,
-              label: '${texts.goalMonthly} (${format.currency})',
+              label: texts.goalMonthly,
+              hasSign: true,
               allowZero: false,
               onChanged: (_) => setState(() {}),
             ),

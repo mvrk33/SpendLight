@@ -209,6 +209,8 @@ class _Amount extends StatelessWidget {
                 texts.change,
                 label: '${texts.change}: ${texts.goalsAmountTitle}',
                 icon: AppIcon.pencil,
+                // The words end where the button below them does.
+                end: 0,
                 onPressed: () => context.push('/goals/amount'),
               ),
             ],
@@ -561,11 +563,11 @@ class _Limits extends StatelessWidget {
                     tint: line.tint,
                     canBeOver: line.canBeOver,
                     format: format,
-                    onTap: line.categoryId == null
-                        ? null
-                        : () => context.push(
-                            '/budget/category/${line.categoryId}',
-                          ),
+                    onTap: () => context.push(
+                      line.categoryId == null
+                          ? '/budget'
+                          : '/budget/category/${line.categoryId}',
+                    ),
                   ),
               ],
             ),

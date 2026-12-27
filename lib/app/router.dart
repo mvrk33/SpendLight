@@ -32,6 +32,7 @@ import '../features/month/month_screen.dart';
 import '../features/month/salary_sheet.dart';
 import '../features/month/salary_status_sheet.dart';
 import '../features/new_month/new_month_screen.dart';
+import '../features/plan/amount_sheet.dart';
 import '../features/plan/goal_screen.dart';
 import '../features/plan/goal_sheet.dart';
 import '../features/plan/money_sheets.dart';
