@@ -213,14 +213,43 @@ class TextsEn extends Texts {
   String get addFixed => 'Add fixed expense';
 
   @override
-  String get editFixed => 'Edit fixed expense';
-
-  @override
   String get fixedAllPaid => 'Everything is paid.';
 
   @override
-  String fixedPaidOf(String paid, String open) {
-    return '$paid paid, $open still to pay';
+  String get addBill => 'Add a bill';
+
+  @override
+  String get editBill => 'Edit bill';
+
+  @override
+  String billsOpen(String month) {
+    return 'Still to pay in $month';
+  }
+
+  @override
+  String billsAllPaid(String month) {
+    return 'All paid for $month';
+  }
+
+  @override
+  String billsPaidOf(String paid, String whole) {
+    return '$paid of $whole paid';
+  }
+
+  @override
+  String billsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billsNone(String month) {
+    return 'No bills in $month';
   }
 
   @override
@@ -470,7 +499,9 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get leftAfterSetup => 'Left to spend with this plan';
+  String leftAfterSetup(String month) {
+    return 'Left to spend in $month';
+  }
 
   @override
   String get shortAfterSetup => 'Short with this plan';
@@ -479,10 +510,32 @@ class TextsEn extends Texts {
   String get copyFrom => 'Copy from';
 
   @override
-  String get selectAll => 'Select all';
+  String copyFromMonth(String month) {
+    return 'From $month';
+  }
 
   @override
-  String get selectNone => 'Select none';
+  String billsToCopy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills to copy',
+      one: '1 bill to copy',
+      zero: 'Nothing to copy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billsToCopySome(int chosen, int count) {
+    return '$chosen of $count bills to copy';
+  }
+
+  @override
+  String get selectAll => 'Turn all on';
+
+  @override
+  String get selectNone => 'Turn all off';
 
   @override
   String get alreadyAdded => 'Already added';
@@ -3298,7 +3351,7 @@ class TextsEn extends Texts {
   String get alsoPaid => 'You also paid';
 
   @override
-  String alsoPaidRow(String name, String amount) {
+  String nameWithAmount(String name, String amount) {
     return '$name $amount';
   }
 

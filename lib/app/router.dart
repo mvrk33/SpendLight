@@ -68,7 +68,14 @@ GoRouter createRouter() => GoRouter(
         // twice.
         _branch('/tab/plan', const PlanScreen()),
         _branch('/tab/insights', const InsightsScreen()),
-        _branch('/tab/bills', const BillsScreen()),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/tab/bills',
+              builder: (context, state) => const BillsScreen(),
+            ),
+          ],
+        ),
         _branch('/tab/activity', const ActivityScreen()),
       ],
     ),
@@ -76,7 +83,11 @@ GoRouter createRouter() => GoRouter(
     // The same pages with a back button, for links from anywhere.
     _page('/plan', (_) => const PlanScreen()),
     _page('/insights', (_) => const InsightsScreen()),
-    _page('/bills', (_) => const BillsScreen()),
+    GoRoute(
+      path: '/bills',
+      pageBuilder: (context, state) =>
+          AppPage(key: state.pageKey, child: const BillsScreen()),
+    ),
     _page('/activity', (_) => const ActivityScreen()),
     _page(
       '/settings/look',
@@ -111,7 +122,11 @@ GoRouter createRouter() => GoRouter(
     _page('/categories', (_) => const CategoriesScreen()),
     _sheet('/categories/new', (_) => const CategorySheet()),
     _sheet('/categories/item/:id', (id) => CategorySheet(categoryId: id)),
-    _page('/new-month', (_) => const NewMonthScreen()),
+    GoRoute(
+      path: '/new-month',
+      pageBuilder: (context, state) =>
+          AppPage(key: state.pageKey, child: const NewMonthScreen()),
+    ),
     _sheet('/goals/new', (_) => const GoalSheet()),
     _sheet('/goals/amount', (_) => const GoalAmountSheet()),
     _sheet('/goals/set-aside', (_) => const SetAsideSheet()),

@@ -7,6 +7,7 @@ import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/domain/reminder_plan.dart';
+import 'package:spendlight/features/bills/bills_screen.dart';
 
 import '../data/memory_key_vault.dart';
 import 'pump_app.dart';
@@ -177,11 +178,11 @@ void main() {
     expect((phone.replaced, phone.cleared), (0, 0));
     phone.tapNow('bills/2027-04');
     await tester.pumpAndSettle();
-    expect(find.text('Fixed expenses'), findsNothing);
+    expect(find.byType(BillsScreen), findsNothing);
     await typePin(tester, '135790');
     expect(phone.replaced, 1);
     // The tap waited for the PIN.
-    expect(find.text('Fixed expenses'), findsOneWidget);
+    expect(find.byType(BillsScreen), findsOneWidget);
     expect(find.text('Rent'), findsOneWidget);
     leaveApp(tester);
     await tester.pump();
@@ -267,7 +268,7 @@ void main() {
     phone.tap = 'bills/${now.id}';
     await open(tester);
     expect(find.text('Rent'), findsOneWidget);
-    expect(find.text('Add fixed expense'), findsOneWidget);
+    expect(find.text('Add a bill'), findsOneWidget);
   });
 
   testWidgets('a phone that blocks them says so where it is seen', (

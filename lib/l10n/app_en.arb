@@ -126,15 +126,48 @@
   "seeAll": "See all",
   "fixedNone": "Rent, bills, loans: add what you pay every month.",
   "addFixed": "Add fixed expense",
-  "editFixed": "Edit fixed expense",
   "fixedAllPaid": "Everything is paid.",
-  "fixedPaidOf": "{paid} paid, {open} still to pay",
-  "@fixedPaidOf": {
+  "addBill": "Add a bill",
+  "editBill": "Edit bill",
+  "billsOpen": "Still to pay in {month}",
+  "@billsOpen": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "billsAllPaid": "All paid for {month}",
+  "@billsAllPaid": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "billsPaidOf": "{paid} of {whole} paid",
+  "@billsPaidOf": {
     "placeholders": {
       "paid": {
         "type": "String"
       },
-      "open": {
+      "whole": {
+        "type": "String"
+      }
+    }
+  },
+  "billsCount": "{count, plural, =1{1 bill} other{{count} bills}}",
+  "@billsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billsNone": "No bills in {month}",
+  "@billsNone": {
+    "placeholders": {
+      "month": {
         "type": "String"
       }
     }
@@ -338,11 +371,46 @@
       }
     }
   },
-  "leftAfterSetup": "Left to spend with this plan",
+  "leftAfterSetup": "Left to spend in {month}",
+  "@leftAfterSetup": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "shortAfterSetup": "Short with this plan",
   "copyFrom": "Copy from",
-  "selectAll": "Select all",
-  "selectNone": "Select none",
+  "copyFromMonth": "From {month}",
+  "@copyFromMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "billsToCopy": "{count, plural, =0{Nothing to copy} =1{1 bill to copy} other{{count} bills to copy}}",
+  "@billsToCopy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billsToCopySome": "{chosen} of {count} bills to copy",
+  "@billsToCopySome": {
+    "description": "While some of them are turned off.",
+    "placeholders": {
+      "chosen": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "Turn all on",
+  "selectNone": "Turn all off",
   "alreadyAdded": "Already added",
   "endedNote": "{names} ended, which frees {amount} a month.",
   "@endedNote": {
@@ -2474,8 +2542,8 @@
     }
   },
   "alsoPaid": "You also paid",
-  "alsoPaidRow": "{name} {amount}",
-  "@alsoPaidRow": {
+  "nameWithAmount": "{name} {amount}",
+  "@nameWithAmount": {
     "placeholders": {
       "name": {
         "type": "String"

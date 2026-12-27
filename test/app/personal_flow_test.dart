@@ -102,7 +102,7 @@ void main() {
       await back(tester);
       await tester.tap(tab('Bills'));
       await tester.pumpAndSettle();
-      expect(find.text('Add fixed expense'), findsOneWidget);
+      expect(find.text('Add a bill'), findsOneWidget);
       expect(find.byTooltip('Settings'), findsOneWidget);
     });
 
