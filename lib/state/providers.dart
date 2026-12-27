@@ -21,6 +21,7 @@ import '../data/stores/ledger_store.dart';
 import '../data/stores/settings_store.dart';
 import '../data/backup/cloud/cloud_backup.dart';
 import 'cloud.dart';
+import 'files.dart';
 import 'lock.dart';
 
 final keyVaultProvider = Provider<KeyVault>((ref) => const PlatformKeyVault());
@@ -34,6 +35,11 @@ final databaseHomeProvider = FutureProvider<DatabaseHome>((ref) async {
   return DatabaseHome(
     Directory(p.join(support.path, 'data')),
     ref.watch(keyVaultProvider),
+    keepOffBackups: Platform.isIOS
+        ? (directory) =>
+              const MethodChannel('spendlight/device')
+                  .invokeMethod<void>('keepOffBackups', directory.path)
+        : null,
   );
 });
 
@@ -84,6 +90,9 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
       }
     } on Object catch (_) {}
     await home.eraseEverything();
+    // A file that was picked can have left a readable copy. Last, because the
+    // phone may take its time.
+    await ref.read(fileExchangeProvider).clean();
     ref
       ..invalidate(lockProvider)
       ..invalidate(monthOffsetProvider)

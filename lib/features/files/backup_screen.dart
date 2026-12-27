@@ -2,14 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/backup/sealed_box.dart';
+import '../../domain/cloud_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/files.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
-import 'found_backup.dart';
+import '../../ui/problem_text.dart';
 import 'password_field.dart';
-
-const _shortest = 8;
 
 /// Makes a file with everything in it, readable only with a password.
 class BackupScreen extends ConsumerStatefulWidget {
@@ -42,7 +41,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     try {
       final snapshot = await ref.read(backupStoreProvider).read();
       final file = await SealedBox.sealWithPassword(
-        snapshot.toBytes(),
+        await snapshot.packed(),
         _password.text,
         cost: ref.read(passwordCostProvider),
       );
@@ -92,9 +91,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             NewPasswordFields(
               controller: _password,
               label: texts.password,
-              check: (password) => password.length < _shortest
-                  ? texts.passwordShort(_shortest)
-                  : null,
+              check: (password) => isGoodBackupPassword(password)
+                  ? null
+                  : texts.cloudPasswordWeak,
             ),
             const SizedBox(height: 24),
             if (_failed) ProblemText(texts.fileFailed),

@@ -672,7 +672,7 @@ class CloudBackup {
       }
       sealed.add(part.fields!['data']! as Uint8List);
     }
-    return Snapshot.fromBytes(
+    return Snapshot.unpacked(
       await SealedBox.openWithKey(
         sealed.takeBytes(),
         key,

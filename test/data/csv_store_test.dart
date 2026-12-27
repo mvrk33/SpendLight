@@ -337,4 +337,50 @@ void main() {
     await CsvStore(other).importOwn(readCsv(await export()));
     expect((await LedgerStore(other).moveOfIncome(id))!.goalId, goal);
   });
+
+  test('years of expenses come back quickly, with removed ones', () async {
+    final month = (await db.select(db.budgetMonths).get()).first;
+    await db.batch((batch) {
+      for (var i = 0; i < 24000; i++) {
+        batch.customStatement(
+          'INSERT INTO entries (id, month_id, kind, amount, day, '
+          "category_id, created_at, updated_at) VALUES (?, ?, 'expense', 5, "
+          "?, 'builtin-fun', 1, 1)",
+          ['n$i', month.id, '${month.startDay}'],
+        );
+      }
+    });
+    final rows = readCsv(await export());
+    final watch = Stopwatch()..start();
+    final result = await CsvStore(other).importOwn(rows);
+    expect(watch.elapsed, lessThan(const Duration(seconds: 8)));
+    expect(result.skipped, 0);
+    expect(await totals(other), await totals(db));
+
+    await other.customStatement(
+      "UPDATE entries SET deleted_at = 1 WHERE id = 'n7'",
+    );
+    final again = await CsvStore(other).importOwn(rows);
+    expect(again.added, 1);
+    expect(await totals(other), await totals(db));
+  });
+
+  test('an amount that cannot be is reported with its line', () async {
+    final rows = readCsv(await export());
+    final at = rows.indexWhere((row) => row.cells.first == 'expense');
+    final column = rows.first.cells.indexOf('amount');
+    final row = rows[at];
+    rows[at] = (line: row.line, cells: [...row.cells]..[column] = '0');
+    await expectLater(
+      CsvStore(other).importOwn(rows),
+      throwsA(isA<BadFileException>().having((e) => e.line, 'line', row.line)),
+    );
+  });
+
+  test('the same expense twice in one file is added once', () async {
+    final rows = readCsv(await export());
+    final expense = rows.firstWhere((row) => row.cells.first == 'expense');
+    await CsvStore(other).importOwn([...rows, expense]);
+    expect(await totals(other), await totals(db));
+  });
 }

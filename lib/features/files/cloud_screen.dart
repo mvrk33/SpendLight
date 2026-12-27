@@ -10,7 +10,10 @@ import '../../l10n/app_localizations.dart';
 import '../../state/cloud.dart';
 import '../../state/files.dart';
 import '../../state/providers.dart';
+import '../../ui/page_width.dart';
+import '../../ui/problem_text.dart';
 import '../../ui/dates.dart';
+import '../../ui/google_button.dart';
 import '../../ui/palette.dart';
 import 'found_backup.dart';
 import 'password_field.dart';
@@ -199,12 +202,14 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
     navigator
         .push(
           MaterialPageRoute<void>(
-            builder: (context) => Scaffold(
-              appBar: AppBar(title: Text(texts.cloud)),
-              body: FoundBackup(
-                found: found,
-                here: here,
-                onRestored: () => cloud.restored(copy, seen),
+            builder: (context) => PageWidth(
+              child: Scaffold(
+                appBar: AppBar(title: Text(texts.cloud)),
+                body: FoundBackup(
+                  found: found,
+                  here: here,
+                  onRestored: () => cloud.restored(copy, seen),
+                ),
               ),
             ),
           ),
@@ -277,7 +282,9 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
     final texts = Texts.of(context);
     final isChanged = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (context) => const _ChangePasswordPage()),
+      MaterialPageRoute(
+        builder: (context) => const PageWidth(child: _ChangePasswordPage()),
+      ),
     );
     if ((isChanged ?? false) && mounted) _tell(texts.cloudChanged);
   }
@@ -367,9 +374,9 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
         _text(texts.cloudIntroLost),
       ],
       const SizedBox(height: 4),
-      FilledButton(
+      GoogleButton(
         onPressed: _isBusy ? null : _signIn,
-        child: Text(texts.cloudSignIn),
+        text: texts.cloudSignIn,
       ),
     ];
   }
@@ -514,13 +521,16 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(state.session.email, style: styles.bodyMedium),
-            Text(
-              view.isSaving
-                  ? texts.cloudSaving
-                  : lastAt == null
-                  ? texts.cloudNever
-                  : texts.cloudLast(momentName(context, lastAt)),
-              style: styles.titleMedium,
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                view.isSaving
+                    ? texts.cloudSaving
+                    : lastAt == null
+                    ? texts.cloudNever
+                    : texts.cloudLast(momentName(context, lastAt)),
+                style: styles.titleMedium,
+              ),
             ),
             if (_hasEverything && !view.isSaving && state.pause == null)
               Text(texts.cloudUnchanged, style: styles.bodyMedium),

@@ -39,7 +39,7 @@ class AppDatabase extends _$AppDatabase {
     await executor.close();
   }
 
-  static const currentVersion = 8;
+  static const currentVersion = 9;
 
   @override
   int get schemaVersion => currentVersion;
@@ -113,10 +113,58 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 8) await m.addColumn(fixedSeries, fixedSeries.reminder);
         }
+        if (from < 9) {
+          await m.createIndex(entriesByGoal);
+          await m.createIndex(entriesByExpense);
+          await m.createIndex(goalMovesByGoal);
+          await m.createIndex(fixedItemsByGoal);
+        }
         await customStatement('PRAGMA user_version = $to');
       });
     },
   );
+
+  /// Really deletes what was removed before [before]. Until then it can be
+  /// brought back, and it is part of every backup.
+  Future<void> forgetRemoved(DateTime before) => transaction(() async {
+    final until = before.millisecondsSinceEpoch;
+    await customStatement(
+      'UPDATE entries SET refers_to = NULL WHERE deleted_at IS NOT NULL AND '
+      'refers_to IN (SELECT id FROM entries WHERE deleted_at < ?1)',
+      [until],
+    );
+    await customStatement(
+      'DELETE FROM entries WHERE deleted_at < ?1 AND id NOT IN '
+      '(SELECT refers_to FROM entries WHERE refers_to IS NOT NULL)',
+      [until],
+    );
+    for (final table in ['fixed_items', 'goal_moves', 'balance_checks']) {
+      await customStatement('DELETE FROM $table WHERE deleted_at < ?1', [
+        until,
+      ]);
+    }
+    await customStatement(
+      'DELETE FROM goals WHERE deleted_at < ?1 '
+      'AND id NOT IN (SELECT goal_id FROM goal_moves) '
+      'AND id NOT IN (SELECT goal_id FROM entries WHERE goal_id IS NOT NULL) '
+      'AND id NOT IN '
+      '(SELECT goal_id FROM fixed_items WHERE goal_id IS NOT NULL)',
+      [until],
+    );
+    // A built-in one has to stay known as removed, but not under a private name.
+    await customStatement(
+      'UPDATE categories SET name = NULL '
+      'WHERE deleted_at < ?1 AND built_in IS NOT NULL',
+      [until],
+    );
+    await customStatement(
+      'DELETE FROM categories WHERE deleted_at < ?1 AND built_in IS NULL '
+      'AND id NOT IN '
+      '(SELECT category_id FROM entries WHERE category_id IS NOT NULL) '
+      'AND id NOT IN (SELECT category_id FROM fixed_items)',
+      [until],
+    );
+  });
 
   /// Version 3 kept the last payment as the ID of a month.
   Future<void> _lastMonthsToDays() async {

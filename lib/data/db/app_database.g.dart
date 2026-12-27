@@ -6944,9 +6944,25 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $GoalMovesTable goalMoves = $GoalMovesTable(this);
   late final $GoalAmountsTable goalAmounts = $GoalAmountsTable(this);
   late final $LimitsTable limits = $LimitsTable(this);
+  late final Index fixedItemsByGoal = Index(
+    'fixed_items_by_goal',
+    'CREATE INDEX fixed_items_by_goal ON fixed_items (goal_id) WHERE goal_id IS NOT NULL',
+  );
   late final Index entriesByMonth = Index(
     'entries_by_month',
     'CREATE INDEX entries_by_month ON entries (month_id, day)',
+  );
+  late final Index entriesByGoal = Index(
+    'entries_by_goal',
+    'CREATE INDEX entries_by_goal ON entries (goal_id) WHERE goal_id IS NOT NULL',
+  );
+  late final Index entriesByExpense = Index(
+    'entries_by_expense',
+    'CREATE INDEX entries_by_expense ON entries (refers_to) WHERE refers_to IS NOT NULL',
+  );
+  late final Index goalMovesByGoal = Index(
+    'goal_moves_by_goal',
+    'CREATE INDEX goal_moves_by_goal ON goal_moves (goal_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -6965,7 +6981,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     goalMoves,
     goalAmounts,
     limits,
+    fixedItemsByGoal,
     entriesByMonth,
+    entriesByGoal,
+    entriesByExpense,
+    goalMovesByGoal,
   ];
 }
 

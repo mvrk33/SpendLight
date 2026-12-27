@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import 'beam.dart';
+import 'money_text.dart';
 import 'money_format.dart';
 import 'palette.dart';
 
@@ -34,7 +35,7 @@ class LimitTile extends StatelessWidget {
     final styles = Theme.of(context).textTheme;
     final limit = this.limit;
     final isOver = canBeOver && limit != null && amount > limit;
-    final numbers = Text(
+    final numbers = MoneyText(
       limit == null
           ? format(amount)
           : isOver

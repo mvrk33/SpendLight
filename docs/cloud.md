@@ -43,7 +43,7 @@ is still turned on can set a new one.
 
 1. Create a Firebase project. The free Spark plan is enough.
 2. Add an Android app with the package `io.github.mvrk33.spendlight` and the
-   SHA-1 of the key you sign with. The test copy,
+   SHA-1 of every key you sign with, also those of Google Play. The test copy,
    `io.github.mvrk33.spendlight.check`, is best kept in a project of its own.
 3. Under Authentication, turn on Google. Under Firestore, create a database.
 4. Publish the rules: `cd firebase`, then

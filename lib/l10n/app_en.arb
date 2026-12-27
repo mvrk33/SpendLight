@@ -18,6 +18,7 @@
   "recoveryKeyUnavailable": "The phone did not release the key that protects it. This can be temporary. Try again, or restart the phone first.",
   "recoveryKeyMissing": "The key that protects it is missing from this phone. This also happens after moving to a new phone.",
   "recoveryDamaged": "The file may be damaged.",
+  "recoveryNoRoom": "The phone did not let Spendlight save. Usually its storage is full. Your data is fine. Make some room and try again.",
   "recoveryNewer": "It was saved by a newer version of Spendlight. Update the app to open it.",
   "tryAgain": "Try again",
   "startFresh": "Start fresh",
@@ -809,15 +810,8 @@
   "importNeeds": "Choose the date and amount columns to go on.",
   "importUnreadable": "This file could not be read as a CSV file.",
   "importTooLarge": "This file is too large.",
+  "importBrokenOff": "The import was interrupted and nothing was added. Try again.",
   "importOtherMonths": "In this file, months start on another day than here. Set the same start day first, or restore a backup file instead.",
-  "passwordShort": "Use at least {count} characters",
-  "@passwordShort": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "restoreSummary": "Saved {date}. {months, plural, =1{1 month} other{{months} months}}, {entries, plural, =1{1 expense} other{{entries} expenses}}.",
   "@restoreSummary": {
     "placeholders": {
@@ -1989,5 +1983,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "amountHidden": "Amount hidden",
+  "pinAgain": "You can enter your PIN again now",
+  "iconCoffee": "Coffee",
+  "iconCar": "Car",
+  "iconFuel": "Fuel",
+  "iconTravel": "Travel",
+  "iconClothes": "Clothes",
+  "iconPhone": "Phone",
+  "iconFitness": "Fitness",
+  "iconEducation": "Education",
+  "iconChildren": "Children",
+  "iconPets": "Pets",
+  "iconGiving": "Giving",
+  "iconGames": "Games",
+  "iconSubscriptions": "Subscriptions",
+  "iconWork": "Work"
 }

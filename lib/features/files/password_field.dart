@@ -36,6 +36,7 @@ class _PasswordFieldState extends State<PasswordField> {
       controller: widget.controller,
       obscureText: !_isShown,
       enableSuggestions: false,
+      enableIMEPersonalizedLearning: false,
       autocorrect: false,
       smartDashesType: SmartDashesType.disabled,
       smartQuotesType: SmartQuotesType.disabled,

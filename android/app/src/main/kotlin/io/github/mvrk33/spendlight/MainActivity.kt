@@ -154,6 +154,16 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    // Android 7 only knows this one.
+    @Deprecated("Replaced in Android 8")
+    @Suppress("DEPRECATION")
+    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            device?.invokeMethod("split", isInMultiWindowMode)
+        }
+    }
+
     override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
         super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
         device?.invokeMethod("split", isInMultiWindowMode)

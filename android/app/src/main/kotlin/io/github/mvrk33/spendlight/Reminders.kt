@@ -92,8 +92,13 @@ class Reminders(private val context: Context) {
             if (!shown.add(item.id)) continue
             show(item.id, item.title, item.text, item.open, plan.getString("hidden"), item.end - now)
         }
-        if (plan.has("items")) write(plan.put(SHOWN, JSONArray(shown.toList())))
-        arm(now)
+        plan.put(SHOWN, JSONArray(shown.toList()))
+        try {
+            if (plan.has("items")) write(plan)
+        } finally {
+            // Also on a full phone. Otherwise none would ever come again.
+            arm(now, plan)
+        }
     }
 
     /** Takes the same way as a real one, or it would prove very little. */
@@ -136,8 +141,7 @@ class Reminders(private val context: Context) {
             )
         }
 
-    private fun arm(now: Long) {
-        val plan = read()
+    private fun arm(now: Long, plan: JSONObject = read()) {
         val done = ids(plan, SHOWN) + ids(plan, PASSED)
         val next = items(plan).filter { it.id !in done && it.end > now }.minOfOrNull { it.at }
         val pending = alarm(ACTION_SHOW)

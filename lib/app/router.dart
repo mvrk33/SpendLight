@@ -49,6 +49,7 @@ import '../features/settings/tabs_screen.dart';
 import '../state/layout.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import '../ui/page_width.dart';
 import '../ui/sheet.dart';
 import '../ui/tab_look.dart';
 
@@ -70,97 +71,108 @@ GoRouter createRouter() => GoRouter(
     ),
     GoRoute(
       path: '/settings',
-      builder: (context, state) => const SettingsScreen(),
+      builder: (context, state) => const PageWidth(child: SettingsScreen()),
     ),
     // The same pages with a back button, for links from anywhere.
-    GoRoute(path: '/plan', builder: (context, state) => const PlanScreen()),
+    GoRoute(
+      path: '/plan',
+      builder: (context, state) => const PageWidth(child: PlanScreen()),
+    ),
     GoRoute(
       path: '/insights',
-      builder: (context, state) => const InsightsScreen(),
+      builder: (context, state) => const PageWidth(child: InsightsScreen()),
     ),
-    GoRoute(path: '/bills', builder: (context, state) => const BillsScreen()),
+    GoRoute(
+      path: '/bills',
+      builder: (context, state) => const PageWidth(child: BillsScreen()),
+    ),
     GoRoute(
       path: '/activity',
-      builder: (context, state) => const ActivityScreen(),
+      builder: (context, state) => const PageWidth(child: ActivityScreen()),
     ),
     GoRoute(
       path: '/settings/look',
-      builder: (context, state) => const LookScreen(),
+      builder: (context, state) => const PageWidth(child: LookScreen()),
       routes: [
         GoRoute(
           path: 'accent',
-          builder: (context, state) => const ColourScreen(isAccent: true),
+          builder: (context, state) =>
+              const PageWidth(child: ColourScreen(isAccent: true)),
         ),
         GoRoute(
           path: 'background',
-          builder: (context, state) => const ColourScreen(isAccent: false),
+          builder: (context, state) =>
+              const PageWidth(child: ColourScreen(isAccent: false)),
         ),
       ],
     ),
     GoRoute(
       path: '/settings/about',
-      builder: (context, state) => const AboutScreen(),
+      builder: (context, state) => const PageWidth(child: AboutScreen()),
     ),
     GoRoute(
       path: '/settings/tabs',
-      builder: (context, state) => const TabsScreen(),
+      builder: (context, state) => const PageWidth(child: TabsScreen()),
     ),
     GoRoute(
       path: '/settings/month',
-      builder: (context, state) => const MonthLayoutScreen(),
+      builder: (context, state) => const PageWidth(child: MonthLayoutScreen()),
     ),
     GoRoute(
       path: '/settings/adding',
-      builder: (context, state) => const QuickEntryScreen(),
+      builder: (context, state) => const PageWidth(child: QuickEntryScreen()),
     ),
     GoRoute(
       path: '/confirm',
-      builder: (context, state) => const ConfirmScreen(),
+      builder: (context, state) => const PageWidth(child: ConfirmScreen()),
     ),
     GoRoute(
       path: '/settings/lock',
-      builder: (context, state) => const LockSettingsScreen(),
+      builder: (context, state) => const PageWidth(child: LockSettingsScreen()),
     ),
     GoRoute(
       path: '/settings/reminders',
-      builder: (context, state) => const RemindersScreen(),
+      builder: (context, state) => const PageWidth(child: RemindersScreen()),
     ),
     _sheet(
       '/insights/category/:id',
       (id) => CategoryMonthSheet(categoryId: id == 'none' ? null : id),
     ),
-    GoRoute(path: '/erase', builder: (context, state) => const EraseScreen()),
+    GoRoute(
+      path: '/erase',
+      builder: (context, state) => const PageWidth(child: EraseScreen()),
+    ),
     GoRoute(
       path: '/files',
-      builder: (context, state) => const FilesScreen(),
+      builder: (context, state) => const PageWidth(child: FilesScreen()),
       routes: [
         GoRoute(
           path: 'backup',
-          builder: (context, state) => const BackupScreen(),
+          builder: (context, state) => const PageWidth(child: BackupScreen()),
         ),
         GoRoute(
           path: 'restore',
-          builder: (context, state) => const RestoreScreen(),
+          builder: (context, state) => const PageWidth(child: RestoreScreen()),
         ),
         GoRoute(
           path: 'cloud',
-          builder: (context, state) => const CloudScreen(),
+          builder: (context, state) => const PageWidth(child: CloudScreen()),
         ),
         GoRoute(
           path: 'import',
-          builder: (context, state) => const ImportScreen(),
+          builder: (context, state) => const PageWidth(child: ImportScreen()),
         ),
       ],
     ),
     GoRoute(
       path: '/categories',
-      builder: (context, state) => const CategoriesScreen(),
+      builder: (context, state) => const PageWidth(child: CategoriesScreen()),
     ),
     _sheet('/categories/new', (_) => const CategorySheet()),
     _sheet('/categories/item/:id', (id) => CategorySheet(categoryId: id)),
     GoRoute(
       path: '/new-month',
-      builder: (context, state) => const NewMonthScreen(),
+      builder: (context, state) => const PageWidth(child: NewMonthScreen()),
     ),
     _sheet('/goals/new', (_) => const GoalSheet()),
     _sheet('/goals/amount', (_) => const GoalAmountSheet()),
@@ -172,7 +184,7 @@ GoRouter createRouter() => GoRouter(
     GoRoute(
       path: '/goals/item/:id',
       builder: (context, state) =>
-          GoalScreen(goalId: state.pathParameters['id']!),
+          PageWidth(child: GoalScreen(goalId: state.pathParameters['id']!)),
     ),
     _sheet('/goals/item/:id/edit', (id) => GoalSheet(goalId: id)),
     _sheet('/goals/item/:id/end', (id) => EndGoalSheet(goalId: id!)),
@@ -211,7 +223,12 @@ GoRoute _sheet(String path, Widget Function(String? id) build) => GoRoute(
 );
 
 StatefulShellBranch _branch(String path, Widget screen) => StatefulShellBranch(
-  routes: [GoRoute(path: path, builder: (context, state) => screen)],
+  routes: [
+    GoRoute(
+      path: path,
+      builder: (context, state) => PageWidth(child: screen),
+    ),
+  ],
 );
 
 class _TabShell extends ConsumerWidget {

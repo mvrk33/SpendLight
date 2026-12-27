@@ -39,11 +39,14 @@ class InsightsScreen extends ConsumerWidget {
           children: [
             Text(texts.tabInsights, maxLines: 1),
             if (shown != null && shown.data.oldest != null)
-              Text(
-                monthName(context, shown.month.period),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelMedium,
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  monthName(context, shown.month.period),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
               ),
           ],
         ),

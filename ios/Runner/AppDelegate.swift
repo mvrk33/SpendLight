@@ -26,7 +26,17 @@ import UserNotifications
         switch call.method {
         case "clock":
           result(["elapsed": Self.elapsedMilliseconds(), "boot": Self.bootSession()])
-                case "openPage":
+                case "keepOffBackups":
+          var folder = URL(fileURLWithPath: call.arguments as? String ?? "")
+          var values = URLResourceValues()
+          values.isExcludedFromBackup = true
+          do {
+            try folder.setResourceValues(values)
+            result(nil)
+          } catch {
+            result(FlutterError(code: "failed", message: nil, details: nil))
+          }
+        case "openPage":
           guard let text = call.arguments as? String, text.hasPrefix("https://"),
             let url = URL(string: text)
           else {

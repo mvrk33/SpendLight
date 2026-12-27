@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:android_file_picker/android_file_picker.dart';
 import 'package:file_picker/file_picker.dart';
 
 /// The file is larger than anything this app makes.
@@ -15,6 +16,10 @@ abstract interface class FileExchange {
 
   /// Null when the user went back without choosing.
   Future<({String name, Uint8List bytes})?> pick();
+
+  /// Removes readable copies that the phone made to open a file, also when the
+  /// app was closed before it could read them.
+  Future<void> clean();
 }
 
 class PlatformFileExchange implements FileExchange {
@@ -43,12 +48,30 @@ class PlatformFileExchange implements FileExchange {
       if (bytes.length > _largest) throw const FileTooLargeException();
       return (name: file.name, bytes: bytes);
     } finally {
-      // The phone may have made a readable copy to open it.
-      try {
-        await FilePicker.clearTemporaryFiles();
-      } on Object {
-        // Not every phone keeps one.
+      await _clear();
+    }
+  }
+
+  @override
+  Future<void> clean() async {
+    try {
+      final platform = FilePickerPlatform.instance;
+      // Waits for a copy that is still being made, which can take for ever when
+      // another file was picked meanwhile.
+      if (platform is FilePickerAndroid) {
+        await platform.retrieveLostData().timeout(const Duration(seconds: 5));
       }
+    } on Object {
+      // There was nothing, or it is still at it.
+    }
+    await _clear();
+  }
+
+  static Future<void> _clear() async {
+    try {
+      await FilePicker.clearTemporaryFiles();
+    } on Object {
+      // Not every phone keeps one.
     }
   }
 }

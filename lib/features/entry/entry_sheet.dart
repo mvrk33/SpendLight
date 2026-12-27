@@ -104,7 +104,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       onHide: _keepDraft,
       onShow: () => WidgetsBinding.instance.addPostFrameCallback((_) {
         // Gone when the app locked meanwhile. The draft is then still needed.
-        if (mounted) _settings.setEntryDraft(null);
+        if (mounted) _settings.setEntryDraft(null).ignore();
       }),
     );
     _load();
@@ -116,13 +116,14 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   /// Locking removes this sheet. A half-typed expense comes back afterwards.
   void _keepDraft() {
     if (_entry != null || _typed.isEmpty || isSaving) return;
+    // Nobody is there any more to be told if it fails.
     _settings.setEntryDraft({
       'typed': _typed,
       'day': '$_day',
       'note': _note.text,
       'goal': _goalId,
       'category': _categoryId,
-    });
+    }).ignore();
   }
 
   Future<void> _load() async {

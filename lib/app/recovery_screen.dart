@@ -38,6 +38,7 @@ class RecoveryScreen extends ConsumerWidget {
                   UnreadableReason.keyMissing => texts.recoveryKeyMissing,
                   UnreadableReason.damaged => texts.recoveryDamaged,
                   UnreadableReason.newerVersion => texts.recoveryNewer,
+                  UnreadableReason.noRoom => texts.recoveryNoRoom,
                 }, style: styles.bodyMedium),
                 const SizedBox(height: 24),
                 FilledButton(
@@ -54,7 +55,9 @@ class RecoveryScreen extends ConsumerWidget {
                   child: Text(texts.tryAgain),
                 ),
                 const SizedBox(height: 8),
-                if (reason != UnreadableReason.newerVersion)
+                // Neither of these is helped by starting without the data.
+                if (reason != UnreadableReason.newerVersion &&
+                    reason != UnreadableReason.noRoom)
                   TextButton(
                     onPressed: () => _confirmStartFresh(context, ref),
                     child: Text(texts.startFresh),
@@ -72,6 +75,7 @@ class RecoveryScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(texts.startFreshTitle),
         content: Text(texts.startFreshBody),
         actions: [

@@ -18,6 +18,8 @@ import '../../state/cloud.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
 
+import '../../ui/money_text.dart';
+import '../../ui/large_text.dart';
 import '../../ui/beam.dart';
 import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
@@ -46,7 +48,14 @@ class MonthScreen extends ConsumerWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(monthName(context, period), maxLines: 1),
+            // The end of it is the year, which must not be cut off.
+            Semantics(
+              liveRegion: true,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(monthName(context, period), maxLines: 1),
+              ),
+            ),
             Text(
               texts.dateRange(
                 shortDate(context, period.start),
@@ -370,7 +379,7 @@ class _Headline extends StatelessWidget {
           Text(label, style: styles.bodyMedium),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
+            child: MoneyText(
               format(amount),
               style: TextStyle(
                 fontSize: 44,
@@ -803,22 +812,31 @@ class _FixedSectionState extends ConsumerState<_FixedSection> {
               ),
             ),
           for (final item in open.take(_shown))
-            CheckboxListTile(
-              value: false,
-              onChanged: (_) => _pay(item),
-              checkboxSemanticLabel: texts.markPaid(item.name),
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(item.name, style: styles.bodyLarge),
-              subtitle: item.dueDate == null
-                  ? null
-                  : Text(
-                      texts.dueOn(shortDate(context, item.dueDate!)),
-                      style: styles.labelMedium,
-                    ),
-              secondary: Text(
-                format(item.planned),
-                style: _amountStyle(styles),
-              ),
+            Builder(
+              builder: (context) {
+                final placed = placeAmount(
+                  context,
+                  subtitle: item.dueDate == null
+                      ? null
+                      : Text(
+                          texts.dueOn(shortDate(context, item.dueDate!)),
+                          style: styles.labelMedium,
+                        ),
+                  amount: MoneyText(
+                    format(item.planned),
+                    style: _amountStyle(styles),
+                  ),
+                );
+                return CheckboxListTile(
+                  value: false,
+                  onChanged: (_) => _pay(item),
+                  checkboxSemanticLabel: texts.markPaid(item.name),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(item.name, style: styles.bodyLarge),
+                  subtitle: placed.subtitle,
+                  secondary: placed.trailing,
+                );
+              },
             ),
           if (open.length > _shown)
             Padding(

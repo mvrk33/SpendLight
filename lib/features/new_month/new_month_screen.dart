@@ -503,6 +503,7 @@ class _AmountDialogState extends State<_AmountDialog> {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     return AlertDialog(
+      scrollable: true,
       title: Text(widget.name),
       content: Form(
         key: _form,

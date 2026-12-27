@@ -11,6 +11,8 @@ import '../../l10n/app_localizations.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../state/reminders.dart';
+import '../../ui/money_text.dart';
+import '../../ui/large_text.dart';
 import '../../ui/dates.dart';
 import '../../ui/sheet.dart';
 
@@ -37,10 +39,13 @@ class BillsScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(texts.fixedExpenses, maxLines: 1),
-            Text(
-              monthName(context, ref.watch(shownPeriodProvider)),
-              style: styles.labelMedium,
-              maxLines: 1,
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                monthName(context, ref.watch(shownPeriodProvider)),
+                style: styles.labelMedium,
+                maxLines: 1,
+              ),
             ),
           ],
         ),
@@ -100,80 +105,97 @@ class BillsScreen extends ConsumerWidget {
                         .setReminders(const ReminderSettings()),
                   ),
                 for (final item in data.fixed)
-                  ListTile(
-                    onTap: () => context.push('/bills/item/${item.id}'),
-                    contentPadding: const EdgeInsets.only(left: 4, right: 16),
-                    leading: Checkbox(
-                      value: item.status == FixedStatus.paid,
-                      semanticLabel: texts.markPaid(item.name),
-                      onChanged: item.status == FixedStatus.skipped
-                          ? null
-                          : (paid) async {
-                              HapticFeedback.selectionClick();
-                              final messenger = ScaffoldMessenger.of(context);
-                              if (paid!) {
-                                final when = await whenPaid(
-                                  context,
-                                  data,
-                                  item,
-                                  ref.read(todayProvider),
-                                );
-                                if (!when.go) return;
-                                return store.markPaid(item.id, paidAt: when.at);
-                              }
-                              await store.markOpen(item.id);
-                              // The amount that was paid goes with it, so
-                              // offer it back.
-                              showUndo(
-                                messenger,
-                                texts,
-                                texts.markedUnpaid(item.name),
-                                () => store.markPaid(
-                                  item.id,
-                                  actual: item.actual,
-                                  paidAt: item.paidAt,
-                                ),
-                              );
-                            },
-                    ),
-                    title: Text(item.name, style: styles.bodyLarge),
-                    subtitle: Text(
-                      switch (item.status) {
-                            FixedStatus.skipped => texts.skipped,
-                            FixedStatus.paid
-                                when item.actual != null &&
-                                    item.actual != item.planned =>
-                              texts.paidPlanned(format(item.planned)),
-                            FixedStatus.paid => texts.paid,
-                            FixedStatus.open when item.dueDate != null =>
-                              item.dueDate! < today
-                                  ? texts.wasDue(
-                                      shortDate(context, item.dueDate!),
-                                    )
-                                  : texts.dueOn(
-                                      shortDate(context, item.dueDate!),
+                  Builder(
+                    builder: (context) {
+                      final placed = placeAmount(
+                        context,
+                        subtitle: Text(
+                          switch (item.status) {
+                                FixedStatus.skipped => texts.skipped,
+                                FixedStatus.paid
+                                    when item.actual != null &&
+                                        item.actual != item.planned =>
+                                  texts.paidPlanned(format(item.planned)),
+                                FixedStatus.paid => texts.paid,
+                                FixedStatus.open when item.dueDate != null =>
+                                  item.dueDate! < today
+                                      ? texts.wasDue(
+                                          shortDate(context, item.dueDate!),
+                                        )
+                                      : texts.dueOn(
+                                          shortDate(context, item.dueDate!),
+                                        ),
+                                FixedStatus.open => texts.noDueDay,
+                              } +
+                              (item.fromGoal > 0 &&
+                                      item.status != FixedStatus.skipped
+                                  ? ', ${texts.fromGoal(format(min(item.fromGoal, item.actual ?? item.planned)))}'
+                                  : ''),
+                          style: styles.labelMedium,
+                        ),
+                        amount: MoneyText(
+                          format(
+                            item.status == FixedStatus.paid
+                                ? item.actual ?? item.planned
+                                : item.planned,
+                          ),
+                          style: styles.bodyLarge!.copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            decoration: item.status == FixedStatus.skipped
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
+                        ),
+                      );
+                      return ListTile(
+                        onTap: () => context.push('/bills/item/${item.id}'),
+                        contentPadding: const EdgeInsets.only(
+                          left: 4,
+                          right: 16,
+                        ),
+                        leading: Checkbox(
+                          value: item.status == FixedStatus.paid,
+                          semanticLabel: texts.markPaid(item.name),
+                          onChanged: item.status == FixedStatus.skipped
+                              ? null
+                              : (paid) async {
+                                  HapticFeedback.selectionClick();
+                                  final messenger = ScaffoldMessenger.of(
+                                    context,
+                                  );
+                                  if (paid!) {
+                                    final when = await whenPaid(
+                                      context,
+                                      data,
+                                      item,
+                                      ref.read(todayProvider),
+                                    );
+                                    if (!when.go) return;
+                                    return store.markPaid(
+                                      item.id,
+                                      paidAt: when.at,
+                                    );
+                                  }
+                                  await store.markOpen(item.id);
+                                  // The amount that was paid goes with it, so
+                                  // offer it back.
+                                  showUndo(
+                                    messenger,
+                                    texts,
+                                    texts.markedUnpaid(item.name),
+                                    () => store.markPaid(
+                                      item.id,
+                                      actual: item.actual,
+                                      paidAt: item.paidAt,
                                     ),
-                            FixedStatus.open => texts.noDueDay,
-                          } +
-                          (item.fromGoal > 0 &&
-                                  item.status != FixedStatus.skipped
-                              ? ', ${texts.fromGoal(format(min(item.fromGoal, item.actual ?? item.planned)))}'
-                              : ''),
-                      style: styles.labelMedium,
-                    ),
-                    trailing: Text(
-                      format(
-                        item.status == FixedStatus.paid
-                            ? item.actual ?? item.planned
-                            : item.planned,
-                      ),
-                      style: styles.bodyLarge!.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                        decoration: item.status == FixedStatus.skipped
-                            ? TextDecoration.lineThrough
-                            : null,
-                      ),
-                    ),
+                                  );
+                                },
+                        ),
+                        title: Text(item.name, style: styles.bodyLarge),
+                        subtitle: placed.subtitle,
+                        trailing: placed.trailing,
+                      );
+                    },
                   ),
                 if (data.needsSetup)
                   Padding(

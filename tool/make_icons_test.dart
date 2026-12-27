@@ -16,31 +16,27 @@ const _ink = Color(0xFF12203A);
 const _pale = Color(0xFFEEF2F6);
 const _lit = Color(0xFFFFB51F);
 
-/// An S made of one even line. The part that is still lit is what is left of the
-/// month. Drawn on 108 units, of which a phone shows the middle 72.
+/// A rupee sign with one bar still lit: what is left of the month. Drawn on 108
+/// units, of which a phone shows the middle 72.
 void _drawMark(Canvas canvas) {
   Paint line(Color color) => Paint()
     ..color = color
     ..style = PaintingStyle.stroke
-    ..strokeWidth = 12
+    ..strokeWidth = 8
     ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round
     ..isAntiAlias = true;
-  const bend = Radius.circular(9.5);
   canvas
+    ..drawLine(const Offset(37, 44.5), const Offset(71, 44.5), line(_lit))
     ..drawPath(
       Path()
-        ..moveTo(54, 54)
-        ..lineTo(61, 54)
-        ..arcToPoint(const Offset(61, 73), radius: bend)
-        ..lineTo(38, 73),
-      line(_lit),
-    )
-    ..drawPath(
-      Path()
-        ..moveTo(70, 35)
-        ..lineTo(47, 35)
-        ..arcToPoint(const Offset(47, 54), radius: bend, clockwise: false)
-        ..lineTo(54, 54),
+        ..moveTo(37, 30.5)
+        ..lineTo(71, 30.5)
+        ..moveTo(37, 30.5)
+        ..lineTo(47, 30.5)
+        ..arcToPoint(const Offset(47, 58.5), radius: const Radius.circular(14))
+        ..lineTo(39, 58.5)
+        ..lineTo(62, 77.5),
       line(_pale),
     );
 }

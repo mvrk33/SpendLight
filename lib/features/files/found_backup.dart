@@ -6,7 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../state/files.dart';
 import '../../state/providers.dart';
 import '../../ui/dates.dart';
-import '../../ui/palette.dart';
+import '../../ui/problem_text.dart';
 
 /// Shows what is in a backup that was opened, next to what is on this phone, and
 /// restores it if wanted. The last step of every way to a backup.
@@ -121,24 +121,4 @@ class _FoundBackupState extends ConsumerState<FoundBackup> {
       ),
     );
   }
-}
-
-/// What went wrong, also read out by a screen reader.
-class ProblemText extends StatelessWidget {
-  const ProblemText(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
-    child: Semantics(
-      liveRegion: true,
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.bodyLarge!
-            .copyWith(color: Palette.of(context).over),
-      ),
-    ),
-  );
 }

@@ -161,4 +161,24 @@ class RemindersTest {
         reminders.showDue(tomorrow)
         assertEquals(emptyList<Int>(), shown())
     }
+
+    @Test
+    fun aFullPhoneDoesNotStopTheNextOnes() {
+        reminders.replace(plan(item(11, 1, 5), item(12, 2, 5)))
+        val inTheWay = File(file.path + ".tmp")
+        inTheWay.mkdir()
+        try {
+            runCatching { reminders.showDue(tomorrow) }
+        } finally {
+            inTheWay.delete()
+        }
+        val next = android.app.PendingIntent.getBroadcast(
+            context, Reminders.REQUEST_SHOW,
+            android.content.Intent(context, ReminderReceiver::class.java)
+                .setAction(Reminders.ACTION_SHOW),
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_NO_CREATE,
+        )
+        assertEquals(listOf(11), shown())
+        org.junit.Assert.assertNotNull(next)
+    }
 }

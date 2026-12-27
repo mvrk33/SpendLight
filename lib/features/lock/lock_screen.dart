@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/security/device_auth.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/lock.dart';
+import '../../ui/page_width.dart';
 import '../../ui/pin_pad.dart';
 import 'check_pin.dart';
 
@@ -81,6 +82,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     final erase = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(texts.noScreenLockTitle),
         content: Text(texts.noScreenLockBody),
         actions: [
@@ -98,7 +100,9 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     if ((erase ?? false) && mounted) {
       await Navigator.push(
         context,
-        MaterialPageRoute<void>(builder: (context) => widget.eraseScreen),
+        MaterialPageRoute<void>(
+          builder: (context) => PageWidth(child: widget.eraseScreen),
+        ),
       );
     }
   }

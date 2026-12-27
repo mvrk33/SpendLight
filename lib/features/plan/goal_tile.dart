@@ -4,6 +4,7 @@ import '../../data/stores/goal_store.dart';
 import '../../domain/goal_plan.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../ui/money_text.dart';
 import '../../ui/beam.dart';
 import '../../ui/dates.dart';
 import '../../ui/goal_look.dart';
@@ -71,12 +72,12 @@ class GoalTile extends StatelessWidget {
             share: format.isHidden ? 0 : view.saved / view.goal.target,
           ),
           const SizedBox(height: 4),
-          Text(
+          MoneyText(
             texts.ofAmount(format(view.saved), format(view.goal.target)),
             style: styles.labelMedium,
           ),
           if (share != null && share.share > 0)
-            Text(
+            MoneyText(
               share.isShort
                   ? texts.goalShareShort(
                       format(share.share),
@@ -85,7 +86,7 @@ class GoalTile extends StatelessWidget {
                   : texts.goalShare(format(share.share)),
               style: styles.labelMedium,
             ),
-          Text(
+          MoneyText(
             goalSentence(context, view, share, format),
             style: styles.labelMedium,
           ),

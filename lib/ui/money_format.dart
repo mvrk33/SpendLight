@@ -5,6 +5,9 @@ import 'package:intl/number_symbols.dart';
 
 import '../domain/money.dart';
 
+/// Shown in place of every amount while they are hidden.
+const hiddenAmount = '\u2022\u2022\u2022\u2022';
+
 /// Shows and reads amounts the way people in the phone's region write them.
 class MoneyFormat {
   MoneyFormat._(
@@ -47,7 +50,7 @@ class MoneyFormat {
 
   /// With the currency sign. Decimals are left out when they are all zero.
   String call(int minor) {
-    if (isHidden) return '\u2022\u2022\u2022\u2022';
+    if (isHidden) return hiddenAmount;
     final text = _template.replaceFirst(
       _symbols.ZERO_DIGIT,
       plain(minor.abs()),
@@ -73,8 +76,17 @@ class MoneyFormat {
     return this(minor < size ? minor : minor - minor % size);
   }
 
-  /// What to put in a text field that edits [minor].
-  String editable(int minor) => plain(minor);
+  /// What to put in a text field that edits [minor]. Without the marks between
+  /// thousands: after deleting one digit of 12,500 the rest would read as 12.50.
+  String editable(int minor) {
+    final size = pow10(exponent);
+    final fraction = minor.abs() % size;
+    final whole = _localDigits('${minor.abs() ~/ size}');
+    final sign = minor < 0 ? '\u2212' : '';
+    if (fraction == 0) return '$sign$whole';
+    final digits = fraction.toString().padLeft(exponent, '0');
+    return '$sign$whole$decimalSeparator${_localDigits(digits)}';
+  }
 
   /// Null when [text] is not a clear amount.
   int? parse(String text) => parseMinor(

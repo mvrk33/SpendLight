@@ -8,6 +8,8 @@ import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
 import '../../state/providers.dart';
+import '../../ui/money_text.dart';
+import '../../ui/large_text.dart';
 import '../../ui/beam.dart';
 import '../../ui/dates.dart';
 import '../../ui/goal_look.dart';
@@ -45,6 +47,7 @@ class GoalScreen extends ConsumerWidget {
         }
 
         return AlertDialog(
+          scrollable: true,
           title: Text(texts.goalNext),
           content: Text(
             [
@@ -168,7 +171,7 @@ class GoalScreen extends ConsumerWidget {
                 ),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
+                  child: MoneyText(
                     format(view.balance),
                     style: styles.headlineSmall!.copyWith(
                       fontSize: 36,
@@ -183,17 +186,17 @@ class GoalScreen extends ConsumerWidget {
                   share: format.isHidden ? 0 : view.saved / goal.target,
                 ),
                 const SizedBox(height: 8),
-                Text(
+                MoneyText(
                   texts.ofAmount(format(view.saved), format(goal.target)),
                   style: styles.bodyLarge,
                 ),
                 if (view.spent != view.reserved)
-                  Text(
+                  MoneyText(
                     texts.goalSpent(format(view.spent - view.reserved)),
                     style: styles.bodyLarge,
                   ),
                 if (view.reserved > 0)
-                  Text(
+                  MoneyText(
                     texts.goalReserved(format(view.reserved)),
                     style: styles.bodyLarge,
                   ),
@@ -275,55 +278,73 @@ class GoalScreen extends ConsumerWidget {
               child: Text(texts.goalHistory, style: styles.titleMedium),
             ),
             for (final event in history)
-              ListTile(
-                onTap: event.kind == GoalEventKind.expense
-                    ? () => context.push('/entry/${event.id}')
-                    : null,
-                title: Text(switch (event.kind) {
-                  GoalEventKind.setAside => texts.goalSetAside,
-                  GoalEventKind.takeOut => texts.goalTakenOut,
-                  GoalEventKind.moneyBack => texts.moneyBack,
-                  _ => event.name.isEmpty ? texts.goalPurchase : event.name,
-                }, style: styles.bodyLarge),
-                subtitle: Text(
-                  event.kind == GoalEventKind.openBill
-                      ? texts.goalStillToPay(fullDate(context, event.day))
-                      : fullDate(context, event.day),
-                  style: styles.labelMedium,
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
+              Builder(
+                builder: (context) {
+                  final placed = placeAmount(
+                    context,
+                    subtitle: Text(
+                      event.kind == GoalEventKind.openBill
+                          ? texts.goalStillToPay(fullDate(context, event.day))
+                          : fullDate(context, event.day),
+                      style: styles.labelMedium,
+                    ),
+                    amount: MoneyText(
                       event.isIn
                           ? '+${format(event.amount)}'
                           : format(-event.amount),
                       style: styles.bodyLarge,
                     ),
-                    if (event.isMove)
-                      IconButton(
-                        onPressed: () async {
-                          final messenger = ScaffoldMessenger.of(context);
-                          try {
-                            await store.removeMoves([event.id]);
-                          } on NotEnoughInGoalException {
-                            messenger.showSnackBar(
-                              SnackBar(content: Text(texts.goalMoveSpent)),
-                            );
-                            return;
-                          }
-                          showUndo(
-                            messenger,
-                            texts,
-                            texts.goalMoveRemoved,
-                            () => store.restoreMoves([event.id]),
-                          );
-                        },
-                        icon: const Icon(Icons.close, size: 20),
-                        tooltip: texts.delete,
-                      ),
-                  ],
-                ),
+                  );
+                  return ListTile(
+                    onTap: event.kind == GoalEventKind.expense
+                        ? () => context.push('/entry/${event.id}')
+                        : null,
+                    title: Text(switch (event.kind) {
+                      GoalEventKind.setAside => texts.goalSetAside,
+                      GoalEventKind.takeOut => texts.goalTakenOut,
+                      GoalEventKind.moneyBack => texts.moneyBack,
+                      _ => event.name.isEmpty ? texts.goalPurchase : event.name,
+                    }, style: styles.bodyLarge),
+                    subtitle: placed.subtitle,
+                    trailing: !event.isMove
+                        ? placed.trailing
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ?placed.trailing,
+                              IconButton(
+                                onPressed: () async {
+                                  final messenger = ScaffoldMessenger.of(
+                                    context,
+                                  );
+                                  try {
+                                    await store.removeMoves([event.id]);
+                                  } on NotEnoughInGoalException {
+                                    messenger.showSnackBar(
+                                      SnackBar(
+                                        content: Text(texts.goalMoveSpent),
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  showUndo(
+                                    messenger,
+                                    texts,
+                                    texts.goalMoveRemoved,
+                                    () => store.restoreMoves([event.id]),
+                                  );
+                                },
+                                icon: const Icon(Icons.close, size: 20),
+                                // There can be many of these on the page.
+                                tooltip:
+                                    '${texts.delete}: '
+                                    '${event.isIn ? texts.goalSetAside : texts.goalTakenOut}, '
+                                    '${fullDate(context, event.day)}',
+                              ),
+                            ],
+                          ),
+                  );
+                },
               ),
           ],
           if (view.balance > 0 && isDone)

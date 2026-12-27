@@ -158,6 +158,8 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
                 controller: _name,
                 autofocus: category == null,
                 maxLength: 30,
+                // Keyboards learn from what is typed.
+                enableIMEPersonalizedLearning: false,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
                   labelText: texts.name,
@@ -199,7 +201,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
                         ),
                       ),
                       icon: Icon(value),
-                      tooltip: '${texts.icon}: $key',
+                      tooltip: '${texts.icon}: ${iconName(texts, key)}',
                     ),
                 ],
               ),

@@ -20,6 +20,7 @@ import 'package:spendlight/data/reminders/reminder_scheduler.dart';
 import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/security/device_auth.dart';
 import 'package:spendlight/data/security/key_vault.dart';
+import 'package:spendlight/data/security/steady_clock.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/state/cloud.dart';
@@ -127,6 +128,11 @@ class FakeFiles implements FileExchange {
 
   @override
   Future<({String name, Uint8List bytes})?> pick() async => next;
+
+  int cleaned = 0;
+
+  @override
+  Future<void> clean() async => cleaned++;
 }
 
 /// Google's page, on which [next] is chosen.
@@ -241,13 +247,15 @@ Future<FakeOpen> pumpApp(
   FakeReminders? reminders,
   CloudConfig? cloud,
   FakeGoogleAccount? account,
+  SteadyClock? steadyClock,
+  Size size = const Size(1080, 2400),
 }) async {
   tester.platformDispatcher
     ..textScaleFactorTestValue = textScale
     ..platformBrightnessTestValue = brightness;
   addTearDown(tester.platformDispatcher.clearAllTestValues);
   tester.view
-    ..physicalSize = const Size(1080, 2400)
+    ..physicalSize = size
     ..devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
 
@@ -275,6 +283,8 @@ Future<FakeOpen> pumpApp(
         passwordCostProvider.overrideWithValue(
           const PasswordCost(memoryKib: 64, passes: 1),
         ),
+        if (steadyClock != null)
+          steadyClockProvider.overrideWithValue(steadyClock),
         cloudConfigProvider.overrideWithValue(cloud),
         googleAccountProvider.overrideWithValue(
           cloud == null ? null : account ?? FakeGoogleAccount(),

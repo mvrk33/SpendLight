@@ -45,6 +45,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   Future<void> _run(Future<void> Function(Texts texts) action) async {
     if (_isBusy) return;
     final texts = Texts.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     setState(() {
       _isBusy = true;
       _problem = null;
@@ -64,7 +65,12 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     } on Object {
       _problem = texts.importUnreadable;
     }
-    if (mounted) setState(() => _isBusy = false);
+    if (mounted) {
+      setState(() => _isBusy = false);
+    } else if (_problem != null) {
+      // The app locked in between, which takes the page and the database away.
+      messenger.showSnackBar(SnackBar(content: Text(texts.importBrokenOff)));
+    }
   }
 
   Future<void> _pick() => _run((texts) async {
@@ -216,42 +222,45 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: Text(texts.csvImport)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (_isBusy) const LinearProgressIndicator(),
-          if (_problem case final problem?)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  problem,
-                  style: styles.bodyLarge!.copyWith(
-                    color: Palette.of(context).over,
+    return PopScope(
+      canPop: !_isBusy,
+      child: Scaffold(
+        appBar: AppBar(title: Text(texts.csvImport)),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (_isBusy) const LinearProgressIndicator(),
+            if (_problem case final problem?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    problem,
+                    style: styles.bodyLarge!.copyWith(
+                      color: Palette.of(context).over,
+                    ),
                   ),
                 ),
               ),
-            ),
-          if (_rows.isEmpty) ...[
-            Text(texts.importPickBody, style: styles.bodyLarge),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _isBusy ? null : _pick,
-              child: Text(texts.restorePick),
-            ),
-          ] else if (_isOwn) ...[
-            Text(texts.importOwn, style: styles.bodyLarge),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _isBusy ? null : _importOwn,
-              child: Text(texts.csvImport),
-            ),
-          ] else
-            ..._columns(texts, styles),
-        ],
+            if (_rows.isEmpty) ...[
+              Text(texts.importPickBody, style: styles.bodyLarge),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: _isBusy ? null : _pick,
+                child: Text(texts.restorePick),
+              ),
+            ] else if (_isOwn) ...[
+              Text(texts.importOwn, style: styles.bodyLarge),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: _isBusy ? null : _importOwn,
+                child: Text(texts.csvImport),
+              ),
+            ] else
+              ..._columns(texts, styles),
+          ],
+        ),
       ),
     );
   }

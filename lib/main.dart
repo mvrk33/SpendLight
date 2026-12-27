@@ -6,6 +6,16 @@ import 'package:material_ui/material_ui.dart';
 import 'app/app.dart';
 
 void main() {
+  if (kReleaseMode) {
+    // The phone's log is open to more than this app, and an error of the
+    // database quotes what was being saved.
+    FlutterError.onError = (details) =>
+        _logQuietly(details.exception, details.stack);
+    PlatformDispatcher.instance.onError = (error, stack) {
+      _logQuietly(error, stack);
+      return true;
+    };
+  }
   // The packages bring their own. This one is built into the database library.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(const [
@@ -20,3 +30,6 @@ void main() {
     ),
   );
 }
+
+void _logQuietly(Object error, StackTrace? stack) =>
+    debugPrint('${error.runtimeType}\n${stack ?? ''}');

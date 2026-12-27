@@ -96,4 +96,25 @@ void main() {
       expect(currencies.toSet(), hasLength(currencies.length));
     });
   });
+
+  test('deleting a digit never makes an amount a hundred times smaller', () {
+    for (final (currency, locale) in [
+      ('INR', const Locale('en', 'IN')),
+      ('EUR', const Locale('de', 'DE')),
+      ('CHF', const Locale('de', 'CH')),
+      ('INR', const Locale('mr', 'IN')),
+      ('USD', const Locale('en', 'US')),
+    ]) {
+      final f = MoneyFormat(currency, locale);
+      for (final whole in [5000, 12500, 125000, 10000000]) {
+        final text = f.editable(whole * 100);
+        expect(
+          f.parse(text.substring(0, text.length - 1)),
+          whole * 10,
+          reason: '$currency $locale $text',
+        );
+      }
+      expect(f.parse(f.editable(-1234567)), -1234567);
+    }
+  });
 }

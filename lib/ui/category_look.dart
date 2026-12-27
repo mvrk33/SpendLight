@@ -56,3 +56,22 @@ const categoryIcons = {
 
 IconData categoryIcon({String? icon, String? builtIn}) =>
     categoryIcons[icon ?? builtIn] ?? Icons.more_horiz;
+
+/// For screen readers, and shown on a long press.
+String iconName(Texts texts, String icon) => switch (icon) {
+  'coffee' => texts.iconCoffee,
+  'car' => texts.iconCar,
+  'fuel' => texts.iconFuel,
+  'travel' => texts.iconTravel,
+  'clothes' => texts.iconClothes,
+  'phone' => texts.iconPhone,
+  'fitness' => texts.iconFitness,
+  'education' => texts.iconEducation,
+  'children' => texts.iconChildren,
+  'pets' => texts.iconPets,
+  'giving' => texts.iconGiving,
+  'games' => texts.iconGames,
+  'subscriptions' => texts.iconSubscriptions,
+  'work' => texts.iconWork,
+  _ => categoryName(texts, builtIn: icon),
+};

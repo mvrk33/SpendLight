@@ -578,6 +578,89 @@ void main() {
     await reachAndTap(tester, find.text('Licences of what it is built with'));
     expect(find.byType(LicensePage), findsOneWidget);
   });
+
+  testWidgets('every step of the first setup starts at its top', (
+    tester,
+  ) async {
+    final db = memoryDatabase();
+    await pumpApp(
+      tester,
+      DatabaseOpened(db, isNew: true),
+      isSetUp: false,
+      size: const Size(945, 1680),
+    );
+    await tester.enterText(find.byType(TextFormField), '60000');
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -2000),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Keep it private').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('large text on a small phone keeps names and amounts whole', (
+    tester,
+  ) async {
+    final db = memoryDatabase();
+    await SettingsStore(db).setCurrency('INR');
+    await LedgerStore(db).addEntry(
+      amount: 1250000000,
+      day: testToday,
+      calendar: MonthCalendar(const StartDay(1)),
+      categoryId: 'builtin-groceries',
+    );
+    await pumpApp(
+      tester,
+      await openedDatabase(database: db),
+      textScale: 2,
+      size: const Size(840, 1491),
+    );
+    await reachAndTap(tester, find.text('See all').last);
+    final name = tester.getSize(find.text('Groceries').last);
+    // It has the row to itself, not three letters on each of many lines.
+    expect(name.width, greaterThan(190));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a tablet keeps names and amounts together', (tester) async {
+    final db = memoryDatabase();
+    await LedgerStore(db).addEntry(
+      amount: 5000,
+      day: testToday,
+      calendar: MonthCalendar(const StartDay(1)),
+      categoryId: 'builtin-groceries',
+    );
+    await pumpApp(
+      tester,
+      await openedDatabase(database: db),
+      size: const Size(3360, 2100),
+    );
+    final row = tester.getSize(
+      find.ancestor(
+        of: find.text('Groceries'),
+        matching: find.byType(ListTile),
+      ),
+    );
+    expect(row.width, lessThanOrEqualTo(720));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hidden amounts are called hidden', (tester) async {
+    final db = memoryDatabase();
+    await LedgerStore(db).addEntry(
+      amount: 5000,
+      day: testToday,
+      calendar: MonthCalendar(const StartDay(1)),
+      categoryId: 'builtin-groceries',
+    );
+    await SettingsStore(db).setHideAmounts(true);
+    await pumpApp(tester, await openedDatabase(database: db));
+    expect(find.bySemanticsLabel(RegExp('Amount hidden')), findsWidgets);
+  });
 }
 
 extension on SettingsStore {

@@ -53,6 +53,7 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
     final isSure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(title),
         content: Text(body),
         actions: [

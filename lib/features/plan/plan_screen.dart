@@ -99,6 +99,7 @@ class PlanScreen extends ConsumerWidget {
                       format: format,
                       onTap: () => context.push('/goals/item/${view.goal.id}'),
                       trailing: MoveHandle(
+                        isSaid: true,
                         name: view.goal.name,
                         index: index,
                         count: open.length,

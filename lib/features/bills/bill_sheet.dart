@@ -205,6 +205,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     final choice = await showDialog<_PaidChoice>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(texts.deletePaidTitle(item.name)),
         content: Text(texts.deletePaidBody(amount)),
         actions: [
@@ -313,6 +314,8 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
             TextFormField(
               controller: _name,
               autofocus: item == null,
+              // Keyboards learn from what is typed.
+              enableIMEPersonalizedLearning: false,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(labelText: texts.name),
               maxLength: 60,

@@ -66,8 +66,9 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: flutter build apk --release --target-platform android-arm64 --split-debug-info=build/symbols
-      - run: python3 tool/check_apk.py build/app/outputs/flutter-apk/app-release.apk
+      # As for a release, one file for each kind of phone.
+      - run: flutter build apk --release --split-per-abi --split-debug-info=build/symbols
+      - run: for apk in build/app/outputs/flutter-apk/app-*-release.apk; do python3 tool/check_apk.py "$apk"; done
 
   # Compiles only. Nothing here proves the app works on an iPhone.
   ios:

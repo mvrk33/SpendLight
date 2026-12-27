@@ -23,7 +23,7 @@ that the Google account is yours. It is deleted within 30 days.
 ## What is deleted
 
 Every backup, the locked key, and the account entry with your Google name,
-picture and email address. Nothing is kept back. Google can hold copies in its
-own systems for a limited time.
+picture and email address. Nothing is kept back. Google removes it from its
+own systems within 180 days.
 
 What is on your phone stays. Delete that in **Settings**, **Delete everything**.

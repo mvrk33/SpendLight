@@ -6,6 +6,7 @@ import '../state/providers.dart';
 import '../domain/look.dart';
 import '../l10n/app_localizations.dart';
 import '../state/layout.dart';
+import '../ui/page_width.dart';
 import '../ui/palette_for.dart';
 import '../ui/theme.dart';
 import '../features/erase/erase_screen.dart';
@@ -13,7 +14,7 @@ import '../features/files/restore_screen.dart';
 import '../features/lock/lock_screen.dart';
 import '../features/setup/setup_screen.dart';
 import '../state/lock.dart';
-import 'cloud_keeper.dart';
+import 'housekeeper.dart';
 import 'privacy_cover.dart';
 
 import 'recovery_screen.dart';
@@ -110,7 +111,7 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
       builder: (context, page) => PrivacyCover(
         child: ReminderKeeper(
           router: _router,
-          child: CloudKeeper(child: _gate(page!, lock, opened, needsSetup)),
+          child: Housekeeper(child: _gate(page!, lock, opened, needsSetup)),
         ),
       ),
     );
@@ -191,7 +192,8 @@ class _OwnNavigatorState extends State<_OwnNavigator>
   @override
   Widget build(BuildContext context) => Navigator(
     key: _navigator,
-    onGenerateRoute: (_) =>
-        MaterialPageRoute<void>(builder: (context) => widget.screen),
+    onGenerateRoute: (_) => MaterialPageRoute<void>(
+      builder: (context) => PageWidth(child: widget.screen),
+    ),
   );
 }

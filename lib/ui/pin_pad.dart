@@ -12,6 +12,7 @@ class PinPad extends StatefulWidget {
   const PinPad({
     required this.onEntered,
     this.message,
+    this.spokenMessage,
     this.isEnabled = true,
     super.key,
   });
@@ -20,6 +21,9 @@ class PinPad extends StatefulWidget {
 
   /// What went wrong, read out by screen readers.
   final String? message;
+
+  /// Read out instead of a [message] that changes every second.
+  final String? spokenMessage;
   final bool isEnabled;
 
   @override
@@ -30,6 +34,10 @@ class _PinPadState extends State<PinPad> {
   var _pin = '';
   var _isChecking = false;
 
+  /// Whether typing has begun since [PinPad.message] was shown. It is gone
+  /// then, so that the same one is read out again the next time.
+  var _isTyping = false;
+
   Future<void> _press(String key) async {
     if (key == '<') {
       if (_pin.isNotEmpty) {
@@ -38,7 +46,10 @@ class _PinPadState extends State<PinPad> {
       return;
     }
     HapticFeedback.selectionClick();
-    setState(() => _pin += key);
+    setState(() {
+      _pin += key;
+      _isTyping = true;
+    });
     if (_pin.length < pinLength) return;
     setState(() => _isChecking = true);
     try {
@@ -48,6 +59,7 @@ class _PinPadState extends State<PinPad> {
         setState(() {
           _pin = '';
           _isChecking = false;
+          _isTyping = false;
         });
       }
     }
@@ -56,7 +68,7 @@ class _PinPadState extends State<PinPad> {
   @override
   Widget build(BuildContext context) {
     final palette = Palette.of(context);
-    final message = widget.message;
+    final message = _isTyping ? null : widget.message;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -87,6 +99,8 @@ class _PinPadState extends State<PinPad> {
                 ? null
                 : Semantics(
                     liveRegion: true,
+                    label: widget.spokenMessage,
+                    excludeSemantics: widget.spokenMessage != null,
                     child: Text(
                       message,
                       textAlign: TextAlign.center,
@@ -154,10 +168,13 @@ class _ChoosePinState extends State<ChoosePin> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          _first == null ? texts.choosePin : texts.repeatPin,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleMedium,
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            _first == null ? texts.choosePin : texts.repeatPin,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
         ),
         const SizedBox(height: 24),
         PinPad(onEntered: _entered, message: _message),

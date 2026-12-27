@@ -9,6 +9,8 @@ import '../../state/cloud.dart';
 import '../../state/files.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
+import '../../ui/page_width.dart';
+import '../../ui/problem_text.dart';
 import 'cloud_screen.dart';
 import 'found_backup.dart';
 import 'password_field.dart';
@@ -69,7 +71,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
 
   Future<void> _open() => _run(() async {
     final store = ref.read(backupStoreProvider);
-    final found = Snapshot.fromBytes(
+    final found = await Snapshot.unpacked(
       await SealedBox.openWithPassword(_file!.bytes, _password.text),
     );
     // Rebuilds it completely, so what is shown next can really be restored.
@@ -88,7 +90,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
               : () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(
-                    builder: (context) => const CloudScreen(),
+                    builder: (context) => const PageWidth(child: CloudScreen()),
                   ),
                 ),
           child: Text(texts.fromGoogle),

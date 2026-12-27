@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
@@ -11,6 +12,7 @@ class MoveHandle extends StatelessWidget {
     required this.count,
     required this.onMove,
     required this.name,
+    this.isSaid = false,
     super.key,
   });
 
@@ -20,6 +22,9 @@ class MoveHandle extends StatelessWidget {
 
   /// Of what is being moved, for screen readers.
   final String name;
+
+  /// Says where it went, on pages that do not show it in words.
+  final bool isSaid;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +37,15 @@ class MoveHandle extends StatelessWidget {
         PopupMenuButton<int>(
           iconColor: ink,
           tooltip: texts.moveItem(name),
-          onSelected: (to) => onMove(index, to),
+          onSelected: (to) {
+            onMove(index, to);
+            if (!isSaid) return;
+            SemanticsService.sendAnnouncement(
+              View.of(context),
+              texts.movedTo(name, to + 1, count),
+              Directionality.of(context),
+            );
+          },
           itemBuilder: (context) => [
             if (index > 0) ...[
               PopupMenuItem(value: 0, child: Text(texts.moveTop)),

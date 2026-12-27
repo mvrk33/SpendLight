@@ -22,6 +22,15 @@ final class DatabaseKeyException implements Exception {
   String toString() => 'DatabaseKeyException($code)';
 }
 
+/// The phone could not write or open a file, mostly because it is full. The data
+/// itself is fine.
+final class PhoneRefusedException implements Exception {
+  const PhoneRefusedException();
+
+  @override
+  String toString() => 'PhoneRefusedException';
+}
+
 const int databaseKeyLength = 32;
 
 /// Opens [file] with [key] on a background isolate.
@@ -50,7 +59,15 @@ void _keepBeforeUpgrade(sqlite.Database db, File file, int schemaVersion) {
   if (version == 0 || version >= schemaVersion) return;
   // Moves recent changes into the file itself, so that the copy is complete.
   db.select('PRAGMA wal_checkpoint(TRUNCATE)');
-  file.copySync(copyBeforeUpgrade(file).path);
+  final copy = copyBeforeUpgrade(file);
+  // Half a copy must never look like a whole one.
+  final unfinished = File('${copy.path}.tmp');
+  try {
+    file.copySync(unfinished.path);
+    unfinished.renameSync(copy.path);
+  } on FileSystemException {
+    throw const PhoneRefusedException();
+  }
 }
 
 /// Unlocks a raw connection. The order of these statements matters.

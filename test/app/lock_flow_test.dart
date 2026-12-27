@@ -1,13 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/app/privacy_cover.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/app_lock.dart';
+import 'package:spendlight/data/security/steady_clock.dart';
 import 'package:spendlight/data/security/device_auth.dart';
 import 'package:spendlight/data/security/key_vault.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/l10n/app_localizations.dart';
+import 'package:spendlight/ui/palette.dart';
+import 'package:spendlight/ui/pin_pad.dart';
+import 'package:spendlight/ui/theme.dart';
 
 import '../data/memory_key_vault.dart';
 import 'pump_app.dart';
@@ -38,12 +45,17 @@ void main() {
       quickLock(vault)
           .setPin(pin, LockSettings(useBiometrics: biometrics, delay: delay));
 
-  Future<FakeOpen> open(WidgetTester tester, {double textScale = 1}) => pumpApp(
+  Future<FakeOpen> open(
+    WidgetTester tester, {
+    double textScale = 1,
+    SteadyClock? steadyClock,
+  }) => pumpApp(
     tester,
     DatabaseOpened(db, isNew: false),
     vault: vault,
     device: device,
     textScale: textScale,
+    steadyClock: steadyClock,
   );
 
   void expectNothingShown() {
@@ -340,5 +352,68 @@ void main() {
     expect(await tester.binding.handlePopRoute(), isTrue);
     await tester.pumpAndSettle();
     expectNothingShown();
+  });
+
+  testWidgets('an old mistake is not shown while the next PIN is checked', (
+    tester,
+  ) async {
+    final answer = Completer<void>();
+    var message = 'Wrong PIN';
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: themeFor(Palette.day),
+        localizationsDelegates: Texts.localizationsDelegates,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => PinPad(
+              message: message,
+              onEntered: (_) async {
+                await answer.future;
+                setState(() => message = 'Wrong again');
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Wrong PIN'), findsOneWidget);
+    for (final digit in '246813'.split('')) {
+      await tester.tap(find.widgetWithText(InkWell, digit));
+      await tester.pump();
+      expect(find.text('Wrong PIN'), findsNothing);
+    }
+    answer.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Wrong again'), findsOneWidget);
+  });
+
+  testWidgets('setting the clock back does not keep the app open', (
+    tester,
+  ) async {
+    await setLock();
+    var elapsed = 1000;
+    var boot = 'a';
+    await open(tester, steadyClock: () async => (elapsed: elapsed, boot: boot));
+    await typePin(tester, pin);
+    expect(find.text('Enter your PIN'), findsNothing);
+    // By the time of day only an instant has gone by.
+    leaveApp(tester);
+    elapsed += const Duration(seconds: 20).inMilliseconds;
+    returnToApp(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+
+    leaveApp(tester);
+    elapsed += const Duration(hours: 1).inMilliseconds;
+    returnToApp(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsNothing);
+
+    await typePin(tester, pin);
+    leaveApp(tester);
+    boot = 'b';
+    returnToApp(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsNothing);
   });
 }

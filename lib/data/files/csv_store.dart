@@ -285,6 +285,24 @@ class CsvStore {
       await settings.markSetUp();
       await _db.customStatement('PRAGMA defer_foreign_keys = ON');
 
+      // Expenses are most of a file. Asking the database about each one alone
+      // would take minutes for years of them.
+      final live = <String>{};
+      final removed = <String>{};
+      for (final row
+          in await _db
+              .customSelect(
+                'SELECT id, deleted_at IS NULL AS live FROM entries',
+              )
+              .get()) {
+        (row.read<int>('live') == 1 ? live : removed).add(
+          row.read<String>('id'),
+        );
+      }
+      final entries = <EntriesCompanion>[];
+      final replaced = <String>[];
+      final categories = <(Object?, String, String), String?>{};
+
       int amount(String text) => text.isEmpty
           ? throw const FormatException()
           : parseMinor(text, exponent: exponent) ??
@@ -362,27 +380,39 @@ class CsvStore {
             ),
           ),
           'fixed' => await _addFixed(row, amount, optional),
-          'expense' || 'money_back' || 'income' => await _addNew(
-            _db.entries,
-            _db.entries.id.equals(row.id),
-            EntriesCompanion.insert(
-              id: row.id,
-              monthId: row.month,
-              kind: switch (row.type) {
-                'expense' => EntryKind.expense,
-                'income' => EntryKind.income,
-                _ => EntryKind.moneyBack,
-              },
-              amount: amount(row.amount),
-              day: Day.parse(row.date),
-              categoryId: Value(await _categoryOf(row)),
-              note: Value(row.name),
-              refersTo: Value(row.refersTo.isEmpty ? null : row.refersTo),
-              goalId: Value(row.details['goal'] as String?),
-              fromGoal: Value(row.details['fromGoal'] as int? ?? 0),
-              createdAt: Value(row.details['savedAt'] as int? ?? nowMillis()),
-            ),
-          ),
+          'expense' || 'money_back' || 'income' => await () async {
+            // What the table would refuse, while the line is still known.
+            final fromGoal = row.details['fromGoal'] as int? ?? 0;
+            if (amount(row.amount) <= 0 || fromGoal < 0) {
+              throw const FormatException();
+            }
+            if (!live.add(row.id)) return false;
+            if (removed.remove(row.id)) replaced.add(row.id);
+            final key = (row.details['category'], row.category, row.group);
+            if (!categories.containsKey(key)) {
+              categories[key] = await _categoryOf(row);
+            }
+            entries.add(
+              EntriesCompanion.insert(
+                id: row.id,
+                monthId: row.month,
+                kind: switch (row.type) {
+                  'expense' => EntryKind.expense,
+                  'income' => EntryKind.income,
+                  _ => EntryKind.moneyBack,
+                },
+                amount: amount(row.amount),
+                day: Day.parse(row.date),
+                categoryId: Value(categories[key]),
+                note: Value(row.name),
+                refersTo: Value(row.refersTo.isEmpty ? null : row.refersTo),
+                goalId: Value(row.details['goal'] as String?),
+                fromGoal: Value(fromGoal),
+                createdAt: Value(row.details['savedAt'] as int? ?? nowMillis()),
+              ),
+            );
+            return true;
+          }(),
           'balance_check' => await _addNew(
             _db.balanceChecks,
             _db.balanceChecks.id.equals(row.id),
@@ -399,6 +429,12 @@ class CsvStore {
         isNew ? added++ : skipped++;
       }
       line = 0;
+      await _db.batch((batch) {
+        for (final id in replaced) {
+          batch.deleteWhere(_db.entries, (e) => e.id.equals(id));
+        }
+        batch.insertAll(_db.entries, entries);
+      });
       final broken = await _db.customSelect('PRAGMA foreign_key_check').get();
       if (broken.isNotEmpty) throw const FormatException();
       // Together with what is here already, a goal could have paid too much.

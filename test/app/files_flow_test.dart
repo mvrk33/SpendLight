@@ -64,11 +64,12 @@ void main() {
     await open(tester, db);
     await openFiles(tester);
     await tapText(tester, 'Save a backup file');
-    await tester.enterText(find.byType(TextFormField).first, 'short');
+    // Whoever has the file can try every date of birth.
+    await tester.enterText(find.byType(TextFormField).first, '01011990');
     await tester.enterText(find.byType(TextFormField).last, 'other');
     await tester.tap(find.widgetWithText(FilledButton, 'Save a backup file'));
     await tester.pumpAndSettle();
-    expect(find.text('Use at least 8 characters'), findsOneWidget);
+    expect(find.textContaining('not only numbers'), findsOneWidget);
     expect(find.text('The two passwords are different'), findsOneWidget);
     expect(files.saved, isEmpty);
 

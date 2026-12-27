@@ -188,4 +188,52 @@ void main() {
     expect(await home.hasDatabase(), isFalse);
     expect(await readSecret(await home.open()), isNull);
   });
+
+  test('a full phone is not taken for damaged data', () async {
+    await createWithSecret();
+    final opened = await home.open() as DatabaseOpened;
+    await opened.database.customStatement('PRAGMA user_version = 8');
+    await opened.database.close();
+    // The copy before an upgrade cannot be written.
+    final file = files().singleWhere((f) => f.path.endsWith('.db'));
+    final inTheWay = Directory('${file.path}.before.tmp')..createSync();
+    final result = await home.open();
+    expect((result as DatabaseUnreadable).reason, UnreadableReason.noRoom);
+    inTheWay.deleteSync();
+  });
+
+  test('tells a full phone from damaged data', () {
+    for (final (code, isPhone) in [
+      (13, true),
+      (14, true),
+      (5, true),
+      (778, true),
+      (4874, true),
+      (11, false),
+      (26, false),
+      (266, false),
+      (10, false),
+    ]) {
+      expect(
+        DatabaseHome.isPhoneAtFault('Remote: SqliteException($code): while'),
+        isPhone,
+        reason: '$code',
+      );
+    }
+  });
+
+  test('the folder is left out of the backups of the phone', () async {
+    final kept = <String>[];
+    final own = DatabaseHome(
+      folder,
+      vault,
+      keepOffBackups: (directory) async {
+        kept.add(directory.path);
+        throw StateError('not allowed');
+      },
+    );
+    final opened = await own.open() as DatabaseOpened;
+    await opened.database.close();
+    expect(kept, [folder.path]);
+  });
 }

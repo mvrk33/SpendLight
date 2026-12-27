@@ -34,7 +34,7 @@ class SafetyCopies {
     final id = [
       for (var i = 0; i < 8; i++) random.nextInt(16).toRadixString(16),
     ].join();
-    final sealed = await SealedBox.sealWithKey(snapshot.toBytes(), key);
+    final sealed = await SealedBox.sealWithKey(await snapshot.packed(), key);
     // The key first: a file without its key would be useless.
     await _vault.create(_keyName(id), key);
     final temporary = File('${_file(id).path}.tmp');
@@ -68,7 +68,7 @@ class SafetyCopies {
   Future<Snapshot> load(String id) async {
     final key = await _vault.read(_keyName(id));
     if (key == null) throw const CannotOpenException();
-    return Snapshot.fromBytes(
+    return Snapshot.unpacked(
       await SealedBox.openWithKey(await _file(id).readAsBytes(), key),
     );
   }

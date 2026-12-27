@@ -41,6 +41,22 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // A build for some kinds of phones still gets the small libraries of plugins
+    // for all of them. The others would install it and could not start it.
+    val asked = (project.findProperty("target-platform") as String?)?.split(",")
+    packaging {
+        jniLibs {
+            for ((platform, folder) in mapOf(
+                "android-arm" to "armeabi-v7a",
+                "android-arm64" to "arm64-v8a",
+                "android-x64" to "x86_64",
+            )) {
+                if (asked != null && platform !in asked) excludes += "lib/$folder/**"
+            }
+            excludes += "lib/x86/**"
+        }
+    }
+
     signingConfigs {
         if (!releaseKey.isEmpty) {
             create("release") {

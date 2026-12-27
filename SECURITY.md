@@ -21,7 +21,8 @@ You should get an answer within a week. Only the latest version gets fixes.
 - **Backup files and Google backup:** encrypted on the phone with
   XChaCha20-Poly1305. See [docs/cloud.md](docs/cloud.md) for what whoever runs
   the cloud can see.
-- **Phone backups:** left out of Android's own backup and device transfer.
+- **Phone backups:** left out of Android's own backup and device transfer, and of
+  iCloud and computer backups of an iPhone.
 
 ## What is not protected
 

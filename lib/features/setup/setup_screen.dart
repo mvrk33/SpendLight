@@ -8,10 +8,12 @@ import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
+import '../../ui/page_width.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/money_format.dart';
 import '../../ui/palette.dart';
 import '../../ui/pin_pad.dart';
+import '../../ui/problem_text.dart';
 
 /// Three short questions, each of which can be skipped. Everything is saved
 /// together at the end.
@@ -166,9 +168,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(
-            texts.setupStep(_step + 1, _steps),
-            style: styles.labelMedium,
+          title: Semantics(
+            liveRegion: true,
+            child: Text(
+              texts.setupStep(_step + 1, _steps),
+              style: styles.labelMedium,
+            ),
           ),
           leading: _step == 0
               ? null
@@ -204,6 +209,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             // Not a lazy list: a field that is scrolled away must still be
             // checked.
             child: SingleChildScrollView(
+              // Every step starts at its top.
+              key: ValueKey(_step),
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -294,7 +301,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         TextButton(
           onPressed: () => Navigator.push(
             context,
-            MaterialPageRoute<void>(builder: (context) => widget.restoreScreen),
+            MaterialPageRoute<void>(
+              builder: (context) => PageWidth(child: widget.restoreScreen),
+            ),
           ),
           child: Text(texts.haveBackup),
         ),
@@ -439,14 +448,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           ),
         ),
       const SizedBox(height: 24),
-      if (_failed)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: Text(
-            texts.saveFailed,
-            style: styles.bodyLarge!.copyWith(color: Palette.of(context).over),
-          ),
-        ),
+      if (_failed) ProblemText(texts.saveFailed),
       if (_pin == null || _failed)
         ChoosePin(onChosen: (pin) => _finish(pin: pin)),
     ],

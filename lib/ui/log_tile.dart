@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import 'money_text.dart';
 import 'money_format.dart';
+import 'large_text.dart';
 import 'palette.dart';
 
 /// One thing that happened with money. The same on every list, so that an
@@ -83,6 +85,18 @@ class LogTile extends StatelessWidget {
       LogKind.setAside => (text, [texts.goalSetAside], ''),
       LogKind.takeOut => (text, [texts.goalTakenOut], ''),
     };
+    final placed = placeAmount(
+      context,
+      subtitle: details.isEmpty
+          ? null
+          : MoneyText(details.join(', '), style: styles.labelMedium),
+      amount: MoneyText(
+        '$sign${format(amount)}',
+        style: styles.bodyLarge!.copyWith(
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
     return ListTile(
       onTap: onTap,
       leading: Icon(switch (kind) {
@@ -92,15 +106,8 @@ class LogTile extends StatelessWidget {
         _ => icon,
       }, color: Palette.of(context).muted),
       title: Text(title, style: styles.bodyLarge),
-      subtitle: details.isEmpty
-          ? null
-          : Text(details.join(', '), style: styles.labelMedium),
-      trailing: Text(
-        '$sign${format(amount)}',
-        style: styles.bodyLarge!.copyWith(
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      ),
+      subtitle: placed.subtitle,
+      trailing: placed.trailing,
     );
   }
 }

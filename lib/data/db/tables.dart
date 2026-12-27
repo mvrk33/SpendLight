@@ -17,7 +17,7 @@ class DayConverter extends TypeConverter<Day, String> {
 }
 
 /// When a row was made, changed and removed, in UTC milliseconds. Removed rows
-/// stay for Undo, and so that sync could be added later.
+/// stay for Undo and are forgotten after a while. See `forgetRemoved`.
 mixin Tracked on Table {
   IntColumn get createdAt => integer().clientDefault(nowMillis)();
   IntColumn get updatedAt => integer().clientDefault(nowMillis)();
@@ -127,6 +127,10 @@ class FixedSeries extends Table with Tracked {
 /// month never changes another. It holds its own payment, so the payment cannot
 /// be counted anywhere else.
 @DataClassName('FixedItemRow')
+@TableIndex.sql(
+  'CREATE INDEX fixed_items_by_goal ON fixed_items (goal_id) '
+  'WHERE goal_id IS NOT NULL',
+)
 class FixedItems extends Table with Tracked {
   TextColumn get id => text()();
   TextColumn get monthId => text().references(BudgetMonths, #id)();
@@ -168,6 +172,14 @@ class FixedItems extends Table with Tracked {
 
 @DataClassName('EntryRow')
 @TableIndex(name: 'entries_by_month', columns: {#monthId, #day})
+@TableIndex.sql(
+  'CREATE INDEX entries_by_goal ON entries (goal_id) '
+  'WHERE goal_id IS NOT NULL',
+)
+@TableIndex.sql(
+  'CREATE INDEX entries_by_expense ON entries (refers_to) '
+  'WHERE refers_to IS NOT NULL',
+)
 class Entries extends Table with Tracked {
   TextColumn get id => text()();
   TextColumn get monthId => text().references(BudgetMonths, #id)();
@@ -243,6 +255,7 @@ class Goals extends Table with Tracked {
 }
 
 @DataClassName('GoalMoveRow')
+@TableIndex(name: 'goal_moves_by_goal', columns: {#goalId})
 class GoalMoves extends Table with Tracked {
   TextColumn get id => text()();
   TextColumn get goalId => text().references(Goals, #id)();

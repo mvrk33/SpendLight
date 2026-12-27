@@ -198,6 +198,12 @@ abstract class Texts {
   /// **'The file may be damaged.'**
   String get recoveryDamaged;
 
+  /// No description provided for @recoveryNoRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone did not let Spendlight save. Usually its storage is full. Your data is fine. Make some room and try again.'**
+  String get recoveryNoRoom;
+
   /// No description provided for @recoveryNewer.
   ///
   /// In en, this message translates to:
@@ -2202,17 +2208,17 @@ abstract class Texts {
   /// **'This file is too large.'**
   String get importTooLarge;
 
+  /// No description provided for @importBrokenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The import was interrupted and nothing was added. Try again.'**
+  String get importBrokenOff;
+
   /// No description provided for @importOtherMonths.
   ///
   /// In en, this message translates to:
   /// **'In this file, months start on another day than here. Set the same start day first, or restore a backup file instead.'**
   String get importOtherMonths;
-
-  /// No description provided for @passwordShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Use at least {count} characters'**
-  String passwordShort(int count);
 
   /// No description provided for @restoreSummary.
   ///
@@ -4739,6 +4745,102 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Version {version}'**
   String aboutVersion(String version);
+
+  /// No description provided for @amountHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount hidden'**
+  String get amountHidden;
+
+  /// No description provided for @pinAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'You can enter your PIN again now'**
+  String get pinAgain;
+
+  /// No description provided for @iconCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee'**
+  String get iconCoffee;
+
+  /// No description provided for @iconCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get iconCar;
+
+  /// No description provided for @iconFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get iconFuel;
+
+  /// No description provided for @iconTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get iconTravel;
+
+  /// No description provided for @iconClothes.
+  ///
+  /// In en, this message translates to:
+  /// **'Clothes'**
+  String get iconClothes;
+
+  /// No description provided for @iconPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get iconPhone;
+
+  /// No description provided for @iconFitness.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness'**
+  String get iconFitness;
+
+  /// No description provided for @iconEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get iconEducation;
+
+  /// No description provided for @iconChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'Children'**
+  String get iconChildren;
+
+  /// No description provided for @iconPets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pets'**
+  String get iconPets;
+
+  /// No description provided for @iconGiving.
+  ///
+  /// In en, this message translates to:
+  /// **'Giving'**
+  String get iconGiving;
+
+  /// No description provided for @iconGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get iconGames;
+
+  /// No description provided for @iconSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get iconSubscriptions;
+
+  /// No description provided for @iconWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get iconWork;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

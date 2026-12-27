@@ -6,10 +6,13 @@ import 'package:go_router/go_router.dart';
 
 import '../data/security/app_lock.dart';
 import '../data/security/device_auth.dart';
+import '../data/security/steady_clock.dart';
 import '../domain/lock_rules.dart';
 import 'providers.dart';
 
 final appLockProvider = Provider((ref) => AppLock(ref.watch(keyVaultProvider)));
+
+final steadyClockProvider = Provider<SteadyClock>((ref) => phoneClock);
 
 final deviceAuthProvider = Provider<DeviceAuth>((ref) => PlatformDeviceAuth());
 
@@ -42,6 +45,9 @@ final lockProvider = AsyncNotifierProvider<LockNotifier, AppLockState>(
 /// and no page is built.
 class LockNotifier extends AsyncNotifier<AppLockState> {
   DateTime? _leftAt;
+
+  /// The same moment on a clock that nobody can set.
+  Future<SteadyMoment?>? _leftSteady;
   var _delay = Duration.zero;
   Timer? _timer;
   var _systemScreens = 0;
@@ -79,6 +85,7 @@ class LockNotifier extends AsyncNotifier<AppLockState> {
     final settings = state.value?.settings;
     if (settings == null || state.value!.isLocked) return;
     _leftAt = clock();
+    _leftSteady = _steadyNow();
     // A file picker opened from here may take a while, but not forever.
     const longest = Duration(minutes: 5);
     _delay = _systemScreens > 0 && settings.delay < longest
@@ -100,7 +107,26 @@ class LockNotifier extends AsyncNotifier<AppLockState> {
     if (leftAt == null || settings == null) return;
     if (shouldLock(leftAt: leftAt, now: clock(), delay: _delay)) {
       _close();
+    } else {
+      unawaited(_checkSteady(_leftSteady, _delay));
     }
+  }
+
+  Future<SteadyMoment?> _steadyNow() async {
+    try {
+      return await ref.read(steadyClockProvider)();
+    } on Object {
+      return null;
+    }
+  }
+
+  /// The time of day can be set back while the app is away.
+  Future<void> _checkSteady(Future<SteadyMoment?>? then, Duration delay) async {
+    final left = await then;
+    final now = await _steadyNow();
+    if (left == null || now == null || !ref.mounted) return;
+    final away = Duration(milliseconds: now.elapsed - left.elapsed);
+    if (now.boot != left.boot || away.isNegative || away >= delay) _close();
   }
 
   void _close() {

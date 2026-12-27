@@ -46,7 +46,7 @@ void main() {
     await tapText(tester, 'Dinner');
     await tapText(tester, 'Money back');
     // Everything is suggested, because most refunds are for everything.
-    expect(find.text('2,400'), findsOneWidget);
+    expect(find.text('2400'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), '3000');
     await tapText(tester, 'Save');
     expect(find.textContaining('No more than 2,400'), findsOneWidget);

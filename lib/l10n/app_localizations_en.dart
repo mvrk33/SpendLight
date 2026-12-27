@@ -69,6 +69,10 @@ class TextsEn extends Texts {
   String get recoveryDamaged => 'The file may be damaged.';
 
   @override
+  String get recoveryNoRoom =>
+      'The phone did not let Spendlight save. Usually its storage is full. Your data is fine. Make some room and try again.';
+
+  @override
   String get recoveryNewer =>
       'It was saved by a newer version of Spendlight. Update the app to open it.';
 
@@ -1265,13 +1269,12 @@ class TextsEn extends Texts {
   String get importTooLarge => 'This file is too large.';
 
   @override
-  String get importOtherMonths =>
-      'In this file, months start on another day than here. Set the same start day first, or restore a backup file instead.';
+  String get importBrokenOff =>
+      'The import was interrupted and nothing was added. Try again.';
 
   @override
-  String passwordShort(int count) {
-    return 'Use at least $count characters';
-  }
+  String get importOtherMonths =>
+      'In this file, months start on another day than here. Set the same start day first, or restore a backup file instead.';
 
   @override
   String restoreSummary(String date, int months, int entries) {
@@ -2870,4 +2873,52 @@ class TextsEn extends Texts {
   String aboutVersion(String version) {
     return 'Version $version';
   }
+
+  @override
+  String get amountHidden => 'Amount hidden';
+
+  @override
+  String get pinAgain => 'You can enter your PIN again now';
+
+  @override
+  String get iconCoffee => 'Coffee';
+
+  @override
+  String get iconCar => 'Car';
+
+  @override
+  String get iconFuel => 'Fuel';
+
+  @override
+  String get iconTravel => 'Travel';
+
+  @override
+  String get iconClothes => 'Clothes';
+
+  @override
+  String get iconPhone => 'Phone';
+
+  @override
+  String get iconFitness => 'Fitness';
+
+  @override
+  String get iconEducation => 'Education';
+
+  @override
+  String get iconChildren => 'Children';
+
+  @override
+  String get iconPets => 'Pets';
+
+  @override
+  String get iconGiving => 'Giving';
+
+  @override
+  String get iconGames => 'Games';
+
+  @override
+  String get iconSubscriptions => 'Subscriptions';
+
+  @override
+  String get iconWork => 'Work';
 }

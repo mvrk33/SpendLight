@@ -24,6 +24,9 @@ class _CheckPinState extends ConsumerState<CheckPin> {
   DateTime? _waitUntil;
   String? _message;
 
+  /// The whole pause, said once instead of every second.
+  String? _spokenWait;
+
   @override
   void initState() {
     super.initState();
@@ -48,7 +51,10 @@ class _CheckPinState extends ConsumerState<CheckPin> {
   void _startWait(Duration wait) {
     if (!mounted || wait <= Duration.zero) return;
     _ticker?.cancel();
-    setState(() => _waitUntil = DateTime.now().add(wait));
+    setState(() {
+      _waitUntil = DateTime.now().add(wait);
+      _spokenWait = _waitText(wait.inSeconds);
+    });
     _ticker = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (DateTime.now().isBefore(_waitUntil!)) {
         setState(() {});
@@ -57,10 +63,14 @@ class _CheckPinState extends ConsumerState<CheckPin> {
       timer.cancel();
       setState(() {
         _waitUntil = null;
-        _message = null;
+        _message = Texts.of(context).pinAgain;
       });
     });
   }
+
+  String _waitText(int left) =>
+      Texts.of(context)
+          .pinWait('${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}');
 
   Future<void> _entered(String pin) async {
     final texts = Texts.of(context);
@@ -90,13 +100,12 @@ class _CheckPinState extends ConsumerState<CheckPin> {
     final until = _waitUntil;
     var message = _message;
     if (until != null) {
-      final left = until.difference(DateTime.now()).inSeconds + 1;
-      final seconds = (left % 60).toString().padLeft(2, '0');
-      message = Texts.of(context).pinWait('${left ~/ 60}:$seconds');
+      message = _waitText(until.difference(DateTime.now()).inSeconds + 1);
     }
     return PinPad(
       onEntered: _entered,
       message: message,
+      spokenMessage: until == null ? null : _spokenWait,
       isEnabled: until == null,
     );
   }

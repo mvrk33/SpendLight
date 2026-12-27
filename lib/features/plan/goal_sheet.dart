@@ -209,6 +209,8 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
             TextFormField(
               controller: _name,
               maxLength: 40,
+              // Keyboards learn from what is typed.
+              enableIMEPersonalizedLearning: false,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 labelText: texts.name,

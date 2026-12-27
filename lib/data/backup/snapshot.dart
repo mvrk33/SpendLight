@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:cryptography/dart.dart';
@@ -36,8 +37,19 @@ final class Snapshot {
   int get months => _count('budget_months');
   int get entries => _count('entries') + _count('fixed_items');
 
+  // Years of entries take long enough to make a page freeze.
+  Future<Uint8List> packed() => _apart(this, (it) => it.toBytes());
+
+  static Future<Snapshot> unpacked(Uint8List bytes) =>
+      _apart(bytes, Snapshot.fromBytes);
+
   /// The same for the same content, whenever it was read.
-  Future<String> fingerprint() async {
+  Future<String> fingerprint() => _apart(this, (it) => it._fingerprint());
+
+  static Future<R> _apart<T, R>(T input, R Function(T input) work) =>
+      Isolate.run(() => work(input));
+
+  String _fingerprint() {
     final sink = const DartSha256().newHashSink();
     for (final MapEntry(:key, :value) in tables.entries) {
       for (final row in value) {

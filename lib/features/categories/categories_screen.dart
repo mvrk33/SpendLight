@@ -69,6 +69,7 @@ class CategoriesScreen extends ConsumerWidget {
               child: tile(
                 used[index],
                 trailing: MoveHandle(
+                  isSaid: true,
                   index: index,
                   count: used.length,
                   onMove: move,

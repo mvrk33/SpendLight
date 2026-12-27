@@ -8,6 +8,8 @@ import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/insights.dart';
 import '../../state/providers.dart';
+import '../../ui/money_text.dart';
+import '../../ui/large_text.dart';
 import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
 import '../../ui/sheet.dart';
@@ -54,72 +56,93 @@ class CategoryMonthSheet extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(
+            child: MoneyText(
               texts.paceLine(monthName(context, month.period), format(amount)),
               style: styles.bodyLarge,
             ),
           ),
           for (final bill in month.fixed)
             if (bill.categoryId == categoryId)
-              ListTile(
-                title: Text(bill.name, style: styles.bodyLarge),
-                subtitle: Text(
-                  [
-                    switch (bill.status) {
-                      FixedStatus.paid => texts.paid,
-                      FixedStatus.skipped => texts.skipped,
-                      FixedStatus.open => texts.statusOpen,
-                    },
-                    if (bill.fromGoal > 0 && bill.status != FixedStatus.skipped)
-                      texts.fromGoal(
-                        format(min(bill.fromGoal, bill.actual ?? bill.planned)),
+              Builder(
+                builder: (context) {
+                  final placed = placeAmount(
+                    context,
+                    subtitle: MoneyText(
+                      [
+                        switch (bill.status) {
+                          FixedStatus.paid => texts.paid,
+                          FixedStatus.skipped => texts.skipped,
+                          FixedStatus.open => texts.statusOpen,
+                        },
+                        if (bill.fromGoal > 0 &&
+                            bill.status != FixedStatus.skipped)
+                          texts.fromGoal(
+                            format(
+                              min(bill.fromGoal, bill.actual ?? bill.planned),
+                            ),
+                          ),
+                      ].join(', '),
+                      style: styles.labelMedium,
+                    ),
+                    amount: MoneyText(
+                      format(
+                        bill.status == FixedStatus.skipped
+                            ? 0
+                            : bill.actual ?? bill.planned,
                       ),
-                  ].join(', '),
-                  style: styles.labelMedium,
-                ),
-                trailing: Text(
-                  format(
-                    bill.status == FixedStatus.skipped
-                        ? 0
-                        : bill.actual ?? bill.planned,
-                  ),
-                  style: amounts,
-                ),
+                      style: amounts,
+                    ),
+                  );
+                  return ListTile(
+                    title: Text(bill.name, style: styles.bodyLarge),
+                    subtitle: placed.subtitle,
+                    trailing: placed.trailing,
+                  );
+                },
               ),
           for (final entry in month.entries)
             if (entry.kind != EntryKind.income &&
                 entry.categoryId == categoryId)
-              ListTile(
-                // In place of this sheet, which would cover the Undo message.
-                onTap: () => context.pushReplacement(
-                  entry.kind == EntryKind.moneyBack
-                      ? '/back/${entry.id}'
-                      : '/entry/${entry.id}',
-                ),
-                title: Text(
-                  entry.kind == EntryKind.moneyBack
-                      ? texts.moneyBack
-                      : entry.note.isEmpty
-                      ? texts.goalPurchase
-                      : entry.note,
-                  style: styles.bodyLarge,
-                ),
-                subtitle: Text(
-                  [
-                    shortDate(context, entry.day),
-                    if (entry.fromGoal > 0)
+              Builder(
+                builder: (context) {
+                  final placed = placeAmount(
+                    context,
+                    subtitle: MoneyText(
+                      [
+                        shortDate(context, entry.day),
+                        if (entry.fromGoal > 0)
+                          entry.kind == EntryKind.moneyBack
+                              ? texts.intoGoal(format(entry.fromGoal))
+                              : texts.fromGoal(format(entry.fromGoal)),
+                      ].join(', '),
+                      style: styles.labelMedium,
+                    ),
+                    amount: MoneyText(
                       entry.kind == EntryKind.moneyBack
-                          ? texts.intoGoal(format(entry.fromGoal))
-                          : texts.fromGoal(format(entry.fromGoal)),
-                  ].join(', '),
-                  style: styles.labelMedium,
-                ),
-                trailing: Text(
-                  entry.kind == EntryKind.moneyBack
-                      ? '+${format(entry.amount)}'
-                      : format(entry.amount),
-                  style: amounts,
-                ),
+                          ? '+${format(entry.amount)}'
+                          : format(entry.amount),
+                      style: amounts,
+                    ),
+                  );
+                  return ListTile(
+                    // In place of this sheet, which would cover the Undo message.
+                    onTap: () => context.pushReplacement(
+                      entry.kind == EntryKind.moneyBack
+                          ? '/back/${entry.id}'
+                          : '/entry/${entry.id}',
+                    ),
+                    title: Text(
+                      entry.kind == EntryKind.moneyBack
+                          ? texts.moneyBack
+                          : entry.note.isEmpty
+                          ? texts.goalPurchase
+                          : entry.note,
+                      style: styles.bodyLarge,
+                    ),
+                    subtitle: placed.subtitle,
+                    trailing: placed.trailing,
+                  );
+                },
               ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),

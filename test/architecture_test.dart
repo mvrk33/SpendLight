@@ -117,4 +117,26 @@ void main() {
       expect(lock.contains('\n  $name:'), isFalse, reason: name);
     }
   });
+
+  test('keyboards are asked not to learn names and notes', () {
+    // Text only. Amounts have a keyboard of numbers.
+    final open = RegExp(r'\b(TextFormField|TextField)\(');
+    expect(
+      [
+        for (final file in Directory('lib/features').listSync(recursive: true))
+          if (file is File && file.path.endsWith('.dart'))
+            if (file.readAsStringSync() case final text
+                when open.allMatches(text).length >
+                    'enableIMEPersonalizedLearning: false'
+                        .allMatches(text)
+                        .length)
+              file.path.replaceAll(r'\', '/'),
+      ],
+      [
+        // Only the word that has to be typed, and the code of a colour.
+        'lib/features/erase/erase_screen.dart',
+        'lib/features/settings/colour_screen.dart',
+      ],
+    );
+  });
 }

@@ -129,7 +129,7 @@ void main() {
 
       await reachAndTap(tester, find.text('Add category'));
       await tester.enterText(find.byType(TextFormField), 'Pets');
-      await tester.tap(find.byTooltip('Icon: pets'));
+      await tester.tap(find.byTooltip('Icon: Pets'));
       await tester.ensureVisible(find.text('Save'));
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();

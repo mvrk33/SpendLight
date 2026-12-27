@@ -22,9 +22,7 @@ adb shell am start -n io.github.mvrk33.spendlight.check/io.github.mvrk33.spendli
 adb logcat -s flutter
 ```
 
-For a build to give to people, use `android-arm64` and add
-`--split-debug-info=build/symbols`. That leaves debugging data out of the app.
-Keep the symbols of every release: they are needed to read a crash report.
+How to build something to give to people is in [release.md](release.md).
 
 Use `android-arm64` for a phone. `checkApp` installs a separate app, because
 these checks erase keys. They must never run against the app you really use.

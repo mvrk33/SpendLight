@@ -6,6 +6,7 @@ import '../../state/cloud.dart';
 import '../../state/providers.dart';
 
 import '../../ui/palette.dart';
+import '../../ui/problem_text.dart';
 
 /// Deletes everything after a word is typed, so it cannot happen by accident.
 class EraseScreen extends ConsumerStatefulWidget {
@@ -75,11 +76,7 @@ class _EraseScreenState extends ConsumerState<EraseScreen> {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 16),
-          if (_failed)
-            Text(
-              texts.eraseFailed,
-              style: styles.bodyLarge!.copyWith(color: palette.over),
-            ),
+          if (_failed) ProblemText(texts.eraseFailed),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: palette.over),
             onPressed: !_isErasing && _word.text.trim() == texts.eraseWord

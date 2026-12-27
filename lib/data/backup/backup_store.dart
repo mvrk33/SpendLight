@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
@@ -79,8 +81,14 @@ class BackupStore {
   /// Proves that a backup can be restored, without changing anything.
   Future<void> check(Snapshot snapshot) => _rebuild(snapshot);
 
-  Future<Snapshot> _rebuild(Snapshot snapshot) async {
-    if (snapshot.schema > _db.schemaVersion) throw const NewerBackupException();
+  /// Not on the main isolate: years of entries would freeze the page.
+  static Future<Snapshot> _rebuild(Snapshot snapshot) =>
+      Isolate.run(() => _rebuildHere(snapshot));
+
+  static Future<Snapshot> _rebuildHere(Snapshot snapshot) async {
+    if (snapshot.schema > AppDatabase.currentVersion) {
+      throw const NewerBackupException();
+    }
     final statements = backupSchemas[snapshot.schema];
     if (statements == null) throw const NotABackupException();
 
@@ -136,19 +144,35 @@ class BackupStore {
         ))
           column['name'] as String,
       };
+      sqlite.PreparedStatement? insert;
+      var columns = const <String>[];
       for (final row in rows) {
-        if (!known.containsAll(row.keys)) throw const NotABackupException();
-        raw.execute(
-          'INSERT INTO "$name" (${row.keys.map((c) => '"$c"').join(', ')}) '
-          'VALUES (${List.filled(row.length, '?').join(', ')})',
-          row.values.toList(),
-        );
+        // Every row of a table normally has the same columns.
+        if (insert == null || !_isSame(columns, row.keys)) {
+          columns = row.keys.toList();
+          if (!known.containsAll(columns)) throw const NotABackupException();
+          insert?.close();
+          insert = raw.prepare(
+            'INSERT INTO "$name" (${columns.map((c) => '"$c"').join(', ')}) '
+            'VALUES (${List.filled(columns.length, '?').join(', ')})',
+          );
+        }
+        insert.execute(row.values.toList());
       }
+      insert?.close();
     }
     raw
       ..execute('COMMIT')
       ..execute('PRAGMA user_version = ${snapshot.schema}')
       ..execute('PRAGMA foreign_keys = ON');
+  }
+
+  static bool _isSame(List<String> columns, Iterable<String> keys) {
+    var i = 0;
+    for (final key in keys) {
+      if (i >= columns.length || columns[i++] != key) return false;
+    }
+    return i == columns.length;
   }
 
   static Future<void> _expectConsistent(AppDatabase db) async {

@@ -138,7 +138,7 @@ void main() {
     expect(find.text('Over your plan'), findsOneWidget);
     await tapText(tester, 'Take money from a goal to cover this');
     // Exactly what is missing is filled in.
-    expect(find.text('4,000'), findsOneWidget);
+    expect(find.text('4000'), findsOneWidget);
     await tapText(tester, 'Save');
     expect(await left(), 0);
     expect((await view(id)).balance, 600000);

@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import '../security/key_vault.dart';
@@ -24,7 +24,15 @@ final class DatabaseLocked extends OpenResult {
   const DatabaseLocked();
 }
 
-enum UnreadableReason { keyMissing, keyUnavailable, damaged, newerVersion }
+enum UnreadableReason {
+  keyMissing,
+  keyUnavailable,
+  damaged,
+  newerVersion,
+
+  /// The phone is full, or did not let the app write. Making room helps.
+  noRoom,
+}
 
 /// The data is still on the phone, untouched, but could not be opened.
 final class DatabaseUnreadable extends OpenResult {
@@ -42,7 +50,7 @@ final class DatabaseUnreadable extends OpenResult {
 ///   reused or overwritten.
 /// * Keys are cleared only when there is no database file of any kind.
 class DatabaseHome {
-  DatabaseHome(this.directory, this.vault);
+  DatabaseHome(this.directory, this.vault, {this.keepOffBackups});
 
   static const _active = 'finance_';
   static const _setAside = 'unreadable_';
@@ -52,6 +60,9 @@ class DatabaseHome {
   static const _worthless = [_keyPrefix, 'safety_', 'cloud'];
 
   final Directory directory;
+
+  /// Leaves the folder out of the phone's own backups.
+  final Future<void> Function(Directory directory)? keepOffBackups;
 
   final KeyVault vault;
 
@@ -70,6 +81,11 @@ class DatabaseHome {
 
   Future<OpenResult> open() async {
     await directory.create(recursive: true);
+    try {
+      await keepOffBackups?.call(directory);
+    } on Object catch (_) {
+      // What is in it is encrypted, with a key that stays on this phone.
+    }
     await _finishSettingAside();
     final active = await _files(_active);
 
@@ -186,10 +202,27 @@ class DatabaseHome {
       return DatabaseUnreadable(
         text.contains('NewerDatabaseException')
             ? UnreadableReason.newerVersion
+            : isPhoneAtFault(text)
+            ? UnreadableReason.noRoom
             : UnreadableReason.damaged,
         e,
       );
     }
+  }
+
+  /// Whether an error means that the phone could not write, and not that the
+  /// data is damaged.
+  @visibleForTesting
+  static bool isPhoneAtFault(String text) {
+    if (text.contains('PhoneRefusedException')) return true;
+    final found = RegExp(r'SqliteException\((\d+)\)').firstMatch(text)?[1];
+    if (found == null) return false;
+    final code = int.parse(found);
+    // Busy, full, and unable to open a file, whatever the finer number says.
+    if (const {5, 13, 14}.contains(code & 0xFF)) return true;
+    // Writing, syncing or making a file longer. The last three are the file
+    // beside the database that is made each time it is opened.
+    return const {778, 1034, 1546, 4618, 4874, 5386}.contains(code);
   }
 
   static const _keyPrefix = 'dbkey_';

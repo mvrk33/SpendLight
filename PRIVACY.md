@@ -9,6 +9,8 @@ no tracking and no crash reporting. You do not need an account.
 ## What stays on your phone
 
 Everything you enter: amounts, names, notes, dates, goals, limits and settings.
+What you delete is hidden at once, and removed for good about 30 days later. Until
+then it is part of backups.
 It is kept in an encrypted database. Its key is protected by the security of your
 phone (Android Keystore or iOS Keychain).
 
@@ -41,7 +43,8 @@ As with any connection, Google also sees the internet address of your phone.
 **What it is used for:** giving you your data back. It is not sold, not shared
 with anyone else and not used for ads.
 
-**Where:** on servers of Google, which can be outside your country. See
+**Where:** on servers of Google. Your account entry is in the United States, and
+the backup is where the database of the project was set up. See
 [Privacy and Security in Firebase](https://firebase.google.com/support/privacy).
 
 **How long:** until you delete it. The four latest backups are kept, and older
@@ -51,7 +54,8 @@ ones are replaced.
 
 - **In the app:** Settings, Backup and files, Google backup, *Delete the cloud
   backup*. This removes every backup and the account at Firebase at once. Google
-  can keep copies in its own systems for a limited time.
+  removes it from its own systems within 180 days, and keeps the internet address
+  of a sign-in for a few weeks.
 - **Without the app:** see [how to ask for deletion](docs/delete-account.md).
 
 *Turn off on this phone* and removing the app do not delete the backup. It is

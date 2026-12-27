@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
+import '../../ui/money_text.dart';
+import '../../ui/large_text.dart';
 import '../../ui/sheet.dart';
 
 /// The whole sum in words, so the main number can be checked.
@@ -114,26 +116,36 @@ class _Line extends StatelessWidget {
   Widget build(BuildContext context) {
     final styles = Theme.of(context).textTheme;
     final style = strong ? styles.titleMedium : styles.bodyLarge;
+    final figure = MoneyText(
+      amount,
+      style: style!.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
+    final isLarge = hasLargeText(context);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: style)),
+          Expanded(
+            child: isLarge
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: style),
+                      figure,
+                    ],
+                  )
+                : Text(label, style: style),
+          ),
           if (onChange != null)
             IconButton(
               onPressed: onChange,
               icon: const Icon(Icons.edit_outlined, size: 20),
               tooltip: '${Texts.of(context).change}: $label',
             ),
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: Text(
-              amount,
-              style: style!.copyWith(
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
+          if (!isLarge)
+            Padding(padding: const EdgeInsets.only(right: 8), child: figure),
         ],
       ),
     );
