@@ -360,15 +360,15 @@ final class MoreCameBackException implements Exception {
 
 /// What [LedgerStore.undoMove] needs.
 final class CategoryMove {
-  const CategoryMove._(this._to, this._before, this.moved);
+  const CategoryMove._(this._to, this._before);
 
   final String _to;
 
-  /// The old category of every entry that was changed.
+  /// The old category of every expense that was moved.
   final Map<String, String?> _before;
 
   /// How many expenses were moved. Money that came back is not counted.
-  final int moved;
+  int get moved => _before.length;
 }
 
 /// What [LedgerStore.undoBalance] needs.
@@ -1875,7 +1875,6 @@ class LedgerStore {
     String categoryId,
   ) => _db.transaction(() async {
     final before = <String, String?>{};
-    var moved = 0;
     for (final id in expenseIds.toSet()) {
       final expense = await entry(id);
       if (expense == null ||
@@ -1883,33 +1882,40 @@ class LedgerStore {
           expense.categoryId == categoryId) {
         continue;
       }
-      moved++;
-      // Removed ones too, because Undo can still bring them back.
-      final back = await (_db.select(
-        _db.entries,
-      )..where((e) => e.refersTo.equals(id))).get();
-      for (final row in [expense, ...back]) {
-        if (row.categoryId == categoryId) continue;
-        before[row.id] = row.categoryId;
-        await _writeEntry(
-          row.id,
-          EntriesCompanion(categoryId: Value(categoryId)),
-        );
-      }
+      before[id] = expense.categoryId;
+      await _setCategory(id, categoryId);
     }
-    return CategoryMove._(categoryId, before, moved);
+    return CategoryMove._(categoryId, before);
   });
 
   Future<void> undoMove(CategoryMove move) => _db.transaction(() async {
+    final categories = await (_db.select(
+      _db.categories,
+    )..where((c) => c.deletedAt.isNull())).get();
+    final known = {null, for (final category in categories) category.id};
     for (final MapEntry(key: id, value: old) in move._before.entries) {
-      // A choice made since then is not part of what is being undone.
-      await (_db.update(
+      final expense = await (_db.select(
         _db.entries,
-      )..where((e) => e.id.equals(id) & e.categoryId.equals(move._to))).write(
-        EntriesCompanion(categoryId: Value(old), updatedAt: Value(nowMillis())),
-      );
+      )..where((e) => e.id.equals(id))).getSingleOrNull();
+      // A choice made since then is not part of what is being undone, and
+      // nothing goes back to a category that was deleted since then.
+      if (expense?.categoryId != move._to || !known.contains(old)) continue;
+      await _setCategory(id, old);
     }
   });
+
+  /// Money that came back always has the category of its expense. Removed
+  /// entries change too, because Undo can still bring them back.
+  Future<void> _setCategory(String expenseId, String? categoryId) =>
+      (_db.update(_db.entries)..where(
+            (e) => e.id.equals(expenseId) | e.refersTo.equals(expenseId),
+          ))
+          .write(
+            EntriesCompanion(
+              categoryId: Value(categoryId),
+              updatedAt: Value(nowMillis()),
+            ),
+          );
 
   /// Money that came back for an expense, in the order it was entered.
   Future<List<EntryRow>> moneyBackFor(String expenseId) =>

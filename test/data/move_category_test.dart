@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/stores/category_store.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
@@ -94,6 +95,47 @@ void main() {
       final refunded = await spend('Blinkit');
       await comesBack(refunded, 5000, today);
       expect(await change(changed), [refunded]);
+    });
+
+    test('are found in the month as the user has it', () async {
+      final salaryMonths = MonthCalendar(const StartDay(25));
+      Future<String> spendOn(Day day) => store.addEntry(
+        amount: 500,
+        day: day,
+        calendar: salaryMonths,
+        categoryId: shopping,
+        note: 'Blinkit',
+      );
+      final changed = await spendOn(Day(2027, 4, 2));
+      await spendOn(Day(2027, 3, 24));
+      final first = await spendOn(Day(2027, 3, 25));
+      final last = await spendOn(Day(2027, 4, 24));
+      await spendOn(Day(2027, 4, 25));
+      final before = (await store.entry(changed))!;
+      // Another day of the same month, although of another calendar month.
+      await store.updateEntry(
+        changed,
+        amount: 500,
+        day: Day(2027, 3, 30),
+        calendar: salaryMonths,
+        categoryId: groceries,
+        note: 'Blinkit',
+      );
+      expect(await store.othersLike(before), unorderedEquals([first, last]));
+    });
+
+    test('are found in Indian scripts', () async {
+      for (final (note, same, other) in [
+        ('किराना', 'किराना 2', 'किराया'),
+        ('क्\u200Dषेत्र', 'क्षेत्र', 'क्षत्र'),
+        ('மளிகை', ' மளிகை!', 'மளிகை கடை'),
+        ('ചായ', 'ചായ ൨', 'ചോറ്'),
+      ]) {
+        final changed = await spend(note);
+        final match = await spend(same);
+        await spend(other);
+        expect(await change(changed), [match], reason: note);
+      }
     });
 
     test('are found by the note as it is saved now', () async {
@@ -245,6 +287,76 @@ void main() {
         throwsA(anything),
       );
       expect(await categoryOf(one), shopping);
+    });
+
+    test('and Undo take along what happened to money back meanwhile', () async {
+      final one = await spend('Blinkit');
+      final removed = await comesBack(one, 5000, today);
+      final move = await store.moveToCategory([one], groceries);
+      final added = await comesBack(one, 7000, Day(2027, 5, 3));
+      await store.deleteEntry(removed);
+      await store.undoMove(move);
+      await store.restoreEntries([removed]);
+      for (final id in [one, removed, added]) {
+        expect(await categoryOf(id), shopping);
+      }
+    });
+
+    test('is undone for an expense that was removed meanwhile', () async {
+      final one = await spend('Blinkit');
+      final back = await comesBack(one, 5000, today);
+      final move = await store.moveToCategory([one], groceries);
+      final removed = await store.deleteEntry(one);
+      await store.undoMove(move);
+      await store.restoreEntries(removed);
+      expect(await categoryOf(one), shopping);
+      expect(await categoryOf(back), shopping);
+    });
+
+    test('is not undone into a category that was deleted', () async {
+      final categories = CategoryStore(db);
+      final own = await categories.add(
+        name: 'Mine',
+        bucket: Bucket.want,
+        icon: 'fun',
+      );
+      final one = await spend('Blinkit', category: own);
+      final none = await spend('Blinkit', category: null);
+      final move = await store.moveToCategory([one, none], groceries);
+      await categories.delete(own, moveTo: eatingOut);
+      await store.undoMove(move);
+      expect(await categoryOf(one), groceries);
+      expect(await categoryOf(none), isNull);
+    });
+
+    test('leaves balance checks alone', () async {
+      await store.setSalary(5000000, period: april, onlyThisMonth: false);
+      final one = await spend('Blinkit');
+      await comesBack(one, 5000, today);
+      await store.checkBalance(period: april, day: today, inHand: 4000000);
+      final after = await spend('Blinkit', amount: 700);
+      Future<List<int>> numbers() async {
+        final summary = (await store.month(april, calendar)).summary(today);
+        return [summary.left, summary.untracked];
+      }
+
+      final before = await numbers();
+      final move = await store.moveToCategory([one, after], groceries);
+      expect(await numbers(), before);
+      await store.undoMove(move);
+      expect(await numbers(), before);
+    });
+
+    test('finds its rows without reading 24,000 entries', () async {
+      final plan = await db
+          .customSelect(
+            "EXPLAIN QUERY PLAN UPDATE entries SET category_id = 'x' "
+            "WHERE id = 'a' OR refers_to = 'a'",
+          )
+          .get();
+      final steps = plan.map((row) => row.read<String>('detail')).join('\n');
+      expect(steps, contains('entries_by_expense'));
+      expect(steps, isNot(contains('SCAN')));
     });
 
     test('is undone without touching a later choice', () async {
