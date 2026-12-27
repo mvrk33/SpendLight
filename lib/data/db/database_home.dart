@@ -1,0 +1,152 @@
+import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:path/path.dart' as p;
+
+import '../security/key_vault.dart';
+import 'app_database.dart';
+import 'encrypted_database.dart';
+
+sealed class OpenResult {
+  const OpenResult();
+}
+
+final class DatabaseOpened extends OpenResult {
+  const DatabaseOpened(this.database, {required this.isNew});
+
+  final AppDatabase database;
+  final bool isNew;
+}
+
+enum UnreadableReason { keyMissing, keyUnavailable, damaged, newerVersion }
+
+/// The data is still on the phone, untouched, but could not be opened.
+final class DatabaseUnreadable extends OpenResult {
+  const DatabaseUnreadable(this.reason, this.error);
+
+  final UnreadableReason reason;
+  final Object? error;
+}
+
+/// Finds, creates and sets aside the database file.
+///
+/// Rules that protect the user's data:
+/// * A database that cannot be opened is never deleted or replaced here.
+/// * Every database has its own key, named after the database. A key is never
+///   reused or overwritten.
+/// * Keys are cleared only when there is no database file of any kind.
+final class DatabaseHome {
+  DatabaseHome(this.directory, this.vault);
+
+  static const _active = 'finance_';
+  static const _setAside = 'unreadable_';
+
+  final Directory directory;
+  final KeyVault vault;
+
+  Future<OpenResult> open() async {
+    await directory.create(recursive: true);
+    final active = await _files(_active);
+
+    if (active.isEmpty) {
+      if ((await _files(_setAside)).isEmpty) {
+        // iOS keeps secrets after the app is removed. With no database left,
+        // they open nothing.
+        for (final name in await vault.names()) {
+          if (name.startsWith(_keyPrefix)) await vault.delete(name);
+        }
+      }
+      return _createNew();
+    }
+
+    final file = active.first;
+    final Uint8List? key;
+    try {
+      key = await vault.read(_keyName(_idOf(file)));
+    } on KeyVaultException catch (e) {
+      return DatabaseUnreadable(UnreadableReason.keyUnavailable, e);
+    }
+    if (key == null) {
+      return const DatabaseUnreadable(UnreadableReason.keyMissing, null);
+    }
+    return _open(file, key, isNew: false);
+  }
+
+  /// Keeps the unreadable database under another name and starts an empty one.
+  /// Only after the user has chosen to start fresh.
+  Future<OpenResult> startFresh() async {
+    for (final file in await _files(_active)) {
+      final target = p.join(directory.path, '$_setAside${_idOf(file)}.db');
+      for (final suffix in ['-wal', '-shm', '']) {
+        final part = File('${file.path}$suffix');
+        if (await part.exists()) await part.rename('$target$suffix');
+      }
+    }
+    return _createNew();
+  }
+
+  Future<OpenResult> _createNew() async {
+    final random = Random.secure();
+    Uint8List bytes(int length) => Uint8List.fromList([
+      for (var i = 0; i < length; i++) random.nextInt(256),
+    ]);
+
+    final id = [for (final b in bytes(8)) b.toRadixString(16).padLeft(2, '0')]
+        .join();
+    final key = bytes(databaseKeyLength);
+    // The key is safely stored before the database exists. A crash in between
+    // leaves an unused key, never a database without one.
+    await vault.create(_keyName(id), key);
+    return _open(
+      File(p.join(directory.path, '$_active$id.db')),
+      key,
+      isNew: true,
+    );
+  }
+
+  Future<OpenResult> _open(
+    File file,
+    Uint8List key, {
+    required bool isNew,
+  }) async {
+    final database = AppDatabase(openEncrypted(file, key));
+    try {
+      await database.customSelect('SELECT 1').get();
+      return DatabaseOpened(database, isNew: isNew);
+    } catch (e) {
+      try {
+        await database.close();
+      } catch (_) {
+        // It never opened, so there is nothing left to close.
+      }
+      // Drift wraps errors from its background isolate, so only the text is
+      // reliable here.
+      final text = e.toString();
+      if (text.contains('EncryptionMissingException')) {
+        throw const EncryptionMissingException();
+      }
+      return DatabaseUnreadable(
+        text.contains('NewerDatabaseException')
+            ? UnreadableReason.newerVersion
+            : UnreadableReason.damaged,
+        e,
+      );
+    }
+  }
+
+  static const _keyPrefix = 'dbkey_';
+
+  String _keyName(String id) => '$_keyPrefix$id';
+
+  String _idOf(File file) =>
+      p.basenameWithoutExtension(file.path).split('_').last;
+
+  Future<List<File>> _files(String prefix) async => [
+    await for (final entity in directory.list())
+      if (entity is File &&
+          p.basename(entity.path).startsWith(prefix) &&
+          entity.path.endsWith('.db'))
+        entity,
+  ]..sort((a, b) => a.path.compareTo(b.path));
+}

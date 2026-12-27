@@ -1,0 +1,52 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite;
+
+/// The SQLite library in this build cannot encrypt.
+final class EncryptionMissingException implements Exception {
+  const EncryptionMissingException();
+
+  @override
+  String toString() => 'EncryptionMissingException';
+}
+
+const int databaseKeyLength = 32;
+
+/// Opens [file] with [key] on a background isolate.
+QueryExecutor openEncrypted(File file, Uint8List key) {
+  final hex = _hex(key);
+  return NativeDatabase.createInBackground(
+    file,
+    setup: (db) => unlockDatabase(db, hex),
+  );
+}
+
+/// Unlocks a raw connection. The order of these statements matters.
+void unlockDatabase(sqlite.Database db, String keyHex) {
+  // Plain SQLite ignores PRAGMA key without any error and would then store
+  // everything unencrypted. Only the encrypted build answers this one.
+  if (db.select('PRAGMA cipher').isEmpty) {
+    throw const EncryptionMissingException();
+  }
+  // Named explicitly, so a changed library default cannot lock anyone out.
+  db
+    ..execute("PRAGMA cipher = 'chacha20'")
+    // A raw random key needs no slow key derivation at every start.
+    ..execute('PRAGMA key = "raw:hex:$keyHex"')
+    // PRAGMA key succeeds even with a wrong key. Reading proves it.
+    ..select('SELECT count(*) FROM sqlite_master')
+    ..execute('PRAGMA foreign_keys = ON')
+    ..execute('PRAGMA journal_mode = WAL')
+    ..execute('PRAGMA temp_store = MEMORY');
+}
+
+String databaseKeyHex(Uint8List key) => _hex(key);
+
+String _hex(Uint8List key) {
+  if (key.length != databaseKeyLength) {
+    throw ArgumentError('A database key must be $databaseKeyLength bytes');
+  }
+  return [for (final b in key) b.toRadixString(16).padLeft(2, '0')].join();
+}

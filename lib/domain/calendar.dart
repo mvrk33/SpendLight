@@ -1,0 +1,196 @@
+/// Calendar days and budget periods. No clock times and no time zones, so
+/// travelling can never move an expense to another day or month.
+library;
+
+int daysInMonth(int year, int month) => DateTime.utc(year, month + 1, 0).day;
+
+/// A single calendar day.
+final class Day implements Comparable<Day> {
+  factory Day(int year, int month, int day) {
+    final date = DateTime.utc(year, month, day);
+    if (date.year != year || date.month != month || date.day != day) {
+      throw ArgumentError('Not a calendar day: $year-$month-$day');
+    }
+    return Day._(date);
+  }
+
+  const Day._(this._date);
+
+  /// The calendar day shown on the user's clock at [moment].
+  factory Day.of(DateTime moment) => Day(moment.year, moment.month, moment.day);
+
+  /// [day] is reduced to the last day of the month when it is too large.
+  factory Day.clamped(int year, int month, int day) {
+    final first = DateTime.utc(year, month);
+    final last = daysInMonth(first.year, first.month);
+    return Day._(
+      DateTime.utc(first.year, first.month, day > last ? last : day),
+    );
+  }
+
+  static Day? tryParse(String text) {
+    final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(text);
+    if (match == null) return null;
+    final [year, month, day] = [
+      for (var i = 1; i <= 3; i++) int.parse(match.group(i)!),
+    ];
+    if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) {
+      return null;
+    }
+    return Day(year, month, day);
+  }
+
+  static Day parse(String text) =>
+      tryParse(text) ?? (throw FormatException('Not a calendar day', text));
+
+  final DateTime _date;
+
+  int get year => _date.year;
+  int get month => _date.month;
+  int get day => _date.day;
+  int get weekday => _date.weekday;
+
+  Day addDays(int days) =>
+      Day._(DateTime.utc(_date.year, _date.month, _date.day + days));
+
+  /// Days from [other] to this day. Positive when this day is later.
+  int daysSince(Day other) => _date.difference(other._date).inDays;
+
+  bool operator <(Day other) => compareTo(other) < 0;
+  bool operator <=(Day other) => compareTo(other) <= 0;
+  bool operator >(Day other) => compareTo(other) > 0;
+  bool operator >=(Day other) => compareTo(other) >= 0;
+
+  /// Midnight UTC on this day. Only for formatting.
+  DateTime toDateTime() => _date;
+
+  @override
+  int compareTo(Day other) => _date.compareTo(other._date);
+
+  @override
+  bool operator ==(Object other) => other is Day && other._date == _date;
+
+  @override
+  int get hashCode => _date.hashCode;
+
+  /// ISO form, `YYYY-MM-DD`. This is also how days are stored.
+  @override
+  String toString() =>
+      '${year.toString().padLeft(4, '0')}-'
+      '${month.toString().padLeft(2, '0')}-'
+      '${day.toString().padLeft(2, '0')}';
+}
+
+/// The day of the month on which a budget month starts.
+final class StartDay {
+  const StartDay(this.day) : assert(day >= 1 && day <= 28);
+  const StartDay._last() : day = 31;
+
+  /// The last day of each calendar month, whatever its length.
+  static const StartDay last = StartDay._last();
+
+  factory StartDay.fromStored(int value) {
+    if (value == 31) return last;
+    if (value < 1 || value > 28) {
+      throw ArgumentError.value(value, 'value', 'must be 1 to 28, or 31');
+    }
+    return StartDay(value);
+  }
+
+  /// 1 to 28, or 31 for the last day of the month.
+  final int day;
+
+  bool get isLast => day == 31;
+
+  @override
+  bool operator ==(Object other) => other is StartDay && other.day == day;
+
+  @override
+  int get hashCode => day.hashCode;
+}
+
+/// One budget month: from [start] up to, but not including, [end].
+final class Period {
+  Period(this.start, this.end)
+    : assert(start < end, 'A period must be at least one day long');
+
+  /// The period that starts in the given calendar month.
+  factory Period.startingIn(int year, int month, StartDay startDay) => Period(
+    Day.clamped(year, month, startDay.day),
+    Day.clamped(year, month + 1, startDay.day),
+  );
+
+  /// The period that contains [day].
+  factory Period.containing(Day day, StartDay startDay) {
+    final thisMonth = Day.clamped(day.year, day.month, startDay.day);
+    return Period.startingIn(
+      day.year,
+      day >= thisMonth ? day.month : day.month - 1,
+      startDay,
+    );
+  }
+
+  final Day start;
+  final Day end;
+
+  /// Stable identifier, `YYYY-MM` of the start day.
+  String get id => start.toString().substring(0, 7);
+
+  int get length => end.daysSince(start);
+
+  Day get lastDay => end.addDays(-1);
+
+  bool contains(Day day) => day >= start && day < end;
+
+  /// Days left including [today], or null when [today] is outside the period.
+  int? daysLeft(Day today) => contains(today) ? end.daysSince(today) : null;
+
+  /// The calendar month this period is named after. A period that starts after
+  /// the 15th is mostly in the next month, so it takes that name.
+  ({int year, int month}) get label {
+    if (start.day <= 15) return (year: start.year, month: start.month);
+    final next = DateTime.utc(start.year, start.month + 1);
+    return (year: next.year, month: next.month);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is Period && other.start == start && other.end == end;
+
+  @override
+  int get hashCode => Object.hash(start, end);
+
+  @override
+  String toString() => '$start..$end';
+}
+
+/// Every date in [period] on which something due on [dueDay] falls.
+///
+/// Always worked out from the original due day, never from last month's date,
+/// so the 31st becomes 28 February and returns to 31 March.
+///
+/// An ordinary period gives exactly one date. A longer period, created when the
+/// start day is changed, can give two.
+List<Day> dueDatesIn(Period period, int dueDay, StartDay startDay) {
+  if (dueDay < 1 || dueDay > 31) {
+    throw ArgumentError.value(dueDay, 'dueDay', 'must be 1 to 31');
+  }
+  final start = period.start;
+  final regular = Period.startingIn(start.year, start.month, startDay);
+
+  if (startDay.isLast && period == regular) {
+    // With periods starting on the last day, clamping alone would put some due
+    // days twice in one period and never in the next.
+    if (dueDay == 31) return [start];
+    final next = Day.clamped(start.year, start.month + 1, dueDay);
+    return [next < period.end ? next : period.lastDay];
+  }
+
+  final dates = <Day>[];
+  for (var offset = 0; ; offset++) {
+    if (Day.clamped(start.year, start.month + offset, 1) >= period.end) break;
+    final date = Day.clamped(start.year, start.month + offset, dueDay);
+    if (period.contains(date)) dates.add(date);
+  }
+  return dates;
+}

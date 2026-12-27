@@ -1,0 +1,86 @@
+package io.github.mvrk33.spendlight
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import java.security.KeyStore
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class KeyVaultTest {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val secret = ByteArray(32) { it.toByte() }
+    private lateinit var vault: KeyVault
+
+    @Before
+    fun start() {
+        // These tests erase the vault. Never let them near the real app.
+        check(context.packageName.endsWith(".check")) { "Run with -PcheckApp=true" }
+        vault = KeyVault(context)
+        vault.reset()
+    }
+
+    @After
+    fun finish() {
+        vault.reset()
+    }
+
+    private fun keyStore() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+
+    private fun fileFor(name: String) = File(File(context.noBackupFilesDir, "vault"), "$name.bin")
+
+    private fun codeOf(action: () -> Unit) =
+        assertThrows(KeyVault.VaultException::class.java) { action() }.code
+
+    @Test
+    fun aSecretSurvivesAndIsNotStoredInTheClear() {
+        vault.write("dbkey_a", secret, overwrite = false)
+        assertArrayEquals(secret, KeyVault(context).read("dbkey_a"))
+        val stored = fileFor("dbkey_a").readBytes().toList()
+        assertFalse(stored.windowed(8).any { it == secret.toList().take(8) })
+    }
+
+    @Test
+    fun aMissingSecretIsNullRatherThanAnError() {
+        assertNull(vault.read("dbkey_none"))
+    }
+
+    @Test
+    fun aSecretIsNotReplacedByAccident() {
+        vault.write("dbkey_a", secret, overwrite = false)
+        assertEquals("exists", codeOf { vault.write("dbkey_a", ByteArray(32), overwrite = false) })
+        assertArrayEquals(secret, vault.read("dbkey_a"))
+    }
+
+    @Test
+    fun aLostKeystoreKeyIsReportedAndNeverReplaced() {
+        vault.write("dbkey_a", secret, overwrite = false)
+        val before = fileFor("dbkey_a").readBytes()
+        keyStore().deleteEntry(KeyVault.ALIAS)
+
+        assertEquals("key_lost", codeOf { vault.read("dbkey_a") })
+        assertEquals("key_lost", codeOf { vault.write("pin", secret, overwrite = true) })
+        assertFalse(keyStore().containsAlias(KeyVault.ALIAS))
+        assertArrayEquals(before, fileFor("dbkey_a").readBytes())
+    }
+
+    @Test
+    fun aDamagedOrRenamedSecretIsRefused() {
+        vault.write("dbkey_a", secret, overwrite = false)
+        val bytes = fileFor("dbkey_a").readBytes()
+        fileFor("dbkey_b").writeBytes(bytes)
+        assertEquals("unreadable", codeOf { vault.read("dbkey_b") })
+
+        bytes[bytes.size - 1] = (bytes.last().toInt() xor 1).toByte()
+        fileFor("dbkey_a").writeBytes(bytes)
+        assertEquals("unreadable", codeOf { vault.read("dbkey_a") })
+    }
+}

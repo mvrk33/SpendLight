@@ -1,0 +1,24 @@
+# Testing
+
+| What | Command |
+|---|---|
+| Analysis | `dart analyze lib test tool` |
+| Rules, database and screens | `flutter test` |
+| Android key storage, on a device | `cd android` then `./gradlew app:connectedDebugAndroidTest -PcheckApp=true` |
+| Release build on a device | See below |
+
+## Release build check
+
+Proves on a device that the database is encrypted, a wrong key is refused, and
+how long the password functions take.
+
+```
+flutter build apk --release --target-platform android-x64 -t tool/device_check.dart -P checkApp=true
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+adb logcat -c
+adb shell am start -n io.github.mvrk33.spendlight.check/io.github.mvrk33.spendlight.MainActivity
+adb logcat -s flutter
+```
+
+Use `android-arm64` for a phone. `checkApp` installs a separate app, because
+these checks erase keys. They must never run against the app you really use.
