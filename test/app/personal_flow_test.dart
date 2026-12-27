@@ -13,6 +13,7 @@ import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/ui/colour_math.dart';
 import 'package:spendlight/ui/keypad.dart';
 import 'package:spendlight/ui/limit_tile.dart';
+import 'package:spendlight/ui/nav_bar.dart';
 import 'package:spendlight/ui/palette.dart';
 
 import 'pump_app.dart';
@@ -53,10 +54,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder tab(String name) => find.descendant(
-    of: find.byType(NavigationBar),
-    matching: find.text(name),
-  );
+  Finder tab(String name) =>
+      find.descendant(of: find.byType(NavBar), matching: find.text(name));
 
   Future<String> spend(
     int amount, {
@@ -122,7 +121,7 @@ void main() {
     testWidgets('Month alone keeps Add', (tester) async {
       await settings.changeTabs((_) => const TabLayout([]));
       await open(tester);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(tab('Month'), findsNothing);
       await tapText(tester, 'Add expense');
       expect(find.byType(Keypad), findsOneWidget);
     });
@@ -462,14 +461,13 @@ void main() {
       ) async {
         await settings.changeLook((_) => look);
         await open(tester);
-        final icon = tester.element(find.byIcon(Icons.add));
+        final plus = find.descendant(
+          of: find.byTooltip('Add expense'),
+          matching: find.byType(Icon),
+        );
+        final icon = tester.element(plus);
         final button = tester.widget<Material>(
-          find
-              .ancestor(
-                of: find.byIcon(Icons.add),
-                matching: find.byType(Material),
-              )
-              .first,
+          find.ancestor(of: plus, matching: find.byType(Material)).first,
         );
         expect(button.color, palette(tester).accent);
         expect(

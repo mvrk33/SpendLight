@@ -13,6 +13,7 @@ import '../../state/providers.dart';
 import '../../ui/limit_tile.dart';
 import '../../ui/money_format.dart';
 import '../../ui/move_handle.dart';
+import '../../ui/nav_bar.dart';
 import '../../ui/sheet.dart';
 import 'goal_tile.dart';
 
@@ -146,7 +147,7 @@ class PlanScreen extends ConsumerWidget {
                   summary: data.summary(ref.watch(todayProvider)),
                   format: format,
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: roomBelow(context)),
               ],
             ),
           ),

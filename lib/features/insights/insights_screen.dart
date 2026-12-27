@@ -15,6 +15,7 @@ import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/money_format.dart';
+import '../../ui/nav_bar.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import 'charts.dart';
@@ -130,7 +131,7 @@ class _Charts extends ConsumerWidget {
     final isTrend = months.where((m) => !m.isEmpty).length > 1;
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: EdgeInsets.only(bottom: roomBelow(context)),
       children: [
         if (month.isEmpty)
           Padding(

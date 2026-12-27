@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'cards.dart';
+import 'nav_bar.dart';
 import 'text_styles.dart';
 
 /// What a page or list says while there is nothing on it yet.
@@ -25,7 +26,7 @@ class EmptyState extends StatelessWidget {
     final styles = TextStyles.of(context);
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
+        padding: EdgeInsets.fromLTRB(28, 28, 28, roomBelow(context)),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
           child: Column(

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,6 +47,8 @@ import '../features/settings/tabs_screen.dart';
 import '../state/layout.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import '../ui/app_page.dart';
+import '../ui/nav_bar.dart';
 import '../ui/page_width.dart';
 import '../ui/sheet.dart';
 import '../ui/tab_look.dart';
@@ -57,7 +57,10 @@ GoRouter createRouter() => GoRouter(
   initialLocation: '/month',
   routes: [
     StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => _TabShell(shell: shell),
+      pageBuilder: (context, state, shell) => AppPage(
+        key: state.pageKey,
+        child: _TabShell(shell: shell),
+      ),
       branches: [
         _branch('/month', const MonthScreen()),
         // All of them always exist, and the bar shows the chosen ones. Nothing
@@ -69,111 +72,46 @@ GoRouter createRouter() => GoRouter(
         _branch('/tab/activity', const ActivityScreen()),
       ],
     ),
-    GoRoute(
-      path: '/settings',
-      builder: (context, state) => const PageWidth(child: SettingsScreen()),
-    ),
+    _page('/settings', (_) => const SettingsScreen()),
     // The same pages with a back button, for links from anywhere.
-    GoRoute(
-      path: '/plan',
-      builder: (context, state) => const PageWidth(child: PlanScreen()),
-    ),
-    GoRoute(
-      path: '/insights',
-      builder: (context, state) => const PageWidth(child: InsightsScreen()),
-    ),
-    GoRoute(
-      path: '/bills',
-      builder: (context, state) => const PageWidth(child: BillsScreen()),
-    ),
-    GoRoute(
-      path: '/activity',
-      builder: (context, state) => const PageWidth(child: ActivityScreen()),
-    ),
-    GoRoute(
-      path: '/settings/look',
-      builder: (context, state) => const PageWidth(child: LookScreen()),
+    _page('/plan', (_) => const PlanScreen()),
+    _page('/insights', (_) => const InsightsScreen()),
+    _page('/bills', (_) => const BillsScreen()),
+    _page('/activity', (_) => const ActivityScreen()),
+    _page(
+      '/settings/look',
+      (_) => const LookScreen(),
       routes: [
-        GoRoute(
-          path: 'accent',
-          builder: (context, state) =>
-              const PageWidth(child: ColourScreen(isAccent: true)),
-        ),
-        GoRoute(
-          path: 'background',
-          builder: (context, state) =>
-              const PageWidth(child: ColourScreen(isAccent: false)),
-        ),
+        _page('accent', (_) => const ColourScreen(isAccent: true)),
+        _page('background', (_) => const ColourScreen(isAccent: false)),
       ],
     ),
-    GoRoute(
-      path: '/settings/about',
-      builder: (context, state) => const PageWidth(child: AboutScreen()),
-    ),
-    GoRoute(
-      path: '/settings/tabs',
-      builder: (context, state) => const PageWidth(child: TabsScreen()),
-    ),
-    GoRoute(
-      path: '/settings/month',
-      builder: (context, state) => const PageWidth(child: MonthLayoutScreen()),
-    ),
-    GoRoute(
-      path: '/settings/adding',
-      builder: (context, state) => const PageWidth(child: QuickEntryScreen()),
-    ),
-    GoRoute(
-      path: '/confirm',
-      builder: (context, state) => const PageWidth(child: ConfirmScreen()),
-    ),
-    GoRoute(
-      path: '/settings/lock',
-      builder: (context, state) => const PageWidth(child: LockSettingsScreen()),
-    ),
-    GoRoute(
-      path: '/settings/reminders',
-      builder: (context, state) => const PageWidth(child: RemindersScreen()),
-    ),
+    _page('/settings/about', (_) => const AboutScreen()),
+    _page('/settings/tabs', (_) => const TabsScreen()),
+    _page('/settings/month', (_) => const MonthLayoutScreen()),
+    _page('/settings/adding', (_) => const QuickEntryScreen()),
+    _page('/confirm', (_) => const ConfirmScreen()),
+    _page('/settings/lock', (_) => const LockSettingsScreen()),
+    _page('/settings/reminders', (_) => const RemindersScreen()),
     _sheet(
       '/insights/category/:id',
       (id) => CategoryMonthSheet(categoryId: id == 'none' ? null : id),
     ),
-    GoRoute(
-      path: '/erase',
-      builder: (context, state) => const PageWidth(child: EraseScreen()),
-    ),
-    GoRoute(
-      path: '/files',
-      builder: (context, state) => const PageWidth(child: FilesScreen()),
+    _page('/erase', (_) => const EraseScreen()),
+    _page(
+      '/files',
+      (_) => const FilesScreen(),
       routes: [
-        GoRoute(
-          path: 'backup',
-          builder: (context, state) => const PageWidth(child: BackupScreen()),
-        ),
-        GoRoute(
-          path: 'restore',
-          builder: (context, state) => const PageWidth(child: RestoreScreen()),
-        ),
-        GoRoute(
-          path: 'cloud',
-          builder: (context, state) => const PageWidth(child: CloudScreen()),
-        ),
-        GoRoute(
-          path: 'import',
-          builder: (context, state) => const PageWidth(child: ImportScreen()),
-        ),
+        _page('backup', (_) => const BackupScreen()),
+        _page('restore', (_) => const RestoreScreen()),
+        _page('cloud', (_) => const CloudScreen()),
+        _page('import', (_) => const ImportScreen()),
       ],
     ),
-    GoRoute(
-      path: '/categories',
-      builder: (context, state) => const PageWidth(child: CategoriesScreen()),
-    ),
+    _page('/categories', (_) => const CategoriesScreen()),
     _sheet('/categories/new', (_) => const CategorySheet()),
     _sheet('/categories/item/:id', (id) => CategorySheet(categoryId: id)),
-    GoRoute(
-      path: '/new-month',
-      builder: (context, state) => const PageWidth(child: NewMonthScreen()),
-    ),
+    _page('/new-month', (_) => const NewMonthScreen()),
     _sheet('/goals/new', (_) => const GoalSheet()),
     _sheet('/goals/amount', (_) => const GoalAmountSheet()),
     _sheet('/goals/set-aside', (_) => const SetAsideSheet()),
@@ -181,11 +119,7 @@ GoRouter createRouter() => GoRouter(
       '/goals/take',
       (_) => const GoalMoveSheet(goalId: null, kind: GoalMoveKind.takeOut),
     ),
-    GoRoute(
-      path: '/goals/item/:id',
-      builder: (context, state) =>
-          PageWidth(child: GoalScreen(goalId: state.pathParameters['id']!)),
-    ),
+    _page('/goals/item/:id', (id) => GoalScreen(goalId: id!)),
     _sheet('/goals/item/:id/edit', (id) => GoalSheet(goalId: id)),
     _sheet('/goals/item/:id/end', (id) => EndGoalSheet(goalId: id!)),
     _sheet(
@@ -214,6 +148,19 @@ GoRouter createRouter() => GoRouter(
     _sheet('/breakdown', (_) => const BreakdownSheet()),
     _sheet('/settings/month-start', (_) => const MonthStartSheet()),
   ],
+);
+
+GoRoute _page(
+  String path,
+  Widget Function(String? id) build, {
+  List<RouteBase> routes = const [],
+}) => GoRoute(
+  path: path,
+  routes: routes,
+  pageBuilder: (context, state) => AppPage(
+    key: state.pageKey,
+    child: PageWidth(child: build(state.pathParameters['id'])),
+  ),
 );
 
 GoRoute _sheet(String path, Widget Function(String? id) build) => GoRoute(
@@ -250,112 +197,24 @@ class _TabShell extends ConsumerWidget {
       });
     }
     return Scaffold(
+      // The pages scroll on beneath the bar and learn from the padding how much
+      // of them it covers.
+      extendBody: true,
       body: shell,
-      bottomNavigationBar: _BottomBar(
+      bottomNavigationBar: NavBar(
         isLeftHanded:
             ref.watch(quickEntryProvider).value?.isLeftHanded ?? false,
         selected: selected < 0 ? 0 : selected,
         // Tapping the current tab again returns to its first page.
         onSelected: (index) =>
             shell.goBranch(branches[index], initialLocation: index == selected),
-        destinations: [
-          (Icons.calendar_today_outlined, texts.tabMonth),
-          for (final tab in tabs) (tabIcon(tab), tabName(texts, tab)),
+        onAdd: () => context.push('/entry/new'),
+        tabs: [
+          (icon: const Icon(Icons.speed_rounded), name: texts.tabMonth),
+          for (final tab in tabs)
+            (icon: Icon(tabIcon(tab)), name: tabName(texts, tab)),
         ],
       ),
-    );
-  }
-}
-
-/// The tabs, with Add beside them. Add is an action, not a place, so it is not
-/// a tab.
-class _BottomBar extends StatelessWidget {
-  const _BottomBar({
-    required this.destinations,
-    required this.selected,
-    required this.onSelected,
-    required this.isLeftHanded,
-  });
-
-  final List<(IconData, String)> destinations;
-  final int selected;
-  final ValueChanged<int> onSelected;
-  final bool isLeftHanded;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    final scale = MediaQuery.textScalerOf(context).scale(13) / 13;
-    final count = destinations.length;
-    final slot = (MediaQuery.sizeOf(context).width - 76) / count;
-    void add() => context.push('/entry/new');
-
-    final bar = count < 2
-        ? null
-        : NavigationBar(
-            selectedIndex: selected,
-            onDestinationSelected: onSelected,
-            destinations: [
-              for (final (icon, name) in destinations)
-                NavigationDestination(icon: Icon(icon), label: name),
-            ],
-          );
-    // Alone, or without enough room beside the names of the tabs.
-    if (bar == null || slot < 64 * math.min(scale, 1.3)) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Divider(),
-          SafeArea(
-            top: false,
-            // The tabs keep clear of the edge of the screen themselves.
-            bottom: bar == null,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: add,
-                  icon: const Icon(Icons.add),
-                  label: Text(texts.add),
-                ),
-              ),
-            ),
-          ),
-          ?bar,
-        ],
-      );
-    }
-    final button = SafeArea(
-      top: false,
-      left: isLeftHanded,
-      right: !isLeftHanded,
-      child: Padding(
-        padding: isLeftHanded
-            ? const EdgeInsets.only(left: 16, right: 4)
-            : const EdgeInsets.only(left: 4, right: 16),
-        child: SizedBox.square(
-          dimension: 56,
-          child: IconButton.filled(
-            onPressed: add,
-            icon: const Icon(Icons.add, size: 28),
-            tooltip: texts.add,
-          ),
-        ),
-      ),
-    );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Divider(),
-        Row(
-          children: [
-            if (isLeftHanded) button,
-            Expanded(child: bar),
-            if (!isLeftHanded) button,
-          ],
-        ),
-      ],
     );
   }
 }

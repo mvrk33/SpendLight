@@ -26,6 +26,7 @@ import '../../ui/dates.dart';
 import '../../ui/limit_tile.dart';
 import '../../ui/log_tile.dart';
 import '../../ui/money_format.dart';
+import '../../ui/nav_bar.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import 'carry_sheet.dart';
@@ -190,7 +191,7 @@ class _MonthBodyState extends ConsumerState<_MonthBody> {
           },
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(4, 8, 4, 24),
+            padding: EdgeInsets.fromLTRB(4, 8, 4, roomBelow(context)),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(

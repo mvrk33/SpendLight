@@ -1,13 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'palette.dart';
+import 'surfaces.dart';
+import 'text_styles.dart';
 
 /// Digits, an optional decimal key, and delete (`<`).
+///
+/// Taps between two keys count for the nearer one, so half a gap around the
+/// keys belongs to it as well. 11 at both sides then look like 14.
 class Keypad extends StatelessWidget {
   const Keypad({
     required this.decimal,
     required this.onPress,
     this.eraseOnLeft = false,
+    this.isForPin = false,
+    this.onBiometrics,
     super.key,
   });
 
@@ -19,49 +27,115 @@ class Keypad extends StatelessWidget {
   /// For the left thumb.
   final bool eraseOnLeft;
 
+  /// The larger keys of the lock. Only the digits look like keys there.
+  final bool isForPin;
+
+  /// Shows a fingerprint in the free corner of a PIN pad.
+  final VoidCallback? onBiometrics;
+
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.headlineSmall;
-    Widget key(String value, Widget child) => Expanded(
-      child: InkWell(
-        onTap: onPress == null ? null : () => onPress!(value),
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 52),
-          alignment: Alignment.center,
-          child: child,
-        ),
-      ),
+    final texts = Texts.of(context);
+    final palette = Palette.of(context);
+    final styles = TextStyles.of(context);
+    // The drawing is 844 high. Smaller phones get lower keys, so that there is
+    // room for the rest.
+    final share = MediaQuery.sizeOf(context).height / 844;
+    final gap = isForPin
+        ? 10.0
+        : share < 0.9
+        ? 5.0
+        : 6.0;
+    final height = isForPin
+        ? (70 * share).clamp(56.0, 70.0)
+        : (51 * share).clamp(46.0, 51.0);
+    final color = onPress == null ? palette.quiet : palette.ink;
+    final style = (isForPin ? styles.lockKeypad : styles.keypad).copyWith(
+      color: color,
+    );
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(isForPin ? Radii.lockKey : Radii.key),
     );
 
-    final point = decimal == null
-        ? const Spacer()
-        : key('.', Text(decimal!, style: style));
-    final erase = key(
-      '<',
-      Icon(
-        Icons.backspace_outlined,
-        semanticLabel: Texts.of(context).eraseDigit,
-      ),
-    );
-
-    return Column(
-      children: [
-        for (final row in ['123', '456', '789'])
-          Row(
-            children: [
-              for (final digit in row.split(''))
-                key(digit, Text(digit, style: style)),
-            ],
+    Widget key({
+      required Widget face,
+      required VoidCallback? onTap,
+      String? label,
+      bool isFilled = true,
+    }) => Expanded(
+      child: Semantics(
+        button: true,
+        enabled: onTap != null,
+        label: label,
+        onTap: onTap,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.all(gap / 2),
+            child: Material(
+              color: isFilled ? palette.keyFill : Colors.transparent,
+              shape: shape,
+              child: InkWell(
+                onTap: onTap,
+                customBorder: shape,
+                excludeFromSemantics: true,
+                child: SizedBox(
+                  height: height,
+                  child: Center(
+                    child: label == null ? face : ExcludeSemantics(child: face),
+                  ),
+                ),
+              ),
+            ),
           ),
-        Row(
-          children: [
-            if (eraseOnLeft) erase else point,
-            key('0', Text('0', style: style)),
-            if (eraseOnLeft) point else erase,
-          ],
         ),
-      ],
+      ),
+    );
+
+    Widget typing(String value) => key(
+      face: Text(value == '.' ? decimal! : value, style: style),
+      onTap: onPress == null ? null : () => onPress!(value),
+    );
+
+    final erase = key(
+      face: Icon(Icons.backspace_outlined, size: 24, color: color),
+      onTap: onPress == null ? null : () => onPress!('<'),
+      label: texts.eraseDigit,
+      isFilled: !isForPin,
+    );
+    final other = decimal != null
+        ? typing('.')
+        : onBiometrics != null
+        ? key(
+            face: Icon(Icons.fingerprint, size: 32, color: palette.ink),
+            onTap: onBiometrics,
+            label: texts.useBiometrics,
+            isFilled: false,
+          )
+        : const Spacer();
+
+    return MediaQuery.withClampedTextScaling(
+      // The digits are large already, and the keys keep their height.
+      maxScaleFactor: 1.4,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final row in ['123', '456', '789'])
+            _row([for (final digit in row.split('')) typing(digit)]),
+          _row([
+            if (eraseOnLeft) erase else other,
+            typing('0'),
+            if (eraseOnLeft) other else erase,
+          ]),
+        ],
+      ),
     );
   }
+
+  /// Digits stand in the same order everywhere, also where text runs from right
+  /// to left.
+  Widget _row(List<Widget> keys) =>
+      Row(textDirection: TextDirection.ltr, children: keys);
 }

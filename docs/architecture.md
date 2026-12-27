@@ -38,6 +38,9 @@
   stands in `HeroColours` and takes its colours from there, never from the page.
 - How the app is arranged is read forgivingly: what is unknown or damaged is left
   out. What money is counted by, such as the calendar, is read strictly.
+- Pages scroll on beneath the bar, so each one ends with `roomBelow(context)`
+  free. Pages open as an `AppPage` and sheets as a `SheetPage`, which only fade
+  when the phone asks for less movement.
 - Pages of the bar live under `/tab/`. Only the bar opens those. Everything else
   links to the plain path, which has a back button.
 - A backup is rebuilt in full, in memory, before anything on the phone changes.

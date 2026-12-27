@@ -1,10 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/lock_rules.dart';
 import '../l10n/app_localizations.dart';
 import 'keypad.dart';
+import 'lamp_colours.dart';
 import 'palette.dart';
+import 'surfaces.dart';
 
 /// Enters a PIN. [onEntered] runs once every digit is there, and the digits are
 /// cleared afterwards.
@@ -14,6 +18,8 @@ class PinPad extends StatefulWidget {
     this.message,
     this.spokenMessage,
     this.isEnabled = true,
+    this.onTyped,
+    this.onBiometrics,
     super.key,
   });
 
@@ -26,11 +32,22 @@ class PinPad extends StatefulWidget {
   final String? spokenMessage;
   final bool isEnabled;
 
+  /// How many digits there are, after each change. The lamp of the lock grows
+  /// brighter with them.
+  final ValueChanged<int>? onTyped;
+
+  /// Shows the key for a fingerprint or face.
+  final VoidCallback? onBiometrics;
+
   @override
   State<PinPad> createState() => _PinPadState();
 }
 
-class _PinPadState extends State<PinPad> {
+class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
+  late final _shake = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+  );
   var _pin = '';
   var _isChecking = false;
 
@@ -38,28 +55,41 @@ class _PinPadState extends State<PinPad> {
   /// then, so that the same one is read out again the next time.
   var _isTyping = false;
 
+  @override
+  void dispose() {
+    _shake.dispose();
+    super.dispose();
+  }
+
+  void _change(String pin) {
+    setState(() => _pin = pin);
+    widget.onTyped?.call(pin.length);
+  }
+
   Future<void> _press(String key) async {
     if (key == '<') {
-      if (_pin.isNotEmpty) {
-        setState(() => _pin = _pin.substring(0, _pin.length - 1));
-      }
+      if (_pin.isNotEmpty) _change(_pin.substring(0, _pin.length - 1));
       return;
     }
     HapticFeedback.selectionClick();
-    setState(() {
-      _pin += key;
-      _isTyping = true;
-    });
+    _isTyping = true;
+    _change(_pin + key);
     if (_pin.length < pinLength) return;
     setState(() => _isChecking = true);
     try {
       await widget.onEntered(_pin);
     } finally {
       if (mounted) {
-        setState(() {
-          _pin = '';
-          _isChecking = false;
-          _isTyping = false;
+        _isChecking = false;
+        _isTyping = false;
+        _change('');
+        // The message about it arrives with the next frame.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted &&
+              widget.message != null &&
+              !MediaQuery.disableAnimationsOf(context)) {
+            _shake.forward(from: 0);
+          }
         });
       }
     }
@@ -67,7 +97,6 @@ class _PinPadState extends State<PinPad> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = Palette.of(context);
     final message = _isTyping ? null : widget.message;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -75,46 +104,91 @@ class _PinPadState extends State<PinPad> {
         Semantics(
           liveRegion: true,
           label: Texts.of(context).pinProgress(_pin.length, pinLength),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 16,
-            children: [
-              for (var i = 0; i < pinLength; i++)
-                Container(
-                  width: 14,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: i < _pin.length ? palette.ink : null,
-                    border: Border.all(color: palette.ink, width: 1.5),
-                  ),
-                ),
-            ],
+          child: AnimatedBuilder(
+            animation: _shake,
+            // Three times to and fro, less each time.
+            builder: (context, child) => Transform.translate(
+              offset: Offset(
+                math.sin(_shake.value * 6 * math.pi) * 8 * (1 - _shake.value),
+                0,
+              ),
+              child: child,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 19,
+              children: [
+                for (var i = 0; i < pinLength; i++)
+                  _PinDot(isFilled: i < _pin.length),
+              ],
+            ),
           ),
         ),
         ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
+          constraints: const BoxConstraints(minHeight: 45),
           child: Center(
+            heightFactor: 1,
             child: message == null
                 ? null
-                : Semantics(
-                    liveRegion: true,
-                    label: widget.spokenMessage,
-                    excludeSemantics: widget.spokenMessage != null,
-                    child: Text(
-                      message,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyLarge!
-                          .copyWith(color: palette.over),
+                : Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Semantics(
+                      liveRegion: true,
+                      label: widget.spokenMessage,
+                      excludeSemantics: widget.spokenMessage != null,
+                      child: Text(
+                        message,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyLarge!
+                            .copyWith(color: Palette.of(context).over),
+                      ),
                     ),
                   ),
           ),
         ),
-        Keypad(
-          decimal: null,
-          onPress: widget.isEnabled && !_isChecking ? _press : null,
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 332),
+          child: Keypad(
+            decimal: null,
+            isForPin: true,
+            onPress: widget.isEnabled && !_isChecking ? _press : null,
+            onBiometrics: widget.onBiometrics,
+          ),
         ),
       ],
+    );
+  }
+}
+
+/// One digit of the PIN. In the dark it lights up. The light theme has no warm
+/// light on its pages, so there it is only filled.
+class _PinDot extends StatelessWidget {
+  const _PinDot({required this.isFilled});
+
+  final bool isFilled;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Palette.of(context);
+    final full = palette.isDark ? LockColours.filledDot : palette.ink;
+    final empty = palette.isDark ? LockColours.emptyDot : palette.quiet;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 120),
+      width: 17,
+      height: 17,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isFilled ? full : full.withValues(alpha: 0),
+        border: Border.all(color: isFilled ? full : empty, width: 2),
+        boxShadow: [
+          if (isFilled && palette.isDark)
+            BoxShadow(
+              color: LockColours.dotGlow,
+              blurRadius: blurOf(16),
+              spreadRadius: 3,
+            ),
+        ],
+      ),
     );
   }
 }

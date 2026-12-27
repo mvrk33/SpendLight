@@ -12,6 +12,7 @@ import 'package:spendlight/data/security/key_vault.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
+import 'package:spendlight/ui/nav_bar.dart';
 import 'package:spendlight/ui/palette.dart';
 import 'package:spendlight/ui/pin_pad.dart';
 import 'package:spendlight/ui/theme.dart';
@@ -401,19 +402,19 @@ void main() {
     elapsed += const Duration(seconds: 20).inMilliseconds;
     returnToApp(tester);
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavBar), findsOneWidget);
 
     leaveApp(tester);
     elapsed += const Duration(hours: 1).inMilliseconds;
     returnToApp(tester);
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(NavBar), findsNothing);
 
     await typePin(tester, pin);
     leaveApp(tester);
     boot = 'b';
     returnToApp(tester);
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(NavBar), findsNothing);
   });
 }
