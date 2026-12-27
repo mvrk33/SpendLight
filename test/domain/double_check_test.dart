@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/double_check.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/domain/money.dart';
 import 'package:spendlight/domain/month_rules.dart';
 import 'package:spendlight/domain/spending_history.dart';
 import 'package:spendlight/domain/suggestions.dart';
@@ -190,6 +191,47 @@ void main() {
       );
     });
 
+    test('is not another bill because the nearest may not be asked about', () {
+      final jio = bill('Jio mobile', 500, due: 1);
+      final airtel = bill('Airtel mobile', 500, due: 4);
+      expect(asks(500, [jio, airtel], note: 'mobile'), 'Jio mobile');
+      expect(asks(500, [jio, airtel], note: 'mobile', before: [jio]), isNull);
+      expect(
+        asks(
+          500,
+          [jio, airtel],
+          note: 'mobile',
+          choices: all.sayingNo(SuggestionKind.bills, 'Jio mobile', today),
+        ),
+        isNull,
+      );
+      // The other one was named, so that is clear.
+      expect(
+        asks(500, [jio, airtel], note: 'airtel', before: [jio]),
+        'Airtel mobile',
+      );
+    });
+
+    test('is found in Indian scripts', () {
+      for (final (name, note) in [
+        ('बिजली का बिल', 'बिजली'),
+        ('மின்சாரம்', 'மின்சாரம் '),
+        ('ഇന്റര്\u200Dനെറ്റ്', 'ഇന്റര്നെറ്റ്'),
+        ('ఇంటి అద్దె', 'అద్దె'),
+      ]) {
+        expect(asks(1000, [bill(name, 1000)], note: note), name);
+        expect(asks(1000, [bill(name, 1000)], note: 'दूध'), isNull);
+      }
+    });
+
+    test('works in tiny and in the largest amounts', () {
+      expect(asks(5, [bill('Gym', 5)], note: 'City gym'), 'Gym');
+      expect(asks(6, [bill('Gym', 5)], note: 'City gym'), isNull);
+      const most = maxAmountMinor;
+      expect(asks(most, [bill('Gym', most)], note: 'gym'), 'Gym');
+      expect(asks(most ~/ 2 - 1, [bill('Gym', most)], note: 'gym'), isNull);
+    });
+
     test('is never a bill without an amount or one that is done', () {
       expect(asks(0, [bill('Internet', 0)], note: 'internet'), isNull);
       for (final status in [FixedStatus.paid, FixedStatus.skipped]) {
@@ -286,6 +328,29 @@ void main() {
       expect(found([], bills: [paid(0)], note: 'Gas cylinder'), isNull);
       // The bills of another month.
       expect(found([], bills: [paid(-19)], day: Day(2027, 5, 1)), isNull);
+    });
+
+    test('is said once, about the latest, and before any bill', () {
+      final past = [spent(1000, note: 'Tea'), spent(1000), spent(1000)];
+      final paid = bill('Internet', 1000, status: FixedStatus.paid);
+      expect(
+        found(past, bills: [paid]),
+        isA<AlreadyAdded>().having((a) => a.expense, 'expense', past.first),
+      );
+      expect(
+        found(
+          [spent(1000, note: 'Gas')],
+          bills: [paid],
+          note: 'internet',
+        ),
+        isA<AlreadyPaid>(),
+      );
+    });
+
+    test('is found in Indian scripts, and different notes stay apart', () {
+      final past = [spent(1000, note: 'दूध')];
+      expect(found(past, note: 'दूध!'), isNotNull);
+      expect(found(past, note: 'दही'), isNull);
     });
 
     test('is fine when it often comes twice a day', () {
@@ -395,6 +460,49 @@ void main() {
         ),
         ('Water', older.id),
       );
+    });
+
+    test('does not settle on what is left when a bill may not be asked', () {
+      final power = bill('Electricity', 2500);
+      final water = bill('Water', 2500);
+      final past = [spent(2500)];
+      expect(found([power, water], past, before: [water]), isNull);
+      expect(found([power, bill('Water', 2500, fromGoal: 2500)], past), isNull);
+      expect(
+        found(
+          [power, water],
+          past,
+          choices: all.sayingNo(SuggestionKind.bills, 'Water', today),
+        ),
+        isNull,
+      );
+    });
+
+    test('follows a month that starts on another day', () {
+      final period = Period.containing(today, const StartDay(25));
+      CountedTwice? pairOn(Day now) => countedTwice(
+        MonthInput(period: period, fixed: [bill('Rent', 2500, due: -14)]),
+        history([
+          spent(2500, note: 'rent', day: Day(2027, 3, 29), monthId: period.id),
+        ]),
+        today: now,
+        choices: all,
+      );
+      expect(period.id, '2027-03');
+      expect(pairOn(today)?.bill.id, 'Rent');
+      expect(pairOn(Day(2027, 4, 24)), isNotNull);
+      expect(pairOn(Day(2027, 4, 25)), isNull);
+    });
+
+    test('stays quick with 24,000 expenses, even when all of them fit', () {
+      final many = history([for (var i = 0; i < 24000; i++) spent(2500)]);
+      final bills = [for (var i = 0; i < 20; i++) bill('Bill $i', 2500)];
+      final watch = Stopwatch()..start();
+      expect(
+        countedTwice(month(bills), many, today: today, choices: all),
+        isNull,
+      );
+      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
     });
 
     test('remembers No after a restart, and can be turned off', () {

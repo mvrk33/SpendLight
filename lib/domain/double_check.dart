@@ -29,8 +29,6 @@ FixedItem? openBillFor(
   if (hasGoal || day != today || !month.period.contains(today)) return null;
 
   final hasNote = noteKey(note).isNotEmpty;
-  if (!hasNote && _isCommon(history, amount, today)) return null;
-
   bool fits(FixedItem bill) {
     final late = switch (bill.dueDate) {
       final due? => today.daysSince(due),
@@ -48,24 +46,24 @@ FixedItem? openBillFor(
     };
   }
 
-  final found = <({FixedItem bill, int? away})>[
-    for (final bill in _clearlyOpen(month))
+  // Without a due date only when there is nothing else.
+  const far = 1000;
+  final found = [
+    for (final bill in _open(month))
       if (bill.planned > 0 && fits(bill))
         (
           bill: bill,
           away: switch (bill.dueDate) {
             final due? => today.daysSince(due).abs(),
-            null => null,
+            null => far,
           },
         ),
-  ];
+  ]..sort((a, b) => a.away.compareTo(b.away));
   if (found.isEmpty) return null;
-  // Without a due date only when there is nothing else.
-  const far = 1000;
-  found.sort((a, b) => (a.away ?? far).compareTo(b.away ?? far));
   if (found.length > 1 && found[0].away == found[1].away) return null;
+  if (!hasNote && _isCommon(history, amount, today)) return null;
   final bill = found.first.bill;
-  return choices.saidNo(SuggestionKind.bills, bill.id) ? null : bill;
+  return _mayAsk(month, choices, bill) ? bill : null;
 }
 
 /// What a new expense seems to repeat.
@@ -147,32 +145,33 @@ CountedTwice? countedTwice(
   if (!choices.wants(SuggestionKind.bills)) return null;
   if (!month.period.contains(today)) return null;
 
-  final expenses = [
+  final open = _open(month).toList();
+  final pairs = [
     for (final expense in history.newestFirst)
       if (expense.monthId == month.period.id &&
           expense.fromGoal == 0 &&
           !expense.hasMoneyBack)
-        expense,
-  ];
-  final pairs = <CountedTwice>[
-    for (final bill in _clearlyOpen(month))
-      if (bill.fromGoal == 0)
-        for (final expense in expenses)
+        for (final bill in open)
           if (_isPaymentOf(bill, expense))
             CountedTwice(bill: bill, expense: expense),
   ];
-  CountedTwice? latest;
-  for (final pair in pairs) {
-    final isOnly = !pairs.any(
-      (other) =>
-          !identical(other, pair) &&
-          (other.bill.id == pair.bill.id ||
-              other.expense.id == pair.expense.id),
-    );
-    if (!isOnly || choices.saidNo(SuggestionKind.bills, pair.bill.id)) continue;
-    if (latest == null || pair.expense.day > latest.expense.day) latest = pair;
+  // How many others each bill and each expense fits, by ID.
+  final fits = <String, int>{};
+  for (final CountedTwice(:bill, :expense) in pairs) {
+    for (final id in [bill.id, expense.id]) {
+      fits[id] = (fits[id] ?? 0) + 1;
+    }
   }
-  return latest;
+  for (final pair in pairs) {
+    final CountedTwice(:bill, :expense) = pair;
+    if (fits[bill.id] == 1 &&
+        fits[expense.id] == 1 &&
+        bill.fromGoal == 0 &&
+        _mayAsk(month, choices, bill)) {
+      return pair;
+    }
+  }
+  return null;
 }
 
 bool _isPaymentOf(FixedItem bill, PastExpense expense) {
@@ -182,18 +181,24 @@ bool _isPaymentOf(FixedItem bill, PastExpense expense) {
       _isSameThing(bill, expense.key, expense.categoryId);
 }
 
-/// Open bills, without those that are also open in the month before. Nobody can
-/// tell which of the two months was paid, and the wrong one would be worse than
-/// saying nothing.
-Iterable<FixedItem> _clearlyOpen(MonthInput month) {
-  final before = {
-    for (final bill in month.previous?.fixed ?? const <FixedItem>[])
-      if (bill.status == FixedStatus.open) ?bill.seriesId,
-  };
-  return month.fixed.where(
-    (bill) =>
-        bill.status == FixedStatus.open && !before.contains(bill.seriesId),
-  );
+Iterable<FixedItem> _open(MonthInput month) =>
+    month.fixed.where((bill) => bill.status == FixedStatus.open);
+
+/// Not after a No, and not when the bill is also open in the month before.
+/// Nobody can tell which of the two months was paid, and the wrong one would
+/// be worse than saying nothing.
+///
+/// Ask this last. A bill that may not be asked about can still be the one that
+/// was paid, so it must not make another one look certain.
+bool _mayAsk(MonthInput month, SuggestionChoices choices, FixedItem bill) {
+  final series = bill.seriesId;
+  final before = month.previous?.fixed ?? const <FixedItem>[];
+  return !choices.saidNo(SuggestionKind.bills, bill.id) &&
+      (series == null ||
+          !before.any(
+            (item) =>
+                item.seriesId == series && item.status == FixedStatus.open,
+          ));
 }
 
 /// By name, or by category when there is no note to go by.
@@ -206,16 +211,16 @@ bool _isClose(int amount, int planned) =>
     (amount - planned).abs() * 10 <= planned;
 
 /// An amount that is spent now and then says nothing about a bill.
-bool _isCommon(SpendingHistory history, int amount, Day today) {
-  var count = 0;
-  for (final expense in history.newestFirst) {
-    final age = today.daysSince(expense.day);
-    if (age >= 0 && age < 90 && expense.amount == amount && ++count == 2) {
-      return true;
-    }
-  }
-  return false;
-}
+bool _isCommon(SpendingHistory history, int amount, Day today) =>
+    history.newestFirst
+        .where((expense) {
+          if (expense.amount != amount) return false;
+          final age = today.daysSince(expense.day);
+          return age >= 0 && age < 90;
+        })
+        .take(2)
+        .length ==
+    2;
 
 /// Two equal bus fares a day are normal for some.
 bool _isOftenTwice(
@@ -227,9 +232,9 @@ bool _isOftenTwice(
   final once = <Day>{};
   final twice = <Day>{};
   for (final expense in history.newestFirst) {
-    if (expense.day == day ||
-        expense.amount != amount ||
-        expense.categoryId != categoryId) {
+    if (expense.amount != amount ||
+        expense.categoryId != categoryId ||
+        expense.day == day) {
       continue;
     }
     if (!once.add(expense.day)) twice.add(expense.day);
