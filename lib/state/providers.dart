@@ -132,6 +132,9 @@ final ledgerStoreProvider = Provider(
   (ref) => LedgerStore(ref.watch(databaseProvider)),
 );
 
+/// The time now, for what depends on the time of day. Tests can set it.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 /// The current day. Changes at midnight, and is checked again whenever the app
 /// comes back, because timers stand still while the phone sleeps and the clock
 /// can jump when travelling.
@@ -152,7 +155,7 @@ class TodayNotifier extends Notifier<Day> {
   }
 
   @visibleForTesting
-  DateTime clock() => DateTime.now();
+  DateTime clock() => ref.read(clockProvider)();
 }
 
 final deviceLocaleProvider = Provider<Locale>((ref) {

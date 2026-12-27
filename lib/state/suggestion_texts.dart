@@ -1,0 +1,295 @@
+/// Puts suggestions into words, so that every page says the same.
+library;
+
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/db/app_database.dart';
+import '../data/stores/activity_store.dart';
+import '../domain/bill_habits.dart';
+import '../domain/calendar.dart';
+import '../domain/double_check.dart';
+import '../domain/month_range.dart';
+import '../domain/note_key.dart';
+import '../domain/note_memory.dart';
+import '../domain/suggestions.dart';
+import '../domain/usual_expenses.dart';
+import '../domain/what_it_leaves.dart';
+import '../domain/yearly_costs.dart';
+import '../l10n/app_localizations.dart';
+import '../ui/category_look.dart';
+import '../ui/dates.dart';
+import '../ui/money_format.dart';
+import 'entry_hints.dart';
+import 'month_hints.dart';
+import 'suggestions.dart';
+
+String _nameOf(Texts texts, CategoryRow? category) =>
+    categoryName(texts, name: category?.name, builtIn: category?.builtIn);
+
+String _monthOf(BuildContext context, int month) =>
+    DateFormat.MMMM(Localizations.localeOf(context).toString())
+        .format(DateTime.utc(2000, month));
+
+/// The switch for [kind].
+String kindName(Texts texts, SuggestionKind kind) => switch (kind) {
+  SuggestionKind.usual => texts.suggestUsual,
+  SuggestionKind.notes => texts.suggestNotes,
+  SuggestionKind.bills => texts.suggestBills,
+  SuggestionKind.twice => texts.suggestTwice,
+  SuggestionKind.leaves => texts.suggestLeaves,
+  SuggestionKind.range => texts.suggestRange,
+  SuggestionKind.monthly => texts.suggestMonthly,
+  SuggestionKind.amounts => texts.suggestAmounts,
+  SuggestionKind.yearly => texts.suggestYearly,
+};
+
+// Adding an expense
+
+/// What a screen reader says for the close button of the row.
+String stopLabel(Texts texts, EntryHint hint) => switch (hint) {
+  NotesHint() => texts.stopNotes,
+  BillHint() => texts.stopBills,
+  CategoryHint() => texts.stopCategories,
+  UsualHint() => texts.stopUsual,
+};
+
+/// "Chai ₹20", or "Petrol" when no amount is filled in.
+String usualLabel(Texts texts, UsualChip chip, MoneyFormat format) {
+  final UsualExpense(:label, :amount) = chip.usual;
+  final name = label.isEmpty ? _nameOf(texts, chip.category) : label;
+  return amount == null || format.isHidden
+      ? name
+      : texts.usualWithAmount(name, format(amount));
+}
+
+String usualReason(Texts texts, UsualExpense usual) =>
+    texts.usualReason(usual.days, UsualExpense.lookBack);
+
+/// Stands beside "Tick Internet".
+String billHintText(BuildContext context, FixedItemRow bill) {
+  final texts = Texts.of(context);
+  return switch (bill.dueDate) {
+    final due? => texts.billTickHint(shortDate(context, due)),
+    null => texts.billTickHintNoDate,
+  };
+}
+
+/// Why a category is suggested.
+String rememberedText(Texts texts, CategoryHint hint) {
+  final RememberedCategory(:reason, :about, :times) = hint.remembered;
+  final category = _nameOf(texts, hint.category);
+  return switch (reason) {
+    MemoryReason.always => texts.noteWasAlways(about, category, times),
+    MemoryReason.mostly => texts.noteWasMostly(about, category),
+    MemoryReason.word => texts.noteWord(about),
+  };
+}
+
+/// Takes the place of the title. [goal] is the name of the goal that pays.
+String leavesText(
+  Texts texts,
+  WhatItLeaves leaves,
+  MoneyFormat format, {
+  String? goal,
+}) => switch (leaves) {
+  WhatItLeaves(kind: Leaves.goalPays) when goal != null => texts.leavesGoalPays(
+    goal,
+  ),
+  WhatItLeaves(kind: Leaves.tooMuch, :final over) => texts.leavesTooMuch(
+    format(over),
+  ),
+  WhatItLeaves(:final left, perDay: final perDay?) => texts.leavesPerDay(
+    format(left),
+    format.roughly(perDay),
+  ),
+  WhatItLeaves(:final left) => texts.leaves(format(left)),
+};
+
+/// Goes on from [saved], such as "₹450 for Groceries saved".
+String repeatedText(
+  BuildContext context,
+  AlreadyThere there,
+  MoneyFormat format, {
+  required String saved,
+}) {
+  final texts = Texts.of(context);
+  switch (there) {
+    case AlreadyAdded(:final expense):
+      final minute = expense.minuteOfDay;
+      if (minute == null) return texts.savedAlreadyThere(saved);
+      final time = TimeOfDay(hour: minute ~/ 60, minute: minute % 60);
+      return texts.savedAlsoAt(saved, time.format(context));
+    case AlreadyPaid(:final bill):
+      return texts.savedBillPaid(saved, bill.name, format(bill.cost));
+  }
+}
+
+/// After an expense got another category.
+String moreToMoveText(
+  Texts texts,
+  MoreToMove more,
+  Map<String, CategoryRow> categories,
+) => texts.movedMore(
+  _nameOf(texts, categories[more.to]),
+  more.ids.length,
+  more.note,
+  _nameOf(texts, categories[more.from]),
+);
+
+// Month
+
+/// The words of a card. [done] is what the message says after [yes], and null
+/// when [yes] only opens the Add goal sheet.
+typedef CardWords = ({String title, String reason, String yes, String? done});
+
+CardWords cardWords(BuildContext context, MonthCard card, MoneyFormat format) {
+  final texts = Texts.of(context);
+  switch (card) {
+    case CountedTwiceCard(
+      pair: CountedTwice(:final bill, :final expense),
+      :final category,
+    ):
+      // "The Internet bill bill" would be one too many.
+      final saysBill = noteKey(bill.name)
+          .split(' ')
+          .any(const {'bill', 'bills'}.contains);
+      final say = saysBill ? texts.countedTwiceBill : texts.countedTwice;
+      return (
+        title: say(
+          format(expense.amount),
+          _nameOf(texts, category),
+          shortDate(context, expense.day),
+          bill.name,
+        ),
+        reason: texts.countedTwiceReason(format(bill.planned)),
+        yes: texts.countedTwiceYes,
+        done: texts.countedTwiceDone(bill.name),
+      );
+    case MonthlyCard(:final expense):
+      return (
+        title: texts.monthly(
+          expense.label,
+          format(expense.amount),
+          '${expense.dueDay}',
+        ),
+        reason: texts.monthlyReason,
+        yes: texts.monthlyYes,
+        done: texts.monthlyDone(expense.label),
+      );
+    case YearlyCard(:final cost):
+      return (
+        title: texts.yearlyPaid(cost.name, format(cost.amount)),
+        reason: texts.yearlyPaidReason,
+        yes: texts.yearlySave,
+        done: null,
+      );
+  }
+}
+
+/// The line under the daily figure.
+String rangeText(Texts texts, MonthRange range, MoneyFormat format) {
+  final MonthRange(:low, :high, :months) = range;
+  final ends = low >= 0
+      ? texts.rangeLeft(format(low), format(high))
+      : high >= 0
+      ? texts.rangeOverToLeft(format(-low), format(high))
+      : texts.rangeOver(format(-high), format(-low));
+  return range.areLatest
+      ? texts.rangeLatest(months, ends)
+      : texts.rangeEarlier(months, ends);
+}
+
+/// Where the range comes from, for the sheet behind the line.
+List<String> rangeDetails(Texts texts, MonthRange range, MoneyFormat format) =>
+    [
+      texts.rangeSpent(
+        range.days,
+        format(range.leastSpent),
+        format(range.mostSpent),
+      ),
+      if (range.goalsToCome > 0) texts.rangeGoals(format(range.goalsToCome)),
+    ];
+
+// Setting up a month
+
+/// The chip under a bill, and the reason below it. The amount that was paid in
+/// the month being copied says why in the chip itself.
+({String chip, String? reason}) betterAmountText(
+  BuildContext context,
+  BetterAmount better,
+  MoneyFormat format, {
+  required Period to,
+}) {
+  final texts = Texts.of(context);
+  final amount = format(better.amount);
+  return switch (better.reason) {
+    AmountReason.lastPaid => (chip: texts.useActual(amount), reason: null),
+    AmountReason.sameTwice => (
+      chip: texts.useAmount(amount),
+      reason: texts.amountSameTwice,
+    ),
+    AmountReason.season => (
+      chip: texts.useAmount(amount),
+      reason: texts.amountSeason(shortMonthName(context, to)),
+    ),
+    AmountReason.middle => (
+      chip: texts.useAmount(amount),
+      reason: texts.amountMiddle(
+        format(better.outOf[0]),
+        format(better.outOf[1]),
+        format(better.outOf[2]),
+      ),
+    ),
+  };
+}
+
+// Plan
+
+/// A row of "Coming up".
+({String title, String reason}) comingUpText(
+  BuildContext context,
+  YearlyCost cost,
+  MoneyFormat format, {
+  required Day today,
+}) {
+  final texts = Texts.of(context);
+  final month = _monthOf(context, cost.paidOn.month);
+  final date = shortDate(context, cost.next(today));
+  final amount = format(cost.amount);
+  // Seen from November, last January was not last year.
+  final isThisYear = cost.paidOn.year == today.year;
+  return (
+    title: isThisYear
+        ? texts.comingThisYear(cost.name, date, amount)
+        : texts.coming(cost.name, date, amount),
+    reason: cost.years > 1
+        ? texts.comingReasonTwice(month)
+        : isThisYear
+        ? texts.comingReasonThisYear(month)
+        : texts.comingReason(month),
+  );
+}
+
+// Activity
+
+/// Above the results of a search for [text].
+String foundText(
+  BuildContext context,
+  ActivityFound found,
+  MoneyFormat format, {
+  required String text,
+  required Day today,
+}) {
+  final texts = Texts.of(context);
+  if (found.count == 0) return texts.searchNothing(text.trim());
+  final count = texts.searchFound(found.count);
+  final last = found.lastTime;
+  if (last == null) return count;
+  final date = last.day.year == today.year
+      ? shortDate(context, last.day)
+      : fullDate(context, last.day);
+  return format.isHidden
+      ? texts.searchLastNoAmount(count, date)
+      : texts.searchLast(count, date, format(last.amount));
+}

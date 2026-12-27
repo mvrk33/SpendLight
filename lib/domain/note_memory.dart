@@ -5,6 +5,7 @@ import 'calendar.dart';
 import 'note_key.dart';
 import 'spending_history.dart';
 import 'starter_words.dart';
+import 'suggestions.dart';
 
 enum MemoryReason {
   /// The same note was there every time.
@@ -33,6 +34,9 @@ final class RememberedCategory {
 
   /// How often in a row, for [MemoryReason.always].
   final int times;
+
+  /// What a No to it is stored under, with [SuggestionKind.notes].
+  String get key => '${noteKey(about)} $categoryId';
 }
 
 const _completionDays = 180;

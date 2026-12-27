@@ -33,6 +33,44 @@ enum SuggestionKind {
   yearly,
 }
 
+/// The kinds that may ask something on the Month screen, the most important
+/// first.
+const cardKinds = [
+  SuggestionKind.bills,
+  SuggestionKind.monthly,
+  SuggestionKind.yearly,
+];
+
+/// The one question for the Month screen, or null. Each of [offers] looks for
+/// something of its kind, and is asked only when its turn comes.
+///
+/// [hasOtherRow] tells whether the screen already asks for something else, such
+/// as a decision about last month's money. [hasAnsweredBill] tells whether a
+/// question about a bill was answered since the app was last opened. Another
+/// one right after it would appear under the thumb.
+T? firstSuggestion<T extends Object>(
+  Map<SuggestionKind, T? Function()> offers, {
+  required SuggestionChoices choices,
+  required Day today,
+  required bool isCurrentMonth,
+  required bool needsSetup,
+  required bool hasOtherRow,
+  required bool hasAnsweredBill,
+}) {
+  if (!isCurrentMonth || needsSetup || hasAnsweredBill) return null;
+  for (final kind in cardKinds) {
+    if (!choices.wants(kind)) continue;
+    // A bill that is counted twice makes the main number wrong, so it never
+    // waits. It may even be why the month looks overspent.
+    if (kind != SuggestionKind.bills &&
+        (hasOtherRow || choices.answeredOn == today)) {
+      continue;
+    }
+    if (offers[kind]?.call() case final found?) return found;
+  }
+  return null;
+}
+
 final class SuggestionChoices {
   const SuggestionChoices({
     this.off = const {},
@@ -100,8 +138,9 @@ final class SuggestionChoices {
         answeredOn: answeredOn,
       );
 
-  SuggestionChoices answered(Day today) =>
-      SuggestionChoices(off: off, no: no, answeredOn: today);
+  /// Null takes an answer back.
+  SuggestionChoices answered(Day? on) =>
+      SuggestionChoices(off: off, no: no, answeredOn: on);
 
   /// Asks again about everything.
   SuggestionChoices get afresh => SuggestionChoices(off: off);

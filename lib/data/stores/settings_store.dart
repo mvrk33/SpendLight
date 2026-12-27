@@ -81,6 +81,14 @@ class SettingsStore {
   Stream<SuggestionChoices> watchSuggestions() =>
       _watchKindly(_suggestions).map(SuggestionChoices.fromStored);
 
+  /// Asked for directly, for what happens as a page closes.
+  Future<SuggestionChoices> suggestions() async {
+    final row = await (_db.select(
+      _db.settings,
+    )..where((row) => row.key.equals(_suggestions))).getSingleOrNull();
+    return SuggestionChoices.fromStored(_decodeOrNull(row?.value));
+  }
+
   Future<void> changeSuggestions(
     Day today,
     SuggestionChoices Function(SuggestionChoices choices) change,
@@ -111,7 +119,10 @@ class SettingsStore {
   Stream<Object?> _watchKindly(String key) =>
       (_db.select(_db.settings)..where((row) => row.key.equals(key)))
           .watchSingleOrNull()
-          .map((row) => _decodeOrNull(row?.value));
+          .map((row) => row?.value)
+          // Every change to any setting comes by here.
+          .distinct()
+          .map(_decodeOrNull);
 
   /// Null until the user has chosen one.
   Stream<String?> watchCurrency() =>

@@ -248,6 +248,7 @@ Future<FakeOpen> pumpApp(
   CloudConfig? cloud,
   FakeGoogleAccount? account,
   SteadyClock? steadyClock,
+  DateTime Function()? clock,
   Size size = const Size(1080, 2400),
 }) async {
   tester.platformDispatcher
@@ -290,6 +291,7 @@ Future<FakeOpen> pumpApp(
           cloud == null ? null : account ?? FakeGoogleAccount(),
         ),
         todayProvider.overrideWith(FixedToday.new),
+        if (clock != null) clockProvider.overrideWithValue(clock),
         deviceLocaleProvider.overrideWithValue(locale),
       ],
       child: const SpendlightApp(),

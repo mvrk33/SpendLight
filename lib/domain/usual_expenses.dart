@@ -37,13 +37,15 @@ const _freshFor = 21;
 const _near = 90;
 
 /// The things to offer for [day], the likeliest first. [offered] holds the
-/// categories that may be suggested, and [minute] is the time of day now.
+/// categories that may be suggested, [minute] is the time of day now, and
+/// [isHidden] tells which keys were turned down.
 List<UsualExpense> usualExpenses(
   SpendingHistory history, {
   required Day today,
   required Day day,
   required int minute,
   required Set<String> offered,
+  bool Function(String key)? isHidden,
 }) {
   final groups = <String, List<PastExpense>>{};
   for (final expense in history.newestFirst) {
@@ -61,6 +63,7 @@ List<UsualExpense> usualExpenses(
     final latest = group.first;
     // The latest one decides, so that one correction counts at once.
     if (!offered.contains(latest.categoryId)) continue;
+    if (isHidden?.call(key) ?? false) continue;
     final perDay = <Day, int>{};
     for (final expense in group) {
       perDay[expense.day] = (perDay[expense.day] ?? 0) + 1;
