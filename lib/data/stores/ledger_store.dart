@@ -8,6 +8,7 @@ import '../../domain/copy_plan.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
 import '../../domain/reminder_plan.dart';
+import '../../domain/what_it_leaves.dart' as rules;
 import '../db/app_database.dart';
 import '../db/reloading.dart';
 import '../db/tables.dart' show nowMillis;
@@ -136,17 +137,49 @@ final class MonthData {
   /// again, and a long row of months would be added up over and over.
   late final int _left = summary(period.start).left;
 
-  /// With [adding], [carryIn] and [setAside], shows what the month would look like before
-  /// anything is saved.
+  /// With [adding], [carryIn], [setAside] and [trying], shows what the month
+  /// would look like before anything is saved.
   MonthSummary summary(
     Day today, {
     List<FixedItem> adding = const [],
     int? carryIn,
     int setAside = 0,
+    Entry? trying,
   }) => MonthSummary.of(
-    input(adding: adding, carryIn: carryIn, setAside: setAside),
+    input(adding: adding, carryIn: carryIn, setAside: setAside, trying: trying),
     today: today,
   );
+
+  /// What an expense that is still being typed would leave, or null when
+  /// nothing should be said. [at] is the time now, in UTC milliseconds.
+  rules.WhatItLeaves? whatItLeaves({
+    required int amount,
+    required Day day,
+    required Day today,
+    required int at,
+    int fromGoal = 0,
+    String? categoryId,
+  }) {
+    if (amount <= 0 || needsSetup) return null;
+    // Only a part of a card bill is saved, and the app asks how much later.
+    if (categories[categoryId]?.builtIn == 'cardBill') return null;
+    final expense = Entry(
+      id: '',
+      kind: EntryKind.expense,
+      amount: amount,
+      day: day,
+      fromGoal: fromGoal,
+      categoryId: categoryId,
+      bucket: _bucketOf(categoryId),
+      recordedAt: at,
+    );
+    return rules.whatItLeaves(
+      before: input(),
+      after: input(trying: expense),
+      expense: expense,
+      today: today,
+    );
+  }
 
   List<FixedItem> _fixedItems(Set<String> alsoPaid) => [
     for (final item in fixed)
@@ -171,6 +204,7 @@ final class MonthData {
     int setAside = 0,
     Set<String> alsoPaid = const {},
     bool salaryArrived = false,
+    Entry? trying,
   }) => MonthInput(
     period: period,
     salary: salary,
@@ -198,6 +232,7 @@ final class MonthData {
     },
     fixed: [...adding, ..._fixedItems(alsoPaid)],
     entries: [
+      ?trying,
       for (final entry in entries)
         Entry(
           id: entry.id,
