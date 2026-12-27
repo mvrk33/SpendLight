@@ -20,8 +20,6 @@ import '../../ui/tab_look.dart';
 import '../../ui/text_styles.dart';
 import 'arranging.dart';
 
-export 'arranging.dart' show UsualLayoutButton;
-
 /// Which pages stand at the bottom of the app.
 class TabsScreen extends ConsumerStatefulWidget {
   const TabsScreen({super.key});

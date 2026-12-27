@@ -1,149 +1,393 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/db/app_database.dart';
 import '../../domain/layout_prefs.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/layout.dart';
 import '../../state/providers.dart';
+import '../../ui/cards.dart';
+import '../../ui/category_look.dart';
+import '../../ui/hero_page.dart';
+import '../../ui/icons.dart';
+import '../../ui/list_row.dart';
+import '../../ui/palette.dart';
+import '../../ui/section_header.dart';
 import '../../ui/sheet.dart';
-import 'tabs_screen.dart';
+import '../../ui/surfaces.dart';
+import '../../ui/text_styles.dart';
+import 'arranging.dart';
 
-/// How the sheet for a new expense looks and saves.
+/// How the page for a new expense looks and saves.
 class QuickEntryScreen extends ConsumerWidget {
   const QuickEntryScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
+    final styles = TextStyles.of(context);
     final prefs = ref.watch(quickEntryProvider).value ?? const QuickEntry();
+    final categories = ref.watch(categoriesProvider).value ?? const [];
     final store = ref.read(settingsStoreProvider);
+    // Upright, whichever way the phone is held now.
+    final width = categoriesWidth(MediaQuery.sizeOf(context).shortestSide);
     final most = mostColumns(
-      // As wide as the sheet, less its edges.
-      width: MediaQuery.sizeOf(context).width - 32,
+      width: width,
       scale: MediaQuery.textScalerOf(context).scale(13) / 13,
     );
-    Widget title(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Semantics(
-        header: true,
-        child: Text(text, style: styles.titleMedium),
+    final columns = prefs.columns.clamp(2, most);
+
+    void change(QuickEntry Function(QuickEntry now) change) =>
+        store.changeQuickEntry(change);
+
+    Widget saving(String name, {required bool hasButton}) => Semantics(
+      inMutuallyExclusiveGroup: true,
+      selected: prefs.hasSaveButton == hasButton,
+      child: ListRow(
+        title: name,
+        minHeight: 50,
+        padding: const EdgeInsetsDirectional.only(start: 17, end: 15),
+        trailing: SizedBox(
+          width: 22,
+          child: prefs.hasSaveButton == hasButton
+              ? LineIcon(
+                  AppIcon.check,
+                  size: 22,
+                  stroke: 2.4,
+                  color: Palette.of(context).link,
+                )
+              : null,
+        ),
+        onTap: () => change((now) => now.change(hasSaveButton: hasButton)),
       ),
     );
-    Widget toggle(
-      String name,
-      bool value,
-      QuickEntry Function(QuickEntry now, bool on) change, {
-      String? hint,
-    }) => SwitchListTile(
-      value: value,
-      onChanged: (on) => store.changeQuickEntry((now) => change(now, on)),
-      title: Text(name, style: styles.bodyLarge),
-      subtitle: hint == null ? null : Text(hint, style: styles.labelMedium),
-    );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(texts.quickEntry)),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          title(texts.quickEntrySaving),
-          RadioGroup<bool>(
-            groupValue: prefs.hasSaveButton,
-            onChanged: (has) =>
-                store.changeQuickEntry((now) => now.change(hasSaveButton: has)),
-            child: Column(
+    return HeroPage(
+      title: texts.quickEntry,
+      space: 26,
+      hero: _Preview(prefs: prefs, columns: columns, categories: categories),
+      slivers: [
+        SliverList.list(
+          children: [
+            GroupTitle(texts.quickEntrySaving),
+            GroupedList(
+              lineStart: 17,
               children: [
-                RadioListTile(
-                  value: false,
-                  title: Text(texts.quickEntryTap, style: styles.bodyLarge),
+                saving(texts.quickEntryTap, hasButton: false),
+                saving(texts.quickEntryButton, hasButton: true),
+              ],
+            ),
+            GroupTitle(texts.categories),
+            GroupedList(
+              lineStart: 17,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(17, 13, 17, 13),
+                  child: most < 3
+                      ? Text(texts.quickEntryTwoFit, style: styles.label)
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 9,
+                          children: [
+                            Text(
+                              texts.quickEntryColumns,
+                              style: styles.settingTitle,
+                            ),
+                            _Columns(
+                              most: most,
+                              chosen: columns,
+                              onChosen: (count) =>
+                                  change((now) => now.change(columns: count)),
+                            ),
+                          ],
+                        ),
                 ),
-                RadioListTile(
-                  value: true,
-                  title: Text(texts.quickEntryButton, style: styles.bodyLarge),
+                SettingRow(
+                  icon: AppIcon.grid,
+                  title: texts.quickEntryOrder,
+                  onTap: () => context.push('/categories'),
                 ),
               ],
             ),
-          ),
-          title(texts.categories),
-          if (most < 3)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(texts.quickEntryTwoFit, style: styles.bodyMedium),
-            )
-          else ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(texts.quickEntryColumns, style: styles.bodyMedium),
+            GroupTitle(texts.quickEntryFields),
+            GroupedList(
+              lineStart: GroupedList.settingLine,
+              children: [
+                SwitchRow(
+                  icon: AppIcon.calendar,
+                  title: texts.date,
+                  isOn: prefs.hasDate,
+                  onChanged: (on) => change((now) => now.change(hasDate: on)),
+                ),
+                SwitchRow(
+                  icon: AppIcon.pencil,
+                  title: texts.note,
+                  isOn: prefs.hasNote,
+                  onChanged: (on) => change((now) => now.change(hasNote: on)),
+                ),
+                SwitchRow(
+                  icon: AppIcon.flag,
+                  title: texts.payFromGoal,
+                  isOn: prefs.hasGoal,
+                  onChanged: (on) => change((now) => now.change(hasGoal: on)),
+                ),
+              ],
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Wrap(
-                spacing: 8,
-                children: [
-                  for (final count in QuickEntry.columnChoices)
-                    if (count <= most)
-                      ChoiceChip(
-                        label: Text('$count'),
-                        selected: count == (prefs.columns.clamp(2, most)),
-                        showCheckmark: false,
-                        onSelected: (_) => store.changeQuickEntry(
-                          (now) => now.change(columns: count),
-                        ),
-                      ),
-                ],
-              ),
+              padding: const EdgeInsets.fromLTRB(24, 9, 24, 0),
+              child: Text(texts.quickEntryFieldsHint, style: styles.rowDetail),
+            ),
+            GroupTitle(texts.quickEntryHand),
+            GroupedList(
+              children: [
+                SwitchRow(
+                  icon: AppIcon.backspace,
+                  title: texts.leftHanded,
+                  details: texts.leftHandedHint,
+                  isOn: prefs.isLeftHanded,
+                  onChanged: (on) =>
+                      change((now) => now.change(isLeftHanded: on)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            UsualLayoutButton(
+              onPressed: prefs == const QuickEntry()
+                  ? null
+                  : () {
+                      final before = prefs;
+                      change((_) => const QuickEntry());
+                      showUndo(
+                        ScaffoldMessenger.of(context),
+                        texts,
+                        texts.layoutReset,
+                        () => store.changeQuickEntry((_) => before),
+                      );
+                    },
             ),
           ],
-          ListTile(
-            onTap: () => context.push('/categories'),
-            title: Text(texts.quickEntryOrder, style: styles.bodyLarge),
-            trailing: const Icon(Icons.chevron_right),
+        ),
+      ],
+    );
+  }
+}
+
+/// How many categories stand side by side.
+class _Columns extends StatelessWidget {
+  const _Columns({
+    required this.most,
+    required this.chosen,
+    required this.onChosen,
+  });
+
+  final int most;
+  final int chosen;
+  final ValueChanged<int> onChosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final palette = Palette.of(context);
+    final styles = TextStyles.of(context);
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 150);
+    return Material(
+      color: palette.field,
+      shape: const StadiumBorder(),
+      child: Row(
+        children: [
+          for (final count in QuickEntry.columnChoices)
+            if (count <= most)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: count == chosen,
+                  inMutuallyExclusiveGroup: true,
+                  label: texts.sideBySide(count),
+                  child: InkWell(
+                    onTap: () => onChosen(count),
+                    customBorder: const StadiumBorder(),
+                    child: AnimatedContainer(
+                      duration: duration,
+                      constraints: const BoxConstraints(minHeight: 48),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.all(4),
+                      decoration: ShapeDecoration(
+                        color: palette.chosen.withValues(
+                          alpha: count == chosen ? 1 : 0,
+                        ),
+                        shape: StadiumBorder(
+                          side: BorderSide(
+                            // Leaves the field to be seen around it.
+                            color: palette.field.withValues(alpha: 0),
+                            width: 4,
+                          ),
+                        ),
+                      ),
+                      child: ExcludeSemantics(
+                        child: Text(
+                          '$count',
+                          style: styles.fieldMoney.copyWith(
+                            color: count == chosen
+                                ? palette.onChosen
+                                : palette.muted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The page for a new expense in small, as it looks with these choices.
+class _Preview extends StatelessWidget {
+  const _Preview({
+    required this.prefs,
+    required this.columns,
+    required this.categories,
+  });
+
+  final QuickEntry prefs;
+  final int columns;
+  final List<CategoryRow> categories;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Palette.of(context);
+    final isCalm = MediaQuery.disableAnimationsOf(context);
+
+    Widget bar({required double height, double radius = 7, Color? color}) =>
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: color ?? palette.field,
+            borderRadius: BorderRadius.circular(radius),
           ),
-          title(texts.quickEntryFields),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-            child: Text(texts.quickEntryFieldsHint, style: styles.bodyMedium),
-          ),
-          toggle(
-            texts.date,
-            prefs.hasDate,
-            (now, on) => now.change(hasDate: on),
-          ),
-          toggle(
-            texts.note,
-            prefs.hasNote,
-            (now, on) => now.change(hasNote: on),
-          ),
-          toggle(
-            texts.payFromGoal,
-            prefs.hasGoal,
-            (now, on) => now.change(hasGoal: on),
-          ),
-          title(texts.quickEntryHand),
-          toggle(
-            texts.leftHanded,
-            prefs.isLeftHanded,
-            (now, on) => now.change(isLeftHanded: on),
-            hint: texts.leftHandedHint,
-          ),
-          const SizedBox(height: 8),
-          UsualLayoutButton(
-            onPressed: prefs == const QuickEntry()
-                ? null
-                : () {
-                    final before = prefs;
-                    store.changeQuickEntry((_) => const QuickEntry());
-                    showUndo(
-                      ScaffoldMessenger.of(context),
-                      texts,
-                      texts.layoutReset,
-                      () => store.changeQuickEntry((_) => before),
+          child: SizedBox(height: height, width: double.infinity),
+        );
+
+    final shown = categories.take(columns * 2).toList();
+    return ExcludeSemantics(
+      child: Center(
+        child: Container(
+          width: 232,
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          decoration: palette.cardBox(radius: Radii.tile),
+          child: AnimatedSize(
+            duration: isCalm
+                ? Duration.zero
+                : const Duration(milliseconds: 200),
+            alignment: Alignment.topCenter,
+            curve: Curves.easeOutCubic,
+            child: Column(
+              spacing: 8,
+              children: [
+                if (prefs.hasDate || prefs.hasNote)
+                  Row(
+                    spacing: 6,
+                    children: [
+                      if (prefs.hasDate)
+                        Expanded(
+                          flex: 3,
+                          child: Stack(
+                            children: [
+                              bar(height: 18, radius: 9),
+                              Padding(
+                                padding: const EdgeInsets.all(2),
+                                child: SizedBox(
+                                  width: 34,
+                                  child: bar(height: 14, color: palette.chosen),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      if (prefs.hasNote)
+                        Expanded(flex: 2, child: bar(height: 18, radius: 9)),
+                    ],
+                  ),
+                LayoutBuilder(
+                  builder: (context, box) {
+                    final width = box.maxWidth / columns;
+                    final size = math.min(width - 10, 30.0);
+                    return Wrap(
+                      runSpacing: 6,
+                      children: [
+                        for (final category in shown)
+                          SizedBox(
+                            width: width,
+                            child: Center(
+                              child: _SmallTile(category, size: size),
+                            ),
+                          ),
+                      ],
                     );
                   },
+                ),
+                Row(
+                  spacing: 5,
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      Expanded(
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            bar(height: 20),
+                            if (i == (prefs.isLeftHanded ? 0 : 2))
+                              LineIcon(
+                                AppIcon.backspace,
+                                size: 14,
+                                color: palette.ink,
+                              ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+                if (prefs.hasSaveButton)
+                  bar(height: 20, radius: 10, color: palette.accent),
+              ],
+            ),
           ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SmallTile extends StatelessWidget {
+  const _SmallTile(this.category, {required this.size});
+
+  final CategoryRow category;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Palette.of(context);
+    final tint = categoryTint(
+      bucket: category.bucket,
+      builtIn: category.builtIn,
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tint.tile(palette),
+        borderRadius: BorderRadius.circular(size / 3),
+      ),
+      child: SizedBox.square(
+        dimension: size,
+        child: LineIcon(
+          categoryIcon(icon: category.icon, builtIn: category.builtIn),
+          size: size * 0.55,
+          color: tint.ink(palette),
+        ),
       ),
     );
   }

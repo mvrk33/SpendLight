@@ -169,8 +169,17 @@ GoRouter createRouter() => GoRouter(
     ),
     _sheet('/bills/new', (_) => const BillSheet()),
     _sheet('/bills/item/:id', (state) => BillSheet(itemId: state.id)),
-    _sheet('/entry/new', (_) => const EntrySheet()),
-    _sheet('/entry/:id', (state) => EntrySheet(entryId: state.id)),
+    // Adding and changing an expense takes the whole screen.
+    _sheet(
+      '/entry/new',
+      isFull: true,
+      (state) => EntrySheet(likeId: state.uri.queryParameters['like']),
+    ),
+    _sheet(
+      '/entry/:id',
+      isFull: true,
+      (state) => EntrySheet(entryId: state.id),
+    ),
     _sheet('/entry/:id/back', (state) => MoneyBackSheet(expenseId: state.id)),
     _sheet('/back/:id', (state) => MoneyBackSheet(entryId: state.id)),
     _sheet('/balance', (_) => const BalanceSheet()),
@@ -200,12 +209,15 @@ GoRoute _page(
       AppPage(key: state.pageKey, child: build(state)),
 );
 
-GoRoute _sheet(String path, Widget Function(GoRouterState state) build) =>
-    GoRoute(
-      path: path,
-      pageBuilder: (context, state) =>
-          SheetPage(key: state.pageKey, child: build(state)),
-    );
+GoRoute _sheet(
+  String path,
+  Widget Function(GoRouterState state) build, {
+  bool isFull = false,
+}) => GoRoute(
+  path: path,
+  pageBuilder: (context, state) =>
+      SheetPage(key: state.pageKey, isFull: isFull, child: build(state)),
+);
 
 StatefulShellBranch _branch(String path, Widget screen) => StatefulShellBranch(
   routes: [GoRoute(path: path, builder: (context, state) => screen)],

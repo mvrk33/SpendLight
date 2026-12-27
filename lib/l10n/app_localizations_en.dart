@@ -999,10 +999,6 @@ class TextsEn extends Texts {
   String get notNow => 'Not now';
 
   @override
-  String get setupAmountMissing =>
-      'Enter the amount, or tap the name again to remove it';
-
-  @override
   String get billRent => 'Rent';
 
   @override
@@ -1081,10 +1077,15 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get leftSoFar => 'Left to spend so far';
+  String leftSoFar(String amount) {
+    return '$amount left to spend so far';
+  }
 
   @override
-  String get shortSoFar => 'More than your pay';
+  String get setupLeft => 'Left to spend so far';
+
+  @override
+  String get setupOver => 'More than your pay';
 
   @override
   String setupBillAmount(String name) {
@@ -1125,7 +1126,7 @@ class TextsEn extends Texts {
   String get deletedWithBack => 'Expense and its money back deleted';
 
   @override
-  String get cardTitle => 'How much of this is already logged?';
+  String get cardTitle => 'How much is logged?';
 
   @override
   String get cardBody =>
@@ -2714,6 +2715,51 @@ class TextsEn extends Texts {
   String get pickCategory => 'Choose a category';
 
   @override
+  String amountLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String leftBefore(String amount) {
+    return '$amount left before this';
+  }
+
+  @override
+  String get typeAmount => 'Type an amount, then tap a category';
+
+  @override
+  String get newCategory => 'New';
+
+  @override
+  String paidFrom(String goal) {
+    return 'Paid from $goal';
+  }
+
+  @override
+  String get goalPaysAll => 'The goal pays all of it.';
+
+  @override
+  String goalPaysShare(String goal, String rest) {
+    return '$goal, and $rest from this month';
+  }
+
+  @override
+  String cardAdds(String amount) {
+    return 'Adds $amount';
+  }
+
+  @override
+  String sideBySide(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count side by side',
+      one: '1 side by side',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settingsMonths => 'Your months';
 
   @override
@@ -3396,9 +3442,6 @@ class TextsEn extends Texts {
   String get stopBills => 'Stop asking about bills';
 
   @override
-  String get sayNo => 'No';
-
-  @override
   String get usual => 'Usual';
 
   @override
@@ -3550,13 +3593,13 @@ class TextsEn extends Texts {
   }
 
   @override
-  String leavesPerDay(String amount, String perDay) {
-    return 'Leaves $amount, about $perDay a day from tomorrow';
+  String leavesPerDay(String perDay) {
+    return 'about $perDay a day from tomorrow';
   }
 
   @override
   String leavesTooMuch(String amount) {
-    return 'That is $amount more than is left this month';
+    return '$amount more than is left';
   }
 
   @override

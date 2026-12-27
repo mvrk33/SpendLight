@@ -466,7 +466,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           : Lamp.half(
               summary: summary,
               format: format,
-              label: summary.isOver ? texts.shortSoFar : texts.leftSoFar,
+              label: summary.isOver ? texts.setupOver : texts.setupLeft,
             ),
       folded: salary == null
           ? null

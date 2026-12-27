@@ -86,25 +86,37 @@ String rememberedText(Texts texts, CategoryHint hint) {
   };
 }
 
-/// Takes the place of the title. [goal] is the name of the goal that pays.
-String leavesText(
+/// What an expense leaves, and below it what that is for each day. The amounts
+/// stand out in their line. [goal] is the name of the goal that pays.
+({String text, String? amount, String? perDayText, String? perDay}) leavesText(
   Texts texts,
   WhatItLeaves leaves,
   MoneyFormat format, {
   String? goal,
-}) => switch (leaves) {
-  WhatItLeaves(kind: Leaves.goalPays) when goal != null => texts.leavesGoalPays(
-    goal,
-  ),
-  WhatItLeaves(kind: Leaves.tooMuch, :final over) => texts.leavesTooMuch(
-    format(over),
-  ),
-  WhatItLeaves(:final left, perDay: final perDay?) => texts.leavesPerDay(
-    format(left),
-    format.roughly(perDay),
-  ),
-  WhatItLeaves(:final left) => texts.leaves(format(left)),
-};
+}) {
+  final WhatItLeaves(:kind, :left, :over) = leaves;
+  if (kind == Leaves.goalPays && goal != null) {
+    return (
+      text: texts.leavesGoalPays(goal),
+      amount: null,
+      perDayText: null,
+      perDay: null,
+    );
+  }
+  final amount = format(kind == Leaves.tooMuch ? over : left);
+  final perDay = switch (leaves.perDay) {
+    final perDay? => format.roughly(perDay),
+    null => null,
+  };
+  return (
+    text: kind == Leaves.tooMuch
+        ? texts.leavesTooMuch(amount)
+        : texts.leaves(amount),
+    amount: amount,
+    perDayText: perDay == null ? null : texts.leavesPerDay(perDay),
+    perDay: perDay,
+  );
+}
 
 /// Goes on from [saved], such as "₹450 for Groceries saved".
 String repeatedText(

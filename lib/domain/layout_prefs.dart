@@ -140,7 +140,7 @@ final class MonthLayout {
 /// How the sheet for a new expense looks.
 final class QuickEntry {
   const QuickEntry({
-    this.columns = 4,
+    this.columns = 5,
     this.hasDate = true,
     this.hasNote = true,
     this.hasGoal = true,
@@ -226,13 +226,20 @@ final class QuickEntry {
   );
 }
 
+/// How wide the page for adding an expense gets on a large screen, so that a
+/// thumb still reaches everything.
+const entryWidest = 560.0;
+
+/// How much of a screen [width] wide the categories have.
+double categoriesWidth(double width) => min(width, entryWidest) - 20;
+
 /// The most categories that fit side by side in [width] with text enlarged by
 /// [scale], so that no usual name breaks inside a word.
 int mostColumns({required double width, required double scale}) => scale > 1.6
     ? 2
     : scale > 1.2
     ? 3
-    : width / 5 >= 62 * scale + 7
+    : width / 5 >= 62 * scale + 6
     ? 5
     : 4;
 

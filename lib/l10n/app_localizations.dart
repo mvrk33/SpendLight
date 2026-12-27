@@ -1716,12 +1716,6 @@ abstract class Texts {
   /// **'Not now'**
   String get notNow;
 
-  /// No description provided for @setupAmountMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the amount, or tap the name again to remove it'**
-  String get setupAmountMissing;
-
   /// No description provided for @billRent.
   ///
   /// In en, this message translates to:
@@ -1833,14 +1827,20 @@ abstract class Texts {
   /// No description provided for @leftSoFar.
   ///
   /// In en, this message translates to:
-  /// **'Left to spend so far'**
-  String get leftSoFar;
+  /// **'{amount} left to spend so far'**
+  String leftSoFar(String amount);
 
-  /// No description provided for @shortSoFar.
+  /// No description provided for @setupLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to spend so far'**
+  String get setupLeft;
+
+  /// No description provided for @setupOver.
   ///
   /// In en, this message translates to:
   /// **'More than your pay'**
-  String get shortSoFar;
+  String get setupOver;
 
   /// No description provided for @setupBillAmount.
   ///
@@ -1905,7 +1905,7 @@ abstract class Texts {
   /// No description provided for @cardTitle.
   ///
   /// In en, this message translates to:
-  /// **'How much of this is already logged?'**
+  /// **'How much is logged?'**
   String get cardTitle;
 
   /// No description provided for @cardBody.
@@ -4398,6 +4398,60 @@ abstract class Texts {
   /// **'Choose a category'**
   String get pickCategory;
 
+  /// No description provided for @amountLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String amountLeft(String amount);
+
+  /// No description provided for @leftBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left before this'**
+  String leftBefore(String amount);
+
+  /// No description provided for @typeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Type an amount, then tap a category'**
+  String get typeAmount;
+
+  /// No description provided for @newCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newCategory;
+
+  /// No description provided for @paidFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from {goal}'**
+  String paidFrom(String goal);
+
+  /// No description provided for @goalPaysAll.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal pays all of it.'**
+  String get goalPaysAll;
+
+  /// Below: Paid from Goa trip
+  ///
+  /// In en, this message translates to:
+  /// **'{goal}, and {rest} from this month'**
+  String goalPaysShare(String goal, String rest);
+
+  /// No description provided for @cardAdds.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds {amount}'**
+  String cardAdds(String amount);
+
+  /// No description provided for @sideBySide.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 side by side} other{{count} side by side}}'**
+  String sideBySide(int count);
+
   /// No description provided for @settingsMonths.
   ///
   /// In en, this message translates to:
@@ -5616,12 +5670,6 @@ abstract class Texts {
   /// **'Stop asking about bills'**
   String get stopBills;
 
-  /// No description provided for @sayNo.
-  ///
-  /// In en, this message translates to:
-  /// **'No'**
-  String get sayNo;
-
   /// No description provided for @usual.
   ///
   /// In en, this message translates to:
@@ -5783,16 +5831,16 @@ abstract class Texts {
   /// **'Leaves {amount}'**
   String leaves(String amount);
 
-  /// No description provided for @leavesPerDay.
+  /// Stands below: Leaves 18,410
   ///
   /// In en, this message translates to:
-  /// **'Leaves {amount}, about {perDay} a day from tomorrow'**
-  String leavesPerDay(String amount, String perDay);
+  /// **'about {perDay} a day from tomorrow'**
+  String leavesPerDay(String perDay);
 
   /// No description provided for @leavesTooMuch.
   ///
   /// In en, this message translates to:
-  /// **'That is {amount} more than is left this month'**
+  /// **'{amount} more than is left'**
   String leavesTooMuch(String amount);
 
   /// No description provided for @leavesGoalPays.

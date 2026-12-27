@@ -31,6 +31,9 @@
   Month screen, and the next one waits until the app is opened again. Past
   expenses are only in memory while a page needs them, so they go with the pages
   when the app is locked. A No is stored without any words of a note.
+- The page for an expense only draws its amount again for a key. What it offers
+  meanwhile stands in one row that never changes its height, comes 300 ms after
+  the last key, and ignores taps for as long again.
 - Reminders are shown while the app is locked, so their text is kept outside the
   encrypted database: in `reminders.json` on Android, and by iOS itself. By
   default it holds only how many bills are due and when. Anything more is the

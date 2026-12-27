@@ -728,7 +728,6 @@
   "setupLockBody": "Ask for a PIN before showing your money.",
   "setupStart": "Start",
   "notNow": "Not now",
-  "setupAmountMissing": "Enter the amount, or tap the name again to remove it",
   "billRent": "Rent",
   "billHomeLoan": "Home loan EMI",
   "billElectricity": "Electricity",
@@ -795,8 +794,16 @@
       }
     }
   },
-  "leftSoFar": "Left to spend so far",
-  "shortSoFar": "More than your pay",
+  "leftSoFar": "{amount} left to spend so far",
+  "@leftSoFar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "setupLeft": "Left to spend so far",
+  "setupOver": "More than your pay",
   "setupBillAmount": "Amount for {name}",
   "@setupBillAmount": {
     "placeholders": {
@@ -828,7 +835,7 @@
   },
   "expenseTooSmall": "More than that has already come back for this expense.",
   "deletedWithBack": "Expense and its money back deleted",
-  "cardTitle": "How much of this is already logged?",
+  "cardTitle": "How much is logged?",
   "cardBody": "Purchases you logged when you made them are already counted. Only the rest is added.",
   "cardLogged": "Already logged",
   "cardNothing": "Nothing to add, because all of it is already logged",
@@ -2067,6 +2074,61 @@
   "leftHandedHint": "Puts Add and the erase key on the left",
   "more": "More",
   "pickCategory": "Choose a category",
+  "amountLeft": "{amount} left",
+  "@amountLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "leftBefore": "{amount} left before this",
+  "@leftBefore": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "typeAmount": "Type an amount, then tap a category",
+  "newCategory": "New",
+  "paidFrom": "Paid from {goal}",
+  "@paidFrom": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "goalPaysAll": "The goal pays all of it.",
+  "goalPaysShare": "{goal}, and {rest} from this month",
+  "@goalPaysShare": {
+    "description": "Below: Paid from Goa trip",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "cardAdds": "Adds {amount}",
+  "@cardAdds": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sideBySide": "{count, plural, =1{1 side by side} other{{count} side by side}}",
+  "@sideBySide": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsMonths": "Your months",
   "settingsLook": "Look and layout",
   "settingsPrivacy": "Privacy and data",
@@ -2360,7 +2422,6 @@
   "stopCategories": "Stop suggesting categories",
   "stopNotes": "Stop suggesting notes",
   "stopBills": "Stop asking about bills",
-  "sayNo": "No",
   "usual": "Usual",
   "usualWithAmount": "{name} {amount}",
   "@usualWithAmount": {
@@ -2602,18 +2663,16 @@
       }
     }
   },
-  "leavesPerDay": "Leaves {amount}, about {perDay} a day from tomorrow",
+  "leavesPerDay": "about {perDay} a day from tomorrow",
   "@leavesPerDay": {
+    "description": "Stands below: Leaves 18,410",
     "placeholders": {
-      "amount": {
-        "type": "String"
-      },
       "perDay": {
         "type": "String"
       }
     }
   },
-  "leavesTooMuch": "That is {amount} more than is left this month",
+  "leavesTooMuch": "{amount} more than is left",
   "@leavesTooMuch": {
     "placeholders": {
       "amount": {
