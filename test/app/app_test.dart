@@ -12,7 +12,7 @@ void main() {
 
   testWidgets('opens on Month and switches tabs', (tester) async {
     await pumpApp(tester, opened());
-    expect(find.text('Spent this month'), findsOneWidget);
+    expect(find.text('Add salary'), findsOneWidget);
     await tester.tap(find.text('Plan'));
     await tester.pumpAndSettle();
     expect(
@@ -66,7 +66,7 @@ void main() {
     await tester.tap(find.text('Start fresh').last);
     await tester.pumpAndSettle();
     expect(open.freshStarts, 1);
-    expect(find.text('Spent this month'), findsOneWidget);
+    expect(find.text('Add salary'), findsOneWidget);
   });
 
   testWidgets('newer data does not offer to start fresh', (tester) async {

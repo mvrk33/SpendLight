@@ -171,7 +171,9 @@ void main() {
       await tapTip(tester, 'Move Spending');
       await tapText(tester, 'Move to the top');
       await back(tester);
-      expect(find.text('Fixed expenses'), findsNothing);
+      expect(find.text('All bills'), findsNothing);
+      // Whether the salary is there still has to be said somewhere.
+      expect(find.text('Not in yet'), findsOneWidget);
       expect(find.text('₹70 of ₹50'), findsOneWidget);
       final spending = tester.getTopLeft(find.text('Spending')).dy;
       expect(spending, lessThan(tester.getTopLeft(find.text('Limits')).dy));
@@ -191,7 +193,7 @@ void main() {
         (now) => now.showing(MonthSection.goals, isShown: false),
       );
       await open(tester);
-      expect(find.text('Take money from a goal to cover this'), findsOneWidget);
+      expect(find.text('Cover this from a goal'), findsOneWidget);
     });
 
     testWidgets('a long list folds when something follows it', (tester) async {

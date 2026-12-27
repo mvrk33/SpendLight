@@ -8,9 +8,11 @@ import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
-import '../../ui/dates.dart';
+import '../../ui/buttons.dart';
+import '../../ui/day_choice.dart';
 import '../../ui/goal_field.dart';
 import '../../ui/sheet.dart';
+import '../../ui/text_styles.dart';
 
 /// Money besides the salary, such as a bonus.
 class IncomeSheet extends ConsumerStatefulWidget {
@@ -120,6 +122,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
+    final styles = TextStyles.of(context);
     if (!_ready) return const SizedBox(height: 200);
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
@@ -131,85 +134,83 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
     final linked = all.where((g) => g.goal.id == _linkedGoal).firstOrNull;
     return Form(
       key: _form,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            SheetTitle(entry == null ? texts.addIncome : texts.editIncome),
-            AmountField(
-              controller: _amount,
-              format: format,
-              label: texts.amount,
-              allowZero: false,
-              autofocus: entry == null,
-            ),
-            TextField(
-              controller: _note,
-              maxLength: 60,
-              textCapitalization: TextCapitalization.sentences,
-              enableSuggestions: false,
-              enableIMEPersonalizedLearning: false,
-              decoration: InputDecoration(
-                labelText: texts.incomeLabel,
-                counterText: '',
-              ),
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: DateTime(_day.year, _day.month, _day.day),
-                    firstDate: DateTime(today.year - 10),
-                    lastDate: linked == null
-                        ? DateTime(today.year + 1, 12, 31)
-                        : DateTime(today.year, today.month, today.day),
-                  );
-                  if (picked != null && mounted) {
-                    setState(() => _day = Day.of(picked));
-                  }
+      child: SheetBody(
+        title: entry == null ? texts.addIncome : texts.editIncome,
+        button: MainButton(
+          texts.save,
+          onPressed: isSaving
+              ? null
+              : () {
+                  if (_form.currentState!.validate()) saveOnce(_save);
                 },
-                icon: const Icon(Icons.calendar_today_outlined, size: 20),
-                label: Text(dayName(context, _day, today)),
+        ),
+        children: [
+          AmountField(
+            controller: _amount,
+            format: format,
+            label: texts.amount,
+            allowZero: false,
+            autofocus: entry == null,
+          ),
+          TextField(
+            controller: _note,
+            maxLength: 60,
+            textCapitalization: TextCapitalization.sentences,
+            enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
+            decoration: InputDecoration(
+              labelText: texts.incomeLabel,
+              counterText: '',
+            ),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: DayChoice(
+              day: _day,
+              today: today,
+              onChanged: (day) => setState(() => _day = day),
+              onOther: () => _pickDay(
+                today,
+                last: linked == null
+                    ? DateTime(today.year + 1, 12, 31)
+                    // What was set aside has already come.
+                    : DateTime(today.year, today.month, today.day),
               ),
             ),
-            if (linked != null)
-              Text(
-                texts.incomeInGoal(linked.goal.name),
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            if (entry == null && goals.isNotEmpty && _day <= today)
-              GoalField(
-                label: texts.incomeFor,
-                none: texts.incomeForMonth,
-                choices: goals,
-                format: null,
-                chosen: _goalId,
-                onChanged: (id) => setState(() => _goalId = id),
-              ),
-            saveError,
-            FilledButton(
-              onPressed: isSaving
-                  ? null
-                  : () {
-                      if (_form.currentState!.validate()) saveOnce(_save);
-                    },
-              child: Text(texts.save),
+          ),
+          if (linked != null)
+            Text(texts.incomeInGoal(linked.goal.name), style: styles.bodySoft),
+          if (entry == null && goals.isNotEmpty && _day <= today)
+            GoalField(
+              label: texts.incomeFor,
+              none: texts.incomeForMonth,
+              choices: goals,
+              format: null,
+              chosen: _goalId,
+              onChanged: (id) => setState(() => _goalId = id),
             ),
-            if (entry != null)
-              TextButton(
+          if (entry != null)
+            Center(
+              child: LinkButton(
+                texts.delete,
                 onPressed: isSaving
                     ? null
                     : () => saveOnce(() => _delete(entry)),
-                child: Text(texts.delete),
               ),
-          ],
-        ),
+            ),
+          saveError,
+        ],
       ),
     );
+  }
+
+  Future<void> _pickDay(Day today, {required DateTime last}) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime(_day.year, _day.month, _day.day),
+      firstDate: DateTime(today.year - 10),
+      lastDate: last,
+    );
+    if (picked != null && mounted) setState(() => _day = Day.of(picked));
   }
 }

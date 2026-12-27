@@ -19,6 +19,21 @@ String monthName(BuildContext context, Period period) {
   return monthOfYear(context, year, month);
 }
 
+/// For where the whole name leaves no room for the buttons beside it.
+String monthNameInShort(BuildContext context, Period period) {
+  final (:year, :month) = period.label;
+  String name(DateFormat format, int year, int month) =>
+      format.format(DateTime.utc(year, month));
+  final whole = DateFormat.yMMM(_locale(context));
+  if (period.secondLabel case final second?) {
+    return Texts.of(context).twoMonths(
+      name(DateFormat.MMM(_locale(context)), year, month),
+      name(whole, second.year, second.month),
+    );
+  }
+  return name(whole, year, month);
+}
+
 /// Without the year, for sentences and buttons.
 String shortMonthName(BuildContext context, Period period) =>
     DateFormat.MMMM(_locale(context))

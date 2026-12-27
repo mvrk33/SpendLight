@@ -79,7 +79,7 @@ void main() {
     await tester.ensureVisible(find.text('Save'));
     await doubleTap(tester, find.text('Save'));
     expect(await db.select(db.fixedItems).get(), hasLength(1));
-    expect(find.text('₹52,000'), findsOneWidget);
+    expect(findLeft('₹52,000'), findsOneWidget);
   });
 
   testWidgets('a failed save says so, keeps the text, and can be repeated', (
@@ -103,7 +103,7 @@ void main() {
     await db.customStatement('DROP TRIGGER full');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    expect(find.text('₹65,000'), findsOneWidget);
+    expect(findLeft('₹65,000'), findsOneWidget);
   });
 
   testWidgets('a full stop is a decimal sign where the region uses a comma', (
@@ -131,14 +131,14 @@ void main() {
     await tester.enterText(find.byType(TextFormField), '71000');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    expect(find.text('₹71,000'), findsOneWidget);
+    expect(findLeft('₹71,000'), findsOneWidget);
     expect((await db.select(db.salaryRates).getSingle()).amount, 6000000);
   });
 
   testWidgets('the paid amount follows a corrected bill', (tester) async {
     await bill('Electricity', 50000);
     await open(tester);
-    await tester.tap(find.text('See all').first);
+    await tester.tap(find.text('All bills'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Electricity'));
     await tester.pumpAndSettle();
@@ -158,7 +158,7 @@ void main() {
   ) async {
     await bill('Internet', 100000, paid: true, actual: 120000);
     await open(tester);
-    await tester.tap(find.text('See all').first);
+    await tester.tap(find.text('All bills'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(CheckCircle));
     await tester.pumpAndSettle();
@@ -174,7 +174,7 @@ void main() {
     await bill('Rent', 800000);
     await bill('Loan', 700000);
     await open(tester);
-    final place = tester.getCenter(find.byType(Checkbox).first);
+    final place = tester.getCenter(find.text('Mark paid').first);
     await tester.tapAt(place);
     await tester.pumpAndSettle(const Duration(milliseconds: 10));
     await tester.tapAt(place);
@@ -187,7 +187,9 @@ void main() {
     await store.setSalary(6000000, period: april, onlyThisMonth: false);
     await bill('Rent', 800000);
     await open(tester);
-    await tester.tap(find.byType(Checkbox));
+    await tapTile(tester, find.text('Mark paid'));
+    // First the check, then the message.
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byTooltip('Next month'));
     await tester.pump(const Duration(milliseconds: 500));
@@ -226,13 +228,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Decide'), findsOneWidget);
 
-    await tester.tap(find.text('Includes salary not received yet'));
+    await tester.tap(find.text('Not in yet'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Yes, it has arrived'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
-    expect(find.text('Includes salary not received yet'), findsOneWidget);
+    expect(find.text('Not in yet'), findsOneWidget);
   });
 
   testWidgets('the day is right after the phone slept past midnight', (

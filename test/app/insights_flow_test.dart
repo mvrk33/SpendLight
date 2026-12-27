@@ -152,7 +152,7 @@ void main() {
     await tapText(tester, 'Open March');
     expect(find.text('Left at the end'), findsNothing);
     expect(find.text('March 2027'), findsOneWidget);
-    expect(find.text('Fixed expenses'), findsOneWidget);
+    expect(find.text('Still open'), findsOneWidget);
   });
 
   testWidgets('a month with nothing in it says so', (tester) async {

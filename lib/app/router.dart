@@ -29,6 +29,7 @@ import '../features/month/breakdown_sheet.dart';
 import '../features/month/carry_sheet.dart';
 import '../features/month/income_sheet.dart';
 import '../features/month/month_screen.dart';
+import '../features/month/range_sheet.dart';
 import '../features/month/salary_sheet.dart';
 import '../features/month/salary_status_sheet.dart';
 import '../features/new_month/new_month_screen.dart';
@@ -64,7 +65,14 @@ GoRouter createRouter() => GoRouter(
         child: _TabShell(shell: shell),
       ),
       branches: [
-        _branch('/month', const MonthScreen()),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/month',
+              builder: (context, state) => const MonthScreen(),
+            ),
+          ],
+        ),
         // All of them always exist, and the bar shows the chosen ones. Nothing
         // links to these paths but the bar: go_router cannot open the same one
         // twice.
@@ -172,6 +180,7 @@ GoRouter createRouter() => GoRouter(
     _sheet('/income/:id', (state) => IncomeSheet(entryId: state.id)),
     _sheet('/carry', (_) => const CarrySheet()),
     _sheet('/breakdown', (_) => const BreakdownSheet()),
+    _sheet('/range', (_) => const RangeSheet()),
   ],
 );
 

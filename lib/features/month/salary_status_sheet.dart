@@ -5,7 +5,10 @@ import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
+import '../../ui/icons.dart';
 import '../../ui/sheet.dart';
+import 'salary_arrived.dart';
+import 'sheet_parts.dart';
 
 class SalaryStatusSheet extends ConsumerStatefulWidget {
   const SalaryStatusSheet({super.key});
@@ -16,7 +19,6 @@ class SalaryStatusSheet extends ConsumerStatefulWidget {
 
 class _SalaryStatusSheetState extends ConsumerState<SalaryStatusSheet>
     with SavesOnce {
-  late final _period = ref.read(shownPeriodProvider);
   late final _data = ref.read(shownMonthProvider).value;
   late final _before = _data?.salaryState ?? SalaryState.expected;
 
@@ -34,55 +36,51 @@ class _SalaryStatusSheetState extends ConsumerState<SalaryStatusSheet>
   }
 
   Future<void> _set(SalaryState state, int? receivedAt) async {
-    final texts = Texts.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final store = ref.read(ledgerStoreProvider);
-    await store.setSalaryState(state, period: _period, receivedAt: receivedAt);
-    showUndo(
-      messenger,
-      texts,
-      texts.salaryStatusSaved,
-      () => store.setSalaryState(
-        _before,
-        period: _period,
-        receivedAt: _data?.salaryReceivedAt,
-      ),
+    await saveSalaryState(
+      ScaffoldMessenger.of(context),
+      Texts.of(context),
+      ref.read(ledgerStoreProvider),
+      _data!,
+      state,
+      receivedAt: receivedAt,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SheetTitle(texts.salaryStatus),
-          for (final (value, title, hint) in [
-            (SalaryState.received, texts.salaryArrived, null),
-            (
-              SalaryState.expected,
-              texts.salaryWaiting,
-              texts.salaryWaitingHint,
-            ),
-            (SalaryState.late, texts.salaryLate, texts.salaryLateHint),
-          ])
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              selected: value == _before,
-              title: Text(title, style: styles.bodyLarge),
-              subtitle: hint == null
-                  ? null
-                  : Text(hint, style: styles.labelMedium),
-              trailing: value == _before ? const Icon(Icons.check) : null,
-              onTap: isSaving ? null : () => _tapped(value),
-            ),
-          saveError,
-        ],
-      ),
+    if (_data == null) return const SizedBox(height: 200);
+    return SheetBody(
+      title: texts.salaryStatus,
+      children: [
+        SheetGroup(
+          children: [
+            for (final (value, icon, title, hint) in [
+              (SalaryState.received, AppIcon.wallet, texts.salaryArrived, null),
+              (
+                SalaryState.expected,
+                AppIcon.history,
+                texts.salaryWaiting,
+                texts.salaryWaitingHint,
+              ),
+              (
+                SalaryState.late,
+                AppIcon.calendar,
+                texts.salaryLate,
+                texts.salaryLateHint,
+              ),
+            ])
+              AnswerRow(
+                icon: icon,
+                text: title,
+                details: hint,
+                isChosen: value == _before,
+                onTap: isSaving ? null : () => _tapped(value),
+              ),
+          ],
+        ),
+        saveError,
+      ],
     );
   }
 }

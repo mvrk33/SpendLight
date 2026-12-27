@@ -183,7 +183,7 @@ void main() {
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('See all').first);
+      await tester.tap(find.text('All bills'));
       await tester.pumpAndSettle();
       await shoot('4-bills');
       await tester.pageBack();

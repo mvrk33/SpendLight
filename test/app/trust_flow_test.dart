@@ -42,7 +42,7 @@ void main() {
   testWidgets('a friend pays a share back', (tester) async {
     await spend(240000);
     await open(tester);
-    expect(find.text('₹57,600'), findsOneWidget);
+    expect(findLeft('₹57,600'), findsOneWidget);
     await tapText(tester, 'Dinner');
     await tapText(tester, 'Money back');
     // Everything is suggested, because most refunds are for everything.
@@ -52,8 +52,8 @@ void main() {
     expect(find.textContaining('No more than 2,400'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), '1600');
     await tapText(tester, 'Save');
-    expect(find.text('₹59,200'), findsOneWidget);
-    expect(find.text('Eating out, ₹1,600 came back'), findsOneWidget);
+    expect(findLeft('₹59,200'), findsOneWidget);
+    expect(find.text('Today, eating out, ₹1,600 came back'), findsOneWidget);
     expect(find.text('+₹1,600'), findsOneWidget);
   });
 
@@ -66,12 +66,12 @@ void main() {
       calendar: calendar,
     );
     await open(tester);
-    await tapText(tester, 'Eating out, ₹1,600 came back');
+    await tapText(tester, 'Today, eating out, ₹1,600 came back');
     await tapText(tester, 'Delete');
     expect(find.text('Expense and its money back deleted'), findsOneWidget);
-    expect(find.text('₹60,000'), findsOneWidget);
+    expect(findLeft('₹60,000'), findsOneWidget);
     await tapText(tester, 'Undo');
-    expect(find.text('₹59,200'), findsOneWidget);
+    expect(findLeft('₹59,200'), findsOneWidget);
   });
 
   Future<void> addAs(WidgetTester tester, String keys, String category) async {
@@ -90,13 +90,13 @@ void main() {
     await addAs(tester, '9000', 'Card bill');
     await tester.enterText(find.byType(TextFormField), '7500');
     await tapText(tester, 'Save');
-    expect(find.text('₹58,500'), findsOneWidget);
+    expect(findLeft('₹58,500'), findsOneWidget);
 
     await addAs(tester, '9000', 'Card bill');
     await tester.enterText(find.byType(TextFormField), '9000');
     await tapText(tester, 'Save');
     expect(find.textContaining('Nothing to add'), findsOneWidget);
-    expect(find.text('₹58,500'), findsOneWidget);
+    expect(findLeft('₹58,500'), findsOneWidget);
     expect(await db.select(db.entries).get(), hasLength(1));
   });
 
@@ -124,7 +124,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('₹5,000 is missing'), findsOneWidget);
     await tapText(tester, 'Save');
-    expect(find.text('₹35,000'), findsOneWidget);
+    expect(findLeft('₹35,000'), findsOneWidget);
     expect(find.text('Missed a few entries?'), findsNothing);
 
     await openBreakdown(tester);
@@ -134,7 +134,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tapText(tester, 'Undo');
-    expect(find.text('₹40,000'), findsOneWidget);
+    expect(findLeft('₹40,000'), findsOneWidget);
   });
 
   testWidgets('the offer can be turned down', (tester) async {
@@ -158,11 +158,11 @@ void main() {
     await store.checkBalance(period: april, day: testToday, inHand: 4000000);
     await open(tester);
     expect(find.text('₹20,000'), findsWidgets);
-    await tester.tap(find.byType(Checkbox));
+    await tapTile(tester, find.text('Mark paid'));
     await tester.pumpAndSettle();
     expect(find.text('When did you pay Rent?'), findsOneWidget);
     await tapText(tester, 'Before the check');
-    expect(find.text('₹40,000'), findsOneWidget);
+    expect(findLeft('₹40,000'), findsOneWidget);
   });
 
   testWidgets('no question about bills without a check', (tester) async {
@@ -175,9 +175,10 @@ void main() {
       dueDay: 5,
     );
     await open(tester);
-    await tester.tap(find.byType(Checkbox));
+    await tapTile(tester, find.text('Mark paid'));
     await tester.pumpAndSettle();
     expect(find.textContaining('When did you pay'), findsNothing);
+    expect(find.text('Rent: Paid'), findsOneWidget);
   });
 
   for (final scale in [1.0, 2.0]) {
@@ -218,17 +219,17 @@ void main() {
   ) async {
     await checked(5950000, state: SalaryState.received);
     await open(tester);
-    expect(find.text('₹59,500'), findsOneWidget);
+    expect(findLeft('₹59,500'), findsOneWidget);
     await openBreakdown(tester);
-    await tapText(tester, 'Change whether your salary has arrived');
+    await tapText(tester, 'Has your salary arrived?');
     await tapText(tester, 'Yes, it has arrived');
-    expect(find.text('₹59,500'), findsOneWidget);
+    expect(findLeft('₹59,500'), findsOneWidget);
 
     await openBreakdown(tester);
-    await tapText(tester, 'Change whether your salary has arrived');
+    await tapText(tester, 'Has your salary arrived?');
     await tapText(tester, 'It is late');
     await tapText(tester, 'Undo');
-    expect(find.text('₹59,500'), findsOneWidget);
+    expect(findLeft('₹59,500'), findsOneWidget);
   });
 
   testWidgets('a salary that was already there is not counted twice', (
@@ -238,11 +239,11 @@ void main() {
     await checked(6000000);
     await open(tester);
     expect(find.text('₹120,000'), findsNothing);
-    await tapText(tester, 'Includes salary not received yet');
+    await tapText(tester, 'Not in yet');
     await tapText(tester, 'Yes, it has arrived');
     expect(find.text('When did your salary arrive?'), findsOneWidget);
     await tapText(tester, 'Before the check');
-    expect(find.text('₹60,000'), findsOneWidget);
+    expect(findLeft('₹60,000'), findsOneWidget);
   });
 
   testWidgets('a forgotten purchase from the day of the check', (tester) async {
@@ -251,10 +252,10 @@ void main() {
     await addAs(tester, '500', 'Groceries');
     expect(find.textContaining('before your balance check?'), findsOneWidget);
     await tapText(tester, 'Yes, before');
-    expect(find.text('₹59,500'), findsOneWidget);
+    expect(findLeft('₹59,500'), findsOneWidget);
     await addAs(tester, '100', 'Groceries');
     // Nothing is missing any more, so there is nothing to ask.
-    expect(find.text('₹59,400'), findsOneWidget);
+    expect(findLeft('₹59,400'), findsOneWidget);
   });
 
   testWidgets('an overdrawn account can be entered', (tester) async {
@@ -285,7 +286,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TextFormField), findsNothing);
     await tapText(tester, 'Remove the balance check');
-    expect(find.text('₹60,000'), findsOneWidget);
+    expect(findLeft('₹60,000'), findsOneWidget);
   });
 
   testWidgets('changing an expense to a card bill asks the question too', (
@@ -298,6 +299,6 @@ void main() {
     await tapText(tester, 'Save');
     await tester.enterText(find.byType(TextFormField), '7500');
     await tapText(tester, 'Save');
-    expect(find.text('₹58,500'), findsOneWidget);
+    expect(findLeft('₹58,500'), findsOneWidget);
   });
 }

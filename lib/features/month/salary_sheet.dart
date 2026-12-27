@@ -4,9 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
+import '../../ui/buttons.dart';
 import '../../ui/dates.dart';
 import '../../ui/money_format.dart';
 import '../../ui/sheet.dart';
+import '../../ui/text_styles.dart';
+import 'sheet_parts.dart';
 
 class SalarySheet extends ConsumerStatefulWidget {
   const SalarySheet({super.key});
@@ -55,91 +58,80 @@ class _SalarySheetState extends ConsumerState<SalarySheet> with SavesOnce {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
+    final styles = TextStyles.of(context);
     final format = ref.watch(moneyFormatProvider);
     final locked = ref.watch(hasAmountsProvider).value ?? true;
     final month = monthName(context, _period);
 
     return Form(
       key: _form,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SheetTitle(texts.salaryTitle),
-            const SizedBox(height: 8),
-            AmountField(
-              controller: _amount,
-              format: format,
-              label: texts.salaryLabel,
-              autofocus: true,
-            ),
-            const SizedBox(height: 16),
-            if (!locked)
-              DropdownButtonFormField<String>(
-                initialValue: format.currency,
-                isExpanded: true,
-                style: Theme.of(context).textTheme.bodyLarge,
-                decoration: InputDecoration(
-                  labelText: texts.currency,
-                  helperText: texts.currencyLocked,
-                  helperMaxLines: 3,
-                ),
-                items: [
-                  for (final code in {...currencies, format.currency})
-                    DropdownMenuItem(value: code, child: Text(code)),
-                ],
-                onChanged: (code) =>
-                    ref.read(settingsStoreProvider).setCurrency(code!),
-              )
-            else
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  '${texts.currency}: ${format.currency}',
-                  style: styles.bodyLarge,
-                ),
-                subtitle: Text(texts.currencyLocked, style: styles.labelMedium),
-              ),
-            if (_before != null)
-              RadioGroup<bool>(
-                groupValue: _onlyThisMonth,
-                onChanged: (value) => setState(() => _onlyThisMonth = value!),
-                child: Column(
-                  children: [
-                    RadioListTile(
-                      value: false,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        texts.fromThisMonth(month),
-                        style: styles.bodyLarge,
-                      ),
-                    ),
-                    RadioListTile(
-                      value: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        texts.onlyThisMonth(month),
-                        style: styles.bodyLarge,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 16),
-            saveError,
-            FilledButton(
-              onPressed: isSaving
-                  ? null
-                  : () {
-                      if (_form.currentState!.validate()) saveOnce(_save);
-                    },
-              child: Text(texts.save),
-            ),
-          ],
+      child: SheetBody(
+        title: texts.salaryTitle,
+        button: MainButton(
+          texts.save,
+          onPressed: isSaving
+              ? null
+              : () {
+                  if (_form.currentState!.validate()) saveOnce(_save);
+                },
         ),
+        children: [
+          AmountField(
+            controller: _amount,
+            format: format,
+            label: texts.salaryLabel,
+            autofocus: true,
+          ),
+          if (!locked)
+            DropdownButtonFormField<String>(
+              initialValue: format.currency,
+              isExpanded: true,
+              style: styles.settingTitle,
+              decoration: InputDecoration(
+                labelText: texts.currency,
+                helperText: texts.currencyLocked,
+                helperMaxLines: 3,
+              ),
+              items: [
+                for (final code in {...currencies, format.currency})
+                  DropdownMenuItem(value: code, child: Text(code)),
+              ],
+              onChanged: (code) =>
+                  ref.read(settingsStoreProvider).setCurrency(code!),
+            ),
+          if (_before != null)
+            RadioGroup<bool>(
+              groupValue: _onlyThisMonth,
+              onChanged: (value) => setState(() => _onlyThisMonth = value!),
+              child: SheetGroup(
+                children: [
+                  for (final (value, text) in [
+                    (false, texts.fromThisMonth(month)),
+                    (true, texts.onlyThisMonth(month)),
+                  ])
+                    RadioListTile(
+                      value: value,
+                      contentPadding: const EdgeInsetsDirectional.only(
+                        start: 4,
+                        end: 16,
+                      ),
+                      horizontalTitleGap: 4,
+                      title: Text(text, style: styles.settingTitle),
+                    ),
+                ],
+              ),
+            ),
+          if (locked)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                '${texts.currency}: ${format.currency}. '
+                '${texts.currencyLocked}.',
+                style: styles.rowDetail,
+              ),
+            ),
+          saveError,
+        ],
       ),
     );
   }

@@ -377,25 +377,29 @@ void main() {
       )!;
     }
 
-    expect(
-      rangeText(texts, range(2340000), rupees),
-      'If it goes like your last 3 months: ₹3,000 to ₹9,500 left at the end',
-    );
-    expect(
-      rangeText(texts, range(1840000), rupees),
-      'If it goes like your last 3 months: from ₹2,000 over to ₹4,500 left',
-    );
-    expect(
-      rangeText(texts, range(1190000), rupees),
-      'If it goes like your last 3 months: ₹2,000 to ₹8,500 over',
-    );
+    const lead = 'If it goes like your last 3 months:';
+    expect(rangeText(texts, range(2340000), rupees), (
+      lead: lead,
+      text: '₹3,000 to ₹9,500 left at the end',
+      amounts: '₹3,000 to ₹9,500',
+    ));
+    expect(rangeText(texts, range(1840000), rupees), (
+      lead: lead,
+      text: 'from ₹2,000 over to ₹4,500 left',
+      amounts: '₹2,000 over to ₹4,500',
+    ));
+    expect(rangeText(texts, range(1190000), rupees), (
+      lead: lead,
+      text: '₹2,000 to ₹8,500 over',
+      amounts: '₹2,000 to ₹8,500',
+    ));
     expect(
       rangeText(
         texts,
         range(2340000, logged: const [true, true, false, true]),
         rupees,
-      ),
-      startsWith('If it goes like 3 earlier months: '),
+      ).lead,
+      'If it goes like 3 earlier months:',
     );
     expect(rangeDetails(texts, range(2340000), rupees), [
       'In the last 19 days of those months you spent ₹13,900 to ₹20,400. '

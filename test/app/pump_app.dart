@@ -28,6 +28,7 @@ import 'package:spendlight/state/files.dart';
 
 import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/state/providers.dart';
+import 'package:spendlight/ui/lamp.dart';
 
 import '../data/memory_key_vault.dart';
 
@@ -299,6 +300,20 @@ Future<FakeOpen> pumpApp(
   );
   await tester.pumpAndSettle();
   return open;
+}
+
+/// The amount under the lamp of the Month screen. The short form of the lamp has
+/// it too, and other parts of the page may show the same amount.
+Finder findLeft(String amount) =>
+    find.descendant(of: find.byType(Lamp), matching: find.text(amount));
+
+/// Taps a button on a tile of "Coming up", which may first have to be scrolled
+/// into sight sideways.
+Future<void> tapTile(WidgetTester tester, Finder button) async {
+  // In the middle, clear of the title above and the bar below.
+  await Scrollable.ensureVisible(tester.element(button), alignment: 0.5);
+  await tester.pumpAndSettle();
+  await tester.tap(button);
 }
 
 Future<void> expectAccessible(WidgetTester tester) async {

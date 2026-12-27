@@ -43,6 +43,9 @@
 - Every page starts with a hero that is dark in both themes. Whatever is inside
   stands in `HeroColours` and takes its colours from there, never from the page.
   `HeroPage` does this for every page, and `GoalPage` for a goal.
+- `MonthScreen` keeps the last month on the page while the next one is read, but
+  nothing on it can be pressed meanwhile. A suggestion never appears under a
+  finger, and ignores taps for a moment after it came.
 - What a shared widget looks like is drawn by `flutter test tool/gallery_test.dart`
   to `build/gallery`, in dark and light. Look there after a change in `lib/ui`.
 - How the app is arranged is read forgivingly: what is unknown or damaged is left
