@@ -58,6 +58,19 @@ class MoneyFormat {
     return minor < 0 ? '\u2212$text' : text;
   }
 
+  /// One whole unit of the currency, such as 100 paise.
+  int get wholeUnit => pow10(exponent);
+
+  /// What this region writes before and after the number, for places that draw
+  /// the currency sign smaller.
+  ({String before, String after}) get signAround {
+    final at = _template.indexOf(_symbols.ZERO_DIGIT);
+    return (
+      before: _template.substring(0, at),
+      after: _template.substring(at + _symbols.ZERO_DIGIT.length),
+    );
+  }
+
   /// Without the currency sign, for places where it would only repeat.
   String plain(int minor) {
     final size = pow10(exponent);

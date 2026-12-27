@@ -60,6 +60,22 @@
     }
   },
   "perDayLast": "Today is the last day of this month",
+  "ofSalary": "of {amount} salary",
+  "@ofSalary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ofMoneyIn": "of {amount} this month",
+  "@ofMoneyIn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "salaryNotReceived": "Includes salary not received yet",
   "addSalaryHint": "Add your salary to see what is left to spend.",
   "addSalary": "Add salary",

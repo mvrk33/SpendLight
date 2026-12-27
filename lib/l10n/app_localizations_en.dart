@@ -148,6 +148,16 @@ class TextsEn extends Texts {
   String get perDayLast => 'Today is the last day of this month';
 
   @override
+  String ofSalary(String amount) {
+    return 'of $amount salary';
+  }
+
+  @override
+  String ofMoneyIn(String amount) {
+    return 'of $amount this month';
+  }
+
+  @override
   String get salaryNotReceived => 'Includes salary not received yet';
 
   @override

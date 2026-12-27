@@ -422,13 +422,7 @@ class _Headline extends StatelessWidget {
               )
             else
               const SizedBox(height: 16),
-            Beam(
-              summary: summary,
-              format: format,
-              monthProgress: days == null
-                  ? null
-                  : (period.length - days + 0.5) / period.length,
-            ),
+            Beam(summary: summary, format: format),
           ],
         ],
       ),

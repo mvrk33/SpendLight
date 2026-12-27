@@ -330,6 +330,18 @@ abstract class Texts {
   /// **'Today is the last day of this month'**
   String get perDayLast;
 
+  /// No description provided for @ofSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'of {amount} salary'**
+  String ofSalary(String amount);
+
+  /// No description provided for @ofMoneyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'of {amount} this month'**
+  String ofMoneyIn(String amount);
+
   /// No description provided for @salaryNotReceived.
   ///
   /// In en, this message translates to:
