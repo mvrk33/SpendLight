@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
@@ -38,7 +40,7 @@ void main() {
         check: check,
         entries: entries,
       );
-      return whatItLeaves(
+      return WhatItLeaves.of(
         before: month(entries),
         after: month([expense, ...entries]),
         expense: expense,
@@ -228,6 +230,183 @@ void main() {
       expect(mayBeMissing(data.input(), today), isTrue);
       expect(mayBeMissing(data.input(), today.addDays(-1)), isFalse);
       expect(said(data), isNull);
+    });
+
+    // Each start day has its own database, because a month keeps its dates.
+    for (final (seed, startDay) in [
+      const StartDay(1),
+      const StartDay(25),
+      StartDay.last,
+    ].indexed) {
+      test('whatever happened, with months from day ${startDay.day}', () async {
+        final random = Random(seed);
+        final calendar = MonthCalendar(startDay);
+        final month = calendar.containing(today);
+        await store.setSalary(60000, period: month, onlyThisMonth: true);
+        // Its own month before, with a bill that stays open.
+        final before = calendar.before(month);
+        await store.setSalary(60000, period: before, onlyThisMonth: false);
+        await store.addFixed(
+          period: before,
+          calendar: calendar,
+          name: 'बिजली',
+          planned: 900,
+          categoryId: 'builtin-utilities',
+        );
+        await store.decideCarry(month, decidedOn: 59100, carryIn: 59100);
+        final trip = await goals.add(
+          name: 'கோவா',
+          type: GoalType.trip,
+          target: 500000,
+          opening: 400000,
+        );
+        final bill = await store.addFixed(
+          period: month,
+          calendar: calendar,
+          name: 'వాడక',
+          planned: 7000,
+          categoryId: 'builtin-home',
+          goalId: trip,
+          fromGoal: 2000,
+        );
+        Day someDay() =>
+            month.start.addDays(random.nextInt(today.daysSince(month.start)));
+        var said = 0;
+
+        for (var i = 0; i < 40; i++) {
+          final data = await store.month(month, calendar);
+          final expenses = data.entries
+              .where((e) => e.kind == EntryKind.expense)
+              .toList();
+          final amount = 1 + random.nextInt(4000);
+          switch (random.nextInt(9)) {
+            case 0:
+              await store.addEntry(
+                amount: amount,
+                day: someDay(),
+                calendar: calendar,
+                kind: EntryKind.income,
+              );
+            case 1 when expenses.isNotEmpty:
+              final expense = expenses[random.nextInt(expenses.length)];
+              final back = await store.cameBackFor(expense.id);
+              if (back < expense.amount) {
+                await store.saveMoneyBack(
+                  expenseId: expense.id,
+                  amount: expense.amount - back,
+                  day: today,
+                  calendar: calendar,
+                );
+              }
+            case 2 when expenses.isNotEmpty:
+              await store.deleteEntry(
+                expenses[random.nextInt(expenses.length)].id,
+              );
+            case 3:
+              await goals.addMove(
+                trip,
+                kind: GoalMoveKind.values[random.nextInt(2)],
+                amount: 1 + random.nextInt(300),
+                period: month,
+                day: someDay(),
+              );
+            case 4:
+              await store.markPaid(bill, actual: 6000 + random.nextInt(2000));
+            case 5:
+              await store.markSkipped(bill);
+            case 6:
+              await store.setSalaryState(
+                SalaryState.values[random.nextInt(3)],
+                period: month,
+              );
+            case 7:
+              await store.checkBalance(
+                period: month,
+                day: random.nextBool() ? today : someDay(),
+                inHand: 60000 + random.nextInt(60000),
+              );
+          }
+
+          final now = await store.month(month, calendar);
+          final day = random.nextBool() ? today : someDay();
+          final fromGoal = [0, amount ~/ 2, amount][random.nextInt(3)];
+          final at = DateTime.now().millisecondsSinceEpoch + 1;
+          final found = now.whatItLeaves(
+            amount: amount,
+            day: day,
+            today: today,
+            at: at,
+            fromGoal: fromGoal,
+          );
+          final id = await store.addEntry(
+            amount: amount,
+            day: day,
+            calendar: calendar,
+            goalId: trip,
+            fromGoal: fromGoal,
+            recordedAt: at,
+          );
+          final after = (await store.month(month, calendar)).summary(today);
+          if (found != null) {
+            said++;
+            expect(found.left, after.left, reason: 'step $i');
+            expect(found.kind == Leaves.tooMuch, after.isOver);
+          } else {
+            expect(
+              now.salaryState == SalaryState.late ||
+                  now.summary(today).isOver ||
+                  mayBeMissing(now.input(), day),
+              isTrue,
+              reason: 'step $i',
+            );
+          }
+          if (random.nextBool()) await store.deleteEntry(id);
+        }
+        expect(said, greaterThan(10));
+      });
+    }
+
+    test('trying changes every total of the month as saving does', () async {
+      final data = await month();
+      final tried = data.summary(today, trying: spent(500, fromGoal: 200));
+      final now = data.summary(today);
+      expect(tried.left, now.left - 300);
+      expect(tried.spentToday, now.spentToday + 300);
+      expect(tried.paidFromGoals, now.paidFromGoals + 200);
+      // The headline stays the same all day.
+      expect(tried.perDay, now.perDay);
+    });
+
+    test('a longer month after a new start day counts to its end', () async {
+      final longer = MonthCalendar(const StartDay(1))
+          .changedTo(const StartDay(10), today);
+      final period = longer.containing(today);
+      expect(period.end, Day(2027, 5, 10));
+      await store.changeStartDay(
+        const StartDay(10),
+        calendar: calendar,
+        today: today,
+      );
+      final data = await store.month(period, longer);
+      WhatItLeaves? on(Day day) =>
+          data.whatItLeaves(amount: 2000, day: day, today: day, at: now());
+      final left = data.summary(today).left - 2000;
+      // 13 April to 9 May.
+      expect(on(today)!.perDay, left ~/ 27);
+      expect(on(Day(2027, 5, 9))!.perDay, isNull);
+      expect(on(Day(2027, 5, 10)), isNull);
+    });
+
+    test('an income that varies needs no fixed salary amount', () async {
+      await store.setSalary(0, period: april, onlyThisMonth: true);
+      await store.addEntry(
+        amount: 12000,
+        day: today,
+        calendar: calendar,
+        kind: EntryKind.income,
+      );
+      expect(await trySaving(1000), 3000);
+      expect(await trySaving(3500), -500);
     });
 
     test('nothing is said before the month is set up', () async {

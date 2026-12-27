@@ -17,7 +17,43 @@ enum Leaves {
 
 /// What the month would have left after one more expense.
 final class WhatItLeaves {
-  const WhatItLeaves({required this.kind, required this.left, this.perDay});
+  const WhatItLeaves._({required this.kind, required this.left, this.perDay});
+
+  /// Compares the month as it is with the month [after] it holds [expense] too.
+  /// Null when there is nothing certain to say.
+  static WhatItLeaves? of({
+    required MonthInput before,
+    required MonthInput after,
+    required Entry expense,
+    required Day today,
+  }) {
+    final daysLeft = before.period.daysLeft(today);
+    if (daysLeft == null ||
+        !before.period.contains(expense.day) ||
+        expense.day > today) {
+      return null;
+    }
+    if (before.salary == null || before.salaryState == SalaryState.late) {
+      return null;
+    }
+    if (mayBeMissing(before, expense.day)) return null;
+    // The month already says that it is over.
+    if (MonthSummary.of(before, today: today).isOver) return null;
+
+    final left = MonthSummary.of(after, today: today).left;
+    // The daily figure of the month includes today. This one starts tomorrow,
+    // because today's money is what is being spent.
+    final perDay = daysLeft > 1 && left > 0 ? left ~/ (daysLeft - 1) : 0;
+    return WhatItLeaves._(
+      kind: expense.spent == 0
+          ? Leaves.goalPays
+          : left < 0
+          ? Leaves.tooMuch
+          : Leaves.enough,
+      left: left,
+      perDay: perDay > 0 ? perDay : null,
+    );
+  }
 
   final Leaves kind;
 
@@ -39,40 +75,4 @@ bool mayBeMissing(MonthInput month, Day day) {
   return check != null &&
       check.day == day &&
       MonthSummary.of(month, today: day).untracked > 0;
-}
-
-/// Compares the month as it is with the month [after] it holds [expense] too.
-/// Null when there is nothing certain to say.
-WhatItLeaves? whatItLeaves({
-  required MonthInput before,
-  required MonthInput after,
-  required Entry expense,
-  required Day today,
-}) {
-  final daysLeft = before.period.daysLeft(today);
-  if (daysLeft == null ||
-      !before.period.contains(expense.day) ||
-      expense.day > today) {
-    return null;
-  }
-  if (before.salary == null || before.salaryState == SalaryState.late) {
-    return null;
-  }
-  if (mayBeMissing(before, expense.day)) return null;
-  // The month already says that it is over.
-  if (MonthSummary.of(before, today: today).isOver) return null;
-
-  final left = MonthSummary.of(after, today: today).left;
-  // The daily figure of the month includes today. This one starts tomorrow,
-  // because today's money is what is being spent.
-  final perDay = daysLeft > 1 && left > 0 ? left ~/ (daysLeft - 1) : 0;
-  return WhatItLeaves(
-    kind: expense.spent == 0
-        ? Leaves.goalPays
-        : left < 0
-        ? Leaves.tooMuch
-        : Leaves.enough,
-    left: left,
-    perDay: perDay > 0 ? perDay : null,
-  );
 }

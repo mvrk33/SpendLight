@@ -8,7 +8,7 @@ import '../../domain/copy_plan.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
 import '../../domain/reminder_plan.dart';
-import '../../domain/what_it_leaves.dart' as rules;
+import '../../domain/what_it_leaves.dart';
 import '../db/app_database.dart';
 import '../db/reloading.dart';
 import '../db/tables.dart' show nowMillis;
@@ -152,7 +152,7 @@ final class MonthData {
 
   /// What an expense that is still being typed would leave, or null when
   /// nothing should be said. [at] is the time now, in UTC milliseconds.
-  rules.WhatItLeaves? whatItLeaves({
+  WhatItLeaves? whatItLeaves({
     required int amount,
     required Day day,
     required Day today,
@@ -173,7 +173,7 @@ final class MonthData {
       bucket: _bucketOf(categoryId),
       recordedAt: at,
     );
-    return rules.whatItLeaves(
+    return WhatItLeaves.of(
       before: input(),
       after: input(trying: expense),
       expense: expense,
