@@ -89,17 +89,33 @@ void main() {
     final backup = await readyPhone();
     await backup.save(sample);
     await backup.changePassword('another long password');
-    final sent = google.sent.toString();
-    for (final secret in [
+    // Encrypted data is random, so short words turn up in it by chance.
+    final secrets = {
       password,
-      base64Encode(utf8.encode(password)),
       'another long password',
-      'Rent',
-      'Goa',
-      'entries',
-      'months',
-    ]) {
-      expect(sent.contains(secret), isFalse, reason: secret);
+      for (final rows in sample.tables.values)
+        for (final row in rows)
+          for (final value in row.values)
+            if (value is String && value.length >= 10) value,
+      ...sample.tables.keys.where((name) => name.length >= 10),
+    };
+    expect(secrets.length, greaterThan(10));
+    final text = google.sent.toString();
+    final data = [
+      for (final match in RegExp('"bytesValue":"([^"]+)"').allMatches(text))
+        latin1.decode(base64Decode(match[1]!)),
+    ];
+    expect(data, isNotEmpty);
+    for (final secret in secrets) {
+      expect(text.contains(secret), isFalse, reason: secret);
+      expect(
+        text.contains(base64Encode(utf8.encode(secret))),
+        isFalse,
+        reason: secret,
+      );
+      for (final bytes in data) {
+        expect(bytes.contains(secret), isFalse, reason: secret);
+      }
     }
   });
 
