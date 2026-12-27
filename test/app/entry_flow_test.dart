@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
@@ -140,10 +141,7 @@ void main() {
       expect(tester.widget<Beam>(find.byType(Beam).last).typed, 18000);
       await type(tester, '00000');
       // 1,80,00,000 is typed, and 60,000 is there.
-      expect(
-        here('That is ₹1,79,40,000 more than is left this month'),
-        findsOne,
-      );
+      expect(here('₹1,79,40,000 more than is left'), findsOne);
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(await entries(), isEmpty);
@@ -595,6 +593,138 @@ void main() {
         handle.dispose();
       });
     }
+  });
+
+  group('all categories show at once', () {
+    /// With room for the clock and the buttons of the phone.
+    Future<void> openOn(
+      WidgetTester tester,
+      Size size, {
+      double textScale = 1,
+    }) async {
+      const edges = FakeViewPadding(top: 28 * 2.625, bottom: 20 * 2.625);
+      tester.view
+        ..padding = edges
+        ..viewPadding = edges;
+      await open(tester, size: size * 2.625, textScale: textScale);
+    }
+
+    void expectAllInSight(WidgetTester tester) {
+      final keys = tester.getRect(find.byType(Keypad));
+      for (final name in ['Groceries', 'Gifts', 'Loans', 'Card bill', 'New']) {
+        expect(category(name).hitTestable(), findsOneWidget, reason: name);
+        expect(tester.getRect(category(name)).bottom, lessThan(keys.top));
+      }
+      final page = tester.state<ScrollableState>(
+        find.descendant(
+          of: find.byType(EntrySheet),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Scrollable && widget.axis == Axis.vertical,
+          ),
+        ),
+      );
+      expect(page.position.maxScrollExtent, 0);
+    }
+
+    for (final size in const [Size(360, 800), Size(390, 844), Size(412, 915)]) {
+      testWidgets('on ${size.width} x ${size.height}', (tester) async {
+        final id = await spend(9000, note: 'Coffee', category: 'loans');
+        await openOn(tester, size);
+        await add(tester);
+        expectAllInSight(tester);
+        await tester.tap(find.byTooltip('Close'));
+        await tester.pumpAndSettle();
+        // Also above a button, or the chosen one could be out of sight.
+        await settings.changeQuickEntry(
+          (now) => now.change(hasSaveButton: true),
+        );
+        await add(tester);
+        expectAllInSight(tester);
+        await tester.tap(find.byTooltip('Close'));
+        await tester.pumpAndSettle();
+        GoRouter.of(tester.element(find.byType(NavBar))).go('/entry/$id');
+        await tester.pumpAndSettle();
+        expect(find.text('Edit expense'), findsOneWidget);
+        expectAllInSight(tester);
+      });
+    }
+
+    testWidgets('and the first ones with large text', (tester) async {
+      await openOn(tester, const Size(390, 844), textScale: 2);
+      await add(tester);
+      await type(tester, '50');
+      await rest(tester);
+      await tester.tap(category('Groceries'));
+      await tester.pumpAndSettle();
+      expect((await entries()).single.amount, 5000);
+    });
+  });
+
+  testWidgets('a thumb that slips on a key closes nothing', (tester) async {
+    await open(tester);
+    await add(tester);
+    await type(tester, '180');
+    await tester.fling(
+      find.descendant(of: find.byType(Keypad), matching: find.text('5')),
+      const Offset(0, 250),
+      2000,
+    );
+    await tester.pumpAndSettle();
+    expect(here('₹180'), findsOneWidget);
+  });
+
+  testWidgets('nothing of the page below shows behind the keyboard', (
+    tester,
+  ) async {
+    await open(tester);
+    await add(tester);
+    await tester.tap(find.byType(TextField));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 800);
+    await tester.pumpAndSettle();
+    final ground = find.ancestor(
+      of: find.byType(EntrySheet),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is ColoredBox && widget.color.a == 1,
+      ),
+    );
+    expect(
+      tester.getSize(ground.first),
+      tester.view.physicalSize / tester.view.devicePixelRatio,
+    );
+  });
+
+  testWidgets('a phone on its side still says which month it goes to', (
+    tester,
+  ) async {
+    await open(tester, size: const Size(740, 360) * 2.625);
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    await add(tester);
+    await type(tester, '5');
+    expect(find.text('This will be saved in April 2027'), findsOneWidget);
+  });
+
+  testWidgets('large text makes room for a note and what goes on from it', (
+    tester,
+  ) async {
+    for (final day in [3, 6]) {
+      await spend(50000, note: 'Petrol', day: Day(2027, 4, day));
+    }
+    await open(tester, size: const Size(390, 844) * 2.625, textScale: 2);
+    await add(tester);
+    await tester.showKeyboard(find.byType(TextField));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 320 * 2.625);
+    await tester.pumpAndSettle();
+    expect(find.text('Yesterday'), findsNothing);
+    tester.testTextInput.enterText('Pet');
+    await rest(tester);
+    await tester.tap(chip('Petrol'));
+    await rest(tester);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'Petrol',
+    );
+    expect(find.text('Yesterday'), findsOneWidget);
   });
 
   testWidgets('a screen reader hears what can be chosen', (tester) async {

@@ -161,10 +161,7 @@ void main() {
     expect(find.text('₹300'), findsOneWidget);
     await tapText(tester, 'Goa');
     expect(find.text('Paid from Goa'), findsOneWidget);
-    expect(
-      find.text('The goal pays ₹300. The other ₹200 comes from this month.'),
-      findsOneWidget,
-    );
+    expect(find.text('₹300, and ₹200 from this month'), findsOneWidget);
     await tapText(tester, 'Fun');
     expect(await left(), 5980000);
     expect((await view(id)).balance, 0);

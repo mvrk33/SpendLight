@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/calendar.dart';
@@ -24,33 +26,43 @@ class DayChoice extends StatelessWidget {
   /// Opens the calendar.
   final VoidCallback onOther;
 
+  bool get _isOther => day != today && day != today.addDays(-1);
+
+  /// The room around the words, the icon, and the edge.
+  double get _around => 3 * 26 + (_isOther ? 0 : 20) + 8;
+
   /// How wide it is on one row, for a page that puts something beside it.
-  double widthIn(BuildContext context) {
+  double widthIn(BuildContext context) =>
+      _wordsIn(context, MediaQuery.textScalerOf(context)) + _around;
+
+  /// The most that text can be enlarged for one row in [width].
+  double scaleFor(BuildContext context, double width) =>
+      (width - _around) / _wordsIn(context, TextScaler.noScaling);
+
+  double _wordsIn(BuildContext context, TextScaler scaler) {
     final texts = Texts.of(context);
-    final isOther = day != today && day != today.addDays(-1);
     final painter = TextPainter(
       text: TextSpan(
         text: [
           texts.today,
           texts.yesterday,
-          if (isOther) shortDate(context, day),
+          if (_isOther) shortDate(context, day),
         ].join(),
         style: TextStyles.of(context).smallButton,
       ),
       textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
+      textScaler: scaler,
     )..layout();
-    final words = painter.width;
+    final width = painter.width;
     painter.dispose();
-    // The room around the words, the icon, and the edge.
-    return words + 3 * 26 + (isOther ? 0 : 20) + 8;
+    return width;
   }
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final yesterday = today.addDays(-1);
-    final isOther = day != today && day != yesterday;
+    final isOther = _isOther;
     final parts = [
       _Part(
         text: texts.today,
@@ -90,6 +102,42 @@ class DayChoice extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Makes the words of a [DayChoice] a little smaller where large text would
+/// leave the calendar alone on a second row.
+class OnOneRow extends StatelessWidget {
+  const OnOneRow(this.choice, {super.key});
+
+  final DayChoice choice;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => MediaQuery.withClampedTextScaling(
+      maxScaleFactor: math.max(choice.scaleFor(context, box.maxWidth), 1),
+      child: choice,
+    ),
+  );
+}
+
+/// Asks for any day around [today], in a calendar that opens at [from].
+Future<Day?> pickDay(
+  BuildContext context, {
+  required Day from,
+  required Day today,
+}) async {
+  final picked = await showDatePicker(
+    context: context,
+    initialDate: DateTime(from.year, from.month, from.day),
+    firstDate: DateTime(math.min(from.year, today.year - 10)),
+    lastDate: DateTime(math.max(from.year, today.year + 1), 12, 31),
+    builder: (context, calendar) => MediaQuery.withClampedTextScaling(
+      // Seven days beside each other. Larger ones lose their second digit.
+      maxScaleFactor: (MediaQuery.widthOf(context) / 200).clamp(1, 2),
+      child: calendar!,
+    ),
+  );
+  return picked == null ? null : Day.of(picked);
 }
 
 class _Part extends StatelessWidget {

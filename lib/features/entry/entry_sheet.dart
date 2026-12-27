@@ -31,7 +31,6 @@ import '../../ui/goal_field.dart';
 import '../../ui/goal_look.dart';
 import '../../ui/icons.dart';
 import '../../ui/keypad.dart';
-
 import '../../ui/list_row.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_tint.dart';
@@ -310,13 +309,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   }
 
   Future<void> _pickDay(Day today) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(_day.year, _day.month, _day.day),
-      firstDate: DateTime(today.year - 10),
-      lastDate: DateTime(today.year + 1, 12, 31),
-    );
-    if (picked != null && mounted) _change(() => _day = Day.of(picked));
+    final picked = await pickDay(context, from: _day, today: today);
+    if (picked != null && mounted) _change(() => _day = picked);
   }
 
   Future<void> _pickPayer(MoneyFormat format) async {
@@ -614,6 +608,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     // Moving some of these to another category names both.
     ref.watch(allCategoriesProvider);
     final prefs = ref.watch(quickEntryProvider).value ?? const QuickEntry();
+    // What is suggested depends on whether a button saves.
+    ref.listen(quickEntryProvider, (_, _) => _tell());
     final entry = _entry;
     final title = widget.entryId == null ? texts.add : texts.editExpense;
     if (calendar == null || (!_ready && !_hasDraft)) {
@@ -655,7 +651,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final chosen = categories.where((c) => c.id == _categoryId).firstOrNull;
     final hasAmount = _amount > 0;
     final canSave = hasAmount && !isSaving;
-    final isCompact = EntryLayout.isCompact(context);
+    final isCompact = EntryLayout.isCompact(context, hasButton: hasButton);
     final isBeside = EntryLayout.isBeside(context);
     final goal = choices.where((g) => g.id == _goalId).firstOrNull;
 
@@ -692,8 +688,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
           goesTo: period == usual
               ? null
               : texts.goesToMonth(monthName(context, period)),
-          isCompact: isCompact,
-          isShort: isBeside && MediaQuery.sizeOf(context).height < 385,
+          isCompact: EntryLayout.hasSmallAmount(context, hasButton: hasButton),
+          isShort: EntryLayout.isShort(context),
           amountRoom: isBeside ? 36 : 0,
         ),
       ),
@@ -760,13 +756,13 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
             onTap: isSaving ? null : _tapped,
             onNew: () => context.push('/categories/new'),
           ),
-          if (!isCompact) const SizedBox(height: 4),
         ],
       ),
       keypad: Keypad(
         decimal: _exponent == 0 ? null : format.decimalSeparator,
         onPress: _press,
         eraseOnLeft: prefs.isLeftHanded,
+        isLow: EntryLayout.hasLowKeys(context, hasButton),
       ),
       message: hasSaveError ? saveError : null,
       button: !hasButton
@@ -790,7 +786,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final fromGoal = _fromGoal(amount);
     return fromGoal == amount
         ? texts.goalPaysAll
-        : texts.goalPaysPart(format(fromGoal), format(amount - fromGoal));
+        : texts.goalPaysShare(format(fromGoal), format(amount - fromGoal));
   }
 }
 
@@ -830,9 +826,19 @@ class _DayAndNote extends StatelessWidget {
           if (box.maxWidth < day.widthIn(context) + 8 + _noteWidth * scale) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
               children: [
-                Align(alignment: AlignmentDirectional.centerStart, child: day),
+                // Something always stands above the note, so that it keeps its
+                // place and with it the keyboard.
+                if (isNoteOpen)
+                  const SizedBox.shrink()
+                else
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: OnOneRow(day),
+                    ),
+                  ),
                 note,
               ],
             );

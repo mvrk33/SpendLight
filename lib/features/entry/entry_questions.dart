@@ -16,6 +16,7 @@ import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
+import 'balanced_text.dart';
 
 Future<T?> _ask<T>(BuildContext context, Widget sheet) =>
     showModalBottomSheet<T>(
@@ -56,9 +57,9 @@ Future<HintAnswer?> askAboutHint(
       return SheetBody(
         title: texts.suggestions,
         children: [
-          Text(
+          BalancedText(
             reason,
-            textAlign: TextAlign.center,
+            isCentred: true,
             style: TextStyles.of(context).label,
           ),
           MainButton(
@@ -195,11 +196,7 @@ class _CardSheetState extends State<_CardSheet> {
           },
         ),
         children: [
-          Text(
-            texts.cardBody,
-            textAlign: TextAlign.center,
-            style: styles.label,
-          ),
+          BalancedText(texts.cardBody, isCentred: true, style: styles.label),
           AmountField(
             controller: _logged,
             format: format,

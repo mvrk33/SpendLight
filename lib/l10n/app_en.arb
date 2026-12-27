@@ -708,7 +708,7 @@
   },
   "expenseTooSmall": "More than that has already come back for this expense.",
   "deletedWithBack": "Expense and its money back deleted",
-  "cardTitle": "How much of this is already logged?",
+  "cardTitle": "How much is logged?",
   "cardBody": "Purchases you logged when you made them are already counted. Only the rest is added.",
   "cardLogged": "Already logged",
   "cardNothing": "Nothing to add, because all of it is already logged",
@@ -1919,6 +1919,18 @@
     }
   },
   "goalPaysAll": "The goal pays all of it.",
+  "goalPaysShare": "{goal}, and {rest} from this month",
+  "@goalPaysShare": {
+    "description": "Below: Paid from Goa trip",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
   "cardAdds": "Adds {amount}",
   "@cardAdds": {
     "placeholders": {
@@ -2414,7 +2426,7 @@
       }
     }
   },
-  "leavesTooMuch": "That is {amount} more than is left this month",
+  "leavesTooMuch": "{amount} more than is left",
   "@leavesTooMuch": {
     "placeholders": {
       "amount": {

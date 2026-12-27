@@ -195,11 +195,9 @@ class _Columns extends StatelessWidget {
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 150);
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: palette.field,
-        shape: const StadiumBorder(),
-      ),
+    return Material(
+      color: palette.field,
+      shape: const StadiumBorder(),
       child: Row(
         children: [
           for (final count in QuickEntry.columnChoices)

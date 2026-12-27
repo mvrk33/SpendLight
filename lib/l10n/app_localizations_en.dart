@@ -1001,7 +1001,7 @@ class TextsEn extends Texts {
   String get deletedWithBack => 'Expense and its money back deleted';
 
   @override
-  String get cardTitle => 'How much of this is already logged?';
+  String get cardTitle => 'How much is logged?';
 
   @override
   String get cardBody =>
@@ -2514,6 +2514,11 @@ class TextsEn extends Texts {
   String get goalPaysAll => 'The goal pays all of it.';
 
   @override
+  String goalPaysShare(String goal, String rest) {
+    return '$goal, and $rest from this month';
+  }
+
+  @override
   String cardAdds(String amount) {
     return 'Adds $amount';
   }
@@ -3264,7 +3269,7 @@ class TextsEn extends Texts {
 
   @override
   String leavesTooMuch(String amount) {
-    return 'That is $amount more than is left this month';
+    return '$amount more than is left';
   }
 
   @override

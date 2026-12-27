@@ -48,7 +48,12 @@ class SheetPage extends Page<void> {
         padding: here.padding.copyWith(top: screen.padding.top),
         viewPadding: here.viewPadding.copyWith(top: screen.viewPadding.top),
       ),
-      child: SizedBox.expand(child: body),
+      // The keyboard of the phone may have round corners, or be a moment late.
+      // Then the sheet is seen behind it, and not the page below.
+      child: ColoredBox(
+        color: Palette.of(context).surface,
+        child: SizedBox.expand(child: body),
+      ),
     );
   }
 }
@@ -64,6 +69,9 @@ class _SheetRoute extends ModalBottomSheetRoute<void> {
          settings: page,
          isScrollControlled: true,
          useSafeArea: !page.isFull,
+         // It looks like a page, and has a button to close it. A thumb that
+         // slips on a key must not throw away what was typed.
+         enableDrag: !page.isFull,
          elevation: 0,
          // Other sheets stay narrow on a tablet.
          constraints: page.isFull ? const BoxConstraints() : null,

@@ -15,6 +15,7 @@ class Keypad extends StatelessWidget {
     required this.decimal,
     required this.onPress,
     this.eraseOnLeft = false,
+    this.isLow = false,
     this.isForPin = false,
     this.onBiometrics,
     super.key,
@@ -28,11 +29,26 @@ class Keypad extends StatelessWidget {
   /// For the left thumb.
   final bool eraseOnLeft;
 
+  /// The lowest keys on any phone, where the page needs the room for more.
+  final bool isLow;
+
   /// The larger keys of the lock. Only the digits look like keys there.
   final bool isForPin;
 
   /// Shows a fingerprint in the free corner of a PIN pad.
   final VoidCallback? onBiometrics;
+
+  /// How high all of it is while an amount is typed.
+  static double heightIn(BuildContext context, {bool isLow = false}) {
+    final share = MediaQuery.sizeOf(context).height / 844;
+    return 4 * (_keyHeight(share, isLow: isLow) + _gap(share, isLow: isLow));
+  }
+
+  static double _keyHeight(double share, {required bool isLow}) =>
+      isLow ? 46 : (51 * share).clamp(46.0, 51.0);
+
+  static double _gap(double share, {required bool isLow}) =>
+      isLow || share < 0.9 ? 5 : 6;
 
   @override
   Widget build(BuildContext context) {
@@ -42,14 +58,10 @@ class Keypad extends StatelessWidget {
     // The drawing is 844 high. Smaller phones get lower keys, so that there is
     // room for the rest.
     final share = MediaQuery.sizeOf(context).height / 844;
-    final gap = isForPin
-        ? 10.0
-        : share < 0.9
-        ? 5.0
-        : 6.0;
+    final gap = isForPin ? 10.0 : _gap(share, isLow: isLow);
     final height = isForPin
         ? (70 * share).clamp(56.0, 70.0)
-        : (51 * share).clamp(46.0, 51.0);
+        : _keyHeight(share, isLow: isLow);
     final color = onPress == null ? palette.quiet : palette.ink;
     final style = (isForPin ? styles.lockKeypad : styles.keypad).copyWith(
       color: color,

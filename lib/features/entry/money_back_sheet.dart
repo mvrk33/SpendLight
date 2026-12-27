@@ -197,21 +197,20 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: DayChoice(
-              day: _day,
-              today: today,
-              onChanged: (day) => setState(() => _day = day),
-              onOther: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: DateTime(_day.year, _day.month, _day.day),
-                  firstDate: DateTime(today.year - 10),
-                  lastDate: DateTime(today.year + 1, 12, 31),
-                );
-                if (picked != null && mounted) {
-                  setState(() => _day = Day.of(picked));
-                }
-              },
+            child: OnOneRow(
+              DayChoice(
+                day: _day,
+                today: today,
+                onChanged: (day) => setState(() => _day = day),
+                onOther: () async {
+                  final picked = await pickDay(
+                    context,
+                    from: _day,
+                    today: today,
+                  );
+                  if (picked != null && mounted) setState(() => _day = picked);
+                },
+              ),
             ),
           ),
           MoneyText(

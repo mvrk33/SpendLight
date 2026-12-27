@@ -18,7 +18,9 @@ import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/text_styles.dart';
+import 'balanced_text.dart';
 import 'entry_questions.dart';
+import 'fading_end.dart';
 
 /// The one row above the categories: what to do next, or one thing the app
 /// offers. It keeps its height whatever it says.
@@ -331,7 +333,7 @@ class _Offer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = _TwoLines(words);
+    final text = BalancedText(words, style: _small(context), maxLines: 2);
     final row = !hasLargeText(context)
         ? Row(
             children: [
@@ -369,55 +371,6 @@ class _Offer extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// A sentence on at most two lines that are about as long as each other, so that
-/// no word is left alone.
-class _TwoLines extends StatelessWidget {
-  const _TwoLines(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = _small(context);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final painter = TextPainter(
-          text: TextSpan(text: text, style: style),
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-          maxLines: 2,
-        )..layout();
-        final whole = painter.width;
-        var width = box.maxWidth;
-        if (whole > width) {
-          // Half of it, and then a little more until it fits.
-          for (var room = whole / 2; room < box.maxWidth; room += 6) {
-            painter.layout(maxWidth: room);
-            if (!painter.didExceedMaxLines) {
-              width = room;
-              break;
-            }
-          }
-        }
-        painter.dispose();
-        return Align(
-          alignment: AlignmentDirectional.centerStart,
-          widthFactor: 1,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: width),
-            child: Text(
-              text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: style,
-            ),
-          ),
-        );
-      },
     );
   }
 }
@@ -460,19 +413,23 @@ class _Chips extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsetsDirectional.only(start: 18, end: 4),
-            child: hasLargeText(context)
-                ? _twoRows(context)
-                : Row(
-                    spacing: 7,
-                    children: [
-                      if (title case final title?)
-                        Text(title, style: _small(context)),
-                      ...chips,
-                    ],
-                  ),
+          child: FadingEnd(
+            axis: Axis.horizontal,
+            length: 24,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsetsDirectional.only(start: 18, end: 2),
+              child: hasLargeText(context)
+                  ? _twoRows(context)
+                  : Row(
+                      spacing: 7,
+                      children: [
+                        if (title case final title?)
+                          Text(title, style: _small(context)),
+                        ...chips,
+                      ],
+                    ),
+            ),
           ),
         ),
         close,
@@ -533,8 +490,8 @@ class _Chip extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: EdgeInsetsDirectional.only(
-                      start: icon == null ? 14 : 11,
-                      end: 14,
+                      start: icon == null ? 13 : 11,
+                      end: 13,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,

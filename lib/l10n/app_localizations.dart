@@ -1725,7 +1725,7 @@ abstract class Texts {
   /// No description provided for @cardTitle.
   ///
   /// In en, this message translates to:
-  /// **'How much of this is already logged?'**
+  /// **'How much is logged?'**
   String get cardTitle;
 
   /// No description provided for @cardBody.
@@ -4068,6 +4068,12 @@ abstract class Texts {
   /// **'The goal pays all of it.'**
   String get goalPaysAll;
 
+  /// Below: Paid from Goa trip
+  ///
+  /// In en, this message translates to:
+  /// **'{goal}, and {rest} from this month'**
+  String goalPaysShare(String goal, String rest);
+
   /// No description provided for @cardAdds.
   ///
   /// In en, this message translates to:
@@ -5294,7 +5300,7 @@ abstract class Texts {
   /// No description provided for @leavesTooMuch.
   ///
   /// In en, this message translates to:
-  /// **'That is {amount} more than is left this month'**
+  /// **'{amount} more than is left'**
   String leavesTooMuch(String amount);
 
   /// No description provided for @leavesGoalPays.

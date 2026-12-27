@@ -5,11 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/layout_prefs.dart';
 import '../../ui/beam.dart';
+import '../../ui/keypad.dart';
+import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
 import 'amount_head.dart';
+import 'fading_end.dart';
 
 /// Puts the parts of the page for an expense where there is room for them.
 ///
@@ -47,9 +50,37 @@ class EntryLayout extends StatelessWidget {
   final Widget? message;
   final Widget? button;
 
-  /// The design has smaller parts for phones that are lower than this.
-  static bool isCompact(BuildContext context) =>
-      MediaQuery.sizeOf(context).height < 760;
+  /// Whether the smaller parts of the design are needed for all categories to
+  /// show above the keypad.
+  static bool isCompact(BuildContext context, {required bool hasButton}) =>
+      _room(context, hasButton: hasButton) < 776;
+
+  /// Whether the amount has to be smaller as well.
+  static bool hasSmallAmount(BuildContext context, {required bool hasButton}) =>
+      isBeside(context) || _room(context, hasButton: hasButton) < 752;
+
+  /// What is there for the usual parts. Large text needs more for the same.
+  static double _room(BuildContext context, {required bool hasButton}) =>
+      _height(context) - (hasButton ? 64 : 0) - 120 * (_scale(context) - 1);
+
+  /// A button takes the room of a row of keys.
+  static bool hasLowKeys(BuildContext context, bool hasButton) =>
+      hasButton && isCompact(context, hasButton: true);
+
+  /// Whether one line below the bar has to do, so that the categories are not
+  /// all out of sight.
+  static bool isShort(BuildContext context) => isBeside(context)
+      ? MediaQuery.sizeOf(context).height < 385
+      : hasLargeText(context) && _height(context) < 1000;
+
+  /// Between the clock and the buttons of the phone. A keyboard changes nothing
+  /// about it.
+  static double _height(BuildContext context) =>
+      MediaQuery.sizeOf(context).height -
+      MediaQuery.viewPaddingOf(context).vertical;
+
+  static double _scale(BuildContext context) =>
+      math.max(MediaQuery.textScalerOf(context).scale(10) / 10, 1);
 
   /// Whether the keypad stands beside the rest. The amount then has the place of
   /// the title.
@@ -84,8 +115,8 @@ class EntryLayout extends StatelessWidget {
 
   Widget _stacked(BuildContext context) => LayoutBuilder(
     builder: (context, size) {
-      final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
-      final compact = isCompact(context);
+      final scale = _scale(context);
+      final isSmall = hasSmallAmount(context, hasButton: button != null);
       final keys = math.max(
         _keypadHeight(context) - MediaQuery.viewInsetsOf(context).bottom,
         0,
@@ -93,15 +124,15 @@ class EntryLayout extends StatelessWidget {
       final below = keys + (button == null ? 0 : 52 + 12);
       final top =
           48 * scale.clamp(1, 1.5) +
-          AmountHead.amountHeight(context, isCompact: compact) +
+          AmountHead.amountHeight(context, isCompact: isSmall) +
           Beam.height +
-          AmountHead.wordsHeight(context) +
+          AmountHead.wordsHeight(context, isShort: isShort(context)) +
           15;
       // Enough for the day, the hint, and two rows of categories.
       final hasRoom = size.maxHeight - below - top >= 205 * scale.clamp(1, 2);
       if (hasRoom) {
         return CustomMultiChildLayout(
-          delegate: _Above(gap: compact ? 4 : 8),
+          delegate: _Above(gap: isSmall ? 4 : 8),
           children: [
             LayoutId(id: _Part.title, child: _title(context)),
             LayoutId(id: _Part.head, child: _head),
@@ -112,7 +143,9 @@ class EntryLayout extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Flexible(
-                      child: SingleChildScrollView(child: _narrow(fields)),
+                      child: FadingEnd(
+                        child: SingleChildScrollView(child: _narrow(fields)),
+                      ),
                     ),
                     _footer(context),
                   ],
@@ -130,20 +163,22 @@ class EntryLayout extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: Alignment.bottomCenter,
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    _head,
-                    const SizedBox(height: 8),
-                    SheetPanel(
-                      child: Column(
-                        children: [
-                          _narrow(fields),
-                          if (isTiny) _footer(context),
-                        ],
+              child: FadingEnd(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      _head,
+                      const SizedBox(height: 8),
+                      SheetPanel(
+                        child: Column(
+                          children: [
+                            _narrow(fields),
+                            if (isTiny) _footer(context),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -218,11 +253,15 @@ class EntryLayout extends StatelessWidget {
           child: SheetPanel(
             child: Column(
               children: [
-                Expanded(child: SingleChildScrollView(child: fields)),
-                if (message != null || button != null)
+                Expanded(
+                  child: FadingEnd(child: SingleChildScrollView(child: fields)),
+                ),
+                // Beside a keyboard there is only room for the note and what is
+                // offered for it. The button is back when that is done.
+                if (message != null || button != null && inset == 0)
                   Padding(
                     padding: EdgeInsets.only(bottom: _end(context, 12)),
-                    child: _message(context),
+                    child: _message(context, hasButton: inset == 0),
                   ),
               ],
             ),
@@ -263,12 +302,17 @@ class EntryLayout extends StatelessWidget {
       children: [
         _keypad(context, MediaQuery.viewInsetsOf(context).bottom),
         _message(context),
-        SizedBox(height: _end(context, isCompact(context) ? 8 : 21)),
+        SizedBox(
+          height: _end(
+            context,
+            isCompact(context, hasButton: button != null) ? 8 : 21,
+          ),
+        ),
       ],
     ),
   );
 
-  Widget _message(BuildContext context) => Column(
+  Widget _message(BuildContext context, {bool hasButton = true}) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
       if (message case final message?)
@@ -276,7 +320,7 @@ class EntryLayout extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
           child: message,
         ),
-      if (button case final button?)
+      if (button case final button? when hasButton)
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 9, 14, 0),
           child: button,
@@ -301,11 +345,13 @@ class EntryLayout extends StatelessWidget {
     ),
   );
 
-  double _above(BuildContext context) => isCompact(context) ? 3 : 7;
+  double _above(BuildContext context) =>
+      isCompact(context, hasButton: button != null) ? 3 : 7;
 
-  /// As in [Keypad]: four rows of keys with half a gap around each.
   double _keypadHeight(BuildContext context) =>
-      4 * (isCompact(context) ? 51 : 57) + _above(context) + 21;
+      Keypad.heightIn(context, isLow: hasLowKeys(context, button != null)) +
+      _above(context) +
+      21;
 }
 
 enum _Part { title, head, sheet }

@@ -68,7 +68,7 @@ class AmountHead extends ConsumerStatefulWidget {
   /// For small phones.
   final bool isCompact;
 
-  /// Leaves out the second line, on a phone that lies on its side.
+  /// Keeps to one line below the bar, where there is hardly room for more.
   final bool isShort;
 
   /// Kept free at both sides of the amount, for buttons that stand there.
@@ -80,10 +80,16 @@ class AmountHead extends ConsumerStatefulWidget {
       MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3).scale(10) /
       10;
 
-  /// The least the two lines below the bar take. They always do, so that
+  /// The least that the lines below the bar take. They always do, so that
   /// nothing jumps while typing.
-  static double wordsHeight(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(hasLargeText(context) ? 62 : 42);
+  static double wordsHeight(BuildContext context, {required bool isShort}) =>
+      MediaQuery.textScalerOf(context).scale(
+        isShort
+            ? 25
+            : hasLargeText(context)
+            ? 62
+            : 42,
+      );
 
   @override
   ConsumerState<AmountHead> createState() => _AmountHeadState();
@@ -153,12 +159,17 @@ class _AmountHeadState extends ConsumerState<AmountHead>
     ({MonthSummary? summary, int typed, _Line? first, _Line? second}) say(
       _Line? first, [
       _Line? second,
-    ]) => (
-      summary: summary,
-      typed: isHere ? amount - fromGoal : 0,
-      first: first ?? goesTo,
-      second: first == null ? null : goesTo ?? second,
-    );
+    ]) {
+      // The wrong month matters more than what is left of this one.
+      final hasOne = first == null || (widget.isShort && goesTo != null);
+      return (
+        summary: summary,
+        typed: isHere ? amount - fromGoal : 0,
+        first: hasOne ? goesTo : first,
+        second: hasOne ? null : goesTo ?? second,
+      );
+    }
+
     _Line line(String Function(String amount) text, int minor) {
       final amount = format(minor);
       return (text: text(amount), strong: [amount]);
@@ -284,25 +295,31 @@ class _AmountHeadState extends ConsumerState<AmountHead>
             SizedBox(height: Beam.height + (isCompact ? 7 : 10)),
             ConstrainedBox(
               constraints: BoxConstraints(
-                minHeight: widget.isShort ? 0 : AmountHead.wordsHeight(context),
+                minHeight: AmountHead.wordsHeight(
+                  context,
+                  isShort: widget.isShort,
+                ),
               ),
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: side),
                 child: Column(
                   children: [
                     if (first != null)
-                      MoneyText(
-                        first.text,
-                        strong: first.strong,
-                        textAlign: TextAlign.center,
-                        // Whole sentences need two lines, and then there is no
-                        // second one below them.
-                        style: first.text.length > 32
-                            ? styles.label
-                            : styles.label.copyWith(
-                                fontSize: 18,
-                                height: 23 / 18,
-                              ),
+                      _OneLine(
+                        isOn: widget.isShort,
+                        child: MoneyText(
+                          first.text,
+                          strong: first.strong,
+                          textAlign: TextAlign.center,
+                          // Whole sentences need two lines, and then there is
+                          // no second one below them.
+                          style: first.text.length > 34
+                              ? styles.label
+                              : styles.label.copyWith(
+                                  fontSize: 18,
+                                  height: 23 / 18,
+                                ),
+                        ),
                       ),
                     if (second != null && !widget.isShort)
                       MoneyText(
@@ -320,6 +337,23 @@ class _AmountHeadState extends ConsumerState<AmountHead>
       ],
     );
   }
+}
+
+/// Makes a long sentence smaller instead of starting a second line, which would
+/// move everything below.
+class _OneLine extends StatelessWidget {
+  const _OneLine({required this.isOn, required this.child});
+
+  final bool isOn;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => isOn
+      ? SizedBox(
+          height: MediaQuery.textScalerOf(context).scale(23),
+          child: FittedBox(fit: BoxFit.scaleDown, child: child),
+        )
+      : child;
 }
 
 /// The amount with the line where the next digit goes.

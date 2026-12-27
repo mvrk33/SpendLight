@@ -325,10 +325,7 @@ void main() {
     );
     expect(said(amount: 159000, today: april.lastDay), 'Leaves ₹18,410');
     expect(said(amount: 2000000), 'Leaves ₹0');
-    expect(
-      said(amount: 2120000),
-      'That is ₹1,200 more than is left this month',
-    );
+    expect(said(amount: 2120000), '₹1,200 more than is left');
     expect(
       said(amount: 159000, fromGoal: 159000, goal: 'Goa trip'),
       'Goa trip pays this. Nothing leaves this month.',
