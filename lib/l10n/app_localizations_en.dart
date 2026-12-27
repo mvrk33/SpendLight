@@ -953,4 +953,133 @@ class TextsEn extends Texts {
   String shortSoFar(String amount) {
     return '$amount more than your pay';
   }
+
+  @override
+  String get categoryCash => 'Cash';
+
+  @override
+  String get categoryCardBill => 'Card bill';
+
+  @override
+  String get notSorted => 'Not sorted';
+
+  @override
+  String get moneyBack => 'Money back';
+
+  @override
+  String get moneyBackHint =>
+      'For a refund, or a friend paying their share. It lowers your spending and is never counted as income.';
+
+  @override
+  String moneyBackTooMuch(String amount) {
+    return 'No more than $amount can come back for this expense.';
+  }
+
+  @override
+  String cameBack(String amount) {
+    return '$amount came back';
+  }
+
+  @override
+  String get expenseTooSmall =>
+      'More than that has already come back for this expense.';
+
+  @override
+  String get deletedWithBack => 'Expense and its money back deleted';
+
+  @override
+  String get cardTitle => 'How much of this is already logged?';
+
+  @override
+  String get cardBody =>
+      'Purchases you logged when you made them are already counted. Only the rest is added.';
+
+  @override
+  String get cardLogged => 'Already logged';
+
+  @override
+  String get cardNothing =>
+      'Nothing to add, because all of it is already logged';
+
+  @override
+  String cashSaved(String amount) {
+    return '$amount in cash saved. Do not log what you buy with it as well.';
+  }
+
+  @override
+  String get balanceTitle => 'What do you have now?';
+
+  @override
+  String get balanceBody =>
+      'Count your bank account and cash, without savings. Spendlight then corrects for anything you forgot to log.';
+
+  @override
+  String get balanceSalary => 'My salary has arrived';
+
+  @override
+  String get balanceBills => 'Have any of these been paid?';
+
+  @override
+  String get balanceInHand => 'Money you have';
+
+  @override
+  String balanceMissing(String amount) {
+    return '$amount is missing. It will be counted as spending you did not log.';
+  }
+
+  @override
+  String balanceExtra(String amount) {
+    return '$amount more than expected. It will be added as a correction, not as income.';
+  }
+
+  @override
+  String get balanceExact => 'That matches exactly.';
+
+  @override
+  String get balanceSaved => 'Balance checked';
+
+  @override
+  String get balanceRemove => 'Remove the balance check';
+
+  @override
+  String get balanceRemoved => 'Balance check removed';
+
+  @override
+  String get balanceDecideFirst =>
+      'Decide about this first, because it is part of the money you have.';
+
+  @override
+  String get balanceOffer => 'Missed a few entries?';
+
+  @override
+  String get balanceOfferBody =>
+      'Enter what you have now, and the rest is worked out for you.';
+
+  @override
+  String get dismiss => 'Not now';
+
+  @override
+  String get checkBalance => 'Check against what you have';
+
+  @override
+  String get lineUntracked => 'Spending you did not log';
+
+  @override
+  String get lineAdjustment => 'Correction from a balance check';
+
+  @override
+  String paidWhenTitle(String name) {
+    return 'When did you pay $name?';
+  }
+
+  @override
+  String paidWhenBody(String date) {
+    return 'You checked your balance on $date. If it was paid before that, the money is already counted.';
+  }
+
+  @override
+  String get paidBefore => 'Before the check';
+
+  @override
+  String get paidAfter => 'After it';
 }

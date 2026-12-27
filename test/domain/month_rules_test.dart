@@ -14,7 +14,9 @@ FixedItem fixed(
   FixedStatus status = FixedStatus.open,
   int fromGoal = 0,
   Bucket? bucket,
+  int? paidAt,
 }) => FixedItem(
+  paidAt: paidAt,
   id: 'f',
   name: 'Item',
   planned: planned,
@@ -30,7 +32,9 @@ Entry entry(
   Day? day,
   int fromGoal = 0,
   Bucket? bucket,
+  int recordedAt = 0,
 }) => Entry(
+  recordedAt: recordedAt,
   id: 'e',
   kind: kind,
   amount: amount,
@@ -45,8 +49,8 @@ MonthSummary summary({
   int? salary = 60000,
   SalaryState salaryState = SalaryState.expected,
   int carryIn = 0,
-  int balanceAdjustment = 0,
-  int untracked = 0,
+  BalanceCheck? check,
+  int? salaryReceivedAt,
   List<FixedItem> fixed = const [],
   List<Entry> entries = const [],
   List<GoalMove> goalMoves = const [],
@@ -57,8 +61,8 @@ MonthSummary summary({
     salary: salary,
     salaryState: salaryState,
     carryIn: carryIn,
-    balanceAdjustment: balanceAdjustment,
-    untracked: untracked,
+    check: check,
+    salaryReceivedAt: salaryReceivedAt,
     fixed: fixed,
     entries: entries,
     goalMoves: goalMoves,
@@ -231,6 +235,110 @@ void main() {
     });
   });
 
+  group('balance check', () {
+    const paid = FixedStatus.paid;
+    const received = SalaryState.received;
+    final day12 = Day(2027, 4, 12);
+    BalanceCheck check(int inHand) =>
+        BalanceCheck(inHand: inHand, day: day12, at: 50);
+
+    test('missing money becomes untracked spending', () {
+      // 20,000 in, 6,600 paid and 4,000 spent leave 9,400 in hand, of which
+      // 4,000 is for bills.
+      MonthSummary month({BalanceCheck? check, List<Entry> later = const []}) =>
+          summary(
+            salary: 20000,
+            salaryState: received,
+            fixed: [
+              fixed(6600, status: paid),
+              fixed(4000),
+            ],
+            entries: [entry(4000), ...later],
+            check: check,
+            today: day12,
+          );
+      expect(month().left, 5400);
+      final checked = month(check: check(7100));
+      expect((checked.untracked, checked.left), (2300, 3100));
+
+      // A forgotten purchase explains part of it.
+      final explained = month(
+        check: check(7100),
+        later: [entry(800, day: Day(2027, 4, 9), recordedAt: 99)],
+      );
+      expect((explained.untracked, explained.left), (1500, 3100));
+
+      // A purchase after the check is new spending, also on the same day.
+      for (final day in [day12, Day(2027, 4, 13)]) {
+        final after = month(
+          check: check(7100),
+          later: [entry(800, day: day, recordedAt: 99)],
+        );
+        expect((after.untracked, after.left), (2300, 2300));
+      }
+    });
+
+    test('starting in the middle of a month', () {
+      final s = summary(
+        salary: 50000,
+        salaryState: received,
+        fixed: [
+          fixed(20000, status: paid),
+          fixed(8000),
+        ],
+        check: check(12000),
+        today: day12,
+      );
+      expect(s.left, 4000);
+    });
+
+    test('a bill paid before the check is not counted twice', () {
+      MonthSummary month(int? paidAt) => summary(
+        salary: 20000,
+        salaryState: received,
+        fixed: [
+          fixed(
+            4000,
+            status: paidAt == null ? FixedStatus.open : paid,
+            paidAt: paidAt,
+          ),
+        ],
+        check: check(16000),
+        today: day12,
+      );
+      expect((month(null).untracked, month(null).left), (4000, 12000));
+      expect((month(50).untracked, month(50).left), (0, 16000));
+      expect((month(51).untracked, month(51).left), (4000, 12000));
+    });
+
+    test('salary that arrives after the check is new money', () {
+      MonthSummary month(SalaryState state, int? at) => summary(
+        salary: 20000,
+        salaryState: state,
+        salaryReceivedAt: at,
+        carryIn: 3000,
+        check: check(1000),
+        today: day12,
+      );
+      expect(month(SalaryState.expected, null).untracked, 2000);
+      expect(month(SalaryState.expected, null).left, 21000);
+      expect(month(received, 60).left, 21000);
+      // Had it been there already, far more would be missing.
+      expect(month(received, 40).left, 1000);
+    });
+
+    test('extra money is a correction, not income', () {
+      final s = summary(
+        salary: 20000,
+        salaryState: received,
+        check: check(20500),
+        today: day12,
+      );
+      expect((s.balanceAdjustment, s.extraIncome, s.untracked), (500, 0, 0));
+      expect(s.left, 20500);
+    });
+  });
+
   test('both money equations hold on random months', () {
     final random = Random(42);
     T pick<T>(List<T> from) => from[random.nextInt(from.length)];
@@ -240,8 +348,13 @@ void main() {
         salary: random.nextInt(100000),
         salaryState: pick(SalaryState.values),
         carryIn: random.nextInt(10000) - 5000,
-        balanceAdjustment: random.nextInt(500),
-        untracked: random.nextInt(3000),
+        check: random.nextBool()
+            ? BalanceCheck(
+                inHand: random.nextInt(90000),
+                day: firstDay.addDays(random.nextInt(30)),
+                at: random.nextInt(100),
+              )
+            : null,
         fixed: List.generate(random.nextInt(12), (_) {
           final planned = random.nextInt(9000);
           return fixed(

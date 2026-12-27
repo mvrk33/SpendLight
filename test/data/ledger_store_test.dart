@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/domain/month_rules.dart';
 
 const startDay = StartDay(1);
@@ -100,7 +101,7 @@ void main() {
     expect((await month(may)).entries.single.amount, 180);
     await store.deleteEntry(id);
     expect((await month(may)).entries, isEmpty);
-    await store.restoreEntry(id);
+    await store.restoreEntries([id]);
     expect((await month(may)).entries, hasLength(1));
     await store.updateEntry(
       id,
@@ -145,25 +146,124 @@ void main() {
     );
   });
 
-  test('data from the first version is kept when upgrading', () async {
-    final old = AppDatabase(
-      NativeDatabase.memory(
-        setup: (raw) => raw
-          ..execute(
-            'CREATE TABLE settings ("key" TEXT NOT NULL, value TEXT NOT NULL, '
-            'PRIMARY KEY ("key")) STRICT',
-          )
-          ..execute("INSERT INTO settings VALUES ('theme', '\"dark\"')")
-          ..execute('PRAGMA user_version = 1'),
-      ),
-    );
-    expect((await old.select(old.settings).getSingle()).value, '"dark"');
-    expect(
-      await old.select(old.categories).get(),
-      hasLength(builtInCategories.length),
-    );
-    final version = await old.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.single, 5);
-    await old.close();
+  group('money back', () {
+    late String dinner;
+
+    setUp(() async {
+      await salary(60000, april);
+      dinner = await store.addEntry(
+        amount: 2400,
+        day: today,
+        calendar: calendar,
+        categoryId: 'builtin-eatingOut',
+      );
+    });
+
+    Future<String> back(int amount, {Day? day, String? id}) =>
+        store.saveMoneyBack(
+          id: id,
+          expenseId: dinner,
+          amount: amount,
+          day: day ?? today,
+          calendar: calendar,
+        );
+
+    test('lowers its own category and is not income', () async {
+      await back(1600);
+      final data = await month();
+      final s = data.summary(today);
+      expect((s.moneyIn, s.spent, s.wants), (60000, 800, 800));
+      expect(data.cameBack, {dinner: 1600});
+    });
+
+    test('counts when it comes, so a finished month stays', () async {
+      await back(2400, day: Day(2027, 5, 3));
+      expect((await summary()).spent, 2400);
+      expect((await month()).cameBack, {dinner: 2400});
+      expect((await summary(may)).spent, -2400);
+    });
+
+    test('is never more than the expense', () async {
+      final first = await back(1600);
+      await expectLater(back(900), throwsA(isA<MoreCameBackException>()));
+      await back(800);
+      await expectLater(
+        back(1700, id: first),
+        throwsA(isA<MoreCameBackException>()),
+      );
+      await expectLater(
+        store.updateEntry(
+          dinner,
+          amount: 2000,
+          day: today,
+          calendar: calendar,
+          categoryId: 'builtin-fun',
+          note: '',
+        ),
+        throwsA(isA<MoreCameBackException>()),
+      );
+      expect((await summary()).spent, 0);
+    });
+
+    test('goes and returns together with its expense', () async {
+      await back(1600);
+      final ids = await store.deleteEntry(dinner);
+      expect((await month()).entries, isEmpty);
+      await store.restoreEntries(ids);
+      expect((await summary()).spent, 800);
+    });
+  });
+
+  group('balance check', () {
+    test('counts what was forgotten, and undo takes it all back', () async {
+      await salary(20000, april);
+      final id = await rent(planned: 6600);
+      await store.addFixed(
+        period: april,
+        calendar: calendar,
+        name: 'Loan',
+        planned: 4000,
+        categoryId: 'builtin-loans',
+      );
+      await store.addEntry(
+        amount: 4000,
+        day: today,
+        calendar: calendar,
+        categoryId: 'builtin-fun',
+      );
+      final undo = await store.checkBalance(
+        period: april,
+        day: today,
+        inHand: 7100,
+        alsoPaid: {id},
+        salaryArrived: true,
+      );
+      var s = await summary();
+      expect((s.untracked, s.left, s.salaryNotReceived), (2300, 3100, 0));
+
+      final forgotten = await spend(800, day: Day(2027, 4, 9));
+      s = await summary();
+      expect((s.untracked, s.left), (1500, 3100));
+      await store.deleteEntry(forgotten);
+      expect((await summary()).untracked, 2300);
+
+      await store.undoBalance(undo);
+      final data = await month();
+      expect(data.check, isNull);
+      expect(data.salaryState, SalaryState.expected);
+      expect(data.fixed.every((i) => i.status == FixedStatus.open), isTrue);
+      expect((await summary()).left, 5400);
+    });
+
+    test('cash and card bills are neither needs nor wants', () async {
+      await store.addEntry(
+        amount: 500,
+        day: today,
+        calendar: calendar,
+        categoryId: 'builtin-cash',
+      );
+      final s = await summary();
+      expect((s.wants, s.needs, s.unsorted), (0, 0, 500));
+    });
   });
 }

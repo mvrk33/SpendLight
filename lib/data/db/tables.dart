@@ -77,6 +77,9 @@ class BudgetMonths extends Table with Tracked {
   TextColumn get salaryState =>
       textEnum<SalaryState>().withDefault(const Constant('expected'))();
 
+  /// When the salary was marked as received, in UTC milliseconds.
+  IntColumn get salaryReceivedAt => integer().nullable()();
+
   /// Set once the user has copied last month's list or chosen to start empty.
   BoolColumn get isSetUp => boolean().withDefault(const Constant(false))();
 
@@ -138,6 +141,9 @@ class FixedItems extends Table with Tracked {
       textEnum<FixedStatus>().withDefault(const Constant('open'))();
   TextColumn get dueDate => text().map(const DayConverter()).nullable()();
 
+  /// When it was marked as paid, in UTC milliseconds.
+  IntColumn get paidAt => integer().nullable()();
+
   /// The bulk copy that added it, so that the copy can be undone as one.
   TextColumn get batchId => text().nullable()();
 
@@ -161,6 +167,26 @@ class Entries extends Table with Tracked {
   TextColumn get day => text().map(const DayConverter())();
   TextColumn get categoryId => text().nullable().references(Categories, #id)();
   TextColumn get note => text().withDefault(const Constant(''))();
+
+  /// For money back, the expense it belongs to.
+  TextColumn get refersTo => text().nullable().references(Entries, #id)();
+
+  /// The import that added it, so that the import can be undone as one.
+  TextColumn get batchId => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// What the user really had at one moment. The missing or extra amount is worked
+/// out from the records and never stored.
+@DataClassName('BalanceCheckRow')
+class BalanceChecks extends Table with Tracked {
+  TextColumn get id => text()();
+  TextColumn get monthId => text().references(BudgetMonths, #id)();
+  TextColumn get day => text().map(const DayConverter())();
+  IntColumn get checkedAt => integer()();
+  IntColumn get inHand => integer()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

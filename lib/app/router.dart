@@ -6,10 +6,12 @@ import '../features/bills/bills_screen.dart';
 import '../features/categories/categories_screen.dart';
 import '../features/categories/category_sheet.dart';
 import '../features/entry/entry_sheet.dart';
+import '../features/entry/money_back_sheet.dart';
 import '../features/erase/erase_screen.dart';
 import '../features/insights/insights_screen.dart';
 import '../features/lock/confirm_screen.dart';
 import '../features/lock/lock_settings_screen.dart';
+import '../features/month/balance_sheet.dart';
 import '../features/month/breakdown_sheet.dart';
 import '../features/month/carry_sheet.dart';
 import '../features/month/income_sheet.dart';
@@ -62,6 +64,9 @@ GoRouter createRouter() => GoRouter(
     _sheet('/bills/item/:id', (id) => BillSheet(itemId: id)),
     _sheet('/entry/new', (_) => const EntrySheet()),
     _sheet('/entry/:id', (id) => EntrySheet(entryId: id)),
+    _sheet('/entry/:id/back', (id) => MoneyBackSheet(expenseId: id)),
+    _sheet('/back/:id', (id) => MoneyBackSheet(entryId: id)),
+    _sheet('/balance', (_) => const BalanceSheet()),
     _sheet('/salary', (_) => const SalarySheet()),
     _sheet('/salary/status', (_) => const SalaryStatusSheet()),
     _sheet('/income/new', (_) => const IncomeSheet()),

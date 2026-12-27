@@ -916,6 +916,17 @@ class $BudgetMonthsTable extends BudgetMonths
         requiredDuringInsert: false,
         defaultValue: const Constant('expected'),
       ).withConverter<SalaryState>($BudgetMonthsTable.$convertersalaryState);
+  static const VerificationMeta _salaryReceivedAtMeta = const VerificationMeta(
+    'salaryReceivedAt',
+  );
+  @override
+  late final GeneratedColumn<int> salaryReceivedAt = GeneratedColumn<int>(
+    'salary_received_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isSetUpMeta = const VerificationMeta(
     'isSetUp',
   );
@@ -964,6 +975,7 @@ class $BudgetMonthsTable extends BudgetMonths
     endDay,
     salaryOverride,
     salaryState,
+    salaryReceivedAt,
     isSetUp,
     carryIn,
     carryDecidedOn,
@@ -1009,6 +1021,15 @@ class $BudgetMonthsTable extends BudgetMonths
         salaryOverride.isAcceptableOrUnknown(
           data['salary_override']!,
           _salaryOverrideMeta,
+        ),
+      );
+    }
+    if (data.containsKey('salary_received_at')) {
+      context.handle(
+        _salaryReceivedAtMeta,
+        salaryReceivedAt.isAcceptableOrUnknown(
+          data['salary_received_at']!,
+          _salaryReceivedAtMeta,
         ),
       );
     }
@@ -1080,6 +1101,10 @@ class $BudgetMonthsTable extends BudgetMonths
           data['${effectivePrefix}salary_state'],
         )!,
       ),
+      salaryReceivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}salary_received_at'],
+      ),
       isSetUp: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_set_up'],
@@ -1124,6 +1149,9 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
   final int? salaryOverride;
   final SalaryState salaryState;
 
+  /// When the salary was marked as received, in UTC milliseconds.
+  final int? salaryReceivedAt;
+
   /// Set once the user has copied last month's list or chosen to start empty.
   final bool isSetUp;
 
@@ -1142,6 +1170,7 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
     required this.endDay,
     this.salaryOverride,
     required this.salaryState,
+    this.salaryReceivedAt,
     required this.isSetUp,
     required this.carryIn,
     this.carryDecidedOn,
@@ -1173,6 +1202,9 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
         $BudgetMonthsTable.$convertersalaryState.toSql(salaryState),
       );
     }
+    if (!nullToAbsent || salaryReceivedAt != null) {
+      map['salary_received_at'] = Variable<int>(salaryReceivedAt);
+    }
     map['is_set_up'] = Variable<bool>(isSetUp);
     map['carry_in'] = Variable<int>(carryIn);
     if (!nullToAbsent || carryDecidedOn != null) {
@@ -1195,6 +1227,9 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
           ? const Value.absent()
           : Value(salaryOverride),
       salaryState: Value(salaryState),
+      salaryReceivedAt: salaryReceivedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(salaryReceivedAt),
       isSetUp: Value(isSetUp),
       carryIn: Value(carryIn),
       carryDecidedOn: carryDecidedOn == null && nullToAbsent
@@ -1219,6 +1254,7 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
       salaryState: $BudgetMonthsTable.$convertersalaryState.fromJson(
         serializer.fromJson<String>(json['salaryState']),
       ),
+      salaryReceivedAt: serializer.fromJson<int?>(json['salaryReceivedAt']),
       isSetUp: serializer.fromJson<bool>(json['isSetUp']),
       carryIn: serializer.fromJson<int>(json['carryIn']),
       carryDecidedOn: serializer.fromJson<int?>(json['carryDecidedOn']),
@@ -1238,6 +1274,7 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
       'salaryState': serializer.toJson<String>(
         $BudgetMonthsTable.$convertersalaryState.toJson(salaryState),
       ),
+      'salaryReceivedAt': serializer.toJson<int?>(salaryReceivedAt),
       'isSetUp': serializer.toJson<bool>(isSetUp),
       'carryIn': serializer.toJson<int>(carryIn),
       'carryDecidedOn': serializer.toJson<int?>(carryDecidedOn),
@@ -1253,6 +1290,7 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
     Day? endDay,
     Value<int?> salaryOverride = const Value.absent(),
     SalaryState? salaryState,
+    Value<int?> salaryReceivedAt = const Value.absent(),
     bool? isSetUp,
     int? carryIn,
     Value<int?> carryDecidedOn = const Value.absent(),
@@ -1267,6 +1305,9 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
         ? salaryOverride.value
         : this.salaryOverride,
     salaryState: salaryState ?? this.salaryState,
+    salaryReceivedAt: salaryReceivedAt.present
+        ? salaryReceivedAt.value
+        : this.salaryReceivedAt,
     isSetUp: isSetUp ?? this.isSetUp,
     carryIn: carryIn ?? this.carryIn,
     carryDecidedOn: carryDecidedOn.present
@@ -1287,6 +1328,9 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
       salaryState: data.salaryState.present
           ? data.salaryState.value
           : this.salaryState,
+      salaryReceivedAt: data.salaryReceivedAt.present
+          ? data.salaryReceivedAt.value
+          : this.salaryReceivedAt,
       isSetUp: data.isSetUp.present ? data.isSetUp.value : this.isSetUp,
       carryIn: data.carryIn.present ? data.carryIn.value : this.carryIn,
       carryDecidedOn: data.carryDecidedOn.present
@@ -1306,6 +1350,7 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
           ..write('endDay: $endDay, ')
           ..write('salaryOverride: $salaryOverride, ')
           ..write('salaryState: $salaryState, ')
+          ..write('salaryReceivedAt: $salaryReceivedAt, ')
           ..write('isSetUp: $isSetUp, ')
           ..write('carryIn: $carryIn, ')
           ..write('carryDecidedOn: $carryDecidedOn')
@@ -1323,6 +1368,7 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
     endDay,
     salaryOverride,
     salaryState,
+    salaryReceivedAt,
     isSetUp,
     carryIn,
     carryDecidedOn,
@@ -1339,6 +1385,7 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
           other.endDay == this.endDay &&
           other.salaryOverride == this.salaryOverride &&
           other.salaryState == this.salaryState &&
+          other.salaryReceivedAt == this.salaryReceivedAt &&
           other.isSetUp == this.isSetUp &&
           other.carryIn == this.carryIn &&
           other.carryDecidedOn == this.carryDecidedOn);
@@ -1353,6 +1400,7 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
   final Value<Day> endDay;
   final Value<int?> salaryOverride;
   final Value<SalaryState> salaryState;
+  final Value<int?> salaryReceivedAt;
   final Value<bool> isSetUp;
   final Value<int> carryIn;
   final Value<int?> carryDecidedOn;
@@ -1366,6 +1414,7 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
     this.endDay = const Value.absent(),
     this.salaryOverride = const Value.absent(),
     this.salaryState = const Value.absent(),
+    this.salaryReceivedAt = const Value.absent(),
     this.isSetUp = const Value.absent(),
     this.carryIn = const Value.absent(),
     this.carryDecidedOn = const Value.absent(),
@@ -1380,6 +1429,7 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
     required Day endDay,
     this.salaryOverride = const Value.absent(),
     this.salaryState = const Value.absent(),
+    this.salaryReceivedAt = const Value.absent(),
     this.isSetUp = const Value.absent(),
     this.carryIn = const Value.absent(),
     this.carryDecidedOn = const Value.absent(),
@@ -1396,6 +1446,7 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
     Expression<String>? endDay,
     Expression<int>? salaryOverride,
     Expression<String>? salaryState,
+    Expression<int>? salaryReceivedAt,
     Expression<bool>? isSetUp,
     Expression<int>? carryIn,
     Expression<int>? carryDecidedOn,
@@ -1410,6 +1461,7 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
       if (endDay != null) 'end_day': endDay,
       if (salaryOverride != null) 'salary_override': salaryOverride,
       if (salaryState != null) 'salary_state': salaryState,
+      if (salaryReceivedAt != null) 'salary_received_at': salaryReceivedAt,
       if (isSetUp != null) 'is_set_up': isSetUp,
       if (carryIn != null) 'carry_in': carryIn,
       if (carryDecidedOn != null) 'carry_decided_on': carryDecidedOn,
@@ -1426,6 +1478,7 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
     Value<Day>? endDay,
     Value<int?>? salaryOverride,
     Value<SalaryState>? salaryState,
+    Value<int?>? salaryReceivedAt,
     Value<bool>? isSetUp,
     Value<int>? carryIn,
     Value<int?>? carryDecidedOn,
@@ -1440,6 +1493,7 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
       endDay: endDay ?? this.endDay,
       salaryOverride: salaryOverride ?? this.salaryOverride,
       salaryState: salaryState ?? this.salaryState,
+      salaryReceivedAt: salaryReceivedAt ?? this.salaryReceivedAt,
       isSetUp: isSetUp ?? this.isSetUp,
       carryIn: carryIn ?? this.carryIn,
       carryDecidedOn: carryDecidedOn ?? this.carryDecidedOn,
@@ -1480,6 +1534,9 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
         $BudgetMonthsTable.$convertersalaryState.toSql(salaryState.value),
       );
     }
+    if (salaryReceivedAt.present) {
+      map['salary_received_at'] = Variable<int>(salaryReceivedAt.value);
+    }
     if (isSetUp.present) {
       map['is_set_up'] = Variable<bool>(isSetUp.value);
     }
@@ -1506,6 +1563,7 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
           ..write('endDay: $endDay, ')
           ..write('salaryOverride: $salaryOverride, ')
           ..write('salaryState: $salaryState, ')
+          ..write('salaryReceivedAt: $salaryReceivedAt, ')
           ..write('isSetUp: $isSetUp, ')
           ..write('carryIn: $carryIn, ')
           ..write('carryDecidedOn: $carryDecidedOn, ')
@@ -2453,6 +2511,15 @@ class $FixedItemsTable extends FixedItems
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       ).withConverter<Day?>($FixedItemsTable.$converterdueDaten);
+  static const VerificationMeta _paidAtMeta = const VerificationMeta('paidAt');
+  @override
+  late final GeneratedColumn<int> paidAt = GeneratedColumn<int>(
+    'paid_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _batchIdMeta = const VerificationMeta(
     'batchId',
   );
@@ -2479,6 +2546,7 @@ class $FixedItemsTable extends FixedItems
     actual,
     status,
     dueDate,
+    paidAt,
     batchId,
   ];
   @override
@@ -2568,6 +2636,12 @@ class $FixedItemsTable extends FixedItems
         actual.isAcceptableOrUnknown(data['actual']!, _actualMeta),
       );
     }
+    if (data.containsKey('paid_at')) {
+      context.handle(
+        _paidAtMeta,
+        paidAt.isAcceptableOrUnknown(data['paid_at']!, _paidAtMeta),
+      );
+    }
     if (data.containsKey('batch_id')) {
       context.handle(
         _batchIdMeta,
@@ -2643,6 +2717,10 @@ class $FixedItemsTable extends FixedItems
           data['${effectivePrefix}due_date'],
         ),
       ),
+      paidAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}paid_at'],
+      ),
       batchId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}batch_id'],
@@ -2681,6 +2759,9 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
   final FixedStatus status;
   final Day? dueDate;
 
+  /// When it was marked as paid, in UTC milliseconds.
+  final int? paidAt;
+
   /// The bulk copy that added it, so that the copy can be undone as one.
   final String? batchId;
   const FixedItemRow({
@@ -2697,6 +2778,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
     this.actual,
     required this.status,
     this.dueDate,
+    this.paidAt,
     this.batchId,
   });
   @override
@@ -2727,6 +2809,9 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
         $FixedItemsTable.$converterdueDaten.toSql(dueDate),
       );
     }
+    if (!nullToAbsent || paidAt != null) {
+      map['paid_at'] = Variable<int>(paidAt);
+    }
     if (!nullToAbsent || batchId != null) {
       map['batch_id'] = Variable<String>(batchId);
     }
@@ -2754,6 +2839,9 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
       dueDate: dueDate == null && nullToAbsent
           ? const Value.absent()
           : Value(dueDate),
+      paidAt: paidAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paidAt),
       batchId: batchId == null && nullToAbsent
           ? const Value.absent()
           : Value(batchId),
@@ -2781,6 +2869,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
         serializer.fromJson<String>(json['status']),
       ),
       dueDate: serializer.fromJson<Day?>(json['dueDate']),
+      paidAt: serializer.fromJson<int?>(json['paidAt']),
       batchId: serializer.fromJson<String?>(json['batchId']),
     );
   }
@@ -2803,6 +2892,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
         $FixedItemsTable.$converterstatus.toJson(status),
       ),
       'dueDate': serializer.toJson<Day?>(dueDate),
+      'paidAt': serializer.toJson<int?>(paidAt),
       'batchId': serializer.toJson<String?>(batchId),
     };
   }
@@ -2821,6 +2911,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
     Value<int?> actual = const Value.absent(),
     FixedStatus? status,
     Value<Day?> dueDate = const Value.absent(),
+    Value<int?> paidAt = const Value.absent(),
     Value<String?> batchId = const Value.absent(),
   }) => FixedItemRow(
     createdAt: createdAt ?? this.createdAt,
@@ -2836,6 +2927,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
     actual: actual.present ? actual.value : this.actual,
     status: status ?? this.status,
     dueDate: dueDate.present ? dueDate.value : this.dueDate,
+    paidAt: paidAt.present ? paidAt.value : this.paidAt,
     batchId: batchId.present ? batchId.value : this.batchId,
   );
   FixedItemRow copyWithCompanion(FixedItemsCompanion data) {
@@ -2857,6 +2949,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
       actual: data.actual.present ? data.actual.value : this.actual,
       status: data.status.present ? data.status.value : this.status,
       dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      paidAt: data.paidAt.present ? data.paidAt.value : this.paidAt,
       batchId: data.batchId.present ? data.batchId.value : this.batchId,
     );
   }
@@ -2877,6 +2970,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
           ..write('actual: $actual, ')
           ..write('status: $status, ')
           ..write('dueDate: $dueDate, ')
+          ..write('paidAt: $paidAt, ')
           ..write('batchId: $batchId')
           ..write(')'))
         .toString();
@@ -2897,6 +2991,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
     actual,
     status,
     dueDate,
+    paidAt,
     batchId,
   );
   @override
@@ -2916,6 +3011,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
           other.actual == this.actual &&
           other.status == this.status &&
           other.dueDate == this.dueDate &&
+          other.paidAt == this.paidAt &&
           other.batchId == this.batchId);
 }
 
@@ -2933,6 +3029,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
   final Value<int?> actual;
   final Value<FixedStatus> status;
   final Value<Day?> dueDate;
+  final Value<int?> paidAt;
   final Value<String?> batchId;
   final Value<int> rowid;
   const FixedItemsCompanion({
@@ -2949,6 +3046,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
     this.actual = const Value.absent(),
     this.status = const Value.absent(),
     this.dueDate = const Value.absent(),
+    this.paidAt = const Value.absent(),
     this.batchId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -2966,6 +3064,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
     this.actual = const Value.absent(),
     this.status = const Value.absent(),
     this.dueDate = const Value.absent(),
+    this.paidAt = const Value.absent(),
     this.batchId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -2988,6 +3087,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
     Expression<int>? actual,
     Expression<String>? status,
     Expression<String>? dueDate,
+    Expression<int>? paidAt,
     Expression<String>? batchId,
     Expression<int>? rowid,
   }) {
@@ -3005,6 +3105,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
       if (actual != null) 'actual': actual,
       if (status != null) 'status': status,
       if (dueDate != null) 'due_date': dueDate,
+      if (paidAt != null) 'paid_at': paidAt,
       if (batchId != null) 'batch_id': batchId,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3024,6 +3125,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
     Value<int?>? actual,
     Value<FixedStatus>? status,
     Value<Day?>? dueDate,
+    Value<int?>? paidAt,
     Value<String?>? batchId,
     Value<int>? rowid,
   }) {
@@ -3041,6 +3143,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
       actual: actual ?? this.actual,
       status: status ?? this.status,
       dueDate: dueDate ?? this.dueDate,
+      paidAt: paidAt ?? this.paidAt,
       batchId: batchId ?? this.batchId,
       rowid: rowid ?? this.rowid,
     );
@@ -3092,6 +3195,9 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
         $FixedItemsTable.$converterdueDaten.toSql(dueDate.value),
       );
     }
+    if (paidAt.present) {
+      map['paid_at'] = Variable<int>(paidAt.value);
+    }
     if (batchId.present) {
       map['batch_id'] = Variable<String>(batchId.value);
     }
@@ -3117,6 +3223,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
           ..write('actual: $actual, ')
           ..write('status: $status, ')
           ..write('dueDate: $dueDate, ')
+          ..write('paidAt: $paidAt, ')
           ..write('batchId: $batchId, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3239,6 +3346,31 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, EntryRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _refersToMeta = const VerificationMeta(
+    'refersTo',
+  );
+  @override
+  late final GeneratedColumn<String> refersTo = GeneratedColumn<String>(
+    'refers_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES entries (id)',
+    ),
+  );
+  static const VerificationMeta _batchIdMeta = const VerificationMeta(
+    'batchId',
+  );
+  @override
+  late final GeneratedColumn<String> batchId = GeneratedColumn<String>(
+    'batch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     createdAt,
@@ -3251,6 +3383,8 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, EntryRow> {
     day,
     categoryId,
     note,
+    refersTo,
+    batchId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3315,6 +3449,18 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, EntryRow> {
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('refers_to')) {
+      context.handle(
+        _refersToMeta,
+        refersTo.isAcceptableOrUnknown(data['refers_to']!, _refersToMeta),
+      );
+    }
+    if (data.containsKey('batch_id')) {
+      context.handle(
+        _batchIdMeta,
+        batchId.isAcceptableOrUnknown(data['batch_id']!, _batchIdMeta),
+      );
+    }
     return context;
   }
 
@@ -3368,6 +3514,14 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, EntryRow> {
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       )!,
+      refersTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}refers_to'],
+      ),
+      batchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}batch_id'],
+      ),
     );
   }
 
@@ -3394,6 +3548,12 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
   final Day day;
   final String? categoryId;
   final String note;
+
+  /// For money back, the expense it belongs to.
+  final String? refersTo;
+
+  /// The import that added it, so that the import can be undone as one.
+  final String? batchId;
   const EntryRow({
     required this.createdAt,
     required this.updatedAt,
@@ -3405,6 +3565,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
     required this.day,
     this.categoryId,
     required this.note,
+    this.refersTo,
+    this.batchId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3427,6 +3589,12 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
       map['category_id'] = Variable<String>(categoryId);
     }
     map['note'] = Variable<String>(note);
+    if (!nullToAbsent || refersTo != null) {
+      map['refers_to'] = Variable<String>(refersTo);
+    }
+    if (!nullToAbsent || batchId != null) {
+      map['batch_id'] = Variable<String>(batchId);
+    }
     return map;
   }
 
@@ -3446,6 +3614,12 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
           ? const Value.absent()
           : Value(categoryId),
       note: Value(note),
+      refersTo: refersTo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(refersTo),
+      batchId: batchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(batchId),
     );
   }
 
@@ -3467,6 +3641,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
       day: serializer.fromJson<Day>(json['day']),
       categoryId: serializer.fromJson<String?>(json['categoryId']),
       note: serializer.fromJson<String>(json['note']),
+      refersTo: serializer.fromJson<String?>(json['refersTo']),
+      batchId: serializer.fromJson<String?>(json['batchId']),
     );
   }
   @override
@@ -3485,6 +3661,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
       'day': serializer.toJson<Day>(day),
       'categoryId': serializer.toJson<String?>(categoryId),
       'note': serializer.toJson<String>(note),
+      'refersTo': serializer.toJson<String?>(refersTo),
+      'batchId': serializer.toJson<String?>(batchId),
     };
   }
 
@@ -3499,6 +3677,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
     Day? day,
     Value<String?> categoryId = const Value.absent(),
     String? note,
+    Value<String?> refersTo = const Value.absent(),
+    Value<String?> batchId = const Value.absent(),
   }) => EntryRow(
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -3510,6 +3690,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
     day: day ?? this.day,
     categoryId: categoryId.present ? categoryId.value : this.categoryId,
     note: note ?? this.note,
+    refersTo: refersTo.present ? refersTo.value : this.refersTo,
+    batchId: batchId.present ? batchId.value : this.batchId,
   );
   EntryRow copyWithCompanion(EntriesCompanion data) {
     return EntryRow(
@@ -3525,6 +3707,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
           ? data.categoryId.value
           : this.categoryId,
       note: data.note.present ? data.note.value : this.note,
+      refersTo: data.refersTo.present ? data.refersTo.value : this.refersTo,
+      batchId: data.batchId.present ? data.batchId.value : this.batchId,
     );
   }
 
@@ -3540,7 +3724,9 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
           ..write('amount: $amount, ')
           ..write('day: $day, ')
           ..write('categoryId: $categoryId, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('refersTo: $refersTo, ')
+          ..write('batchId: $batchId')
           ..write(')'))
         .toString();
   }
@@ -3557,6 +3743,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
     day,
     categoryId,
     note,
+    refersTo,
+    batchId,
   );
   @override
   bool operator ==(Object other) =>
@@ -3571,7 +3759,9 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
           other.amount == this.amount &&
           other.day == this.day &&
           other.categoryId == this.categoryId &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.refersTo == this.refersTo &&
+          other.batchId == this.batchId);
 }
 
 class EntriesCompanion extends UpdateCompanion<EntryRow> {
@@ -3585,6 +3775,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
   final Value<Day> day;
   final Value<String?> categoryId;
   final Value<String> note;
+  final Value<String?> refersTo;
+  final Value<String?> batchId;
   final Value<int> rowid;
   const EntriesCompanion({
     this.createdAt = const Value.absent(),
@@ -3597,6 +3789,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     this.day = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.note = const Value.absent(),
+    this.refersTo = const Value.absent(),
+    this.batchId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   EntriesCompanion.insert({
@@ -3610,6 +3804,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     required Day day,
     this.categoryId = const Value.absent(),
     this.note = const Value.absent(),
+    this.refersTo = const Value.absent(),
+    this.batchId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        monthId = Value(monthId),
@@ -3627,6 +3823,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     Expression<String>? day,
     Expression<String>? categoryId,
     Expression<String>? note,
+    Expression<String>? refersTo,
+    Expression<String>? batchId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3640,6 +3838,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
       if (day != null) 'day': day,
       if (categoryId != null) 'category_id': categoryId,
       if (note != null) 'note': note,
+      if (refersTo != null) 'refers_to': refersTo,
+      if (batchId != null) 'batch_id': batchId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3655,6 +3855,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     Value<Day>? day,
     Value<String?>? categoryId,
     Value<String>? note,
+    Value<String?>? refersTo,
+    Value<String?>? batchId,
     Value<int>? rowid,
   }) {
     return EntriesCompanion(
@@ -3668,6 +3870,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
       day: day ?? this.day,
       categoryId: categoryId ?? this.categoryId,
       note: note ?? this.note,
+      refersTo: refersTo ?? this.refersTo,
+      batchId: batchId ?? this.batchId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3709,6 +3913,12 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (refersTo.present) {
+      map['refers_to'] = Variable<String>(refersTo.value);
+    }
+    if (batchId.present) {
+      map['batch_id'] = Variable<String>(batchId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3728,6 +3938,520 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
           ..write('day: $day, ')
           ..write('categoryId: $categoryId, ')
           ..write('note: $note, ')
+          ..write('refersTo: $refersTo, ')
+          ..write('batchId: $batchId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BalanceChecksTable extends BalanceChecks
+    with TableInfo<$BalanceChecksTable, BalanceCheckRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BalanceChecksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    clientDefault: nowMillis,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    clientDefault: nowMillis,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _monthIdMeta = const VerificationMeta(
+    'monthId',
+  );
+  @override
+  late final GeneratedColumn<String> monthId = GeneratedColumn<String>(
+    'month_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES budget_months (id)',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Day, String> day =
+      GeneratedColumn<String>(
+        'day',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Day>($BalanceChecksTable.$converterday);
+  static const VerificationMeta _checkedAtMeta = const VerificationMeta(
+    'checkedAt',
+  );
+  @override
+  late final GeneratedColumn<int> checkedAt = GeneratedColumn<int>(
+    'checked_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _inHandMeta = const VerificationMeta('inHand');
+  @override
+  late final GeneratedColumn<int> inHand = GeneratedColumn<int>(
+    'in_hand',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    createdAt,
+    updatedAt,
+    deletedAt,
+    id,
+    monthId,
+    day,
+    checkedAt,
+    inHand,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'balance_checks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BalanceCheckRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('month_id')) {
+      context.handle(
+        _monthIdMeta,
+        monthId.isAcceptableOrUnknown(data['month_id']!, _monthIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_monthIdMeta);
+    }
+    if (data.containsKey('checked_at')) {
+      context.handle(
+        _checkedAtMeta,
+        checkedAt.isAcceptableOrUnknown(data['checked_at']!, _checkedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_checkedAtMeta);
+    }
+    if (data.containsKey('in_hand')) {
+      context.handle(
+        _inHandMeta,
+        inHand.isAcceptableOrUnknown(data['in_hand']!, _inHandMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_inHandMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BalanceCheckRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BalanceCheckRow(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      monthId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}month_id'],
+      )!,
+      day: $BalanceChecksTable.$converterday.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}day'],
+        )!,
+      ),
+      checkedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}checked_at'],
+      )!,
+      inHand: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}in_hand'],
+      )!,
+    );
+  }
+
+  @override
+  $BalanceChecksTable createAlias(String alias) {
+    return $BalanceChecksTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Day, String> $converterday = const DayConverter();
+  @override
+  bool get isStrict => true;
+}
+
+class BalanceCheckRow extends DataClass implements Insertable<BalanceCheckRow> {
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  final String id;
+  final String monthId;
+  final Day day;
+  final int checkedAt;
+  final int inHand;
+  const BalanceCheckRow({
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.id,
+    required this.monthId,
+    required this.day,
+    required this.checkedAt,
+    required this.inHand,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['id'] = Variable<String>(id);
+    map['month_id'] = Variable<String>(monthId);
+    {
+      map['day'] = Variable<String>(
+        $BalanceChecksTable.$converterday.toSql(day),
+      );
+    }
+    map['checked_at'] = Variable<int>(checkedAt);
+    map['in_hand'] = Variable<int>(inHand);
+    return map;
+  }
+
+  BalanceChecksCompanion toCompanion(bool nullToAbsent) {
+    return BalanceChecksCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      id: Value(id),
+      monthId: Value(monthId),
+      day: Value(day),
+      checkedAt: Value(checkedAt),
+      inHand: Value(inHand),
+    );
+  }
+
+  factory BalanceCheckRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BalanceCheckRow(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      id: serializer.fromJson<String>(json['id']),
+      monthId: serializer.fromJson<String>(json['monthId']),
+      day: serializer.fromJson<Day>(json['day']),
+      checkedAt: serializer.fromJson<int>(json['checkedAt']),
+      inHand: serializer.fromJson<int>(json['inHand']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'id': serializer.toJson<String>(id),
+      'monthId': serializer.toJson<String>(monthId),
+      'day': serializer.toJson<Day>(day),
+      'checkedAt': serializer.toJson<int>(checkedAt),
+      'inHand': serializer.toJson<int>(inHand),
+    };
+  }
+
+  BalanceCheckRow copyWith({
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? id,
+    String? monthId,
+    Day? day,
+    int? checkedAt,
+    int? inHand,
+  }) => BalanceCheckRow(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    id: id ?? this.id,
+    monthId: monthId ?? this.monthId,
+    day: day ?? this.day,
+    checkedAt: checkedAt ?? this.checkedAt,
+    inHand: inHand ?? this.inHand,
+  );
+  BalanceCheckRow copyWithCompanion(BalanceChecksCompanion data) {
+    return BalanceCheckRow(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      id: data.id.present ? data.id.value : this.id,
+      monthId: data.monthId.present ? data.monthId.value : this.monthId,
+      day: data.day.present ? data.day.value : this.day,
+      checkedAt: data.checkedAt.present ? data.checkedAt.value : this.checkedAt,
+      inHand: data.inHand.present ? data.inHand.value : this.inHand,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BalanceCheckRow(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('id: $id, ')
+          ..write('monthId: $monthId, ')
+          ..write('day: $day, ')
+          ..write('checkedAt: $checkedAt, ')
+          ..write('inHand: $inHand')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    deletedAt,
+    id,
+    monthId,
+    day,
+    checkedAt,
+    inHand,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BalanceCheckRow &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.id == this.id &&
+          other.monthId == this.monthId &&
+          other.day == this.day &&
+          other.checkedAt == this.checkedAt &&
+          other.inHand == this.inHand);
+}
+
+class BalanceChecksCompanion extends UpdateCompanion<BalanceCheckRow> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> id;
+  final Value<String> monthId;
+  final Value<Day> day;
+  final Value<int> checkedAt;
+  final Value<int> inHand;
+  final Value<int> rowid;
+  const BalanceChecksCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.id = const Value.absent(),
+    this.monthId = const Value.absent(),
+    this.day = const Value.absent(),
+    this.checkedAt = const Value.absent(),
+    this.inHand = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BalanceChecksCompanion.insert({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String id,
+    required String monthId,
+    required Day day,
+    required int checkedAt,
+    required int inHand,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       monthId = Value(monthId),
+       day = Value(day),
+       checkedAt = Value(checkedAt),
+       inHand = Value(inHand);
+  static Insertable<BalanceCheckRow> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? id,
+    Expression<String>? monthId,
+    Expression<String>? day,
+    Expression<int>? checkedAt,
+    Expression<int>? inHand,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (id != null) 'id': id,
+      if (monthId != null) 'month_id': monthId,
+      if (day != null) 'day': day,
+      if (checkedAt != null) 'checked_at': checkedAt,
+      if (inHand != null) 'in_hand': inHand,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BalanceChecksCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? id,
+    Value<String>? monthId,
+    Value<Day>? day,
+    Value<int>? checkedAt,
+    Value<int>? inHand,
+    Value<int>? rowid,
+  }) {
+    return BalanceChecksCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      id: id ?? this.id,
+      monthId: monthId ?? this.monthId,
+      day: day ?? this.day,
+      checkedAt: checkedAt ?? this.checkedAt,
+      inHand: inHand ?? this.inHand,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (monthId.present) {
+      map['month_id'] = Variable<String>(monthId.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<String>(
+        $BalanceChecksTable.$converterday.toSql(day.value),
+      );
+    }
+    if (checkedAt.present) {
+      map['checked_at'] = Variable<int>(checkedAt.value);
+    }
+    if (inHand.present) {
+      map['in_hand'] = Variable<int>(inHand.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BalanceChecksCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('id: $id, ')
+          ..write('monthId: $monthId, ')
+          ..write('day: $day, ')
+          ..write('checkedAt: $checkedAt, ')
+          ..write('inHand: $inHand, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3744,6 +4468,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FixedSeriesTable fixedSeries = $FixedSeriesTable(this);
   late final $FixedItemsTable fixedItems = $FixedItemsTable(this);
   late final $EntriesTable entries = $EntriesTable(this);
+  late final $BalanceChecksTable balanceChecks = $BalanceChecksTable(this);
   late final Index entriesByMonth = Index(
     'entries_by_month',
     'CREATE INDEX entries_by_month ON entries (month_id, day)',
@@ -3760,6 +4485,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     fixedSeries,
     fixedItems,
     entries,
+    balanceChecks,
     entriesByMonth,
   ];
 }
@@ -4399,6 +5125,7 @@ typedef $$BudgetMonthsTableCreateCompanionBuilder =
       required Day endDay,
       Value<int?> salaryOverride,
       Value<SalaryState> salaryState,
+      Value<int?> salaryReceivedAt,
       Value<bool> isSetUp,
       Value<int> carryIn,
       Value<int?> carryDecidedOn,
@@ -4414,6 +5141,7 @@ typedef $$BudgetMonthsTableUpdateCompanionBuilder =
       Value<Day> endDay,
       Value<int?> salaryOverride,
       Value<SalaryState> salaryState,
+      Value<int?> salaryReceivedAt,
       Value<bool> isSetUp,
       Value<int> carryIn,
       Value<int?> carryDecidedOn,
@@ -4456,6 +5184,24 @@ final class $$BudgetMonthsTableReferences
     ).filter((f) => f.monthId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_entriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$BalanceChecksTable, List<BalanceCheckRow>>
+  _balanceChecksRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.balanceChecks,
+    aliasName: 'budget_months__id__balance_checks__month_id',
+  );
+
+  $$BalanceChecksTableProcessedTableManager get balanceChecksRefs {
+    final manager = $$BalanceChecksTableTableManager(
+      $_db,
+      $_db.balanceChecks,
+    ).filter((f) => f.monthId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_balanceChecksRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -4512,6 +5258,11 @@ class $$BudgetMonthsTableFilterComposer
   get salaryState => $composableBuilder(
     column: $table.salaryState,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get salaryReceivedAt => $composableBuilder(
+    column: $table.salaryReceivedAt,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<bool> get isSetUp => $composableBuilder(
@@ -4578,6 +5329,31 @@ class $$BudgetMonthsTableFilterComposer
     );
     return f(composer);
   }
+
+  Expression<bool> balanceChecksRefs(
+    Expression<bool> Function($$BalanceChecksTableFilterComposer f) f,
+  ) {
+    final $$BalanceChecksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.balanceChecks,
+      getReferencedColumn: (t) => t.monthId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BalanceChecksTableFilterComposer(
+            $db: $db,
+            $table: $db.balanceChecks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BudgetMonthsTableOrderingComposer
@@ -4626,6 +5402,11 @@ class $$BudgetMonthsTableOrderingComposer
 
   ColumnOrderings<String> get salaryState => $composableBuilder(
     column: $table.salaryState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get salaryReceivedAt => $composableBuilder(
+    column: $table.salaryReceivedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -4682,6 +5463,11 @@ class $$BudgetMonthsTableAnnotationComposer
         column: $table.salaryState,
         builder: (column) => column,
       );
+
+  GeneratedColumn<int> get salaryReceivedAt => $composableBuilder(
+    column: $table.salaryReceivedAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get isSetUp =>
       $composableBuilder(column: $table.isSetUp, builder: (column) => column);
@@ -4743,6 +5529,31 @@ class $$BudgetMonthsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> balanceChecksRefs<T extends Object>(
+    Expression<T> Function($$BalanceChecksTableAnnotationComposer a) f,
+  ) {
+    final $$BalanceChecksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.balanceChecks,
+      getReferencedColumn: (t) => t.monthId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BalanceChecksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.balanceChecks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BudgetMonthsTableTableManager
@@ -4758,7 +5569,11 @@ class $$BudgetMonthsTableTableManager
           $$BudgetMonthsTableUpdateCompanionBuilder,
           (MonthRow, $$BudgetMonthsTableReferences),
           MonthRow,
-          PrefetchHooks Function({bool fixedItemsRefs, bool entriesRefs})
+          PrefetchHooks Function({
+            bool fixedItemsRefs,
+            bool entriesRefs,
+            bool balanceChecksRefs,
+          })
         > {
   $$BudgetMonthsTableTableManager(_$AppDatabase db, $BudgetMonthsTable table)
     : super(
@@ -4781,6 +5596,7 @@ class $$BudgetMonthsTableTableManager
                 Value<Day> endDay = const Value.absent(),
                 Value<int?> salaryOverride = const Value.absent(),
                 Value<SalaryState> salaryState = const Value.absent(),
+                Value<int?> salaryReceivedAt = const Value.absent(),
                 Value<bool> isSetUp = const Value.absent(),
                 Value<int> carryIn = const Value.absent(),
                 Value<int?> carryDecidedOn = const Value.absent(),
@@ -4794,6 +5610,7 @@ class $$BudgetMonthsTableTableManager
                 endDay: endDay,
                 salaryOverride: salaryOverride,
                 salaryState: salaryState,
+                salaryReceivedAt: salaryReceivedAt,
                 isSetUp: isSetUp,
                 carryIn: carryIn,
                 carryDecidedOn: carryDecidedOn,
@@ -4809,6 +5626,7 @@ class $$BudgetMonthsTableTableManager
                 required Day endDay,
                 Value<int?> salaryOverride = const Value.absent(),
                 Value<SalaryState> salaryState = const Value.absent(),
+                Value<int?> salaryReceivedAt = const Value.absent(),
                 Value<bool> isSetUp = const Value.absent(),
                 Value<int> carryIn = const Value.absent(),
                 Value<int?> carryDecidedOn = const Value.absent(),
@@ -4822,6 +5640,7 @@ class $$BudgetMonthsTableTableManager
                 endDay: endDay,
                 salaryOverride: salaryOverride,
                 salaryState: salaryState,
+                salaryReceivedAt: salaryReceivedAt,
                 isSetUp: isSetUp,
                 carryIn: carryIn,
                 carryDecidedOn: carryDecidedOn,
@@ -4836,12 +5655,17 @@ class $$BudgetMonthsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({fixedItemsRefs = false, entriesRefs = false}) {
+              ({
+                fixedItemsRefs = false,
+                entriesRefs = false,
+                balanceChecksRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (fixedItemsRefs) db.fixedItems,
                     if (entriesRefs) db.entries,
+                    if (balanceChecksRefs) db.balanceChecks,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -4886,6 +5710,26 @@ class $$BudgetMonthsTableTableManager
                           referencedColumn: 'month_id',
                           typedResults: items,
                         ),
+                      if (balanceChecksRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MonthRow,
+                          $BudgetMonthsTable,
+                          BalanceCheckRow,
+                          $BalanceChecksTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BudgetMonthsTableReferences
+                              ._balanceChecksRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BudgetMonthsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).balanceChecksRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'month_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4906,7 +5750,11 @@ typedef $$BudgetMonthsTableProcessedTableManager =
       $$BudgetMonthsTableUpdateCompanionBuilder,
       (MonthRow, $$BudgetMonthsTableReferences),
       MonthRow,
-      PrefetchHooks Function({bool fixedItemsRefs, bool entriesRefs})
+      PrefetchHooks Function({
+        bool fixedItemsRefs,
+        bool entriesRefs,
+        bool balanceChecksRefs,
+      })
     >;
 typedef $$SalaryRatesTableCreateCompanionBuilder =
     SalaryRatesCompanion Function({
@@ -5453,6 +6301,7 @@ typedef $$FixedItemsTableCreateCompanionBuilder = FixedItemsCompanion Function({
   Value<int?> actual,
   Value<FixedStatus> status,
   Value<Day?> dueDate,
+  Value<int?> paidAt,
   Value<String?> batchId,
   Value<int> rowid,
 });
@@ -5470,6 +6319,7 @@ typedef $$FixedItemsTableUpdateCompanionBuilder = FixedItemsCompanion Function({
   Value<int?> actual,
   Value<FixedStatus> status,
   Value<Day?> dueDate,
+  Value<int?> paidAt,
   Value<String?> batchId,
   Value<int> rowid,
 });
@@ -5590,6 +6440,11 @@ class $$FixedItemsTableFilterComposer
         column: $table.dueDate,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<int> get paidAt => $composableBuilder(
+    column: $table.paidAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get batchId => $composableBuilder(
     column: $table.batchId,
@@ -5725,6 +6580,11 @@ class $$FixedItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get paidAt => $composableBuilder(
+    column: $table.paidAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get batchId => $composableBuilder(
     column: $table.batchId,
     builder: (column) => ColumnOrderings(column),
@@ -5841,6 +6701,9 @@ class $$FixedItemsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<Day?, String> get dueDate =>
       $composableBuilder(column: $table.dueDate, builder: (column) => column);
 
+  GeneratedColumn<int> get paidAt =>
+      $composableBuilder(column: $table.paidAt, builder: (column) => column);
+
   GeneratedColumn<String> get batchId =>
       $composableBuilder(column: $table.batchId, builder: (column) => column);
 
@@ -5955,6 +6818,7 @@ class $$FixedItemsTableTableManager
                 Value<int?> actual = const Value.absent(),
                 Value<FixedStatus> status = const Value.absent(),
                 Value<Day?> dueDate = const Value.absent(),
+                Value<int?> paidAt = const Value.absent(),
                 Value<String?> batchId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FixedItemsCompanion(
@@ -5971,6 +6835,7 @@ class $$FixedItemsTableTableManager
                 actual: actual,
                 status: status,
                 dueDate: dueDate,
+                paidAt: paidAt,
                 batchId: batchId,
                 rowid: rowid,
               ),
@@ -5989,6 +6854,7 @@ class $$FixedItemsTableTableManager
                 Value<int?> actual = const Value.absent(),
                 Value<FixedStatus> status = const Value.absent(),
                 Value<Day?> dueDate = const Value.absent(),
+                Value<int?> paidAt = const Value.absent(),
                 Value<String?> batchId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FixedItemsCompanion.insert(
@@ -6005,6 +6871,7 @@ class $$FixedItemsTableTableManager
                 actual: actual,
                 status: status,
                 dueDate: dueDate,
+                paidAt: paidAt,
                 batchId: batchId,
                 rowid: rowid,
               ),
@@ -6107,6 +6974,8 @@ typedef $$EntriesTableCreateCompanionBuilder = EntriesCompanion Function({
   required Day day,
   Value<String?> categoryId,
   Value<String> note,
+  Value<String?> refersTo,
+  Value<String?> batchId,
   Value<int> rowid,
 });
 typedef $$EntriesTableUpdateCompanionBuilder = EntriesCompanion Function({
@@ -6120,6 +6989,8 @@ typedef $$EntriesTableUpdateCompanionBuilder = EntriesCompanion Function({
   Value<Day> day,
   Value<String?> categoryId,
   Value<String> note,
+  Value<String?> refersTo,
+  Value<String?> batchId,
   Value<int> rowid,
 });
 
@@ -6155,6 +7026,23 @@ final class $$EntriesTableReferences
       $_db.categories,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $EntriesTable _refersToTable(_$AppDatabase db) =>
+      db.entries.createAlias('entries__refers_to__entries__id');
+
+  $$EntriesTableProcessedTableManager? get refersTo {
+    final $_column = $_itemColumn<String>('refers_to');
+    if ($_column == null) return null;
+    final manager = $$EntriesTableTableManager(
+      $_db,
+      $_db.entries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_refersToTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -6213,6 +7101,11 @@ class $$EntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get batchId => $composableBuilder(
+    column: $table.batchId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$BudgetMonthsTableFilterComposer get monthId {
     final $$BudgetMonthsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -6250,6 +7143,29 @@ class $$EntriesTableFilterComposer
           }) => $$CategoriesTableFilterComposer(
             $db: $db,
             $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EntriesTableFilterComposer get refersTo {
+    final $$EntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.refersTo,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.entries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6309,6 +7225,11 @@ class $$EntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get batchId => $composableBuilder(
+    column: $table.batchId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$BudgetMonthsTableOrderingComposer get monthId {
     final $$BudgetMonthsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6354,6 +7275,29 @@ class $$EntriesTableOrderingComposer
     );
     return composer;
   }
+
+  $$EntriesTableOrderingComposer get refersTo {
+    final $$EntriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.refersTo,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$EntriesTableAnnotationComposer
@@ -6388,6 +7332,9 @@ class $$EntriesTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get batchId =>
+      $composableBuilder(column: $table.batchId, builder: (column) => column);
 
   $$BudgetMonthsTableAnnotationComposer get monthId {
     final $$BudgetMonthsTableAnnotationComposer composer = $composerBuilder(
@@ -6434,6 +7381,29 @@ class $$EntriesTableAnnotationComposer
     );
     return composer;
   }
+
+  $$EntriesTableAnnotationComposer get refersTo {
+    final $$EntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.refersTo,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$EntriesTableTableManager
@@ -6449,7 +7419,7 @@ class $$EntriesTableTableManager
           $$EntriesTableUpdateCompanionBuilder,
           (EntryRow, $$EntriesTableReferences),
           EntryRow,
-          PrefetchHooks Function({bool monthId, bool categoryId})
+          PrefetchHooks Function({bool monthId, bool categoryId, bool refersTo})
         > {
   $$EntriesTableTableManager(_$AppDatabase db, $EntriesTable table)
     : super(
@@ -6474,6 +7444,8 @@ class $$EntriesTableTableManager
                 Value<Day> day = const Value.absent(),
                 Value<String?> categoryId = const Value.absent(),
                 Value<String> note = const Value.absent(),
+                Value<String?> refersTo = const Value.absent(),
+                Value<String?> batchId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EntriesCompanion(
                 createdAt: createdAt,
@@ -6486,6 +7458,8 @@ class $$EntriesTableTableManager
                 day: day,
                 categoryId: categoryId,
                 note: note,
+                refersTo: refersTo,
+                batchId: batchId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6500,6 +7474,8 @@ class $$EntriesTableTableManager
                 required Day day,
                 Value<String?> categoryId = const Value.absent(),
                 Value<String> note = const Value.absent(),
+                Value<String?> refersTo = const Value.absent(),
+                Value<String?> batchId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EntriesCompanion.insert(
                 createdAt: createdAt,
@@ -6512,6 +7488,8 @@ class $$EntriesTableTableManager
                 day: day,
                 categoryId: categoryId,
                 note: note,
+                refersTo: refersTo,
+                batchId: batchId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -6522,7 +7500,408 @@ class $$EntriesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({monthId = false, categoryId = false}) {
+          prefetchHooksCallback:
+              ({monthId = false, categoryId = false, refersTo = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (monthId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.monthId,
+                            referencedTable: $$EntriesTableReferences
+                                ._monthIdTable(db),
+                            referencedColumn: $$EntriesTableReferences
+                                ._monthIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (categoryId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.categoryId,
+                            referencedTable: $$EntriesTableReferences
+                                ._categoryIdTable(db),
+                            referencedColumn: $$EntriesTableReferences
+                                ._categoryIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (refersTo) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.refersTo,
+                            referencedTable: $$EntriesTableReferences
+                                ._refersToTable(db),
+                            referencedColumn: $$EntriesTableReferences
+                                ._refersToTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$EntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EntriesTable,
+      EntryRow,
+      $$EntriesTableFilterComposer,
+      $$EntriesTableOrderingComposer,
+      $$EntriesTableAnnotationComposer,
+      $$EntriesTableCreateCompanionBuilder,
+      $$EntriesTableUpdateCompanionBuilder,
+      (EntryRow, $$EntriesTableReferences),
+      EntryRow,
+      PrefetchHooks Function({bool monthId, bool categoryId, bool refersTo})
+    >;
+typedef $$BalanceChecksTableCreateCompanionBuilder =
+    BalanceChecksCompanion Function({
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      required String id,
+      required String monthId,
+      required Day day,
+      required int checkedAt,
+      required int inHand,
+      Value<int> rowid,
+    });
+typedef $$BalanceChecksTableUpdateCompanionBuilder =
+    BalanceChecksCompanion Function({
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<String> id,
+      Value<String> monthId,
+      Value<Day> day,
+      Value<int> checkedAt,
+      Value<int> inHand,
+      Value<int> rowid,
+    });
+
+final class $$BalanceChecksTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $BalanceChecksTable, BalanceCheckRow> {
+  $$BalanceChecksTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $BudgetMonthsTable _monthIdTable(_$AppDatabase db) => db.budgetMonths
+      .createAlias('balance_checks__month_id__budget_months__id');
+
+  $$BudgetMonthsTableProcessedTableManager get monthId {
+    final $_column = $_itemColumn<String>('month_id')!;
+
+    final manager = $$BudgetMonthsTableTableManager(
+      $_db,
+      $_db.budgetMonths,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_monthIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$BalanceChecksTableFilterComposer
+    extends Composer<_$AppDatabase, $BalanceChecksTable> {
+  $$BalanceChecksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Day, Day, String> get day =>
+      $composableBuilder(
+        column: $table.day,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get checkedAt => $composableBuilder(
+    column: $table.checkedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get inHand => $composableBuilder(
+    column: $table.inHand,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BudgetMonthsTableFilterComposer get monthId {
+    final $$BudgetMonthsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthId,
+      referencedTable: $db.budgetMonths,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BudgetMonthsTableFilterComposer(
+            $db: $db,
+            $table: $db.budgetMonths,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BalanceChecksTableOrderingComposer
+    extends Composer<_$AppDatabase, $BalanceChecksTable> {
+  $$BalanceChecksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get checkedAt => $composableBuilder(
+    column: $table.checkedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get inHand => $composableBuilder(
+    column: $table.inHand,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BudgetMonthsTableOrderingComposer get monthId {
+    final $$BudgetMonthsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthId,
+      referencedTable: $db.budgetMonths,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BudgetMonthsTableOrderingComposer(
+            $db: $db,
+            $table: $db.budgetMonths,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BalanceChecksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BalanceChecksTable> {
+  $$BalanceChecksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Day, String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get checkedAt =>
+      $composableBuilder(column: $table.checkedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get inHand =>
+      $composableBuilder(column: $table.inHand, builder: (column) => column);
+
+  $$BudgetMonthsTableAnnotationComposer get monthId {
+    final $$BudgetMonthsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.monthId,
+      referencedTable: $db.budgetMonths,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BudgetMonthsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.budgetMonths,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BalanceChecksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BalanceChecksTable,
+          BalanceCheckRow,
+          $$BalanceChecksTableFilterComposer,
+          $$BalanceChecksTableOrderingComposer,
+          $$BalanceChecksTableAnnotationComposer,
+          $$BalanceChecksTableCreateCompanionBuilder,
+          $$BalanceChecksTableUpdateCompanionBuilder,
+          (BalanceCheckRow, $$BalanceChecksTableReferences),
+          BalanceCheckRow,
+          PrefetchHooks Function({bool monthId})
+        > {
+  $$BalanceChecksTableTableManager(_$AppDatabase db, $BalanceChecksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BalanceChecksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BalanceChecksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BalanceChecksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> monthId = const Value.absent(),
+                Value<Day> day = const Value.absent(),
+                Value<int> checkedAt = const Value.absent(),
+                Value<int> inHand = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BalanceChecksCompanion(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                id: id,
+                monthId: monthId,
+                day: day,
+                checkedAt: checkedAt,
+                inHand: inHand,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                required String id,
+                required String monthId,
+                required Day day,
+                required int checkedAt,
+                required int inHand,
+                Value<int> rowid = const Value.absent(),
+              }) => BalanceChecksCompanion.insert(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                id: id,
+                monthId: monthId,
+                day: day,
+                checkedAt: checkedAt,
+                inHand: inHand,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BalanceChecksTable, BalanceCheckRow>(table),
+                  $$BalanceChecksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({monthId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -6546,22 +7925,10 @@ class $$EntriesTableTableManager
                       state = state.withJoin(
                         currentTable: table,
                         currentColumn: table.monthId,
-                        referencedTable: $$EntriesTableReferences._monthIdTable(
-                          db,
-                        ),
-                        referencedColumn: $$EntriesTableReferences
+                        referencedTable: $$BalanceChecksTableReferences
+                            ._monthIdTable(db),
+                        referencedColumn: $$BalanceChecksTableReferences
                             ._monthIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-                    if (categoryId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.categoryId,
-                        referencedTable: $$EntriesTableReferences
-                            ._categoryIdTable(db),
-                        referencedColumn: $$EntriesTableReferences
-                            ._categoryIdTable(db)
                             .id,
                       ) as T;
                     }
@@ -6577,19 +7944,19 @@ class $$EntriesTableTableManager
       );
 }
 
-typedef $$EntriesTableProcessedTableManager =
+typedef $$BalanceChecksTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $EntriesTable,
-      EntryRow,
-      $$EntriesTableFilterComposer,
-      $$EntriesTableOrderingComposer,
-      $$EntriesTableAnnotationComposer,
-      $$EntriesTableCreateCompanionBuilder,
-      $$EntriesTableUpdateCompanionBuilder,
-      (EntryRow, $$EntriesTableReferences),
-      EntryRow,
-      PrefetchHooks Function({bool monthId, bool categoryId})
+      $BalanceChecksTable,
+      BalanceCheckRow,
+      $$BalanceChecksTableFilterComposer,
+      $$BalanceChecksTableOrderingComposer,
+      $$BalanceChecksTableAnnotationComposer,
+      $$BalanceChecksTableCreateCompanionBuilder,
+      $$BalanceChecksTableUpdateCompanionBuilder,
+      (BalanceCheckRow, $$BalanceChecksTableReferences),
+      BalanceCheckRow,
+      PrefetchHooks Function({bool monthId})
     >;
 
 class $AppDatabaseManager {
@@ -6609,4 +7976,6 @@ class $AppDatabaseManager {
       $$FixedItemsTableTableManager(_db, _db.fixedItems);
   $$EntriesTableTableManager get entries =>
       $$EntriesTableTableManager(_db, _db.entries);
+  $$BalanceChecksTableTableManager get balanceChecks =>
+      $$BalanceChecksTableTableManager(_db, _db.balanceChecks);
 }

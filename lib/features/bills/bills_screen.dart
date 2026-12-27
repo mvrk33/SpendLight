@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/dates.dart';
 import '../../ui/sheet.dart';
@@ -65,7 +66,19 @@ class BillsScreen extends ConsumerWidget {
                           : (paid) async {
                               HapticFeedback.selectionClick();
                               final messenger = ScaffoldMessenger.of(context);
-                              if (paid!) return store.markPaid(item.id);
+                              if (paid!) {
+                                final when = await whenPaid(
+                                  context,
+                                  data,
+                                  item,
+                                  ref.read(todayProvider),
+                                );
+                                if (!when.go) return;
+                                return store.markPaid(
+                                  item.id,
+                                  paidAt: when.paidAt,
+                                );
+                              }
                               await store.markOpen(item.id);
                               // The amount that was paid goes with it, so
                               // offer it back.
@@ -76,6 +89,7 @@ class BillsScreen extends ConsumerWidget {
                                 () => store.markPaid(
                                   item.id,
                                   actual: item.actual,
+                                  paidAt: item.paidAt,
                                 ),
                               );
                             },

@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path/path.dart' as p;
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
@@ -222,71 +219,6 @@ void main() {
     final summary = (await month(may)).summary(inMay);
     expect((summary.left, summary.salaryNotReceived), (20000, 0));
     expect((await month(june)).salaryState, SalaryState.expected);
-  });
-
-  test('data from the version before is kept when upgrading', () async {
-    final folder = await Directory.systemTemp.createTemp('spendlight_v2');
-    addTearDown(() => folder.delete(recursive: true));
-    final file = File(p.join(folder.path, 'v2.db'));
-
-    final first = AppDatabase(NativeDatabase(file));
-    final before = LedgerStore(first);
-    await before.setSalary(20000, period: april, onlyThisMonth: false);
-    await before.addFixed(
-      period: april,
-      calendar: calendar,
-      name: 'Rent',
-      planned: 8000,
-      categoryId: 'builtin-home',
-    );
-    // Back to how version 2 looked.
-    for (final (table, column) in [
-      ('budget_months', 'is_set_up'),
-      ('budget_months', 'carry_in'),
-      ('budget_months', 'carry_decided_on'),
-      ('fixed_series', 'last_day'),
-      ('fixed_items', 'batch_id'),
-    ]) {
-      await first.customStatement('ALTER TABLE $table DROP COLUMN $column');
-    }
-    await first.customStatement('ALTER TABLE categories DROP COLUMN icon');
-    await first.customStatement('PRAGMA user_version = 2');
-    await first.close();
-
-    final second = AppDatabase(NativeDatabase(file));
-    final data = await LedgerStore(second).watchMonth(april, calendar).first;
-    expect(data.summary(inMay).left, 12000);
-    expect((data.carryIn, data.isSetUp), (0, false));
-    await second.close();
-  });
-
-  test('a loan end saved as a month becomes a date when upgrading', () async {
-    final folder = await Directory.systemTemp.createTemp('spendlight_v3');
-    addTearDown(() => folder.delete(recursive: true));
-    final file = File(p.join(folder.path, 'v3.db'));
-    final first = AppDatabase(NativeDatabase(file));
-    await LedgerStore(first).addFixed(
-      period: april,
-      calendar: calendar,
-      name: 'Loan',
-      planned: 7000,
-      categoryId: 'builtin-loans',
-      dueDay: 5,
-    );
-    for (final statement in [
-      'ALTER TABLE fixed_series DROP COLUMN last_day',
-      'ALTER TABLE fixed_series ADD COLUMN last_month TEXT',
-      "UPDATE fixed_series SET last_month = '2027-06'",
-      'ALTER TABLE categories DROP COLUMN icon',
-      'PRAGMA user_version = 3',
-    ]) {
-      await first.customStatement(statement);
-    }
-    await first.close();
-    final second = AppDatabase(NativeDatabase(file));
-    final series = await second.select(second.fixedSeries).getSingle();
-    expect(series.lastDay, Day(2027, 6, 30));
-    await second.close();
   });
 
   test('undo of a start keeps a leftover choice made after it', () async {

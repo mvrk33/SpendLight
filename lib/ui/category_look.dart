@@ -16,6 +16,8 @@ String categoryName(Texts texts, {String? name, String? builtIn}) =>
       'family' => texts.categoryFamily,
       'gifts' => texts.categoryGifts,
       'loans' => texts.categoryLoans,
+      'cash' => texts.categoryCash,
+      'cardBill' => texts.categoryCardBill,
       _ => texts.categoryOther,
     };
 
@@ -47,6 +49,8 @@ const categoryIcons = {
   'subscriptions': Icons.subscriptions_outlined,
   'loans': Icons.account_balance_outlined,
   'work': Icons.work_outline,
+  'cash': Icons.payments_outlined,
+  'cardBill': Icons.credit_card_outlined,
   'other': Icons.more_horiz,
 };
 

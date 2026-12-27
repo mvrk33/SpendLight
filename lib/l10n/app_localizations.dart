@@ -1649,6 +1649,222 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'{amount} more than your pay'**
   String shortSoFar(String amount);
+
+  /// No description provided for @categoryCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get categoryCash;
+
+  /// No description provided for @categoryCardBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Card bill'**
+  String get categoryCardBill;
+
+  /// No description provided for @notSorted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sorted'**
+  String get notSorted;
+
+  /// No description provided for @moneyBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Money back'**
+  String get moneyBack;
+
+  /// No description provided for @moneyBackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For a refund, or a friend paying their share. It lowers your spending and is never counted as income.'**
+  String get moneyBackHint;
+
+  /// No description provided for @moneyBackTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'No more than {amount} can come back for this expense.'**
+  String moneyBackTooMuch(String amount);
+
+  /// No description provided for @cameBack.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} came back'**
+  String cameBack(String amount);
+
+  /// No description provided for @expenseTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'More than that has already come back for this expense.'**
+  String get expenseTooSmall;
+
+  /// No description provided for @deletedWithBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense and its money back deleted'**
+  String get deletedWithBack;
+
+  /// No description provided for @cardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How much of this is already logged?'**
+  String get cardTitle;
+
+  /// No description provided for @cardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases you logged when you made them are already counted. Only the rest is added.'**
+  String get cardBody;
+
+  /// No description provided for @cardLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Already logged'**
+  String get cardLogged;
+
+  /// No description provided for @cardNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to add, because all of it is already logged'**
+  String get cardNothing;
+
+  /// No description provided for @cashSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in cash saved. Do not log what you buy with it as well.'**
+  String cashSaved(String amount);
+
+  /// No description provided for @balanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you have now?'**
+  String get balanceTitle;
+
+  /// No description provided for @balanceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Count your bank account and cash, without savings. Spendlight then corrects for anything you forgot to log.'**
+  String get balanceBody;
+
+  /// No description provided for @balanceSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'My salary has arrived'**
+  String get balanceSalary;
+
+  /// No description provided for @balanceBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Have any of these been paid?'**
+  String get balanceBills;
+
+  /// No description provided for @balanceInHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you have'**
+  String get balanceInHand;
+
+  /// No description provided for @balanceMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is missing. It will be counted as spending you did not log.'**
+  String balanceMissing(String amount);
+
+  /// No description provided for @balanceExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than expected. It will be added as a correction, not as income.'**
+  String balanceExtra(String amount);
+
+  /// No description provided for @balanceExact.
+  ///
+  /// In en, this message translates to:
+  /// **'That matches exactly.'**
+  String get balanceExact;
+
+  /// No description provided for @balanceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance checked'**
+  String get balanceSaved;
+
+  /// No description provided for @balanceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the balance check'**
+  String get balanceRemove;
+
+  /// No description provided for @balanceRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance check removed'**
+  String get balanceRemoved;
+
+  /// No description provided for @balanceDecideFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide about this first, because it is part of the money you have.'**
+  String get balanceDecideFirst;
+
+  /// No description provided for @balanceOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed a few entries?'**
+  String get balanceOffer;
+
+  /// No description provided for @balanceOfferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what you have now, and the rest is worked out for you.'**
+  String get balanceOfferBody;
+
+  /// No description provided for @dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get dismiss;
+
+  /// No description provided for @checkBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Check against what you have'**
+  String get checkBalance;
+
+  /// No description provided for @lineUntracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending you did not log'**
+  String get lineUntracked;
+
+  /// No description provided for @lineAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction from a balance check'**
+  String get lineAdjustment;
+
+  /// No description provided for @paidWhenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When did you pay {name}?'**
+  String paidWhenTitle(String name);
+
+  /// No description provided for @paidWhenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You checked your balance on {date}. If it was paid before that, the money is already counted.'**
+  String paidWhenBody(String date);
+
+  /// No description provided for @paidBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the check'**
+  String get paidBefore;
+
+  /// No description provided for @paidAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After it'**
+  String get paidAfter;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

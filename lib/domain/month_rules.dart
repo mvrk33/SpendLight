@@ -13,13 +13,13 @@ final class MonthInput {
     required this.period,
     this.salary,
     this.salaryState = SalaryState.expected,
+    this.salaryReceivedAt,
     this.carryIn = 0,
-    this.balanceAdjustment = 0,
-    this.untracked = 0,
+    this.check,
     this.fixed = const [],
     this.entries = const [],
     this.goalMoves = const [],
-  }) : assert(untracked >= 0);
+  });
 
   final Period period;
 
@@ -30,14 +30,41 @@ final class MonthInput {
   /// Confirmed by the user. Negative when an overspend was carried over.
   final int carryIn;
 
-  /// Extra money found by a balance check. It is not income.
-  final int balanceAdjustment;
+  /// When the salary was marked as received, in UTC milliseconds.
+  final int? salaryReceivedAt;
 
-  /// Missed spending found by a balance check.
-  final int untracked;
+  /// The latest balance check. Earlier ones no longer matter, because each one
+  /// looks at the whole month so far.
+  final BalanceCheck? check;
   final List<FixedItem> fixed;
   final List<Entry> entries;
   final List<GoalMove> goalMoves;
+
+  /// What the user should have had at [moment], going by what is recorded.
+  ///
+  /// Worked out again from the records every time rather than kept, so logging
+  /// a forgotten purchase later shrinks the missing amount by itself, and
+  /// taking it back restores it.
+  int expectedAt(BalanceCheck moment) {
+    bool isBefore(Entry entry) =>
+        entry.day < moment.day ||
+        (entry.day == moment.day && entry.recordedAt <= moment.at);
+
+    var expected = carryIn;
+    if (salaryState == SalaryState.received &&
+        (salaryReceivedAt ?? 0) <= moment.at) {
+      expected += salary ?? 0;
+    }
+    for (final entry in entries.where(isBefore)) {
+      expected += entry.kind == EntryKind.income ? entry.amount : -entry.spent;
+    }
+    for (final item in fixed) {
+      if (item.status == FixedStatus.paid && (item.paidAt ?? 0) <= moment.at) {
+        expected -= item.charge;
+      }
+    }
+    return expected - goalMoves.fold(0, (sum, move) => sum + move.charge);
+  }
 }
 
 final class MonthSummary {
@@ -97,7 +124,12 @@ final class MonthSummary {
       addToBucket(item.bucket, item.charge);
     }
 
-    addToBucket(null, input.untracked);
+    // Missing money was spent on something. Extra money is not income, only a
+    // correction.
+    final check = input.check;
+    final gap = check == null ? 0 : input.expectedAt(check) - check.inHand;
+    final untracked = gap > 0 ? gap : 0;
+    addToBucket(null, untracked);
 
     final salary = input.salary ?? 0;
     return MonthSummary._(
@@ -106,13 +138,13 @@ final class MonthSummary {
       salaryNotReceived: input.salaryState == SalaryState.received ? 0 : salary,
       extraIncome: extraIncome,
       carryIn: input.carryIn,
-      balanceAdjustment: input.balanceAdjustment,
+      balanceAdjustment: gap < 0 ? -gap : 0,
       fixed: fixedPaid + fixedOpen,
       fixedPaid: fixedPaid,
       fixedOpen: fixedOpen,
       goals: input.goalMoves.fold(0, (sum, move) => sum + move.charge),
       everyday: everyday,
-      untracked: input.untracked,
+      untracked: untracked,
       spentToday: spentToday,
       daysLeft: input.period.daysLeft(today),
       paidFromGoals: paidFromGoals,

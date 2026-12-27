@@ -28,6 +28,7 @@ final class FixedItem {
     this.bucket,
     this.dueDay,
     this.dueDate,
+    this.paidAt,
   }) : assert(planned >= 0),
        assert(actual == null || actual >= 0),
        assert(fromGoal >= 0);
@@ -46,6 +47,9 @@ final class FixedItem {
   final Bucket? bucket;
   final int? dueDay;
   final Day? dueDate;
+
+  /// When it was marked as paid, in UTC milliseconds.
+  final int? paidAt;
 
   /// The full cost, before any goal money.
   int get cost => switch (status) {
@@ -71,6 +75,7 @@ final class Entry {
     this.fromGoal = 0,
     this.categoryId,
     this.bucket,
+    this.recordedAt = 0,
   }) : assert(amount > 0),
        assert(fromGoal >= 0 && fromGoal <= amount),
        assert(kind != EntryKind.income || fromGoal == 0);
@@ -86,6 +91,9 @@ final class Entry {
   final String? categoryId;
   final Bucket? bucket;
 
+  /// When it was first saved, in UTC milliseconds.
+  final int recordedAt;
+
   /// Effect on everyday spending: positive for expenses, negative for money
   /// back, zero for income.
   int get spent => switch (kind) {
@@ -93,6 +101,21 @@ final class Entry {
     EntryKind.moneyBack => fromGoal - amount,
     EntryKind.income => 0,
   };
+}
+
+/// What the user really had at one moment, apart from savings.
+final class BalanceCheck {
+  const BalanceCheck({
+    required this.inHand,
+    required this.day,
+    required this.at,
+  });
+
+  final int inHand;
+  final Day day;
+
+  /// In UTC milliseconds.
+  final int at;
 }
 
 /// Money set aside for a goal, or taken back out to spend.

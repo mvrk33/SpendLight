@@ -96,12 +96,12 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(ledgerStoreProvider);
-    await store.deleteEntry(entry.id);
+    final ids = await store.deleteEntry(entry.id);
     showUndo(
       messenger,
       texts,
       texts.deletedFixed(entry.note.isEmpty ? texts.extraIncome : entry.note),
-      () => store.restoreEntry(entry.id),
+      () => store.restoreEntries(ids),
     );
   }
 

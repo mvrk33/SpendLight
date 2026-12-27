@@ -46,7 +46,11 @@ class CategoriesScreen extends ConsumerWidget {
         style: styles.bodyLarge,
       ),
       subtitle: Text(
-        category.bucket == Bucket.need ? texts.need : texts.want,
+        unsortedCategories.contains(category.builtIn)
+            ? texts.notSorted
+            : category.bucket == Bucket.need
+            ? texts.need
+            : texts.want,
         style: styles.labelMedium,
       ),
       trailing: trailing,

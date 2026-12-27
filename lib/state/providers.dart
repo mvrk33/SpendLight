@@ -154,6 +154,10 @@ final hideAmountsProvider = StreamProvider<bool>(
   (ref) => ref.watch(settingsStoreProvider).watchHideAmounts(),
 );
 
+final checkDeclinedProvider = StreamProvider<Day?>(
+  (ref) => ref.watch(settingsStoreProvider).watchCheckDeclined(),
+);
+
 final categoryStoreProvider = Provider(
   (ref) => CategoryStore(ref.watch(databaseProvider)),
 );

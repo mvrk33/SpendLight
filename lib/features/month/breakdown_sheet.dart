@@ -54,7 +54,19 @@ class BreakdownSheet extends ConsumerWidget {
           ),
           _Line(texts.lineFixedOpen, minus(s.fixedOpen)),
           if (s.goals != 0) _Line(texts.lineGoals, minus(s.goals)),
-          _Line(texts.lineSpent, minus(s.spent)),
+          if (s.balanceAdjustment != 0)
+            _Line(
+              texts.lineAdjustment,
+              format(s.balanceAdjustment),
+              onChange: () => context.pushReplacement('/balance'),
+            ),
+          _Line(texts.lineSpent, minus(s.everyday)),
+          if (s.untracked != 0)
+            _Line(
+              texts.lineUntracked,
+              minus(s.untracked),
+              onChange: () => context.pushReplacement('/balance'),
+            ),
           const Divider(height: 16),
           _Line(
             s.isOver ? texts.overPlan : texts.leftToSpend,
@@ -68,6 +80,14 @@ class BreakdownSheet extends ConsumerWidget {
               child: Text(texts.addIncome),
             ),
           ),
+          if (s.daysLeft != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => context.pushReplacement('/balance'),
+                child: Text(texts.checkBalance),
+              ),
+            ),
         ],
       ),
     );

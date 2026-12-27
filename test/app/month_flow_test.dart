@@ -213,12 +213,9 @@ void main() {
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('See all'));
-      await tester.tap(find.text('See all'));
-      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('See all'));
       await expectAccessible(tester);
-      await tester.tap(find.text('Rent'));
-      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('Rent'));
       await expectAccessible(tester);
       handle.dispose();
     });

@@ -27,6 +27,9 @@ final class MonthData {
     this.carryDecidedOn,
     this.previous,
     this.copySources = const [],
+    this.salaryReceivedAt,
+    this.check,
+    this.cameBack = const {},
   });
 
   final Period period;
@@ -54,6 +57,39 @@ final class MonthData {
 
   /// Earlier months with fixed expenses to copy, latest first.
   final List<Period> copySources;
+
+  final int? salaryReceivedAt;
+
+  /// The latest balance check in this month.
+  final BalanceCheckRow? check;
+
+  /// Money that came back for this month's expenses, whenever it came, by the
+  /// ID of the expense.
+  final Map<String, int> cameBack;
+
+  Bucket? _bucketOf(String? categoryId) {
+    final category = categories[categoryId];
+    return category == null || unsortedCategories.contains(category.builtIn)
+        ? null
+        : category.bucket;
+  }
+
+  /// Whether to offer a balance check: a week without anything being logged,
+  /// or a start in the middle of the month.
+  bool offersCheck(Day today, {Day? declinedOn}) {
+    if (salary == null || needsSetup || !period.contains(today)) return false;
+    if (declinedOn != null && today.daysSince(declinedOn) < 7) return false;
+    var last = check?.day ?? period.start;
+    for (final entry in entries) {
+      for (final day in [
+        entry.day,
+        Day.of(DateTime.fromMillisecondsSinceEpoch(entry.createdAt)),
+      ]) {
+        if (day > last && day <= today) last = day;
+      }
+    }
+    return today.daysSince(last) >= 7;
+  }
 
   bool get isEmpty => salary == null && fixed.isEmpty && entries.isEmpty;
 
@@ -84,37 +120,55 @@ final class MonthData {
     List<FixedItem> adding = const [],
     int? carryIn,
   }) => MonthSummary.of(
-    MonthInput(
-      period: period,
-      salary: salary,
-      salaryState: salaryState,
-      carryIn: carryIn ?? this.carryIn,
-      fixed: [
-        ...adding,
-        for (final item in fixed)
-          FixedItem(
-            id: item.id,
-            name: item.name,
-            planned: item.planned,
-            actual: item.actual,
-            status: item.status,
-            categoryId: item.categoryId,
-            bucket: categories[item.categoryId]?.bucket,
-          ),
-      ],
-      entries: [
-        for (final entry in entries)
-          Entry(
-            id: entry.id,
-            kind: entry.kind,
-            amount: entry.amount,
-            day: entry.day,
-            categoryId: entry.categoryId,
-            bucket: categories[entry.categoryId]?.bucket,
-          ),
-      ],
-    ),
+    input(adding: adding, carryIn: carryIn),
     today: today,
+  );
+
+  MonthInput input({
+    List<FixedItem> adding = const [],
+    int? carryIn,
+    Set<String> alsoPaid = const {},
+    bool salaryArrived = false,
+  }) => MonthInput(
+    period: period,
+    salary: salary,
+    salaryState: salaryArrived ? SalaryState.received : salaryState,
+    salaryReceivedAt: salaryReceivedAt,
+    carryIn: carryIn ?? this.carryIn,
+    check: switch (check) {
+      final row? => BalanceCheck(
+        inHand: row.inHand,
+        day: row.day,
+        at: row.checkedAt,
+      ),
+      null => null,
+    },
+    fixed: [
+      ...adding,
+      for (final item in fixed)
+        FixedItem(
+          id: item.id,
+          name: item.name,
+          planned: item.planned,
+          actual: item.actual,
+          status: alsoPaid.contains(item.id) ? FixedStatus.paid : item.status,
+          paidAt: item.paidAt,
+          categoryId: item.categoryId,
+          bucket: _bucketOf(item.categoryId),
+        ),
+    ],
+    entries: [
+      for (final entry in entries)
+        Entry(
+          id: entry.id,
+          kind: entry.kind,
+          amount: entry.amount,
+          day: entry.day,
+          categoryId: entry.categoryId,
+          bucket: _bucketOf(entry.categoryId),
+          recordedAt: entry.createdAt,
+        ),
+    ],
   );
 }
 
@@ -130,6 +184,20 @@ final class MonthStart {
 
   /// How many fixed expenses were added.
   final int added;
+}
+
+/// More money would have come back than was spent.
+final class MoreCameBackException implements Exception {
+  const MoreCameBackException();
+}
+
+/// What [LedgerStore.undoBalance] needs.
+final class BalanceUndo {
+  const BalanceUndo._(this._id, this._paid, this._month);
+
+  final String _id;
+  final Set<String> _paid;
+  final MonthRow? _month;
 }
 
 enum StartDayProblem { alreadyChanging, laterMonthInUse, laterDaysInUse }
@@ -194,6 +262,7 @@ class LedgerStore {
         _db.fixedItems,
         _db.entries,
         _db.categories,
+        _db.balanceChecks,
       ], () => _loadMonth(period, calendar));
 
   Stream<List<CategoryRow>> watchCategories() =>
@@ -262,6 +331,25 @@ class LedgerStore {
               ]))
             .get();
     final categories = await _db.select(_db.categories).get();
+    final check =
+        await (_db.select(_db.balanceChecks)
+              ..where((c) => c.monthId.equals(period.id) & c.deletedAt.isNull())
+              ..orderBy([(c) => OrderingTerm.desc(c.checkedAt)])
+              ..limit(1))
+            .getSingleOrNull();
+    final cameBack = {
+      for (final row
+          in await _db
+              .customSelect(
+                'SELECT b.refers_to AS id, sum(b.amount) AS total '
+                'FROM entries b JOIN entries e ON e.id = b.refers_to '
+                'WHERE e.month_id = ?1 AND b.deleted_at IS NULL '
+                'GROUP BY b.refers_to',
+                variables: [Variable(period.id)],
+              )
+              .get())
+        row.read<String>('id'): row.read<int>('total'),
+    };
     final sources =
         await (_db.selectOnly(_db.budgetMonths, distinct: true)
               ..join([
@@ -297,6 +385,9 @@ class LedgerStore {
     return MonthData(
       period: month == null ? period : Period(month.startDay, month.endDay),
       salaryIsForThisMonthOnly: month?.salaryOverride != null,
+      salaryReceivedAt: month?.salaryReceivedAt,
+      check: check,
+      cameBack: cameBack,
       isSetUp: month?.isSetUp ?? false,
       carryIn: month?.carryIn ?? 0,
       carryDecidedOn: month?.carryDecidedOn,
@@ -373,7 +464,12 @@ class LedgerStore {
         await _ensureMonth(period);
         await _writeMonth(
           period,
-          BudgetMonthsCompanion(salaryState: Value(state)),
+          BudgetMonthsCompanion(
+            salaryState: Value(state),
+            salaryReceivedAt: Value(
+              state == SalaryState.received ? nowMillis() : null,
+            ),
+          ),
         );
       });
 
@@ -599,13 +695,22 @@ class LedgerStore {
     // so they go, and are made again with the right ones when needed.
     for (final statement in [
       'DELETE FROM fixed_items WHERE month_id > ?1',
+      'DELETE FROM balance_checks WHERE month_id > ?1',
+      // Removed money back can point at an expense that goes too.
+      'UPDATE entries SET refers_to = NULL WHERE deleted_at IS NOT NULL '
+          'AND refers_to IN (SELECT id FROM entries WHERE month_id > ?1)',
       'DELETE FROM entries WHERE month_id > ?1',
       'DELETE FROM budget_months WHERE id > ?1',
     ]) {
       await _db.customUpdate(
         statement,
         variables: [Variable(plan._now.id)],
-        updates: {_db.fixedItems, _db.entries, _db.budgetMonths},
+        updates: {
+          _db.fixedItems,
+          _db.entries,
+          _db.balanceChecks,
+          _db.budgetMonths,
+        },
       );
     }
     await _writeMonth(
@@ -647,6 +752,7 @@ class LedgerStore {
             id: const Value.absent(),
             status: const Value(FixedStatus.open),
             actual: const Value(null),
+            paidAt: const Value(null),
             deletedAt: const Value(null),
           ),
           target: [
@@ -760,11 +866,13 @@ class LedgerStore {
     );
   });
 
-  Future<void> markPaid(String id, {int? actual}) => _writeFixed(
+  /// [paidAt] is now unless it is known to have been earlier.
+  Future<void> markPaid(String id, {int? actual, int? paidAt}) => _writeFixed(
     id,
     FixedItemsCompanion(
       status: const Value(FixedStatus.paid),
       actual: Value(actual),
+      paidAt: Value(paidAt ?? nowMillis()),
     ),
   );
 
@@ -773,6 +881,7 @@ class LedgerStore {
     const FixedItemsCompanion(
       status: Value(FixedStatus.open),
       actual: Value(null),
+      paidAt: Value(null),
     ),
   );
 
@@ -781,6 +890,7 @@ class LedgerStore {
     const FixedItemsCompanion(
       status: Value(FixedStatus.skipped),
       actual: Value(null),
+      paidAt: Value(null),
     ),
   );
 
@@ -806,6 +916,7 @@ class LedgerStore {
                   day: day,
                   categoryId: Value(item.categoryId),
                   note: Value(item.name),
+                  createdAt: Value(item.paidAt ?? nowMillis()),
                 ),
               );
         }
@@ -855,6 +966,8 @@ class LedgerStore {
     _db.fixedItems,
   )..where((i) => i.id.equals(id) & i.deletedAt.isNull())).getSingleOrNull();
 
+  /// Changes an entry. Money that came back for it keeps the same category.
+  /// Refuses an amount smaller than what already came back.
   Future<void> updateEntry(
     String id, {
     required int amount,
@@ -863,6 +976,9 @@ class LedgerStore {
     required String? categoryId,
     required String note,
   }) => _db.transaction(() async {
+    if (amount < await cameBackFor(id)) {
+      throw const MoreCameBackException();
+    }
     final period = calendar.containing(day);
     await _ensureMonth(period);
     await _writeEntry(
@@ -875,13 +991,180 @@ class LedgerStore {
         note: Value(note),
       ),
     );
+    await (_db.update(_db.entries)..where((e) => e.refersTo.equals(id))).write(
+      EntriesCompanion(
+        categoryId: Value(categoryId),
+        updatedAt: Value(nowMillis()),
+      ),
+    );
   });
 
-  Future<void> deleteEntry(String id) =>
-      _writeEntry(id, EntriesCompanion(deletedAt: Value(nowMillis())));
+  /// How much of an expense has already come back, without [except].
+  Future<int> cameBackFor(String expenseId, {String? except}) async {
+    final rows = await (_db.select(
+      _db.entries,
+    )..where((e) => e.refersTo.equals(expenseId) & e.deletedAt.isNull())).get();
+    return rows
+        .where((e) => e.id != except)
+        .fold<int>(0, (sum, e) => sum + e.amount);
+  }
 
-  Future<void> restoreEntry(String id) =>
-      _writeEntry(id, const EntriesCompanion(deletedAt: Value(null)));
+  /// Saves money that came back for an expense, or changes [id]. It counts on
+  /// the day it came, so a finished month never changes. Never more than the
+  /// expense itself.
+  Future<String> saveMoneyBack({
+    required String expenseId,
+    required int amount,
+    required Day day,
+    required MonthCalendar calendar,
+    String? id,
+  }) => _db.transaction(() async {
+    final expense = await entry(expenseId);
+    if (expense == null || expense.kind != EntryKind.expense) {
+      throw StateError('No such expense');
+    }
+    if (amount + await cameBackFor(expenseId, except: id) > expense.amount) {
+      throw const MoreCameBackException();
+    }
+    final period = calendar.containing(day);
+    await _ensureMonth(period);
+    if (id != null) {
+      await _writeEntry(
+        id,
+        EntriesCompanion(
+          monthId: Value(period.id),
+          amount: Value(amount),
+          day: Value(day),
+        ),
+      );
+      return id;
+    }
+    final newId = _uuid.v4();
+    await _db
+        .into(_db.entries)
+        .insert(
+          EntriesCompanion.insert(
+            id: newId,
+            monthId: period.id,
+            kind: EntryKind.moneyBack,
+            amount: amount,
+            day: day,
+            categoryId: Value(expense.categoryId),
+            note: Value(expense.note),
+            refersTo: Value(expenseId),
+          ),
+        );
+    return newId;
+  });
+
+  /// Deletes an entry together with money that came back for it, which would
+  /// make no sense alone. Returns everything to restore for Undo.
+  Future<List<String>> deleteEntry(String id) => _db.transaction(() async {
+    final rows =
+        await (_db.select(_db.entries)..where(
+              (e) =>
+                  (e.id.equals(id) | e.refersTo.equals(id)) &
+                  e.deletedAt.isNull(),
+            ))
+            .get();
+    final now = Value(nowMillis());
+    for (final row in rows) {
+      await _writeEntry(row.id, EntriesCompanion(deletedAt: now));
+    }
+    return [for (final row in rows) row.id];
+  });
+
+  Future<void> restoreEntries(List<String> ids) => _db.transaction(() async {
+    for (final id in ids) {
+      await _writeEntry(id, const EntriesCompanion(deletedAt: Value(null)));
+    }
+  });
+
+  // Balance checks
+
+  /// Records what the user really has, together with bills and salary they say
+  /// were already settled. Returns what is needed to undo it.
+  Future<BalanceUndo> checkBalance({
+    required Period period,
+    required Day day,
+    required int inHand,
+    Set<String> alsoPaid = const {},
+    bool salaryArrived = false,
+  }) => _db.transaction(() async {
+    await _ensureMonth(period);
+    final now = nowMillis();
+    final month = await (_db.select(
+      _db.budgetMonths,
+    )..where((m) => m.id.equals(period.id))).getSingle();
+    for (final id in alsoPaid) {
+      await markPaid(id, paidAt: now);
+    }
+    if (salaryArrived) {
+      await _writeMonth(
+        period,
+        BudgetMonthsCompanion(
+          salaryState: const Value(SalaryState.received),
+          salaryReceivedAt: Value(now),
+        ),
+      );
+    }
+    final id = _uuid.v4();
+    await _db
+        .into(_db.balanceChecks)
+        .insert(
+          BalanceChecksCompanion.insert(
+            id: id,
+            monthId: period.id,
+            day: day,
+            checkedAt: now,
+            inHand: inHand,
+          ),
+        );
+    return BalanceUndo._(id, alsoPaid, salaryArrived ? month : null);
+  });
+
+  Future<void> undoBalance(BalanceUndo undo) => _db.transaction(() async {
+    await _writeCheck(undo._id, Value(nowMillis()));
+    for (final id in undo._paid) {
+      await markOpen(id);
+    }
+    if (undo._month case final month?) {
+      await (_db.update(
+        _db.budgetMonths,
+      )..where((m) => m.id.equals(month.id))).write(
+        BudgetMonthsCompanion(
+          salaryState: Value(month.salaryState),
+          salaryReceivedAt: Value(month.salaryReceivedAt),
+          updatedAt: Value(nowMillis()),
+        ),
+      );
+    }
+  });
+
+  /// Forgets every check of a month, so that only what is recorded counts.
+  Future<List<String>> removeChecks(Period period) => _db.transaction(() async {
+    final rows = await (_db.select(
+      _db.balanceChecks,
+    )..where((c) => c.monthId.equals(period.id) & c.deletedAt.isNull())).get();
+    for (final row in rows) {
+      await _writeCheck(row.id, Value(nowMillis()));
+    }
+    return [for (final row in rows) row.id];
+  });
+
+  Future<void> restoreChecks(List<String> ids) => _db.transaction(() async {
+    for (final id in ids) {
+      await _writeCheck(id, const Value(null));
+    }
+  });
+
+  Future<void> _writeCheck(String id, Value<int?> deletedAt) =>
+      (_db.update(_db.balanceChecks)..where((c) => c.id.equals(id))).write(
+        BalanceChecksCompanion(
+          deletedAt: deletedAt,
+          updatedAt: Value(nowMillis()),
+        ),
+      );
 
   Future<void> _writeEntry(String id, EntriesCompanion change) =>
       (_db.update(_db.entries)..where((e) => e.id.equals(id))).write(

@@ -184,3 +184,16 @@ Future<void> typePin(WidgetTester tester, String pin) async {
   }
   await tester.pumpAndSettle();
 }
+
+/// Scrolls until [finder] can be tapped, up or down, then taps it.
+Future<void> reachAndTap(WidgetTester tester, Finder finder) async {
+  final list = find.byType(Scrollable).hitTestable().first;
+  for (final step in [-300.0, 300.0]) {
+    for (var i = 0; i < 20 && finder.hitTestable().evaluate().isEmpty; i++) {
+      await tester.drag(list, Offset(0, step), warnIfMissed: false);
+      await tester.pumpAndSettle();
+    }
+  }
+  await tester.tap(finder.hitTestable().last);
+  await tester.pumpAndSettle();
+}

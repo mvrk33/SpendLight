@@ -18,6 +18,7 @@ part 'app_database.g.dart';
     FixedSeries,
     FixedItems,
     Entries,
+    BalanceChecks,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -35,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -59,6 +60,7 @@ class AppDatabase extends _$AppDatabase {
             fixedSeries,
             fixedItems,
             entries,
+            balanceChecks,
           ]) {
             await m.createTable(table);
           }
@@ -77,6 +79,14 @@ class AppDatabase extends _$AppDatabase {
             if (from == 3) await _lastMonthsToDays();
           }
           if (from < 5) await m.addColumn(categories, categories.icon);
+          if (from < 6) {
+            await m.addColumn(budgetMonths, budgetMonths.salaryReceivedAt);
+            await m.addColumn(fixedItems, fixedItems.paidAt);
+            await m.addColumn(entries, entries.refersTo);
+            await m.addColumn(entries, entries.batchId);
+            await m.createTable(balanceChecks);
+            await _addCategoriesOfVersion6();
+          }
         }
         await customStatement('PRAGMA user_version = $to');
       });
@@ -109,6 +119,25 @@ class AppDatabase extends _$AppDatabase {
     await customStatement('ALTER TABLE fixed_series DROP COLUMN last_month');
   }
 
+  /// Cash and card bills came later, so they go to the end of the list.
+  Future<void> _addCategoriesOfVersion6() async {
+    final last = await customSelect(
+      'SELECT coalesce(max(sort_order), 0) AS last FROM categories',
+    ).getSingle();
+    var order = last.read<int>('last') + 1;
+    for (final (key, bucket) in builtInCategories) {
+      if (!unsortedCategories.contains(key)) continue;
+      await into(categories).insert(
+        CategoriesCompanion.insert(
+          id: 'builtin-$key',
+          builtIn: Value(key),
+          bucket: bucket,
+          sortOrder: order++,
+        ),
+      );
+    }
+  }
+
   Future<void> _addBuiltInCategories() => batch((batch) {
     var order = 0;
     for (final (key, bucket) in builtInCategories) {
@@ -139,7 +168,13 @@ const builtInCategories = [
   ('gifts', Bucket.want),
   ('loans', Bucket.need),
   ('other', Bucket.want),
+  ('cash', Bucket.want),
+  ('cardBill', Bucket.want),
 ];
+
+/// These can hold anything, so they are neither needs nor wants, whatever is
+/// stored for them.
+const unsortedCategories = {'cash', 'cardBill'};
 
 /// The data was written by a newer version of the app.
 final class NewerDatabaseException implements Exception {

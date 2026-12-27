@@ -1,0 +1,210 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/models.dart';
+
+import 'pump_app.dart';
+
+final calendar = MonthCalendar(const StartDay(1));
+final april = calendar.containing(testToday);
+
+void main() {
+  late AppDatabase db;
+  late LedgerStore store;
+
+  setUp(() async {
+    db = memoryDatabase();
+    store = LedgerStore(db);
+    await store.setSalary(6000000, period: april, onlyThisMonth: false);
+  });
+
+  Future<void> open(WidgetTester tester, {double textScale = 1}) =>
+      pumpApp(tester, DatabaseOpened(db, isNew: false), textScale: textScale);
+
+  Future<String> spend(int amount, {String category = 'eatingOut'}) =>
+      store.addEntry(
+        amount: amount,
+        day: testToday,
+        calendar: calendar,
+        categoryId: 'builtin-$category',
+        note: 'Dinner',
+      );
+
+  Future<void> tapText(WidgetTester tester, String text) =>
+      reachAndTap(tester, find.text(text));
+
+  Future<void> openBreakdown(WidgetTester tester) =>
+      tapText(tester, 'Left to spend');
+
+  testWidgets('a friend pays a share back', (tester) async {
+    await spend(240000);
+    await open(tester);
+    expect(find.text('₹57,600'), findsOneWidget);
+    await tapText(tester, 'Dinner');
+    await tapText(tester, 'Money back');
+    // Everything is suggested, because most refunds are for everything.
+    expect(find.text('2,400'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), '3000');
+    await tapText(tester, 'Save');
+    expect(find.textContaining('No more than 2,400'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), '1600');
+    await tapText(tester, 'Save');
+    expect(find.text('₹59,200'), findsOneWidget);
+    expect(find.text('Eating out, ₹1,600 came back'), findsOneWidget);
+    expect(find.text('+₹1,600'), findsOneWidget);
+  });
+
+  testWidgets('deleting an expense takes its money back along', (tester) async {
+    final id = await spend(240000);
+    await store.saveMoneyBack(
+      expenseId: id,
+      amount: 160000,
+      day: testToday,
+      calendar: calendar,
+    );
+    await open(tester);
+    await tapText(tester, 'Eating out, ₹1,600 came back');
+    await tapText(tester, 'Delete');
+    expect(find.text('Expense and its money back deleted'), findsOneWidget);
+    expect(find.text('₹60,000'), findsOneWidget);
+    await tapText(tester, 'Undo');
+    expect(find.text('₹59,200'), findsOneWidget);
+  });
+
+  Future<void> addAs(WidgetTester tester, String keys, String category) async {
+    await tester.tap(find.byTooltip('Add expense'));
+    await tester.pumpAndSettle();
+    for (final key in keys.split('')) {
+      await tester.ensureVisible(find.widgetWithText(InkWell, key).last);
+      await tester.tap(find.widgetWithText(InkWell, key).last);
+      await tester.pump();
+    }
+    await tapText(tester, category);
+  }
+
+  testWidgets('a card bill adds only what was not logged', (tester) async {
+    await open(tester);
+    await addAs(tester, '9000', 'Card bill');
+    await tester.enterText(find.byType(TextFormField), '7500');
+    await tapText(tester, 'Save');
+    expect(find.text('₹58,500'), findsOneWidget);
+
+    await addAs(tester, '9000', 'Card bill');
+    await tester.enterText(find.byType(TextFormField), '9000');
+    await tapText(tester, 'Save');
+    expect(find.textContaining('Nothing to add'), findsOneWidget);
+    expect(find.text('₹58,500'), findsOneWidget);
+    expect(await db.select(db.entries).get(), hasLength(1));
+  });
+
+  testWidgets('cash warns about logging the same money twice', (tester) async {
+    await open(tester);
+    await addAs(tester, '2000', 'Cash');
+    expect(find.textContaining('Do not log what you buy'), findsOneWidget);
+  });
+
+  testWidgets('a balance check in the middle of the month', (tester) async {
+    await store.addFixed(
+      period: april,
+      calendar: calendar,
+      name: 'Rent',
+      planned: 2000000,
+      categoryId: 'builtin-home',
+      dueDay: 5,
+    );
+    await open(tester);
+    // Offered because nothing was logged since the month began.
+    await tapText(tester, 'Check against what you have');
+    await tapText(tester, 'My salary has arrived');
+    await tapText(tester, 'Rent');
+    await tester.enterText(find.byType(TextFormField), '35000');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('₹5,000 is missing'), findsOneWidget);
+    await tapText(tester, 'Save');
+    expect(find.text('₹35,000'), findsOneWidget);
+    expect(find.text('Missed a few entries?'), findsNothing);
+
+    await openBreakdown(tester);
+    expect(find.text('Spending you did not log'), findsOneWidget);
+    expect(find.text('\u2212₹5,000'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+
+    await tapText(tester, 'Undo');
+    expect(find.text('₹40,000'), findsOneWidget);
+  });
+
+  testWidgets('the offer can be turned down', (tester) async {
+    await open(tester);
+    expect(find.text('Missed a few entries?'), findsOneWidget);
+    await tapText(tester, 'Not now');
+    expect(find.text('Missed a few entries?'), findsNothing);
+  });
+
+  testWidgets('ticking a bill asks only when it matters', (tester) async {
+    await store.setSalaryState(SalaryState.received, period: april);
+    await store.addFixed(
+      period: april,
+      calendar: calendar,
+      name: 'Rent',
+      planned: 2000000,
+      categoryId: 'builtin-home',
+      dueDay: 5,
+    );
+    // The rent was paid, but not ticked before checking.
+    await store.checkBalance(period: april, day: testToday, inHand: 4000000);
+    await open(tester);
+    expect(find.text('₹20,000'), findsWidgets);
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    expect(find.text('When did you pay Rent?'), findsOneWidget);
+    await tapText(tester, 'Before the check');
+    expect(find.text('₹40,000'), findsOneWidget);
+  });
+
+  testWidgets('no question about bills without a check', (tester) async {
+    await store.addFixed(
+      period: april,
+      calendar: calendar,
+      name: 'Rent',
+      planned: 2000000,
+      categoryId: 'builtin-home',
+      dueDay: 5,
+    );
+    await open(tester);
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('When did you pay'), findsNothing);
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('these sheets are accessible at ${scale}x text', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await spend(240000);
+      await store.addFixed(
+        period: april,
+        calendar: calendar,
+        name: 'Rent',
+        planned: 2000000,
+        categoryId: 'builtin-home',
+        dueDay: 5,
+      );
+      await open(tester, textScale: scale);
+      await openBreakdown(tester);
+      await expectAccessible(tester);
+      await tapText(tester, 'Check against what you have');
+      await expectAccessible(tester);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Dinner');
+      await tapText(tester, 'Money back');
+      await expectAccessible(tester);
+      handle.dispose();
+    });
+  }
+}

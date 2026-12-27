@@ -14,6 +14,7 @@ class SettingsStore {
   static const _monthStarts = 'monthStarts';
   static const _hideAmounts = 'hideAmounts';
   static const _setUp = 'setUp';
+  static const _checkDeclined = 'checkDeclined';
   static const _entryDraft = 'entryDraft';
 
   final AppDatabase _db;
@@ -56,6 +57,13 @@ class SettingsStore {
     await setEntryDraft(null);
     return draft as Map<String, Object?>;
   }
+
+  /// The day the offer to check the balance was last turned down.
+  Stream<Day?> watchCheckDeclined() =>
+      _watch(_checkDeclined)
+          .map((value) => value is String ? Day.tryParse(value) : null);
+
+  Future<void> declineCheck(Day day) => _write(_checkDeclined, '$day');
 
   Future<Object?> _read(String key) async {
     final row = await (_db.select(

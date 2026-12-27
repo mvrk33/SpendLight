@@ -667,5 +667,90 @@
         "type": "String"
       }
     }
-  }
+  },
+  "categoryCash": "Cash",
+  "categoryCardBill": "Card bill",
+  "notSorted": "Not sorted",
+  "moneyBack": "Money back",
+  "moneyBackHint": "For a refund, or a friend paying their share. It lowers your spending and is never counted as income.",
+  "moneyBackTooMuch": "No more than {amount} can come back for this expense.",
+  "@moneyBackTooMuch": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cameBack": "{amount} came back",
+  "@cameBack": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseTooSmall": "More than that has already come back for this expense.",
+  "deletedWithBack": "Expense and its money back deleted",
+  "cardTitle": "How much of this is already logged?",
+  "cardBody": "Purchases you logged when you made them are already counted. Only the rest is added.",
+  "cardLogged": "Already logged",
+  "cardNothing": "Nothing to add, because all of it is already logged",
+  "cashSaved": "{amount} in cash saved. Do not log what you buy with it as well.",
+  "@cashSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceTitle": "What do you have now?",
+  "balanceBody": "Count your bank account and cash, without savings. Spendlight then corrects for anything you forgot to log.",
+  "balanceSalary": "My salary has arrived",
+  "balanceBills": "Have any of these been paid?",
+  "balanceInHand": "Money you have",
+  "balanceMissing": "{amount} is missing. It will be counted as spending you did not log.",
+  "@balanceMissing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceExtra": "{amount} more than expected. It will be added as a correction, not as income.",
+  "@balanceExtra": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceExact": "That matches exactly.",
+  "balanceSaved": "Balance checked",
+  "balanceRemove": "Remove the balance check",
+  "balanceRemoved": "Balance check removed",
+  "balanceDecideFirst": "Decide about this first, because it is part of the money you have.",
+  "balanceOffer": "Missed a few entries?",
+  "balanceOfferBody": "Enter what you have now, and the rest is worked out for you.",
+  "dismiss": "Not now",
+  "checkBalance": "Check against what you have",
+  "lineUntracked": "Spending you did not log",
+  "lineAdjustment": "Correction from a balance check",
+  "paidWhenTitle": "When did you pay {name}?",
+  "@paidWhenTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paidWhenBody": "You checked your balance on {date}. If it was paid before that, the money is already counted.",
+  "@paidWhenBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paidBefore": "Before the check",
+  "paidAfter": "After it"
 }

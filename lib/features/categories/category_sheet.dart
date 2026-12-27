@@ -166,16 +166,17 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
                 validator: (text) =>
                     (text ?? '').trim().isEmpty ? texts.nameMissing : null,
               ),
-              SegmentedButton<Bucket>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(value: Bucket.need, label: Text(texts.need)),
-                  ButtonSegment(value: Bucket.want, label: Text(texts.want)),
-                ],
-                selected: {_bucket},
-                onSelectionChanged: (chosen) =>
-                    setState(() => _bucket = chosen.single),
-              ),
+              if (!unsortedCategories.contains(category?.builtIn))
+                SegmentedButton<Bucket>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: Bucket.need, label: Text(texts.need)),
+                    ButtonSegment(value: Bucket.want, label: Text(texts.want)),
+                  ],
+                  selected: {_bucket},
+                  onSelectionChanged: (chosen) =>
+                      setState(() => _bucket = chosen.single),
+                ),
               Text(texts.icon, style: styles.titleMedium),
               Wrap(
                 children: [

@@ -126,9 +126,7 @@ void main() {
       await tester.pumpAndSettle();
       expect((await rows())[1].name, 'Food');
 
-      await tester.scrollUntilVisible(find.text('Add category'), 200);
-      await tester.tap(find.text('Add category'));
-      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('Add category'));
       await tester.enterText(find.byType(TextFormField), 'Pets');
       await tester.tap(find.byTooltip('Icon: pets'));
       await tester.ensureVisible(find.text('Save'));

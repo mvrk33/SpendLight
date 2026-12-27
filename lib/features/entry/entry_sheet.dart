@@ -1,16 +1,20 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
+import '../../data/stores/ledger_store.dart';
 import '../../data/stores/settings_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/money.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
+import '../../ui/amount_field.dart';
 import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
 import '../../ui/keypad.dart';
+import '../../ui/money_format.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 
@@ -136,13 +140,35 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     if (picked != null && mounted) setState(() => _day = Day.of(picked));
   }
 
-  Future<void> _add(CategoryRow category) async {
+  @override
+  String? describeError(Object error) =>
+      error is MoreCameBackException ? Texts.of(context).expenseTooSmall : null;
+
+  /// A card bill mostly repeats purchases that were logged already.
+  Future<void> _addTapped(CategoryRow category) async {
+    if (category.builtIn != 'cardBill') {
+      return saveOnce(() => _add(category, _amount));
+    }
+    final logged = await showDialog<int>(
+      context: context,
+      builder: (context) =>
+          _CardDialog(amount: _amount, format: ref.read(moneyFormatProvider)),
+    );
+    if (logged == null || !mounted) return;
+    final rest = _amount - logged;
+    if (rest > 0) return saveOnce(() => _add(category, rest));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(Texts.of(context).cardNothing)));
+    closeSheet(context);
+  }
+
+  Future<void> _add(CategoryRow category, int amount) async {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final format = ref.read(moneyFormatProvider);
     final store = ref.read(ledgerStoreProvider);
     final shown = ref.read(shownPeriodProvider);
-    final amount = _amount;
     final calendar = await ref.read(calendarProvider.future);
     await ref.read(settingsStoreProvider).setCurrency(format.currency);
     final id = await store.addEntry(
@@ -162,7 +188,9 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     showUndo(
       messenger,
       texts,
-      period == shown
+      category.builtIn == 'cash'
+          ? texts.cashSaved(format(amount))
+          : period == shown
           ? texts.savedExpense(format(amount), name)
           : texts.savedExpenseIn(
               format(amount),
@@ -190,12 +218,12 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(ledgerStoreProvider);
-    await store.deleteEntry(entry.id);
+    final ids = await store.deleteEntry(entry.id);
     showUndo(
       messenger,
       texts,
-      texts.deletedExpense,
-      () => store.restoreEntry(entry.id),
+      ids.length > 1 ? texts.deletedWithBack : texts.deletedExpense,
+      () => store.restoreEntries(ids),
     );
   }
 
@@ -294,7 +322,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
             onTap: entry != null
                 ? (category) => setState(() => _categoryId = category.id)
                 : enabled
-                ? (category) => saveOnce(() => _add(category))
+                ? _addTapped
                 : null,
           ),
           const SizedBox(height: 8),
@@ -307,6 +335,12 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
             FilledButton(
               onPressed: enabled ? () => saveOnce(() => _update(entry)) : null,
               child: Text(texts.save),
+            ),
+            TextButton(
+              onPressed: isSaving
+                  ? null
+                  : () => context.pushReplacement('/entry/${entry.id}/back'),
+              child: Text(texts.moneyBack),
             ),
             TextButton(
               onPressed: isSaving ? null : () => saveOnce(() => _delete(entry)),
@@ -402,6 +436,66 @@ class _CategoryGrid extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Asks how much of a card bill was logged before. Closes with that amount.
+class _CardDialog extends StatefulWidget {
+  const _CardDialog({required this.amount, required this.format});
+
+  final int amount;
+  final MoneyFormat format;
+
+  @override
+  State<_CardDialog> createState() => _CardDialogState();
+}
+
+class _CardDialogState extends State<_CardDialog> {
+  final _form = GlobalKey<FormState>();
+  final _logged = TextEditingController(text: '0');
+
+  @override
+  void dispose() {
+    _logged.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    return AlertDialog(
+      scrollable: true,
+      title: Text(texts.cardTitle),
+      content: Form(
+        key: _form,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(texts.cardBody),
+            const SizedBox(height: 8),
+            AmountField(
+              controller: _logged,
+              format: widget.format,
+              label: '${texts.cardLogged} (${widget.format.currency})',
+              autofocus: true,
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(texts.cancel),
+        ),
+        TextButton(
+          onPressed: () {
+            if (!_form.currentState!.validate()) return;
+            Navigator.pop(context, widget.format.parse(_logged.text));
+          },
+          child: Text(texts.save),
+        ),
+      ],
     );
   }
 }

@@ -5,6 +5,7 @@ import '../../data/db/app_database.dart';
 import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/category_look.dart';
@@ -84,7 +85,23 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     super.dispose();
   }
 
-  Future<void> _save() async {
+  Future<void> _saveTapped() async {
+    if (!_form.currentState!.validate()) return;
+    int? paidAt;
+    final item = _item;
+    final data = ref.read(monthDataProvider(_period)).value;
+    if (item != null &&
+        data != null &&
+        _status == FixedStatus.paid &&
+        item.status != FixedStatus.paid) {
+      final when = await whenPaid(context, data, item, ref.read(todayProvider));
+      if (!when.go || !mounted) return;
+      paidAt = when.paidAt;
+    }
+    await saveOnce(() => _save(paidAt));
+  }
+
+  Future<void> _save(int? paidAt) async {
     final format = ref.read(moneyFormatProvider);
     final store = ref.read(ledgerStoreProvider);
     final calendar = await ref.read(calendarProvider.future);
@@ -120,6 +137,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       FixedStatus.paid => store.markPaid(
         item.id,
         actual: _hasOwnActual ? format.parse(_actual.text) : null,
+        paidAt: item.paidAt ?? paidAt,
       ),
     };
   }
@@ -156,14 +174,14 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     await saveOnce(
       () => switch (choice) {
         _PaidChoice.remove => _remove(item),
-        _PaidChoice.keep =>
-          ref
-              .read(ledgerStoreProvider)
-              .moveFixedToSpending(
-                item,
-                item.dueDate ??
-                    (_period.contains(today) ? today : _period.start),
-              ),
+        _PaidChoice.keep => ref.read(ledgerStoreProvider).moveFixedToSpending(
+          item,
+          switch (item.paidAt) {
+            final at? => Day.of(DateTime.fromMillisecondsSinceEpoch(at)),
+            null =>
+              item.dueDate ?? (_period.contains(today) ? today : _period.start),
+          },
+        ),
       },
     );
   }
@@ -309,11 +327,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
             ],
             saveError,
             FilledButton(
-              onPressed: isSaving
-                  ? null
-                  : () {
-                      if (_form.currentState!.validate()) saveOnce(_save);
-                    },
+              onPressed: isSaving ? null : _saveTapped,
               child: Text(texts.save),
             ),
             if (item != null)

@@ -208,9 +208,7 @@ void main() {
       // Let the Undo message go away first.
       await tester.pump(const Duration(seconds: 7));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Decide'));
-      await tester.tap(find.text('Decide'));
-      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('Decide'));
       await expectAccessible(tester);
       await tester.tap(find.text('Start fresh'));
       await tester.pumpAndSettle();

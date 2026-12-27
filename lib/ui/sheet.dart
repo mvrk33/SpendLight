@@ -77,34 +77,37 @@ void closeSheet(BuildContext context) {
 /// says so when it did not.
 mixin SavesOnce<T extends StatefulWidget> on State<T> {
   var isSaving = false;
-  var _failed = false;
+  String? _problem;
 
   Future<void> saveOnce(Future<void> Function() save) async {
     if (isSaving) return;
     setState(() {
       isSaving = true;
-      _failed = false;
+      _problem = null;
     });
     try {
       await save();
       // Still saving as far as this sheet is concerned, so that a tap while it
       // slides away does nothing.
       if (mounted) closeSheet(context);
-    } on Object {
+    } on Object catch (error) {
       if (mounted) {
         setState(() {
           isSaving = false;
-          _failed = true;
+          _problem = describeError(error) ?? Texts.of(context).saveFailed;
         });
       }
     }
   }
 
-  Widget get saveError => _failed
+  /// Says more than "could not be saved" when the reason is known.
+  String? describeError(Object error) => null;
+
+  Widget get saveError => _problem != null
       ? Semantics(
           liveRegion: true,
           child: Text(
-            Texts.of(context).saveFailed,
+            _problem!,
             style: Theme.of(context).textTheme.bodyLarge!
                 .copyWith(color: Palette.of(context).over),
           ),

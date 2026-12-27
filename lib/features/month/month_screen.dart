@@ -9,6 +9,7 @@ import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/beam.dart';
 import '../../ui/category_look.dart';
@@ -95,6 +96,11 @@ class _MonthBody extends ConsumerWidget {
                   format: format,
                 ),
         ),
+        if (data.offersCheck(
+          today,
+          declinedOn: ref.watch(checkDeclinedProvider).value,
+        ))
+          SliverToBoxAdapter(child: _CheckOffer(today: today)),
         if (!data.needsSetup)
           if (data.undecidedCarry(today) case final left?)
             SliverToBoxAdapter(
@@ -141,6 +147,7 @@ class _MonthBody extends ConsumerWidget {
                 _EntryTile(
                   entry: entry,
                   category: data.categories[entry.categoryId],
+                  cameBack: data.cameBack[entry.id] ?? 0,
                   format: format,
                 ),
               ],
@@ -409,7 +416,14 @@ class _FixedSectionState extends ConsumerState<_FixedSection> {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(ledgerStoreProvider);
-    await store.markPaid(item.id);
+    final when = await whenPaid(
+      context,
+      widget.data,
+      item,
+      ref.read(todayProvider),
+    );
+    if (!when.go) return;
+    await store.markPaid(item.id, paidAt: when.paidAt);
     showUndo(
       messenger,
       texts,
@@ -506,11 +520,15 @@ class _EntryTile extends StatelessWidget {
   const _EntryTile({
     required this.entry,
     required this.category,
+    required this.cameBack,
     required this.format,
   });
 
   final EntryRow entry;
   final CategoryRow? category;
+
+  /// How much of this expense came back, in any month.
+  final int cameBack;
   final MoneyFormat format;
 
   @override
@@ -539,6 +557,22 @@ class _EntryTile extends StatelessWidget {
       name: category?.name,
       builtIn: category?.builtIn,
     );
+    if (entry.kind == EntryKind.moneyBack) {
+      return ListTile(
+        onTap: () => context.push('/back/${entry.id}'),
+        leading: Icon(Icons.undo_outlined, color: Palette.of(context).muted),
+        title: Text(texts.moneyBack, style: styles.bodyLarge),
+        subtitle: Text(
+          entry.note.isEmpty ? name : entry.note,
+          style: styles.labelMedium,
+        ),
+        trailing: Text('+${format(entry.amount)}', style: _amountStyle(styles)),
+      );
+    }
+    final details = [
+      if (entry.note.isNotEmpty) name,
+      if (cameBack > 0) texts.cameBack(format(cameBack)),
+    ].join(', ');
     return ListTile(
       onTap: () => context.push('/entry/${entry.id}'),
       leading: Icon(
@@ -549,9 +583,9 @@ class _EntryTile extends StatelessWidget {
         entry.note.isEmpty ? name : entry.note,
         style: styles.bodyLarge,
       ),
-      subtitle: entry.note.isEmpty
+      subtitle: details.isEmpty
           ? null
-          : Text(name, style: styles.labelMedium),
+          : Text(details, style: styles.labelMedium),
       trailing: Text(format(entry.amount), style: _amountStyle(styles)),
     );
   }
@@ -560,3 +594,46 @@ class _EntryTile extends StatelessWidget {
 TextStyle _amountStyle(TextTheme styles) => styles.bodyLarge!.copyWith(
   fontFeatures: const [FontFeature.tabularFigures()],
 );
+
+/// Offered after a week without entries. It never says how many were missed.
+class _CheckOffer extends ConsumerWidget {
+  const _CheckOffer({required this.today});
+
+  final Day today;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final styles = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(texts.balanceOffer, style: styles.titleMedium),
+              Text(texts.balanceOfferBody, style: styles.bodyMedium),
+              Wrap(
+                spacing: 8,
+                children: [
+                  TextButton(
+                    onPressed: () => context.push('/balance'),
+                    child: Text(texts.checkBalance),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        ref.read(settingsStoreProvider).declineCheck(today),
+                    child: Text(texts.dismiss),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
