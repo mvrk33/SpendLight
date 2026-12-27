@@ -1,0 +1,358 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spendlight/domain/bill_habits.dart';
+import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/copy_plan.dart';
+import 'package:spendlight/domain/spending_history.dart';
+
+final calendar = MonthCalendar(const StartDay(1));
+final april = calendar.containing(Day(2027, 4, 1));
+final may = calendar.after(april);
+
+void main() {
+  group('a better amount', () {
+    /// [paid] is newest first and ends in April. Null is only ticked.
+    BetterAmount? better(
+      List<int?> paid, {
+      int planned = 1000,
+      int? lastMay,
+      MonthCalendar? months,
+      Period? to,
+    }) {
+      final by = months ?? calendar;
+      final target = to ?? may;
+      return betterAmount(
+        CopyRow(
+          source: CopySource(
+            seriesId: 's',
+            name: 'Power',
+            planned: planned,
+            actual: paid.firstOrNull,
+            categoryId: 'home',
+          ),
+          state: CopyState.ready,
+          dueDates: const [null],
+        ),
+        paid: [
+          for (final (i, amount) in paid.indexed)
+            BillPayment(period: by.step(target, -i - 1), actual: amount),
+          if (lastMay != null)
+            BillPayment(period: by.step(target, -12), actual: lastMay),
+        ],
+        to: target,
+      );
+    }
+
+    test('is a new price after two times', () {
+      final found = better([1099, 1099, 1000])!;
+      expect((found.amount, found.reason), (1099, AmountReason.sameTwice));
+      expect(better([1000, 1000]), isNull);
+    });
+
+    test('is not learned from one unusual bill', () {
+      for (final paid in [
+        [1900],
+        [1900, 1000],
+        [1900, 1000, 1000],
+        [1000, 1900, 1000],
+      ]) {
+        expect(
+          better(paid)?.reason,
+          paid.first == 1000 ? null : AmountReason.lastPaid,
+          reason: '$paid',
+        );
+      }
+    });
+
+    test('is the middle of three that are all higher or all lower', () {
+      final up = better([2880, 3900, 2750], planned: 2500)!;
+      expect((up.amount, up.reason), (2880, AmountReason.middle));
+      expect(up.outOf, [2750, 2880, 3900]);
+      expect(better([700, 800, 900])!.amount, 800);
+      expect(better([1100, 990, 1200])!.reason, AmountReason.lastPaid);
+      // Five percent is enough, a little less is not.
+      expect(better([1040, 1050, 1060])!.amount, 1050);
+      expect(better([1040, 1049, 1060])!.reason, AmountReason.lastPaid);
+    });
+
+    test('needs amounts that were really entered', () {
+      expect(better([null, null, null]), isNull);
+      expect(better([null, 1099, 1099, 1099]), isNull);
+      expect(better([1099, null, 1099, 1100])!.reason, AmountReason.lastPaid);
+      expect(better([1200, 1100, null])!.reason, AmountReason.lastPaid);
+    });
+
+    test('follows the season', () {
+      final found = better([2000, 2200, 2100], planned: 2100, lastMay: 4100)!;
+      expect((found.amount, found.reason), (4100, AmountReason.season));
+      // Not a season: about the same as always, or a steady rent.
+      expect(
+        better([2000, 2200, 2100], planned: 2100, lastMay: 2625)!.reason,
+        AmountReason.lastPaid,
+      );
+      expect(better([2100, 2100, 2100], planned: 2100, lastMay: 900), isNull);
+      // Already planned for the season.
+      expect(better([2000, 2200, 2100], planned: 4100, lastMay: 4100), isNull);
+    });
+
+    test('knows last year by name after a new start day', () {
+      // May 2026 ran on until 24 June, so it is June as well.
+      final changed = calendar.changedTo(const StartDay(25), Day(2026, 5, 9));
+      final june = changed.containing(Day(2027, 5, 25));
+      expect(june.label, (year: 2027, month: 6));
+      final found = betterAmount(
+        const CopyRow(
+          source: CopySource(
+            seriesId: 's',
+            name: 'Power',
+            planned: 2100,
+            categoryId: 'home',
+          ),
+          state: CopyState.ready,
+          dueDates: [null],
+        ),
+        paid: [
+          for (final (i, amount) in [2000, 2200, 2100].indexed)
+            BillPayment(period: changed.step(june, -i - 1), actual: amount),
+          BillPayment(
+            period: changed.containing(Day(2026, 5, 9)),
+            actual: 4100,
+          ),
+        ],
+        to: june,
+      );
+      expect(found!.reason, AmountReason.season);
+    });
+
+    test('without payments is only what was paid last', () {
+      BetterAmount? plain(int? actual) => betterAmount(
+        CopyRow(
+          source: CopySource(
+            seriesId: 's',
+            name: 'Power',
+            planned: 1000,
+            actual: actual,
+            categoryId: 'home',
+          ),
+          state: CopyState.ready,
+          dueDates: const [null],
+        ),
+        paid: const [],
+        to: may,
+      );
+      expect(plain(1099)!.reason, AmountReason.lastPaid);
+      expect(plain(1000), isNull);
+      expect(plain(null), isNull);
+    });
+  });
+
+  group('monthly expenses', () {
+    var count = 0;
+    PastExpense spent(
+      Day day, {
+      String note = 'Gym',
+      int amount = 120000,
+      String? category = 'health',
+      int fromGoal = 0,
+      bool hasMoneyBack = false,
+      MonthCalendar? months,
+    }) => PastExpense(
+      id: '${count++}',
+      monthId: (months ?? calendar).containing(day).id,
+      day: day,
+      amount: amount,
+      note: note,
+      categoryId: category,
+      fromGoal: fromGoal,
+      hasMoneyBack: hasMoneyBack,
+    );
+
+    /// Once each in February, March and April.
+    List<PastExpense> threeTimes({
+      String note = 'Gym',
+      List<int> amounts = const [120000, 120000, 120000],
+      List<int> days = const [5, 5, 5],
+      List<String?> categories = const ['health', 'health', 'health'],
+    }) => [
+      for (var i = 0; i < 3; i++)
+        spent(
+          Day(2027, 2 + i, days[i]),
+          note: note,
+          amount: amounts[i],
+          category: categories[i],
+        ),
+    ];
+
+    List<MonthlyExpense> monthly(
+      List<PastExpense> expenses, {
+      int? salary = 6000000,
+      List<KnownBill> bills = const [],
+      Period? last,
+      MonthCalendar? months,
+      Day? coversFrom,
+    }) => monthlyExpenses(
+      SpendingHistory(
+        expenses..sort((a, b) => b.day.compareTo(a.day)),
+        coversFrom: coversFrom ?? Day(2026, 4, 1),
+      ),
+      last: last ?? april,
+      calendar: months ?? calendar,
+      salary: salary,
+      offered: const {'health', 'family', 'transport', 'groceries'},
+      bills: bills,
+    );
+
+    test('come once in each of three months in a row', () {
+      final gym = threeTimes(amounts: [115000, 125000, 120000], days: [3, 9, 5])
+        ..add(spent(Day(2027, 1, 5)));
+      final found = monthly(gym).single;
+      expect(
+        (found.key, found.label, found.categoryId, found.amount, found.dueDay),
+        ('gym', 'Gym', 'health', 120000, 5),
+      );
+      expect(found.latest.day, Day(2027, 4, 5));
+      expect(monthly(threeTimes().sublist(1)), isEmpty);
+      // January, February and April.
+      expect(
+        monthly([spent(Day(2027, 1, 5)), ...threeTimes()..removeAt(1)]),
+        isEmpty,
+      );
+      expect(
+        monthly([
+          ...threeTimes(note: 'Vegetables'),
+          spent(Day(2027, 3, 20), note: 'vegetables'),
+        ]),
+        isEmpty,
+      );
+      // May is not over, so for May they are the three before it.
+      expect(monthly(threeTimes(), last: may), isEmpty);
+    });
+
+    test('are close in amount and in time', () {
+      expect(monthly(threeTimes(amounts: [100000, 90000, 110000])), isNotEmpty);
+      expect(monthly(threeTimes(amounts: [100000, 89999, 110000])), isEmpty);
+      expect(monthly(threeTimes(days: [3, 10, 5])), isNotEmpty);
+      expect(monthly(threeTimes(days: [3, 11, 5])), isEmpty);
+    });
+
+    test('leave out what is no bill', () {
+      expect(monthly(threeTimes(note: '')), isEmpty);
+      expect(monthly(threeTimes(note: '500')), isEmpty);
+      for (final categories in [
+        ['health', 'family', 'health'],
+        ['cash', 'cash', 'cash'],
+        [null, null, null],
+      ]) {
+        expect(monthly(threeTimes(categories: categories)), isEmpty);
+      }
+      for (final odd in [
+        spent(Day(2027, 4, 5), fromGoal: 1),
+        spent(Day(2027, 4, 5), hasMoneyBack: true),
+      ]) {
+        expect(monthly([...threeTimes().take(2), odd]), isEmpty);
+      }
+    });
+
+    test('need a salary, and one percent of it', () {
+      expect(monthly(threeTimes(), salary: null), isEmpty);
+      expect(monthly(threeTimes(), salary: 0), isEmpty);
+      expect(monthly(threeTimes(), salary: 12000000), isNotEmpty);
+      expect(monthly(threeTimes(), salary: 12000001), isEmpty);
+    });
+
+    test('leave out what is a bill already', () {
+      List<MonthlyExpense> beside(String name, String category, int amount) =>
+          monthly(
+            threeTimes(),
+            bills: [(name: name, categoryId: category, amount: amount)],
+          );
+      expect(beside('Gym membership', 'family', 900), isEmpty);
+      expect(beside('Yoga', 'health', 125000), isEmpty);
+      expect(beside('Yoga', 'health', 90000), isNotEmpty);
+      expect(beside('Yoga', 'family', 120000), isNotEmpty);
+    });
+
+    test('say nothing when a month was not read in full', () {
+      expect(monthly(threeTimes(), coversFrom: Day(2027, 2, 1)), isNotEmpty);
+      expect(monthly(threeTimes(), coversFrom: Day(2027, 3, 1)), isEmpty);
+      expect(
+        monthlyExpenses(
+          SpendingHistory.empty,
+          last: april,
+          calendar: calendar,
+          salary: 6000000,
+          offered: const {'health'},
+          bills: const [],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('are offered with the largest first', () {
+      final found = monthly([
+        ...threeTimes(),
+        ...threeTimes(note: 'Tuition', amounts: [300000, 300000, 300000]),
+      ]);
+      expect(found.map((e) => e.label), ['Tuition', 'Gym']);
+    });
+
+    test('go by budget month, whatever day it starts on', () {
+      final from25 = MonthCalendar(const StartDay(25));
+      // 30 March and 1 May are in neighbouring months, two days apart.
+      final around = [
+        for (final day in [Day(2027, 2, 27), Day(2027, 3, 30), Day(2027, 5, 1)])
+          spent(day, months: from25),
+      ];
+      expect(
+        monthly(
+          around,
+          months: from25,
+          last: from25.containing(Day(2027, 5, 1)),
+        ).single.dueDay,
+        30,
+      );
+      expect(monthly(around, last: may), isEmpty);
+
+      final fromLast = MonthCalendar(StartDay.last);
+      final onLast = [
+        for (final day in [
+          Day(2027, 2, 28),
+          Day(2027, 3, 31),
+          Day(2027, 4, 30),
+        ])
+          spent(day, months: fromLast),
+      ];
+      expect(
+        monthly(
+          onLast,
+          months: fromLast,
+          last: fromLast.containing(Day(2027, 4, 30)),
+        ),
+        hasLength(1),
+      );
+    });
+
+    test('are not guessed from one longer month', () {
+      // March ran on until 24 April, and has two payments.
+      final changed = calendar.changedTo(const StartDay(25), Day(2027, 3, 9));
+      final gym = [
+        for (var month = 1; month <= 5; month++)
+          spent(Day(2027, month, 5), months: changed),
+      ];
+      expect(changed.containing(Day(2027, 4, 5)).id, '2027-03');
+      for (final day in [Day(2027, 4, 5), Day(2027, 5, 5)]) {
+        expect(
+          monthly(gym, months: changed, last: changed.containing(day)),
+          isEmpty,
+        );
+      }
+    });
+
+    test('become a bill with the dates of its month', () {
+      final gym = monthly(threeTimes(days: [28, 31, 30])).single;
+      expect(gym.dueDay, 30);
+      final bill = gym.billIn(may, calendar);
+      expect((bill.name, bill.planned), ('Gym', 120000));
+      expect(bill.dueDates, [Day(2027, 5, 30)]);
+    });
+  });
+}

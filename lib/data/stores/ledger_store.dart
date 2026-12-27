@@ -3,10 +3,12 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../domain/bill_habits.dart';
 import '../../domain/calendar.dart';
 import '../../domain/copy_plan.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
+import '../../domain/note_key.dart';
 import '../../domain/reminder_plan.dart';
 import '../../domain/what_it_leaves.dart';
 import '../db/app_database.dart';
@@ -349,6 +351,16 @@ final class BalanceUndo {
   final String _id;
   final Set<String> _paid;
   final MonthRow? _month;
+}
+
+/// What [LedgerStore.undoMoveToFixed] needs.
+final class FixedMove {
+  const FixedMove._(this._entryId, this.itemId);
+
+  final String _entryId;
+
+  /// The new fixed expense.
+  final String itemId;
 }
 
 /// What [LedgerStore.undoPayWithEntry] needs.
@@ -834,11 +846,68 @@ class LedgerStore {
     ];
   }
 
+  /// How the bills were paid in the 13 months before [to], by series and newest
+  /// first. Payments with goal money are left out, and of two in one long month
+  /// the second one.
+  ///
+  /// Empty unless [from] is the latest month with bills. Whoever copies an older
+  /// month wants that one, not what came after it.
+  Future<Map<String, List<BillPayment>>> billPayments({
+    required Period from,
+    required Period to,
+    required MonthCalendar calendar,
+  }) => _db.transaction(() async {
+    final latest =
+        await (_db.selectOnly(_db.fixedItems)
+              ..addColumns([_db.fixedItems.monthId])
+              ..where(
+                _db.fixedItems.deletedAt.isNull() &
+                    _db.fixedItems.monthId.isSmallerThanValue(to.id),
+              )
+              ..orderBy([OrderingTerm.desc(_db.fixedItems.monthId)])
+              ..limit(1))
+            .getSingleOrNull();
+    if (latest?.read(_db.fixedItems.monthId) != from.id) return const {};
+    final rows =
+        await (_db.select(_db.fixedItems).join([
+                innerJoin(
+                  _db.budgetMonths,
+                  _db.budgetMonths.id.equalsExp(_db.fixedItems.monthId),
+                ),
+              ])
+              ..where(
+                _db.fixedItems.deletedAt.isNull() &
+                    _db.fixedItems.status.equalsValue(FixedStatus.paid) &
+                    _db.fixedItems.fromGoal.equals(0) &
+                    _db.fixedItems.occurrence.equals(1) &
+                    _db.fixedItems.monthId.isSmallerThanValue(to.id) &
+                    _db.fixedItems.monthId.isBiggerOrEqualValue(
+                      calendar.step(to, -13).id,
+                    ),
+              )
+              ..orderBy([OrderingTerm.desc(_db.fixedItems.monthId)]))
+            .get();
+    final payments = <String, List<BillPayment>>{};
+    for (final row in rows) {
+      final item = row.readTable(_db.fixedItems);
+      final month = row.readTable(_db.budgetMonths);
+      (payments[item.seriesId] ??= []).add(
+        BillPayment(
+          period: Period(month.startDay, month.endDay),
+          actual: item.actual,
+        ),
+      );
+    }
+    return payments;
+  });
+
   /// Adds the chosen fixed expenses and records the leftover choice, all or
-  /// nothing. Returns what is needed to undo it.
+  /// nothing. [newBills] were no fixed expenses before. Returns what is needed
+  /// to undo it.
   Future<MonthStart> startMonth({
     required Period period,
     required List<({CopyRow row, int planned})> copy,
+    List<NewBill> newBills = const [],
     ({int decidedOn, int carryIn})? carry,
     Map<String, int> setAside = const {},
     Day? today,
@@ -851,9 +920,9 @@ class LedgerStore {
     final now = nowMillis();
 
     // Checked again here, so a second tap or an old screen adds nothing.
-    final existing = {
-      for (final item in await _liveItems(period.id)) item.seriesId,
-    };
+    final items = await _liveItems(period.id);
+    final existing = {for (final item in items) item.seriesId};
+    final names = {for (final item in items) noteKey(item.name)};
     var added = 0;
     for (final (:row, :planned) in copy) {
       if (existing.contains(row.source.seriesId)) continue;
@@ -873,6 +942,28 @@ class LedgerStore {
           updatedAt: Value(now),
         );
         await _insertFixed(item);
+      }
+    }
+    for (final bill in newBills) {
+      if (names.contains(noteKey(bill.name))) continue;
+      added++;
+      final seriesId = await _addSeries(dueDay: bill.dueDay);
+      for (final (index, dueDate) in bill.dueDates.indexed) {
+        await _insertFixed(
+          FixedItemsCompanion.insert(
+            id: _uuid.v4(),
+            monthId: period.id,
+            seriesId: seriesId,
+            occurrence: Value(index + 1),
+            name: bill.name,
+            categoryId: bill.categoryId,
+            planned: bill.planned,
+            dueDate: Value(dueDate),
+            batchId: Value(batchId),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
       }
     }
     await _writeMonth(
@@ -1216,17 +1307,11 @@ class LedgerStore {
     int fromGoal = 0,
   }) => _db.transaction(() async {
     await _ensureMonth(period);
-    final seriesId = _uuid.v4();
-    await _db
-        .into(_db.fixedSeries)
-        .insert(
-          FixedSeriesCompanion.insert(
-            id: seriesId,
-            dueDay: Value(dueDay),
-            lastDay: Value(lastDay),
-            reminder: Value(reminder),
-          ),
-        );
+    final seriesId = await _addSeries(
+      dueDay: dueDay,
+      lastDay: lastDay,
+      reminder: reminder,
+    );
     final dates = paymentsIn(
       period,
       calendar: calendar,
@@ -1256,6 +1341,25 @@ class LedgerStore {
     if (fromGoal > 0) await GoalStore(_db).expectEnoughIn({goalId});
     return first!;
   });
+
+  Future<String> _addSeries({
+    int? dueDay,
+    Day? lastDay,
+    BillReminder reminder = BillReminder.toPay,
+  }) async {
+    final id = _uuid.v4();
+    await _db
+        .into(_db.fixedSeries)
+        .insert(
+          FixedSeriesCompanion.insert(
+            id: id,
+            dueDay: Value(dueDay),
+            lastDay: Value(lastDay),
+            reminder: Value(reminder),
+          ),
+        );
+    return id;
+  }
 
   Future<FixedSeriesRow> seriesOf(FixedItemRow item) => (_db.select(
     _db.fixedSeries,
@@ -1386,6 +1490,79 @@ class LedgerStore {
         await deleteFixed(item.id);
       });
 
+  /// Makes a paid fixed expense out of an expense, the reverse of
+  /// [moveFixedToSpending]. What is left stays the same.
+  ///
+  /// Checks the expense again. When it is gone, or goal money or money back
+  /// belongs to it, nothing changes and the result is null.
+  Future<FixedMove?> moveSpendingToFixed(
+    String entryId, {
+    required String name,
+    required int dueDay,
+    required MonthCalendar calendar,
+  }) => _db.transaction(() async {
+    final expense = await entry(entryId);
+    final categoryId = expense?.categoryId;
+    if (expense == null ||
+        expense.kind != EntryKind.expense ||
+        categoryId == null ||
+        expense.fromGoal > 0 ||
+        await cameBackFor(entryId) > 0) {
+      return null;
+    }
+    // A long month can have two dates. It was the nearest one that was paid.
+    final dates = calendar.dueDatesIn(await periodOf(expense.monthId), dueDay);
+    var nearest = 0;
+    for (var i = 1; i < dates.length; i++) {
+      if (expense.day.daysSince(dates[i]).abs() <
+          expense.day.daysSince(dates[nearest]).abs()) {
+        nearest = i;
+      }
+    }
+    final itemId = _uuid.v4();
+    await _insertFixed(
+      FixedItemsCompanion.insert(
+        id: itemId,
+        monthId: expense.monthId,
+        seriesId: await _addSeries(dueDay: dueDay),
+        occurrence: Value(nearest + 1),
+        name: name,
+        categoryId: categoryId,
+        planned: expense.amount,
+        actual: Value(expense.amount),
+        status: const Value(FixedStatus.paid),
+        dueDate: Value(dates.isEmpty ? null : dates[nearest]),
+        paidAt: Value(await _paidAtOf(expense)),
+      ),
+    );
+    await deleteEntry(entryId);
+    return FixedMove._(entryId, itemId);
+  });
+
+  Future<void> undoMoveToFixed(FixedMove move) => _db.transaction(() async {
+    await deleteFixed(move.itemId);
+    await restoreEntries([move._entryId]);
+  });
+
+  /// When a bill counts as paid that was logged as [expense]. It stays on the
+  /// same side of a balance check, or the missing amount would change.
+  Future<int> _paidAtOf(EntryRow expense) async {
+    final check =
+        await (_db.select(_db.balanceChecks)
+              ..where(
+                (c) => c.monthId.equals(expense.monthId) & c.deletedAt.isNull(),
+              )
+              ..orderBy([(c) => OrderingTerm.desc(c.checkedAt)])
+              ..limit(1))
+            .getSingleOrNull();
+    final at = expense.createdAt;
+    if (check == null) return at;
+    final isBefore =
+        expense.day < check.day ||
+        (expense.day == check.day && at <= check.checkedAt);
+    return isBefore ? min(at, check.checkedAt) : max(at, check.checkedAt + 1);
+  }
+
   /// Turns an expense into the payment of an open bill, because both were the
   /// same money. Returns null and changes nothing when they no longer fit, for
   /// example because the bill was ticked meanwhile.
@@ -1405,23 +1582,9 @@ class LedgerStore {
         await cameBackFor(entryId) > 0) {
       return null;
     }
-    final check =
-        await (_db.select(_db.balanceChecks)
-              ..where(
-                (c) => c.monthId.equals(bill.monthId) & c.deletedAt.isNull(),
-              )
-              ..orderBy([(c) => OrderingTerm.desc(c.checkedAt)])
-              ..limit(1))
-            .getSingleOrNull();
-    // On the same side of the balance check as the expense was, or the missing
+    // On the same side of a balance check as the expense was, or the missing
     // amount would change.
-    var paidAt = expense.createdAt;
-    if (check != null) {
-      final at = check.checkedAt;
-      final wasBefore =
-          expense.day < check.day || (expense.day == check.day && paidAt <= at);
-      paidAt = wasBefore ? min(paidAt, at) : max(paidAt, at + 1);
-    }
+    final paidAt = await _paidAtOf(expense);
     final removed = await deleteEntry(entryId);
     await markPaid(billId, actual: expense.amount, paidAt: paidAt);
     return PaidWithEntry._(billId, removed);
