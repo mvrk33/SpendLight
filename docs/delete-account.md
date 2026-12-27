@@ -15,10 +15,10 @@ the password**. That deletes it without the password.
 
 ## Without the app
 
-Write a private report on the
-[security page](https://github.com/mvrk33/spendlight/security/advisories/new) of
-the project and say that you want your backup deleted. You will be asked to show
-that the Google account is yours. It is deleted within 30 days.
+Write to [mvrk33@gmail.com](mailto:mvrk33@gmail.com?subject=Delete%20my%20Spendlight%20backup)
+**from the Google address you used for the backup**, and say that you want it
+deleted. That address shows that it is yours, and you may be asked to confirm.
+It is deleted within 30 days. Never send your backup password: it is not needed.
 
 ## What is deleted
 

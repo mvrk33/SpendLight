@@ -4,7 +4,8 @@
 
 Please report it **privately**, through
 [a private report on GitHub](https://github.com/mvrk33/spendlight/security/advisories/new),
-not as a public issue. Say what you did, what happened, and which version and
+not as a public issue. Without a GitHub account, write to
+[mvrk33@gmail.com](mailto:mvrk33@gmail.com). Say what you did, what happened, and which version and
 phone you used. Never send real financial data or your passwords.
 
 You should get an answer within a week. Only the latest version gets fixes.

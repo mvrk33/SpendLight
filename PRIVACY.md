@@ -88,10 +88,12 @@ them.
 ## Changes and questions
 
 Every change to this page can be seen in its
-[history](https://github.com/mvrk33/spendlight/commits/main/PRIVACY.md). Ask in
-the [issues](https://github.com/mvrk33/spendlight/issues), which are public, so
-leave out private details. For anything private, use the way described in
-[SECURITY.md](SECURITY.md).
+[history](https://github.com/mvrk33/spendlight/commits/main/PRIVACY.md).
+
+For questions about your data, write to
+[mvrk33@gmail.com](mailto:mvrk33@gmail.com). Never send your backup password or your
+real amounts. Everything else fits in the
+[issues](https://github.com/mvrk33/spendlight/issues), which everyone can read.
 
 Copies of Spendlight that others build and publish can have a backup of their
 own. This policy does not cover those.

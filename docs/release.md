@@ -76,6 +76,17 @@ from *Play app signing*. A missing one shows as "Signing in was not finished".
       audience, and its brand checked. That needs a website on a domain of your
       own.
 
+## When somebody asks for deletion
+
+The request has to come from the Google address itself. If in doubt, answer to
+that address and wait for a reply.
+
+1. Firebase console, *Authentication*: find the address and copy its user ID.
+2. *Firestore Database*, `users`: delete the document with that ID **and
+   everything under it**. Deleting only the document leaves the backups.
+3. *Authentication*: delete the user.
+4. Answer that it is done, within 30 days.
+
 ## Later
 
 - April 2027: Google Play wants apps with a sign-in to bring it back by itself on
