@@ -253,6 +253,26 @@ void main() {
       expect((entry.amount, entry.categoryId), (2500, 'builtin-transport'));
     });
 
+    testWidgets('three side by side, and back to the usual', (tester) async {
+      await open(tester);
+      await openSettings(tester, 'Adding expenses');
+      await reachAndTap(tester, find.text('3'));
+      await back(tester);
+      await back(tester);
+      await add(tester);
+      double top(String name) => tester.getTopLeft(find.text(name)).dy;
+      expect(top('Transport'), top('Groceries'));
+      expect(top('Shopping'), greaterThan(top('Groceries')));
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await openSettings(tester, 'Adding expenses');
+      await tapText(tester, 'Back to the usual layout');
+      expect(
+        await whilePumping(tester, settings.watchQuickEntry().first),
+        const QuickEntry(),
+      );
+    });
+
     testWidgets('hidden fields are behind More, and show when they matter', (
       tester,
     ) async {
@@ -264,17 +284,19 @@ void main() {
       await add(tester);
       expect(find.text('Yesterday'), findsNothing);
       expect(find.text('Note'), findsNothing);
-      await tapText(tester, 'More');
+      await tester.tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
       expect(find.text('Yesterday'), findsOneWidget);
       expect(find.text('Note'), findsOneWidget);
-      expect(find.text('More'), findsNothing);
+      expect(find.byTooltip('More'), findsNothing);
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       // An expense that exists shows everything it says.
       expect(id, isNotEmpty);
       await tapText(tester, 'Bag');
-      expect(find.text('Note'), findsOneWidget);
-      expect(find.text('More'), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text('Yesterday'), findsOneWidget);
+      expect(find.byTooltip('More'), findsNothing);
     });
 
     testWidgets('typing a note keeps the keyboard', (tester) async {
@@ -528,6 +550,11 @@ void main() {
         'Activity',
       ]) {
         await tapText(tester, page);
+        if (page == 'Adding expenses' && scale == 1) {
+          // Moves a title out of the edge where the page fades away.
+          await tester.drag(find.text('Categories'), const Offset(0, -70));
+          await tester.pumpAndSettle();
+        }
         await expectAccessible(tester);
         await tester.drag(
           find.byType(Scrollable).hitTestable().first,

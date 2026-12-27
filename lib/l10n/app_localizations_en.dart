@@ -2490,6 +2490,46 @@ class TextsEn extends Texts {
   String get pickCategory => 'Choose a category';
 
   @override
+  String amountLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String leftBefore(String amount) {
+    return '$amount left before this';
+  }
+
+  @override
+  String get typeAmount => 'Type an amount, then tap a category';
+
+  @override
+  String get newCategory => 'New';
+
+  @override
+  String paidFrom(String goal) {
+    return 'Paid from $goal';
+  }
+
+  @override
+  String get goalPaysAll => 'The goal pays all of it.';
+
+  @override
+  String cardAdds(String amount) {
+    return 'Adds $amount';
+  }
+
+  @override
+  String sideBySide(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count side by side',
+      one: '1 side by side',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settingsPages => 'More pages';
 
   @override
@@ -3218,8 +3258,8 @@ class TextsEn extends Texts {
   }
 
   @override
-  String leavesPerDay(String amount, String perDay) {
-    return 'Leaves $amount, about $perDay a day from tomorrow';
+  String leavesPerDay(String perDay) {
+    return 'about $perDay a day from tomorrow';
   }
 
   @override

@@ -143,15 +143,23 @@ final class MonthData {
   late final int _left = summary(period.start).left;
 
   /// With [adding], [carryIn], [setAside] and [trying], shows what the month
-  /// would look like before anything is saved.
+  /// would look like before anything is saved. [without] leaves out the expense
+  /// with that ID, for when it is being changed.
   MonthSummary summary(
     Day today, {
     List<FixedItem> adding = const [],
     int? carryIn,
     int setAside = 0,
     Entry? trying,
+    String? without,
   }) => MonthSummary.of(
-    input(adding: adding, carryIn: carryIn, setAside: setAside, trying: trying),
+    input(
+      adding: adding,
+      carryIn: carryIn,
+      setAside: setAside,
+      trying: trying,
+      without: without,
+    ),
     today: today,
   );
 
@@ -210,6 +218,7 @@ final class MonthData {
     Set<String> alsoPaid = const {},
     bool salaryArrived = false,
     Entry? trying,
+    String? without,
   }) => MonthInput(
     period: period,
     salary: salary,
@@ -239,16 +248,17 @@ final class MonthData {
     entries: [
       ?trying,
       for (final entry in entries)
-        Entry(
-          id: entry.id,
-          kind: entry.kind,
-          amount: entry.amount,
-          day: entry.day,
-          categoryId: entry.categoryId,
-          bucket: _bucketOf(entry.categoryId),
-          fromGoal: entry.fromGoal,
-          recordedAt: entry.createdAt,
-        ),
+        if (entry.id != without)
+          Entry(
+            id: entry.id,
+            kind: entry.kind,
+            amount: entry.amount,
+            day: entry.day,
+            categoryId: entry.categoryId,
+            bucket: _bucketOf(entry.categoryId),
+            fromGoal: entry.fromGoal,
+            recordedAt: entry.createdAt,
+          ),
     ],
     goalMoves: [
       if (setAside > 0) GoalMove(kind: GoalMoveKind.setAside, amount: setAside),

@@ -1892,6 +1892,49 @@
   "leftHandedHint": "Puts Add and the erase key on the left",
   "more": "More",
   "pickCategory": "Choose a category",
+  "amountLeft": "{amount} left",
+  "@amountLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "leftBefore": "{amount} left before this",
+  "@leftBefore": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "typeAmount": "Type an amount, then tap a category",
+  "newCategory": "New",
+  "paidFrom": "Paid from {goal}",
+  "@paidFrom": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "goalPaysAll": "The goal pays all of it.",
+  "cardAdds": "Adds {amount}",
+  "@cardAdds": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sideBySide": "{count, plural, =1{1 side by side} other{{count} side by side}}",
+  "@sideBySide": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsPages": "More pages",
   "settingsMonths": "Your months",
   "settingsLook": "Look and layout",
@@ -2362,12 +2405,10 @@
       }
     }
   },
-  "leavesPerDay": "Leaves {amount}, about {perDay} a day from tomorrow",
+  "leavesPerDay": "about {perDay} a day from tomorrow",
   "@leavesPerDay": {
+    "description": "Stands below: Leaves 18,410",
     "placeholders": {
-      "amount": {
-        "type": "String"
-      },
       "perDay": {
         "type": "String"
       }

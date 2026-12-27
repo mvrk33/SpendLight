@@ -314,9 +314,9 @@ void main() {
         expense: entry,
         today: now,
       );
-      return leaves == null
-          ? null
-          : leavesText(texts, leaves, rupees, goal: goal);
+      if (leaves == null) return null;
+      final words = leavesText(texts, leaves, rupees, goal: goal);
+      return [words.text, ?words.perDayText].join(', ');
     }
 
     expect(

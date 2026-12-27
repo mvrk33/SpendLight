@@ -10,8 +10,17 @@ import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
+import '../../ui/buttons.dart';
+import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
+import '../../ui/day_choice.dart';
+import '../../ui/icons.dart';
+import '../../ui/list_row.dart';
+import '../../ui/money_text.dart';
+import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
+import '../../ui/surfaces.dart';
+import '../../ui/text_styles.dart';
 
 /// Money that came back for an expense: a refund, or a friend paying a share.
 class MoneyBackSheet extends ConsumerStatefulWidget {
@@ -108,7 +117,6 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
     if (_expense == null) return const SizedBox(height: 200);
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
@@ -134,68 +142,99 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
         ?.where((g) => g.goal.id == expense.goalId)
         .firstOrNull;
 
+    final category = ref
+        .watch(allCategoriesProvider)
+        .value
+        ?.where((c) => c.id == expense.categoryId)
+        .firstOrNull;
+    final name = categoryName(
+      texts,
+      name: category?.name,
+      builtIn: category?.builtIn,
+    );
+    final date = dayName(context, expense.day, today);
+
     return Form(
       key: _form,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            SheetTitle(texts.moneyBack),
-            Text(
-              goal == null || toGoal <= 0
-                  ? texts.moneyBackHint
-                  : toGoal < typed
-                  ? texts.moneyBackPart(format(toGoal), goal.goal.name)
-                  : texts.moneyBackGoal(format(toGoal), goal.goal.name),
-              style: styles.bodyMedium,
+      child: SheetBody(
+        title: texts.moneyBack,
+        spacing: 14,
+        button: MainButton(
+          texts.save,
+          onPressed: isSaving
+              ? null
+              : () {
+                  if (_form.currentState!.validate()) saveOnce(_save);
+                },
+        ),
+        children: [
+          // What it came back for.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: Palette.of(context).field,
+              borderRadius: BorderRadius.circular(Radii.tile),
             ),
-            AmountField(
-              controller: _amount,
-              format: format,
-              label: '${texts.amount} (${format.currency})',
-              allowZero: false,
-              autofocus: true,
-              onChanged: (_) => setState(() {}),
+            child: ListRow(
+              leading: IconTile(
+                categoryIcon(icon: category?.icon, builtIn: category?.builtIn),
+                tint: categoryTint(
+                  bucket: category?.bucket,
+                  builtIn: category?.builtIn,
+                ),
+              ),
+              title: expense.note.isEmpty ? name : expense.note,
+              details: expense.note.isEmpty ? date : '$date, $name',
+              amount: format(expense.amount),
             ),
+          ),
+          AmountField(
+            controller: _amount,
+            format: format,
+            label: '${texts.amount} (${format.currency})',
+            allowZero: false,
+            autofocus: true,
+            onChanged: (_) => setState(() {}),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: DayChoice(
+              day: _day,
+              today: today,
+              onChanged: (day) => setState(() => _day = day),
+              onOther: () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: DateTime(_day.year, _day.month, _day.day),
+                  firstDate: DateTime(today.year - 10),
+                  lastDate: DateTime(today.year + 1, 12, 31),
+                );
+                if (picked != null && mounted) {
+                  setState(() => _day = Day.of(picked));
+                }
+              },
+            ),
+          ),
+          MoneyText(
+            goal == null || toGoal <= 0
+                ? texts.moneyBackHint
+                : toGoal < typed
+                ? texts.moneyBackPart(format(toGoal), goal.goal.name)
+                : texts.moneyBackGoal(format(toGoal), goal.goal.name),
+            strong: [if (goal != null && toGoal > 0) format(toGoal)],
+            style: TextStyles.of(context).bodySoft,
+          ),
+          if (hasSaveError) saveError,
+          if (entry != null)
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: DateTime(_day.year, _day.month, _day.day),
-                    firstDate: DateTime(today.year - 10),
-                    lastDate: DateTime(today.year + 1, 12, 31),
-                  );
-                  if (picked != null && mounted) {
-                    setState(() => _day = Day.of(picked));
-                  }
-                },
-                icon: const Icon(Icons.calendar_today_outlined, size: 20),
-                label: Text(dayName(context, _day, today)),
-              ),
-            ),
-            saveError,
-            FilledButton(
-              onPressed: isSaving
-                  ? null
-                  : () {
-                      if (_form.currentState!.validate()) saveOnce(_save);
-                    },
-              child: Text(texts.save),
-            ),
-            if (entry != null)
-              TextButton(
+              child: LinkButton(
+                texts.delete,
                 onPressed: isSaving
                     ? null
                     : () => saveOnce(() => _delete(entry)),
-                child: Text(texts.delete),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

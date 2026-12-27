@@ -155,8 +155,12 @@ void main() {
       await tester.tap(find.widgetWithText(InkWell, digit).last);
       await tester.pumpAndSettle();
     }
-    await tapText(tester, "This month's money");
-    await tapText(tester, 'Goa: ₹300');
+    await tester.tap(find.byTooltip('Pay from a goal'));
+    await tester.pumpAndSettle();
+    // What it can give stands beside its name.
+    expect(find.text('₹300'), findsOneWidget);
+    await tapText(tester, 'Goa');
+    expect(find.text('Paid from Goa'), findsOneWidget);
     expect(
       find.text('The goal pays ₹300. The other ₹200 comes from this month.'),
       findsOneWidget,

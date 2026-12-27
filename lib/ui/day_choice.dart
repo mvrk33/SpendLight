@@ -4,7 +4,6 @@ import '../domain/calendar.dart';
 import '../l10n/app_localizations.dart';
 import 'dates.dart';
 import 'icons.dart';
-import 'large_text.dart';
 import 'palette.dart';
 import 'text_styles.dart';
 
@@ -25,6 +24,28 @@ class DayChoice extends StatelessWidget {
   /// Opens the calendar.
   final VoidCallback onOther;
 
+  /// How wide it is on one row, for a page that puts something beside it.
+  double widthIn(BuildContext context) {
+    final texts = Texts.of(context);
+    final isOther = day != today && day != today.addDays(-1);
+    final painter = TextPainter(
+      text: TextSpan(
+        text: [
+          texts.today,
+          texts.yesterday,
+          if (isOther) shortDate(context, day),
+        ].join(),
+        style: TextStyles.of(context).smallButton,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final words = painter.width;
+    painter.dispose();
+    // The room around the words, the icon, and the edge.
+    return words + 3 * 26 + (isOther ? 0 : 20) + 8;
+  }
+
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
@@ -43,7 +64,8 @@ class DayChoice extends StatelessWidget {
       ),
       _Part(
         text: isOther ? shortDate(context, day) : null,
-        icon: AppIcon.calendar,
+        // The date says enough, and the note beside it needs the room.
+        icon: isOther ? null : AppIcon.calendar,
         label: texts.pickDate,
         isChosen: isOther,
         onTap: onOther,
@@ -61,9 +83,8 @@ class DayChoice extends StatelessWidget {
           type: MaterialType.transparency,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: hasLargeText(context)
-                ? Wrap(children: parts)
-                : Row(mainAxisSize: MainAxisSize.min, children: parts),
+            // One row wherever they fit.
+            child: Wrap(children: parts),
           ),
         ),
       ),
@@ -124,7 +145,6 @@ class _Part extends StatelessWidget {
                 children: [
                   if (icon case final icon?)
                     LineIcon(icon, size: 20, color: colour),
-                  if (icon != null && text != null) const SizedBox(width: 6),
                   if (text != null)
                     Flexible(
                       child: Text(

@@ -4032,6 +4032,54 @@ abstract class Texts {
   /// **'Choose a category'**
   String get pickCategory;
 
+  /// No description provided for @amountLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String amountLeft(String amount);
+
+  /// No description provided for @leftBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left before this'**
+  String leftBefore(String amount);
+
+  /// No description provided for @typeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Type an amount, then tap a category'**
+  String get typeAmount;
+
+  /// No description provided for @newCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newCategory;
+
+  /// No description provided for @paidFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from {goal}'**
+  String paidFrom(String goal);
+
+  /// No description provided for @goalPaysAll.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal pays all of it.'**
+  String get goalPaysAll;
+
+  /// No description provided for @cardAdds.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds {amount}'**
+  String cardAdds(String amount);
+
+  /// No description provided for @sideBySide.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 side by side} other{{count} side by side}}'**
+  String sideBySide(int count);
+
   /// No description provided for @settingsPages.
   ///
   /// In en, this message translates to:
@@ -5237,11 +5285,11 @@ abstract class Texts {
   /// **'Leaves {amount}'**
   String leaves(String amount);
 
-  /// No description provided for @leavesPerDay.
+  /// Stands below: Leaves 18,410
   ///
   /// In en, this message translates to:
-  /// **'Leaves {amount}, about {perDay} a day from tomorrow'**
-  String leavesPerDay(String amount, String perDay);
+  /// **'about {perDay} a day from tomorrow'**
+  String leavesPerDay(String perDay);
 
   /// No description provided for @leavesTooMuch.
   ///

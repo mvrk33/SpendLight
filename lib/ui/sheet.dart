@@ -65,6 +65,8 @@ class _SheetRoute extends ModalBottomSheetRoute<void> {
          isScrollControlled: true,
          useSafeArea: !page.isFull,
          elevation: 0,
+         // Other sheets stay narrow on a tablet.
+         constraints: page.isFull ? const BoxConstraints() : null,
          backgroundColor: page.isFull ? Colors.transparent : palette.surface,
          shape: page.isFull
              ? const RoundedRectangleBorder()
@@ -206,9 +208,12 @@ class SheetBody extends StatelessWidget {
 /// The title in the middle, and at the start the way out. It keeps its height
 /// of 48, so give it 8 at the sides where nothing else sets them.
 class SheetTitle extends StatelessWidget {
-  const SheetTitle(this.text, {super.key});
+  const SheetTitle(this.text, {this.actions = const [], super.key});
 
   final String text;
+
+  /// Buttons at the other end, each 48 wide.
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -219,6 +224,8 @@ class SheetTitle extends StatelessWidget {
         color: Palette.of(context).ink,
         tooltip: Texts.of(context).close,
       ),
+      // Both sides are as wide, so that the middle is the middle.
+      if (actions.length > 1) SizedBox(width: 48.0 * (actions.length - 1)),
       Expanded(
         child: Semantics(
           header: true,
@@ -229,8 +236,8 @@ class SheetTitle extends StatelessWidget {
           ),
         ),
       ),
-      // As wide as the button, so that the middle is the middle.
-      const SizedBox(width: 48, height: 48),
+      if (actions.isEmpty) const SizedBox(width: 48, height: 48),
+      for (final action in actions) SizedBox(width: 48, child: action),
     ],
   );
 }
@@ -290,6 +297,8 @@ mixin SavesOnce<T extends StatefulWidget> on State<T> {
   /// Says more than "could not be saved" when the reason is known.
   String? describeError(Object error) => null;
 
+  bool get hasSaveError => _problem != null;
+
   Widget get saveError => _problem != null
       ? Semantics(
           liveRegion: true,
@@ -302,30 +311,77 @@ mixin SavesOnce<T extends StatefulWidget> on State<T> {
       : const SizedBox.shrink();
 }
 
+/// A smaller button in a message, on its own line below the words.
+typedef OtherAnswer = ({String label, VoidCallback onPressed});
+
 /// A short message with Undo, shown on the page under a closing sheet.
 void showUndo(
   ScaffoldMessengerState messenger,
   Texts texts,
   String message,
-  Future<void> Function() undo,
-) {
+  Future<void> Function() undo, {
+  OtherAnswer? other,
+}) => showOffer(
+  messenger,
+  message,
+  label: texts.undo,
+  onPressed: undo,
+  // For example when the money has been spent meanwhile.
+  failed: texts.undoFailed,
+  isLong: other != null,
+  other: other,
+);
+
+/// A message with one thing to do about it. [failed] is said when that did not
+/// work. Messages that take longer to read stay for longer.
+void showOffer(
+  ScaffoldMessengerState messenger,
+  String message, {
+  required String label,
+  required Future<void> Function() onPressed,
+  required String failed,
+  bool isLong = false,
+  OtherAnswer? other,
+}) {
+  // Never too short to reach the button with a screen reader.
+  final stays = MediaQuery.accessibleNavigationOf(messenger.context);
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: Text(message),
-        // Six seconds is too short to reach Undo with a screen reader.
-        persist: MediaQuery.accessibleNavigationOf(messenger.context),
-        showCloseIcon: MediaQuery.accessibleNavigationOf(messenger.context),
-        duration: const Duration(seconds: 6),
+        content: other == null
+            ? Text(message)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(message),
+                  Builder(
+                    builder: (context) => TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        padding: const EdgeInsetsDirectional.only(end: 12),
+                        foregroundColor: Palette.of(context).hero.muted,
+                      ),
+                      onPressed: () {
+                        messenger.hideCurrentSnackBar();
+                        other.onPressed();
+                      },
+                      child: Text(other.label),
+                    ),
+                  ),
+                ],
+              ),
+        persist: stays,
+        showCloseIcon: stays,
+        duration: Duration(seconds: isLong ? 8 : 6),
         action: SnackBarAction(
-          label: texts.undo,
+          label: label,
           onPressed: () async {
             try {
-              await undo();
+              await onPressed();
             } on Object {
-              // For example when the money has been spent meanwhile.
-              messenger.showSnackBar(SnackBar(content: Text(texts.undoFailed)));
+              messenger.showSnackBar(SnackBar(content: Text(failed)));
             }
           },
         ),

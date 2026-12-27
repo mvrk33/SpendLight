@@ -89,7 +89,11 @@ GoRouter createRouter() => GoRouter(
     _page('/settings/about', (_) => const AboutScreen()),
     _page('/settings/tabs', (_) => const TabsScreen()),
     _page('/settings/month', (_) => const MonthLayoutScreen()),
-    _page('/settings/adding', (_) => const QuickEntryScreen()),
+    GoRoute(
+      path: '/settings/adding',
+      pageBuilder: (context, state) =>
+          AppPage(key: state.pageKey, child: const QuickEntryScreen()),
+    ),
     _page('/confirm', (_) => const ConfirmScreen()),
     _page('/settings/lock', (_) => const LockSettingsScreen()),
     _page('/settings/reminders', (_) => const RemindersScreen()),
@@ -135,8 +139,14 @@ GoRouter createRouter() => GoRouter(
     _sheet('/budget/category/:id', (id) => CategoryLimitSheet(categoryId: id)),
     _sheet('/bills/new', (_) => const BillSheet()),
     _sheet('/bills/item/:id', (id) => BillSheet(itemId: id)),
-    _sheet('/entry/new', (_) => const EntrySheet()),
-    _sheet('/entry/:id', (id) => EntrySheet(entryId: id)),
+    _entry(
+      '/entry/new',
+      (state) => EntrySheet(likeId: state.uri.queryParameters['like']),
+    ),
+    _entry(
+      '/entry/:id',
+      (state) => EntrySheet(entryId: state.pathParameters['id']),
+    ),
     _sheet('/entry/:id/back', (id) => MoneyBackSheet(expenseId: id)),
     _sheet('/back/:id', (id) => MoneyBackSheet(entryId: id)),
     _sheet('/balance', (_) => const BalanceSheet()),
@@ -168,6 +178,14 @@ GoRoute _sheet(String path, Widget Function(String? id) build) => GoRoute(
   pageBuilder: (context, state) =>
       SheetPage(key: state.pageKey, child: build(state.pathParameters['id'])),
 );
+
+/// Adding and changing an expense takes the whole screen.
+GoRoute _entry(String path, Widget Function(GoRouterState state) build) =>
+    GoRoute(
+      path: path,
+      pageBuilder: (context, state) =>
+          SheetPage(key: state.pageKey, isFull: true, child: build(state)),
+    );
 
 StatefulShellBranch _branch(String path, Widget screen) => StatefulShellBranch(
   routes: [

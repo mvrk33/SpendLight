@@ -1,0 +1,399 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../domain/layout_prefs.dart';
+import '../../ui/beam.dart';
+import '../../ui/palette.dart';
+import '../../ui/sheet.dart';
+import '../../ui/surfaces.dart';
+import '../../ui/theme.dart';
+import 'amount_head.dart';
+
+/// Puts the parts of the page for an expense where there is room for them.
+///
+/// Usually the amount stands on the ink, and everything to tap in a sheet below
+/// it, with the keypad always in reach. Where that is too high, the amount
+/// scrolls along. On its side a phone has the keypad on the left and the rest on
+/// the right.
+class EntryLayout extends StatelessWidget {
+  const EntryLayout({
+    required this.title,
+    required this.head,
+    required this.fields,
+    required this.keypad,
+    this.actions = const [],
+    this.message,
+    this.button,
+    super.key,
+  });
+
+  final String title;
+
+  /// At the other end of the row with the title.
+  final List<Widget> actions;
+
+  final Widget head;
+
+  /// Needs a [GlobalKey], because it moves when the room changes. The note in it
+  /// would lose the keyboard it has just opened.
+  final Widget fields;
+
+  /// It hides behind the keyboard of the phone.
+  final Widget keypad;
+
+  /// Why something was not saved. Always in sight.
+  final Widget? message;
+  final Widget? button;
+
+  /// The design has smaller parts for phones that are lower than this.
+  static bool isCompact(BuildContext context) =>
+      MediaQuery.sizeOf(context).height < 760;
+
+  /// Whether the keypad stands beside the rest. The amount then has the place of
+  /// the title.
+  static bool isBeside(BuildContext context) {
+    final screen = MediaQuery.sizeOf(context);
+    return screen.width >= 600 && screen.height < 560;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Palette.of(context);
+    return AnnotatedRegion(
+      value: barIconsFor(palette.hero),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // On its own, because it never changes while an amount is typed.
+          RepaintBoundary(
+            child: CustomPaint(painter: PagePainter(palette.hero)),
+          ),
+          Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
+              bottom: false,
+              child: isBeside(context) ? _beside(context) : _stacked(context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _stacked(BuildContext context) => LayoutBuilder(
+    builder: (context, size) {
+      final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+      final compact = isCompact(context);
+      final keys = math.max(
+        _keypadHeight(context) - MediaQuery.viewInsetsOf(context).bottom,
+        0,
+      );
+      final below = keys + (button == null ? 0 : 52 + 12);
+      final top =
+          48 * scale.clamp(1, 1.5) +
+          AmountHead.amountHeight(context, isCompact: compact) +
+          Beam.height +
+          AmountHead.wordsHeight(context) +
+          15;
+      // Enough for the day, the hint, and two rows of categories.
+      final hasRoom = size.maxHeight - below - top >= 205 * scale.clamp(1, 2);
+      if (hasRoom) {
+        return CustomMultiChildLayout(
+          delegate: _Above(gap: compact ? 4 : 8),
+          children: [
+            LayoutId(id: _Part.title, child: _title(context)),
+            LayoutId(id: _Part.head, child: _head),
+            LayoutId(
+              id: _Part.sheet,
+              child: SheetPanel(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: SingleChildScrollView(child: _narrow(fields)),
+                    ),
+                    _footer(context),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      }
+      // In half a screen not even the keypad can stay.
+      final isTiny = size.maxHeight - below < 48 * scale + 200;
+      return Column(
+        children: [
+          _title(context),
+          Expanded(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    _head,
+                    const SizedBox(height: 8),
+                    SheetPanel(
+                      child: Column(
+                        children: [
+                          _narrow(fields),
+                          if (isTiny) _footer(context),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (!isTiny)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Palette.of(context).surface,
+                // Over the seam, where half a pixel of the ink would shine
+                // through.
+                boxShadow: [
+                  BoxShadow(
+                    color: Palette.of(context).surface,
+                    offset: const Offset(0, -1),
+                  ),
+                ],
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                child: _footer(context),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+
+  Widget _beside(BuildContext context) {
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          flex: 11,
+          child: HeroColours(
+            child: LayoutBuilder(
+              builder: (context, size) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: size.maxHeight),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Stack(
+                        children: [
+                          Semantics(
+                            header: true,
+                            label: title,
+                            child: RepaintBoundary(child: head),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            child: SheetTitle('', actions: actions),
+                          ),
+                        ],
+                      ),
+                      Padding(
+                        padding: EdgeInsets.only(bottom: _end(context, 3)),
+                        child: _keypad(context, inset),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          flex: 13,
+          child: SheetPanel(
+            child: Column(
+              children: [
+                Expanded(child: SingleChildScrollView(child: fields)),
+                if (message != null || button != null)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: _end(context, 12)),
+                    child: _message(context),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The only part that is painted again for each key.
+  Widget get _head => _narrow(RepaintBoundary(child: HeroColours(child: head)));
+
+  Widget _title(BuildContext context) => _narrow(
+    HeroColours(
+      // It is large already, and must stay on one line.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.5,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: SheetTitle(title, actions: actions),
+        ),
+      ),
+    ),
+  );
+
+  /// A thumb does not reach across a tablet.
+  Widget _narrow(Widget child) => Center(
+    heightFactor: 1,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: entryWidest),
+      child: child,
+    ),
+  );
+
+  Widget _footer(BuildContext context) => _narrow(
+    Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _keypad(context, MediaQuery.viewInsetsOf(context).bottom),
+        _message(context),
+        SizedBox(height: _end(context, isCompact(context) ? 8 : 21)),
+      ],
+    ),
+  );
+
+  Widget _message(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (message case final message?)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+          child: message,
+        ),
+      if (button case final button?)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 9, 14, 0),
+          child: button,
+        ),
+    ],
+  );
+
+  /// Clear of the buttons of the phone.
+  double _end(BuildContext context, double least) =>
+      math.max(MediaQuery.paddingOf(context).bottom, least);
+
+  Widget _keypad(BuildContext context, double inset) => ClipRect(
+    child: _Behind(
+      hidden: inset,
+      child: ExcludeSemantics(
+        excluding: inset > 0,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(11, _above(context), 11, 0),
+          child: keypad,
+        ),
+      ),
+    ),
+  );
+
+  double _above(BuildContext context) => isCompact(context) ? 3 : 7;
+
+  /// As in [Keypad]: four rows of keys with half a gap around each.
+  double _keypadHeight(BuildContext context) =>
+      4 * (isCompact(context) ? 51 : 57) + _above(context) + 21;
+}
+
+enum _Part { title, head, sheet }
+
+/// The sheet is as high as its content and stands at the bottom. The amount is
+/// in the middle of what is left above it.
+class _Above extends MultiChildLayoutDelegate {
+  _Above({required this.gap});
+
+  /// The least between the amount and the sheet.
+  final double gap;
+
+  @override
+  void performLayout(Size size) {
+    final wide = BoxConstraints(minWidth: size.width, maxWidth: size.width);
+    final title = layoutChild(_Part.title, wide).height;
+    final head = layoutChild(_Part.head, wide).height;
+    final room = math.max(size.height - title - head, 0.0);
+    final sheet = layoutChild(
+      _Part.sheet,
+      wide.copyWith(maxHeight: math.max(room - gap, 0)),
+    ).height;
+    positionChild(_Part.title, Offset.zero);
+    positionChild(
+      _Part.head,
+      Offset(0, title + math.max(room - sheet - gap, 0) / 2),
+    );
+    positionChild(_Part.sheet, Offset(0, size.height - sheet));
+  }
+
+  @override
+  bool shouldRelayout(_Above old) => old.gap != gap;
+}
+
+/// Lets the keyboard of the phone slide over its child from below: what is
+/// [hidden] takes no room any more. The rest of the page then only moves once
+/// the keyboard is higher than the child.
+class _Behind extends SingleChildRenderObjectWidget {
+  const _Behind({required this.hidden, required super.child});
+
+  final double hidden;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderBehind(hidden);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderBehind renderObject) =>
+      renderObject.hidden = hidden;
+}
+
+class _RenderBehind extends RenderProxyBox {
+  _RenderBehind(this._hidden);
+
+  double _hidden;
+  set hidden(double value) {
+    if (value == _hidden) return;
+    _hidden = value;
+    markNeedsLayout();
+  }
+
+  double _shown(double height) => math.max(height - _hidden, 0);
+
+  @override
+  void performLayout() {
+    final child = this.child!;
+    child.layout(
+      constraints.copyWith(minHeight: 0, maxHeight: double.infinity),
+      parentUsesSize: true,
+    );
+    size = constraints.constrain(
+      Size(child.size.width, _shown(child.size.height)),
+    );
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final whole = child!.getDryLayout(
+      constraints.copyWith(minHeight: 0, maxHeight: double.infinity),
+    );
+    return constraints.constrain(Size(whole.width, _shown(whole.height)));
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _shown(super.computeMinIntrinsicHeight(width));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _shown(super.computeMaxIntrinsicHeight(width));
+}

@@ -130,14 +130,14 @@ void main() {
     returnToApp(tester);
     await tester.pumpAndSettle();
     expectNothingShown();
-    expect(find.text('75 INR'), findsNothing);
+    expect(find.text('₹75'), findsNothing);
 
     await typePin(tester, pin);
-    if (find.text('75 INR').evaluate().isEmpty) {
+    if (find.text('₹75').evaluate().isEmpty) {
       await tester.tap(find.byTooltip('Add expense'));
       await tester.pumpAndSettle();
     }
-    expect(find.text('75 INR'), findsOneWidget);
+    expect(find.text('₹75'), findsOneWidget);
   });
 
   testWidgets('a fingerprint opens it, and cancelling leaves the PIN', (
