@@ -7,6 +7,7 @@ import '../../domain/bill_habits.dart';
 import '../../domain/calendar.dart';
 import '../../domain/copy_plan.dart';
 import '../../domain/models.dart';
+import '../../domain/month_range.dart';
 import '../../domain/month_rules.dart';
 import '../../domain/note_key.dart';
 import '../../domain/reminder_plan.dart';
@@ -277,6 +278,17 @@ final class InsightsData {
 
   /// The first month with anything in it. Null when nothing was ever saved.
   final Period? oldest;
+
+  /// The day of the first expense ever logged.
+  final Day? firstLogged;
+}
+
+/// The months before one, for [MonthRange].
+final class EarlierMonths {
+  const EarlierMonths({required this.months, required this.firstLogged});
+
+  /// Oldest first. Months without anything saved are here too.
+  final List<MonthData> months;
 
   /// The day of the first expense ever logged.
   final Day? firstLogged;
@@ -709,24 +721,84 @@ class LedgerStore {
                 'AND x.deleted_at IS NULL) ORDER BY m.id LIMIT 1',
               )
               .getSingleOrNull();
-          final logged = await _db
-              .customSelect(
-                'SELECT day FROM entries WHERE deleted_at IS NULL '
-                "AND kind <> 'income' ORDER BY month_id, day LIMIT 1",
-              )
-              .getSingleOrNull();
           return InsightsData(
             months: months,
             before: before,
             oldest: first == null
                 ? null
                 : calendar.containing(Day.parse(first.read<String>('start'))),
-            firstLogged: logged == null
-                ? null
-                : Day.parse(logged.read<String>('day')),
+            firstLogged: await _firstLogged(),
           );
         }),
       );
+
+  Future<Day?> _firstLogged() async {
+    final logged = await _db
+        .customSelect(
+          'SELECT day FROM entries WHERE deleted_at IS NULL '
+          "AND kind <> 'income' ORDER BY month_id, day LIMIT 1",
+        )
+        .getSingleOrNull();
+    return logged == null ? null : Day.parse(logged.read<String>('day'));
+  }
+
+  /// The months before [now]. Reads them again only when something in an
+  /// earlier month has changed, because this is open while expenses of this
+  /// month are being saved.
+  ///
+  /// Only their amounts are kept up to date, not categories or limits.
+  Stream<EarlierMonths> watchEarlier(Period now, MonthCalendar calendar) {
+    EarlierMonths? kept;
+    var keptState = '';
+    return _reload(
+      [
+        _db.budgetMonths,
+        _db.salaryRates,
+        _db.fixedItems,
+        _db.entries,
+        _db.balanceChecks,
+        _db.goalMoves,
+      ],
+      () => _db.transaction(() async {
+        final state = await _stateBefore(now);
+        if (kept case final same? when state == keptState) return same;
+        final months = await _loadMonths(
+          calendar.before(now),
+          MonthRange.lookBack,
+          calendar,
+        );
+        keptState = state;
+        return kept = EarlierMonths(
+          months: months,
+          firstLogged: await _firstLogged(),
+        );
+      }),
+    ).distinct(identical);
+  }
+
+  /// Differs after every change to a month before [now]. A sum rather than the
+  /// latest time, which would miss changes after the clock was once ahead.
+  Future<String> _stateBefore(Period now) async {
+    final tables = [
+      for (final (table, month) in [
+        ('budget_months', 'id'),
+        ('salary_rates', 'from_month'),
+        ('fixed_items', 'month_id'),
+        ('entries', 'month_id'),
+        ('balance_checks', 'month_id'),
+        ('goal_moves', 'month_id'),
+      ])
+        "(SELECT count(*) || ' ' || count(deleted_at) || ' ' || "
+            'coalesce(sum(updated_at), 0) FROM $table WHERE $month < ?1)',
+    ];
+    final row = await _db
+        .customSelect(
+          "SELECT ${tables.join(" || ',' || ")} AS state",
+          variables: [Variable(now.id)],
+        )
+        .getSingle();
+    return row.read<String>('state');
+  }
 
   /// Saves everything from the first run at once, so that stopping halfway
   /// leaves an empty app rather than half a plan.
