@@ -5,6 +5,7 @@
 | Analysis | `dart analyze lib test tool` |
 | Rules, database and screens | `flutter test` |
 | Draw the screens to `build/previews`, no phone needed | `flutter test tool/preview_test.dart` |
+| Renew the pictures in the README | `flutter test --dart-define=README=true tool/preview_test.dart` |
 | Android key storage and reminders, on a device | `cd android` then `./gradlew app:connectedDebugAndroidTest -PcheckApp=true` |
 | Rules of the cloud database, needs Java and the Firebase tools | `cd firebase` then `firebase emulators:exec --only firestore --project demo-spendlight "cd .. && flutter test tool/cloud_rules_test.dart"` |
 | Release build on a device | See below |

@@ -2,6 +2,8 @@
 /// so a design can be looked at without a phone.
 ///
 /// Run with: flutter test tool/preview_test.dart
+///
+/// Add --dart-define=README=true to renew the pictures in the README as well.
 library;
 
 import 'dart:io';
@@ -21,6 +23,17 @@ import 'package:spendlight/domain/models.dart';
 
 import '../test/app/pump_app.dart';
 import '../test/data/memory_key_vault.dart';
+
+/// The screens that the README shows, by the name of their preview.
+const _inReadme = {
+  '2-month': 'month',
+  '3-add': 'add',
+  '7-new-month': 'new-month',
+  '11-plan': 'plan',
+  '16-insights': 'insights',
+  '17-insights-pace': 'six-months',
+};
+const _isForReadme = bool.fromEnvironment('README');
 
 Future<void> loadFonts() async {
   final root = Platform.environment['FLUTTER_ROOT']!;
@@ -57,9 +70,16 @@ void main() {
         await tester.runAsync(() async {
           final image = await layer.toImage(view.paintBounds, pixelRatio: 0.6);
           final png = await image.toByteData(format: ui.ImageByteFormat.png);
-          final file = File('build/previews/$name-${brightness.name}.png');
-          await file.create(recursive: true);
-          await file.writeAsBytes(png!.buffer.asUint8List());
+          final shown = _isForReadme ? _inReadme[name] : null;
+          for (final path in [
+            'build/previews/$name-${brightness.name}.png',
+            if (shown != null)
+              'docs/images/screens/$shown-${brightness.name}.png',
+          ]) {
+            final file = File(path);
+            await file.create(recursive: true);
+            await file.writeAsBytes(png!.buffer.asUint8List());
+          }
         });
       }
 
@@ -239,6 +259,10 @@ void main() {
         );
       }
       await tester.tap(find.text('Insights'));
+      await tester.pumpAndSettle();
+      // The offer to undo would cover part of the page.
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).last))
+          .clearSnackBars();
       await tester.pumpAndSettle();
       await shoot('16-insights');
       await tester.drag(find.byType(ListView).last, const Offset(0, -760));
