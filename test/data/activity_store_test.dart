@@ -265,6 +265,62 @@ void main() {
       expect(await texts('मनो'), ['Édith 2027-04-01']);
     });
 
+    test('a dot below is found however it was stored', () async {
+      const notes = ['पढ\u093Cाई की फीस', 'प\u095Dाई की किताब'];
+      for (final note in notes) {
+        await spend(1, Day(2027, 4, 1), note: note);
+      }
+      expect(await texts('पढ\u093Cाई'), hasLength(2));
+      expect(await texts('प\u095Dाई'), hasLength(2));
+    });
+
+    test('an amount may have its sign beside it', () async {
+      await spend(150000, Day(2027, 4, 2), note: 'Petrol');
+      for (final text in ['₹ 1,500', 'Rs. 1500', 'petrol over ₹ 1,000']) {
+        expect(await texts(text), hasLength(1), reason: text);
+      }
+    });
+
+    test('a file with very old and far days does no harm', () async {
+      for (final day in [Day(1900, 1, 1), Day(2027, 4, 2), Day(2200, 12, 31)]) {
+        await spend(100, day, note: 'Old');
+      }
+      final from25 = MonthCalendar(const StartDay(25));
+      final watch = Stopwatch()..start();
+      expect(await texts('april', of: from25), ['Old 2027-04-02']);
+      expect(await texts('jan feb mar apr may june july', of: from25), isEmpty);
+      expect(watch.elapsedMilliseconds, lessThan(1000));
+      expect(await texts('old december 2200', of: from25), hasLength(1));
+      expect((await find('old')).lastTime!.day, Day(2027, 4, 2));
+    });
+
+    test('a new user finds nothing, and nothing breaks', () async {
+      for (final text in ['', 'april 2027', 'over 5', 'chai', '₹']) {
+        final found = await find(text);
+        expect((found.count, found.lastTime), (0, null));
+        expect(found.rows, isEmpty);
+      }
+    });
+
+    test('money back is found by itself, and never the last time', () async {
+      final id = await spend(200, Day(2027, 4, 1), note: 'Bag');
+      await ledger.saveMoneyBack(
+        expenseId: id,
+        amount: 50,
+        day: Day(2027, 4, 5),
+        calendar: calendar,
+      );
+      final all = await find('मनो');
+      expect(all.lastTime!.kind, LogKind.expense);
+      expect((all.lastTime!.amount, all.lastTime!.cameBack), (200, 50));
+      expect((await find('0.50')).rows.single.kind, LogKind.moneyBack);
+      // Undo of one row leaves the other as it was.
+      final back = (await find('0.50')).rows.single.id;
+      await ledger.deleteEntry(back);
+      expect((await find('bag')).rows.single.cameBack, 0);
+      expect((await find('0.50')).count, 0);
+    });
+
     test('over and under make a range', () async {
       for (final amount in [100000, 100100, 150000, 200000]) {
         await spend(amount, Day(2027, 4, 2), note: '$amount');

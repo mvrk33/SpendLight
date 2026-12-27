@@ -178,29 +178,29 @@ class ActivityStore {
       return '?';
     }
 
-    final span =
+    final used =
         search.words.any((word) => word.months.isNotEmpty || word.year != null)
-        ? await _span()
-        : null;
-    List<DayRange> days({
-      Set<int> months = const {},
-      Set<int> years = const {},
-    }) => span == null
-        ? const []
-        : daysMeant(
-            months: months,
-            years: years,
-            calendar: calendar,
-            oldest: span.oldest,
-            newest: span.newest,
-          );
+        ? await _days()
+        : const <Day>[];
     // "December 2027" is one month, not every December and all of 2027. A
     // number without records in that year is only an amount.
     final years = {
       for (final word in search.words)
-        if (word.year case final year? when days(years: {year}).isNotEmpty)
+        if (word.year case final year?
+            when daysMeant(used, years: {year}, calendar: calendar).isNotEmpty)
           year,
     };
+    List<Day> daysOf(SearchWord word) => [
+      if (word.months.isNotEmpty)
+        ...daysMeant(
+          used,
+          months: word.months,
+          years: years,
+          calendar: calendar,
+        ),
+      if (word.year case final year?)
+        ...daysMeant(used, years: {year}, calendar: calendar),
+    ];
 
     String matches(SearchWord word) => [
       for (final spelling in word.spellings)
@@ -210,12 +210,8 @@ class ActivityStore {
       if (word.categoryIds.isNotEmpty)
         'log.category_id IN (${word.categoryIds.map(bound).join(', ')})',
       if (word.amount case final amount?) 'log.amount = ${bound(amount)}',
-      for (final range in [
-        if (word.months.isNotEmpty) ...days(months: word.months, years: years),
-        if (word.year case final year?) ...days(years: {year}),
-      ])
-        '(log.day >= ${bound('${range.from}')} '
-            'AND log.day < ${bound('${range.until}')})',
+      if (daysOf(word) case final days when days.isNotEmpty)
+        'log.day IN (${days.map((day) => bound('$day')).join(', ')})',
     ].join(' OR ');
 
     final conditions = [
@@ -233,21 +229,12 @@ class ActivityStore {
   static String _escaped(String text) =>
       text.replaceAllMapped(RegExp(r'[\\%_]'), (match) => '\\${match[0]}');
 
-  /// The first and the last day on which anything happened.
-  Future<({Day oldest, Day newest})?> _span() async {
-    final row = await _db
-        .customSelect(
-          '$_log SELECT min(day) AS oldest, max(day) AS newest FROM log',
-        )
-        .getSingle();
-    final oldest = row.readNullable<String>('oldest');
-    return oldest == null
-        ? null
-        : (
-            oldest: Day.parse(oldest),
-            newest: Day.parse(row.read<String>('newest')),
-          );
-  }
+  /// The days on which anything happened. A mistyped year in a file that was
+  /// brought in must not lead through every month until then.
+  Future<List<Day>> _days() => _db
+      .customSelect('$_log SELECT DISTINCT day FROM log')
+      .map((row) => Day.parse(row.read<String>('day')))
+      .get();
 
   Future<List<ActivityRow>> _rows(_Filter filter, int limit) => _db
       .customSelect(

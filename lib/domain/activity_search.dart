@@ -25,7 +25,8 @@ final class SearchWord {
   final int? amount;
 
   /// SQLite ignores upper and lower case for A to Z only, so other letters are
-  /// tried in each way they are usually written.
+  /// tried in each way they are usually written. So are letters with a dot
+  /// below, which keyboards store in two ways.
   Set<String> get spellings {
     final small = text.toLowerCase();
     final first = String.fromCharCodes(small.runes.take(1));
@@ -35,6 +36,8 @@ final class SearchWord {
       small,
       first.toUpperCase() + small.substring(first.length),
       text.toUpperCase(),
+      _dotsApart(text),
+      _dotsJoined(text),
     ]) {
       final look = spelling.replaceAllMapped(
         _capitals,
@@ -74,13 +77,56 @@ const _longest = 200;
 final _spaces = RegExp(r'\s+');
 final _capitals = RegExp('[A-Z]');
 final _joiners = RegExp('[\u200C\u200D]');
-final _currencySigns = RegExp(r'\p{Sc}', unicode: true);
+
+/// How amounts are written in India and elsewhere: ₹500, Rs. 500, 500/-, 500 €.
+final _currencyMarks = RegExp(
+  r'^(?:\p{Sc}|rs\.?|inr)|(?:\p{Sc}|rs\.?|inr|/-)$',
+  unicode: true,
+  caseSensitive: false,
+);
 final _year = RegExp(r'^\d{4}$');
 final _threeLetters = RegExp(r'^\p{L}{3}(?!\p{M})', unicode: true);
 
+/// Letters of Hindi, Bengali, Punjabi and Odia that are one sign on some
+/// keyboards, and a letter with a dot of its own on others.
+const _dotted = {
+  '\u0958': '\u0915\u093C',
+  '\u0959': '\u0916\u093C',
+  '\u095A': '\u0917\u093C',
+  '\u095B': '\u091C\u093C',
+  '\u095C': '\u0921\u093C',
+  '\u095D': '\u0922\u093C',
+  '\u095E': '\u092B\u093C',
+  '\u095F': '\u092F\u093C',
+  '\u09DC': '\u09A1\u09BC',
+  '\u09DD': '\u09A2\u09BC',
+  '\u09DF': '\u09AF\u09BC',
+  '\u0A33': '\u0A32\u0A3C',
+  '\u0A36': '\u0A38\u0A3C',
+  '\u0A59': '\u0A16\u0A3C',
+  '\u0A5A': '\u0A17\u0A3C',
+  '\u0A5B': '\u0A1C\u0A3C',
+  '\u0A5E': '\u0A2B\u0A3C',
+  '\u0B5C': '\u0B21\u0B3C',
+  '\u0B5D': '\u0B22\u0B3C',
+};
+
+String _dotsApart(String text) =>
+    text.replaceAllMapped(_joinedDots, (match) => _dotted[match[0]]!);
+
+final _joinedDots = RegExp('[${_dotted.keys.join()}]');
+
+String _dotsJoined(String text) {
+  var result = text;
+  for (final MapEntry(key: joined, value: apart) in _dotted.entries) {
+    result = result.replaceAll(apart, joined);
+  }
+  return result;
+}
+
 /// [categories] holds the shown names by ID and [months] the twelve shown
 /// names, because both are translated. [over] and [under] are the words for
-/// them, in small letters. [amountOf] reads an amount as people here write it.
+/// them. [amountOf] reads an amount as people here write it.
 /// It is null while amounts are hidden: what is found would give them away.
 ActivitySearch parseSearch(
   String text, {
@@ -90,35 +136,46 @@ ActivitySearch parseSearch(
   required Set<String> under,
   required int? Function(String text)? amountOf,
 }) {
-  final typed = String.fromCharCodes(text.runes.take(_longest))
+  int? amount(String word) {
+    final read = amountOf?.call(word.replaceAll(_currencyMarks, ''));
+    return read != null && read > 0 ? read : null;
+  }
+
+  final parts = String.fromCharCodes(text.runes.take(_longest))
       // Invisible, and not typed by everybody.
       .replaceAll(_joiners, '')
       .split(_spaces)
       .where((word) => word.isNotEmpty)
       .toList();
-
-  int? amount(String word) {
-    final read = amountOf?.call(word.replaceAll(_currencySigns, ''));
-    return read != null && read > 0 ? read : null;
-  }
+  bool isAmount(int index) =>
+      index >= 0 && index < parts.length && amount(parts[index]) != null;
+  final typed = [
+    for (final (index, word) in parts.indexed)
+      // The sign in "₹ 500" is not something to look for.
+      if (word.replaceAll(_currencyMarks, '').isNotEmpty ||
+          !isAmount(index - 1) && !isAmount(index + 1))
+        word,
+  ];
 
   final words = <SearchWord>[];
   int? least;
   int? most;
   for (var i = 0; i < typed.length; i++) {
     final word = typed[i];
-    final small = word.toLowerCase();
+    final small = _plain(word);
     final limit = i + 1 < typed.length ? amount(typed[i + 1]) : null;
-    if (limit != null && over.contains(small)) {
+    if (limit != null && over.map(_plain).contains(small)) {
       if (least == null || limit > least) least = limit;
       i++;
       continue;
     }
-    if (limit != null && under.contains(small)) {
+    if (limit != null && under.map(_plain).contains(small)) {
       if (most == null || limit < most) most = limit;
       i++;
       continue;
     }
+    // The same word again asks for nothing more.
+    if (words.any((other) => other.text == word)) continue;
     final startsWord = RegExp(
       '(?:^|[^\\p{L}\\p{M}\\p{N}])${RegExp.escape(small)}',
       unicode: true,
@@ -142,66 +199,40 @@ ActivitySearch parseSearch(
   return ActivitySearch(words, over: least, under: most);
 }
 
-String _plain(String name) => name.toLowerCase().replaceAll(_joiners, '');
+String _plain(String name) =>
+    _dotsApart(name.toLowerCase().replaceAll(_joiners, ''));
 
 /// The first three letters are enough where three letters are a short form. In
 /// Hindi they would be a part of many words.
 bool _isMonth(String word, String name) =>
     word == name || word == _threeLetters.stringMatch(name);
 
-/// Days from [from] up to, but not including, [until].
-typedef DayRange = ({Day from, Day until});
-
-/// The days between [oldest] and [newest] that a month or a year may mean, in
-/// order and without overlaps. No [months] or no [years] means any.
+/// Those of [days] that a month or a year may mean. No [months] or no [years]
+/// means any.
 ///
 /// "April" is the calendar month and also the budget month with that name: the
 /// headings of the list use budget months.
-List<DayRange> daysMeant({
+List<Day> daysMeant(
+  Iterable<Day> days, {
   Set<int> months = const {},
   Set<int> years = const {},
   required MonthCalendar calendar,
-  required Day oldest,
-  required Day newest,
 }) {
-  bool isMeant(({int year, int month}) name) =>
-      (months.isEmpty || months.contains(name.month)) &&
-      (years.isEmpty || years.contains(name.year));
+  bool isMeant(int year, int month) =>
+      (months.isEmpty || months.contains(month)) &&
+      (years.isEmpty || years.contains(year));
 
-  final found = <DayRange>[];
-  for (
-    var first = Day(oldest.year, oldest.month, 1);
-    first <= newest;
-    first = Day.clamped(first.year, first.month + 1, 1)
-  ) {
-    if (isMeant((year: first.year, month: first.month))) {
-      found.add((
-        from: first,
-        until: Day.clamped(first.year, first.month + 1, 1),
-      ));
-    }
+  bool isUnder(Period period) {
+    final Period(:label, :secondLabel) = period;
+    return isMeant(label.year, label.month) ||
+        secondLabel != null && isMeant(secondLabel.year, secondLabel.month);
   }
-  for (
-    var period = calendar.containing(oldest);
-    period.start <= newest;
-    period = calendar.after(period)
-  ) {
-    final second = period.secondLabel;
-    if (isMeant(period.label) || (second != null && isMeant(second))) {
-      found.add((from: period.start, until: period.end));
-    }
-  }
-  found.sort((a, b) => a.from.compareTo(b.from));
 
-  final joined = <DayRange>[];
-  for (final range in found) {
-    if (joined.isEmpty || range.from > joined.last.until) {
-      joined.add(range);
-    } else if (range.until > joined.last.until) {
-      joined.last = (from: joined.last.from, until: range.until);
-    }
-  }
-  return joined;
+  return [
+    for (final day in days)
+      if (isMeant(day.year, day.month) || isUnder(calendar.containing(day)))
+        day,
+  ];
 }
 
 const _oftenDays = 180;

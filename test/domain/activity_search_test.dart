@@ -87,6 +87,40 @@ void main() {
       expect(parse('🍕').words.single.spellings, {'🍕'});
     });
 
+    test('with a dot below are the same on every keyboard', () {
+      const joined = 'पढ\u093Cाई';
+      const single = 'प\u095Dाई';
+      for (final typed in [joined, single]) {
+        expect(parse(typed).words.single.spellings, {joined, single});
+        for (final name in [joined, single]) {
+          final word = parse(
+            typed,
+            categories: {'school': name},
+            names: [...months]..[1] = name,
+          ).words.single;
+          expect(word.categoryIds, {'school'});
+          expect(word.months, {2});
+        }
+      }
+      // Bengali, Punjabi and Odia.
+      for (final (one, two) in [
+        ('\u09DF', '\u09AF\u09BC'),
+        ('\u0A5B', '\u0A1C\u0A3C'),
+        ('\u0B5C', '\u0B21\u0B3C'),
+      ]) {
+        expect(parse(one).words.single.spellings, {one, two});
+        expect(parse(two).words.single.spellings, {one, two});
+      }
+    });
+
+    test('may be any sign', () {
+      for (var code = 0x21; code < 0x7F; code++) {
+        final sign = String.fromCharCode(code);
+        final word = parse(sign, categories: {'a': 'x $sign'}).words.single;
+        expect(word.categoryIds, {'a'}, reason: sign);
+      }
+    });
+
     test('are not made of what nobody can see', () {
       expect(parse('क्\u200Dष').words.single.text, 'क्ष');
       expect(parse('\u200C').isEmpty, isTrue);
@@ -102,6 +136,62 @@ void main() {
       expect(parse('₹500').words.single.amount, 50000);
       final strict = parse('over 100 over 200 under 900 under 800');
       expect((strict.over, strict.under), (20000, 80000));
+    });
+
+    test('are read with the marks people put beside them', () {
+      for (final text in [
+        '₹500', '₹ 500', '500 ₹', 'Rs 500', 'rs.500', 'Rs. 500', '500rs', //
+        'INR 500', '500/-', '₹500/-', '500 /-',
+      ]) {
+        final search = parse(text);
+        expect(search.words.single.amount, 50000, reason: text);
+        expect(search.saysWhat, isFalse, reason: text);
+        expect(parse('over $text').over, 50000, reason: text);
+        expect(parse('over $text').words, isEmpty, reason: text);
+      }
+      // Beside anything else they are ordinary words.
+      expect(parse('rs').words.single.text, 'rs');
+      expect(parse('₹ petrol').words, hasLength(2));
+      expect(parse('parsley').words.single.amount, isNull);
+      final hidden = parse('₹ 500', isHidden: true);
+      expect([for (final w in hidden.words) w.amount], [null, null]);
+    });
+
+    test('over is known on every keyboard', () {
+      for (final typed in ['\u095B्यादा', 'ज\u093C्यादा']) {
+        final search = parseSearch(
+          '$typed 500',
+          categories: const {},
+          months: months,
+          over: const {'\u095B्यादा'},
+          under: const {},
+          amountOf: int.tryParse,
+        );
+        expect(search.over, 500);
+      }
+    });
+
+    test('follow the currency and the region', () {
+      SearchWord read(String text, int exponent) => parseSearch(
+        text,
+        categories: const {},
+        months: months,
+        over: const {},
+        under: const {},
+        amountOf: (text) => parseMinor(
+          text,
+          exponent: exponent,
+          decimalSeparator: ',',
+          groupSeparator: '.',
+        ),
+      ).words.single;
+      expect(read('¥1.500', 0).amount, 1500);
+      expect(read('15,5', 0).amount, isNull);
+      expect(read('1.500 €', 2).amount, 150000);
+      expect(read('1,250', 3).amount, 1250);
+      expect(read('0', 0).amount, isNull);
+      expect(read('-5', 0).amount, isNull);
+      expect(read('9' * 200, 0).amount, isNull);
     });
 
     test('over without an amount is a word', () {
@@ -128,36 +218,51 @@ void main() {
   test('a pasted page is cut, and never in the middle of a sign', () {
     final search = parse('🍕' * 5000);
     expect(search.words.single.text, '🍕' * 200);
-    expect(parse('a ' * 5000).words, hasLength(100));
+    expect(parse('a ' * 5000).words, hasLength(1));
   });
 
   group('days', () {
     final from25 = MonthCalendar(const StartDay(25));
-    String days(
-      Set<int> months,
-      Set<int> years, {
-      MonthCalendar? calendar,
-      Day? oldest,
-    }) => daysMeant(
-      months: months,
-      years: years,
-      calendar: calendar ?? from25,
-      oldest: oldest ?? Day(2025, 11, 3),
-      newest: Day(2027, 4, 12),
-    ).map((range) => '${range.from}..${range.until}').join(' ');
+
+    /// The first and the last of each run of days that are meant.
+    String days(Set<int> months, Set<int> years, {MonthCalendar? calendar}) {
+      final meant = daysMeant(
+        [
+          for (
+            var day = Day(2025, 11, 3);
+            day <= Day(2027, 5, 12);
+            day = day.addDays(1)
+          )
+            day,
+        ],
+        months: months,
+        years: years,
+        calendar: calendar ?? from25,
+      );
+      return [
+        for (final day in meant) ...[
+          if (!meant.contains(day.addDays(-1))) '$day',
+          if (!meant.contains(day.addDays(1))) '..$day ',
+        ],
+      ].join().trim();
+    }
 
     test('of a month are those of the calendar and of the heading', () {
-      expect(days({4}, {}), '2026-03-25..2026-05-01 2027-03-25..2027-05-01');
+      expect(days({4}, {}), '2026-03-25..2026-04-30 2027-03-25..2027-04-30');
       expect(
         days({4}, {2026}, calendar: MonthCalendar(const StartDay(1))),
-        '2026-04-01..2026-05-01',
+        '2026-04-01..2026-04-30',
+      );
+      expect(
+        days({3}, {2026}, calendar: MonthCalendar(StartDay.last)),
+        '2026-02-28..2026-03-31',
       );
     });
 
     test('of a month in a year are not those of its neighbours', () {
-      expect(days({12}, {2026}), '2026-11-25..2027-01-01');
-      expect(days({1}, {2027}), '2026-12-25..2027-02-01');
-      expect(days({}, {2026}), '2025-12-25..2027-01-01');
+      expect(days({12}, {2026}), '2026-11-25..2026-12-31');
+      expect(days({1}, {2027}), '2026-12-25..2027-01-31');
+      expect(days({}, {2026}), '2025-12-25..2026-12-31');
       expect(days({}, {1500}), '');
     });
 
@@ -166,7 +271,7 @@ void main() {
           .changedTo(const StartDay(25), Day(2026, 4, 10));
       final long = changed.containing(Day(2026, 5, 10));
       expect(long.secondLabel?.month, 5, reason: '$long');
-      expect(days({5}, {2026}, calendar: changed), '${long.start}..2026-06-01');
+      expect(days({5}, {2026}, calendar: changed), '${long.start}..2026-05-31');
     });
   });
 
