@@ -73,7 +73,7 @@ void main() {
     expect(find.textContaining('4 tries left'), findsOneWidget);
     expectNothingShown();
     await typePin(tester, pin);
-    expect(find.text('₹60,000'), findsOneWidget);
+    expect(findLeft('₹60,000'), findsOneWidget);
   });
 
   testWidgets('after five wrong tries even the right PIN has to wait', (
@@ -106,7 +106,7 @@ void main() {
     await tester.pump(const Duration(seconds: 30));
     returnToApp(tester);
     await tester.pumpAndSettle();
-    expect(find.text('₹60,000'), findsOneWidget);
+    expect(findLeft('₹60,000'), findsOneWidget);
 
     leaveApp(tester);
     await tester.pump(const Duration(seconds: 61));
@@ -151,7 +151,7 @@ void main() {
     device.answer = DeviceAuthResult.success;
     await tester.tap(find.text('Use fingerprint or face'));
     await tester.pumpAndSettle();
-    expect(find.text('₹60,000'), findsOneWidget);
+    expect(findLeft('₹60,000'), findsOneWidget);
   });
 
   testWidgets('a forgotten PIN needs the phone\'s own lock', (tester) async {
@@ -169,7 +169,7 @@ void main() {
     expect(find.textContaining('easy to guess'), findsOneWidget);
     await typePin(tester, '246813');
     await typePin(tester, '246813');
-    expect(find.text('₹60,000'), findsOneWidget);
+    expect(findLeft('₹60,000'), findsOneWidget);
     expect(await quickLock(vault).check('246813'), isA<PinRight>());
   });
 
@@ -258,7 +258,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
     expect(topColour(), before);
-    expect(find.text('₹60,000'), findsOneWidget);
+    expect(findLeft('₹60,000'), findsOneWidget);
   });
 
   testWidgets('hidden amounts are hidden everywhere on Month', (tester) async {

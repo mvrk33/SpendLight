@@ -124,9 +124,9 @@ void main() {
     final id = await trip();
     await goals.setMonthlyAmount(1000000, period: april);
     await open(tester);
-    await tapText(tester, 'Set aside ₹10,000 for goals this month');
+    await tapText(tester, 'Set aside');
     await tapText(tester, 'Set aside ₹10,000');
-    expect(find.text('₹50,000'), findsOneWidget);
+    expect(findLeft('₹50,000'), findsOneWidget);
 
     await ledger.addEntry(
       amount: 5400000,
@@ -136,7 +136,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Over your plan'), findsOneWidget);
-    await tapText(tester, 'Take money from a goal to cover this');
+    await tapText(tester, 'Cover this from a goal');
     // Exactly what is missing is filled in.
     expect(find.text('4000'), findsOneWidget);
     await tapText(tester, 'Save');
@@ -164,12 +164,12 @@ void main() {
     await tapText(tester, 'Fun');
     expect(await left(), 5980000);
     expect((await view(id)).balance, 0);
-    expect(find.text('₹300 from a goal'), findsOneWidget);
+    expect(find.text('Today, ₹300 from a goal'), findsOneWidget);
 
     // Opening and saving it again changes nothing, even when there is more.
     await goals.setAside({id: 100000}, period: april, day: testToday);
     await tester.pumpAndSettle();
-    await reachAndTap(tester, find.text('₹300 from a goal'));
+    await reachAndTap(tester, find.text('Today, ₹300 from a goal'));
     await tapText(tester, 'Save');
     expect((await view(id)).balance, 100000);
     expect(await left(), 5880000);
@@ -450,7 +450,7 @@ void main() {
     );
     await goals.setAside({id: 1160000}, period: april, day: testToday);
     await open(tester);
-    await reachAndTap(tester, find.text('See all').first);
+    await reachAndTap(tester, find.text('All bills'));
     await tapText(tester, 'Insurance');
     expect(find.textContaining('The goal pays ₹400.'), findsOneWidget);
     await tapText(tester, 'Goa: ₹12,000');

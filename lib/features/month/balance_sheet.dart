@@ -13,9 +13,16 @@ import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
+import '../../ui/buttons.dart';
 import '../../ui/dates.dart';
+import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
+import '../../ui/money_format.dart';
+import '../../ui/money_text.dart';
 import '../../ui/sheet.dart';
+import '../../ui/text_styles.dart';
 import 'carry_sheet.dart';
+import 'sheet_parts.dart';
 
 /// Corrects forgotten entries with one question: how much do you have?
 class BalanceSheet extends ConsumerStatefulWidget {
@@ -77,7 +84,7 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
+    final styles = TextStyles.of(context);
     final format = ref.watch(moneyFormatProvider);
     final data = ref.watch(monthDataProvider(_period)).value;
     if (data == null) return const SizedBox(height: 200);
@@ -119,161 +126,181 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
 
     return Form(
       key: _form,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            SheetTitle(texts.balanceTitle),
-            Text(texts.balanceBody, style: styles.bodyMedium),
-            if (data.salary != null && data.salaryState != SalaryState.received)
-              CheckboxListTile(
-                value: _salaryArrived,
-                onChanged: (value) => setState(() => _salaryArrived = value!),
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                title: Text(texts.balanceSalary, style: styles.bodyLarge),
-              ),
-            if (open.isNotEmpty || openBefore.isNotEmpty)
-              Text(texts.balanceBills, style: styles.titleMedium),
-            for (final (bills, isBefore) in [
-              (open, false),
-              (openBefore, true),
-            ]) ...[
-              if (isBefore && bills.isNotEmpty)
-                Text(
-                  texts.balanceBillsBefore(
-                    shortMonthName(context, data.previous!.period),
-                  ),
-                  style: styles.bodyMedium,
-                ),
-              for (final item in bills)
-                CheckboxListTile(
-                  value: _paid.contains(item.id),
-                  onChanged: (value) => setState(
-                    () => value! ? _paid.add(item.id) : _paid.remove(item.id),
-                  ),
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(item.name, style: styles.bodyLarge),
-                  subtitle: item.dueDate == null
-                      ? null
-                      : Text(
-                          texts.dueOn(shortDate(context, item.dueDate!)),
-                          style: styles.labelMedium,
-                        ),
-                  secondary: Text(
-                    format(item.planned),
-                    style: styles.bodyLarge,
-                  ),
-                ),
-            ],
-            AmountField(
-              controller: _inHand,
-              format: format,
-              label: '${texts.balanceInHand} (${format.currency})',
-              allowNegative: true,
-              onChanged: (_) => setState(() {}),
-            ),
-            if (forGoals > 0)
-              CheckboxListTile(
-                value: _withGoals,
-                onChanged: (value) => setState(() => _withGoals = value!),
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                title: Text(
-                  texts.balanceWithGoals(format(forGoals)),
-                  style: styles.bodyLarge,
-                ),
-              ),
-            if (gap != null)
-              Text(
-                gap > 0
-                    ? texts.balanceMissing(format(gap))
-                    : gap < 0
-                    ? texts.balanceExtra(format(-gap))
-                    : texts.balanceExact,
-                style: styles.bodyLarge,
-              ),
-            saveError,
-            FilledButton(
-              onPressed: isSaving
-                  ? null
-                  : () {
-                      if (_form.currentState!.validate()) {
-                        final typed = format.parse(_inHand.text)!;
-                        saveOnce(
-                          () => _save(_withGoals ? typed - forGoals : typed),
-                        );
-                      }
-                    },
-              child: Text(texts.save),
-            ),
-            if (data.check != null)
-              TextButton(
-                onPressed: isSaving ? null : () => saveOnce(_remove),
-                child: Text(texts.balanceRemove),
-              ),
-          ],
+      child: SheetBody(
+        title: texts.balanceTitle,
+        button: MainButton(
+          texts.save,
+          onPressed: isSaving
+              ? null
+              : () {
+                  if (_form.currentState!.validate()) {
+                    final typed = format.parse(_inHand.text)!;
+                    saveOnce(
+                      () => _save(_withGoals ? typed - forGoals : typed),
+                    );
+                  }
+                },
         ),
+        children: [
+          Text(texts.balanceBody, style: styles.bodySoft),
+          if (data.salary != null && data.salaryState != SalaryState.received)
+            SheetGroup(
+              children: [
+                TickRow(
+                  text: texts.balanceSalary,
+                  isOn: _salaryArrived,
+                  onChanged: (isOn) => setState(() => _salaryArrived = isOn),
+                ),
+              ],
+            ),
+          if (open.isNotEmpty || openBefore.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                texts.balanceBills,
+                style: styles.body.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+          if (open.isNotEmpty) _bills(texts, styles, format, open),
+          if (openBefore.isNotEmpty) ...[
+            Text(
+              texts.balanceBillsBefore(
+                shortMonthName(context, data.previous!.period),
+              ),
+              style: styles.bodySoft,
+            ),
+            _bills(texts, styles, format, openBefore),
+          ],
+          AmountField(
+            controller: _inHand,
+            format: format,
+            label: '${texts.balanceInHand} (${format.currency})',
+            allowNegative: true,
+            onChanged: (_) => setState(() {}),
+          ),
+          if (forGoals > 0)
+            SheetGroup(
+              children: [
+                TickRow(
+                  text: texts.balanceWithGoals(format(forGoals)),
+                  isOn: _withGoals,
+                  onChanged: (isOn) => setState(() => _withGoals = isOn),
+                ),
+              ],
+            ),
+          if (gap != null) _result(texts, styles, format, gap),
+          if (data.check != null) _removeButton(texts),
+          saveError,
+        ],
       ),
     );
   }
 
+  Widget _bills(
+    Texts texts,
+    TextStyles styles,
+    MoneyFormat format,
+    List<FixedItemRow> bills,
+  ) => SheetGroup(
+    children: [
+      for (final item in bills)
+        Builder(
+          builder: (context) {
+            final placed = placeAmount(
+              context,
+              subtitle: item.dueDate == null
+                  ? null
+                  : Text(
+                      texts.dueOn(shortDate(context, item.dueDate!)),
+                      style: styles.rowDetail,
+                    ),
+              amount: MoneyText(format(item.planned), style: styles.rowMoney),
+            );
+            return TickRow(
+              text: item.name,
+              details: placed.subtitle,
+              end: placed.trailing,
+              isOn: _paid.contains(item.id),
+              onChanged: (isOn) => setState(
+                () => isOn ? _paid.add(item.id) : _paid.remove(item.id),
+              ),
+            );
+          },
+        ),
+    ],
+  );
+
+  /// What saving this would do, before it is saved.
+  Widget _result(Texts texts, TextStyles styles, MoneyFormat format, int gap) {
+    final amount = format(gap.abs());
+    return Semantics(
+      liveRegion: true,
+      child: Row(
+        spacing: 12,
+        children: [
+          LineIcon(
+            gap == 0 ? AppIcon.check : AppIcon.history,
+            color: styles.link,
+          ),
+          Expanded(
+            child: MoneyText(
+              gap > 0
+                  ? texts.balanceMissing(amount)
+                  : gap < 0
+                  ? texts.balanceExtra(amount)
+                  : texts.balanceExact,
+              strong: [if (gap != 0) amount],
+              style: styles.body,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _removeButton(Texts texts) => Center(
+    child: LinkButton(
+      texts.balanceRemove,
+      onPressed: isSaving ? null : () => saveOnce(_remove),
+    ),
+  );
+
   /// A finished month can only lose its check. What is in hand today says
   /// nothing about it.
-  Widget _finished(Texts texts, TextTheme styles, MonthData data) =>
-      SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            SheetTitle(texts.balanceTitle),
-            Text(texts.balanceFinished, style: styles.bodyLarge),
-            saveError,
-            if (data.check != null)
-              TextButton(
-                onPressed: isSaving ? null : () => saveOnce(_remove),
-                child: Text(texts.balanceRemove),
-              ),
-          ],
-        ),
-      );
+  Widget _finished(Texts texts, TextStyles styles, MonthData data) => SheetBody(
+    title: texts.balanceTitle,
+    children: [
+      Text(
+        texts.balanceFinished,
+        textAlign: TextAlign.center,
+        style: styles.body,
+      ),
+      if (data.check != null) _removeButton(texts),
+      saveError,
+    ],
+  );
 
   /// Money left from last month is also in hand, so it has to be settled before
   /// anything can be compared.
   Widget _decideFirst(
     Texts texts,
-    TextTheme styles,
+    TextStyles styles,
     MonthData data,
     int leftover,
-  ) => SingleChildScrollView(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        SheetTitle(texts.balanceTitle),
-        Text(
-          carrySentence(
-            context,
-            data,
-            leftover,
-            ref.watch(moneyFormatProvider),
-          ),
-          style: styles.bodyLarge,
-        ),
-        Text(texts.balanceDecideFirst, style: styles.bodyMedium),
-        FilledButton(
-          onPressed: () => context.push('/carry'),
-          child: Text(texts.decide),
-        ),
-      ],
-    ),
+  ) => SheetBody(
+    title: texts.balanceTitle,
+    button: MainButton(texts.decide, onPressed: () => context.push('/carry')),
+    children: [
+      MoneyText(
+        carrySentence(context, data, leftover, ref.watch(moneyFormatProvider)),
+        textAlign: TextAlign.center,
+        style: styles.body.copyWith(fontWeight: FontWeight.w600),
+      ),
+      Text(
+        texts.balanceDecideFirst,
+        textAlign: TextAlign.center,
+        style: styles.bodySoft,
+      ),
+    ],
   );
 }

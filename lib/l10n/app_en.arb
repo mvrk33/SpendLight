@@ -45,7 +45,14 @@
   },
   "leftToSpend": "Left to spend",
   "overPlan": "Over your plan",
-  "spentThisMonth": "Spent this month",
+  "spentSoFar": "{amount} spent so far",
+  "@spentSoFar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "leftAtEnd": "Left at the end",
   "leftPlanned": "Planned to be left",
   "perDay": "{amount} a day for {days, plural, =1{1 day} other{{days} days}}",
@@ -76,7 +83,7 @@
       }
     }
   },
-  "salaryNotReceived": "Includes salary not received yet",
+  "salaryNotIn": "Not in yet",
   "addSalaryHint": "Add your salary to see what is left to spend.",
   "addSalary": "Add salary",
   "partFixed": "Fixed",
@@ -128,6 +135,18 @@
   "addFixed": "Add fixed expense",
   "editFixed": "Edit fixed expense",
   "fixedAllPaid": "Everything is paid.",
+  "toPay": "{amount} to pay",
+  "@toPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "allBills": "All bills",
+  "stillOpen": "Still open",
+  "payButton": "Mark paid",
+  "dueThisMonth": "This month",
   "fixedPaidOf": "{paid} paid, {open} still to pay",
   "@fixedPaidOf": {
     "placeholders": {
@@ -178,7 +197,8 @@
   "statusPaid": "Paid",
   "statusSkipped": "Skipped",
   "spending": "Spending",
-  "spendingNone": "Nothing logged this month. Tap Add when you spend something.",
+  "spendingNone": "Nothing logged this month",
+  "spendingNoneHint": "Tap Add when you spend something.",
   "today": "Today",
   "yesterday": "Yesterday",
   "pickDate": "Choose date",
@@ -469,7 +489,9 @@
   "salaryWaitingHint": "Counted in what is left to spend",
   "salaryLate": "It is late",
   "salaryLateHint": "Left out until it arrives",
-  "salaryLateNote": "Your salary is late, so it is not counted",
+  "salaryNotCounted": "Late, left out",
+  "salaryIsIn": "It's in",
+  "salaryIsInLabel": "My salary has arrived",
   "addIncome": "Add extra income",
   "editIncome": "Edit extra income",
   "extraIncome": "Extra income",
@@ -520,7 +542,6 @@
   },
   "choiceSaved": "Choice saved",
   "salaryStatusSaved": "Salary status saved",
-  "salaryStatusChange": "Change whether your salary has arrived",
   "markedUnpaid": "{name} is unpaid again",
   "@markedUnpaid": {
     "placeholders": {
@@ -1078,7 +1099,7 @@
     }
   },
   "setAsideTitle": "Set aside for goals",
-  "goalsWaiting": "Set aside {amount} for goals this month",
+  "goalsWaiting": "Set aside {amount} for goals",
   "@goalsWaiting": {
     "placeholders": {
       "amount": {
@@ -1086,7 +1107,7 @@
       }
     }
   },
-  "goalCover": "Take money from a goal to cover this",
+  "goalCover": "Cover this from a goal",
   "goalTarget": "How much do you need?",
   "goalOpening": "Already saved, if any",
   "goalPace": "How do you want to save?",
@@ -1261,7 +1282,7 @@
       }
     }
   },
-  "incomeFor": "What is it for?",
+  "incomeFor": "Where should it go?",
   "incomeForMonth": "This month",
   "balanceWithGoals": "This includes the {amount} I have for goals",
   "@balanceWithGoals": {
@@ -2510,25 +2531,19 @@
       }
     }
   },
-  "rangeLatest": "If it goes like your last {count} months: {range}",
+  "rangeLatest": "If it goes like your last {count} months:",
   "@rangeLatest": {
     "placeholders": {
       "count": {
         "type": "int"
-      },
-      "range": {
-        "type": "String"
       }
     }
   },
-  "rangeEarlier": "If it goes like {count} earlier months: {range}",
+  "rangeEarlier": "If it goes like {count} earlier months:",
   "@rangeEarlier": {
     "placeholders": {
       "count": {
         "type": "int"
-      },
-      "range": {
-        "type": "String"
       }
     }
   },

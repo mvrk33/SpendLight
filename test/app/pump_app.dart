@@ -28,6 +28,7 @@ import 'package:spendlight/state/files.dart';
 
 import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/state/providers.dart';
+import 'package:spendlight/ui/lamp.dart';
 
 import '../data/memory_key_vault.dart';
 
@@ -300,6 +301,11 @@ Future<FakeOpen> pumpApp(
   await tester.pumpAndSettle();
   return open;
 }
+
+/// The amount under the lamp of the Month screen. The short form of the lamp has
+/// it too, and other parts of the page may show the same amount.
+Finder findLeft(String amount) =>
+    find.descendant(of: find.byType(Lamp), matching: find.text(amount));
 
 Future<void> expectAccessible(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

@@ -21,6 +21,7 @@ class HeroPage extends StatefulWidget {
     required this.title,
     required this.slivers,
     this.note,
+    this.isTitleLive = false,
     this.actions = const [],
     this.leading,
     this.hero,
@@ -42,6 +43,10 @@ class HeroPage extends StatefulWidget {
 
   /// A second line below the title, such as the dates of the month.
   final String? note;
+
+  /// Reads the title out when it changes, for pages with a button for another
+  /// month.
+  final bool isTitleLive;
 
   /// At the end of the title row. The settings are always the last one.
   final List<Widget> actions;
@@ -265,6 +270,7 @@ class _HeroPageState extends State<HeroPage>
         child: _TitleRow(
           title: widget.title,
           note: widget.note,
+          isLive: widget.isTitleLive,
           leading: widget.leading ?? (hasBack ? const _BackButton() : null),
           actions: widget.actions,
         ),
@@ -511,12 +517,14 @@ class _TitleRow extends StatelessWidget {
   const _TitleRow({
     required this.title,
     required this.note,
+    required this.isLive,
     required this.leading,
     required this.actions,
   });
 
   final String title;
   final String? note;
+  final bool isLive;
   final Widget? leading;
   final List<Widget> actions;
 
@@ -548,6 +556,7 @@ class _TitleRow extends StatelessWidget {
                       children: [
                         Semantics(
                           header: true,
+                          liveRegion: isLive,
                           namesRoute:
                               Theme.of(context).platform != TargetPlatform.iOS,
                           child: Text(

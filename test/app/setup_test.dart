@@ -62,7 +62,7 @@ void main() {
     await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
     expect(find.text('Left to spend'), findsOneWidget);
-    expect(find.text('₹41,000'), findsOneWidget);
+    expect(findLeft('₹41,000'), findsOneWidget);
     expect(vault.secrets, isEmpty);
   });
 
@@ -76,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
     await typePin(tester, '135790');
     await typePin(tester, '135790');
-    expect(find.text('Spent this month'), findsOneWidget);
+    expect(find.text('Add salary'), findsOneWidget);
     expect(vault.secrets.keys, contains('lock'));
 
     await tester.pumpWidget(const SizedBox());

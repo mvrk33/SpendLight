@@ -197,17 +197,32 @@ CardWords cardWords(BuildContext context, MonthCard card, MoneyFormat format) {
   }
 }
 
-/// The line under the daily figure.
-String rangeText(Texts texts, MonthRange range, MoneyFormat format) {
+/// The two lines at the foot of the ledger. `amounts` is the part of `text` from
+/// the first amount to the second.
+({String lead, String text, String amounts}) rangeText(
+  Texts texts,
+  MonthRange range,
+  MoneyFormat format,
+) {
   final MonthRange(:low, :high, :months) = range;
-  final ends = low >= 0
-      ? texts.rangeLeft(format(low), format(high))
-      : high >= 0
-      ? texts.rangeOverToLeft(format(-low), format(high))
-      : texts.rangeOver(format(-high), format(-low));
-  return range.areLatest
-      ? texts.rangeLatest(months, ends)
-      : texts.rangeEarlier(months, ends);
+  final isOver = high < 0;
+  final first = format(isOver ? -high : low.abs());
+  final second = format(isOver ? -low : high);
+  final text = isOver
+      ? texts.rangeOver(first, second)
+      : low < 0
+      ? texts.rangeOverToLeft(first, second)
+      : texts.rangeLeft(first, second);
+  return (
+    lead: range.areLatest
+        ? texts.rangeLatest(months)
+        : texts.rangeEarlier(months),
+    text: text,
+    amounts: text.substring(
+      text.indexOf(first),
+      text.lastIndexOf(second) + second.length,
+    ),
+  );
 }
 
 /// Where the range comes from, for the sheet behind the line.

@@ -7,8 +7,10 @@ import '../../state/goals.dart';
 import '../../state/providers.dart';
 import '../../ui/dates.dart';
 import '../../ui/goal_field.dart';
+import '../../ui/icons.dart';
 import '../../ui/money_format.dart';
 import '../../ui/sheet.dart';
+import 'sheet_parts.dart';
 
 /// "March ended with 2,000 left", in the words that fit.
 String carrySentence(
@@ -84,47 +86,40 @@ class _CarrySheetState extends ConsumerState<CarrySheet> with SavesOnce {
         ? openGoals(ref.watch(goalsProvider(data.period)).value ?? const [])
         : const <GoalChoice>[];
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          SheetTitle(
-            carrySentence(context, data, left, ref.watch(moneyFormatProvider)),
-          ),
-          FilledButton(
-            onPressed: isSaving
-                ? null
-                : () => saveOnce(() => _decide(data, left, left)),
-            child: Text(
-              left == 0
+    VoidCallback? choose(int carryIn, {String? toGoal}) => isSaving
+        ? null
+        : () => saveOnce(() => _decide(data, left, carryIn, toGoal: toGoal));
+
+    return SheetBody(
+      title: carrySentence(context, data, left, ref.watch(moneyFormatProvider)),
+      children: [
+        SheetGroup(
+          children: [
+            AnswerRow(
+              icon: left > 0 ? AppIcon.incoming : AppIcon.calendar,
+              text: left == 0
                   ? texts.carryNothing(month)
                   : left > 0
                   ? texts.carryLeft(month)
                   : texts.carryOver(month),
+              onTap: choose(left),
             ),
-          ),
-          for (final goal in goals.take(3))
-            TextButton(
-              onPressed: isSaving
-                  ? null
-                  : () => saveOnce(
-                      () => _decide(data, left, left, toGoal: goal.id),
-                    ),
-              child: Text(texts.leftToGoal(goal.name)),
-            ),
-          if (left != 0)
-            TextButton(
-              onPressed: isSaving
-                  ? null
-                  : () => saveOnce(() => _decide(data, left, 0)),
-              child: Text(texts.carryFresh),
-            ),
-          saveError,
-        ],
-      ),
+            for (final goal in goals.take(3))
+              AnswerRow(
+                icon: AppIcon.flag,
+                text: texts.leftToGoal(goal.name),
+                onTap: choose(left, toGoal: goal.id),
+              ),
+            if (left != 0)
+              AnswerRow(
+                icon: AppIcon.repeat,
+                text: texts.carryFresh,
+                onTap: choose(0),
+              ),
+          ],
+        ),
+        saveError,
+      ],
     );
   }
 }

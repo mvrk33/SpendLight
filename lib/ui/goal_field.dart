@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import 'money_format.dart';
+import 'text_styles.dart';
 
 /// A goal to choose, with the money it can give.
 typedef GoalChoice = ({String id, String name, int available});
@@ -35,6 +36,7 @@ class GoalField extends StatelessWidget {
   Widget build(BuildContext context) => DropdownButtonFormField<String?>(
     initialValue: choices.any((c) => c.id == chosen) ? chosen : null,
     isExpanded: true,
+    style: TextStyles.of(context).settingTitle,
     decoration: InputDecoration(
       labelText: label,
       helperText: note,

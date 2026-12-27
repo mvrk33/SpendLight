@@ -125,7 +125,9 @@ class TextsEn extends Texts {
   String get overPlan => 'Over your plan';
 
   @override
-  String get spentThisMonth => 'Spent this month';
+  String spentSoFar(String amount) {
+    return '$amount spent so far';
+  }
 
   @override
   String get leftAtEnd => 'Left at the end';
@@ -158,7 +160,7 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get salaryNotReceived => 'Includes salary not received yet';
+  String get salaryNotIn => 'Not in yet';
 
   @override
   String get addSalaryHint => 'Add your salary to see what is left to spend.';
@@ -219,6 +221,23 @@ class TextsEn extends Texts {
   String get fixedAllPaid => 'Everything is paid.';
 
   @override
+  String toPay(String amount) {
+    return '$amount to pay';
+  }
+
+  @override
+  String get allBills => 'All bills';
+
+  @override
+  String get stillOpen => 'Still open';
+
+  @override
+  String get payButton => 'Mark paid';
+
+  @override
+  String get dueThisMonth => 'This month';
+
+  @override
   String fixedPaidOf(String paid, String open) {
     return '$paid paid, $open still to pay';
   }
@@ -271,8 +290,10 @@ class TextsEn extends Texts {
   String get spending => 'Spending';
 
   @override
-  String get spendingNone =>
-      'Nothing logged this month. Tap Add when you spend something.';
+  String get spendingNone => 'Nothing logged this month';
+
+  @override
+  String get spendingNoneHint => 'Tap Add when you spend something.';
 
   @override
   String get today => 'Today';
@@ -595,7 +616,13 @@ class TextsEn extends Texts {
   String get salaryLateHint => 'Left out until it arrives';
 
   @override
-  String get salaryLateNote => 'Your salary is late, so it is not counted';
+  String get salaryNotCounted => 'Late, left out';
+
+  @override
+  String get salaryIsIn => 'It\'s in';
+
+  @override
+  String get salaryIsInLabel => 'My salary has arrived';
 
   @override
   String get addIncome => 'Add extra income';
@@ -654,9 +681,6 @@ class TextsEn extends Texts {
 
   @override
   String get salaryStatusSaved => 'Salary status saved';
-
-  @override
-  String get salaryStatusChange => 'Change whether your salary has arrived';
 
   @override
   String markedUnpaid(String name) {
@@ -1582,11 +1606,11 @@ class TextsEn extends Texts {
 
   @override
   String goalsWaiting(String amount) {
-    return 'Set aside $amount for goals this month';
+    return 'Set aside $amount for goals';
   }
 
   @override
-  String get goalCover => 'Take money from a goal to cover this';
+  String get goalCover => 'Cover this from a goal';
 
   @override
   String get goalTarget => 'How much do you need?';
@@ -1804,7 +1828,7 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get incomeFor => 'What is it for?';
+  String get incomeFor => 'Where should it go?';
 
   @override
   String get incomeForMonth => 'This month';
@@ -3332,13 +3356,13 @@ class TextsEn extends Texts {
   }
 
   @override
-  String rangeLatest(int count, String range) {
-    return 'If it goes like your last $count months: $range';
+  String rangeLatest(int count) {
+    return 'If it goes like your last $count months:';
   }
 
   @override
-  String rangeEarlier(int count, String range) {
-    return 'If it goes like $count earlier months: $range';
+  String rangeEarlier(int count) {
+    return 'If it goes like $count earlier months:';
   }
 
   @override

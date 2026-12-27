@@ -34,6 +34,7 @@ class Lamp extends StatefulWidget {
     this.onTap,
     this.onAddSalary,
     this.lightsUp = false,
+    this.unlit,
     super.key,
   }) : label = null;
 
@@ -48,7 +49,8 @@ class Lamp extends StatefulWidget {
   }) : period = null,
        today = null,
        onTap = null,
-       lightsUp = false;
+       lightsUp = false,
+       unlit = null;
 
   final MonthSummary summary;
   final MoneyFormat format;
@@ -65,6 +67,10 @@ class Lamp extends StatefulWidget {
 
   /// Turns the lamp on when it is first shown. Meant for once per app start.
   final bool lightsUp;
+
+  /// Stands under an empty arc instead of the amounts, as long as nothing true
+  /// can be said about what is left.
+  final Widget? unlit;
 
   @override
   State<Lamp> createState() => _LampState();
@@ -122,7 +128,9 @@ class _LampState extends State<Lamp> with SingleTickerProviderStateMixin {
     // Shrunk any further, the number would no longer be the main thing.
     final isStraight =
         hasLargeText(context) ||
-        (summary.hasSalary && amount(1).widthIn(context) > _Arc.room / 0.75);
+        (widget.unlit == null &&
+            summary.hasSalary &&
+            amount(1).widthIn(context) > _Arc.room / 0.75);
     final number = AnimatedBuilder(
       animation: _sweep,
       builder: (context, _) => amount(_sweep.value),
@@ -172,9 +180,7 @@ class _LampState extends State<Lamp> with SingleTickerProviderStateMixin {
     final direction = Directionality.of(context);
     return ExcludeSemantics(
       child: TweenAnimationBuilder(
-        tween: MoneyPartsTween(
-          end: MoneyParts.of(widget.summary, isHidden: widget.format.isHidden),
-        ),
+        tween: MoneyPartsTween(end: widget.parts),
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 400),
@@ -218,6 +224,17 @@ class _LampState extends State<Lamp> with SingleTickerProviderStateMixin {
 
 /// The sentences around the number, the same in both forms.
 extension on Lamp {
+  MoneyParts get parts => unlit != null
+      ? MoneyParts.none
+      : MoneyParts.of(summary, isHidden: format.isHidden);
+
+  /// What stands in place of the amounts, if anything does.
+  Widget? inPlace(CrossAxisAlignment alignment) =>
+      unlit ??
+      (summary.hasSalary
+          ? null
+          : _NoSalary(onAdd: onAddSalary, alignment: alignment));
+
   String labelIn(Texts texts) {
     if (label case final label?) return label;
     if (summary.isOver) return texts.overPlan;
@@ -307,18 +324,12 @@ class _Centre extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final room = _Arc.room * scale;
 
-    if (!lamp.summary.hasSalary) {
+    if (lamp.inPlace(CrossAxisAlignment.center) case final other?) {
       return Padding(
         padding: EdgeInsets.only(top: shape.textTop * scale),
         child: Align(
           alignment: Alignment.topCenter,
-          child: SizedBox(
-            width: room,
-            child: _NoSalary(
-              onAdd: lamp.onAddSalary,
-              alignment: CrossAxisAlignment.center,
-            ),
-          ),
+          child: SizedBox(width: room, child: other),
         ),
       );
     }
@@ -419,11 +430,8 @@ class _Straight extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (!lamp.summary.hasSalary)
-            _NoSalary(
-              onAdd: lamp.onAddSalary,
-              alignment: CrossAxisAlignment.start,
-            )
+          if (lamp.inPlace(CrossAxisAlignment.start) case final other?)
+            other
           else
             _Pressable(
               onTap: lamp.onTap,
@@ -449,8 +457,11 @@ class _Straight extends StatelessWidget {
                 ),
               ),
             ),
-          const SizedBox(height: 16),
-          Beam(summary: lamp.summary, format: lamp.format, hasLegend: false),
+          // An empty bar would say nothing.
+          if (lamp.unlit == null) ...[
+            const SizedBox(height: 16),
+            Beam(summary: lamp.summary, format: lamp.format, hasLegend: false),
+          ],
         ],
       ),
     );

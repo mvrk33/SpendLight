@@ -300,11 +300,11 @@ abstract class Texts {
   /// **'Over your plan'**
   String get overPlan;
 
-  /// No description provided for @spentThisMonth.
+  /// No description provided for @spentSoFar.
   ///
   /// In en, this message translates to:
-  /// **'Spent this month'**
-  String get spentThisMonth;
+  /// **'{amount} spent so far'**
+  String spentSoFar(String amount);
 
   /// No description provided for @leftAtEnd.
   ///
@@ -342,11 +342,11 @@ abstract class Texts {
   /// **'of {amount} this month'**
   String ofMoneyIn(String amount);
 
-  /// No description provided for @salaryNotReceived.
+  /// No description provided for @salaryNotIn.
   ///
   /// In en, this message translates to:
-  /// **'Includes salary not received yet'**
-  String get salaryNotReceived;
+  /// **'Not in yet'**
+  String get salaryNotIn;
 
   /// No description provided for @addSalaryHint.
   ///
@@ -444,6 +444,36 @@ abstract class Texts {
   /// **'Everything is paid.'**
   String get fixedAllPaid;
 
+  /// No description provided for @toPay.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to pay'**
+  String toPay(String amount);
+
+  /// No description provided for @allBills.
+  ///
+  /// In en, this message translates to:
+  /// **'All bills'**
+  String get allBills;
+
+  /// No description provided for @stillOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Still open'**
+  String get stillOpen;
+
+  /// No description provided for @payButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark paid'**
+  String get payButton;
+
+  /// No description provided for @dueThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get dueThisMonth;
+
   /// No description provided for @fixedPaidOf.
   ///
   /// In en, this message translates to:
@@ -519,8 +549,14 @@ abstract class Texts {
   /// No description provided for @spendingNone.
   ///
   /// In en, this message translates to:
-  /// **'Nothing logged this month. Tap Add when you spend something.'**
+  /// **'Nothing logged this month'**
   String get spendingNone;
+
+  /// No description provided for @spendingNoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Add when you spend something.'**
+  String get spendingNoneHint;
 
   /// No description provided for @today.
   ///
@@ -1032,11 +1068,23 @@ abstract class Texts {
   /// **'Left out until it arrives'**
   String get salaryLateHint;
 
-  /// No description provided for @salaryLateNote.
+  /// No description provided for @salaryNotCounted.
   ///
   /// In en, this message translates to:
-  /// **'Your salary is late, so it is not counted'**
-  String get salaryLateNote;
+  /// **'Late, left out'**
+  String get salaryNotCounted;
+
+  /// No description provided for @salaryIsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s in'**
+  String get salaryIsIn;
+
+  /// No description provided for @salaryIsInLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'My salary has arrived'**
+  String get salaryIsInLabel;
 
   /// No description provided for @addIncome.
   ///
@@ -1133,12 +1181,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Salary status saved'**
   String get salaryStatusSaved;
-
-  /// No description provided for @salaryStatusChange.
-  ///
-  /// In en, this message translates to:
-  /// **'Change whether your salary has arrived'**
-  String get salaryStatusChange;
 
   /// No description provided for @markedUnpaid.
   ///
@@ -2625,13 +2667,13 @@ abstract class Texts {
   /// No description provided for @goalsWaiting.
   ///
   /// In en, this message translates to:
-  /// **'Set aside {amount} for goals this month'**
+  /// **'Set aside {amount} for goals'**
   String goalsWaiting(String amount);
 
   /// No description provided for @goalCover.
   ///
   /// In en, this message translates to:
-  /// **'Take money from a goal to cover this'**
+  /// **'Cover this from a goal'**
   String get goalCover;
 
   /// No description provided for @goalTarget.
@@ -2997,7 +3039,7 @@ abstract class Texts {
   /// No description provided for @incomeFor.
   ///
   /// In en, this message translates to:
-  /// **'What is it for?'**
+  /// **'Where should it go?'**
   String get incomeFor;
 
   /// No description provided for @incomeForMonth.
@@ -5384,14 +5426,14 @@ abstract class Texts {
   /// No description provided for @rangeLatest.
   ///
   /// In en, this message translates to:
-  /// **'If it goes like your last {count} months: {range}'**
-  String rangeLatest(int count, String range);
+  /// **'If it goes like your last {count} months:'**
+  String rangeLatest(int count);
 
   /// No description provided for @rangeEarlier.
   ///
   /// In en, this message translates to:
-  /// **'If it goes like {count} earlier months: {range}'**
-  String rangeEarlier(int count, String range);
+  /// **'If it goes like {count} earlier months:'**
+  String rangeEarlier(int count);
 
   /// No description provided for @rangeLeft.
   ///

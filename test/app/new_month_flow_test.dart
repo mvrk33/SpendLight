@@ -77,7 +77,7 @@ void main() {
     await tester.tap(find.text('Start April'));
     await tester.pumpAndSettle();
     expect(find.text('Left to spend'), findsOneWidget);
-    expect(find.text('₹39,700'), findsOneWidget);
+    expect(findLeft('₹39,700'), findsOneWidget);
     expect(find.text('April is ready with 2 fixed expenses'), findsOneWidget);
     expect(find.text('Decide'), findsNothing);
 
@@ -118,13 +118,13 @@ void main() {
     await open(tester);
     await tester.tap(find.text('Start empty'));
     await tester.pumpAndSettle();
-    expect(find.text('₹60,000'), findsOneWidget);
+    expect(findLeft('₹60,000'), findsOneWidget);
     expect(find.text('March ended ₹2,300 over'), findsOneWidget);
     await tester.tap(find.text('Decide'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start April lower'));
     await tester.pumpAndSettle();
-    expect(find.text('₹57,700'), findsOneWidget);
+    expect(findLeft('₹57,700'), findsOneWidget);
     expect(find.text('Decide'), findsNothing);
   });
 
@@ -133,17 +133,16 @@ void main() {
   ) async {
     await store.setSalary(6000000, period: april, onlyThisMonth: false);
     await open(tester);
-    await tester.tap(find.text('Includes salary not received yet'));
+    await tester.tap(find.text('Not in yet'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('It is late'));
     await tester.pumpAndSettle();
-    expect(find.text('₹0'), findsOneWidget);
-    await tester.tap(find.textContaining('Your salary is late'));
-    await tester.pumpAndSettle();
+    expect(findLeft('₹0'), findsOneWidget);
+    await reachAndTap(tester, find.text('Late, left out'));
     await tester.tap(find.text('Yes, it has arrived'));
     await tester.pumpAndSettle();
-    expect(find.text('₹60,000'), findsOneWidget);
-    expect(find.textContaining('not received'), findsNothing);
+    expect(findLeft('₹60,000'), findsOneWidget);
+    expect(find.text('Not in yet'), findsNothing);
   });
 
   testWidgets('extra income is added and shown as income', (tester) async {
@@ -157,7 +156,7 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'Bonus');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    expect(find.text('₹65,000'), findsOneWidget);
+    expect(findLeft('₹65,000'), findsOneWidget);
     expect(find.text('Bonus'), findsOneWidget);
     expect(find.text('+₹5,000'), findsOneWidget);
   });
@@ -213,13 +212,13 @@ void main() {
       await tester.tap(find.text('Start fresh'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Includes salary not received yet'),
+        find.text('Not in yet'),
         -200,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.ensureVisible(find.text('Includes salary not received yet'));
+      await tester.ensureVisible(find.text('Not in yet'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Includes salary not received yet'));
+      await tester.tap(find.text('Not in yet'));
       await tester.pumpAndSettle();
       expect(find.text('Has your salary arrived?'), findsOneWidget);
       await expectAccessible(tester);

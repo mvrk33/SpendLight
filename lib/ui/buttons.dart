@@ -136,11 +136,13 @@ class PillButton extends StatelessWidget {
         foregroundColor: WidgetStatePropertyAll(palette.onCheck),
       );
     }
-    final words = Text(
+    Widget words = Text(
       text,
       semanticsLabel: label,
       textAlign: TextAlign.center,
     );
+    // Smaller rather than on two lines, where long words have no room.
+    if (isNarrow) words = FittedBox(fit: BoxFit.scaleDown, child: words);
     return FilledButton(
       onPressed: isDone ? null : onPressed,
       style: style,

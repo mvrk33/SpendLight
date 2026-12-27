@@ -80,6 +80,7 @@ class SuggestionCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(width: 8),
               ],
             ),
             const SizedBox(height: 4),

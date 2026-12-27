@@ -64,10 +64,10 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Left to spend'), findsOneWidget);
-    expect(find.text('₹60,000'), findsOneWidget);
+    expect(findLeft('₹60,000'), findsOneWidget);
     // 60,000 over the 19 days left.
     expect(find.text('₹3,157 a day for 19 days'), findsOneWidget);
-    expect(find.text('Includes salary not received yet'), findsOneWidget);
+    expect(find.text('Not in yet'), findsOneWidget);
   });
 
   testWidgets('unclear amounts are refused, not guessed', (tester) async {
@@ -84,12 +84,14 @@ void main() {
   testWidgets('the example in the plan', (tester) async {
     await fillMonth();
     await open(tester);
-    expect(find.text('₹8,500'), findsOneWidget);
+    expect(findLeft('₹8,500'), findsOneWidget);
     expect(find.text('₹447 a day for 19 days'), findsOneWidget);
-    // Three unpaid bills, and a note that there is one more.
-    expect(find.text('Rent'), findsOneWidget);
-    expect(find.text('Family'), findsNothing);
-    expect(find.text('1 more to pay'), findsOneWidget);
+    // Every unpaid bill in the order it is due, and what they come to.
+    expect(find.text('₹42,000 to pay'), findsOneWidget);
+    double place(String bill) => tester.getTopLeft(find.text(bill)).dx;
+    expect(place('Rent'), lessThan(place('Loan')));
+    expect(place('Loan'), lessThan(place('Internet')));
+    expect(place('Internet'), lessThan(place('Family')));
   });
 
   testWidgets('an expense is saved with the digits and one tap', (
@@ -111,12 +113,12 @@ void main() {
     await tester.tap(find.text('Transport'));
     await tester.tap(find.text('Transport'), warnIfMissed: false);
     await tester.pumpAndSettle();
-    expect(find.text('₹8,319.50'), findsOneWidget);
+    expect(findLeft('₹8,319.50'), findsOneWidget);
     expect(await db.select(db.entries).get(), hasLength(2));
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
-    expect(find.text('₹8,500'), findsOneWidget);
+    expect(findLeft('₹8,500'), findsOneWidget);
   });
 
   testWidgets('paying a bill does not count it twice', (tester) async {
@@ -124,7 +126,7 @@ void main() {
     await open(tester);
     await tester.tap(find.bySemanticsLabel('Mark Rent as paid'));
     await tester.pumpAndSettle();
-    expect(find.text('₹8,500'), findsOneWidget);
+    expect(findLeft('₹8,500'), findsOneWidget);
     expect(find.text('Rent'), findsNothing);
     expect(find.text('Family'), findsOneWidget);
   });
@@ -134,7 +136,7 @@ void main() {
   ) async {
     await fillMonth();
     await open(tester);
-    await tester.tap(find.text('See all').first);
+    await tester.tap(find.text('All bills'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Internet'));
     await tester.pumpAndSettle();
@@ -150,7 +152,7 @@ void main() {
     expect(find.text('Paid, planned ₹1,000'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('₹8,300'), findsOneWidget);
+    expect(findLeft('₹8,300'), findsOneWidget);
   });
 
   testWidgets('deleting a paid bill asks what to do with the money', (
@@ -162,7 +164,7 @@ void main() {
     )..where((i) => i.name.equals('Rent'))).getSingle();
     await store.markPaid(rent.id);
     await open(tester);
-    await tester.tap(find.text('See all').first);
+    await tester.tap(find.text('All bills'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rent'));
     await tester.pumpAndSettle();
@@ -174,7 +176,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('₹8,500'), findsOneWidget);
+    expect(findLeft('₹8,500'), findsOneWidget);
   });
 
   testWidgets('looking at other months saves nothing', (tester) async {
@@ -213,7 +215,7 @@ void main() {
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
 
-      await reachAndTap(tester, find.text('See all').first);
+      await reachAndTap(tester, find.text('All bills'));
       await expectAccessible(tester);
       await reachAndTap(tester, find.text('Rent'));
       await expectAccessible(tester);
