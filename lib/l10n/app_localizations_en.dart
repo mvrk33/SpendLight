@@ -1489,9 +1489,6 @@ class TextsEn extends Texts {
   String get goalEdit => 'Edit goal';
 
   @override
-  String get goalMove => 'Change the order';
-
-  @override
   String get moveTop => 'Move to the top';
 
   @override
@@ -2243,5 +2240,342 @@ class TextsEn extends Texts {
   @override
   String insightsNoSpending(String month) {
     return 'No bills or spending in $month.';
+  }
+
+  @override
+  String get tabBills => 'Bills';
+
+  @override
+  String get tabActivity => 'Activity';
+
+  @override
+  String get activityEmptyTitle => 'Nothing here yet';
+
+  @override
+  String get activityEmptyBody =>
+      'Expenses, paid bills and money for goals from all months appear here.';
+
+  @override
+  String get billPaid => 'Paid bill';
+
+  @override
+  String billFor(String month) {
+    return 'Bill for $month';
+  }
+
+  @override
+  String moveItem(String name) {
+    return 'Move $name';
+  }
+
+  @override
+  String movedTo(String name, int position, int count) {
+    return '$name: now $position of $count';
+  }
+
+  @override
+  String get tabs => 'Tabs';
+
+  @override
+  String get tabsShown => 'At the bottom';
+
+  @override
+  String get tabsMonthHint => 'Always comes first';
+
+  @override
+  String get tabsBillsHint => 'Your fixed expenses';
+
+  @override
+  String tabsRemove(String name) {
+    return 'Take $name out';
+  }
+
+  @override
+  String tabsAdd(String name) {
+    return 'Add $name';
+  }
+
+  @override
+  String get tabsOthers => 'Not at the bottom';
+
+  @override
+  String get tabsOthersHint => 'You can still open these from Settings.';
+
+  @override
+  String get tabsFull =>
+      'Three fit beside Month. Take one out to add another. You can always open these from Settings.';
+
+  @override
+  String get layoutUsual => 'Back to the usual layout';
+
+  @override
+  String get layoutReset => 'Back to the usual layout';
+
+  @override
+  String get layoutIsUsual => 'The usual layout';
+
+  @override
+  String get layoutIsOwn => 'Your own layout';
+
+  @override
+  String get monthLayout => 'Month screen';
+
+  @override
+  String get arrangePage => 'Arrange this page';
+
+  @override
+  String get sectionTop => 'Left to spend, and anything to decide';
+
+  @override
+  String get sectionTopHint => 'Always at the top';
+
+  @override
+  String get sectionGoals => 'Money for goals';
+
+  @override
+  String get sectionGoalsHint =>
+      'Shows while this month\'s part is not set aside';
+
+  @override
+  String get sectionBillsHint => 'The next bills to pay';
+
+  @override
+  String get sectionLimits => 'Limits';
+
+  @override
+  String get sectionLimitsHint => 'What you used of each limit';
+
+  @override
+  String get sectionSpendingHint => 'What you logged this month';
+
+  @override
+  String get limitsNone => 'No limits yet.';
+
+  @override
+  String showAll(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String get seeAllActivity => 'See all activity';
+
+  @override
+  String get quickEntry => 'Adding expenses';
+
+  @override
+  String get quickEntrySaving => 'To save an expense';
+
+  @override
+  String get quickEntryTap => 'Tap a category';
+
+  @override
+  String get quickEntryButton => 'Use a Save button';
+
+  @override
+  String get quickEntryColumns => 'How many side by side';
+
+  @override
+  String get quickEntryTwoFit =>
+      'With your text size, two categories fit side by side.';
+
+  @override
+  String get quickEntryOrder => 'Change their order';
+
+  @override
+  String get quickEntryFields => 'Fields';
+
+  @override
+  String get quickEntryFieldsHint =>
+      'A hidden field is behind More, and shows by itself when it matters.';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get payFromGoal => 'Pay from a goal';
+
+  @override
+  String get quickEntryHand => 'One hand';
+
+  @override
+  String get leftHanded => 'For the left hand';
+
+  @override
+  String get leftHandedHint => 'Puts Add and the erase key on the left';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get pickCategory => 'Choose a category';
+
+  @override
+  String get settingsPages => 'More pages';
+
+  @override
+  String get settingsMonths => 'Your months';
+
+  @override
+  String get settingsLook => 'Look and layout';
+
+  @override
+  String get settingsPrivacy => 'Privacy and data';
+
+  @override
+  String get look => 'Theme and colours';
+
+  @override
+  String get themeBlackHint =>
+      'In the dark, the page is fully black. This saves battery on some screens.';
+
+  @override
+  String get strongText => 'Stronger text';
+
+  @override
+  String get strongTextHint => 'Makes small grey text easier to read';
+
+  @override
+  String get accent => 'Buttons and selections';
+
+  @override
+  String get backgrounds => 'Background';
+
+  @override
+  String get backgroundsBlack =>
+      'With true black, the page stays black in the dark. This colours sheets and lines.';
+
+  @override
+  String get colourOwn => 'Your own';
+
+  @override
+  String get coloursOriginal => 'Back to the original colours';
+
+  @override
+  String get coloursChanged => 'Colours changed';
+
+  @override
+  String get colourInk => 'Ink';
+
+  @override
+  String get colourTeal => 'Teal';
+
+  @override
+  String get colourSky => 'Sky';
+
+  @override
+  String get colourViolet => 'Violet';
+
+  @override
+  String get colourPlum => 'Plum';
+
+  @override
+  String get colourLeaf => 'Leaf';
+
+  @override
+  String get colourClay => 'Clay';
+
+  @override
+  String get colourLamplight => 'Lamplight';
+
+  @override
+  String get colourGrey => 'Grey';
+
+  @override
+  String get colourPaper => 'Paper';
+
+  @override
+  String get colourSage => 'Sage';
+
+  @override
+  String get colourLilac => 'Lilac';
+
+  @override
+  String get colourRose => 'Rose';
+
+  @override
+  String get hueBrown => 'Brown';
+
+  @override
+  String get hueOlive => 'Olive';
+
+  @override
+  String get huePink => 'Pink';
+
+  @override
+  String get hueRed => 'Red';
+
+  @override
+  String get hueOrange => 'Orange';
+
+  @override
+  String get hueYellow => 'Yellow';
+
+  @override
+  String get hueLime => 'Lime';
+
+  @override
+  String get hueGreen => 'Green';
+
+  @override
+  String get hueTeal => 'Teal';
+
+  @override
+  String get hueSky => 'Sky blue';
+
+  @override
+  String get hueBlue => 'Blue';
+
+  @override
+  String get hueViolet => 'Violet';
+
+  @override
+  String get huePurple => 'Purple';
+
+  @override
+  String hueGreyish(String name) {
+    return 'Greyish $name';
+  }
+
+  @override
+  String colourHue(String name) {
+    return 'Colour: $name';
+  }
+
+  @override
+  String colourStrength(int percent) {
+    return 'Strength: $percent%';
+  }
+
+  @override
+  String get colourCode => 'Colour code';
+
+  @override
+  String get colourCodeHint => 'If you have one, such as 2F6B5E';
+
+  @override
+  String get colourCodeWrong => 'Use 6 letters and numbers, such as 2F6B5E';
+
+  @override
+  String colourShownAs(String light, String dark) {
+    return 'Shown as $light in light and $dark in dark, so that everything can be read.';
+  }
+
+  @override
+  String get colourLikeAvailable =>
+      'That is too close to the colour for money you still have. Using the nearest one that works.';
+
+  @override
+  String get colourLikeOver =>
+      'That is too close to the colour for going over. Using the nearest one that works.';
+
+  @override
+  String get colourPreview => 'Example of how the app will look';
+
+  @override
+  String get colourExample => 'This is how text and buttons look.';
+
+  @override
+  String backgroundShownAs(String light, String dark) {
+    return 'Shown as $light in light and $dark in dark. A page is always very light or very dark.';
   }
 }

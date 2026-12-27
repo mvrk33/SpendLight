@@ -6,10 +6,10 @@ import 'palette.dart';
 ThemeData themeFor(Palette palette) {
   final scheme = ColorScheme(
     brightness: palette.brightness,
-    primary: palette.ink,
+    primary: palette.accent,
     onPrimary: palette.background,
     // Not the savings colour, which only ever means savings.
-    secondary: palette.ink,
+    secondary: palette.accent,
     onSecondary: palette.background,
     error: palette.over,
     onError: palette.background,
@@ -18,6 +18,7 @@ ThemeData themeFor(Palette palette) {
     onSurfaceVariant: palette.muted,
     outline: palette.muted,
     outlineVariant: palette.line,
+    surfaceTint: Colors.transparent,
   );
   TextStyle text(double size, FontWeight weight, {Color? color}) => TextStyle(
     fontSize: size,
@@ -44,6 +45,15 @@ ThemeData themeFor(Palette palette) {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: palette.accent,
+      linearTrackColor: palette.line,
+    ),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: palette.accent,
+      thumbColor: palette.accent,
+      inactiveTrackColor: palette.muted,
     ),
     dividerTheme: DividerThemeData(color: palette.line, space: 1, thickness: 1),
     navigationBarTheme: NavigationBarThemeData(

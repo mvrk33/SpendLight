@@ -25,6 +25,7 @@ class BillsScreen extends ConsumerWidget {
     final data = ref.watch(shownMonthProvider).value;
     final format = ref.watch(moneyFormatProvider);
     final store = ref.read(ledgerStoreProvider);
+    final months = ref.read(monthOffsetProvider.notifier);
     final today = ref.watch(todayProvider);
     final summary = data?.summary(today);
     final reminders = ref.watch(reminderSettingsProvider);
@@ -43,6 +44,24 @@ class BillsScreen extends ConsumerWidget {
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            onPressed: () => months.move(-1),
+            icon: const Icon(Icons.chevron_left),
+            tooltip: texts.previousMonth,
+          ),
+          IconButton(
+            onPressed:
+                ref.watch(monthOffsetProvider) <
+                    MonthOffsetNotifier.furthestAhead
+                ? () => months.move(1)
+                : null,
+            icon: const Icon(Icons.chevron_right),
+            tooltip: texts.nextMonth,
+          ),
+          const SettingsButton(),
+          const SizedBox(width: 4),
+        ],
       ),
       body: data == null || summary == null
           ? const SizedBox.shrink()
@@ -153,6 +172,16 @@ class BillsScreen extends ConsumerWidget {
                         decoration: item.status == FixedStatus.skipped
                             ? TextDecoration.lineThrough
                             : null,
+                      ),
+                    ),
+                  ),
+                if (data.needsSetup)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    child: FilledButton(
+                      onPressed: () => context.push('/new-month'),
+                      child: Text(
+                        texts.setUpMonth(shortMonthName(context, data.period)),
                       ),
                     ),
                   ),

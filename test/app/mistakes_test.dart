@@ -136,7 +136,7 @@ void main() {
   testWidgets('the paid amount follows a corrected bill', (tester) async {
     await bill('Electricity', 50000);
     await open(tester);
-    await tester.tap(find.text('See all'));
+    await tester.tap(find.text('See all').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Electricity'));
     await tester.pumpAndSettle();
@@ -156,7 +156,7 @@ void main() {
   ) async {
     await bill('Internet', 100000, paid: true, actual: 120000);
     await open(tester);
-    await tester.tap(find.text('See all'));
+    await tester.tap(find.text('See all').first);
     await tester.pumpAndSettle();
     await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();

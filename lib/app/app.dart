@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/db/database_home.dart';
 import '../state/providers.dart';
-import '../data/stores/settings_store.dart';
+import '../domain/look.dart';
 import '../l10n/app_localizations.dart';
-import '../ui/palette.dart';
+import '../state/layout.dart';
+import '../ui/palette_for.dart';
 import '../ui/theme.dart';
 import '../features/erase/erase_screen.dart';
 import '../features/files/restore_screen.dart';
@@ -28,6 +29,27 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
   final _router = createRouter();
   final _messenger = GlobalKey<ScaffoldMessengerState>();
 
+  /// Stays while the app is locked, or it would flash in other colours each
+  /// time. Only kept in memory, so a fresh start shows the usual one until the
+  /// database is open.
+  late Look _look;
+  late ThemeData _light;
+  late ThemeData _dark;
+
+  @override
+  void initState() {
+    super.initState();
+    _wear(const Look());
+  }
+
+  void _wear(Look look) {
+    _look = look;
+    _light = themeFor(paletteFor(look, PaletteBase.day));
+    _dark = themeFor(
+      paletteFor(look, look.trueBlack ? PaletteBase.black : PaletteBase.night),
+    );
+  }
+
   @override
   void dispose() {
     _router.dispose();
@@ -46,7 +68,11 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
       }
     });
     ref.listen(needsSetupProvider, (_, needsSetup) {
-      if (needsSetup.value ?? false) _router.go('/month');
+      if (needsSetup.value ?? false) {
+        // Nothing of the erased one stays, neither here nor in the bar.
+        setState(() => _wear(const Look()));
+        _router.go('/month');
+      }
     });
     final opened = ref.watch(openResultProvider);
     final result = opened.value;
@@ -54,9 +80,12 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
     final needsSetup = result is DatabaseOpened
         ? ref.watch(needsSetupProvider).value
         : null;
-    final choice = result is DatabaseOpened
-        ? ref.watch(themeChoiceProvider).value ?? ThemeChoice.system
-        : ThemeChoice.system;
+    if (result is DatabaseOpened) {
+      final look = ref.watch(lookProvider).value;
+      if (look != null && look != _look) _wear(look);
+      // The bar would otherwise change right after the app has opened.
+      ref.watch(tabLayoutProvider);
+    }
 
     return MaterialApp.router(
       scaffoldMessengerKey: _messenger,
@@ -64,15 +93,15 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
       debugShowCheckedModeBanner: false,
       localizationsDelegates: Texts.localizationsDelegates,
       supportedLocales: Texts.supportedLocales,
-      theme: themeFor(Palette.day),
-      darkTheme: themeFor(
-        choice == ThemeChoice.black ? Palette.black : Palette.night,
-      ),
-      themeMode: switch (choice) {
-        ThemeChoice.system => ThemeMode.system,
-        ThemeChoice.light => ThemeMode.light,
-        ThemeChoice.dark || ThemeChoice.black => ThemeMode.dark,
+      theme: _light,
+      darkTheme: _dark,
+      themeMode: switch (_look.mode) {
+        LookMode.system => ThemeMode.system,
+        LookMode.light => ThemeMode.light,
+        LookMode.dark => ThemeMode.dark,
       },
+      // Some parts would change half a moment after the others.
+      themeAnimationStyle: AnimationStyle.noAnimation,
       routerConfig: _router,
       // The gate sits above every page, so no link or restored page can show
       // anything before the database is open.
@@ -98,7 +127,11 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
     return switch (opened.value) {
       DatabaseOpened() => switch (needsSetup) {
         true => _overlay(const SetupScreen(restoreScreen: RestoreScreen())),
-        false => page,
+        false =>
+          ref.watch(tabLayoutProvider).isLoading &&
+                  !ref.watch(tabLayoutProvider).hasValue
+              ? const Scaffold()
+              : page,
         null => const Scaffold(),
       },
       DatabaseLocked() => const Scaffold(),

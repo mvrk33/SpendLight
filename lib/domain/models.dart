@@ -20,6 +20,9 @@ enum BillReminder {
 
 enum FixedStatus { open, paid, skipped }
 
+/// What a line in a list of everything that happened is about.
+enum LogKind { expense, moneyBack, income, bill, setAside, takeOut }
+
 enum EntryKind { expense, moneyBack, income }
 
 enum GoalMoveKind { setAside, takeOut }

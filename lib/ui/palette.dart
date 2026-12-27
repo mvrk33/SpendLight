@@ -18,7 +18,8 @@ class Palette extends ThemeExtension<Palette> {
     required this.want,
     required this.saving,
     required this.over,
-  });
+    Color? accent,
+  }) : accent = accent ?? ink;
 
   static const day = Palette(
     brightness: Brightness.light,
@@ -78,6 +79,36 @@ class Palette extends ThemeExtension<Palette> {
   final Color want;
   final Color saving;
   final Color over;
+
+  /// What can be pressed, or is chosen. Never money, totals or data, and never
+  /// the only difference from [muted]: the two are equally light.
+  final Color accent;
+
+  Palette withColours({
+    Color? background,
+    Color? surface,
+    Color? ink,
+    Color? muted,
+    Color? line,
+    Color? need,
+    Color? want,
+    Color? saving,
+    Color? over,
+    Color? accent,
+  }) => Palette(
+    brightness: brightness,
+    background: background ?? this.background,
+    surface: surface ?? this.surface,
+    ink: ink ?? this.ink,
+    muted: muted ?? this.muted,
+    line: line ?? this.line,
+    light: light,
+    need: need ?? this.need,
+    want: want ?? this.want,
+    saving: saving ?? this.saving,
+    over: over ?? this.over,
+    accent: accent ?? this.accent,
+  );
 
   @override
   Palette copyWith() => this;

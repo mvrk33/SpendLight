@@ -7,6 +7,7 @@ import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../ui/category_look.dart';
+import '../../ui/move_handle.dart';
 
 class CategoriesScreen extends ConsumerWidget {
   const CategoriesScreen({super.key});
@@ -67,35 +68,15 @@ class CategoriesScreen extends ConsumerWidget {
               key: ValueKey(used[index].id),
               child: tile(
                 used[index],
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Dragging is not possible for everyone.
-                    PopupMenuButton<int>(
-                      onSelected: (to) => move(index, to),
-                      itemBuilder: (context) => [
-                        if (index > 0)
-                          PopupMenuItem(
-                            value: index - 1,
-                            child: Text(texts.moveUp),
-                          ),
-                        if (index < used.length - 1)
-                          PopupMenuItem(
-                            value: index + 1,
-                            child: Text(texts.moveDown),
-                          ),
-                      ],
-                    ),
-                    ExcludeSemantics(
-                      child: ReorderableDragStartListener(
-                        index: index,
-                        child: const SizedBox.square(
-                          dimension: 48,
-                          child: Icon(Icons.drag_handle),
-                        ),
-                      ),
-                    ),
-                  ],
+                trailing: MoveHandle(
+                  index: index,
+                  count: used.length,
+                  onMove: move,
+                  name: categoryName(
+                    texts,
+                    name: used[index].name,
+                    builtIn: used[index].builtIn,
+                  ),
                 ),
               ),
             ),

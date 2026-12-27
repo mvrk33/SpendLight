@@ -31,6 +31,13 @@
   user's choice. While the data is not open, nothing about reminders changes.
 - Insights compares equal numbers of finished days and says nothing when a
   comparison would not be fair. It shows amounts, never scores.
+- Colours that are chosen have no lightness. `paletteFor` works it out, so that
+  no choice can make anything unreadable. Marigold only ever means money that is
+  available, and an accent only ever marks what can be pressed or is chosen.
+- How the app is arranged is read forgivingly: what is unknown or damaged is left
+  out. What money is counted by, such as the calendar, is read strictly.
+- Pages of the bar live under `/tab/`. Only the bar opens those. Everything else
+  links to the plain path, which has a back button.
 - A backup is rebuilt in full, in memory, before anything on the phone changes.
 
 ## Changing the tables

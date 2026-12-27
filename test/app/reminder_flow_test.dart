@@ -60,7 +60,7 @@ void main() {
     await bill('Rent', 20);
     await open(tester);
     expect(phone.notes, isNull);
-    await tapText(tester, 'See all');
+    await reachAndTap(tester, find.text('See all').first);
     await tapText(tester, 'Choose reminders');
     // Looking at the page alone asks for nothing.
     expect(phone.asked, 0);
@@ -80,7 +80,7 @@ void main() {
   testWidgets('a declined offer stays away', (tester) async {
     await bill('Rent', 20);
     await open(tester);
-    await tapText(tester, 'See all');
+    await reachAndTap(tester, find.text('See all').first);
     await tapText(tester, 'No thanks');
     expect(find.text('Choose reminders'), findsNothing);
     expect(phone.notes, isNull);
@@ -209,7 +209,7 @@ void main() {
     await bill('Rent', 20);
     await turnOn();
     await open(tester);
-    await tapText(tester, 'See all');
+    await reachAndTap(tester, find.text('See all').first);
     await tapText(tester, 'Rent');
     await tapText(tester, 'Remind me to pay');
     await tapText(tester, 'No reminder');
@@ -230,7 +230,7 @@ void main() {
         categoryId: 'builtin-home',
       );
       await open(tester, textScale: scale);
-      await tapText(tester, 'See all');
+      await reachAndTap(tester, find.text('See all').first);
       await expectAccessible(tester);
       await turnOn();
       await tester.pageBack();
@@ -278,7 +278,7 @@ void main() {
     await bill('Rent', 20);
     await turnOn();
     await open(tester);
-    await tapText(tester, 'See all');
+    await reachAndTap(tester, find.text('See all').first);
     expect(find.textContaining('does not let Spendlight'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();

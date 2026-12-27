@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../domain/calendar.dart';
+import '../domain/look.dart';
 import '../ui/money_format.dart';
 import '../data/db/app_database.dart';
 import '../data/db/database_home.dart';
@@ -103,8 +104,8 @@ final settingsStoreProvider = Provider(
   (ref) => SettingsStore(ref.watch(databaseProvider)),
 );
 
-final themeChoiceProvider = StreamProvider<ThemeChoice>(
-  (ref) => ref.watch(settingsStoreProvider).watchTheme(),
+final lookProvider = StreamProvider<Look>(
+  (ref) => ref.watch(settingsStoreProvider).watchLook(),
 );
 
 final ledgerStoreProvider = Provider(

@@ -1019,7 +1019,6 @@
   "goalsNone": "What are you saving for? A trip, a gift, a new phone, a rainy day. Put the most important one first, and the monthly amount is shared out in that order.",
   "goalAdd": "Add goal",
   "goalEdit": "Edit goal",
-  "goalMove": "Change the order",
   "moveTop": "Move to the top",
   "moveBottom": "Move to the bottom",
   "goalsReordered": "Order changed",
@@ -1698,6 +1697,197 @@
   "@insightsNoSpending": {
     "placeholders": {
       "month": {
+        "type": "String"
+      }
+    }
+  },
+  "tabBills": "Bills",
+  "tabActivity": "Activity",
+  "activityEmptyTitle": "Nothing here yet",
+  "activityEmptyBody": "Expenses, paid bills and money for goals from all months appear here.",
+  "billPaid": "Paid bill",
+  "billFor": "Bill for {month}",
+  "@billFor": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "moveItem": "Move {name}",
+  "@moveItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "movedTo": "{name}: now {position} of {count}",
+  "@movedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabs": "Tabs",
+  "tabsShown": "At the bottom",
+  "tabsMonthHint": "Always comes first",
+  "tabsBillsHint": "Your fixed expenses",
+  "tabsRemove": "Take {name} out",
+  "@tabsRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tabsAdd": "Add {name}",
+  "@tabsAdd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tabsOthers": "Not at the bottom",
+  "tabsOthersHint": "You can still open these from Settings.",
+  "tabsFull": "Three fit beside Month. Take one out to add another. You can always open these from Settings.",
+  "layoutUsual": "Back to the usual layout",
+  "layoutReset": "Back to the usual layout",
+  "layoutIsUsual": "The usual layout",
+  "layoutIsOwn": "Your own layout",
+  "monthLayout": "Month screen",
+  "arrangePage": "Arrange this page",
+  "sectionTop": "Left to spend, and anything to decide",
+  "sectionTopHint": "Always at the top",
+  "sectionGoals": "Money for goals",
+  "sectionGoalsHint": "Shows while this month's part is not set aside",
+  "sectionBillsHint": "The next bills to pay",
+  "sectionLimits": "Limits",
+  "sectionLimitsHint": "What you used of each limit",
+  "sectionSpendingHint": "What you logged this month",
+  "limitsNone": "No limits yet.",
+  "showAll": "Show all {count}",
+  "@showAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seeAllActivity": "See all activity",
+  "quickEntry": "Adding expenses",
+  "quickEntrySaving": "To save an expense",
+  "quickEntryTap": "Tap a category",
+  "quickEntryButton": "Use a Save button",
+  "quickEntryColumns": "How many side by side",
+  "quickEntryTwoFit": "With your text size, two categories fit side by side.",
+  "quickEntryOrder": "Change their order",
+  "quickEntryFields": "Fields",
+  "quickEntryFieldsHint": "A hidden field is behind More, and shows by itself when it matters.",
+  "date": "Date",
+  "payFromGoal": "Pay from a goal",
+  "quickEntryHand": "One hand",
+  "leftHanded": "For the left hand",
+  "leftHandedHint": "Puts Add and the erase key on the left",
+  "more": "More",
+  "pickCategory": "Choose a category",
+  "settingsPages": "More pages",
+  "settingsMonths": "Your months",
+  "settingsLook": "Look and layout",
+  "settingsPrivacy": "Privacy and data",
+  "look": "Theme and colours",
+  "themeBlackHint": "In the dark, the page is fully black. This saves battery on some screens.",
+  "strongText": "Stronger text",
+  "strongTextHint": "Makes small grey text easier to read",
+  "accent": "Buttons and selections",
+  "backgrounds": "Background",
+  "backgroundsBlack": "With true black, the page stays black in the dark. This colours sheets and lines.",
+  "colourOwn": "Your own",
+  "coloursOriginal": "Back to the original colours",
+  "coloursChanged": "Colours changed",
+  "colourInk": "Ink",
+  "colourTeal": "Teal",
+  "colourSky": "Sky",
+  "colourViolet": "Violet",
+  "colourPlum": "Plum",
+  "colourLeaf": "Leaf",
+  "colourClay": "Clay",
+  "colourLamplight": "Lamplight",
+  "colourGrey": "Grey",
+  "colourPaper": "Paper",
+  "colourSage": "Sage",
+  "colourLilac": "Lilac",
+  "colourRose": "Rose",
+  "hueBrown": "Brown",
+  "hueOlive": "Olive",
+  "huePink": "Pink",
+  "hueRed": "Red",
+  "hueOrange": "Orange",
+  "hueYellow": "Yellow",
+  "hueLime": "Lime",
+  "hueGreen": "Green",
+  "hueTeal": "Teal",
+  "hueSky": "Sky blue",
+  "hueBlue": "Blue",
+  "hueViolet": "Violet",
+  "huePurple": "Purple",
+  "hueGreyish": "Greyish {name}",
+  "@hueGreyish": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "colourHue": "Colour: {name}",
+  "@colourHue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "colourStrength": "Strength: {percent}%",
+  "@colourStrength": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "colourCode": "Colour code",
+  "colourCodeHint": "If you have one, such as 2F6B5E",
+  "colourCodeWrong": "Use 6 letters and numbers, such as 2F6B5E",
+  "colourShownAs": "Shown as {light} in light and {dark} in dark, so that everything can be read.",
+  "@colourShownAs": {
+    "placeholders": {
+      "light": {
+        "type": "String"
+      },
+      "dark": {
+        "type": "String"
+      }
+    }
+  },
+  "colourLikeAvailable": "That is too close to the colour for money you still have. Using the nearest one that works.",
+  "colourLikeOver": "That is too close to the colour for going over. Using the nearest one that works.",
+  "colourPreview": "Example of how the app will look",
+  "colourExample": "This is how text and buttons look.",
+  "backgroundShownAs": "Shown as {light} in light and {dark} in dark. A page is always very light or very dark.",
+  "@backgroundShownAs": {
+    "placeholders": {
+      "light": {
+        "type": "String"
+      },
+      "dark": {
         "type": "String"
       }
     }

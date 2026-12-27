@@ -1,16 +1,23 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart';
+
 import '../../domain/calendar.dart';
+import '../../domain/layout_prefs.dart';
+import '../../domain/look.dart';
 import '../../domain/reminder_plan.dart';
 import '../db/app_database.dart';
-
-enum ThemeChoice { system, light, dark, black }
 
 /// Preferences, kept in the encrypted database with everything else.
 class SettingsStore {
   const SettingsStore(this._db);
 
+  /// One word in earlier versions. Still read, never written.
   static const _theme = 'theme';
+  static const _look = 'look';
+  static const _tabs = 'tabs';
+  static const _monthLayout = 'monthLayout';
+  static const _quickEntry = 'quickEntry';
   static const _currency = 'currency';
   static const _monthStarts = 'monthStarts';
   static const _hideAmounts = 'hideAmounts';
@@ -22,14 +29,76 @@ class SettingsStore {
 
   final AppDatabase _db;
 
-  Stream<ThemeChoice> watchTheme() => _watch(
-    _theme,
-  ).map((value) => ThemeChoice.values.asNameMap()[value] ?? ThemeChoice.system);
+  Stream<Look> watchLook() => _lookRows().watch().map(_lookFrom).distinct();
 
-  Future<ThemeChoice> theme() async =>
-      ThemeChoice.values.asNameMap()[await _read(_theme)] ?? ThemeChoice.system;
+  Future<Look> look() async => _lookFrom(await _lookRows().get());
 
-  Future<void> setTheme(ThemeChoice choice) => _write(_theme, choice.name);
+  SimpleSelectStatement<$SettingsTable, Setting> _lookRows() =>
+      _db.select(_db.settings)..where((row) => row.key.isIn([_look, _theme]));
+
+  static Look _lookFrom(List<Setting> rows) {
+    String? value(String key) =>
+        rows.where((row) => row.key == key).firstOrNull?.value;
+    return switch ((value(_look), value(_theme))) {
+      (final look?, _) => Look.fromStored(_decodeOrNull(look)),
+      (null, final theme?) => Look.fromOldTheme(_decodeOrNull(theme)),
+      _ => const Look(),
+    };
+  }
+
+  /// Changes one thing and keeps the rest, also when two changes come quickly
+  /// after each other.
+  Future<void> changeLook(Look Function(Look look) change) => _db.transaction(
+    () async => _write(_look, change(await look()).toStored()),
+  );
+
+  Stream<TabLayout> watchTabs() =>
+      _watchKindly(_tabs).map(TabLayout.fromStored).distinct();
+
+  Future<void> changeTabs(TabLayout Function(TabLayout tabs) change) =>
+      _change(_tabs, (now) => change(TabLayout.fromStored(now)).toStored());
+
+  Stream<MonthLayout> watchMonthLayout() =>
+      _watchKindly(_monthLayout).map(MonthLayout.fromStored).distinct();
+
+  Future<void> changeMonthLayout(MonthLayout Function(MonthLayout) change) =>
+      _change(
+        _monthLayout,
+        (now) => change(MonthLayout.fromStored(now)).toStored(),
+      );
+
+  Stream<QuickEntry> watchQuickEntry() =>
+      _watchKindly(_quickEntry).map(QuickEntry.fromStored).distinct();
+
+  Future<void> changeQuickEntry(QuickEntry Function(QuickEntry) change) =>
+      _change(
+        _quickEntry,
+        (now) => change(QuickEntry.fromStored(now)).toStored(),
+      );
+
+  Future<void> _change(String key, Object? Function(Object? now) change) =>
+      _db.transaction(() async {
+        final row = await (_db.select(
+          _db.settings,
+        )..where((row) => row.key.equals(key))).getSingleOrNull();
+        await _write(key, change(_decodeOrNull(row?.value)));
+      });
+
+  /// For how things look, where damaged text is no reason to stop. What money
+  /// is counted by must fail instead, so that a broken backup is refused.
+  static Object? _decodeOrNull(String? text) {
+    if (text == null) return null;
+    try {
+      return jsonDecode(text);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Stream<Object?> _watchKindly(String key) =>
+      (_db.select(_db.settings)..where((row) => row.key.equals(key)))
+          .watchSingleOrNull()
+          .map((row) => _decodeOrNull(row?.value));
 
   /// Null until the user has chosen one.
   Stream<String?> watchCurrency() =>

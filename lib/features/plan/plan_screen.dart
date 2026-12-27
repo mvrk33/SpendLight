@@ -2,18 +2,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/db/app_database.dart';
 import '../../data/stores/ledger_store.dart';
 import '../../domain/goal_plan.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
+import '../../state/limits.dart';
 import '../../state/providers.dart';
-import '../../ui/beam.dart';
-import '../../ui/category_look.dart';
+import '../../ui/limit_tile.dart';
 import '../../ui/money_format.dart';
-import '../../ui/palette.dart';
+import '../../ui/move_handle.dart';
 import '../../ui/sheet.dart';
 import 'goal_tile.dart';
 
@@ -99,7 +98,8 @@ class PlanScreen extends ConsumerWidget {
                       share: shares[view.goal.id],
                       format: format,
                       onTap: () => context.push('/goals/item/${view.goal.id}'),
-                      trailing: _MoveHandle(
+                      trailing: MoveHandle(
+                        name: view.goal.name,
                         index: index,
                         count: open.length,
                         onMove: move,
@@ -151,53 +151,6 @@ class PlanScreen extends ConsumerWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _MoveHandle extends StatelessWidget {
-  const _MoveHandle({
-    required this.index,
-    required this.count,
-    required this.onMove,
-  });
-
-  final int index;
-  final int count;
-  final void Function(int from, int to) onMove;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    if (count < 2) return const SizedBox.shrink();
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Dragging is not possible for everyone.
-        PopupMenuButton<int>(
-          tooltip: texts.goalMove,
-          onSelected: (to) => onMove(index, to),
-          itemBuilder: (context) => [
-            if (index > 0) ...[
-              PopupMenuItem(value: 0, child: Text(texts.moveTop)),
-              PopupMenuItem(value: index - 1, child: Text(texts.moveUp)),
-            ],
-            if (index < count - 1) ...[
-              PopupMenuItem(value: index + 1, child: Text(texts.moveDown)),
-              PopupMenuItem(value: count - 1, child: Text(texts.moveBottom)),
-            ],
-          ],
-        ),
-        ExcludeSemantics(
-          child: ReorderableDragStartListener(
-            index: index,
-            child: const SizedBox.square(
-              dimension: 48,
-              child: Icon(Icons.drag_handle),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -284,7 +237,7 @@ class _Amount extends StatelessWidget {
   }
 }
 
-class _Budget extends ConsumerWidget {
+class _Budget extends StatelessWidget {
   const _Budget({
     required this.data,
     required this.summary,
@@ -296,14 +249,9 @@ class _Budget extends ConsumerWidget {
   final MoneyFormat format;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = Theme.of(context).textTheme;
-    final all = ref.watch(allCategoriesProvider).value ?? const <CategoryRow>[];
-    final limited = [
-      for (final c in all)
-        if (data.limits.containsKey(c.id)) c,
-    ];
     final hasLimits =
         data.limits.containsKey('need') || data.limits.containsKey('want');
 
@@ -317,40 +265,17 @@ class _Budget extends ConsumerWidget {
             child: Text(texts.budgetTitle, style: styles.titleMedium),
           ),
         ),
-        for (final (name, amount, limit, part) in [
-          (texts.needs, summary.needs, data.limits['need'], BeamPart.fixed),
-          (texts.wants, summary.wants, data.limits['want'], BeamPart.spent),
-          (texts.savings, summary.savings, data.goalAmount, BeamPart.goals),
-        ])
-          _LimitRow(
-            name: name,
-            amount: amount,
-            limit: limit,
-            part: part,
+        for (final line in limitLines(texts, data, summary))
+          LimitTile(
+            name: line.name,
+            amount: line.amount,
+            limit: line.limit,
+            part: line.part,
+            canBeOver: line.canBeOver,
             format: format,
-            // Saving more than planned is no problem.
-            canBeOver: part != BeamPart.goals,
-          ),
-        if (summary.unsorted != 0)
-          _LimitRow(
-            name: texts.notSorted,
-            amount: summary.unsorted,
-            limit: null,
-            part: BeamPart.spent,
-            format: format,
-          ),
-        for (final category in limited)
-          _LimitRow(
-            name: categoryName(
-              texts,
-              name: category.name,
-              builtIn: category.builtIn,
-            ),
-            amount: summary.byCategory[category.id] ?? 0,
-            limit: data.limits[category.id],
-            part: BeamPart.spent,
-            format: format,
-            onTap: () => context.push('/budget/category/${category.id}'),
+            onTap: line.categoryId == null
+                ? null
+                : () => context.push('/budget/category/${line.categoryId}'),
           ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -369,75 +294,5 @@ class _Budget extends ConsumerWidget {
         ),
       ],
     );
-  }
-}
-
-class _LimitRow extends StatelessWidget {
-  const _LimitRow({
-    required this.name,
-    required this.amount,
-    required this.limit,
-    required this.part,
-    required this.format,
-    this.canBeOver = true,
-    this.onTap,
-  });
-
-  final String name;
-  final int amount;
-  final int? limit;
-  final BeamPart part;
-  final MoneyFormat format;
-  final bool canBeOver;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
-    final limit = this.limit;
-    final isOver = canBeOver && limit != null && amount > limit;
-    final numbers = Text(
-      limit == null
-          ? format(amount)
-          : isOver
-          ? texts.limitOver(format(amount - limit), format(limit))
-          : texts.ofAmount(format(amount), format(limit)),
-      style: styles.bodyLarge!.copyWith(
-        color: isOver ? Palette.of(context).over : null,
-      ),
-    );
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: 16,
-            children: [
-              Text(name, style: styles.bodyLarge),
-              numbers,
-            ],
-          ),
-          if (limit != null && !format.isHidden)
-            PatternBar(
-              part: part,
-              share: limit == 0 ? 1 : amount / limit,
-              isOver: isOver,
-            ),
-        ],
-      ),
-    );
-    return onTap == null
-        ? MergeSemantics(child: row)
-        : InkWell(
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: row,
-            ),
-          );
   }
 }

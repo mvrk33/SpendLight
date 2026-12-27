@@ -106,7 +106,7 @@ void main() {
     expect(find.text('₹10,000 this month'), findsOneWidget);
     expect(find.text('₹2,000 this month, but it needs ₹5,000'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Change the order').last);
+    await tester.tap(find.byTooltip('Move Phone'));
     await tester.pumpAndSettle();
     await tapText(tester, 'Move up');
     expect(find.text('₹5,000 this month'), findsOneWidget);
@@ -450,7 +450,7 @@ void main() {
     );
     await goals.setAside({id: 1160000}, period: april, day: testToday);
     await open(tester);
-    await tapText(tester, 'See all');
+    await reachAndTap(tester, find.text('See all').first);
     await tapText(tester, 'Insurance');
     expect(find.textContaining('The goal pays ₹400.'), findsOneWidget);
     await tapText(tester, 'Goa: ₹12,000');

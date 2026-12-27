@@ -99,7 +99,7 @@ class BackupStore {
       final settings = SettingsStore(copy);
       await settings.calendar();
       await settings.currency();
-      await settings.theme();
+      await settings.look();
       return upgraded;
     } on NotABackupException {
       rethrow;

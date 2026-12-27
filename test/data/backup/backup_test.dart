@@ -44,7 +44,7 @@ void main() {
       final other = AppDatabase(NativeDatabase.memory());
       await BackupStore(other).replaceWith(await open(file));
       expect(await totals(other), await totals(db));
-      expect(await SettingsStore(other).watchTheme().first, ThemeChoice.black);
+      expect((await SettingsStore(other).look()).trueBlack, isTrue);
       await other.close();
     });
 
@@ -226,11 +226,8 @@ void main() {
     test('open pages see the restored data', () async {
       final snapshot = await BackupStore(db).read();
       final other = AppDatabase(NativeDatabase.memory());
-      final themes = SettingsStore(other).watchTheme();
-      final seen = expectLater(
-        themes,
-        emitsInOrder([ThemeChoice.system, ThemeChoice.black]),
-      );
+      final themes = SettingsStore(other).watchLook().map((l) => l.trueBlack);
+      final seen = expectLater(themes, emitsInOrder([false, true]));
       await pumpEventQueue();
       await BackupStore(other).replaceWith(snapshot);
       await seen;

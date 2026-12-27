@@ -134,7 +134,7 @@ void main() {
   ) async {
     await fillMonth();
     await open(tester);
-    await tester.tap(find.text('See all'));
+    await tester.tap(find.text('See all').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Internet'));
     await tester.pumpAndSettle();
@@ -162,7 +162,7 @@ void main() {
     )..where((i) => i.name.equals('Rent'))).getSingle();
     await store.markPaid(rent.id);
     await open(tester);
-    await tester.tap(find.text('See all'));
+    await tester.tap(find.text('See all').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rent'));
     await tester.pumpAndSettle();
@@ -213,7 +213,7 @@ void main() {
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
 
-      await reachAndTap(tester, find.text('See all'));
+      await reachAndTap(tester, find.text('See all').first);
       await expectAccessible(tester);
       await reachAndTap(tester, find.text('Rent'));
       await expectAccessible(tester);

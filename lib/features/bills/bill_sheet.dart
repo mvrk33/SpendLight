@@ -29,8 +29,9 @@ class BillSheet extends ConsumerStatefulWidget {
 enum _PaidChoice { keep, remove }
 
 class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
-  // The month this was opened for, also if midnight passes meanwhile.
-  late final _period = ref.read(shownPeriodProvider);
+  // The month this was opened for, also if midnight passes meanwhile. A bill
+  // that exists brings its own, wherever it was opened from.
+  late Period _period = ref.read(shownPeriodProvider);
 
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
@@ -105,6 +106,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       final store = ref.read(ledgerStoreProvider);
       final item = await store.fixedItem(id);
       final series = item == null ? null : await store.seriesOf(item);
+      final period = item == null ? null : await store.periodOf(item.monthId);
       if (!mounted) return;
       if (item == null) {
         closeSheet(context);
@@ -112,6 +114,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       }
       final format = ref.read(moneyFormatProvider);
       _item = item;
+      _period = period!;
       _name.text = item.name;
       _planned.text = format.editable(item.planned);
       _actual.text = format.editable(item.actual ?? item.planned);
@@ -138,11 +141,13 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     if (!_form.currentState!.validate()) return;
     int? paidAt;
     final item = _item;
-    final data = ref.read(monthDataProvider(_period)).value;
     if (item != null &&
-        data != null &&
         _status == FixedStatus.paid &&
         item.status != FixedStatus.paid) {
+      // Not from a provider: nobody may be watching the month of this bill.
+      final calendar = await ref.read(settingsStoreProvider).calendar();
+      final data = await ref.read(ledgerStoreProvider).month(_period, calendar);
+      if (!mounted) return;
       final when = await whenPaid(context, data, item, ref.read(todayProvider));
       if (!when.go || !mounted) return;
       paidAt = when.at;

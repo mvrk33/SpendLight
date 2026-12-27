@@ -9,9 +9,11 @@ import '../../data/db/app_database.dart';
 import '../../data/stores/ledger_store.dart';
 import '../../data/stores/settings_store.dart';
 import '../../domain/calendar.dart';
+import '../../domain/layout_prefs.dart';
 import '../../domain/money.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
+import '../../state/layout.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
@@ -22,6 +24,8 @@ import '../../ui/keypad.dart';
 import '../../ui/money_format.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
+
+enum _Field { date, note, goal }
 
 /// Type an amount, tap a category, done. An existing expense is saved with a
 /// button instead, so that looking at it cannot change it.
@@ -80,6 +84,17 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     back: _cameBack,
   );
 
+  /// Fields that are normally hidden. Once one shows, it stays: a field must not
+  /// vanish while its value is being changed back.
+  final _shown = <_Field>{};
+
+  /// Whether [field] shows, given that the user wants it by default or not. What
+  /// says something out of the ordinary is never hidden.
+  bool _shows(_Field field, {required bool isWanted, required bool isSet}) {
+    if (isSet || _entry != null) _shown.add(field);
+    return isWanted || _shown.contains(field);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -106,6 +121,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       'day': '$_day',
       'note': _note.text,
       'goal': _goalId,
+      'category': _categoryId,
     });
   }
 
@@ -135,6 +151,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         _day = Day.parse(draft['day']! as String);
         _note.text = draft['note']! as String;
         _goalId = draft['goal'] as String?;
+        _categoryId = draft['category'] as String?;
       }
     }
     setState(() => _ready = true);
@@ -331,134 +348,255 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final enabled = _amount > 0 && !isSaving;
     final period = calendar.containing(_day);
     final yesterday = today.addDays(-1);
+    // Where it goes without saying: the month on the screen, or for an expense
+    // that exists, its own.
+    final usual = entry == null
+        ? ref.watch(shownPeriodProvider)
+        : calendar.containing(entry.day);
+    final prefs = ref.watch(quickEntryProvider).value ?? const QuickEntry();
+    final hasDate = _shows(
+      _Field.date,
+      isWanted: prefs.hasDate,
+      isSet: _day != today || period != usual,
+    );
+    final hasNote = _shows(
+      _Field.note,
+      isWanted: prefs.hasNote,
+      isSet: _note.text.isNotEmpty,
+    );
+    final hasGoal =
+        choices.isNotEmpty &&
+        _shows(_Field.goal, isWanted: prefs.hasGoal, isSet: _goalId != null);
+    final hidden = [
+      if (!hasDate) _Field.date,
+      if (!hasNote) _Field.note,
+      if (!hasGoal && choices.isNotEmpty) _Field.goal,
+    ];
+    // An existing expense always has a button.
+    final hasButton = entry != null || prefs.hasSaveButton;
+    final chosen = categories.where((c) => c.id == _categoryId).firstOrNull;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SheetTitle(entry == null ? texts.add : texts.editExpense),
-          Semantics(
-            liveRegion: true,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                '${format.whileTyping(_typed)} ${format.currency}',
-                style: TextStyle(
-                  fontSize: 44,
-                  height: 1.2,
-                  fontWeight: FontWeight.w600,
-                  color: _amount > 0 ? palette.ink : palette.muted,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ),
+    final keypad = Keypad(
+      decimal: _exponent == 0 ? null : format.decimalSeparator,
+      onPress: _press,
+      eraseOnLeft: prefs.isLeftHanded,
+    );
+    final save = Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: SizedBox(
+        width: double.infinity,
+        child: FilledButton(
+          onPressed: !enabled
+              ? null
+              : entry != null
+              ? () => _updateTapped(entry)
+              : chosen == null
+              ? null
+              : () => _addTapped(chosen),
+          child: Text(texts.save),
+        ),
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, size) {
+        final edge = MediaQuery.paddingOf(context).bottom;
+        final scale = MediaQuery.textScalerOf(context).scale(13) / 13;
+        // The keypad stays in reach while the categories scroll, as long as two
+        // rows of them still fit. Only the keypad moves: the note field must
+        // keep its place, or it would lose the keyboard it has just opened.
+        final isPinned =
+            MediaQuery.viewInsetsOf(context).bottom == 0 &&
+            size.maxHeight - edge >=
+                (590 + (hasButton ? 64 : 0)) * scale.clamp(1, 1.5);
+        // In landscape with a keyboard there is hardly room for the note alone.
+        // The amount then scrolls with the rest.
+        final hasFixedHeader = size.maxHeight >= 420 * scale.clamp(1, 1.5);
+        final header = Padding(
+          padding: EdgeInsets.fromLTRB(
+            hasFixedHeader ? 16 : 0,
+            8,
+            hasFixedHeader ? 16 : 0,
+            0,
           ),
-          Wrap(
-            spacing: 8,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (day, label) in [
-                (today, texts.today),
-                (yesterday, texts.yesterday),
-              ])
-                ChoiceChip(
-                  label: Text(label),
-                  selected: _day == day,
-                  showCheckmark: false,
-                  onSelected: (_) => setState(() => _day = day),
+              SheetTitle(entry == null ? texts.add : texts.editExpense),
+              Semantics(
+                liveRegion: true,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    '${format.whileTyping(_typed)} ${format.currency}',
+                    style: TextStyle(
+                      fontSize: 44,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
+                      color: _amount > 0 ? palette.ink : palette.muted,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ),
-              ChoiceChip(
-                label: Text(
-                  _day == today || _day == yesterday
-                      ? texts.pickDate
-                      : dayName(context, _day, today),
-                ),
-                selected: _day != today && _day != yesterday,
-                showCheckmark: false,
-                onSelected: (_) => _pickDay(today),
               ),
             ],
           ),
-          if (period != ref.watch(shownPeriodProvider))
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                texts.goesToMonth(monthName(context, period)),
-                style: styles.labelMedium,
+        );
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Something always stands in its place, so that the note keeps its own
+            // and with it the keyboard.
+            if (hasFixedHeader) header else const SizedBox.shrink(),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  0,
+                  16,
+                  isPinned ? 0 : 16 + edge,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (hasFixedHeader) const SizedBox.shrink() else header,
+                    if (hasDate)
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final (day, label) in [
+                            (today, texts.today),
+                            (yesterday, texts.yesterday),
+                          ])
+                            ChoiceChip(
+                              label: Text(label),
+                              selected: _day == day,
+                              showCheckmark: false,
+                              onSelected: (_) => setState(() => _day = day),
+                            ),
+                          ChoiceChip(
+                            label: Text(
+                              _day == today || _day == yesterday
+                                  ? texts.pickDate
+                                  : dayName(context, _day, today),
+                            ),
+                            selected: _day != today && _day != yesterday,
+                            showCheckmark: false,
+                            onSelected: (_) => _pickDay(today),
+                          ),
+                        ],
+                      ),
+                    if (period != usual)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          texts.goesToMonth(monthName(context, period)),
+                          style: styles.labelMedium,
+                        ),
+                      ),
+                    if (hasNote)
+                      TextField(
+                        key: const ValueKey(_Field.note),
+                        controller: _note,
+                        textCapitalization: TextCapitalization.sentences,
+                        // Keyboards learn from what is typed. Notes should stay
+                        // private.
+                        enableSuggestions: false,
+                        enableIMEPersonalizedLearning: false,
+                        inputFormatters: [
+                          LengthLimitingTextInputFormatter(200),
+                        ],
+                        decoration: InputDecoration(labelText: texts.note),
+                      ),
+                    if (hasGoal) ...[
+                      const SizedBox(height: 8),
+                      GoalField(
+                        label: texts.payFrom,
+                        none: texts.payFromMonth,
+                        choices: choices,
+                        format: format,
+                        chosen: _goalId,
+                        onChanged: (id) => setState(() {
+                          _goalId = id;
+                          _isGoalNew = true;
+                        }),
+                        // Said before saving, because the rest comes out of the
+                        // month.
+                        note: _goalId != null && fromGoal < _amount
+                            ? texts.goalPaysPart(
+                                format(fromGoal),
+                                format(_amount - fromGoal),
+                              )
+                            : null,
+                      ),
+                    ],
+                    if (hidden.isNotEmpty)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          onPressed: () =>
+                              setState(() => _shown.addAll(hidden)),
+                          icon: const Icon(Icons.expand_more),
+                          label: Text(texts.more),
+                        ),
+                      ),
+                    const SizedBox(height: 12),
+                    saveError,
+                    if (entry == null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          prefs.hasSaveButton
+                              ? texts.pickCategory
+                              : texts.chooseCategory,
+                          style: styles.labelMedium,
+                        ),
+                      ),
+                    _CategoryGrid(
+                      categories: categories,
+                      columns: prefs.columns,
+                      selected: hasButton ? _categoryId : null,
+                      onTap: hasButton
+                          ? (category) =>
+                                setState(() => _categoryId = category.id)
+                          : enabled
+                          ? _addTapped
+                          : null,
+                    ),
+                    const SizedBox(height: 8),
+                    if (!isPinned) keypad,
+                    if (!isPinned && hasButton) save,
+                    if (entry != null) ...[
+                      TextButton(
+                        onPressed: isSaving
+                            ? null
+                            : () => context.pushReplacement(
+                                '/entry/${entry.id}/back',
+                              ),
+                        child: Text(texts.moneyBack),
+                      ),
+                      TextButton(
+                        onPressed: isSaving
+                            ? null
+                            : () => saveOnce(() => _delete(entry)),
+                        child: Text(texts.delete),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
-          TextField(
-            controller: _note,
-            textCapitalization: TextCapitalization.sentences,
-            // Keyboards learn from what is typed. Notes should stay private.
-            enableSuggestions: false,
-            enableIMEPersonalizedLearning: false,
-            inputFormatters: [LengthLimitingTextInputFormatter(200)],
-            decoration: InputDecoration(labelText: texts.note),
-          ),
-          if (choices.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            GoalField(
-              label: texts.payFrom,
-              none: texts.payFromMonth,
-              choices: choices,
-              format: format,
-              chosen: _goalId,
-              onChanged: (id) => setState(() {
-                _goalId = id;
-                _isGoalNew = true;
-              }),
-              // Said before saving, because the rest comes out of the month.
-              note: _goalId != null && fromGoal < _amount
-                  ? texts.goalPaysPart(
-                      format(fromGoal),
-                      format(_amount - fromGoal),
-                    )
-                  : null,
-            ),
+            if (isPinned)
+              Padding(
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 16 + edge),
+                child: Column(children: [keypad, if (hasButton) save]),
+              ),
           ],
-          const SizedBox(height: 12),
-          saveError,
-          if (entry == null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(texts.chooseCategory, style: styles.labelMedium),
-            ),
-          _CategoryGrid(
-            categories: categories,
-            selected: entry == null ? null : _categoryId,
-            onTap: entry != null
-                ? (category) => setState(() => _categoryId = category.id)
-                : enabled
-                ? _addTapped
-                : null,
-          ),
-          const SizedBox(height: 8),
-          Keypad(
-            decimal: _exponent == 0 ? null : format.decimalSeparator,
-            onPress: _press,
-          ),
-          if (entry != null) ...[
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: enabled ? () => _updateTapped(entry) : null,
-              child: Text(texts.save),
-            ),
-            TextButton(
-              onPressed: isSaving
-                  ? null
-                  : () => context.pushReplacement('/entry/${entry.id}/back'),
-              child: Text(texts.moneyBack),
-            ),
-            TextButton(
-              onPressed: isSaving ? null : () => saveOnce(() => _delete(entry)),
-              child: Text(texts.delete),
-            ),
-          ],
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -466,11 +604,15 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
 class _CategoryGrid extends StatelessWidget {
   const _CategoryGrid({
     required this.categories,
+    required this.columns,
     required this.selected,
     required this.onTap,
   });
 
   final List<CategoryRow> categories;
+
+  /// Side by side, where they fit.
+  final int columns;
   final String? selected;
   final ValueChanged<CategoryRow>? onTap;
 
@@ -478,16 +620,20 @@ class _CategoryGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final palette = Palette.of(context);
-    // Fewer, wider columns when the text is large.
     final scale = MediaQuery.textScalerOf(context).scale(13) / 13;
-    final columns = scale > 1.6 ? 2 : (scale > 1.2 ? 3 : 4);
 
     return LayoutBuilder(
       builder: (context, constraints) => Wrap(
         children: [
           for (final category in categories)
             SizedBox(
-              width: constraints.maxWidth / columns,
+              width:
+                  constraints.maxWidth /
+                  categoryColumns(
+                    chosen: columns,
+                    width: constraints.maxWidth,
+                    scale: scale,
+                  ),
               child: Semantics(
                 button: true,
                 enabled: onTap != null,
@@ -506,7 +652,7 @@ class _CategoryGrid extends StatelessWidget {
                       border: Border.all(
                         width: 1.5,
                         color: category.id == selected
-                            ? palette.ink
+                            ? palette.accent
                             : Colors.transparent,
                       ),
                     ),

@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/domain/look.dart';
 
 import 'pump_app.dart';
 
@@ -26,14 +29,20 @@ void main() {
     await pumpApp(tester, result);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('True black'), 200);
+    await reachAndTap(tester, find.text('Theme and colours'));
+    await tester.tap(find.text('Dark'));
     await tester.tap(find.text('True black'));
     await tester.pumpAndSettle();
 
     final scaffold = tester.element(find.text('True black'));
     expect(Theme.of(scaffold).scaffoldBackgroundColor, const Color(0xFF000000));
     final rows = await result.database.select(result.database.settings).get();
-    expect(rows.singleWhere((r) => r.key == 'theme').value, '"black"');
+    expect(
+      Look.fromStored(
+        jsonDecode(rows.singleWhere((r) => r.key == 'look').value),
+      ),
+      const Look(mode: LookMode.dark, trueBlack: true),
+    );
   });
 
   testWidgets('data that cannot be opened is explained, never replaced', (

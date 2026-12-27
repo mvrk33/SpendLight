@@ -1,0 +1,59 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
+import 'palette.dart';
+
+/// Moves a row of a list: by dragging, or with a menu, because not everybody
+/// can drag.
+class MoveHandle extends StatelessWidget {
+  const MoveHandle({
+    required this.index,
+    required this.count,
+    required this.onMove,
+    required this.name,
+    super.key,
+  });
+
+  final int index;
+  final int count;
+  final void Function(int from, int to) onMove;
+
+  /// Of what is being moved, for screen readers.
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    if (count < 2) return const SizedBox.shrink();
+    final ink = Palette.of(context).ink;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        PopupMenuButton<int>(
+          iconColor: ink,
+          tooltip: texts.moveItem(name),
+          onSelected: (to) => onMove(index, to),
+          itemBuilder: (context) => [
+            if (index > 0) ...[
+              PopupMenuItem(value: 0, child: Text(texts.moveTop)),
+              PopupMenuItem(value: index - 1, child: Text(texts.moveUp)),
+            ],
+            if (index < count - 1) ...[
+              PopupMenuItem(value: index + 1, child: Text(texts.moveDown)),
+              PopupMenuItem(value: count - 1, child: Text(texts.moveBottom)),
+            ],
+          ],
+        ),
+        ExcludeSemantics(
+          child: ReorderableDragStartListener(
+            index: index,
+            child: SizedBox.square(
+              dimension: 48,
+              child: Icon(Icons.drag_handle, color: ink),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

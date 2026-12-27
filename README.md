@@ -17,6 +17,8 @@ see what is left.
 - Optional limits for needs, wants and single categories.
 - See where money went, without scores or advice.
 - Bill reminders that work offline and hide names and amounts by default.
+- Make it your own: colours that always stay readable, which tabs you see, what
+  the Month screen shows and how you add expenses.
 - Works offline, with no account.
 - Data is encrypted on the phone.
 - Optional app lock with a PIN, fingerprint or face.

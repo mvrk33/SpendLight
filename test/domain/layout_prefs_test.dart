@@ -1,0 +1,103 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spendlight/domain/layout_prefs.dart';
+
+void main() {
+  group('tabs', () {
+    test('three at most, in the chosen order', () {
+      var tabs = const TabLayout();
+      expect(tabs.tabs, [AppTab.plan, AppTab.insights]);
+      tabs = tabs.withTab(AppTab.bills);
+      expect(tabs.isFull, isTrue);
+      expect(tabs.withTab(AppTab.activity), tabs);
+      expect(tabs.others, [AppTab.activity]);
+      expect(tabs.moved(AppTab.bills, 0).tabs.first, AppTab.bills);
+      expect(tabs.moved(AppTab.plan, 99).tabs.last, AppTab.plan);
+      expect(tabs.moved(AppTab.activity, 0), tabs);
+      expect(tabs.without(AppTab.plan).tabs, [AppTab.insights, AppTab.bills]);
+    });
+
+    test('are read back, whatever a newer version wrote', () {
+      const own = TabLayout([AppTab.activity, AppTab.plan]);
+      expect(TabLayout.fromStored(own.toStored()), own);
+      expect(TabLayout.fromStored(<Object>[]).tabs, isEmpty);
+      expect(TabLayout.fromStored(['trips', 'bills', 'bills', 3]).tabs, [
+        AppTab.bills,
+      ]);
+      expect(TabLayout.fromStored(['trips']), const TabLayout());
+      expect(
+        TabLayout.fromStored(['plan', 'insights', 'bills', 'activity']).tabs,
+        hasLength(3),
+      );
+      for (final odd in [null, 'plan', 3, <String, Object>{}]) {
+        expect(TabLayout.fromStored(odd), const TabLayout());
+      }
+    });
+  });
+
+  group('sections of Month', () {
+    test('are hidden and moved', () {
+      const usual = MonthLayout();
+      expect(usual.shown, [
+        MonthSection.goals,
+        MonthSection.bills,
+        MonthSection.spending,
+      ]);
+      final own = usual
+          .showing(MonthSection.limits, isShown: true)
+          .showing(MonthSection.bills, isShown: false)
+          .moved(MonthSection.spending, 0);
+      expect(own.shown, [
+        MonthSection.spending,
+        MonthSection.goals,
+        MonthSection.limits,
+      ]);
+      expect(MonthLayout.fromStored(own.toStored()), own);
+      // A hidden one keeps its place.
+      expect(own.showing(MonthSection.bills, isShown: true).order, own.order);
+    });
+
+    test('a section that is missing takes its usual place', () {
+      final read = MonthLayout.fromStored({
+        'order': ['spending', 'trips', 'goals'],
+        'hidden': ['spending', 7],
+      });
+      expect(read.order, [
+        MonthSection.spending,
+        MonthSection.goals,
+        MonthSection.bills,
+        MonthSection.limits,
+      ]);
+      // Limits are off by default, and bills are on.
+      expect(read.hidden, {MonthSection.spending, MonthSection.limits});
+      for (final odd in [null, 'x', <Object>[]]) {
+        expect(MonthLayout.fromStored(odd), const MonthLayout());
+      }
+    });
+  });
+
+  test('every choice for adding expenses stands alone', () {
+    const own = QuickEntry(
+      columns: 3,
+      hasNote: false,
+      hasSaveButton: true,
+      isLeftHanded: true,
+    );
+    expect(QuickEntry.fromStored(own.toStored()), own);
+    expect(
+      QuickEntry.fromStored({'columns': 9, 'note': 'no', 'leftHanded': true}),
+      const QuickEntry(isLeftHanded: true),
+    );
+  });
+
+  test('no more categories side by side than fit', () {
+    int fit(double width, double scale) =>
+        mostColumns(width: width, scale: scale);
+    expect(fit(361, 1), 5);
+    expect(fit(328, 1), 4);
+    expect(fit(380, 1.15), 4);
+    expect(fit(380, 1.3), 3);
+    expect(fit(380, 2), 2);
+    expect(categoryColumns(chosen: 2, width: 361, scale: 1), 2);
+    expect(categoryColumns(chosen: 5, width: 328, scale: 1), 4);
+  });
+}

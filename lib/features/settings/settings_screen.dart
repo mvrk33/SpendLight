@@ -2,11 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../state/layout.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
 import '../../state/reminders.dart';
-import '../../data/stores/settings_store.dart';
+import '../../ui/colour_names.dart';
+import '../../ui/palette_for.dart';
+import '../../ui/tab_look.dart';
 import '../../domain/calendar.dart';
+import '../../domain/layout_prefs.dart';
+import '../../domain/look.dart';
 import '../../l10n/app_localizations.dart';
 
 String startDayName(Texts texts, StartDay day) =>
@@ -32,58 +37,113 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
     final styles = Theme.of(context).textTheme;
-    final chosen = ref.watch(themeChoiceProvider).value ?? ThemeChoice.system;
+    final tabs = ref.watch(tabLayoutProvider).value ?? const TabLayout();
+    final month = ref.watch(monthLayoutProvider).value ?? const MonthLayout();
+    final entry = ref.watch(quickEntryProvider).value ?? const QuickEntry();
+    final look = ref.watch(lookProvider).value ?? const Look();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    Widget title(String text) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      child: Semantics(
+        header: true,
+        child: Text(text, style: styles.titleMedium),
+      ),
+    );
+    Widget row(
+      String name,
+      VoidCallback onTap, {
+      String? hint,
+      IconData? icon,
+    }) => ListTile(
+      onTap: onTap,
+      leading: icon == null ? null : Icon(icon),
+      title: Text(name, style: styles.bodyLarge),
+      subtitle: hint == null ? null : Text(hint, style: styles.labelMedium),
+      trailing: const Icon(Icons.chevron_right),
+    );
+
     return Scaffold(
       appBar: AppBar(title: Text(texts.settings)),
       body: ListView(
         children: [
-          ListTile(
-            onTap: () => context.push('/settings/month-start'),
-            title: Text(texts.monthStart, style: styles.bodyLarge),
-            subtitle: Text(
-              startDayName(
-                texts,
-                ref.watch(calendarProvider).value?.current ?? const StartDay(1),
-              ),
-              style: styles.labelMedium,
+          title(texts.settingsPages),
+          for (final tab in tabs.others)
+            row(
+              tabName(texts, tab),
+              () => context.push(tabPath(tab)),
+              icon: tabIcon(tab),
             ),
-            trailing: const Icon(Icons.chevron_right),
-          ),
-          ListTile(
-            onTap: () => context.push('/categories'),
-            title: Text(texts.categories, style: styles.bodyLarge),
-            trailing: const Icon(Icons.chevron_right),
-          ),
-          ListTile(
-            onTap: () => context.push('/settings/reminders'),
-            title: Text(texts.reminders, style: styles.bodyLarge),
-            subtitle: Text(
-              !(ref.watch(reminderSettingsProvider).value?.isOn ?? false)
-                  ? texts.lockOff
-                  : ref.watch(reminderStatusProvider).value?.allowed ?? true
-                  ? texts.lockOn
-                  : texts.remindersOnBlocked,
-              style: styles.labelMedium,
+          const Divider(),
+          title(texts.settingsMonths),
+          row(
+            texts.monthStart,
+            () => context.push('/settings/month-start'),
+            hint: startDayName(
+              texts,
+              ref.watch(calendarProvider).value?.current ?? const StartDay(1),
             ),
-            trailing: const Icon(Icons.chevron_right),
           ),
-          ListTile(
-            onTap: () => _afterConfirming(context, ref, '/files'),
-            title: Text(texts.files, style: styles.bodyLarge),
-            subtitle: Text(texts.filesHint, style: styles.labelMedium),
-            trailing: const Icon(Icons.chevron_right),
+          row(texts.categories, () => context.push('/categories')),
+          row(
+            texts.reminders,
+            () => context.push('/settings/reminders'),
+            hint: !(ref.watch(reminderSettingsProvider).value?.isOn ?? false)
+                ? texts.lockOff
+                : ref.watch(reminderStatusProvider).value?.allowed ?? true
+                ? texts.lockOn
+                : texts.remindersOnBlocked,
           ),
           const Divider(),
-          ListTile(
-            onTap: () => _afterConfirming(context, ref, '/settings/lock'),
-            title: Text(texts.appLock, style: styles.bodyLarge),
-            subtitle: Text(
-              (ref.watch(lockProvider).value?.hasLock ?? false)
-                  ? texts.lockOn
-                  : texts.lockOff,
-              style: styles.labelMedium,
-            ),
-            trailing: const Icon(Icons.chevron_right),
+          title(texts.settingsLook),
+          row(
+            texts.look,
+            () => context.push('/settings/look'),
+            hint: [
+              switch (look.mode) {
+                LookMode.system => texts.themeSystem,
+                LookMode.light => texts.themeLight,
+                LookMode.dark => texts.themeDark,
+              },
+              if (look.accent != null)
+                chosenColourName(
+                  texts,
+                  look.accent,
+                  readyAccents,
+                  isDark: isDark,
+                ),
+            ].join(', '),
+          ),
+          row(
+            texts.tabs,
+            () => context.push('/settings/tabs'),
+            hint: [
+              texts.tabMonth,
+              for (final tab in tabs.tabs) tabName(texts, tab),
+            ].join(', '),
+          ),
+          row(
+            texts.monthLayout,
+            () => context.push('/settings/month'),
+            hint: month == const MonthLayout()
+                ? texts.layoutIsUsual
+                : texts.layoutIsOwn,
+          ),
+          row(
+            texts.quickEntry,
+            () => context.push('/settings/adding'),
+            hint: entry.hasSaveButton
+                ? texts.quickEntryButton
+                : texts.quickEntryTap,
+          ),
+          const Divider(),
+          title(texts.settingsPrivacy),
+          row(
+            texts.appLock,
+            () => _afterConfirming(context, ref, '/settings/lock'),
+            hint: (ref.watch(lockProvider).value?.hasLock ?? false)
+                ? texts.lockOn
+                : texts.lockOff,
           ),
           SwitchListTile(
             value: ref.watch(hideAmountsProvider).value ?? false,
@@ -91,37 +151,11 @@ class SettingsScreen extends ConsumerWidget {
             title: Text(texts.hideAmounts, style: styles.bodyLarge),
             subtitle: Text(texts.hideAmountsHint, style: styles.labelMedium),
           ),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-            child: Semantics(
-              header: true,
-              child: Text(texts.theme, style: styles.titleMedium),
-            ),
+          row(
+            texts.files,
+            () => _afterConfirming(context, ref, '/files'),
+            hint: texts.filesHint,
           ),
-          RadioGroup<ThemeChoice>(
-            groupValue: chosen,
-            onChanged: (choice) {
-              if (choice != null) {
-                ref.read(settingsStoreProvider).setTheme(choice);
-              }
-            },
-            child: Column(
-              children: [
-                for (final choice in ThemeChoice.values)
-                  RadioListTile(
-                    value: choice,
-                    title: Text(switch (choice) {
-                      ThemeChoice.system => texts.themeSystem,
-                      ThemeChoice.light => texts.themeLight,
-                      ThemeChoice.dark => texts.themeDark,
-                      ThemeChoice.black => texts.themeBlack,
-                    }, style: styles.bodyLarge),
-                  ),
-              ],
-            ),
-          ),
-          const Divider(),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(texts.privacyNote, style: styles.bodyMedium),

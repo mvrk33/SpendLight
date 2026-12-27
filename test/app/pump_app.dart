@@ -36,6 +36,10 @@ class FakeOpen extends OpenResultNotifier {
   FakeOpen(this.result);
 
   OpenResult result;
+
+  /// As when the app locks itself.
+  void showLocked() => state = const AsyncData(DatabaseLocked());
+
   int freshStarts = 0;
   int erasures = 0;
 
@@ -292,8 +296,17 @@ Future<void> typePin(WidgetTester tester, String pin) async {
 /// Scrolls until [finder] can be tapped, up or down, then taps it.
 Future<void> reachAndTap(WidgetTester tester, Finder finder) async {
   final list = find.byType(Scrollable).hitTestable().first;
+  bool isInSight() {
+    try {
+      return finder.hitTestable().evaluate().isNotEmpty;
+    } on StateError {
+      // The first of something a list has not built yet.
+      return false;
+    }
+  }
+
   for (final step in [-300.0, 300.0]) {
-    for (var i = 0; i < 20 && finder.hitTestable().evaluate().isEmpty; i++) {
+    for (var i = 0; i < 20 && !isInSight(); i++) {
       await tester.drag(list, Offset(0, step), warnIfMissed: false);
       await tester.pumpAndSettle();
     }

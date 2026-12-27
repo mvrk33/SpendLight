@@ -4,12 +4,20 @@ import '../l10n/app_localizations.dart';
 
 /// Digits, an optional decimal key, and delete (`<`).
 class Keypad extends StatelessWidget {
-  const Keypad({required this.decimal, required this.onPress, super.key});
+  const Keypad({
+    required this.decimal,
+    required this.onPress,
+    this.eraseOnLeft = false,
+    super.key,
+  });
 
   final String? decimal;
 
   /// Null while nothing can be typed.
   final ValueChanged<String>? onPress;
+
+  /// For the left thumb.
+  final bool eraseOnLeft;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +34,17 @@ class Keypad extends StatelessWidget {
       ),
     );
 
+    final point = decimal == null
+        ? const Spacer()
+        : key('.', Text(decimal!, style: style));
+    final erase = key(
+      '<',
+      Icon(
+        Icons.backspace_outlined,
+        semanticLabel: Texts.of(context).eraseDigit,
+      ),
+    );
+
     return Column(
       children: [
         for (final row in ['123', '456', '789'])
@@ -37,18 +56,9 @@ class Keypad extends StatelessWidget {
           ),
         Row(
           children: [
-            if (decimal case final sign?)
-              key('.', Text(sign, style: style))
-            else
-              const Spacer(),
+            if (eraseOnLeft) erase else point,
             key('0', Text('0', style: style)),
-            key(
-              '<',
-              Icon(
-                Icons.backspace_outlined,
-                semanticLabel: Texts.of(context).eraseDigit,
-              ),
-            ),
+            if (eraseOnLeft) point else erase,
           ],
         ),
       ],

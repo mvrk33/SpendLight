@@ -2478,12 +2478,6 @@ abstract class Texts {
   /// **'Edit goal'**
   String get goalEdit;
 
-  /// No description provided for @goalMove.
-  ///
-  /// In en, this message translates to:
-  /// **'Change the order'**
-  String get goalMove;
-
   /// No description provided for @moveTop.
   ///
   /// In en, this message translates to:
@@ -3629,6 +3623,618 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'No bills or spending in {month}.'**
   String insightsNoSpending(String month);
+
+  /// No description provided for @tabBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get tabBills;
+
+  /// No description provided for @tabActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get tabActivity;
+
+  /// No description provided for @activityEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get activityEmptyTitle;
+
+  /// No description provided for @activityEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses, paid bills and money for goals from all months appear here.'**
+  String get activityEmptyBody;
+
+  /// No description provided for @billPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid bill'**
+  String get billPaid;
+
+  /// No description provided for @billFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill for {month}'**
+  String billFor(String month);
+
+  /// No description provided for @moveItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {name}'**
+  String moveItem(String name);
+
+  /// No description provided for @movedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: now {position} of {count}'**
+  String movedTo(String name, int position, int count);
+
+  /// No description provided for @tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs'**
+  String get tabs;
+
+  /// No description provided for @tabsShown.
+  ///
+  /// In en, this message translates to:
+  /// **'At the bottom'**
+  String get tabsShown;
+
+  /// No description provided for @tabsMonthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Always comes first'**
+  String get tabsMonthHint;
+
+  /// No description provided for @tabsBillsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fixed expenses'**
+  String get tabsBillsHint;
+
+  /// No description provided for @tabsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {name} out'**
+  String tabsRemove(String name);
+
+  /// No description provided for @tabsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name}'**
+  String tabsAdd(String name);
+
+  /// No description provided for @tabsOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Not at the bottom'**
+  String get tabsOthers;
+
+  /// No description provided for @tabsOthersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still open these from Settings.'**
+  String get tabsOthersHint;
+
+  /// No description provided for @tabsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Three fit beside Month. Take one out to add another. You can always open these from Settings.'**
+  String get tabsFull;
+
+  /// No description provided for @layoutUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the usual layout'**
+  String get layoutUsual;
+
+  /// No description provided for @layoutReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the usual layout'**
+  String get layoutReset;
+
+  /// No description provided for @layoutIsUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'The usual layout'**
+  String get layoutIsUsual;
+
+  /// No description provided for @layoutIsOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own layout'**
+  String get layoutIsOwn;
+
+  /// No description provided for @monthLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Month screen'**
+  String get monthLayout;
+
+  /// No description provided for @arrangePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange this page'**
+  String get arrangePage;
+
+  /// No description provided for @sectionTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to spend, and anything to decide'**
+  String get sectionTop;
+
+  /// No description provided for @sectionTopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Always at the top'**
+  String get sectionTopHint;
+
+  /// No description provided for @sectionGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Money for goals'**
+  String get sectionGoals;
+
+  /// No description provided for @sectionGoalsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows while this month\'s part is not set aside'**
+  String get sectionGoalsHint;
+
+  /// No description provided for @sectionBillsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The next bills to pay'**
+  String get sectionBillsHint;
+
+  /// No description provided for @sectionLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits'**
+  String get sectionLimits;
+
+  /// No description provided for @sectionLimitsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you used of each limit'**
+  String get sectionLimitsHint;
+
+  /// No description provided for @sectionSpendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you logged this month'**
+  String get sectionSpendingHint;
+
+  /// No description provided for @limitsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No limits yet.'**
+  String get limitsNone;
+
+  /// No description provided for @showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String showAll(int count);
+
+  /// No description provided for @seeAllActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'See all activity'**
+  String get seeAllActivity;
+
+  /// No description provided for @quickEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding expenses'**
+  String get quickEntry;
+
+  /// No description provided for @quickEntrySaving.
+  ///
+  /// In en, this message translates to:
+  /// **'To save an expense'**
+  String get quickEntrySaving;
+
+  /// No description provided for @quickEntryTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a category'**
+  String get quickEntryTap;
+
+  /// No description provided for @quickEntryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a Save button'**
+  String get quickEntryButton;
+
+  /// No description provided for @quickEntryColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'How many side by side'**
+  String get quickEntryColumns;
+
+  /// No description provided for @quickEntryTwoFit.
+  ///
+  /// In en, this message translates to:
+  /// **'With your text size, two categories fit side by side.'**
+  String get quickEntryTwoFit;
+
+  /// No description provided for @quickEntryOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Change their order'**
+  String get quickEntryOrder;
+
+  /// No description provided for @quickEntryFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields'**
+  String get quickEntryFields;
+
+  /// No description provided for @quickEntryFieldsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A hidden field is behind More, and shows by itself when it matters.'**
+  String get quickEntryFieldsHint;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @payFromGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay from a goal'**
+  String get payFromGoal;
+
+  /// No description provided for @quickEntryHand.
+  ///
+  /// In en, this message translates to:
+  /// **'One hand'**
+  String get quickEntryHand;
+
+  /// No description provided for @leftHanded.
+  ///
+  /// In en, this message translates to:
+  /// **'For the left hand'**
+  String get leftHanded;
+
+  /// No description provided for @leftHandedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts Add and the erase key on the left'**
+  String get leftHandedHint;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @pickCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category'**
+  String get pickCategory;
+
+  /// No description provided for @settingsPages.
+  ///
+  /// In en, this message translates to:
+  /// **'More pages'**
+  String get settingsPages;
+
+  /// No description provided for @settingsMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Your months'**
+  String get settingsMonths;
+
+  /// No description provided for @settingsLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look and layout'**
+  String get settingsLook;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and data'**
+  String get settingsPrivacy;
+
+  /// No description provided for @look.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme and colours'**
+  String get look;
+
+  /// No description provided for @themeBlackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In the dark, the page is fully black. This saves battery on some screens.'**
+  String get themeBlackHint;
+
+  /// No description provided for @strongText.
+  ///
+  /// In en, this message translates to:
+  /// **'Stronger text'**
+  String get strongText;
+
+  /// No description provided for @strongTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes small grey text easier to read'**
+  String get strongTextHint;
+
+  /// No description provided for @accent.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons and selections'**
+  String get accent;
+
+  /// No description provided for @backgrounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get backgrounds;
+
+  /// No description provided for @backgroundsBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'With true black, the page stays black in the dark. This colours sheets and lines.'**
+  String get backgroundsBlack;
+
+  /// No description provided for @colourOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own'**
+  String get colourOwn;
+
+  /// No description provided for @coloursOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the original colours'**
+  String get coloursOriginal;
+
+  /// No description provided for @coloursChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours changed'**
+  String get coloursChanged;
+
+  /// No description provided for @colourInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink'**
+  String get colourInk;
+
+  /// No description provided for @colourTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get colourTeal;
+
+  /// No description provided for @colourSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky'**
+  String get colourSky;
+
+  /// No description provided for @colourViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get colourViolet;
+
+  /// No description provided for @colourPlum.
+  ///
+  /// In en, this message translates to:
+  /// **'Plum'**
+  String get colourPlum;
+
+  /// No description provided for @colourLeaf.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaf'**
+  String get colourLeaf;
+
+  /// No description provided for @colourClay.
+  ///
+  /// In en, this message translates to:
+  /// **'Clay'**
+  String get colourClay;
+
+  /// No description provided for @colourLamplight.
+  ///
+  /// In en, this message translates to:
+  /// **'Lamplight'**
+  String get colourLamplight;
+
+  /// No description provided for @colourGrey.
+  ///
+  /// In en, this message translates to:
+  /// **'Grey'**
+  String get colourGrey;
+
+  /// No description provided for @colourPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get colourPaper;
+
+  /// No description provided for @colourSage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sage'**
+  String get colourSage;
+
+  /// No description provided for @colourLilac.
+  ///
+  /// In en, this message translates to:
+  /// **'Lilac'**
+  String get colourLilac;
+
+  /// No description provided for @colourRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get colourRose;
+
+  /// No description provided for @hueBrown.
+  ///
+  /// In en, this message translates to:
+  /// **'Brown'**
+  String get hueBrown;
+
+  /// No description provided for @hueOlive.
+  ///
+  /// In en, this message translates to:
+  /// **'Olive'**
+  String get hueOlive;
+
+  /// No description provided for @huePink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get huePink;
+
+  /// No description provided for @hueRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get hueRed;
+
+  /// No description provided for @hueOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get hueOrange;
+
+  /// No description provided for @hueYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get hueYellow;
+
+  /// No description provided for @hueLime.
+  ///
+  /// In en, this message translates to:
+  /// **'Lime'**
+  String get hueLime;
+
+  /// No description provided for @hueGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get hueGreen;
+
+  /// No description provided for @hueTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get hueTeal;
+
+  /// No description provided for @hueSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky blue'**
+  String get hueSky;
+
+  /// No description provided for @hueBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get hueBlue;
+
+  /// No description provided for @hueViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get hueViolet;
+
+  /// No description provided for @huePurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get huePurple;
+
+  /// No description provided for @hueGreyish.
+  ///
+  /// In en, this message translates to:
+  /// **'Greyish {name}'**
+  String hueGreyish(String name);
+
+  /// No description provided for @colourHue.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour: {name}'**
+  String colourHue(String name);
+
+  /// No description provided for @colourStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength: {percent}%'**
+  String colourStrength(int percent);
+
+  /// No description provided for @colourCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour code'**
+  String get colourCode;
+
+  /// No description provided for @colourCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you have one, such as 2F6B5E'**
+  String get colourCodeHint;
+
+  /// No description provided for @colourCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 6 letters and numbers, such as 2F6B5E'**
+  String get colourCodeWrong;
+
+  /// No description provided for @colourShownAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown as {light} in light and {dark} in dark, so that everything can be read.'**
+  String colourShownAs(String light, String dark);
+
+  /// No description provided for @colourLikeAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'That is too close to the colour for money you still have. Using the nearest one that works.'**
+  String get colourLikeAvailable;
+
+  /// No description provided for @colourLikeOver.
+  ///
+  /// In en, this message translates to:
+  /// **'That is too close to the colour for going over. Using the nearest one that works.'**
+  String get colourLikeOver;
+
+  /// No description provided for @colourPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Example of how the app will look'**
+  String get colourPreview;
+
+  /// No description provided for @colourExample.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how text and buttons look.'**
+  String get colourExample;
+
+  /// No description provided for @backgroundShownAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown as {light} in light and {dark} in dark. A page is always very light or very dark.'**
+  String backgroundShownAs(String light, String dark);
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

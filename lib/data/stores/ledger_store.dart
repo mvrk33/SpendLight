@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
@@ -10,6 +9,7 @@ import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
 import '../../domain/reminder_plan.dart';
 import '../db/app_database.dart';
+import '../db/reloading.dart';
 import '../db/tables.dart' show nowMillis;
 import 'goal_store.dart';
 import 'settings_store.dart';
@@ -1415,6 +1415,14 @@ class LedgerStore {
     _db.entries,
   )..where((e) => e.id.equals(id) & e.deletedAt.isNull())).getSingleOrNull();
 
+  /// The days of a month that something is saved in.
+  Future<Period> periodOf(String monthId) async {
+    final month = await (_db.select(
+      _db.budgetMonths,
+    )..where((m) => m.id.equals(monthId))).getSingle();
+    return Period(month.startDay, month.endDay);
+  }
+
   Future<FixedItemRow?> fixedItem(String id) => (_db.select(
     _db.fixedItems,
   )..where((i) => i.id.equals(id) & i.deletedAt.isNull())).getSingleOrNull();
@@ -1734,53 +1742,8 @@ class LedgerStore {
         mode: InsertMode.insertOrIgnore,
       );
 
-  /// Loads now and again after every change to [tables].
   Stream<T> _reload<T>(
     List<ResultSetImplementation<Table, Object?>> tables,
     Future<T> Function() load,
-  ) {
-    late final StreamController<T> controller;
-    StreamSubscription<Object?>? updates;
-    var running = false;
-    var again = false;
-    var missed = false;
-
-    Future<void> run() async {
-      if (running) {
-        // A change during a load means the result may already be old.
-        again = true;
-        return;
-      }
-      running = true;
-      do {
-        again = false;
-        try {
-          final value = await load();
-          if (!controller.isClosed && !again) controller.add(value);
-        } catch (e, stack) {
-          if (!controller.isClosed) controller.addError(e, stack);
-        }
-      } while (again && !controller.isClosed);
-      running = false;
-    }
-
-    controller = StreamController<T>(
-      onListen: () {
-        // Listening before the first load, so no change can slip in between.
-        updates = _db
-            .tableUpdates(TableUpdateQuery.onAllTables(tables))
-            .listen((_) => controller.isPaused ? missed = true : run());
-        run();
-      },
-      // A page behind another one looks again when it comes back, not after
-      // every change meanwhile.
-      onResume: () {
-        if (!missed) return;
-        missed = false;
-        run();
-      },
-      onCancel: () => updates?.cancel(),
-    );
-    return controller.stream;
-  }
+  ) => reloading(_db, tables, load);
 }

@@ -4,6 +4,7 @@ import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/look.dart';
 import 'package:spendlight/domain/copy_plan.dart';
 import 'package:spendlight/domain/models.dart';
 
@@ -19,7 +20,9 @@ Future<void> fillSample(AppDatabase db) async {
   final april = calendar.before(may);
   await settings.setCurrency('INR');
   await settings.setCalendar(calendar);
-  await settings.setTheme(ThemeChoice.black);
+  await settings.changeLook(
+    (_) => const Look(mode: LookMode.dark, trueBlack: true),
+  );
   await settings.markSetUp();
   await store.setSalary(6000000, period: april, onlyThisMonth: false);
   await store.setSalary(6500050, period: may, onlyThisMonth: true);

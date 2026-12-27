@@ -6,15 +6,20 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db/app_database.dart';
 import '../../data/stores/ledger_store.dart';
 import '../../domain/calendar.dart';
+import '../../domain/layout_prefs.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
+import '../../state/layout.dart';
+import '../../state/limits.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/beam.dart';
 import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
+import '../../ui/limit_tile.dart';
+import '../../ui/log_tile.dart';
 import '../../ui/money_format.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
@@ -72,21 +77,38 @@ class MonthScreen extends ConsumerWidget {
   }
 }
 
-class _MonthBody extends ConsumerWidget {
+class _MonthBody extends ConsumerStatefulWidget {
   const _MonthBody({required this.data});
 
   final MonthData data;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MonthBody> createState() => _MonthBodyState();
+}
+
+class _MonthBodyState extends ConsumerState<_MonthBody> {
+  /// Entries shown while something else follows below them.
+  static const _few = 10;
+
+  /// The month whose entries are all shown. Another one starts folded.
+  Period? _unfolded;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = widget.data;
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
     final today = ref.watch(todayProvider);
     final format = ref.watch(moneyFormatProvider);
+    final layout = ref.watch(monthLayoutProvider).value;
+    // It would only jump into place a moment later.
+    if (layout == null) return const SizedBox.shrink();
     final summary = data.summary(today);
+    final isNow = data.period.contains(today);
+    final sections = layout.shown;
 
     return CustomScrollView(
       slivers: [
+        // What is left, and whatever needs a decision, can not be hidden.
         SliverToBoxAdapter(
           child: data.needsSetup
               ? _SetupPrompt(data: data, summary: summary, format: format)
@@ -102,67 +124,202 @@ class _MonthBody extends ConsumerWidget {
           declinedOn: ref.watch(checkDeclinedProvider).value,
         ))
           SliverToBoxAdapter(child: _CheckOffer(today: today)),
-        if (!data.needsSetup)
+        if (!data.needsSetup) ...[
           if (data.undecidedCarry(today) case final left?)
             SliverToBoxAdapter(
               child: _CarryRow(data: data, left: left, format: format),
             ),
-        if (!data.needsSetup && data.period.contains(today))
-          SliverToBoxAdapter(
-            child: _GoalRow(data: data, summary: summary, format: format),
-          ),
-        const SliverToBoxAdapter(child: Divider()),
-        SliverToBoxAdapter(
-          child: _FixedSection(data: data, summary: summary, format: format),
-        ),
-        const SliverToBoxAdapter(child: Divider()),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-            child: Semantics(
-              header: true,
-              child: Text(texts.spending, style: styles.titleMedium),
+          if (isNow)
+            SliverToBoxAdapter(
+              child: _CoverRow(data: data, summary: summary),
             ),
-          ),
-        ),
-        if (data.entries.isEmpty)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-              child: Text(texts.spendingNone, style: styles.bodyMedium),
-            ),
-          ),
-        SliverList.builder(
-          itemCount: data.entries.length,
-          itemBuilder: (context, index) {
-            final entry = data.entries[index];
-            final startsDay =
-                index == 0 || data.entries[index - 1].day != entry.day;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (startsDay)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: Text(
-                      dayName(context, entry.day, today),
-                      style: styles.labelMedium,
-                    ),
+        ],
+        for (final (index, section) in sections.indexed)
+          ...switch (section) {
+            MonthSection.goals => [
+              if (!data.needsSetup && isNow)
+                SliverToBoxAdapter(
+                  child: _SetAsideRow(
+                    data: data,
+                    summary: summary,
+                    format: format,
+                    hasDivider: index > 0,
                   ),
-                _EntryTile(
-                  entry: entry,
-                  category: data.categories[entry.categoryId],
-                  cameBack: data.cameBack[entry.id] ?? 0,
+                ),
+            ],
+            MonthSection.bills => [
+              const SliverToBoxAdapter(child: Divider()),
+              SliverToBoxAdapter(
+                child: _FixedSection(
+                  data: data,
+                  summary: summary,
                   format: format,
                 ),
-              ],
-            );
+              ),
+            ],
+            MonthSection.limits => [
+              if (!data.needsSetup)
+                SliverToBoxAdapter(
+                  child: _LimitsSection(
+                    data: data,
+                    summary: summary,
+                    format: format,
+                    isNow: isNow,
+                  ),
+                ),
+            ],
+            MonthSection.spending => _spending(
+              isLast: index == sections.length - 1,
+              today: today,
+              format: format,
+            ),
           },
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 24),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => context.push('/settings/month'),
+                child: Text(texts.arrangePage),
+              ),
+            ),
+          ),
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],
     );
   }
+
+  List<Widget> _spending({
+    required bool isLast,
+    required Day today,
+    required MoneyFormat format,
+  }) {
+    final data = widget.data;
+    final texts = Texts.of(context);
+    final styles = Theme.of(context).textTheme;
+    final entries = data.entries;
+    final isFolded =
+        !isLast && entries.length > _few && _unfolded != data.period;
+    return [
+      const SliverToBoxAdapter(child: Divider()),
+      SliverToBoxAdapter(
+        child: _SectionHeader(
+          title: texts.spending,
+          button: texts.seeAll,
+          // "See all" alone would not say what, next to the one for bills.
+          label: texts.seeAllActivity,
+          onPressed: () => context.push('/activity'),
+        ),
+      ),
+      if (entries.isEmpty)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            child: Text(texts.spendingNone, style: styles.bodyMedium),
+          ),
+        ),
+      SliverList.builder(
+        itemCount: isFolded ? _few : entries.length,
+        itemBuilder: (context, index) {
+          final entry = entries[index];
+          final startsDay = index == 0 || entries[index - 1].day != entry.day;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (startsDay)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Text(
+                    dayName(context, entry.day, today),
+                    style: styles.labelMedium,
+                  ),
+                ),
+              _entryTile(entry, format),
+            ],
+          );
+        },
+      ),
+      if (isFolded)
+        SliverToBoxAdapter(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: TextButton(
+                onPressed: () => setState(() => _unfolded = data.period),
+                child: Text(texts.showAll(entries.length)),
+              ),
+            ),
+          ),
+        ),
+    ];
+  }
+
+  Widget _entryTile(EntryRow entry, MoneyFormat format) {
+    final category = widget.data.categories[entry.categoryId];
+    return LogTile(
+      kind: switch (entry.kind) {
+        EntryKind.expense => LogKind.expense,
+        EntryKind.moneyBack => LogKind.moneyBack,
+        EntryKind.income => LogKind.income,
+      },
+      text: entry.note,
+      amount: entry.amount,
+      format: format,
+      category: categoryName(
+        Texts.of(context),
+        name: category?.name,
+        builtIn: category?.builtIn,
+      ),
+      icon: categoryIcon(icon: category?.icon, builtIn: category?.builtIn),
+      fromGoal: entry.fromGoal,
+      cameBack: widget.data.cameBack[entry.id] ?? 0,
+      onTap: () => context.push(switch (entry.kind) {
+        EntryKind.expense => '/entry/${entry.id}',
+        EntryKind.moneyBack => '/back/${entry.id}',
+        EntryKind.income => '/income/${entry.id}',
+      }),
+    );
+  }
+}
+
+/// The title of a section with a button that opens all of it.
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({
+    required this.title,
+    required this.button,
+    required this.onPressed,
+    this.label,
+  });
+
+  final String title;
+  final String button;
+  final String? label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+    // Large text moves the button to its own line.
+    child: SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+          ),
+          TextButton(
+            onPressed: onPressed,
+            child: Text(button, semanticsLabel: label),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Headline extends StatelessWidget {
@@ -390,37 +547,136 @@ class _CarryRow extends StatelessWidget {
   }
 }
 
-/// What there is to do for goals: set this month's part aside, or take some
-/// back when more was spent than planned.
-class _GoalRow extends ConsumerWidget {
-  const _GoalRow({
+/// Offers money from a goal when more was spent than planned. This is the only
+/// place that does, so it always shows.
+class _CoverRow extends ConsumerWidget {
+  const _CoverRow({required this.data, required this.summary});
+
+  final MonthData data;
+  final MonthSummary summary;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!summary.hasSalary || !summary.isOver) return const SizedBox.shrink();
+    final goals = ref.watch(goalsProvider(data.period)).value ?? const [];
+    if (!goals.any((g) => g.balance > 0)) return const SizedBox.shrink();
+    return ListTile(
+      onTap: () => context.push('/goals/take'),
+      title: Text(
+        Texts.of(context).goalCover,
+        style: Theme.of(context).textTheme.bodyLarge,
+      ),
+      trailing: const Icon(Icons.chevron_right),
+    );
+  }
+}
+
+/// This month's part for goals, until it is set aside.
+class _SetAsideRow extends ConsumerWidget {
+  const _SetAsideRow({
     required this.data,
     required this.summary,
     required this.format,
+    required this.hasDivider,
   });
 
   final MonthData data;
   final MonthSummary summary;
   final MoneyFormat format;
 
+  /// Without one it would look like part of the list above it.
+  final bool hasDivider;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
-    final goals = ref.watch(goalsProvider(data.period)).value;
-    if (goals == null || !summary.hasSalary) return const SizedBox.shrink();
+    if (!summary.hasSalary) return const SizedBox.shrink();
     final suggested = ref.watch(goalPlanProvider(data.period))?.suggested ?? 0;
-    final (path, text) = summary.isOver && goals.any((g) => g.balance > 0)
-        ? ('/goals/take', texts.goalCover)
-        // Setting more aside than is left would only make the month go over.
-        : suggested > 0 && suggested <= summary.left
-        ? ('/goals/set-aside', texts.goalsWaiting(format(suggested)))
-        : (null, '');
-    if (path == null) return const SizedBox.shrink();
-    return ListTile(
-      onTap: () => context.push(path),
-      title: Text(text, style: styles.bodyLarge),
-      trailing: const Icon(Icons.chevron_right),
+    // Setting more aside than is left would only make the month go over.
+    if (suggested <= 0 || suggested > summary.left) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      children: [
+        if (hasDivider) const Divider(),
+        ListTile(
+          onTap: () => context.push('/goals/set-aside'),
+          title: Text(
+            Texts.of(context).goalsWaiting(format(suggested)),
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          trailing: const Icon(Icons.chevron_right),
+        ),
+      ],
+    );
+  }
+}
+
+/// The limits that are set. Off until chosen, because Plan has them as well.
+class _LimitsSection extends StatelessWidget {
+  const _LimitsSection({
+    required this.data,
+    required this.summary,
+    required this.format,
+    required this.isNow,
+  });
+
+  final MonthData data;
+  final MonthSummary summary;
+  final MoneyFormat format;
+
+  /// Limits are set from the month in progress on, so only there can they be
+  /// changed.
+  final bool isNow;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final lines = [
+      for (final line in limitLines(texts, data, summary))
+        if (line.limit != null) line,
+    ];
+    if (lines.isEmpty && !isNow) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(),
+        _SectionHeader(
+          title: texts.sectionLimits,
+          button: texts.tabPlan,
+          onPressed: () => context.push('/plan'),
+        ),
+        if (lines.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 4, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  texts.limitsNone,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                TextButton(
+                  onPressed: () => context.push('/budget'),
+                  child: Text(texts.budgetSet),
+                ),
+              ],
+            ),
+          ),
+        for (final line in lines)
+          LimitTile(
+            name: line.name,
+            amount: line.amount,
+            limit: line.limit,
+            part: line.part,
+            canBeOver: line.canBeOver,
+            format: format,
+            onTap: !isNow
+                ? null
+                : line.categoryId == null
+                ? () => context.push('/budget')
+                : () => context.push('/budget/category/${line.categoryId}'),
+          ),
+      ],
     );
   }
 }
@@ -552,85 +808,6 @@ class _FixedSectionState extends ConsumerState<_FixedSection> {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _EntryTile extends StatelessWidget {
-  const _EntryTile({
-    required this.entry,
-    required this.category,
-    required this.cameBack,
-    required this.format,
-  });
-
-  final EntryRow entry;
-  final CategoryRow? category;
-
-  /// How much of this expense came back, in any month.
-  final int cameBack;
-  final MoneyFormat format;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
-    if (entry.kind == EntryKind.income) {
-      return ListTile(
-        onTap: () => context.push('/income/${entry.id}'),
-        leading: Icon(
-          Icons.south_west_outlined,
-          color: Palette.of(context).muted,
-        ),
-        title: Text(
-          entry.note.isEmpty ? texts.extraIncome : entry.note,
-          style: styles.bodyLarge,
-        ),
-        subtitle: entry.note.isEmpty
-            ? null
-            : Text(texts.extraIncome, style: styles.labelMedium),
-        trailing: Text('+${format(entry.amount)}', style: _amountStyle(styles)),
-      );
-    }
-    final name = categoryName(
-      texts,
-      name: category?.name,
-      builtIn: category?.builtIn,
-    );
-    if (entry.kind == EntryKind.moneyBack) {
-      return ListTile(
-        onTap: () => context.push('/back/${entry.id}'),
-        leading: Icon(Icons.undo_outlined, color: Palette.of(context).muted),
-        title: Text(texts.moneyBack, style: styles.bodyLarge),
-        subtitle: Text(
-          [
-            entry.note.isEmpty ? name : entry.note,
-            if (entry.fromGoal > 0) texts.intoGoal(format(entry.fromGoal)),
-          ].join(', '),
-          style: styles.labelMedium,
-        ),
-        trailing: Text('+${format(entry.amount)}', style: _amountStyle(styles)),
-      );
-    }
-    final details = [
-      if (entry.note.isNotEmpty) name,
-      if (entry.fromGoal > 0) texts.fromGoal(format(entry.fromGoal)),
-      if (cameBack > 0) texts.cameBack(format(cameBack)),
-    ].join(', ');
-    return ListTile(
-      onTap: () => context.push('/entry/${entry.id}'),
-      leading: Icon(
-        categoryIcon(icon: category?.icon, builtIn: category?.builtIn),
-        color: Palette.of(context).muted,
-      ),
-      title: Text(
-        entry.note.isEmpty ? name : entry.note,
-        style: styles.bodyLarge,
-      ),
-      subtitle: details.isEmpty
-          ? null
-          : Text(details, style: styles.labelMedium),
-      trailing: Text(format(entry.amount), style: _amountStyle(styles)),
     );
   }
 }

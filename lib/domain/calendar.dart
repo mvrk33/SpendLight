@@ -239,6 +239,12 @@ final class MonthCalendar {
         : regular;
   }
 
+  /// The month with this [Period.id].
+  Period withId(String id) {
+    final [year, month] = id.split('-').map(int.parse).toList();
+    return containing(Day.clamped(year, month, 31));
+  }
+
   Period after(Period period) => containing(period.end);
 
   Period before(Period period) => containing(period.start.addDays(-1));

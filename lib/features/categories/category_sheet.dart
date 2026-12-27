@@ -169,6 +169,12 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
               if (!unsortedCategories.contains(category?.builtIn))
                 SegmentedButton<Bucket>(
                   showSelectedIcon: false,
+                  // Not in the accent, which could look like the colour of the
+                  // other group.
+                  style: SegmentedButton.styleFrom(
+                    selectedBackgroundColor: palette.ink,
+                    selectedForegroundColor: palette.background,
+                  ),
                   segments: [
                     ButtonSegment(value: Bucket.need, label: Text(texts.need)),
                     ButtonSegment(value: Bucket.want, label: Text(texts.want)),
@@ -188,7 +194,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
                         side: BorderSide(
                           width: 1.5,
                           color: key == _icon
-                              ? palette.ink
+                              ? palette.accent
                               : Colors.transparent,
                         ),
                       ),

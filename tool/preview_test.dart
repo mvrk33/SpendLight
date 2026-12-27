@@ -154,7 +154,7 @@ void main() {
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('See all'));
+      await tester.tap(find.text('See all').first);
       await tester.pumpAndSettle();
       await shoot('4-bills');
       await tester.pageBack();
@@ -249,7 +249,32 @@ void main() {
       await shoot('18-insights-trend');
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Bill reminders'));
+      await shoot('20-settings');
+      for (final (page, name) in [
+        ('Theme and colours', '21-look'),
+        ('Tabs', '23-tabs'),
+        ('Month screen', '24-month-layout'),
+        ('Adding expenses', '25-adding'),
+        ('Activity', '26-activity'),
+      ]) {
+        await reachAndTap(tester, find.text(page));
+        await shoot(name);
+        if (name == '21-look') {
+          await tester.tap(find.text('Teal'));
+          await tester.tap(find.text('Paper'));
+          await tester.pumpAndSettle();
+          await shoot('21-look-teal');
+          await tester.tap(find.text('Your own').first);
+          await tester.pumpAndSettle();
+          await shoot('22-colour');
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+          await reachAndTap(tester, find.text('Back to the original colours'));
+        }
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
+      await reachAndTap(tester, find.text('Bill reminders'));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(Switch).first);
       await tester.pumpAndSettle();
@@ -281,7 +306,7 @@ void main() {
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
       await shoot('8-settings');
-      await tester.tap(find.text('Categories'));
+      await reachAndTap(tester, find.text('Categories'));
       await tester.pumpAndSettle();
       await shoot('9-categories');
     });

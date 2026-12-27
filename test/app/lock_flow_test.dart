@@ -252,7 +252,7 @@ void main() {
     await open(tester);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Hide amounts'));
+    await reachAndTap(tester, find.text('Hide amounts'));
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
