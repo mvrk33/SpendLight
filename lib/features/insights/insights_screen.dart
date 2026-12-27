@@ -234,7 +234,8 @@ class _Total extends StatelessWidget {
                   : isGoingOn
                   ? texts.insightsSoFar(shortName)
                   : texts.insightsWhole(name),
-              style: styles.label,
+              // Without a number below it, the sentence is the main thing.
+              style: hasAmount ? styles.label : styles.section,
             ),
           ),
         ),
@@ -262,6 +263,8 @@ class _Hidden extends ConsumerWidget {
     padding: const EdgeInsets.all(22),
     child: Column(
       children: [
+        // As wide as the other cards.
+        const SizedBox(width: double.infinity),
         const IconTile.category(AppIcon.eye),
         const SizedBox(height: 12),
         Text(

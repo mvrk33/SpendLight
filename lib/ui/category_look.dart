@@ -19,6 +19,8 @@ String categoryName(Texts texts, {String? name, String? builtIn}) =>
       'loans' => texts.categoryLoans,
       'cash' => texts.categoryCash,
       'cardBill' => texts.categoryCardBill,
+      // Not the category Other, which people choose on purpose.
+      null => texts.noCategory,
       _ => texts.categoryOther,
     };
 

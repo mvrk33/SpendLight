@@ -155,6 +155,42 @@ void main() {
     expect(find.text('Fixed expenses'), findsOneWidget);
   });
 
+  testWidgets('a month with nothing in it says so', (tester) async {
+    await rent(calendar.before(march));
+    await rent(april);
+    await open(tester);
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing entered for March 2027.'), findsOneWidget);
+    expect(find.byType(MoneyBlocks), findsNothing);
+    expect(find.byType(SixMonths), findsOneWidget);
+  });
+
+  testWidgets('a category says when its bills are due', (tester) async {
+    for (final day in [10, 15]) {
+      await store.addFixed(
+        period: april,
+        calendar: calendar,
+        name: 'Bill $day',
+        planned: 100000,
+        categoryId: 'builtin-utilities',
+        dueDay: day,
+      );
+    }
+    // Without a note there is only the day to tell it by.
+    await store.addEntry(
+      amount: 5000,
+      day: Day(2027, 4, 9),
+      calendar: calendar,
+      categoryId: 'builtin-utilities',
+    );
+    await open(tester);
+    await tapText(tester, 'Utilities');
+    expect(find.text('Was due Apr 10'), findsOneWidget);
+    expect(find.text('Due Apr 15'), findsOneWidget);
+    expect(find.text('Apr 9'), findsOneWidget);
+  });
+
   testWidgets('one month alone is no trend and no comparison', (tester) async {
     await rent(april);
     await spend(90000, Day(2027, 4, 2));
@@ -192,7 +228,7 @@ void main() {
     await scroll(tester, 3000);
     expect(find.text('91%'), findsNothing);
     await tester.scrollUntilVisible(
-      find.text('₹900, March: ₹700'),
+      find.text('March: ₹700'),
       200,
       scrollable: find
           .descendant(

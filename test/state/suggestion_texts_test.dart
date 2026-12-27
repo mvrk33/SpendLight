@@ -488,7 +488,7 @@ void main() {
       text: ' petorl ',
       today: testToday,
     );
-    expect(said(0), 'Nothing found for petorl');
+    expect(said(0), 'Nothing found for “petorl”');
     expect(said(1), '1 found');
     expect(
       said(14, last: Day(2027, 4, 12)),

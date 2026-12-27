@@ -2120,7 +2120,7 @@ class TextsEn extends Texts {
 
   @override
   String insightsNothing(String month) {
-    return 'Nothing to show for $month yet.';
+    return 'Nothing entered for $month.';
   }
 
   @override
@@ -2176,11 +2176,6 @@ class TextsEn extends Texts {
       one: 'First day of $month',
     );
     return '$_temp0';
-  }
-
-  @override
-  String paceBoth(String amount, String month, String before) {
-    return '$amount, $month: $before';
   }
 
   @override
@@ -3218,7 +3213,7 @@ class TextsEn extends Texts {
   String get search => 'Search';
 
   @override
-  String get searchHint => 'Search a note, category, bill or amount';
+  String get searchHint => 'Search notes, bills or amounts';
 
   @override
   String get searchOften => 'Often';
@@ -3246,7 +3241,7 @@ class TextsEn extends Texts {
 
   @override
   String searchNothing(String text) {
-    return 'Nothing found for $text';
+    return 'Nothing found for “$text”';
   }
 
   @override

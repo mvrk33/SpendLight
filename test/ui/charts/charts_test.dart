@@ -4,6 +4,7 @@ import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/ui/limit_bar.dart';
 import 'package:spendlight/ui/charts/plan_blocks.dart';
 import 'package:spendlight/ui/charts/chart_parts.dart';
+import 'package:spendlight/ui/charts/money_blocks.dart';
 import 'package:spendlight/ui/drawing.dart';
 import 'package:spendlight/ui/money_tint.dart';
 import 'package:spendlight/ui/icons.dart';
@@ -157,6 +158,30 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('put the rest last, however much it is', (tester) async {
+      setSize(tester, 390, 800);
+      await tester.pumpWidget(
+        chartPage(
+          card(
+            blocks(
+              monthOf(
+                april,
+                entries: [
+                  for (final (i, id) in order.indexed)
+                    spend(100000 - i * 1000, april.start, category: id),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      double bottomOf(Finder text) => tester
+          .getRect(find.ancestor(of: text, matching: find.byType(InkWell)))
+          .bottom;
+      final end = tester.getRect(find.byType(MoneyBlocks)).bottom;
+      expect(bottomOf(find.textContaining(' more')), closeTo(end, 1));
+    });
+
     testWidgets('are said in full', (tester) async {
       final handle = tester.ensureSemantics();
       setSize(tester, 390, 800);
@@ -284,7 +309,7 @@ void main() {
         chartPage(card(dayByDay(aprilMonth, marchMonth)), textSize: 2),
       );
       expect(find.text('First 7 days of April'), findsOneWidget);
-      expect(find.text('₹2,450, March: ₹2,130'), findsOneWidget);
+      expect(find.text('March: ₹2,130'), findsOneWidget);
     });
   });
 

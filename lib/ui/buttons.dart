@@ -123,7 +123,7 @@ class PillButton extends StatelessWidget {
       style = style.copyWith(
         minimumSize: const WidgetStatePropertyAll(Size(48, 38)),
         padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 11),
+          EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         ),
         textStyle: WidgetStatePropertyAll(
           TextStyles.of(context).smallButton.copyWith(fontSize: 14.5),

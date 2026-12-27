@@ -353,7 +353,10 @@ ButtonStyle tonalButton(BuildContext context) {
   return _coloured(
     const ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(48, 40)),
-      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
+      // The space above and below only shows with large text.
+      padding: WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      ),
       tapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
     ),

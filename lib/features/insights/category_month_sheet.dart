@@ -36,7 +36,8 @@ class CategoryMonthSheet extends ConsumerWidget {
     final format = ref.watch(moneyFormatProvider);
     final month = shown.month;
     final category = month.categories[categoryId];
-    final summary = month.summary(ref.watch(todayProvider));
+    final today = ref.watch(todayProvider);
+    final summary = month.summary(today);
     final open = summary.openByCategory[categoryId] ?? 0;
     final bills = [
       for (final bill in month.fixed)
@@ -77,7 +78,13 @@ class CategoryMonthSheet extends ConsumerWidget {
           switch (bill.status) {
             FixedStatus.paid => texts.paid,
             FixedStatus.skipped => texts.skipped,
-            FixedStatus.open => texts.statusOpen,
+            FixedStatus.open => switch (bill.dueDate) {
+              null => texts.statusOpen,
+              final due when due < today => texts.wasDue(
+                shortDate(context, due),
+              ),
+              final due => texts.dueOn(shortDate(context, due)),
+            },
           },
           if (bill.fromGoal > 0 && !isSkipped)
             texts.fromGoal(format(min(bill.fromGoal, amount))),
@@ -90,20 +97,24 @@ class CategoryMonthSheet extends ConsumerWidget {
 
     Widget entryRow(EntryRow entry) {
       final cameBack = entry.kind == EntryKind.moneyBack;
+      final day = shortDate(context, entry.day);
+      final hasName = cameBack || entry.note.isNotEmpty;
+      final details = [
+        if (hasName) day,
+        if (entry.fromGoal > 0)
+          cameBack
+              ? texts.intoGoal(format(entry.fromGoal))
+              : texts.fromGoal(format(entry.fromGoal)),
+      ];
       return ListRow(
         padding: _rowPadding,
+        // The category is the title of the sheet already.
         title: cameBack
             ? texts.moneyBack
-            : entry.note.isEmpty
-            ? texts.goalPurchase
-            : entry.note,
-        details: [
-          shortDate(context, entry.day),
-          if (entry.fromGoal > 0)
-            cameBack
-                ? texts.intoGoal(format(entry.fromGoal))
-                : texts.fromGoal(format(entry.fromGoal)),
-        ].join(', '),
+            : hasName
+            ? entry.note
+            : day,
+        details: details.isEmpty ? null : details.join(', '),
         amount: '${cameBack ? '+' : ''}${format(entry.amount)}',
         onTap: opens(cameBack ? '/back/${entry.id}' : '/entry/${entry.id}'),
       );

@@ -100,7 +100,7 @@ void main() {
     expect(find.text('March 2027'), findsOneWidget);
 
     await type(tester, 'petorl');
-    expect(find.text('Nothing found for petorl'), findsOneWidget);
+    expect(find.text('Nothing found for “petorl”'), findsOneWidget);
     expect(find.textContaining('Last time'), findsNothing);
 
     await tester.tap(find.byTooltip('Clear search'));
@@ -157,6 +157,26 @@ void main() {
     // The keyboard would cover what was found.
     expect(hasKeyboard(tester), isFalse);
     expect(tester.widget<TextField>(field()).controller!.text, 'Petrol');
+  });
+
+  testWidgets('an expense without a category does not claim to be in Other', (
+    tester,
+  ) async {
+    await store.addEntry(amount: 9000, day: testToday, calendar: calendar);
+    await open(tester);
+    expect(find.text('No category'), findsOneWidget);
+    expect(find.text('Other'), findsNothing);
+  });
+
+  testWidgets('the hint is whole or a single word', (tester) async {
+    await spend(4000, 'Chai');
+    // Every letter of the test font is a wide square.
+    await open(tester, size: const Size(1800, 2400));
+    expect(find.text('Search notes, bills or amounts'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, textScale: 1.3, size: const Size(840, 2400));
+    expect(find.text('Search notes, bills or amounts'), findsNothing);
+    expect(find.text('Search'), findsOneWidget);
   });
 
   testWidgets('from elsewhere it opens with the keyboard ready', (

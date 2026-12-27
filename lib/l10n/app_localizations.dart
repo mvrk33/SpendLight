@@ -3453,7 +3453,7 @@ abstract class Texts {
   /// No description provided for @insightsNothing.
   ///
   /// In en, this message translates to:
-  /// **'Nothing to show for {month} yet.'**
+  /// **'Nothing entered for {month}.'**
   String insightsNothing(String month);
 
   /// No description provided for @insightsSoFar.
@@ -3527,12 +3527,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'{count, plural, =1{First day of {month}} other{First {count} days of {month}}}'**
   String paceFirst(int count, String month);
-
-  /// No description provided for @paceBoth.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount}, {month}: {before}'**
-  String paceBoth(String amount, String month, String before);
 
   /// No description provided for @pacePartway.
   ///
@@ -5240,7 +5234,7 @@ abstract class Texts {
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search a note, category, bill or amount'**
+  /// **'Search notes, bills or amounts'**
   String get searchHint;
 
   /// No description provided for @searchOften.
@@ -5270,7 +5264,7 @@ abstract class Texts {
   /// No description provided for @searchNothing.
   ///
   /// In en, this message translates to:
-  /// **'Nothing found for {text}'**
+  /// **'Nothing found for “{text}”'**
   String searchNothing(String text);
 
   /// No description provided for @searchNothingHint.

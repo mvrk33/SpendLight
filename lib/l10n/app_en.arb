@@ -1543,7 +1543,7 @@
   "noCategory": "No category",
   "insightsHidden": "Charts are hidden together with your amounts.",
   "showAmounts": "Show amounts",
-  "insightsNothing": "Nothing to show for {month} yet.",
+  "insightsNothing": "Nothing entered for {month}.",
   "@insightsNothing": {
     "placeholders": {
       "month": {
@@ -1607,20 +1607,6 @@
         "type": "int"
       },
       "month": {
-        "type": "String"
-      }
-    }
-  },
-  "paceBoth": "{amount}, {month}: {before}",
-  "@paceBoth": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "month": {
-        "type": "String"
-      },
-      "before": {
         "type": "String"
       }
     }
@@ -2356,7 +2342,7 @@
     }
   },
   "search": "Search",
-  "searchHint": "Search a note, category, bill or amount",
+  "searchHint": "Search notes, bills or amounts",
   "searchOften": "Often",
   "searchFound": "{count, plural, =1{1 found} other{{count} found}}",
   "@searchFound": {
@@ -2391,7 +2377,7 @@
       }
     }
   },
-  "searchNothing": "Nothing found for {text}",
+  "searchNothing": "Nothing found for “{text}”",
   "@searchNothing": {
     "placeholders": {
       "text": {
