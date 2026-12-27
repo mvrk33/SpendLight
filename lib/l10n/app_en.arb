@@ -2001,6 +2001,9 @@
     }
   },
   "amountHidden": "Amount hidden",
+  "suggestionNo": "No",
+  "suggestionStop": "Stop these",
+  "suggestionStopLabel": "Stop suggestions like this one",
   "pinAgain": "You can enter your PIN again now",
   "iconCoffee": "Coffee",
   "iconCar": "Car",

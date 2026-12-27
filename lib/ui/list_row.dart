@@ -1,0 +1,305 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'cards.dart';
+import 'large_text.dart';
+import 'money_text.dart';
+import 'palette.dart';
+import 'text_styles.dart';
+
+/// A row of a [GroupedList]: a tile, a name with a line below it, and an amount
+/// or something to press. Large text moves the amount below the name.
+class ListRow extends StatelessWidget {
+  const ListRow({
+    required this.title,
+    this.details,
+    this.leading,
+    this.amount,
+    this.trailing,
+    this.onTap,
+    this.isQuiet = false,
+    this.minHeight = 57,
+    this.padding = const EdgeInsetsDirectional.only(start: 13, end: 17),
+    super.key,
+  });
+
+  final String title;
+
+  /// Below the title, such as the day and the category.
+  final String? details;
+
+  /// Usually an [IconTile]. Something to press there keeps its own label.
+  final Widget? leading;
+
+  /// Written by a `MoneyFormat`, with a sign in front of it if it needs one.
+  final String? amount;
+
+  /// At the end, also with large text.
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  /// For what is switched off or does not count.
+  final bool isQuiet;
+  final double minHeight;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final styles = TextStyles.of(context);
+    final quiet = Palette.of(context).quiet;
+    TextStyle seen(TextStyle style) =>
+        isQuiet ? style.copyWith(color: quiet) : style;
+    return _Row(
+      leading: leading,
+      title: Text(
+        title,
+        style: seen(styles.rowTitle),
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+      ),
+      details: switch (details) {
+        final details? => MoneyText(details, style: seen(styles.rowDetail)),
+        null => null,
+      },
+      end: switch (amount) {
+        // Smaller rather than on two lines, where it reads as two amounts.
+        final amount? => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: MoneyText(
+            amount,
+            style: seen(
+              // Long ones would push the name away.
+              amount.length > 11 ? styles.rowMoneySmall : styles.rowMoney,
+            ),
+          ),
+        ),
+        null => null,
+      },
+      trailing: trailing,
+      onTap: onTap,
+      minHeight: minHeight,
+      padding: padding,
+    );
+  }
+}
+
+/// A row that opens a setting and says what it is now.
+class SettingRow extends StatelessWidget {
+  const SettingRow({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.details,
+    this.value,
+    super.key,
+  });
+
+  final Widget icon;
+  final String title;
+  final String? details;
+  final String? value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final styles = TextStyles.of(context);
+    return _Row(
+      leading: _SettingIcon(icon),
+      title: Text(title, style: styles.settingTitle),
+      details: switch (details) {
+        final details? => Text(details, style: styles.rowDetail),
+        null => null,
+      },
+      end: switch (value) {
+        final value? => MoneyText(value, style: styles.bodySoft),
+        null => null,
+      },
+      trailing: const RowArrow(),
+      trailingGap: 4,
+      onTap: onTap,
+      minHeight: details == null ? 50 : 58,
+      padding: _settingPadding,
+    );
+  }
+}
+
+/// A setting that is on or off.
+class SwitchRow extends StatelessWidget {
+  const SwitchRow({
+    required this.title,
+    required this.isOn,
+    required this.onChanged,
+    this.icon,
+    this.details,
+    super.key,
+  });
+
+  final Widget? icon;
+  final String title;
+  final String? details;
+  final bool isOn;
+
+  /// Null while it cannot be changed.
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final styles = TextStyles.of(context);
+    final onChanged = this.onChanged;
+    // One thing for a screen reader: the name and whether it is on.
+    return MergeSemantics(
+      child: _Row(
+        leading: icon == null ? null : _SettingIcon(icon!),
+        title: Text(title, style: styles.settingTitle),
+        details: switch (details) {
+          final details? => Text(details, style: styles.rowDetail),
+          null => null,
+        },
+        trailing: ExcludeFocus(
+          child: Switch(value: isOn, onChanged: onChanged),
+        ),
+        onTap: onChanged == null ? null : () => onChanged(!isOn),
+        isButton: false,
+        minHeight: details == null ? 50 : 58,
+        padding: _settingPadding,
+      ),
+    );
+  }
+}
+
+const _settingPadding = EdgeInsetsDirectional.only(start: 15, end: 9);
+
+/// Says that a row opens something.
+class RowArrow extends StatelessWidget {
+  const RowArrow({super.key});
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    Icons.chevron_right_rounded,
+    size: 22,
+    color: Palette.of(context).quiet,
+  );
+}
+
+class _SettingIcon extends StatelessWidget {
+  const _SettingIcon(this.icon);
+
+  final Widget icon;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: IconTheme.merge(
+      data: IconThemeData(size: 24, color: Palette.of(context).link),
+      child: icon,
+    ),
+  );
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.title,
+    required this.minHeight,
+    required this.padding,
+    this.leading,
+    this.details,
+    this.end,
+    this.trailing,
+    this.trailingGap = 12,
+    this.onTap,
+    this.isButton = true,
+  });
+
+  final Widget title;
+  final double minHeight;
+  final EdgeInsetsGeometry padding;
+  final Widget? leading;
+  final Widget? details;
+
+  /// The amount or value, which goes below the title when the text is large.
+  final Widget? end;
+  final Widget? trailing;
+  final double trailingGap;
+  final VoidCallback? onTap;
+  final bool isButton;
+
+  @override
+  Widget build(BuildContext context) {
+    final isLarge = hasLargeText(context);
+    final gap = isLarge ? 2.0 : 0.0;
+    // High enough for a finger, also where a screen reader outlines it.
+    final words = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: isLarge ? 10 : 7),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  title,
+                  if (details case final details?) ...[
+                    SizedBox(height: gap),
+                    details,
+                  ],
+                  if (end case final end? when isLarge) ...[
+                    SizedBox(height: gap),
+                    end,
+                  ],
+                ],
+              ),
+            ),
+          ),
+          if (end case final end? when !isLarge) ...[
+            const SizedBox(width: 12),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.widthOf(context) * 0.42,
+              ),
+              child: DefaultTextStyle.merge(
+                textAlign: TextAlign.end,
+                child: end,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    return InkWell(
+      onTap: onTap,
+      // The words say it, so that what can be pressed beside them stays apart.
+      excludeFromSemantics: true,
+      borderRadius: GroupedList.cornersOf(context),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: minHeight),
+        child: Padding(
+          padding: padding,
+          child: Row(
+            children: [
+              if (leading case final leading?) ...[
+                leading,
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: onTap != null && isButton
+                    ? MergeSemantics(
+                        child: Semantics(
+                          button: true,
+                          onTap: onTap,
+                          child: words,
+                        ),
+                      )
+                    : MergeSemantics(child: words),
+              ),
+              if (trailing case final trailing?) ...[
+                SizedBox(width: trailingGap),
+                trailing,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

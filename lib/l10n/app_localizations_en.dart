@@ -2888,6 +2888,15 @@ class TextsEn extends Texts {
   String get amountHidden => 'Amount hidden';
 
   @override
+  String get suggestionNo => 'No';
+
+  @override
+  String get suggestionStop => 'Stop these';
+
+  @override
+  String get suggestionStopLabel => 'Stop suggestions like this one';
+
+  @override
   String get pinAgain => 'You can enter your PIN again now';
 
   @override

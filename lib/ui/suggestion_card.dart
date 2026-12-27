@@ -1,0 +1,109 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
+import 'buttons.dart';
+import 'cards.dart';
+import 'money_text.dart';
+import 'surfaces.dart';
+import 'text_styles.dart';
+
+/// One thing the app offers to do, why it does so, and three answers. There is
+/// never more than one on a page.
+class SuggestionCard extends StatelessWidget {
+  const SuggestionCard({
+    required this.icon,
+    required this.text,
+    required this.reason,
+    required this.accept,
+    required this.onAccept,
+    required this.onDecline,
+    required this.onStop,
+    this.kind = TileKind.plain,
+    this.margin = cardMargin,
+    super.key,
+  });
+
+  final Widget icon;
+  final TileKind kind;
+  final String text;
+  final String reason;
+
+  /// The words on the button, such as "Make it fixed".
+  final String accept;
+  final VoidCallback? onAccept;
+  final VoidCallback? onDecline;
+
+  /// No more suggestions of this kind.
+  final VoidCallback? onStop;
+  final EdgeInsetsGeometry margin;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final styles = TextStyles.of(context);
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: SurfaceCard(
+        isLit: true,
+        radius: Radii.list,
+        margin: margin,
+        padding: const EdgeInsetsDirectional.fromSTEB(13, 13, 5, 5),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                IconTile(icon: icon, kind: kind),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: MergeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        MoneyText(
+                          text,
+                          style: styles.body.copyWith(
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.1,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        MoneyText(reason, style: styles.rowDetail),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Wrap(
+                  spacing: 4,
+                  children: [
+                    PillButton(accept, onPressed: onAccept),
+                    LinkButton(texts.suggestionNo, onPressed: onDecline),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 4),
+                  child: LinkButton(
+                    texts.suggestionStop,
+                    label: texts.suggestionStopLabel,
+                    colour: styles.muted,
+                    weight: FontWeight.w500,
+                    onPressed: onStop,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

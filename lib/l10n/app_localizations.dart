@@ -4764,6 +4764,24 @@ abstract class Texts {
   /// **'Amount hidden'**
   String get amountHidden;
 
+  /// No description provided for @suggestionNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get suggestionNo;
+
+  /// No description provided for @suggestionStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop these'**
+  String get suggestionStop;
+
+  /// No description provided for @suggestionStopLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop suggestions like this one'**
+  String get suggestionStopLabel;
+
   /// No description provided for @pinAgain.
   ///
   /// In en, this message translates to:

@@ -1,0 +1,192 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/l10n/app_localizations.dart';
+import 'package:spendlight/ui/cards.dart';
+import 'package:spendlight/ui/hero_page.dart';
+import 'package:spendlight/ui/palette.dart';
+import 'package:spendlight/ui/theme.dart';
+
+void main() {
+  Future<void> pump(
+    WidgetTester tester,
+    Widget page, {
+    Palette palette = Palette.day,
+    bool isStill = false,
+  }) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1
+      ..padding = const FakeViewPadding(top: 40);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: themeFor(palette),
+        localizationsDelegates: Texts.localizationsDelegates,
+        supportedLocales: Texts.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: isStill),
+          child: child!,
+        ),
+        home: page,
+      ),
+    );
+  }
+
+  Widget rows(int count) => SliverList.builder(
+    itemCount: count,
+    itemBuilder: (context, index) =>
+        SizedBox(height: 60, child: Text('Row $index')),
+  );
+
+  HeroPage page({Widget? card, Widget? folded}) => HeroPage(
+    title: 'April',
+    hero: const SizedBox(height: 300, child: Text('In the hero')),
+    folded: folded,
+    overlapping: card,
+    slivers: [rows(30)],
+  );
+
+  testWidgets('the hero is ink in both themes, and the page is not', (
+    tester,
+  ) async {
+    for (final palette in [Palette.day, Palette.night]) {
+      await pump(tester, page(), palette: palette);
+      // The colours of a theme cross over to those of the next.
+      await tester.pumpAndSettle();
+      Palette at(String text) => Palette.of(tester.element(find.text(text)));
+      expect(at('April'), palette.hero);
+      expect(at('In the hero'), palette.hero);
+      expect(at('Row 0'), palette);
+      // The clock stands on ink, so it is light.
+      expect(
+        SystemChrome.latestStyle!.statusBarIconBrightness,
+        Brightness.light,
+      );
+    }
+  });
+
+  testWidgets('the title stays while the rest scrolls below it', (
+    tester,
+  ) async {
+    await pump(tester, page());
+    final title = tester.getTopLeft(find.text('April'));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('April')), title);
+    expect(find.text('In the hero').hitTestable(), findsNothing);
+  });
+
+  testWidgets('tells what follows the finger how far the hero has gone', (
+    tester,
+  ) async {
+    late ValueListenable<double> fold;
+    await pump(
+      tester,
+      HeroPage(
+        title: 'April',
+        hero: Builder(
+          builder: (context) {
+            fold = HeroPage.foldOf(context);
+            return const SizedBox(height: 300);
+          },
+        ),
+        space: 0,
+        folded: const SizedBox(height: 50, child: Text('Short')),
+        slivers: [rows(30)],
+      ),
+    );
+    final list = find.byType(CustomScrollView);
+    final scroll = tester.state<ScrollableState>(
+      find.descendant(of: list, matching: find.byType(Scrollable)),
+    );
+    // Only the title row and the short form are left after 300 - 50.
+    for (final (offset, expected) in [
+      (125.0, 0.5),
+      (250.0, 1.0),
+      (600.0, 1.0),
+      (0.0, 0.0),
+    ]) {
+      scroll.position.jumpTo(offset);
+      await tester.pump();
+      expect(fold.value, expected);
+    }
+  });
+
+  testWidgets('the short form comes out below the title', (tester) async {
+    await pump(
+      tester,
+      page(folded: const SizedBox(height: 40, child: Text('S'))),
+    );
+    final under = tester.getBottomLeft(find.text('April')).dy;
+    expect(tester.getTopLeft(find.text('S')).dy, lessThan(under));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    // The status bar and the title row are 40 and 52 high.
+    expect(tester.getTopLeft(find.text('S')).dy, 92);
+  });
+
+  testWidgets('a card folds away, and at once without motion', (tester) async {
+    const card = SurfaceCard(child: SizedBox(height: 80, child: Text('Card')));
+    double firstRow() => tester.getTopLeft(find.text('Row 0')).dy;
+
+    await pump(tester, page(card: card));
+    final open = firstRow();
+    await pump(tester, page());
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Card'), findsOneWidget);
+    expect(firstRow(), lessThan(open));
+    await tester.pumpAndSettle();
+    expect(find.text('Card'), findsNothing);
+    final closed = firstRow();
+
+    await pump(tester, page(card: card), isStill: true);
+    expect(firstRow(), open);
+    await pump(tester, page(), isStill: true);
+    expect(firstRow(), closed);
+    expect(find.text('Card'), findsNothing);
+  });
+
+  testWidgets('can be left when something is below it', (tester) async {
+    await pump(tester, page());
+    expect(find.byTooltip('Back'), findsNothing);
+    Navigator.of(tester.element(find.text('April')))
+        .push(MaterialPageRoute<void>(builder: (_) => page()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Back'), findsNothing);
+  });
+
+  testWidgets('the end of the page stays clear of the buttons', (tester) async {
+    await pump(
+      tester,
+      HeroPage(
+        title: 'April',
+        footer: FilledButton(onPressed: () {}, child: const Text('Start')),
+        slivers: [rows(20)],
+      ),
+    );
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(find.text('Row 19')).dy,
+      lessThan(tester.getTopLeft(find.byType(FilledButton)).dy),
+    );
+  });
+
+  testWidgets('can be pulled down', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await pump(tester, page());
+    final finger = await tester.startGesture(const Offset(160, 300));
+    await finger.moveBy(const Offset(0, 40));
+    await finger.moveBy(const Offset(0, 200));
+    await tester.pump();
+    // The row with the title is held, so the clock keeps its ink.
+    expect(tester.getTopLeft(find.byType(HeroColours).first).dy, 0);
+    await finger.up();
+    await tester.pumpAndSettle();
+    debugDefaultTargetPlatformOverride = null;
+  });
+}
