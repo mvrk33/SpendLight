@@ -1551,37 +1551,24 @@
       }
     }
   },
-  "insightsWhere": "Where it went",
-  "insightsTotal": "{amount} in bills and spending.",
-  "@insightsTotal": {
+  "insightsSoFar": "Bills and spending, {month} so far",
+  "@insightsSoFar": {
     "placeholders": {
-      "amount": {
+      "month": {
         "type": "String"
       }
     }
   },
-  "insightsTotalTop": "{amount} in bills and spending, the most in {category}: {top}.",
-  "@insightsTotalTop": {
+  "insightsWhole": "Bills and spending, {month}",
+  "@insightsWhole": {
     "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      },
-      "top": {
+      "month": {
         "type": "String"
       }
     }
   },
-  "insightsOpenBills": "This includes {amount} of bills that are not paid yet.",
-  "@insightsOpenBills": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
+  "insightsAsTables": "Show as tables",
+  "insightsAsCharts": "Show as charts",
   "insightsGoals": "Goals paid another {amount}, which is not in here.",
   "@insightsGoals": {
     "placeholders": {
@@ -1590,18 +1577,8 @@
       }
     }
   },
-  "insightsSmaller": "{count} smaller categories",
-  "@insightsSmaller": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "insightsUntracked": "From your balance check",
   "insightsNegative": "More came back than was spent",
-  "insightsPace": "Everyday spending, day by day",
-  "paceWhat": "Bills are not included.",
   "paceNoUntracked": "Spending you did not log is not included either.",
   "paceNoGoals": "What goals paid is not included.",
   "paceLine": "{what}: {amount}",
@@ -1619,17 +1596,6 @@
   "@paceSoFar": {
     "placeholders": {
       "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "paceWhole": "All {count} days of {month}",
-  "@paceWhole": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "month": {
         "type": "String"
       }
     }
@@ -2433,6 +2399,8 @@
       }
     }
   },
+  "searchNothingHint": "A few letters are enough. You can also search for a category or a month.",
+  "searchClear": "Clear search",
   "searchOver": "over",
   "@searchOver": {
     "description": "What people type before an amount to find larger ones, as in \"over 1000\". Single words, with commas between them."

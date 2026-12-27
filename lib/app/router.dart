@@ -67,17 +67,37 @@ GoRouter createRouter() => GoRouter(
         // links to these paths but the bar: go_router cannot open the same one
         // twice.
         _branch('/tab/plan', const PlanScreen()),
-        _branch('/tab/insights', const InsightsScreen()),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/tab/insights',
+              builder: (context, state) => const InsightsScreen(),
+            ),
+          ],
+        ),
         _branch('/tab/bills', const BillsScreen()),
-        _branch('/tab/activity', const ActivityScreen()),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/tab/activity',
+              builder: (context, state) => const ActivityScreen(),
+            ),
+          ],
+        ),
       ],
     ),
     _page('/settings', (_) => const SettingsScreen()),
     // The same pages with a back button, for links from anywhere.
     _page('/plan', (_) => const PlanScreen()),
-    _page('/insights', (_) => const InsightsScreen()),
+    _widePage('/insights', (_) => const InsightsScreen()),
     _page('/bills', (_) => const BillsScreen()),
-    _page('/activity', (_) => const ActivityScreen()),
+    // With `?search` the keyboard is ready.
+    _widePage(
+      '/activity',
+      (state) => ActivityScreen(
+        isSearching: state.uri.queryParameters.containsKey('search'),
+      ),
+    ),
     _page(
       '/settings/look',
       (_) => const LookScreen(),
@@ -161,6 +181,18 @@ GoRoute _page(
     key: state.pageKey,
     child: PageWidth(child: build(state.pathParameters['id'])),
   ),
+);
+
+/// A page that keeps to its own width, so that its hero reaches the edges.
+GoRoute _widePage(
+  String path,
+  Widget Function(GoRouterState state) build, {
+  List<RouteBase> routes = const [],
+}) => GoRoute(
+  path: path,
+  routes: routes,
+  pageBuilder: (context, state) =>
+      AppPage(key: state.pageKey, child: build(state)),
 );
 
 GoRoute _sheet(String path, Widget Function(String? id) build) => GoRoute(

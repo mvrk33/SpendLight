@@ -7,14 +7,32 @@ import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
-import 'package:spendlight/features/insights/charts.dart';
 import 'package:spendlight/features/insights/insights_screen.dart';
+import 'package:spendlight/ui/charts/day_by_day.dart';
+import 'package:spendlight/ui/charts/money_blocks.dart';
+import 'package:spendlight/ui/charts/six_months.dart';
 
 import 'pump_app.dart';
 
 final calendar = MonthCalendar(const StartDay(1));
 final april = calendar.containing(testToday);
 final march = calendar.before(april);
+
+final _page = find.descendant(
+  of: find.byType(InsightsScreen),
+  matching: find.byType(CustomScrollView),
+);
+
+bool isOff(WidgetTester tester, String tip) =>
+    tester
+        .widget<IconButton>(
+          find.ancestor(
+            of: find.byTooltip(tip),
+            matching: find.byType(IconButton),
+          ),
+        )
+        .onPressed ==
+    null;
 
 void main() {
   late AppDatabase db;
@@ -25,11 +43,16 @@ void main() {
     store = LedgerStore(db);
   });
 
-  Future<void> open(WidgetTester tester, {double textScale = 1}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    double textScale = 1,
+    Size size = const Size(1080, 2400),
+  }) async {
     await pumpApp(
       tester,
       DatabaseOpened(db, isNew: false),
       textScale: textScale,
+      size: size,
     );
     await tester.tap(find.text('Insights'));
     await tester.pumpAndSettle();
@@ -39,7 +62,7 @@ void main() {
       reachAndTap(tester, find.text(text));
 
   Future<void> scroll(WidgetTester tester, [double by = -700]) async {
-    await tester.drag(find.byType(ListView).last, Offset(0, by));
+    await tester.drag(_page, Offset(0, by));
     await tester.pumpAndSettle();
   }
 
@@ -77,45 +100,40 @@ void main() {
   testWidgets('with nothing saved there is nothing to show', (tester) async {
     await open(tester);
     expect(find.text('Nothing to compare yet'), findsOneWidget);
-    expect(
-      tester
-          .widget<IconButton>(
-            find.widgetWithIcon(IconButton, Icons.chevron_left),
-          )
-          .onPressed,
-      isNull,
-    );
+    expect(find.byTooltip('Previous month'), findsNothing);
   });
 
   testWidgets('categories, pace and months, in plain numbers', (tester) async {
     await fill();
     await open(tester);
-    expect(
-      find.text('₹11,000 in bills and spending, the most in Home: ₹10,000.'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('This includes ₹10,000 of bills that are not paid yet.'),
-      findsOneWidget,
-    );
-    expect(find.byType(ShareBar), findsNWidgets(3));
+    expect(find.text('Bills and spending, April so far'), findsOneWidget);
+    expect(find.text('₹11,000'), findsOneWidget);
+    for (final (name, amount) in [
+      ('Home', '₹10,000'),
+      ('Groceries', '₹900'),
+      ('Fun', '₹100'),
+    ]) {
+      expect(find.text(name), findsOneWidget);
+      expect(find.text(amount), findsOneWidget);
+    }
+    expect(find.text('Bills not paid yet, ₹10,000'), findsOneWidget);
     await scroll(tester, -400);
     // Eleven finished days of both months. Today does not count yet.
-    expect(find.text('First 11 days of April: ₹900'), findsOneWidget);
-    expect(find.text('First 11 days of March: ₹1,400'), findsOneWidget);
+    expect(find.text('First 11 days: ₹900. March had ₹1,400.'), findsOneWidget);
     await scroll(tester);
-    expect(find.text('April 2027, so far'), findsOneWidget);
 
     // Choosing a column chooses the month of the whole screen.
     final semantics = tester.ensureSemantics();
+    expect(
+      find.bySemanticsLabel(RegExp('^April 2027, so far')),
+      findsOneWidget,
+    );
     await tester.tap(find.bySemanticsLabel(RegExp('^March 2027')));
     await tester.pumpAndSettle();
     semantics.dispose();
     await scroll(tester, 2000);
-    expect(
-      find.text('₹12,800 in bills and spending, the most in Home: ₹10,000.'),
-      findsOneWidget,
-    );
+    expect(find.text('Bills and spending, March 2027'), findsOneWidget);
+    expect(find.text('₹12,800'), findsOneWidget);
     // The Month screen stays where it was.
     await tester.tap(find.text('Month'));
     await tester.pumpAndSettle();
@@ -128,7 +146,8 @@ void main() {
     await tester.tap(find.byTooltip('Previous month'));
     await tester.pumpAndSettle();
     await tapText(tester, 'Groceries');
-    expect(find.text('March 2027: ₹2,000'), findsOneWidget);
+    expect(find.text('March 2027'), findsOneWidget);
+    expect(find.text('₹2,000'), findsWidgets);
     expect(find.text('On 2027-03-08'), findsOneWidget);
     await tapText(tester, 'Open March');
     expect(find.text('Left at the end'), findsNothing);
@@ -142,7 +161,6 @@ void main() {
     await open(tester);
     await scroll(tester, -400);
     expect(find.text('So far: ₹900'), findsOneWidget);
-    expect(find.byType(MonthColumns), findsNothing);
     await scroll(tester);
     expect(
       find.text(
@@ -156,20 +174,23 @@ void main() {
     await fill();
     await SettingsStore(db).setHideAmounts(true);
     await open(tester);
-    expect(find.byType(ShareBar), findsNothing);
-    expect(find.byType(PaceChart), findsNothing);
+    expect(find.byType(MoneyBlocks), findsNothing);
+    expect(find.byType(DayByDay), findsNothing);
+    expect(find.byType(SixMonths), findsNothing);
     expect(find.text('Home'), findsNothing);
     expect(find.textContaining('₹'), findsNothing);
     await tapText(tester, 'Show amounts');
-    expect(find.byType(ShareBar), findsNWidgets(3));
+    expect(find.byType(MoneyBlocks), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
   });
 
   testWidgets('tables say the same, and are remembered', (tester) async {
     await fill();
     await open(tester);
+    expect(find.text('91%'), findsOneWidget);
     await tapText(tester, 'Show tables instead of charts');
     await scroll(tester, 3000);
-    expect(find.byType(ShareBar), findsNothing);
+    expect(find.text('91%'), findsNothing);
     await tester.scrollUntilVisible(
       find.text('₹900, March: ₹700'),
       200,
@@ -180,16 +201,31 @@ void main() {
           )
           .first,
     );
-    expect(find.byType(PaceChart), findsNothing);
     await scroll(tester);
     expect(find.text('March 2027'), findsWidgets);
+
     expect(
       await whilePumping(tester, SettingsStore(db).watchInsightTables().first),
       isTrue,
     );
   });
 
-  testWidgets('many small categories fold into one row', (tester) async {
+  testWidgets('with room beside the title, one button shows the tables', (
+    tester,
+  ) async {
+    await fill();
+    await open(tester, size: const Size(1400, 2400));
+    await tester.tap(find.byTooltip('Show as tables'));
+    await tester.pumpAndSettle();
+    expect(find.text('91%'), findsNothing);
+    await tester.tap(find.byTooltip('Show as charts'));
+    await tester.pumpAndSettle();
+    expect(find.text('91%'), findsOneWidget);
+    await scroll(tester, -2000);
+    expect(find.text('Show tables instead of charts'), findsNothing);
+  });
+
+  testWidgets('many small categories fold into one block', (tester) async {
     for (final (index, category)
         in (await db.select(db.categories).get()).indexed) {
       await store.addEntry(
@@ -200,8 +236,10 @@ void main() {
       );
     }
     await open(tester);
-    await tapText(tester, '3 smaller categories');
-    expect(find.text('3 smaller categories'), findsNothing);
+    expect(find.text('Groceries'), findsNothing);
+    await tester.tap(find.textContaining(' more'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Groceries'));
     expect(find.text('Groceries'), findsOneWidget);
   });
 
@@ -209,12 +247,9 @@ void main() {
     testWidgets('Insights is accessible at text size $scale', (tester) async {
       final handle = tester.ensureSemantics();
       await fill();
-      await open(tester, textScale: scale);
+      // All of it at once. What is half behind the title counts as too small.
+      await open(tester, textScale: scale, size: const Size(1080, 9000));
       await expectAccessible(tester);
-      for (var i = 0; i < 5; i++) {
-        await scroll(tester, -500);
-        await expectAccessible(tester);
-      }
       await SettingsStore(db).setInsightTables(true);
       await tester.pumpAndSettle();
       await expectAccessible(tester);
@@ -233,17 +268,10 @@ void main() {
       await tester.tap(find.byTooltip('Previous month'));
       await tester.pumpAndSettle();
     }
-    expect(find.text('September 2026'), findsWidgets);
-    expect(
-      tester
-          .widget<IconButton>(
-            find.widgetWithIcon(IconButton, Icons.chevron_left),
-          )
-          .onPressed,
-      isNull,
-    );
+    expect(find.text('Bills and spending, September 2026'), findsOneWidget);
+    expect(isOff(tester, 'Previous month'), isTrue);
     await scroll(tester);
-    expect(find.byType(MonthColumns), findsNWidgets(3));
+    expect(find.text('Sep'), findsOneWidget);
     expect(find.textContaining('This becomes a chart'), findsNothing);
   });
 
@@ -254,7 +282,8 @@ void main() {
     await scroll(tester, -900);
     await tester.tap(find.bySemanticsLabel(RegExp('^December 2026')));
     await tester.pumpAndSettle();
-    expect(find.text('April 2027, so far'), findsOneWidget);
+    await scroll(tester, 2000);
+    expect(find.text('Bills and spending, April so far'), findsOneWidget);
     semantics.dispose();
   });
 

@@ -2124,22 +2124,20 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get insightsWhere => 'Where it went';
-
-  @override
-  String insightsTotal(String amount) {
-    return '$amount in bills and spending.';
+  String insightsSoFar(String month) {
+    return 'Bills and spending, $month so far';
   }
 
   @override
-  String insightsTotalTop(String amount, String category, String top) {
-    return '$amount in bills and spending, the most in $category: $top.';
+  String insightsWhole(String month) {
+    return 'Bills and spending, $month';
   }
 
   @override
-  String insightsOpenBills(String amount) {
-    return 'This includes $amount of bills that are not paid yet.';
-  }
+  String get insightsAsTables => 'Show as tables';
+
+  @override
+  String get insightsAsCharts => 'Show as charts';
 
   @override
   String insightsGoals(String amount) {
@@ -2147,21 +2145,10 @@ class TextsEn extends Texts {
   }
 
   @override
-  String insightsSmaller(int count) {
-    return '$count smaller categories';
-  }
-
-  @override
   String get insightsUntracked => 'From your balance check';
 
   @override
   String get insightsNegative => 'More came back than was spent';
-
-  @override
-  String get insightsPace => 'Everyday spending, day by day';
-
-  @override
-  String get paceWhat => 'Bills are not included.';
 
   @override
   String get paceNoUntracked =>
@@ -2178,11 +2165,6 @@ class TextsEn extends Texts {
   @override
   String paceSoFar(String amount) {
     return 'So far: $amount';
-  }
-
-  @override
-  String paceWhole(int count, String month) {
-    return 'All $count days of $month';
   }
 
   @override
@@ -3266,6 +3248,13 @@ class TextsEn extends Texts {
   String searchNothing(String text) {
     return 'Nothing found for $text';
   }
+
+  @override
+  String get searchNothingHint =>
+      'A few letters are enough. You can also search for a category or a month.';
+
+  @override
+  String get searchClear => 'Clear search';
 
   @override
   String get searchOver => 'over';

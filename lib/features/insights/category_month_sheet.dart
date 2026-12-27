@@ -1,18 +1,24 @@
-import 'dart:math';
+import 'dart:math' show min;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/db/app_database.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/insights.dart';
 import '../../state/providers.dart';
-import '../../ui/money_text.dart';
-import '../../ui/large_text.dart';
+import '../../ui/big_amount.dart';
+import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
 import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
+import '../../ui/icons.dart';
+import '../../ui/list_row.dart';
+import '../../ui/money_text.dart';
 import '../../ui/sheet.dart';
+import '../../ui/text_styles.dart';
 
 /// What a category is made of in the month Insights shows.
 class CategoryMonthSheet extends ConsumerWidget {
@@ -24,144 +30,136 @@ class CategoryMonthSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
+    final styles = TextStyles.of(context);
     final shown = ref.watch(shownInsightsProvider);
     if (shown == null) return const SizedBox(height: 200);
     final format = ref.watch(moneyFormatProvider);
     final month = shown.month;
     final category = month.categories[categoryId];
-    final amount =
-        month.summary(ref.watch(todayProvider)).byCategory[categoryId] ?? 0;
-    final amounts = styles.bodyLarge!.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final summary = month.summary(ref.watch(todayProvider));
+    final open = summary.openByCategory[categoryId] ?? 0;
+    final bills = [
+      for (final bill in month.fixed)
+        if (bill.categoryId == categoryId) bill,
+    ];
+    final entries = [
+      for (final entry in month.entries)
+        if (entry.kind != EntryKind.income && entry.categoryId == categoryId)
+          entry,
+    ];
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    Widget rows(String title, List<Widget> children) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // One kind alone needs no name.
+        if (bills.isNotEmpty && entries.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SheetTitle(
-              category == null
-                  ? texts.noCategory
-                  : categoryName(
-                      texts,
-                      name: category.name,
-                      builtIn: category.builtIn,
-                    ),
+            padding: const EdgeInsetsDirectional.fromSTEB(3, 4, 3, 7),
+            child: Semantics(
+              header: true,
+              child: Text(title, style: styles.group),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: MoneyText(
-              texts.paceLine(monthName(context, month.period), format(amount)),
-              style: styles.bodyLarge,
-            ),
-          ),
-          for (final bill in month.fixed)
-            if (bill.categoryId == categoryId)
-              Builder(
-                builder: (context) {
-                  final placed = placeAmount(
-                    context,
-                    subtitle: MoneyText(
-                      [
-                        switch (bill.status) {
-                          FixedStatus.paid => texts.paid,
-                          FixedStatus.skipped => texts.skipped,
-                          FixedStatus.open => texts.statusOpen,
-                        },
-                        if (bill.fromGoal > 0 &&
-                            bill.status != FixedStatus.skipped)
-                          texts.fromGoal(
-                            format(
-                              min(bill.fromGoal, bill.actual ?? bill.planned),
-                            ),
-                          ),
-                      ].join(', '),
-                      style: styles.labelMedium,
-                    ),
-                    amount: MoneyText(
-                      format(
-                        bill.status == FixedStatus.skipped
-                            ? 0
-                            : bill.actual ?? bill.planned,
-                      ),
-                      style: amounts,
-                    ),
-                  );
-                  return ListTile(
-                    title: Text(bill.name, style: styles.bodyLarge),
-                    subtitle: placed.subtitle,
-                    trailing: placed.trailing,
-                  );
-                },
-              ),
-          for (final entry in month.entries)
-            if (entry.kind != EntryKind.income &&
-                entry.categoryId == categoryId)
-              Builder(
-                builder: (context) {
-                  final placed = placeAmount(
-                    context,
-                    subtitle: MoneyText(
-                      [
-                        shortDate(context, entry.day),
-                        if (entry.fromGoal > 0)
-                          entry.kind == EntryKind.moneyBack
-                              ? texts.intoGoal(format(entry.fromGoal))
-                              : texts.fromGoal(format(entry.fromGoal)),
-                      ].join(', '),
-                      style: styles.labelMedium,
-                    ),
-                    amount: MoneyText(
-                      entry.kind == EntryKind.moneyBack
-                          ? '+${format(entry.amount)}'
-                          : format(entry.amount),
-                      style: amounts,
-                    ),
-                  );
-                  return ListTile(
-                    // In place of this sheet, which would cover the Undo message.
-                    onTap: () => context.pushReplacement(
-                      entry.kind == EntryKind.moneyBack
-                          ? '/back/${entry.id}'
-                          : '/entry/${entry.id}',
-                    ),
-                    title: Text(
-                      entry.kind == EntryKind.moneyBack
-                          ? texts.moneyBack
-                          : entry.note.isEmpty
-                          ? texts.goalPurchase
-                          : entry.note,
-                      style: styles.bodyLarge,
-                    ),
-                    subtitle: placed.subtitle,
-                    trailing: placed.trailing,
-                  );
-                },
-              ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: () {
-                  ref.read(monthOffsetProvider.notifier).show(shown.offset);
-                  closeSheet(context);
-                  context.go('/month');
-                },
-                child: Text(
-                  texts.openMonth(shortMonthName(context, month.period)),
-                ),
-              ),
-            ),
-          ),
-        ],
+        GroupedList(margin: EdgeInsets.zero, lineStart: 17, children: children),
+      ],
+    );
+    // In place of this sheet, which would cover the Undo message.
+    VoidCallback opens(String path) =>
+        () => context.pushReplacement(path);
+
+    Widget billRow(FixedItemRow bill) {
+      final isSkipped = bill.status == FixedStatus.skipped;
+      final amount = bill.actual ?? bill.planned;
+      return ListRow(
+        padding: _rowPadding,
+        title: bill.name,
+        details: [
+          switch (bill.status) {
+            FixedStatus.paid => texts.paid,
+            FixedStatus.skipped => texts.skipped,
+            FixedStatus.open => texts.statusOpen,
+          },
+          if (bill.fromGoal > 0 && !isSkipped)
+            texts.fromGoal(format(min(bill.fromGoal, amount))),
+        ].join(', '),
+        amount: format(isSkipped ? 0 : amount),
+        isQuiet: isSkipped,
+        onTap: opens('/bills/item/${bill.id}'),
+      );
+    }
+
+    Widget entryRow(EntryRow entry) {
+      final cameBack = entry.kind == EntryKind.moneyBack;
+      return ListRow(
+        padding: _rowPadding,
+        title: cameBack
+            ? texts.moneyBack
+            : entry.note.isEmpty
+            ? texts.goalPurchase
+            : entry.note,
+        details: [
+          shortDate(context, entry.day),
+          if (entry.fromGoal > 0)
+            cameBack
+                ? texts.intoGoal(format(entry.fromGoal))
+                : texts.fromGoal(format(entry.fromGoal)),
+        ].join(', '),
+        amount: '${cameBack ? '+' : ''}${format(entry.amount)}',
+        onTap: opens(cameBack ? '/back/${entry.id}' : '/entry/${entry.id}'),
+      );
+    }
+
+    return SheetBody(
+      title: category == null
+          ? texts.noCategory
+          : categoryName(texts, name: category.name, builtIn: category.builtIn),
+      button: MainButton(
+        texts.openMonth(shortMonthName(context, month.period)),
+        kind: MainButtonKind.outline,
+        onPressed: () {
+          ref.read(monthOffsetProvider.notifier).show(shown.offset);
+          closeSheet(context);
+          context.go('/month');
+        },
       ),
+      children: [
+        Row(
+          spacing: 14,
+          children: [
+            IconTile.category(
+              categoryIcon(icon: category?.icon, builtIn: category?.builtIn),
+              tint: categoryTint(
+                bucket: category?.bucket,
+                builtIn: category?.builtIn,
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(monthName(context, month.period), style: styles.label),
+                  BigAmount(
+                    summary.byCategory[categoryId] ?? 0,
+                    format: format,
+                    style: styles.rateMoney,
+                  ),
+                  if (open > 0)
+                    MoneyText(
+                      texts.chartPartOpen(format(open)),
+                      style: styles.rowDetail,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        if (bills.isNotEmpty)
+          rows(texts.tabBills, [for (final bill in bills) billRow(bill)]),
+        if (entries.isNotEmpty)
+          rows(texts.spending, [for (final entry in entries) entryRow(entry)]),
+      ],
     );
   }
+
+  static const _rowPadding = EdgeInsets.symmetric(horizontal: 17);
 }
