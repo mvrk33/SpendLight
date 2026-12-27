@@ -1,0 +1,120 @@
+/// Which suggestions the user wants, and what they have said No to.
+library;
+
+import 'calendar.dart';
+
+/// The names are stored.
+enum SuggestionKind {
+  /// What is often bought, ready to add with one tap.
+  usual,
+
+  /// Notes that complete themselves and remember their category.
+  notes,
+
+  /// An expense that is a bill already counted.
+  bills,
+
+  /// The same expense twice.
+  twice,
+
+  /// What would be left after an expense.
+  leaves,
+
+  /// How the month may end.
+  range,
+
+  /// Something bought every month that could be a fixed expense.
+  monthly,
+
+  /// Bills whose amount has changed.
+  amounts,
+
+  /// Costs that come once a year.
+  yearly,
+}
+
+final class SuggestionChoices {
+  const SuggestionChoices({
+    this.off = const {},
+    this.no = const {},
+    this.answeredOn,
+  });
+
+  /// Never fails: what cannot be read is left out, so everything is on.
+  factory SuggestionChoices.fromStored(Object? stored) {
+    if (stored is! Map) return const SuggestionChoices();
+    final names = SuggestionKind.values.asNameMap();
+    final off = stored['off'];
+    final no = stored['no'];
+    final answered = stored['answered'];
+    return SuggestionChoices(
+      off: {
+        if (off is List)
+          for (final name in off) ?names[name],
+      },
+      no: {
+        if (no is Map)
+          for (final MapEntry(:key, :value) in no.entries)
+            if (key is String && value is String) key: ?Day.tryParse(value),
+      },
+      answeredOn: answered is String ? Day.tryParse(answered) : null,
+    );
+  }
+
+  static const _keptFor = 400;
+  static const _most = 300;
+
+  final Set<SuggestionKind> off;
+
+  /// Single suggestions that were turned down, by [_hidden] name, and when.
+  final Map<String, Day> no;
+
+  /// The day a card on the Month screen was last answered.
+  final Day? answeredOn;
+
+  bool wants(SuggestionKind kind) => !off.contains(kind);
+
+  bool saidNo(SuggestionKind kind, String about) =>
+      no.containsKey(_hidden(kind, about));
+
+  SuggestionChoices turned(SuggestionKind kind, {required bool on}) =>
+      SuggestionChoices(
+        off: on ? ({...off}..remove(kind)) : {...off, kind},
+        no: no,
+        answeredOn: answeredOn,
+      );
+
+  SuggestionChoices sayingNo(SuggestionKind kind, String about, Day today) =>
+      SuggestionChoices(
+        off: off,
+        no: {...no, _hidden(kind, about): today},
+        answeredOn: answeredOn,
+      );
+
+  SuggestionChoices answered(Day today) =>
+      SuggestionChoices(off: off, no: no, answeredOn: today);
+
+  /// Asks again about everything.
+  SuggestionChoices get afresh => SuggestionChoices(off: off);
+
+  Object toStored(Day today) {
+    final kept = [
+      for (final entry in no.entries)
+        if (today.daysSince(entry.value) <= _keptFor) entry,
+    ]..sort((a, b) => b.value.compareTo(a.value));
+    return {
+      'off': [for (final kind in off) kind.name],
+      'no': {for (final entry in kept.take(_most)) entry.key: '${entry.value}'},
+      if (answeredOn != null) 'answered': '$answeredOn',
+    };
+  }
+
+  /// Words of a note must not stay behind here after the expense is gone.
+  static String _hidden(SuggestionKind kind, String about) {
+    var hash = 0xcbf29ce484222325;
+    for (final unit in about.codeUnits) {
+      hash = (hash ^ unit) * 0x100000001b3;
+    }
+    return '${kind.name}:${hash.toUnsigned(64).toRadixString(16)}';
+  }
+}

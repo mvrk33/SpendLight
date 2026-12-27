@@ -6,6 +6,7 @@ import '../../domain/calendar.dart';
 import '../../domain/layout_prefs.dart';
 import '../../domain/look.dart';
 import '../../domain/reminder_plan.dart';
+import '../../domain/suggestions.dart';
 import '../db/app_database.dart';
 
 /// Preferences, kept in the encrypted database with everything else.
@@ -26,6 +27,7 @@ class SettingsStore {
   static const _entryDraft = 'entryDraft';
   static const _reminders = 'reminders';
   static const _insightTables = 'insightTables';
+  static const _suggestions = 'suggestions';
 
   final AppDatabase _db;
 
@@ -75,6 +77,17 @@ class SettingsStore {
         _quickEntry,
         (now) => change(QuickEntry.fromStored(now)).toStored(),
       );
+
+  Stream<SuggestionChoices> watchSuggestions() =>
+      _watchKindly(_suggestions).map(SuggestionChoices.fromStored);
+
+  Future<void> changeSuggestions(
+    Day today,
+    SuggestionChoices Function(SuggestionChoices choices) change,
+  ) => _change(
+    _suggestions,
+    (now) => change(SuggestionChoices.fromStored(now)).toStored(today),
+  );
 
   Future<void> _change(String key, Object? Function(Object? now) change) =>
       _db.transaction(() async {
