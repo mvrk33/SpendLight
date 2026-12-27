@@ -77,6 +77,10 @@ flutter:
   generate: true
   assets:
     - assets/licences/
+  fonts:
+    - family: Anek
+      fonts:
+        - asset: assets/fonts/AnekLatin.ttf
 
 
 # Builds SQLite with SQLite3MultipleCiphers, so the database is encrypted.

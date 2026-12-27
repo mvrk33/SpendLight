@@ -16,11 +16,16 @@ void main() {
       return true;
     };
   }
-  // The packages bring their own. This one is built into the database library.
+  // The packages bring their own. These are built into the app.
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(const [
-      'SQLite3 Multiple Ciphers',
-    ], await rootBundle.loadString('assets/licences/sqlite3mc.txt'));
+    for (final (name, file) in [
+      ('SQLite3 Multiple Ciphers', 'sqlite3mc'),
+      ('Anek Latin', 'anek-latin'),
+    ]) {
+      yield LicenseEntryWithLineBreaks([
+        name,
+      ], await rootBundle.loadString('assets/licences/$file.txt'));
+    }
   });
   runApp(
     ProviderScope(
