@@ -144,8 +144,20 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     super.dispose();
   }
 
+  var _isAsking = false;
+
   Future<void> _saveTapped() async {
-    if (!_form.currentState!.validate()) return;
+    // A second tap would ask when it was paid once more.
+    if (_isAsking || !_form.currentState!.validate()) return;
+    _isAsking = true;
+    try {
+      await _askAndSave();
+    } finally {
+      _isAsking = false;
+    }
+  }
+
+  Future<void> _askAndSave() async {
     int? paidAt;
     final item = _item;
     if (item != null &&
@@ -355,7 +367,10 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
           AmountField(
             controller: _planned,
             format: format,
-            label: '${texts.amount} (${format.currency})',
+            // Two amounts stand here once the bill is paid.
+            label: _status == FixedStatus.paid
+                ? '${texts.plannedAmount} (${format.currency})'
+                : '${texts.amount} (${format.currency})',
             onChanged: (_) => setState(() {}),
           ),
           ChoiceField<String?>(
@@ -404,7 +419,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
               (null, Text(texts.noLastPayment)),
               for (final (day, name) in _endMonths(context)) (day, Text(name)),
             ],
-            onChanged: (day) => _lastDay = day,
+            onChanged: (day) => setState(() => _lastDay = day),
           ),
           if (choices.isNotEmpty && _status != FixedStatus.skipped)
             GoalField(

@@ -462,6 +462,12 @@ abstract class Texts {
   /// **'All paid for {month}'**
   String billsAllPaid(String month);
 
+  /// When every bill of the month is skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to pay in {month}'**
+  String billsNoneOpen(String month);
+
   /// No description provided for @billsPaidOf.
   ///
   /// In en, this message translates to:
@@ -587,6 +593,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Amount you paid'**
   String get actualAmount;
+
+  /// No description provided for @plannedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned amount'**
+  String get plannedAmount;
 
   /// No description provided for @category.
   ///
@@ -936,11 +948,11 @@ abstract class Texts {
   /// **'Turn all off'**
   String get selectNone;
 
-  /// No description provided for @alreadyAdded.
+  /// Above the bills that a month has before others are copied.
   ///
   /// In en, this message translates to:
-  /// **'Already added'**
-  String get alreadyAdded;
+  /// **'Already in {month}'**
+  String billsAlready(String month);
 
   /// No description provided for @endedNote.
   ///
@@ -969,13 +981,13 @@ abstract class Texts {
   /// No description provided for @addCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Nothing to add} =1{Add 1 fixed expense} other{Add {count} fixed expenses}}'**
+  /// **'{count, plural, =0{Nothing to add} =1{Add 1 bill} other{Add {count} bills}}'**
   String addCount(int count);
 
   /// No description provided for @monthStarted.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{{month} is ready} =1{{month} is ready with 1 fixed expense} other{{month} is ready with {count} fixed expenses}}'**
+  /// **'{count, plural, =0{{month} is ready} =1{{month} is ready with 1 bill} other{{month} is ready with {count} bills}}'**
   String monthStarted(int count, String month);
 
   /// No description provided for @copyFromAnother.

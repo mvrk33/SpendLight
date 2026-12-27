@@ -35,12 +35,19 @@ import '../../ui/text_styles.dart';
 import 'bills_bar.dart';
 
 /// Every fixed expense of the month being shown.
-class BillsScreen extends ConsumerWidget {
+class BillsScreen extends ConsumerStatefulWidget {
   const BillsScreen({super.key});
 
+  @override
+  ConsumerState<BillsScreen> createState() => _BillsScreenState();
+}
+
+class _BillsScreenState extends ConsumerState<BillsScreen> {
+  /// Stays on the page while another month is read, or everything would vanish
+  /// for a moment.
+  MonthData? _last;
+
   Future<void> _setPaid(
-    BuildContext context,
-    WidgetRef ref,
     MonthData data,
     FixedItemRow item, {
     required bool isPaid,
@@ -65,9 +72,12 @@ class BillsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final data = ref.watch(shownMonthProvider).value;
+    final month = ref.watch(shownMonthProvider);
+    if (month.value case final data?) _last = data;
+    if (month.hasError) _last = null;
+    final data = _last;
     final format = ref.watch(moneyFormatProvider);
     final months = ref.read(monthOffsetProvider.notifier);
     final today = ref.watch(todayProvider);
@@ -144,8 +154,7 @@ class BillsScreen extends ConsumerWidget {
                   category: data.categories[item.categoryId],
                   onChanged: item.status == FixedStatus.skipped
                       ? null
-                      : (isPaid) =>
-                            _setPaid(context, ref, data, item, isPaid: isPaid),
+                      : (isPaid) => _setPaid(data, item, isPaid: isPaid),
                 ),
                 title: item.name,
                 details: _details(context, item, format, today: today),
@@ -220,9 +229,9 @@ class _Hero extends StatelessWidget {
     final styles = TextStyles.of(context);
     // Not from the amounts: a bill that a goal pays for takes nothing more from
     // the month, and is still to be paid.
+    final hasOpen = data.fixed.any((item) => item.status == FixedStatus.open);
     final isDone =
-        data.fixed.any((item) => item.status == FixedStatus.paid) &&
-        !data.fixed.any((item) => item.status == FixedStatus.open);
+        !hasOpen && data.fixed.any((item) => item.status == FixedStatus.paid);
     final month = monthName(context, data.period);
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 6, 22, 0),
@@ -238,14 +247,18 @@ class _Hero extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isDone ? texts.billsAllPaid(month) : texts.billsOpen(month),
+                    isDone
+                        ? texts.billsAllPaid(month)
+                        : hasOpen
+                        ? texts.billsOpen(month)
+                        : texts.billsNoneOpen(month),
                     style: styles.label,
                   ),
                   BigAmount(
                     isDone ? summary.fixedPaid : summary.fixedOpen,
                     format: format,
                   ),
-                  if (!isDone)
+                  if (summary.fixedPaid < summary.fixed)
                     MoneyText(
                       texts.billsPaidOf(
                         format(summary.fixedPaid),
@@ -298,7 +311,7 @@ class _Leading extends StatelessWidget {
       children: [
         check,
         IconTile(
-          categoryIcon(icon: category?.icon, builtIn: category?.builtIn),
+          billIcon(item.name, icon: category?.icon, builtIn: category?.builtIn),
           tint: item.status == FixedStatus.skipped
               ? MoneyTint.neutral
               : categoryTint(

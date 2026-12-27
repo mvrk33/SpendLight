@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -31,10 +33,9 @@ class BillRow extends StatelessWidget {
     required this.icon,
     required this.tint,
     required this.isOn,
+    required this.onChanged,
     this.amount,
-    this.onChanged,
     this.onEdit,
-    this.onOpen,
     this.offer,
     this.isOffer = false,
     super.key,
@@ -45,18 +46,13 @@ class BillRow extends StatelessWidget {
   final AppIcon icon;
   final MoneyTint tint;
   final bool isOn;
+  final ValueChanged<bool> onChanged;
 
   /// Written by a `MoneyFormat`.
   final String? amount;
 
-  /// Null for what the month has already.
-  final ValueChanged<bool>? onChanged;
-
-  /// Without this the amount is only text.
+  /// Without this the amount is only text, and part of what switches the row.
   final VoidCallback? onEdit;
-
-  /// Opens what cannot be switched.
-  final VoidCallback? onOpen;
   final Offer? offer;
 
   /// Something new, which must not look switched off before it was looked at.
@@ -73,68 +69,127 @@ class BillRow extends StatelessWidget {
 
   static const lineEnd = 9.0;
 
-  @override
-  Widget build(BuildContext context) {
-    final isLarge = hasLargeText(context);
-    final end = _amount(context);
-    final offer = this.offer;
-    final start = lineStart(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(child: _name(context)),
-            if (end != null && !isLarge) ...[
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.widthOf(context) * 0.42,
-                ),
-                child: end,
-              ),
-              SizedBox(width: onEdit == null ? 17 : lineEnd),
-            ],
-          ],
-        ),
-        if (end != null && isLarge)
-          Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: onEdit == null ? start : start - 13,
-              end: lineEnd,
-              bottom: onEdit == null ? 10 : 4,
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: end,
-            ),
-          ),
-        if (offer != null)
-          Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: start,
-              end: lineEnd,
-              bottom: 4,
-            ),
-            child: _OfferRow(offer),
-          ),
-      ],
-    );
+  /// The end of the text in a row without a field.
+  static const _textEnd = 17.0;
+  static const _gap = 8.0;
+
+  TextStyle _money(BuildContext context) {
+    final styles = TextStyles.of(context);
+    return (amount ?? '').length > 10
+        ? styles.rowMoneySmall
+        : styles.fieldMoney;
   }
 
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final amount = this.amount;
+      final isLarge = hasLargeText(context);
+      final start = lineStart(context);
+      final hasField = amount != null && onEdit != null;
+
+      // As wide as the amount will be, with what is around it in its field.
+      final money = amount == null
+          ? 0.0
+          : math.min(
+              widthOfText(context, amount, _money(context)),
+              box.maxWidth * 0.4,
+            );
+      final end = hasField
+          ? math.max(_fieldWidth(context), money + _aroundMoney) + lineEnd
+          : money + _textEnd;
+      final isTight =
+          !isLarge &&
+          amount != null &&
+          !namesFit(
+            context,
+            name,
+            TextStyles.of(context).rowTitle,
+            width: box.maxWidth - start - _gap - end,
+          );
+      final field = hasField ? _field(context, money) : null;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (field == null)
+            _words(context, isTight: isTight)
+          else if (isLarge) ...[
+            _words(context),
+            Padding(
+              // The figures stand below the name, and not the field.
+              padding: EdgeInsetsDirectional.only(
+                start: start - 13,
+                end: lineEnd,
+                bottom: 4,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: field,
+              ),
+            ),
+          ] else if (isTight)
+            Stack(
+              alignment: AlignmentDirectional.bottomEnd,
+              children: [
+                _words(context, isTight: true, keepFree: end),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: lineEnd),
+                  child: field,
+                ),
+              ],
+            )
+          else
+            Row(
+              children: [
+                Expanded(child: _words(context)),
+                field,
+                const SizedBox(width: lineEnd),
+              ],
+            ),
+          if (offer case final offer?)
+            Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: start,
+                end: lineEnd,
+                bottom: 4,
+              ),
+              child: _OfferRow(offer),
+            ),
+        ],
+      );
+    },
+  );
+
   /// The check and the words are one thing, for a finger and a screen reader.
-  Widget _name(BuildContext context) {
+  /// In a tight row the name has a line of its own, with [keepFree] below it for
+  /// the field.
+  Widget _words(
+    BuildContext context, {
+    bool isTight = false,
+    double keepFree = 0,
+  }) {
     final styles = TextStyles.of(context);
     final quiet = Palette.of(context).quiet;
     TextStyle seen(TextStyle style) =>
         _isQuiet ? style.copyWith(color: quiet) : style;
-    final onChanged = this.onChanged;
-    final canChange = onChanged != null;
+    final isLarge = hasLargeText(context);
+    final amount = switch (this.amount) {
+      final amount? when onEdit == null => MoneyText(
+        amount,
+        style: seen(_money(context)),
+      ),
+      _ => null,
+    };
+    final details = this.details.isEmpty
+        ? null
+        : MoneyText(this.details, style: seen(styles.rowDetail));
+
     return MergeSemantics(
       child: Semantics(
-        checked: canChange ? isOn : null,
-        button: !canChange,
+        checked: isOn,
         child: InkWell(
-          onTap: canChange ? () => onChanged(!isOn) : onOpen,
+          onTap: () => onChanged(!isOn),
           borderRadius: GroupedList.cornersOf(context),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 57),
@@ -158,22 +213,42 @@ class BillRow extends StatelessWidget {
                   const SizedBox(width: 6),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
+                    padding: EdgeInsets.only(
                       top: 7,
-                      bottom: 7,
-                      end: 8,
+                      bottom: keepFree > 0 ? 0 : 7,
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         MoneyText(name, style: seen(styles.rowTitle)),
-                        if (details.isNotEmpty)
-                          MoneyText(details, style: seen(styles.rowDetail)),
+                        if (isTight)
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: keepFree > 0 ? 48 : 0,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: details ?? const SizedBox.shrink(),
+                                ),
+                                const SizedBox(width: _gap),
+                                amount ?? SizedBox(width: keepFree),
+                              ],
+                            ),
+                          )
+                        else
+                          ?details,
+                        if (isLarge) ?amount,
                       ],
                     ),
                   ),
                 ),
+                if (amount != null && !isLarge && !isTight) ...[
+                  const SizedBox(width: _gap),
+                  amount,
+                ],
+                SizedBox(width: onEdit == null ? _textEnd : _gap),
               ],
             ),
           ),
@@ -182,19 +257,13 @@ class BillRow extends StatelessWidget {
     );
   }
 
-  Widget? _amount(BuildContext context) {
-    final amount = this.amount;
-    if (amount == null) return null;
-    final styles = TextStyles.of(context);
+  static const _aroundMoney = 13.0 + 7 + 16 + 11;
+
+  static double _fieldWidth(BuildContext context) =>
+      MediaQuery.widthOf(context) < 350 ? 96 : 112;
+
+  Widget _field(BuildContext context, double money) {
     final palette = Palette.of(context);
-    final style =
-        (amount.length > 10 ? styles.rowMoneySmall : styles.fieldMoney)
-            .copyWith(color: _isQuiet ? palette.quiet : null);
-    final text = FittedBox(
-      fit: BoxFit.scaleDown,
-      child: MoneyText(amount, style: style),
-    );
-    if (onEdit == null) return text;
     return MergeSemantics(
       child: Semantics(
         label: Texts.of(context).editAmountOf(name),
@@ -202,7 +271,7 @@ class BillRow extends StatelessWidget {
           onPressed: onEdit,
           // 40 high, and 48 to the touch.
           style: TextButton.styleFrom(
-            minimumSize: Size(MediaQuery.widthOf(context) < 350 ? 96 : 112, 40),
+            minimumSize: Size(_fieldWidth(context), 40),
             padding: const EdgeInsetsDirectional.only(start: 13, end: 11),
             alignment: AlignmentDirectional.centerEnd,
             backgroundColor: palette.field,
@@ -216,7 +285,21 @@ class BillRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 7,
             children: [
-              Flexible(child: text),
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: hasLargeText(context)
+                      ? const BoxConstraints()
+                      : BoxConstraints(maxWidth: money),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: MoneyText(
+                      amount!,
+                      style: _money(context)
+                          .copyWith(color: _isQuiet ? palette.quiet : null),
+                    ),
+                  ),
+                ),
+              ),
               LineIcon(AppIcon.pencil, size: 16, color: palette.muted),
             ],
           ),
@@ -235,7 +318,11 @@ class _OfferRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final styles = TextStyles.of(context);
     final reason = switch (offer.reason) {
-      final reason? => MoneyText(reason, style: styles.rowDetail),
+      // Three lines are higher than the button beside them.
+      final reason? => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: MoneyText(reason, style: styles.rowDetail),
+      ),
       null => null,
     };
     final chip = OutlinedButton(

@@ -106,8 +106,94 @@ void main() {
     await openBills(tester);
     expect(shown(tester), '1800000');
     expect(find.text('Skipped this month'), findsOneWidget);
+    expect(find.text('Still to pay in April 2027'), findsOneWidget);
     final checks = tester.widgetList<CheckCircle>(find.byType(CheckCircle));
     expect(checks.where((check) => check.onChanged == null), hasLength(1));
+
+    // With no other bill there is nothing to pay, and nothing was paid.
+    await store.deleteFixed(
+      (await store.month(
+        april,
+        calendar,
+      )).fixed.firstWhere((item) => item.name == 'Rent').id,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing to pay in April 2027'), findsOneWidget);
+    expect(find.textContaining(' of '), findsNothing);
+  });
+
+  testWidgets('what is chosen in the sheet shows, and is saved', (
+    tester,
+  ) async {
+    final id = await bill('Car loan', 700000, day: 10);
+    await openBills(tester);
+    await tester.tap(find.text('Car loan'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('No end date'));
+    await tester.tap(find.text('June 2027').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('June 2027'), findsOneWidget);
+    expect(find.text('No end date'), findsNothing);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final series = await store.seriesOf((await store.fixedItem(id))!);
+    expect(series.lastDay, Day(2027, 6, 30));
+  });
+
+  testWidgets('a list opens without the keyboard, which stays away', (
+    tester,
+  ) async {
+    await openBills(tester);
+    await tester.tap(find.text('Add a bill'));
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 800);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.ensureVisible(find.text('Home'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Home'));
+    await tester.pump();
+    // It slides away while the list opens.
+    for (final height in [600.0, 300.0, 50.0, 5.0, 0.0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: height);
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    await tester.pumpAndSettle();
+    // The field has moved down, and the list with it.
+    expect(
+      tester
+          .getRect(find.byType(SingleChildScrollView).last)
+          .contains(tester.getCenter(find.text('Home').first)),
+      isTrue,
+    );
+    await tester.tap(find.text('Utilities').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('Utilities'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('two quick taps on Save ask once when it was paid', (
+    tester,
+  ) async {
+    await store.setSalary(6000000, period: april, onlyThisMonth: false);
+    await store.setSalaryState(SalaryState.received, period: april);
+    final id = await bill('Rent', 1800000, day: 5);
+    await store.checkBalance(period: april, day: testToday, inHand: 1000000);
+    await openBills(tester);
+    await tester.tap(find.text('Rent'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Paid'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Save'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('When did you pay Rent?'), findsOneWidget);
+    await tester.tap(find.text('Before the check'));
+    await tester.pumpAndSettle();
+    expect(find.text('When did you pay Rent?'), findsNothing);
+    expect(find.text('Edit bill'), findsNothing);
+    expect((await store.fixedItem(id))!.status, FixedStatus.paid);
   });
 
   testWidgets('a month without bills offers to add or copy some', (

@@ -232,6 +232,11 @@ class TextsEn extends Texts {
   }
 
   @override
+  String billsNoneOpen(String month) {
+    return 'Nothing to pay in $month';
+  }
+
+  @override
   String billsPaidOf(String paid, String whole) {
     return '$paid of $whole paid';
   }
@@ -320,6 +325,9 @@ class TextsEn extends Texts {
 
   @override
   String get actualAmount => 'Amount you paid';
+
+  @override
+  String get plannedAmount => 'Planned amount';
 
   @override
   String get category => 'Category';
@@ -538,7 +546,9 @@ class TextsEn extends Texts {
   String get selectNone => 'Turn all off';
 
   @override
-  String get alreadyAdded => 'Already added';
+  String billsAlready(String month) {
+    return 'Already in $month';
+  }
 
   @override
   String endedNote(String names, String amount) {
@@ -565,8 +575,8 @@ class TextsEn extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Add $count fixed expenses',
-      one: 'Add 1 fixed expense',
+      other: 'Add $count bills',
+      one: 'Add 1 bill',
       zero: 'Nothing to add',
     );
     return '$_temp0';
@@ -577,8 +587,8 @@ class TextsEn extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$month is ready with $count fixed expenses',
-      one: '$month is ready with 1 fixed expense',
+      other: '$month is ready with $count bills',
+      one: '$month is ready with 1 bill',
       zero: '$month is ready',
     );
     return '$_temp0';

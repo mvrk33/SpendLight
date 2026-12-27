@@ -26,6 +26,7 @@ import '../../ui/goal_field.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
 import '../../ui/lamp.dart';
+import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
@@ -216,13 +217,16 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
         title: title,
         slivers: [
           SliverToBoxAdapter(
-            child: EmptyState(
-              icon: AppIcon.receipt,
-              title: texts.billsToCopy(0),
-              body: texts.fixedNone,
-              action: PillButton(
-                texts.addBill,
-                onPressed: () => context.push('/bills/new'),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 36),
+              child: EmptyState(
+                icon: AppIcon.receipt,
+                title: texts.billsToCopy(0),
+                body: texts.fixedNone,
+                action: FilledButton(
+                  onPressed: () => context.push('/bills/new'),
+                  child: Text(texts.addBill),
+                ),
               ),
             ),
           ),
@@ -380,7 +384,8 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
             ),
         ],
       ),
-      space: 10,
+      // The button for the salary needs more room below it than a line of text.
+      space: summary.hasSalary ? 10 : 24,
       cardGap: 6,
       folded: summary.hasSalary
           ? FoldedLamp(summary: summary, format: format)
@@ -407,7 +412,10 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
               onChosen: (carry) => setState(() => _carry = carry),
             ),
       footer: MainButton(
-        isAdding ? texts.addCount(count) : texts.startMonth(month),
+        // Without a bill there is nothing to add, but the month can still begin.
+        isAdding && (data.isSetUp || count > 0)
+            ? texts.addCount(count)
+            : texts.startMonth(month),
         height: 56,
         onPressed: _saving || (data.isSetUp && count == 0)
             ? null
@@ -439,44 +447,68 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                   ),
                 ),
               ),
-            _section(
-              header: SectionHeader(
-                title: chosen.isEmpty || chosen.length == ready.length
-                    ? texts.billsToCopy(ready.length)
-                    : texts.billsToCopySome(chosen.length, ready.length),
-                link: ready.length < 2
-                    ? null
-                    : chosen.length == ready.length
-                    ? texts.selectNone
-                    : texts.selectAll,
-                opensPage: false,
-                onLink: () => setState(
-                  () => chosen.length == ready.length
-                      ? _skipped.addAll(ready.map((r) => r.source.seriesId))
-                      : _skipped.clear(),
+            // What the month has already says enough when all of it was copied.
+            if (ready.isNotEmpty || data.fixed.isEmpty)
+              _section(
+                isLit: true,
+                header: SectionHeader(
+                  title: chosen.isEmpty || chosen.length == ready.length
+                      ? texts.billsToCopy(ready.length)
+                      : texts.billsToCopySome(chosen.length, ready.length),
+                  link: ready.length < 2
+                      ? null
+                      : chosen.length == ready.length
+                      ? texts.selectNone
+                      : texts.selectAll,
+                  opensPage: false,
+                  onLink: () => setState(
+                    () => chosen.length == ready.length
+                        ? _skipped.addAll(ready.map((r) => r.source.seriesId))
+                        : _skipped.clear(),
+                  ),
+                ),
+                rows: [
+                  for (final row in ready)
+                    _copyRow(
+                      data,
+                      row,
+                      format,
+                      offer: _offerFor(
+                        row,
+                        better[row.source.seriesId],
+                        format,
+                      ),
+                    ),
+                ],
+              ),
+            if (data.fixed.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Section(
+                  header: SectionHeader(title: texts.billsAlready(month)),
+                  child: GroupedList(
+                    children: [
+                      for (final item in data.fixed)
+                        ListRow(
+                          key: ValueKey(item.id),
+                          leading: IconTile(
+                            _iconOf(data, item.name, item.categoryId),
+                            tint: _tintOf(data, item.categoryId),
+                          ),
+                          title: item.name,
+                          details: item.status == FixedStatus.skipped
+                              ? texts.skipped
+                              : item.dueDate == null
+                              ? null
+                              : shortDate(context, item.dueDate!),
+                          amount: format(item.actual ?? item.planned),
+                          isQuiet: item.status == FixedStatus.skipped,
+                          onTap: () => context.push('/bills/item/${item.id}'),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-              rows: [
-                for (final row in ready)
-                  _copyRow(
-                    data,
-                    row,
-                    format,
-                    offer: _offerFor(row, better[row.source.seriesId], format),
-                  ),
-                for (final item in data.fixed)
-                  BillRow(
-                    key: ValueKey(item.id),
-                    name: item.name,
-                    details: texts.alreadyAdded,
-                    icon: _iconOf(data, item.categoryId),
-                    tint: _tintOf(data, item.categoryId),
-                    amount: format(item.planned),
-                    isOn: true,
-                    onOpen: () => context.push('/bills/item/${item.id}'),
-                  ),
-              ],
-            ),
             if (alsoPaid.isNotEmpty)
               _section(
                 header: SectionHeader(title: texts.alsoPaid),
@@ -486,7 +518,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                       key: ValueKey(expense.key),
                       name: expense.label,
                       details: texts.alsoPaidHint,
-                      icon: _iconOf(data, expense.categoryId),
+                      icon: _iconOf(data, expense.label, expense.categoryId),
                       tint: _tintOf(data, expense.categoryId),
                       amount: format(expense.amount),
                       isOn: _alsoPaid.containsKey(expense.key),
@@ -552,6 +584,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
   Widget _section({
     required SectionHeader header,
     required List<Widget> rows,
+    bool isLit = false,
   }) => Padding(
     padding: const EdgeInsets.only(top: 10),
     child: rows.isEmpty
@@ -559,7 +592,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
         : Section(
             header: header,
             child: GroupedList(
-              isLit: true,
+              isLit: isLit,
               lineStart: BillRow.lineStart(context),
               lineEnd: BillRow.lineEnd,
               children: rows,
@@ -582,7 +615,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
         for (final date in row.dueDates)
           if (date != null) shortDate(context, date),
       ].join(', '),
-      icon: _iconOf(data, row.source.categoryId),
+      icon: _iconOf(data, row.source.name, row.source.categoryId),
       tint: _tintOf(data, row.source.categoryId),
       amount: format(_amountOf(row)),
       isOn: isOn,
@@ -593,9 +626,9 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     );
   }
 
-  AppIcon _iconOf(MonthData data, String categoryId) {
+  AppIcon _iconOf(MonthData data, String name, String categoryId) {
     final category = data.categories[categoryId];
-    return categoryIcon(icon: category?.icon, builtIn: category?.builtIn);
+    return billIcon(name, icon: category?.icon, builtIn: category?.builtIn);
   }
 
   MoneyTint _tintOf(MonthData data, String categoryId) {
@@ -662,30 +695,19 @@ class _FromMonth extends StatelessWidget {
     required Period from,
   }) {
     final styles = TextStyles.of(context);
-    final scaler = MediaQuery.textScalerOf(context);
-    double widthOf(String text, TextStyle style, TextScaler scaler) {
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: style),
-        textDirection: Directionality.of(context),
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      final width = painter.width;
-      painter.dispose();
-      return width;
-    }
-
     // The back button, the arrow, and the space around them.
     const others = 112;
     final texts = Texts.of(context);
     final words = texts.copyFromMonth(shortMonthName(context, from));
-    return widthOf(
+    return widthOfText(
+              context,
               title,
               styles.pageTitle,
               // As much as the title grows at most.
-              scaler.clamp(maxScaleFactor: 1.5),
+              scaler: MediaQuery.textScalerOf(context)
+                  .clamp(maxScaleFactor: 1.5),
             ) +
-            widthOf(words, styles.linkText, scaler) +
+            widthOfText(context, words, styles.linkText) +
             others <=
         MediaQuery.widthOf(context);
   }

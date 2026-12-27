@@ -31,14 +31,24 @@ class ChoiceField<T> extends StatelessWidget {
     final field = context.findRenderObject()! as RenderBox;
     final overlay =
         Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
-    final place = field.localToGlobal(Offset.zero, ancestor: overlay);
+    var place = Rect.zero;
+    // The field moves when the keyboard goes away, and the list goes with it.
+    RelativeRect placeNow() {
+      if (field.attached) {
+        place =
+            field.localToGlobal(Offset.zero, ancestor: overlay) & field.size;
+      }
+      return RelativeRect.fromRect(place, Offset.zero & overlay.size);
+    }
+
+    // Or it would come back after the choice, for a field that was left.
+    if (MediaQuery.viewInsetsOf(context).bottom > 0) {
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
     // In a record, because null can be a choice and also means none was made.
     final picked = await showMenu<(T,)>(
       context: context,
-      position: RelativeRect.fromRect(
-        place & field.size,
-        Offset.zero & overlay.size,
-      ),
+      positionBuilder: (_, _) => placeNow(),
       // The page stays in sight behind a long list.
       constraints: BoxConstraints(
         minWidth: field.size.width,

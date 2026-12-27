@@ -90,7 +90,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Left to spend'), findsOneWidget);
     expect(find.text('₹39,700'), findsOneWidget);
-    expect(find.text('April is ready with 2 fixed expenses'), findsOneWidget);
+    expect(find.text('April is ready with 2 bills'), findsOneWidget);
     expect(find.text('Decide'), findsNothing);
 
     await tester.tap(find.text('Undo'));
@@ -308,6 +308,16 @@ void main() {
       expect((await store.month(april, calendar)).fixed, isEmpty);
     });
 
+    testWidgets('its amount is part of what ticks it', (tester) async {
+      final handle = tester.ensureSemantics();
+      await openSetUp(tester);
+      await tester.tap(find.text('₹1,200'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckCircle>(checkOf('Gym')).isOn, isTrue);
+      expect(tester.getSemantics(find.text('Gym')).label, endsWith('\n₹1,200'));
+      handle.dispose();
+    });
+
     testWidgets('left unticked, it is not saved', (tester) async {
       await openSetUp(tester);
       await tester.tap(find.text('Start April'));
@@ -327,14 +337,16 @@ void main() {
             .push('/new-month'),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Nothing to copy'), findsOneWidget);
-      expect(find.text('Already added'), findsNWidgets(2));
+      expect(find.text('Already in April'), findsOneWidget);
+      expect(find.byType(BillRow), findsOneWidget);
+      expect(find.text('Rent'), findsOneWidget);
+      expect(find.text('Internet'), findsOneWidget);
       MainButton button() => tester.widget(find.byType(MainButton));
       expect(button().onPressed, isNull);
       await tester.tap(find.text('Gym'));
       await tester.pumpAndSettle();
       expect(button().onPressed, isNotNull);
-      expect(find.text('Add 1 fixed expense'), findsOneWidget);
+      expect(find.text('Add 1 bill'), findsOneWidget);
     });
 
     testWidgets('a bill added from here shows, and the month still starts', (
@@ -347,13 +359,41 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(find.text('Netflix'), findsOneWidget);
-      expect(find.text('Already added'), findsOneWidget);
+      expect(find.text('Already in April'), findsOneWidget);
       expect(inLamp('₹40,500'), findsOneWidget);
       await tester.tap(find.text('Start April'));
       await tester.pumpAndSettle();
       final data = await store.month(april, calendar);
       expect(data.isSetUp, isTrue);
       expect(data.fixed, hasLength(3));
+    });
+
+    testWidgets('a month with its own bills begins without copying any', (
+      tester,
+    ) async {
+      await store.addFixed(
+        period: april,
+        calendar: calendar,
+        name: 'Water',
+        planned: 30000,
+        categoryId: 'builtin-home',
+      );
+      await fillThree();
+      await pumpApp(tester, DatabaseOpened(db, isNew: false));
+      unawaited(
+        GoRouter.of(tester.element(find.byType(Scaffold).last))
+            .push('/new-month'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Add 2 bills'), findsOneWidget);
+      await tester.tap(find.text('Turn all off'));
+      await tester.pumpAndSettle();
+      // It would read "Nothing to add", and still do something.
+      await tester.tap(find.text('Start April'));
+      await tester.pumpAndSettle();
+      final data = await store.month(april, calendar);
+      expect(data.isSetUp, isTrue);
+      expect(data.fixed, hasLength(1));
     });
 
     testWidgets('hidden amounts stay hidden', (tester) async {
@@ -410,6 +450,46 @@ void main() {
       );
       handle.dispose();
     });
+  });
+
+  testWidgets('long names keep whole words beside long amounts', (
+    tester,
+  ) async {
+    await store.setSalary(300000000, period: march, onlyThisMonth: false);
+    await store.addFixed(
+      period: march,
+      calendar: calendar,
+      name: 'Maintenance',
+      planned: 123456789,
+      categoryId: 'builtin-home',
+      dueDay: 7,
+    );
+    await pumpApp(
+      tester,
+      DatabaseOpened(db, isNew: false),
+      size: const Size(945, 1680),
+    );
+    await reachAndTap(tester, find.text('Set up April'));
+    await tester.drag(
+      find.byType(CustomScrollView).last,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final name = find.text('Maintenance');
+    // On one line, with the date and the amount below it.
+    expect(tester.getSize(name).height, lessThan(30));
+    final field = find.descendant(
+      of: find.byType(BillRow),
+      matching: find.byType(TextButton),
+    );
+    expect(
+      tester.getTopLeft(field).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(name).dy - 1),
+    );
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsOneWidget);
   });
 
   testWidgets('an overspend can be decided later', (tester) async {

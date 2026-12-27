@@ -145,6 +145,15 @@
       }
     }
   },
+  "billsNoneOpen": "Nothing to pay in {month}",
+  "@billsNoneOpen": {
+    "description": "When every bill of the month is skipped.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "billsPaidOf": "{paid} of {whole} paid",
   "@billsPaidOf": {
     "placeholders": {
@@ -218,6 +227,7 @@
   "name": "Name",
   "amount": "Amount",
   "actualAmount": "Amount you paid",
+  "plannedAmount": "Planned amount",
   "category": "Category",
   "dueDay": "Due day of the month",
   "note": "Note",
@@ -411,7 +421,15 @@
   },
   "selectAll": "Turn all on",
   "selectNone": "Turn all off",
-  "alreadyAdded": "Already added",
+  "billsAlready": "Already in {month}",
+  "@billsAlready": {
+    "description": "Above the bills that a month has before others are copied.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "endedNote": "{names} ended, which frees {amount} a month.",
   "@endedNote": {
     "placeholders": {
@@ -447,7 +465,7 @@
       }
     }
   },
-  "addCount": "{count, plural, =0{Nothing to add} =1{Add 1 fixed expense} other{Add {count} fixed expenses}}",
+  "addCount": "{count, plural, =0{Nothing to add} =1{Add 1 bill} other{Add {count} bills}}",
   "@addCount": {
     "placeholders": {
       "count": {
@@ -455,7 +473,7 @@
       }
     }
   },
-  "monthStarted": "{count, plural, =0{{month} is ready} =1{{month} is ready with 1 fixed expense} other{{month} is ready with {count} fixed expenses}}",
+  "monthStarted": "{count, plural, =0{{month} is ready} =1{{month} is ready with 1 bill} other{{month} is ready with {count} bills}}",
   "@monthStarted": {
     "placeholders": {
       "count": {
