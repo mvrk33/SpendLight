@@ -1,6 +1,5 @@
 package io.github.mvrk33.spendlight
 
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.security.KeyStore
@@ -9,12 +8,9 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
-import org.junit.runner.RunWith
 
-@RunWith(AndroidJUnit4::class)
 class KeyVaultTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val secret = ByteArray(32) { it.toByte() }
@@ -37,8 +33,14 @@ class KeyVaultTest {
 
     private fun fileFor(name: String) = File(File(context.noBackupFilesDir, "vault"), "$name.bin")
 
-    private fun codeOf(action: () -> Unit) =
-        assertThrows(KeyVault.VaultException::class.java) { action() }.code
+    /** The error code [action] fails with, or a message when it does not fail. */
+    private fun codeOf(action: () -> Unit): String =
+        try {
+            action()
+            "it did not fail"
+        } catch (e: KeyVault.VaultException) {
+            e.code
+        }
 
     @Test
     fun aSecretSurvivesAndIsNotStoredInTheClear() {

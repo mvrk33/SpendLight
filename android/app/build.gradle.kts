@@ -52,6 +52,6 @@ flutter {
 }
 
 dependencies {
-    androidTestImplementation("androidx.test:runner:1.7.0")
-    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    // Flutter's integration_test plugin fixes the runner at 1.3.0.
+    androidTestImplementation("androidx.test:runner:1.3.0")
 }
