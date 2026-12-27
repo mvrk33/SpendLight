@@ -6,6 +6,7 @@ pages. Usage: python tool/check_apk.py app-release.apk
 import struct
 import sys
 import zipfile
+import zlib
 
 PAGE = 16 * 1024
 WARN_MB, FAIL_MB = 25, 35
@@ -42,8 +43,16 @@ def main(path):
                     problems.append("not aligned inside the APK")
             print(f"{'FAIL' if problems else 'ok  '} {info.filename} {', '.join(problems)}")
             failures += problems
-        megabytes = sum(i.compress_size for i in apk.infolist()) / 1e6
-    print(f"Compressed size: {megabytes:.1f} MB (aim {WARN_MB}, limit {FAIL_MB})")
+        # Libraries lie in the APK unpacked, so that the phone can use them from
+        # there. Stores compress them for the download.
+        megabytes = sum(
+            len(zlib.compress(apk.read(i))) if i.compress_type == zipfile.ZIP_STORED
+            else i.compress_size
+            for i in apk.infolist()
+        ) / 1e6
+        file_size = sum(i.compress_size for i in apk.infolist()) / 1e6
+    print(f"Download: about {megabytes:.1f} MB (aim {WARN_MB}, limit {FAIL_MB})")
+    print(f"APK file: {file_size:.1f} MB")
     if not checked:
         failures.append("no native libraries found")
     if megabytes > FAIL_MB:
