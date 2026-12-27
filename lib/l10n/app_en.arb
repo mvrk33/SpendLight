@@ -1137,6 +1137,7 @@
     }
   },
   "goalHistory": "History",
+  "goalChartNow": "Now",
   "goalSetAside": "Set aside",
   "goalTakenOut": "Taken out",
   "goalPurchase": "Purchase",

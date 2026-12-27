@@ -1655,6 +1655,9 @@ class TextsEn extends Texts {
   String get goalHistory => 'History';
 
   @override
+  String get goalChartNow => 'Now';
+
+  @override
   String get goalSetAside => 'Set aside';
 
   @override

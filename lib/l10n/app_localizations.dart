@@ -2748,6 +2748,12 @@ abstract class Texts {
   /// **'History'**
   String get goalHistory;
 
+  /// No description provided for @goalChartNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get goalChartNow;
+
   /// No description provided for @goalSetAside.
   ///
   /// In en, this message translates to:
