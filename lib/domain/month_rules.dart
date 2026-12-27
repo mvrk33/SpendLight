@@ -132,6 +132,7 @@ final class MonthSummary {
     required this.wants,
     required this.unsorted,
     required this.byCategory,
+    required this.openByCategory,
     required this.everydayByDay,
     required this.hasSalary,
     required this.salaryNotReceived,
@@ -144,6 +145,7 @@ final class MonthSummary {
     var paidFromGoals = 0;
     final buckets = <Bucket?, int>{};
     final categories = <String?, int>{};
+    final openBills = <String?, int>{};
     final days = <Day, int>{};
 
     void addToBucket(Bucket? bucket, int amount) =>
@@ -172,6 +174,8 @@ final class MonthSummary {
         fixedPaid += item.charge;
       } else {
         fixedOpen += item.charge;
+        openBills[item.categoryId] =
+            (openBills[item.categoryId] ?? 0) + item.charge;
       }
       paidFromGoals += item.coveredByGoal;
       addToBucket(item.bucket, item.charge);
@@ -207,6 +211,7 @@ final class MonthSummary {
       wants: buckets[Bucket.want] ?? 0,
       unsorted: buckets[null] ?? 0,
       byCategory: categories,
+      openByCategory: openBills,
       everydayByDay: days,
     );
   }
@@ -242,6 +247,10 @@ final class MonthSummary {
 
   /// Bills and spending together, without what goals paid for.
   final Map<String?, int> byCategory;
+
+  /// The part of [byCategory] that is bills nobody has paid yet. Together the
+  /// same as [fixedOpen].
+  final Map<String?, int> openByCategory;
 
   /// Everyday spending by the day it happened.
   final Map<Day, int> everydayByDay;

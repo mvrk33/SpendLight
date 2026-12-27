@@ -46,6 +46,67 @@ InsightMonth month(
 );
 
 void main() {
+  group('blocks', () {
+    CategoryBlocks blocks(Map<String?, int> amounts, {int most = 6}) =>
+        CategoryBlocks.of(
+          month(april, [
+            for (final MapEntry(key: id, value: amount) in amounts.entries)
+              spend(
+                amount.abs(),
+                april.start,
+                category: id,
+                kind: amount < 0 ? EntryKind.moneyBack : EntryKind.expense,
+              ),
+          ]).summary,
+          const ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'],
+          most: most,
+        );
+
+    test('small categories share one', () {
+      final b = blocks({
+        'a': 500, 'b': 250, 'c': 200, 'd': 30, 'e': 20, //
+      });
+      expect(b.shown, ['a', 'b', 'c']);
+      expect(b.folded, ['d', 'e']);
+      expect(b.foldedAmount, 50);
+    });
+
+    test('a single small one keeps its own', () {
+      final b = blocks({'a': 900, 'b': 90, 'c': 10});
+      expect(b.shown, ['a', 'b', 'c']);
+      expect(b.folded, isEmpty);
+      expect(b.foldedAmount, 0);
+    });
+
+    test('never more than there is room for, and nothing is lost', () {
+      final random = Random(3);
+      for (var run = 0; run < 300; run++) {
+        final amounts = {
+          for (var i = 0; i < random.nextInt(9); i++)
+            'abcdefgh'[i]: 1 + random.nextInt(run.isEven ? 1000 : 10),
+        };
+        for (var most = 3; most <= 6; most++) {
+          final b = blocks(amounts, most: most);
+          expect(
+            b.shown.length + (b.folded.isEmpty ? 0 : 1),
+            lessThanOrEqualTo(most),
+          );
+          expect(b.folded.length, isNot(1));
+          expect(
+            b.shown.fold(b.foldedAmount, (sum, id) => sum + amounts[id]!),
+            amounts.values.fold(0, (a, b) => a + b),
+          );
+        }
+      }
+    });
+
+    test('money that came back has no size', () {
+      final b = blocks({'a': 500, null: 100, 'b': -40});
+      expect(b.shown, ['a', null]);
+      expect(b.negative, ['b']);
+    });
+  });
+
   test('every way of adding a month up gives the same', () {
     final random = Random(7);
     for (var run = 0; run < 200; run++) {

@@ -15,8 +15,10 @@ FixedItem fixed(
   int fromGoal = 0,
   Bucket? bucket,
   int? paidAt,
+  String? category,
 }) => FixedItem(
   paidAt: paidAt,
+  categoryId: category,
   id: 'f',
   name: 'Item',
   planned: planned,
@@ -73,6 +75,24 @@ MonthSummary summary({
 );
 
 void main() {
+  test('bills not paid yet are known for each category', () {
+    final month = summary(
+      fixed: [
+        fixed(100, category: 'home'),
+        fixed(30, category: 'home'),
+        fixed(70, category: 'home', status: FixedStatus.paid),
+        fixed(50, category: 'loans', status: FixedStatus.skipped),
+        fixed(40, fromGoal: 15),
+      ],
+    );
+    expect(month.openByCategory['home'], 130);
+    expect(month.byCategory['home'], 200);
+    expect(month.openByCategory['loans'], 0);
+    expect(month.openByCategory[null], 25);
+    expect(month.openByCategory.values.reduce((a, b) => a + b), 155);
+    expect(month.fixedOpen, 155);
+  });
+
   group('the example in the plan', () {
     final goals = [const GoalMove(kind: setAside, amount: 10000)];
 

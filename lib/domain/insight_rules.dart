@@ -153,6 +153,61 @@ final class CategoryBars {
   }
 }
 
+/// The categories of a month that get a block of their own on the map of the
+/// month, and the ones that are too small for that.
+final class CategoryBlocks {
+  const CategoryBlocks._({
+    required this.shown,
+    required this.folded,
+    required this.foldedAmount,
+    required this.negative,
+  });
+
+  /// [most] is how many blocks there is room for, the one for spending nobody
+  /// logged and the one for the rest included. At least three.
+  factory CategoryBlocks.of(
+    MonthSummary summary,
+    List<String> order, {
+    int most = 6,
+  }) {
+    assert(most >= 3);
+    final bars = CategoryBars.of(summary, order, isFolded: false);
+    final all = bars.shown;
+    final room = most - (summary.untracked > 0 ? 1 : 0);
+    final big = all
+        .where(
+          (id) =>
+              summary.byCategory[id]! * _smallPart >= summary.billsAndSpending,
+        )
+        .length;
+    var cut = big < 2 ? 2 : big;
+    if (all.length > room && cut > room - 1) cut = room - 1;
+    // A block that hides a single category saves nothing.
+    if (cut >= all.length - 1 && all.length <= room) cut = all.length;
+    final folded = all.sublist(cut);
+    return CategoryBlocks._(
+      shown: all.sublist(0, cut),
+      folded: folded,
+      foldedAmount: summary.inCategories(folded),
+      negative: bars.negative,
+    );
+  }
+
+  /// A twenty-fifth, so 4 percent. Drawn true to size, less than that has no
+  /// room for a name.
+  static const _smallPart = 25;
+
+  /// Largest first. Null is spending without a category.
+  final List<String?> shown;
+
+  /// The small ones, as one block. Empty or at least two.
+  final List<String?> folded;
+  final int foldedAmount;
+
+  /// More came back than was spent. These have no size.
+  final List<String?> negative;
+}
+
 enum NoPace {
   /// Two days say nothing yet.
   tooEarly,

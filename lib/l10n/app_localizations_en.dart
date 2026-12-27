@@ -2251,6 +2251,69 @@ class TextsEn extends Texts {
       'Categories count as needs or wants the way they are set now.';
 
   @override
+  String chartMore(int count) {
+    return '$count more';
+  }
+
+  @override
+  String chartBillsOpen(String amount) {
+    return 'Bills not paid yet, $amount';
+  }
+
+  @override
+  String chartPartOpen(String amount) {
+    return '$amount not paid yet';
+  }
+
+  @override
+  String get chartNotLogged => 'Not logged';
+
+  @override
+  String get chartEveryday => 'Everyday spending';
+
+  @override
+  String get chartNoBills => 'Bills not included';
+
+  @override
+  String chartFirstDays(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'First $count days',
+      one: 'First day',
+    );
+    return '$_temp0: $amount.';
+  }
+
+  @override
+  String chartAllDays(int count, String amount) {
+    return 'All $count days: $amount.';
+  }
+
+  @override
+  String chartMonthHad(String month, String amount) {
+    return '$month had $amount.';
+  }
+
+  @override
+  String chartMonthHadIn(String month, String amount, int count) {
+    return '$month had $amount in $count days.';
+  }
+
+  @override
+  String chartPlanned(String amount) {
+    return '$amount planned';
+  }
+
+  @override
+  String chartPlannedMore(String amount) {
+    return '$amount more planned';
+  }
+
+  @override
+  String get chartFree => 'Free';
+
+  @override
   String get remindersOnBlocked => 'On, but blocked by your phone';
 
   @override

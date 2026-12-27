@@ -1703,6 +1703,97 @@
   "dueDayShort": "Due day",
   "trendOutline": "An outline is a month that is not complete.",
   "trendGroups": "Categories count as needs or wants the way they are set now.",
+  "chartMore": "{count} more",
+  "@chartMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartBillsOpen": "Bills not paid yet, {amount}",
+  "@chartBillsOpen": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chartPartOpen": "{amount} not paid yet",
+  "@chartPartOpen": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chartNotLogged": "Not logged",
+  "chartEveryday": "Everyday spending",
+  "chartNoBills": "Bills not included",
+  "chartFirstDays": "{count, plural, =1{First day} other{First {count} days}}: {amount}.",
+  "@chartFirstDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chartAllDays": "All {count} days: {amount}.",
+  "@chartAllDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chartMonthHad": "{month} had {amount}.",
+  "@chartMonthHad": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chartMonthHadIn": "{month} had {amount} in {count} days.",
+  "@chartMonthHadIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartPlanned": "{amount} planned",
+  "@chartPlanned": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chartPlannedMore": "{amount} more planned",
+  "@chartPlannedMore": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chartFree": "Free",
   "remindersOnBlocked": "On, but blocked by your phone",
   "insightsNoSpending": "No bills or spending in {month}.",
   "@insightsNoSpending": {

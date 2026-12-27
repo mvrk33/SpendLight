@@ -3636,6 +3636,84 @@ abstract class Texts {
   /// **'Categories count as needs or wants the way they are set now.'**
   String get trendGroups;
 
+  /// No description provided for @chartMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more'**
+  String chartMore(int count);
+
+  /// No description provided for @chartBillsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills not paid yet, {amount}'**
+  String chartBillsOpen(String amount);
+
+  /// No description provided for @chartPartOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} not paid yet'**
+  String chartPartOpen(String amount);
+
+  /// No description provided for @chartNotLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Not logged'**
+  String get chartNotLogged;
+
+  /// No description provided for @chartEveryday.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday spending'**
+  String get chartEveryday;
+
+  /// No description provided for @chartNoBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills not included'**
+  String get chartNoBills;
+
+  /// No description provided for @chartFirstDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{First day} other{First {count} days}}: {amount}.'**
+  String chartFirstDays(int count, String amount);
+
+  /// No description provided for @chartAllDays.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} days: {amount}.'**
+  String chartAllDays(int count, String amount);
+
+  /// No description provided for @chartMonthHad.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} had {amount}.'**
+  String chartMonthHad(String month, String amount);
+
+  /// No description provided for @chartMonthHadIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} had {amount} in {count} days.'**
+  String chartMonthHadIn(String month, String amount, int count);
+
+  /// No description provided for @chartPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} planned'**
+  String chartPlanned(String amount);
+
+  /// No description provided for @chartPlannedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more planned'**
+  String chartPlannedMore(String amount);
+
+  /// No description provided for @chartFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get chartFree;
+
   /// No description provided for @remindersOnBlocked.
   ///
   /// In en, this message translates to:
