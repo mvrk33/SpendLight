@@ -94,6 +94,38 @@ void main() {
       expect(better([2000, 2200, 2100], planned: 4100, lastMay: 4100), isNull);
     });
 
+    test('says nothing about a season it does not know', () {
+      final paid = [2000, 2200, 2100];
+      BetterAmount? season(Period period, int? amount) => betterAmount(
+        const CopyRow(
+          source: CopySource(
+            seriesId: 's',
+            name: 'Power',
+            planned: 2100,
+            categoryId: 'home',
+          ),
+          state: CopyState.ready,
+          dueDates: [null],
+        ),
+        paid: [
+          for (final (i, amount) in paid.indexed)
+            BillPayment(period: calendar.step(may, -i - 1), actual: amount),
+          BillPayment(period: period, actual: amount),
+        ],
+        to: may,
+      );
+      expect(season(calendar.step(may, -12), 4100), isNotNull);
+      expect(season(calendar.step(may, -12), null), isNull);
+      expect(season(calendar.step(may, -11), 4100), isNull);
+      expect(season(calendar.step(may, -13), 4100), isNull);
+    });
+
+    test('can be nothing, and can come from nothing', () {
+      expect(better([0, 0, 0])!.amount, 0);
+      expect(better([0, 0, 0], planned: 0), isNull);
+      expect(better([5, 7, 6], planned: 0)!.amount, 6);
+    });
+
     test('knows last year by name after a new start day', () {
       // May 2026 ran on until 24 June, so it is June as well.
       final changed = calendar.changedTo(const StartDay(25), Day(2026, 5, 9));
@@ -348,11 +380,108 @@ void main() {
     });
 
     test('become a bill with the dates of its month', () {
-      final gym = monthly(threeTimes(days: [28, 31, 30])).single;
-      expect(gym.dueDay, 30);
+      final gym = monthly(threeTimes(days: [20, 23, 21])).single;
+      expect(gym.dueDay, 21);
       final bill = gym.billIn(may, calendar);
       expect((bill.name, bill.planned), ('Gym', 120000));
-      expect(bill.dueDates, [Day(2027, 5, 30)]);
+      expect(bill.dueDates, [Day(2027, 5, 21)]);
+    });
+
+    test('at the end of a month are not due earlier each time', () {
+      expect(monthly(threeTimes(days: [28, 31, 30])).single.dueDay, 31);
+
+      final fromLast = MonthCalendar(StartDay.last);
+      for (final days in [
+        [Day(2027, 1, 31), Day(2027, 2, 28), Day(2027, 3, 31)],
+        [Day(2027, 2, 28), Day(2027, 3, 31), Day(2027, 4, 30)],
+        [Day(2027, 2, 28), Day(2027, 4, 1), Day(2027, 4, 30)],
+      ]) {
+        final last = fromLast.containing(days.last);
+        final gym = monthly(
+          [for (final day in days) spent(day, months: fromLast)],
+          months: fromLast,
+          last: last,
+        ).single;
+        // On the first days of the month, not four weeks later.
+        final next = fromLast.after(last);
+        final due = gym.billIn(next, fromLast).dueDates.single!;
+        expect(due.daysSince(next.start), lessThan(2), reason: '$days');
+      }
+    });
+
+    test('become a bill also in a month without such a date', () {
+      final changed = MonthCalendar(StartDay.last)
+          .changedTo(const StartDay(28), Day(2027, 1, 20));
+      final short = changed.containing(Day(2027, 2, 1));
+      expect(changed.dueDatesIn(short, 28), isEmpty);
+      final gym = monthly(threeTimes(days: [28, 28, 28])).single;
+      expect(gym.billIn(short, changed).dueDates, [null]);
+    });
+
+    test('are left alone once added in the month being planned', () {
+      final gym = [...threeTimes(), spent(Day(2027, 5, 2))];
+      expect(monthly(gym), isEmpty);
+      // On the Month screen they are still offered, with May as the last one.
+      expect(monthly(gym, last: may), hasLength(1));
+    });
+
+    test('are a bill already when only the usual words are the same', () {
+      List<MonthlyExpense> fees(String bill) => monthly(
+        threeTimes(note: 'Fees'),
+        bills: [(name: bill, categoryId: 'family', amount: 900)],
+      );
+      expect(fees('FEES!'), isEmpty);
+      expect(fees('School fees'), hasLength(1));
+    });
+
+    test('work in Indian scripts', () {
+      // Once with an invisible joiner, as some keyboards add it.
+      final milk = [
+        for (final (i, note) in [
+          'दूध वाला',
+          'दूध वाला!',
+          'दू\u200Dध वाला',
+        ].indexed)
+          spent(Day(2027, 2 + i, 5), note: note, category: 'groceries'),
+      ];
+      final found = monthly(milk).single;
+      expect(found.key, 'दूध वाला');
+      expect(
+        monthly(
+          milk,
+          bills: [(name: 'दूध', categoryId: 'family', amount: 900)],
+        ),
+        isEmpty,
+      );
+      // The marks are part of the word: these are two different things.
+      expect(
+        monthly([
+          ...threeTimes(note: 'பால்'),
+          ...threeTimes(note: 'பாலா', days: [6, 6, 6]),
+        ]),
+        hasLength(2),
+      );
+    });
+
+    test('work with small numbers, for currencies without decimals', () {
+      expect(
+        monthly(threeTimes(amounts: [10, 11, 9]), salary: 900).single.amount,
+        10,
+      );
+      expect(monthly(threeTimes(amounts: [9, 10, 8]), salary: 800), isEmpty);
+    });
+
+    test('are found among many other expenses', () {
+      final found = monthly([
+        ...threeTimes(),
+        for (var i = 0; i < 24000; i++)
+          spent(
+            Day(2027, 4, 30).addDays(-(i ~/ 70)),
+            note: ['Tea', 'Bus', 'Gym snack', 'Shop $i', ''][i % 5],
+            amount: 60000 + i,
+          ),
+      ]);
+      expect(found.single.label, 'Gym');
     });
   });
 }

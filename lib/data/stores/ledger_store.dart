@@ -924,40 +924,25 @@ class LedgerStore {
     final existing = {for (final item in items) item.seriesId};
     final names = {for (final item in items) noteKey(item.name)};
     var added = 0;
-    for (final (:row, :planned) in copy) {
-      if (existing.contains(row.source.seriesId)) continue;
+    Future<void> add(
+      String seriesId, {
+      required String name,
+      required String categoryId,
+      required int planned,
+      required List<Day?> dueDates,
+    }) async {
       added++;
-      for (final (index, dueDate) in row.dueDates.indexed) {
-        final item = FixedItemsCompanion.insert(
-          id: _uuid.v4(),
-          monthId: period.id,
-          seriesId: row.source.seriesId,
-          occurrence: Value(index + 1),
-          name: row.source.name,
-          categoryId: row.source.categoryId,
-          planned: planned,
-          dueDate: Value(dueDate),
-          batchId: Value(batchId),
-          createdAt: Value(now),
-          updatedAt: Value(now),
-        );
-        await _insertFixed(item);
-      }
-    }
-    for (final bill in newBills) {
-      if (names.contains(noteKey(bill.name))) continue;
-      added++;
-      final seriesId = await _addSeries(dueDay: bill.dueDay);
-      for (final (index, dueDate) in bill.dueDates.indexed) {
+      names.add(noteKey(name));
+      for (final (index, dueDate) in dueDates.indexed) {
         await _insertFixed(
           FixedItemsCompanion.insert(
             id: _uuid.v4(),
             monthId: period.id,
             seriesId: seriesId,
             occurrence: Value(index + 1),
-            name: bill.name,
-            categoryId: bill.categoryId,
-            planned: bill.planned,
+            name: name,
+            categoryId: categoryId,
+            planned: planned,
             dueDate: Value(dueDate),
             batchId: Value(batchId),
             createdAt: Value(now),
@@ -965,6 +950,29 @@ class LedgerStore {
           ),
         );
       }
+    }
+
+    for (final (:row, :planned) in copy) {
+      final source = row.source;
+      if (existing.contains(source.seriesId)) continue;
+      await add(
+        source.seriesId,
+        name: source.name,
+        categoryId: source.categoryId,
+        planned: planned,
+        dueDates: row.dueDates,
+      );
+    }
+    for (final bill in newBills) {
+      // It has no series yet, so only its name can tell.
+      if (names.contains(noteKey(bill.name))) continue;
+      await add(
+        await _addSeries(dueDay: bill.dueDay),
+        name: bill.name,
+        categoryId: bill.categoryId,
+        planned: bill.planned,
+        dueDates: bill.dueDates,
+      );
     }
     await _writeMonth(
       period,
@@ -1495,6 +1503,9 @@ class LedgerStore {
   ///
   /// Checks the expense again. When it is gone, or goal money or money back
   /// belongs to it, nothing changes and the result is null.
+  ///
+  /// Only for the month in progress. In an older one, a balance check of the
+  /// month after it could change.
   Future<FixedMove?> moveSpendingToFixed(
     String entryId, {
     required String name,

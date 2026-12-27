@@ -3,6 +3,8 @@
 /// until the user taps.
 library;
 
+import 'dart:math';
+
 import 'calendar.dart';
 import 'copy_plan.dart';
 import 'note_key.dart';
@@ -139,13 +141,18 @@ final class MonthlyExpense {
   final PastExpense latest;
 
   /// The bill it becomes in [period].
-  NewBill billIn(Period period, MonthCalendar calendar) => (
-    name: label,
-    categoryId: categoryId,
-    planned: amount,
-    dueDay: dueDay,
-    dueDates: paymentsIn(period, calendar: calendar, dueDay: dueDay),
-  );
+  NewBill billIn(Period period, MonthCalendar calendar) {
+    final dates = paymentsIn(period, calendar: calendar, dueDay: dueDay);
+    return (
+      name: label,
+      categoryId: categoryId,
+      planned: amount,
+      dueDay: dueDay,
+      // A month cut short by a new start day can have no such date. What was
+      // ticked must be there all the same.
+      dueDates: dates.isEmpty ? const [null] : dates,
+    );
+  }
 }
 
 const _months = 3;
@@ -157,6 +164,7 @@ const _daysApart = 7;
 /// [last], the largest first. [offered] holds the categories that may be
 /// suggested, and [bills] everything that is a bill already.
 ///
+/// What was already added by hand in the month after [last] is left out.
 /// Expenses without a note never count. Three equal round amounts are often
 /// chance, and the bill would have no name.
 List<MonthlyExpense> monthlyExpenses(
@@ -175,24 +183,26 @@ List<MonthlyExpense> monthlyExpenses(
   final from = history.coversFrom;
   if (from == null || months.last.start < from) return const [];
 
-  final ids = {for (final month in months) month.id};
-  final groups = <String, List<PastExpense>>{};
-  for (final expense in history.newestFirst) {
-    if (expense.key.isNotEmpty && ids.contains(expense.monthId)) {
-      (groups[expense.key] ??= []).add(expense);
-    }
-  }
-
+  final byId = {for (final month in months) month.id: month};
+  final next = calendar.after(last).id;
   final found = <MonthlyExpense>[];
-  for (final MapEntry(:key, value: group) in groups.entries) {
-    final latest = group.first;
-    final categoryId = latest.categoryId;
+  for (final key in history.keys) {
+    final all = history.withKey(key);
+    final group = [
+      for (final expense in all)
+        if (byId.containsKey(expense.monthId)) expense,
+    ];
     if (group.length != _months ||
-        {for (final e in group) e.monthId}.length != _months ||
-        categoryId == null ||
-        !offered.contains(categoryId)) {
+        {for (final e in group) e.monthId}.length != _months) {
       continue;
     }
+    // Paid by hand already in the month being planned. A bill on top of that
+    // would count it twice.
+    if (all.any((e) => e.monthId == next)) continue;
+
+    final latest = group.first;
+    final categoryId = latest.categoryId;
+    if (categoryId == null || !offered.contains(categoryId)) continue;
     // One odd payment is enough to leave it alone.
     if (group.any(
       (e) =>
@@ -208,20 +218,16 @@ List<MonthlyExpense> monthlyExpenses(
 
     // Counted from the start of the month, so that the 31st and the 1st are
     // close where they are.
-    final times = [
-      for (final e in group)
-        (
-          day: e.day,
-          after: e.day.daysSince(
-            months.firstWhere((m) => m.id == e.monthId).start,
-          ),
-        ),
-    ]..sort((a, b) => a.after.compareTo(b.after));
-    if (times.last.after - times.first.after > _daysApart) continue;
+    final after = [
+      for (final e in group) e.day.daysSince(byId[e.monthId]!.start),
+    ]..sort();
+    if (after.last - after.first > _daysApart) continue;
 
     final label = usualSpelling(group);
     if (bills.any(
       (bill) =>
+          // The same words, also when they say little, such as "Fees".
+          noteKey(bill.name) == key ||
           matchNames(bill.name, label) != NameMatch.none ||
           (bill.categoryId == categoryId && _isNear(amount, bill.amount)),
     )) {
@@ -233,7 +239,7 @@ List<MonthlyExpense> monthlyExpenses(
         label: label,
         categoryId: categoryId,
         amount: amount,
-        dueDay: times[1].day.day,
+        dueDay: _dueDay(group, byId, calendar),
         latest: latest,
       ),
     );
@@ -242,6 +248,28 @@ List<MonthlyExpense> monthlyExpenses(
     final byAmount = b.amount.compareTo(a.amount);
     return byAmount != 0 ? byAmount : a.key.compareTo(b.key);
   });
+}
+
+/// The day of one of them that comes closest to all, the latest in a draw. That
+/// is the middle one, but for the end of a month: 28 February, 31 March and 30
+/// April mean the 31st. Where months start on their last day, the 28th would be
+/// four weeks too late.
+int _dueDay(
+  List<PastExpense> group,
+  Map<String, Period> months,
+  MonthCalendar calendar,
+) {
+  int daysOff(int dueDay) => group.fold(0, (sum, e) {
+    final month = months[e.monthId]!;
+    return sum +
+        calendar
+            .dueDatesIn(month, dueDay)
+            .map((date) => date.daysSince(e.day).abs())
+            .fold(month.length, min);
+  });
+  return group
+      .map((e) => e.day.day)
+      .reduce((a, b) => daysOff(b) < daysOff(a) ? b : a);
 }
 
 /// Within a tenth of [other].

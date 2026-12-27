@@ -99,6 +99,17 @@ void main() {
       expect(await payments(april, may), hasLength(1));
     });
 
+    test('go by the bills that are still there', () async {
+      final series = await yearsOfPower(calendar.step(april, -2));
+      await store.deleteFixed((await month(april)).fixed.single.id);
+      final march = calendar.before(april);
+      // The list on the screen starts with the same month.
+      expect((await month(may)).copySources.first, march);
+      expect(await payments(april, may), isEmpty);
+      final paid = (await payments(march, may))[series]!;
+      expect(paid.map((p) => p.actual), [1003, 1002]);
+    });
+
     test('that were ticked, open, skipped or from a goal', () async {
       final series = await yearsOfPower(calendar.step(april, -4));
       Future<String> itemOf(int ago) async =>
@@ -219,6 +230,42 @@ void main() {
       expect(data.fixed.single.dueDate, Day(2027, 5, 5));
     });
 
+    test('is not found with removed rows or money back', () async {
+      final history = HistoryStore(db);
+      Future<int> found() async => monthlyExpenses(
+        await history.load(),
+        last: april,
+        calendar: calendar,
+        salary: 6000000,
+        offered: const {'builtin-health'},
+        bills: const [],
+      ).length;
+      final ids = [
+        for (var month = 2; month <= 4; month++)
+          await spend(Day(2027, month, 5)),
+      ];
+      expect(await found(), 1);
+      final second = await spend(Day(2027, 3, 9));
+      expect(await found(), 0);
+      await store.deleteEntry(second);
+      expect(await found(), 1);
+
+      final back = await store.saveMoneyBack(
+        expenseId: ids[1],
+        amount: 5,
+        day: today,
+        calendar: calendar,
+      );
+      expect(await found(), 0);
+      await store.deleteEntry(back);
+      expect(await found(), 1);
+
+      final moved = (await move(ids.last))!;
+      expect(await found(), 0);
+      await store.undoMoveToFixed(moved);
+      expect(await found(), 1);
+    });
+
     test('is in the list of the next month once', () async {
       for (var month = 2; month <= 4; month++) {
         await spend(Day(2027, month, 5));
@@ -291,6 +338,39 @@ void main() {
 
       await store.undoStart(start);
       expect((await month(may)).fixed, isEmpty);
+    });
+
+    test('is not added beside a copied one of the same name', () async {
+      await store.addFixed(
+        period: april,
+        calendar: calendar,
+        name: 'gym ',
+        planned: 100000,
+        categoryId: 'builtin-home',
+      );
+      final start = await store.startMonth(
+        period: may,
+        copy: [
+          for (final row in await rowsFor(may, from: april))
+            (row: row, planned: 100000),
+        ],
+        newBills: [gym, gym],
+      );
+      expect(start.added, 1);
+      expect((await month(may)).fixed.single.planned, 100000);
+    });
+
+    test('comes back after Undo, and stays when it was paid', () async {
+      Future<MonthStart> start() =>
+          store.startMonth(period: may, copy: const [], newBills: [gym]);
+      await store.undoStart(await start());
+      final again = await start();
+      expect(again.added, 1);
+      // Not in the same millisecond, or it would look untouched.
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      await store.markPaid((await month(may)).fixed.single.id);
+      await store.undoStart(again);
+      expect((await month(may)).fixed, hasLength(1));
     });
 
     test('is not added again by a second tap', () async {
