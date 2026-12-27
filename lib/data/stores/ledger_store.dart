@@ -778,6 +778,9 @@ class LedgerStore {
 
   /// Differs after every change to a month before [now]. A sum rather than the
   /// latest time, which would miss changes after the clock was once ahead.
+  ///
+  /// The plus keeps the index out. This needs nearly every row anyway, and
+  /// looking each one up through the index takes three times as long.
   Future<String> _stateBefore(Period now) async {
     final tables = [
       for (final (table, month) in [
@@ -789,7 +792,7 @@ class LedgerStore {
         ('goal_moves', 'month_id'),
       ])
         "(SELECT count(*) || ' ' || count(deleted_at) || ' ' || "
-            'coalesce(sum(updated_at), 0) FROM $table WHERE $month < ?1)',
+            'coalesce(sum(updated_at), 0) FROM $table WHERE +$month < ?1)',
     ];
     final row = await _db
         .customSelect(

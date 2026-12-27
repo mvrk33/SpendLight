@@ -149,4 +149,87 @@ void main() {
     await settle();
     expect(seen, 2);
   });
+
+  test('older data and older bills change what the months are worth', () async {
+    await spend(700, march.start.addDays(9));
+    EarlierMonths? seen;
+    final looking = store
+        .watchEarlier(april, calendar)
+        .listen((found) => seen = found);
+    addTearDown(looking.cancel);
+    await settle();
+    expect(seen!.firstLogged, march.start.addDays(9));
+    expect(seen!.months.last.needsSetup, isFalse);
+
+    // Both are from long before the six months.
+    final longAgo = calendar.step(april, -9);
+    await spend(50, longAgo.start);
+    await settle();
+    expect(seen!.firstLogged, longAgo.start);
+    await store.addFixed(
+      period: longAgo,
+      calendar: calendar,
+      name: 'वाड़ेकरी',
+      planned: 20000,
+      categoryId: 'builtin-home',
+    );
+    await settle();
+    expect(seen!.months.last.needsSetup, isTrue);
+  });
+
+  test('missing money follows later corrections', () async {
+    await store.setSalary(60000, period: march, onlyThisMonth: false);
+    await store.setSalaryState(
+      SalaryState.received,
+      period: march,
+      receivedAt: 1,
+    );
+    await store.checkBalance(period: march, day: march.lastDay, inHand: 50000);
+    EarlierMonths? seen;
+    final looking = store
+        .watchEarlier(april, calendar)
+        .listen((found) => seen = found);
+    addTearDown(looking.cancel);
+    int untracked() => seen!.months.last.summary(today).untracked;
+    await settle();
+    expect(untracked(), 10000);
+    await spend(4000, march.start);
+    await settle();
+    expect(untracked(), 6000);
+    await store.setSalary(55000, period: march, onlyThisMonth: false);
+    await settle();
+    expect(untracked(), 1000);
+  });
+
+  test('years of expenses are read once, not after every save', () async {
+    for (var i = 0; i < 24; i++) {
+      final period = calendar.step(april, -i);
+      await store.ensureMonth(period);
+      await db.batch((batch) {
+        for (var n = 0; n < 1000; n++) {
+          batch.customStatement(
+            'INSERT INTO entries (id, month_id, kind, amount, day, '
+            "created_at, updated_at) VALUES (?, ?, 'expense', 5, ?, 1, 1)",
+            ['$i-$n', period.id, '${period.start.addDays(n % 28)}'],
+          );
+        }
+      });
+    }
+    var seen = 0;
+    final looking = store.watchEarlier(april, calendar).listen((found) {
+      seen++;
+      expect(found.months.map((month) => month.entries.length), [
+        for (var i = 0; i < 6; i++) 1000,
+      ]);
+    });
+    addTearDown(looking.cancel);
+    while (seen == 0) {
+      await settle();
+    }
+    for (var i = 0; i < 10; i++) {
+      await spend(90, today);
+      await settle();
+    }
+    expect(seen, 1);
+  });
 }

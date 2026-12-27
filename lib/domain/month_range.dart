@@ -34,9 +34,8 @@ final class MonthRange {
         days < _fewestLeft ||
         now.period.length - days < _fewestDone ||
         now.needsSetup ||
-        !summary.hasSalary ||
-        // Late salary is in the second amount only.
-        summary.salaryCounted < summary.salaryNotReceived ||
+        // Late, not set or nothing: nobody knows yet what comes in.
+        summary.salaryCounted == 0 ||
         summary.isOver) {
       return null;
     }
@@ -59,6 +58,9 @@ final class MonthRange {
         summary.left + already - (amount > already ? amount : already);
     final low = endAfter(spent.last);
     final high = endAfter(spent.first);
+    // One amount is no range. It mostly means that today alone took more than
+    // the end of any earlier month, as if nothing would be spent after it.
+    if (low == high) return null;
     // So wide that it says nothing, mostly because of one unusual month.
     if ((high - low) * 2 > summary.moneyIn) return null;
 

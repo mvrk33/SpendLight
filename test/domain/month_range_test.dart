@@ -1,7 +1,10 @@
+import 'dart:math' show Random;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/insight_rules.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/domain/money.dart';
 import 'package:spendlight/domain/month_range.dart';
 import 'package:spendlight/domain/month_rules.dart';
 
@@ -104,12 +107,12 @@ void main() {
   test('says when a month in between was left out', () {
     final now = month(april, []);
     MonthRange found(List<int?> spent) => range(now, older(spent))!;
-    var r = found([10000, 10000, null, 10000]);
+    var r = found([10000, 11000, null, 12000]);
     expect((r.months, r.areLatest), (3, false));
-    r = found([10000, 10000, 10000, null]);
+    r = found([10000, 11000, 12000, null]);
     expect((r.months, r.areLatest), (3, false));
     // Nothing is missing in between when only the oldest does not count.
-    r = found([null, 10000, 10000, 10000]);
+    r = found([null, 10000, 11000, 12000]);
     expect((r.months, r.areLatest), (3, true));
   });
 
@@ -124,7 +127,7 @@ void main() {
     expect(wide, isNull, reason: 'The 90,000 count and are too unusual');
 
     const rent = FixedItem(id: 'r', name: 'Rent', planned: 30000);
-    final usual = older([10000, 10000, 10000, 10000]);
+    final usual = older([10000, 11000, 12000, 13000]);
     final third = usual[2].period;
     final onlyBills = month(third, [], fixed: [rent]);
     r = range(now, [...usual.take(2), onlyBills, usual.last])!;
@@ -141,15 +144,15 @@ void main() {
         () {
           final period = calendar.step(april, i);
           return month(period, [
-            spend(10000, period.end.addDays(-19)),
+            spend(10000 - i * 1000, period.end.addDays(-19)),
             spend(70000, period.end.addDays(-20)),
           ]);
         }(),
     ];
     expect({for (final m in months) m.period.length}, {31, 28});
     final r = range(month(april, []), months)!;
-    expect((r.leastSpent, r.mostSpent), (10000, 10000));
-    expect(ends(r), (90000, 90000));
+    expect((r.leastSpent, r.mostSpent), (11000, 14000));
+    expect(ends(r), (86000, 89000));
   });
 
   test('works with any start day', () {
@@ -169,7 +172,7 @@ void main() {
     final by = calendar.changedTo(const StartDay(15), today);
     final now = by.containing(today);
     expect(now.length, 44);
-    final months = older([10000, 10000, 10000], now: now, by: by);
+    final months = older([10000, 11000, 12000], now: now, by: by);
     expect(range(month(now, []), months), isNull);
 
     // It is no measure for the months after it either.
@@ -177,10 +180,10 @@ void main() {
     final on = later.start.addDays(10);
     final r = range(
       month(later, [], on: on),
-      older([10000, 10000, 10000, 90000, 10000, 10000], now: later, by: by),
+      older([10000, 11000, 12000, 90000, 13000, 14000], now: later, by: by),
       on: on,
     )!;
-    expect((r.months, r.areLatest, r.mostSpent), (5, false, 10000));
+    expect((r.months, r.areLatest, r.mostSpent), (5, false, 14000));
   });
 
   test('a usual expense today changes nothing, a large one does', () {
@@ -193,7 +196,9 @@ void main() {
     // Logged ahead is the same.
     expect(after([spend(9000, today.addDays(4))]), (50000, 60000));
     expect(after([spend(18000, today)]), (50000, 52000));
-    expect(after([spend(30000, today)]), (40000, 40000));
+    // Today took more than the end of any month. Nothing is left to compare.
+    expect(after([spend(20000, today)]), isNull);
+    expect(after([spend(30000, today)]), isNull);
     // Tomorrow it was spent before the days that are left.
     expect(after([spend(9000, today.addDays(-1))]), (41000, 51000));
   });
@@ -234,10 +239,10 @@ void main() {
     );
     expect(checked.summary.untracked, 31000);
     final r = range(month(april, []), [
-      ...older([21000, 21000, 1]).take(2),
+      ...older([25000, 23000, 1]).take(2),
       checked,
     ])!;
-    expect((r.leastSpent, r.mostSpent), (21000, 21000));
+    expect((r.leastSpent, r.mostSpent), (21000, 25000));
 
     // This month's is already gone from what is left.
     final now = month(
@@ -247,11 +252,11 @@ void main() {
       check: BalanceCheck(inHand: 80000, day: today, at: 1),
     );
     expect(now.summary.untracked, 10000);
-    expect(ends(range(now, older([5000, 5000, 5000]))), (75000, 75000));
+    expect(ends(range(now, older([5000, 6000, 8000]))), (72000, 75000));
   });
 
   test('goal money is taken off once, and the rest of the plan is told', () {
-    final months = older([10000, 10000, 10000]);
+    final months = older([10000, 11000, 12000]);
     MonthRange after(List<GoalMove> moves, {int? goalAmount = 10000}) => range(
       month(april, [], goalMoves: moves),
       months,
@@ -274,9 +279,9 @@ void main() {
   test('what a goal paid for is not spending', () {
     final period = calendar.before(april);
     final months = [
-      ...older([10000, 10000, 10000]).take(2),
+      ...older([10000, 11000, 1]).take(2),
       month(period, [
-        spend(10000, period.lastDay),
+        spend(12000, period.lastDay),
         spend(500000, period.lastDay, fromGoal: 500000),
       ]),
     ];
@@ -284,16 +289,16 @@ void main() {
       month(april, [spend(80000, today, fromGoal: 80000)]),
       months,
     );
-    expect(ends(r), (90000, 90000));
+    expect(ends(r), (88000, 90000));
   });
 
   test('open bills are already taken off', () {
     const rent = FixedItem(id: 'r', name: 'Rent', planned: 30000);
     final r = range(
       month(april, [], fixed: [rent]),
-      older([10000, 10000, 10000]),
+      older([10000, 11000, 12000]),
     );
-    expect(ends(r), (60000, 60000));
+    expect(ends(r), (58000, 60000));
   });
 
   test('one unusual month hides a range that would say nothing', () {
@@ -303,7 +308,7 @@ void main() {
   });
 
   test('says nothing without a fair base', () {
-    final months = older([10000, 10000, 10000]);
+    final months = older([10000, 11000, 12000]);
     MonthRange? on(int day) {
       final date = Day(2027, 4, day);
       return range(month(april, [], on: date), months, on: date);
@@ -313,6 +318,9 @@ void main() {
     expect([on(4)?.days, on(29)?.days], [27, 2]);
     expect(range(month(april, []), months, on: Day(2027, 5, 1)), isNull);
     expect(range(month(april, [], salary: null), months), isNull);
+    // Zero is what someone without a regular income enters. More may come.
+    final irregular = [spend(90000, april.start, kind: EntryKind.income)];
+    expect(range(month(april, irregular, salary: 0), months), isNull);
     for (final (state, expected) in [
       (SalaryState.expected, isNotNull),
       (SalaryState.received, isNotNull),
@@ -333,10 +341,86 @@ void main() {
     expect(left(10000, [12340, 10000, 5570]), (-2400, 4500));
     expect(left(10000, [15990, 15000, 12340]), (-6000, -2300));
     expect(left(10000, [10000, 9995, 9930]), (0, 70));
+    expect(left(99000, [500, 300, 1]), (98000, 99000));
     // An amount without decimals is a small number, but works the same.
     expect(left(100, [97, 95, 1]), (3, 99));
     // The amounts behind it are rounded one digit finer.
     final r = range(month(april, []), older([13874, 15000, 20351]))!;
     expect((r.leastSpent, r.mostSpent), (13800, 20400));
+  });
+
+  test('one amount is no range', () {
+    final now = month(april, []);
+    expect(range(now, older([10000, 10000, 10000])), isNull);
+    expect(ends(range(now, older([10000, 10000, 10001]))), (89000, 90000));
+  });
+
+  test('stays true for the largest amounts', () {
+    final r = range(
+      month(april, [], salary: maxAmountMinor),
+      older([maxAmountMinor ~/ 4, maxAmountMinor ~/ 2, 1]),
+    )!;
+    expect(ends(r), (maxAmountMinor ~/ 2, maxAmountMinor));
+  });
+
+  test('holds for any months, start days and days', () {
+    final random = Random(7);
+    var shown = 0;
+    for (var i = 0; i < 3000; i++) {
+      var by = MonthCalendar(
+        random.nextInt(4) == 0
+            ? StartDay.last
+            : StartDay(1 + random.nextInt(28)),
+      );
+      final on = Day(2027, 1, 1).addDays(random.nextInt(800));
+      if (random.nextInt(3) == 0) {
+        by = by.changedTo(
+          StartDay(1 + random.nextInt(28)),
+          on.addDays(-random.nextInt(200)),
+        );
+      }
+      final period = by.containing(on);
+      // From yen to large amounts with decimals.
+      final unit = [1, 100, 1000][random.nextInt(3)];
+      List<Entry> some(Period period, int most) => [
+        for (var n = random.nextInt(most); n > 0; n--)
+          spend(
+            (1 + random.nextInt(900)) * unit,
+            period.start.addDays(random.nextInt(period.length)),
+            kind: random.nextInt(8) == 0
+                ? EntryKind.moneyBack
+                : EntryKind.expense,
+          ),
+      ];
+      final months = [
+        for (var back = -MonthRange.lookBack; back < 0; back++)
+          month(by.step(period, back), some(by.step(period, back), 20), on: on),
+      ];
+      final entries = some(period, 12);
+      final now = month(period, entries, salary: 20000 * unit, on: on);
+      final r = range(now, months, on: on);
+      if (r == null) continue;
+      shown++;
+      expect(r.low, lessThan(r.high));
+      expect(r.leastSpent, lessThan(r.mostSpent));
+      expect(r.leastSpent, greaterThanOrEqualTo(0));
+      expect(r.days, inInclusiveRange(2, period.length - 3));
+      expect(r.months, inInclusiveRange(3, MonthRange.lookBack));
+
+      // What fits into the lowest end moves nothing, however it is logged.
+      final already =
+          now.summary.everyday - now.summary.everydayThrough(on.addDays(-1));
+      final room = r.leastSpent - already;
+      if (already < 0 || room < 1) continue;
+      final more = month(
+        period,
+        [...entries, spend(1 + random.nextInt(room), on)],
+        salary: 20000 * unit,
+        on: on,
+      );
+      if (more.summary.isOver) continue;
+      expect(ends(range(more, months, on: on)), ends(r));
+    }
+    expect(shown, greaterThan(500));
   });
 }
