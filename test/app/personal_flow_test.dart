@@ -14,6 +14,7 @@ import 'package:spendlight/ui/colour_math.dart';
 import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/keypad.dart';
 import 'package:spendlight/ui/limit_bar.dart';
+import 'package:spendlight/ui/list_row.dart';
 import 'package:spendlight/ui/nav_bar.dart';
 import 'package:spendlight/ui/lamp_page.dart';
 import 'package:spendlight/ui/palette.dart';
@@ -637,10 +638,7 @@ void main() {
       size: const Size(3360, 2100),
     );
     final row = tester.getSize(
-      find.ancestor(
-        of: find.text('Groceries'),
-        matching: find.byType(ListTile),
-      ),
+      find.ancestor(of: find.text('Groceries'), matching: find.byType(ListRow)),
     );
     expect(row.width, lessThanOrEqualTo(720));
     expect(tester.takeException(), isNull);

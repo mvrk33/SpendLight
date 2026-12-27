@@ -52,7 +52,6 @@ import '../state/layout.dart';
 import '../ui/app_page.dart';
 import '../ui/icons.dart';
 import '../ui/nav_bar.dart';
-import '../ui/page_width.dart';
 import '../ui/sheet.dart';
 import '../ui/tab_look.dart';
 
@@ -69,90 +68,72 @@ GoRouter createRouter() => GoRouter(
         // All of them always exist, and the bar shows the chosen ones. Nothing
         // links to these paths but the bar: go_router cannot open the same one
         // twice.
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/tab/plan',
-              builder: (context, state) => const PlanScreen(),
-            ),
-          ],
-        ),
+        _branch('/tab/plan', const PlanScreen()),
         _branch('/tab/insights', const InsightsScreen()),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/tab/bills',
-              builder: (context, state) => const BillsScreen(),
-            ),
-          ],
-        ),
+        _branch('/tab/bills', const BillsScreen()),
         _branch('/tab/activity', const ActivityScreen()),
       ],
     ),
-    _widePage('/settings', (_) => const SettingsScreen()),
+    _page('/settings', (_) => const SettingsScreen()),
     // The same pages with a back button, for links from anywhere.
-    GoRoute(
-      path: '/plan',
-      pageBuilder: (context, state) =>
-          AppPage(key: state.pageKey, child: const PlanScreen()),
-    ),
+    _page('/plan', (_) => const PlanScreen()),
     _page('/insights', (_) => const InsightsScreen()),
-    GoRoute(
-      path: '/bills',
-      pageBuilder: (context, state) =>
-          AppPage(key: state.pageKey, child: const BillsScreen()),
+    _page('/bills', (_) => const BillsScreen()),
+    // With `?search` the keyboard is ready.
+    _page(
+      '/activity',
+      (state) => ActivityScreen(
+        isSearching: state.uri.queryParameters.containsKey('search'),
+      ),
     ),
-    _page('/activity', (_) => const ActivityScreen()),
-    _widePage(
+    _page(
       '/settings/look',
       (_) => const LookScreen(),
       routes: [
-        _widePage('accent', (_) => const ColourScreen(isAccent: true)),
-        _widePage('background', (_) => const ColourScreen(isAccent: false)),
+        _page('accent', (_) => const ColourScreen(isAccent: true)),
+        _page('background', (_) => const ColourScreen(isAccent: false)),
       ],
     ),
-    _widePage('/settings/suggestions', (_) => const SuggestionsScreen()),
-    _widePage('/settings/about', (_) => const AboutScreen()),
-    _widePage('/settings/tabs', (_) => const TabsScreen()),
-    _widePage('/settings/month', (_) => const MonthLayoutScreen()),
+    _page('/settings/suggestions', (_) => const SuggestionsScreen()),
+    _page('/settings/about', (_) => const AboutScreen()),
+    _page('/settings/tabs', (_) => const TabsScreen()),
+    _page('/settings/month', (_) => const MonthLayoutScreen()),
     _page('/settings/adding', (_) => const QuickEntryScreen()),
-    _widePage('/confirm', (_) => const ConfirmScreen()),
-    _widePage('/settings/lock', (_) => const LockSettingsScreen()),
-    _widePage('/settings/reminders', (_) => const RemindersScreen()),
+    _page('/settings/lock', (_) => const LockSettingsScreen()),
+    _page('/settings/reminders', (_) => const RemindersScreen()),
+    _sheet('/settings/month-start', (_) => const MonthStartSheet()),
+    _page('/confirm', (_) => const ConfirmScreen()),
     _sheet(
       '/insights/category/:id',
-      (id) => CategoryMonthSheet(categoryId: id == 'none' ? null : id),
+      (state) =>
+          CategoryMonthSheet(categoryId: state.id == 'none' ? null : state.id),
     ),
-    _widePage('/erase', (_) => const EraseScreen()),
-    _widePage(
+    _page('/erase', (_) => const EraseScreen()),
+    _page(
       '/files',
       (_) => const FilesScreen(),
       routes: [
-        _widePage('backup', (_) => const BackupScreen()),
-        _widePage('restore', (_) => const RestoreScreen()),
-        _widePage('cloud', (_) => const CloudScreen()),
-        _widePage('import', (_) => const ImportScreen()),
+        _page('backup', (_) => const BackupScreen()),
+        _page('restore', (_) => const RestoreScreen()),
+        _page('cloud', (_) => const CloudScreen()),
+        _page('import', (_) => const ImportScreen()),
       ],
     ),
-    _widePage('/categories', (_) => const CategoriesScreen()),
+    _page('/categories', (_) => const CategoriesScreen()),
     _sheet('/categories/new', (_) => const CategorySheet()),
-    _sheet('/categories/item/:id', (id) => CategorySheet(categoryId: id)),
-    GoRoute(
-      path: '/new-month',
-      pageBuilder: (context, state) =>
-          AppPage(key: state.pageKey, child: const NewMonthScreen()),
+    _sheet(
+      '/categories/item/:id',
+      (state) => CategorySheet(categoryId: state.id),
     ),
-    GoRoute(
-      path: '/goals/new',
-      pageBuilder: (context, state) => SheetPage(
-        key: state.pageKey,
-        child: GoalSheet(
-          // A cost that comes once a year, to save for.
-          cost: switch (state.extra) {
-            final YearlyCost cost => cost,
-            _ => null,
-          },
-        ),
+    _page('/new-month', (_) => const NewMonthScreen()),
+    _sheet(
+      '/goals/new',
+      (state) => GoalSheet(
+        // A cost that comes once a year, to save for.
+        cost: switch (state.extra) {
+          final YearlyCost cost => cost,
+          _ => null,
+        },
       ),
     ),
     _sheet('/goals/amount', (_) => const GoalAmountSheet()),
@@ -161,58 +142,45 @@ GoRouter createRouter() => GoRouter(
       '/goals/take',
       (_) => const GoalMoveSheet(goalId: null, kind: GoalMoveKind.takeOut),
     ),
-    GoRoute(
-      path: '/goals/item/:id',
-      pageBuilder: (context, state) => AppPage(
-        key: state.pageKey,
-        child: GoalScreen(goalId: state.pathParameters['id']!),
-      ),
-    ),
-    _sheet('/goals/item/:id/edit', (id) => GoalSheet(goalId: id)),
-    _sheet('/goals/item/:id/end', (id) => EndGoalSheet(goalId: id!)),
+    _page('/goals/item/:id', (state) => GoalScreen(goalId: state.id!)),
+    _sheet('/goals/item/:id/edit', (state) => GoalSheet(goalId: state.id)),
+    _sheet('/goals/item/:id/end', (state) => EndGoalSheet(goalId: state.id!)),
     _sheet(
       '/goals/item/:id/add',
-      (id) => GoalMoveSheet(goalId: id, kind: GoalMoveKind.setAside),
+      (state) => GoalMoveSheet(goalId: state.id, kind: GoalMoveKind.setAside),
     ),
     _sheet(
       '/goals/item/:id/take',
-      (id) => GoalMoveSheet(goalId: id, kind: GoalMoveKind.takeOut),
+      (state) => GoalMoveSheet(goalId: state.id, kind: GoalMoveKind.takeOut),
     ),
     _sheet('/budget', (_) => const BudgetSheet()),
     _sheet('/budget/new-category', (_) => const CategoryLimitSheet()),
-    _sheet('/budget/category/:id', (id) => CategoryLimitSheet(categoryId: id)),
+    _sheet(
+      '/budget/category/:id',
+      (state) => CategoryLimitSheet(categoryId: state.id),
+    ),
     _sheet('/bills/new', (_) => const BillSheet()),
-    _sheet('/bills/item/:id', (id) => BillSheet(itemId: id)),
+    _sheet('/bills/item/:id', (state) => BillSheet(itemId: state.id)),
     _sheet('/entry/new', (_) => const EntrySheet()),
-    _sheet('/entry/:id', (id) => EntrySheet(entryId: id)),
-    _sheet('/entry/:id/back', (id) => MoneyBackSheet(expenseId: id)),
-    _sheet('/back/:id', (id) => MoneyBackSheet(entryId: id)),
+    _sheet('/entry/:id', (state) => EntrySheet(entryId: state.id)),
+    _sheet('/entry/:id/back', (state) => MoneyBackSheet(expenseId: state.id)),
+    _sheet('/back/:id', (state) => MoneyBackSheet(entryId: state.id)),
     _sheet('/balance', (_) => const BalanceSheet()),
     _sheet('/salary', (_) => const SalarySheet()),
     _sheet('/salary/status', (_) => const SalaryStatusSheet()),
     _sheet('/income/new', (_) => const IncomeSheet()),
-    _sheet('/income/:id', (id) => IncomeSheet(entryId: id)),
+    _sheet('/income/:id', (state) => IncomeSheet(entryId: state.id)),
     _sheet('/carry', (_) => const CarrySheet()),
     _sheet('/breakdown', (_) => const BreakdownSheet()),
-    _sheet('/settings/month-start', (_) => const MonthStartSheet()),
   ],
 );
 
-GoRoute _page(
-  String path,
-  Widget Function(String? id) build, {
-  List<RouteBase> routes = const [],
-}) => GoRoute(
-  path: path,
-  routes: routes,
-  pageBuilder: (context, state) => AppPage(
-    key: state.pageKey,
-    child: PageWidth(child: build(state.pathParameters['id'])),
-  ),
-);
+extension on GoRouterState {
+  String? get id => pathParameters['id'];
+}
 
-/// A page that keeps to its own width, so that its hero reaches the edges.
-GoRoute _widePage(
+/// Every page keeps to its own width, so that its hero reaches the edges.
+GoRoute _page(
   String path,
   Widget Function(GoRouterState state) build, {
   List<RouteBase> routes = const [],
@@ -223,19 +191,15 @@ GoRoute _widePage(
       AppPage(key: state.pageKey, child: build(state)),
 );
 
-GoRoute _sheet(String path, Widget Function(String? id) build) => GoRoute(
-  path: path,
-  pageBuilder: (context, state) =>
-      SheetPage(key: state.pageKey, child: build(state.pathParameters['id'])),
-);
-
-StatefulShellBranch _branch(String path, Widget screen) => StatefulShellBranch(
-  routes: [
+GoRoute _sheet(String path, Widget Function(GoRouterState state) build) =>
     GoRoute(
       path: path,
-      builder: (context, state) => PageWidth(child: screen),
-    ),
-  ],
+      pageBuilder: (context, state) =>
+          SheetPage(key: state.pageKey, child: build(state)),
+    );
+
+StatefulShellBranch _branch(String path, Widget screen) => StatefulShellBranch(
+  routes: [GoRoute(path: path, builder: (context, state) => screen)],
 );
 
 class _TabShell extends ConsumerWidget {

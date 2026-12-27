@@ -3801,44 +3801,38 @@ abstract class Texts {
   /// No description provided for @insightsNothing.
   ///
   /// In en, this message translates to:
-  /// **'Nothing to show for {month} yet.'**
+  /// **'Nothing entered for {month}.'**
   String insightsNothing(String month);
 
-  /// No description provided for @insightsWhere.
+  /// No description provided for @insightsSoFar.
   ///
   /// In en, this message translates to:
-  /// **'Where it went'**
-  String get insightsWhere;
+  /// **'Bills and spending, {month} so far'**
+  String insightsSoFar(String month);
 
-  /// No description provided for @insightsTotal.
+  /// No description provided for @insightsWhole.
   ///
   /// In en, this message translates to:
-  /// **'{amount} in bills and spending.'**
-  String insightsTotal(String amount);
+  /// **'Bills and spending, {month}'**
+  String insightsWhole(String month);
 
-  /// No description provided for @insightsTotalTop.
+  /// No description provided for @insightsAsTables.
   ///
   /// In en, this message translates to:
-  /// **'{amount} in bills and spending, the most in {category}: {top}.'**
-  String insightsTotalTop(String amount, String category, String top);
+  /// **'Show as tables'**
+  String get insightsAsTables;
 
-  /// No description provided for @insightsOpenBills.
+  /// No description provided for @insightsAsCharts.
   ///
   /// In en, this message translates to:
-  /// **'This includes {amount} of bills that are not paid yet.'**
-  String insightsOpenBills(String amount);
+  /// **'Show as charts'**
+  String get insightsAsCharts;
 
   /// No description provided for @insightsGoals.
   ///
   /// In en, this message translates to:
   /// **'Goals paid another {amount}, which is not in here.'**
   String insightsGoals(String amount);
-
-  /// No description provided for @insightsSmaller.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} smaller categories'**
-  String insightsSmaller(int count);
 
   /// No description provided for @insightsUntracked.
   ///
@@ -3851,18 +3845,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'More came back than was spent'**
   String get insightsNegative;
-
-  /// No description provided for @insightsPace.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyday spending, day by day'**
-  String get insightsPace;
-
-  /// No description provided for @paceWhat.
-  ///
-  /// In en, this message translates to:
-  /// **'Bills are not included.'**
-  String get paceWhat;
 
   /// No description provided for @paceNoUntracked.
   ///
@@ -3888,23 +3870,11 @@ abstract class Texts {
   /// **'So far: {amount}'**
   String paceSoFar(String amount);
 
-  /// No description provided for @paceWhole.
-  ///
-  /// In en, this message translates to:
-  /// **'All {count} days of {month}'**
-  String paceWhole(int count, String month);
-
   /// No description provided for @paceFirst.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{First day of {month}} other{First {count} days of {month}}}'**
   String paceFirst(int count, String month);
-
-  /// No description provided for @paceBoth.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount}, {month}: {before}'**
-  String paceBoth(String amount, String month, String before);
 
   /// No description provided for @pacePartway.
   ///
@@ -5798,7 +5768,7 @@ abstract class Texts {
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search a note, category, bill or amount'**
+  /// **'Search notes, bills or amounts'**
   String get searchHint;
 
   /// No description provided for @searchOften.
@@ -5828,8 +5798,20 @@ abstract class Texts {
   /// No description provided for @searchNothing.
   ///
   /// In en, this message translates to:
-  /// **'Nothing found for {text}'**
+  /// **'Nothing found for “{text}”'**
   String searchNothing(String text);
+
+  /// No description provided for @searchNothingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A few letters are enough. You can also search for a category or a month.'**
+  String get searchNothingHint;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClear;
 
   /// What people type before an amount to find larger ones, as in "over 1000". Single words, with commas between them.
   ///

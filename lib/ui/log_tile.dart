@@ -3,10 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 import 'icons.dart';
-import 'money_text.dart';
+import 'list_row.dart';
 import 'money_format.dart';
-import 'large_text.dart';
-import 'palette.dart';
+import 'money_tint.dart';
 
 /// One thing that happened with money. The same on every list, so that an
 /// expense never says something else in another place.
@@ -19,6 +18,8 @@ class LogTile extends StatelessWidget {
     required this.onTap,
     this.category,
     this.icon,
+    this.tint = MoneyTint.neutral,
+    this.day,
     this.fromGoal = 0,
     this.cameBack = 0,
     this.billMonth,
@@ -33,9 +34,13 @@ class LogTile extends StatelessWidget {
   final MoneyFormat format;
   final VoidCallback? onTap;
 
-  /// The name and icon of the category.
+  /// The name, icon and colour of the category.
   final String? category;
   final AppIcon? icon;
+  final MoneyTint tint;
+
+  /// Written out, for a list that is not grouped by day.
+  final String? day;
 
   /// What a goal paid, or got back.
   final int fromGoal;
@@ -47,9 +52,8 @@ class LogTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
     final category = this.category ?? '';
-    final (title, details, sign) = switch (kind) {
+    final (title, about, sign) = switch (kind) {
       LogKind.expense => (
         text.isEmpty ? category : text,
         [
@@ -86,29 +90,23 @@ class LogTile extends StatelessWidget {
       LogKind.setAside => (text, [texts.goalSetAside], ''),
       LogKind.takeOut => (text, [texts.goalTakenOut], ''),
     };
-    final placed = placeAmount(
-      context,
-      subtitle: details.isEmpty
-          ? null
-          : MoneyText(details.join(', '), style: styles.labelMedium),
-      amount: MoneyText(
-        '$sign${format(amount)}',
-        style: styles.bodyLarge!.copyWith(
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      ),
-    );
-    return ListTile(
+    final details = [?day, ...about];
+    return ListRow(
       onTap: onTap,
-      leading: LineIcon(switch (kind) {
-        LogKind.moneyBack => AppIcon.undo,
-        LogKind.income => AppIcon.incoming,
-        LogKind.setAside || LogKind.takeOut => AppIcon.flag,
-        _ => icon ?? AppIcon.dots,
-      }, color: Palette.of(context).muted),
-      title: Text(title, style: styles.bodyLarge),
-      subtitle: placed.subtitle,
-      trailing: placed.trailing,
+      leading: switch (kind) {
+        LogKind.moneyBack => const IconTile(AppIcon.undo),
+        LogKind.income => const IconTile(
+          AppIcon.incoming,
+          tint: MoneyTint.saving,
+        ),
+        LogKind.setAside ||
+        LogKind.takeOut => const IconTile(AppIcon.flag, tint: MoneyTint.saving),
+        LogKind.expense ||
+        LogKind.bill => IconTile(icon ?? AppIcon.dots, tint: tint),
+      },
+      title: title,
+      details: details.isEmpty ? null : details.join(', '),
+      amount: '$sign${format(amount)}',
     );
   }
 }

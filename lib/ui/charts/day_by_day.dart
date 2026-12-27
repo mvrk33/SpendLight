@@ -104,13 +104,10 @@ class DayByDay extends StatelessWidget {
           })
             ChartRow(
               texts.paceFirst(day, name),
-              isComparing && day <= before.period.length
-                  ? texts.paceBoth(
-                      format(_through(month, day)),
-                      beforeName,
-                      format(_through(before, day)),
-                    )
-                  : format(_through(month, day)),
+              format(_through(month, day)),
+              note: isComparing && day <= before.period.length
+                  ? texts.paceLine(beforeName, format(_through(before, day)))
+                  : null,
             )
         else
           ExcludeSemantics(
@@ -306,6 +303,8 @@ class _DayPainter extends CustomPainter {
             (12.0, 0.0),
             (-12 - nowWidth, -8.0),
             (-12 - nowWidth, line + 14),
+            // Right below the last day, where steep steps leave no other room.
+            (-nowWidth, line + 10),
             (12.0, line + 4),
             (-12 - nowWidth, line + 4),
             (-nowWidth / 2, -8.0),

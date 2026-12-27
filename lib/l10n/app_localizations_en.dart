@@ -2340,26 +2340,24 @@ class TextsEn extends Texts {
 
   @override
   String insightsNothing(String month) {
-    return 'Nothing to show for $month yet.';
+    return 'Nothing entered for $month.';
   }
 
   @override
-  String get insightsWhere => 'Where it went';
-
-  @override
-  String insightsTotal(String amount) {
-    return '$amount in bills and spending.';
+  String insightsSoFar(String month) {
+    return 'Bills and spending, $month so far';
   }
 
   @override
-  String insightsTotalTop(String amount, String category, String top) {
-    return '$amount in bills and spending, the most in $category: $top.';
+  String insightsWhole(String month) {
+    return 'Bills and spending, $month';
   }
 
   @override
-  String insightsOpenBills(String amount) {
-    return 'This includes $amount of bills that are not paid yet.';
-  }
+  String get insightsAsTables => 'Show as tables';
+
+  @override
+  String get insightsAsCharts => 'Show as charts';
 
   @override
   String insightsGoals(String amount) {
@@ -2367,21 +2365,10 @@ class TextsEn extends Texts {
   }
 
   @override
-  String insightsSmaller(int count) {
-    return '$count smaller categories';
-  }
-
-  @override
   String get insightsUntracked => 'From your balance check';
 
   @override
   String get insightsNegative => 'More came back than was spent';
-
-  @override
-  String get insightsPace => 'Everyday spending, day by day';
-
-  @override
-  String get paceWhat => 'Bills are not included.';
 
   @override
   String get paceNoUntracked =>
@@ -2401,11 +2388,6 @@ class TextsEn extends Texts {
   }
 
   @override
-  String paceWhole(int count, String month) {
-    return 'All $count days of $month';
-  }
-
-  @override
   String paceFirst(int count, String month) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2414,11 +2396,6 @@ class TextsEn extends Texts {
       one: 'First day of $month',
     );
     return '$_temp0';
-  }
-
-  @override
-  String paceBoth(String amount, String month, String before) {
-    return '$amount, $month: $before';
   }
 
   @override
@@ -3567,7 +3544,7 @@ class TextsEn extends Texts {
   String get search => 'Search';
 
   @override
-  String get searchHint => 'Search a note, category, bill or amount';
+  String get searchHint => 'Search notes, bills or amounts';
 
   @override
   String get searchOften => 'Often';
@@ -3595,8 +3572,15 @@ class TextsEn extends Texts {
 
   @override
   String searchNothing(String text) {
-    return 'Nothing found for $text';
+    return 'Nothing found for “$text”';
   }
+
+  @override
+  String get searchNothingHint =>
+      'A few letters are enough. You can also search for a category or a month.';
+
+  @override
+  String get searchClear => 'Clear search';
 
   @override
   String get searchOver => 'over';

@@ -276,10 +276,16 @@ void main() {
           .clearSnackBars();
       await tester.pumpAndSettle();
       await shoot('16-insights');
-      await tester.drag(find.byType(ListView).last, const Offset(0, -760));
+      await tester.drag(
+        find.byType(CustomScrollView).last,
+        const Offset(0, -760),
+      );
       await tester.pumpAndSettle();
       await shoot('17-insights-pace');
-      await tester.drag(find.byType(ListView).last, const Offset(0, -900));
+      await tester.drag(
+        find.byType(CustomScrollView).last,
+        const Offset(0, -900),
+      );
       await tester.pumpAndSettle();
       await shoot('18-insights-trend');
       await tester.tap(find.byTooltip('Settings'));

@@ -296,9 +296,12 @@ String foundText(
   final count = texts.searchFound(found.count);
   final last = found.lastTime;
   if (last == null) return count;
-  final date = last.day.year == today.year
-      ? shortDate(context, last.day)
-      : fullDate(context, last.day);
+  // Without a line break between month and day.
+  final date =
+      (last.day.year == today.year
+              ? shortDate(context, last.day)
+              : fullDate(context, last.day))
+          .replaceAll(' ', '\u00A0');
   return format.isHidden
       ? texts.searchLastNoAmount(count, date)
       : texts.searchLast(count, date, format(last.amount));

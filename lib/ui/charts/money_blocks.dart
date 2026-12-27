@@ -166,7 +166,8 @@ class _MoneyBlocksState extends State<MoneyBlocks> {
     return null;
   }
 
-  /// Largest first, whatever they stand for.
+  /// Largest first. The rest is the last one whatever its amount, because it
+  /// says less than any name.
   List<_Block> _blocksFor(BuildContext context, CategoryBlocks chosen) {
     final texts = Texts.of(context);
     final format = widget.format;
@@ -201,22 +202,24 @@ class _MoneyBlocksState extends State<MoneyBlocks> {
       isExpanded: isExpanded,
     );
     return [
-      for (final id in chosen.shown)
-        block(
-          _Kind.category,
-          widget.nameOf(id),
-          _summary.byCategory[id]!,
-          icon: widget.iconOf(id),
-          open: _summary.openByCategory[id] ?? 0,
-          onTap: widget.onOpen == null ? null : () => widget.onOpen!(id),
-        ),
-      if (_summary.untracked > 0)
-        block(
-          _Kind.notLogged,
-          texts.chartNotLogged,
-          _summary.untracked,
-          spoken: texts.lineUntracked,
-        ),
+      ...[
+        for (final id in chosen.shown)
+          block(
+            _Kind.category,
+            widget.nameOf(id),
+            _summary.byCategory[id]!,
+            icon: widget.iconOf(id),
+            open: _summary.openByCategory[id] ?? 0,
+            onTap: widget.onOpen == null ? null : () => widget.onOpen!(id),
+          ),
+        if (_summary.untracked > 0)
+          block(
+            _Kind.notLogged,
+            texts.chartNotLogged,
+            _summary.untracked,
+            spoken: texts.lineUntracked,
+          ),
+      ]..sort((a, b) => b.amount.compareTo(a.amount)),
       if (chosen.folded.isNotEmpty)
         block(
           _Kind.rest,
@@ -225,7 +228,7 @@ class _MoneyBlocksState extends State<MoneyBlocks> {
           onTap: () => setState(() => _isUnfolded = !_isUnfolded),
           isExpanded: _isUnfolded,
         ),
-    ]..sort((a, b) => b.amount.compareTo(a.amount));
+    ];
   }
 }
 
@@ -684,6 +687,7 @@ class _BlockShape extends StatelessWidget {
                     share: block.open,
                     corners: shape,
                     color: dashes,
+                    inset: isFirst ? 5 : 0.75,
                     isRightToLeft:
                         Directionality.of(context) == TextDirection.rtl,
                   ),
@@ -702,12 +706,17 @@ class _OpenEdge extends CustomPainter {
     required this.share,
     required this.corners,
     required this.color,
+    required this.inset,
     required this.isRightToLeft,
   });
 
   final double share;
   final BorderRadius corners;
   final Color color;
+
+  /// The strong colour of the first block needs the dashes inside of it. On its
+  /// edge they look torn.
+  final double inset;
   final bool isRightToLeft;
 
   @override
@@ -727,7 +736,7 @@ class _OpenEdge extends CustomPainter {
       );
     drawDashes(
       canvas,
-      Path()..addRRect(corners.toRRect(rect).deflate(0.75)),
+      Path()..addRRect(corners.toRRect(rect).deflate(inset)),
       color,
     );
     canvas.restore();
@@ -738,5 +747,6 @@ class _OpenEdge extends CustomPainter {
       old.share != share ||
       old.corners != corners ||
       old.color != color ||
+      old.inset != inset ||
       old.isRightToLeft != isRightToLeft;
 }

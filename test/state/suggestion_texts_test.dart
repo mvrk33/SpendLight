@@ -488,19 +488,19 @@ void main() {
       text: ' petorl ',
       today: testToday,
     );
-    expect(said(0), 'Nothing found for petorl');
+    expect(said(0), 'Nothing found for “petorl”');
     expect(said(1), '1 found');
     expect(
       said(14, last: Day(2027, 4, 12)),
-      '14 found. Last time: Apr 12, ₹1,500',
+      '14 found. Last time: Apr\u00A012, ₹1,500',
     );
     expect(
       said(14, last: Day(2026, 4, 12)),
-      '14 found. Last time: Apr 12, 2026, ₹1,500',
+      '14 found. Last time: Apr\u00A012,\u00A02026, ₹1,500',
     );
     expect(
       said(14, last: Day(2027, 4, 12), format: hidden),
-      '14 found. Last time: Apr 12',
+      '14 found. Last time: Apr\u00A012',
     );
   });
 }

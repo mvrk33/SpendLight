@@ -1744,7 +1744,7 @@
   "noCategory": "No category",
   "insightsHidden": "Charts are hidden together with your amounts.",
   "showAmounts": "Show amounts",
-  "insightsNothing": "Nothing to show for {month} yet.",
+  "insightsNothing": "Nothing entered for {month}.",
   "@insightsNothing": {
     "placeholders": {
       "month": {
@@ -1752,37 +1752,24 @@
       }
     }
   },
-  "insightsWhere": "Where it went",
-  "insightsTotal": "{amount} in bills and spending.",
-  "@insightsTotal": {
+  "insightsSoFar": "Bills and spending, {month} so far",
+  "@insightsSoFar": {
     "placeholders": {
-      "amount": {
+      "month": {
         "type": "String"
       }
     }
   },
-  "insightsTotalTop": "{amount} in bills and spending, the most in {category}: {top}.",
-  "@insightsTotalTop": {
+  "insightsWhole": "Bills and spending, {month}",
+  "@insightsWhole": {
     "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "category": {
-        "type": "String"
-      },
-      "top": {
+      "month": {
         "type": "String"
       }
     }
   },
-  "insightsOpenBills": "This includes {amount} of bills that are not paid yet.",
-  "@insightsOpenBills": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
+  "insightsAsTables": "Show as tables",
+  "insightsAsCharts": "Show as charts",
   "insightsGoals": "Goals paid another {amount}, which is not in here.",
   "@insightsGoals": {
     "placeholders": {
@@ -1791,18 +1778,8 @@
       }
     }
   },
-  "insightsSmaller": "{count} smaller categories",
-  "@insightsSmaller": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "insightsUntracked": "From your balance check",
   "insightsNegative": "More came back than was spent",
-  "insightsPace": "Everyday spending, day by day",
-  "paceWhat": "Bills are not included.",
   "paceNoUntracked": "Spending you did not log is not included either.",
   "paceNoGoals": "What goals paid is not included.",
   "paceLine": "{what}: {amount}",
@@ -1824,17 +1801,6 @@
       }
     }
   },
-  "paceWhole": "All {count} days of {month}",
-  "@paceWhole": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "month": {
-        "type": "String"
-      }
-    }
-  },
   "paceFirst": "{count, plural, =1{First day of {month}} other{First {count} days of {month}}}",
   "@paceFirst": {
     "placeholders": {
@@ -1842,20 +1808,6 @@
         "type": "int"
       },
       "month": {
-        "type": "String"
-      }
-    }
-  },
-  "paceBoth": "{amount}, {month}: {before}",
-  "@paceBoth": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "month": {
-        "type": "String"
-      },
-      "before": {
         "type": "String"
       }
     }
@@ -2657,7 +2609,7 @@
     }
   },
   "search": "Search",
-  "searchHint": "Search a note, category, bill or amount",
+  "searchHint": "Search notes, bills or amounts",
   "searchOften": "Often",
   "searchFound": "{count, plural, =1{1 found} other{{count} found}}",
   "@searchFound": {
@@ -2692,7 +2644,7 @@
       }
     }
   },
-  "searchNothing": "Nothing found for {text}",
+  "searchNothing": "Nothing found for “{text}”",
   "@searchNothing": {
     "placeholders": {
       "text": {
@@ -2700,6 +2652,8 @@
       }
     }
   },
+  "searchNothingHint": "A few letters are enough. You can also search for a category or a month.",
+  "searchClear": "Clear search",
   "searchOver": "over",
   "@searchOver": {
     "description": "What people type before an amount to find larger ones, as in \"over 1000\". Single words, with commas between them."
