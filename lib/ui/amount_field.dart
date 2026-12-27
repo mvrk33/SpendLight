@@ -23,6 +23,8 @@ class AmountField extends StatelessWidget {
     this.icon,
     this.onChanged,
     this.isLarge = false,
+    this.spokenLabel,
+    this.hasMarks = false,
     this.scrollPadding = const EdgeInsets.all(20),
     super.key,
   });
@@ -46,6 +48,13 @@ class AmountField extends StatelessWidget {
   /// page, with the currency sign in front of it.
   final bool isLarge;
 
+  /// Read out in place of [label], where only the page around it says whose
+  /// amount this is.
+  final String? spokenLabel;
+
+  /// Puts the marks between thousands in while typing.
+  final bool hasMarks;
+
   /// What to keep clear of when the field scrolls into sight, such as buttons
   /// that stay at the bottom.
   final EdgeInsets scrollPadding;
@@ -61,11 +70,14 @@ class AmountField extends StatelessWidget {
       decimal: format.exponent > 0,
       signed: allowNegative,
     ),
-    inputFormatters: [LengthLimitingTextInputFormatter(20)],
+    inputFormatters: [
+      LengthLimitingTextInputFormatter(20),
+      if (hasMarks) _Marks(format),
+    ],
     decoration: isLarge
         ? _largeDecoration(context)
         : InputDecoration(
-            labelText: label,
+            label: _labelText,
             errorMaxLines: 3,
             helperText: helper,
             prefixIcon: icon == null ? null : LineIcon(icon!),
@@ -83,6 +95,9 @@ class AmountField extends StatelessWidget {
     },
   );
 
+  Widget get _labelText =>
+      Text(label, semanticsLabel: spokenLabel, overflow: TextOverflow.ellipsis);
+
   /// It is large already, so it grows less than other text.
   static TextStyle _largeStyle(BuildContext context) {
     final style = TextStyles.of(context).screenMoney;
@@ -99,7 +114,7 @@ class AmountField extends StatelessWidget {
     );
     final palette = Palette.of(context);
     return InputDecoration(
-      labelText: label,
+      label: _labelText,
       errorMaxLines: 3,
       helperText: helper,
       filled: false,
@@ -115,6 +130,43 @@ class AmountField extends StatelessWidget {
       focusedBorder: line(palette.link, 2),
       errorBorder: line(palette.over, 1.5),
       focusedErrorBorder: line(palette.over, 2),
+    );
+  }
+}
+
+/// Writes 60000 as 60,000 while it is typed. Whoever types a mark of their own
+/// is left alone: it may stand for decimals, and must not become another amount.
+class _Marks extends TextInputFormatter {
+  _Marks(this.format);
+
+  final MoneyFormat format;
+
+  static final _digit = RegExp(r'\p{Nd}', unicode: true);
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue old,
+    TextEditingValue next,
+  ) {
+    int marksIn(String text) => format.groupSeparator.allMatches(text).length;
+    final before = marksIn(old.text);
+    if (marksIn(next.text) > before) return next;
+    if (before > 0 && format.withMarks(old.text) != old.text) return next;
+    final text = format.withMarks(next.text);
+    if (text == null) return next;
+
+    // The cursor stays in front of the same digits.
+    final cursor = next.selection.extentOffset.clamp(0, next.text.length);
+    var after = _digit.allMatches(next.text.substring(cursor)).length;
+    var at = text.length;
+    while (at > 0 &&
+        (after > 0 || text.startsWith(format.groupSeparator, at - 1))) {
+      at--;
+      if (_digit.hasMatch(text[at])) after--;
+    }
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: at),
     );
   }
 }

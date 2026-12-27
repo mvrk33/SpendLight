@@ -704,10 +704,13 @@ class TextsEn extends Texts {
   String get forgotPin => 'Forgot PIN?';
 
   @override
-  String get pinWrong => 'That PIN is not right';
+  String get pinWrong => 'Wrong PIN';
 
   @override
   String get unlockReason => 'Unlock Spendlight';
+
+  @override
+  String get lockBrokenTitle => 'Your PIN needs a reset';
 
   @override
   String get lockBroken =>
@@ -877,8 +880,7 @@ class TextsEn extends Texts {
   String get setupSalaryTitle => 'What do you take home each month?';
 
   @override
-  String get setupSalaryBody =>
-      'An estimate is fine. You can change it at any time.';
+  String get setupSalaryBody => 'An estimate is fine.';
 
   @override
   String get setupBillsTitle => 'What do you pay every month?';
@@ -988,7 +990,7 @@ class TextsEn extends Texts {
 
   @override
   String setupBillAmount(String name) {
-    return '$name a month';
+    return 'Amount for $name';
   }
 
   @override

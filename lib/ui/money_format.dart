@@ -47,6 +47,7 @@ class MoneyFormat {
 
   NumberSymbols get _symbols => _numbers.symbols;
   String get decimalSeparator => _symbols.DECIMAL_SEP;
+  String get groupSeparator => _symbols.GROUP_SEP;
 
   /// With the currency sign. Decimals are left out when they are all zero.
   String call(int minor) {
@@ -106,7 +107,7 @@ class MoneyFormat {
     _westernDigits(text),
     exponent: exponent,
     decimalSeparator: decimalSeparator,
-    groupSeparator: _symbols.GROUP_SEP,
+    groupSeparator: groupSeparator,
   );
 
   /// Shows an amount while it is typed. [typed] uses `.` for decimals.
@@ -117,6 +118,19 @@ class MoneyFormat {
     return parts.length == 1
         ? whole
         : '$whole$decimalSeparator${_localDigits(parts[1])}';
+  }
+
+  /// Puts the marks between thousands into an amount that is being typed. Null
+  /// when [typed] is not just digits, perhaps with decimals.
+  String? withMarks(String typed) {
+    final parts = _westernDigits(typed)
+        .replaceAll(groupSeparator, '')
+        .split(decimalSeparator);
+    final isPlain =
+        parts.length <= 2 &&
+        RegExp(r'^\d{1,15}$').hasMatch(parts.first) &&
+        RegExp(r'^\d*$').hasMatch(parts.skip(1).join());
+    return isPlain ? whileTyping(parts.join('.')) : null;
   }
 
   int get _zero => _symbols.ZERO_DIGIT.codeUnitAt(0);

@@ -27,6 +27,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   late final AppLifecycleListener _lifecycle;
   var _isChoosing = false;
   var _isAsking = false;
+  var _isResetting = false;
   var _askWhenBack = false;
   var _light = LampSign.resting;
 
@@ -79,6 +80,16 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   }
 
   Future<void> _forgot() async {
+    if (_isResetting) return;
+    _isResetting = true;
+    try {
+      await _reset();
+    } finally {
+      _isResetting = false;
+    }
+  }
+
+  Future<void> _reset() async {
     final texts = Texts.of(context);
     final device = ref.read(deviceAuthProvider);
     if (await device.hasScreenLock()) {
@@ -141,7 +152,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     if (lock?.isBroken ?? false) {
       return LampPage(
         key: const ValueKey('broken'),
-        title: texts.lockTitle,
+        title: texts.lockBrokenTitle,
         text: texts.lockBroken,
         light: LampSign.off,
         footer: MainButton(texts.useScreenLock, height: 56, onPressed: _forgot),
@@ -154,22 +165,18 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       light: _light,
       content: Padding(
         padding: const EdgeInsets.only(top: 18),
-        child: Column(
-          children: [
-            CheckPin(
-              check: ref.read(lockProvider.notifier).unlockWithPin,
-              onLight: (light) => setState(() => _light = light),
-              onBiometrics: lock?.settings?.useBiometrics ?? false
-                  ? _askBiometrics
-                  : null,
-            ),
-            LinkButton(
-              texts.forgotPin,
-              color: Palette.of(context).hero.ink,
-              onPressed: _forgot,
-            ),
-          ],
+        child: CheckPin(
+          check: ref.read(lockProvider.notifier).unlockWithPin,
+          onLight: (light) => setState(() => _light = light),
+          onBiometrics: lock?.settings?.useBiometrics ?? false
+              ? _askBiometrics
+              : null,
         ),
+      ),
+      link: LinkButton(
+        texts.forgotPin,
+        color: Palette.of(context).hero.ink,
+        onPressed: _forgot,
       ),
       footer: LampNote(texts.lockNote),
     );

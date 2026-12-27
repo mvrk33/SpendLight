@@ -548,8 +548,9 @@
   "enterPin": "Enter your PIN",
   "useBiometrics": "Use fingerprint or face",
   "forgotPin": "Forgot PIN?",
-  "pinWrong": "That PIN is not right",
+  "pinWrong": "Wrong PIN",
   "unlockReason": "Unlock Spendlight",
+  "lockBrokenTitle": "Your PIN needs a reset",
   "lockBroken": "The phone could not read your PIN. Use the phone's own screen lock to set a new one. Your data is safe.",
   "useScreenLock": "Use the phone's screen lock",
   "resetReason": "Show that this is your phone, then choose a new PIN",
@@ -603,7 +604,7 @@
   "welcomeBody": "See what is left to spend, every day.",
   "welcomeNote": "No account needed. Encrypted on this phone.",
   "setupSalaryTitle": "What do you take home each month?",
-  "setupSalaryBody": "An estimate is fine. You can change it at any time.",
+  "setupSalaryBody": "An estimate is fine.",
   "setupBillsTitle": "What do you pay every month?",
   "setupBillsBody": "Tap what applies and enter the amount.",
   "setupLockTitle": "Keep it private",
@@ -679,7 +680,7 @@
   },
   "leftSoFar": "Left to spend so far",
   "shortSoFar": "More than your pay",
-  "setupBillAmount": "{name} a month",
+  "setupBillAmount": "Amount for {name}",
   "@setupBillAmount": {
     "placeholders": {
       "name": {

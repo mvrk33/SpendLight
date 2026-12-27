@@ -21,6 +21,17 @@ import 'package:spendlight/ui/theme.dart';
 import '../data/memory_key_vault.dart';
 import 'pump_app.dart';
 
+/// Answers when the test says so, as a person does.
+class _LateDevice extends FakeDevice {
+  var now = Completer<DeviceAuthResult>();
+
+  @override
+  Future<DeviceAuthResult> ask(String reason, {required bool biometricOnly}) {
+    super.ask(reason, biometricOnly: biometricOnly);
+    return now.future;
+  }
+}
+
 const pin = '135790';
 final calendar = MonthCalendar(const StartDay(1));
 
@@ -174,6 +185,23 @@ void main() {
     expect(await quickLock(vault).check('246813'), isA<PinRight>());
   });
 
+  testWidgets('pressing Forgot twice asks once', (tester) async {
+    await setLock();
+    final phone = _LateDevice();
+    device = phone;
+    await open(tester);
+    await tester.tap(find.text('Forgot PIN?'));
+    await tester.tap(find.text('Forgot PIN?'));
+    await tester.pump();
+    expect(phone.asked, [false]);
+    phone.now.complete(DeviceAuthResult.cancelled);
+    await tester.pumpAndSettle();
+    phone.now = Completer()..complete(DeviceAuthResult.cancelled);
+    await tester.tap(find.text('Forgot PIN?'));
+    await tester.pumpAndSettle();
+    expect(phone.asked, [false, false]);
+  });
+
   testWidgets('without a phone lock the only other way is to erase', (
     tester,
   ) async {
@@ -236,6 +264,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Delete everything?'), findsNothing);
     expect(app.erasures, 0);
+  });
+
+  testWidgets('an answer that comes late closes no other page', (tester) async {
+    final phone = _LateDevice()..biometrics = true;
+    device = phone;
+    await setLock(biometrics: true);
+    await open(tester);
+    await typePin(tester, pin);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('App lock'));
+    phone.asked.clear();
+    // The phone asks once, however often the key is pressed.
+    await tester.tap(find.bySemanticsLabel('Use fingerprint or face'));
+    await tester.tap(find.bySemanticsLabel('Use fingerprint or face'));
+    await tester.pump();
+    expect(phone.asked, [true]);
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 50));
+    phone.now.complete(DeviceAuthResult.success);
+    await tester.pumpAndSettle();
+    expect(find.text('Turn off app lock'), findsNothing);
+    expect(find.text('App lock'), findsOneWidget);
   });
 
   testWidgets('amounts are covered as soon as something is in front', (
@@ -357,12 +408,12 @@ void main() {
       tester.getCenter(find.text('5')).dx,
       greaterThan(tester.getRect(find.byType(LampSign)).right),
     );
-    await tester.scrollUntilVisible(
-      find.text('Forgot PIN?'),
-      100,
-      scrollable: find
-          .ancestor(of: find.text('5'), matching: find.byType(Scrollable))
-          .first,
+    for (final text in ['1', '0', 'Forgot PIN?']) {
+      expect(find.text(text).hitTestable(), findsOneWidget);
+    }
+    expect(
+      tester.getRect(find.widgetWithText(InkWell, '0')).bottom,
+      lessThan(360),
     );
     await typePin(tester, pin);
     expect(find.byType(NavBar), findsOneWidget);

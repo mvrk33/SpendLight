@@ -144,11 +144,16 @@ class LampPlace {
   }) {
     final size = MediaQuery.sizeOf(context);
     final clock = MediaQuery.paddingOf(context).top;
-    final above = clock + bar + (bar > 0 ? 12 : 0);
+    final above = clock + bar + (bar > 0 ? 18 : 0);
     if (size.width > size.height && size.height < 560) {
+      final sides = MediaQuery.paddingOf(context);
       final height = math.min(size.height * 0.3, _height);
       return LampPlace._(
-        sign: _at(size.width / 4, math.max(above, size.height * 0.14), height),
+        sign: _at(
+          sides.left + (size.width - sides.horizontal) / 4,
+          math.max(above, size.height * 0.14),
+          height,
+        ),
         gap: 14,
         isBeside: true,
       );
@@ -157,7 +162,7 @@ class LampPlace {
     // at 262. Lower phones get a smaller sign, so that all keys are in sight.
     final larger = MediaQuery.textScalerOf(context).scale(10) / 10 - 1;
     final needs =
-        215 +
+        222 +
         4 * (Keypad.pinKeyHeight(size.height) + 10) +
         LampPage.bottomOf(context) +
         more +
@@ -204,25 +209,29 @@ class LampPlace {
 class LampRoom extends StatelessWidget {
   const LampRoom({
     this.light = LampSign.resting,
-    this.hasSign = true,
+    this.sign = const AlwaysStoppedAnimation(1),
     super.key,
   });
 
   final double light;
-  final bool hasSign;
+
+  /// How much of the sign is there. It can leave before the room does.
+  final Animation<double> sign;
 
   @override
   Widget build(BuildContext context) {
-    final sign = LampPlace.of(context).sign;
+    final place = LampPlace.of(context).sign;
     return Stack(
       fit: StackFit.expand,
       children: [
-        _Ground(sign.center),
-        if (hasSign)
-          Positioned.fromRect(
-            rect: sign,
-            child: LampSign(height: sign.height, light: light),
+        _Ground(place.center),
+        Positioned.fromRect(
+          rect: place,
+          child: FadeTransition(
+            opacity: sign,
+            child: LampSign(height: place.height, light: light),
           ),
+        ),
       ],
     );
   }
@@ -282,6 +291,7 @@ class LampPage extends StatelessWidget {
     this.text,
     this.light = LampSign.resting,
     this.content,
+    this.link,
     this.footer,
     this.bar,
     this.barHeight = 52,
@@ -290,6 +300,9 @@ class LampPage extends StatelessWidget {
   });
 
   static const _widest = 400.0;
+
+  /// As wide as the title row of other pages.
+  static const _widestBar = 720.0;
 
   /// Kept free below the last line.
   static double bottomOf(BuildContext context) => math.max(
@@ -306,6 +319,10 @@ class LampPage extends StatelessWidget {
   /// Below the words, such as the keys for a PIN. Without it the sign and the
   /// words stand in the middle of the page.
   final Widget? content;
+
+  /// Below the [content], and below the words where that stands beside them, so
+  /// that the keys have the whole height of a phone on its side.
+  final Widget? link;
 
   /// At the bottom of the page.
   final Widget? footer;
@@ -345,10 +362,14 @@ class LampPage extends StatelessWidget {
       ],
       Semantics(
         header: true,
-        child: Text(
-          title,
-          textAlign: TextAlign.center,
-          style: styles.lockTitle,
+        // It is large already, and a long word would not fit in one line.
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.4,
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: styles.lockTitle,
+          ),
         ),
       ),
       if (text case final text?) ...[
@@ -392,17 +413,28 @@ class LampPage extends StatelessWidget {
       page = Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          half(top: place.sign.top, children: [narrow(words)]),
           half(
-            top: bar == null
-                ? math.max(padding.top, 12)
-                : padding.top + barHeight + 8,
+            top: place.sign.top,
             children: [
-              if (content case final content?) keys(content),
-              if (footer case final footer?) ...[
-                SizedBox(height: content == null ? place.sign.top : 16),
+              narrow([
+                ...words,
+                if (link case final link?) ...[const SizedBox(height: 6), link],
+                if (footer case final footer? when content != null) ...[
+                  const SizedBox(height: 10),
+                  footer,
+                ],
+              ]),
+            ],
+          ),
+          half(
+            top: content == null
+                ? place.sign.top + 6
+                : math.max(padding.top, 10),
+            children: [
+              if (content case final content?)
+                keys(content)
+              else if (footer case final footer?)
                 narrow([footer]),
-              ],
             ],
           ),
         ],
@@ -428,6 +460,7 @@ class LampPage extends StatelessWidget {
                     children: [
                       narrow(words),
                       if (content case final content?) keys(content),
+                      ?link,
                     ],
                   ),
                 ),
@@ -455,9 +488,17 @@ class LampPage extends StatelessWidget {
           if (bar case final bar?)
             Positioned(
               left: padding.left,
-              right: padding.right,
+              right: isBeside
+                  ? MediaQuery.sizeOf(context).width / 2
+                  : padding.right,
               top: padding.top,
-              child: bar,
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: _widestBar),
+                  child: bar,
+                ),
+              ),
             ),
         ],
       ),

@@ -36,9 +36,9 @@ class Keypad extends StatelessWidget {
 
   /// How high the keys of a PIN pad are on a screen of this height. The drawing
   /// is 844 high. Smaller phones get lower keys, so that there is room for the
-  /// rest.
+  /// rest, and a phone on its side the lowest, so that all of them are in sight.
   static double pinKeyHeight(double screen) =>
-      (70 * screen / _drawnFor).clamp(56.0, 70.0);
+      screen < 420 ? 48 : (70 * screen / _drawnFor).clamp(56.0, 70.0);
 
   static const _drawnFor = 844;
 

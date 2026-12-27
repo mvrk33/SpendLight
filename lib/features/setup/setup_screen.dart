@@ -173,6 +173,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 delay: const Duration(minutes: 1),
               ),
             );
+      } else if (ref.read(lockProvider).value?.hasLock ?? false) {
+        // Left from a try in which only the PIN could be saved.
+        await ref.read(lockProvider.notifier).remove();
       }
       await ref
           .read(ledgerStoreProvider)
@@ -217,15 +220,34 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       },
       child: Form(
         key: _form,
-        child: KeyedSubtree(
-          // Every step starts at its top.
-          key: ValueKey(_step),
-          child: switch (_step) {
-            0 => _welcome(texts),
-            1 => _salaryStep(texts),
-            2 => _billsStep(texts),
-            _ => _lockStep(texts),
-          },
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 260),
+          // The step before stays as it is while the next one comes over it.
+          switchInCurve: Curves.easeOut,
+          switchOutCurve: const Threshold(0),
+          transitionBuilder: (step, coming) => FadeTransition(
+            opacity: coming,
+            // The buttons of two steps are in the same place, and a second tap
+            // would skip a whole step.
+            child: AnimatedBuilder(
+              animation: coming,
+              builder: (context, step) =>
+                  AbsorbPointer(absorbing: !coming.isCompleted, child: step),
+              child: step,
+            ),
+          ),
+          layoutBuilder: (step, before) =>
+              Stack(fit: StackFit.expand, children: [...before, ?step]),
+          child: KeyedSubtree(
+            // Every step starts at its top.
+            key: ValueKey(_step),
+            child: switch (_step) {
+              0 => _welcome(texts),
+              1 => _salaryStep(texts),
+              2 => _billsStep(texts),
+              _ => _lockStep(texts),
+            },
+          ),
         ),
       ),
     );
@@ -291,7 +313,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               body: body,
               answer: answer,
             ),
-            folded: isTight ? null : folded,
+            folded: _isCramped ? null : folded,
             space: 26,
             footer: isTight ? null : button,
             slivers: [
@@ -335,6 +357,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         label: texts.salaryLabel,
         autofocus: true,
         isLarge: true,
+        hasMarks: true,
         scrollPadding: _clear,
       ),
       children: [
@@ -349,7 +372,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 context,
                 title: texts.currency,
                 chosen: format.currency,
-                onChosen: (code) => setState(() => _currency = code),
+                onChosen: _useCurrency,
               ),
             ),
             SettingRow(
@@ -376,14 +399,28 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     );
   }
 
-  /// In landscape above a keyboard there is only room for the field itself.
-  bool get _isTight {
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    return keyboard > 0 && MediaQuery.sizeOf(context).height - keyboard < 320;
-  }
+  /// What was typed stays, with the marks that belong to the new currency.
+  void _useCurrency(String code) => setState(() {
+    final before = _format;
+    _currency = code;
+    for (final amount in [_salary, ..._bills.values]) {
+      if (before.withMarks(amount.text) != amount.text) continue;
+      final plain = amount.text.replaceAll(before.groupSeparator, '');
+      amount.text = _format.withMarks(plain) ?? plain;
+    }
+  });
+
+  /// On a phone on its side the button scrolls with the page.
+  bool get _isTight => _isCramped || MediaQuery.sizeOf(context).height < 480;
+
+  /// Above a keyboard there is then only room for the field itself.
+  bool get _isCramped =>
+      MediaQuery.sizeOf(context).height -
+          MediaQuery.viewInsetsOf(context).bottom <
+      320;
 
   /// Keeps a field between the folded lamp and the button.
-  EdgeInsets get _clear => _isTight
+  EdgeInsets get _clear => _isCramped
       ? const EdgeInsets.all(8)
       : const EdgeInsets.fromLTRB(20, 64, 20, 110);
 
@@ -549,7 +586,10 @@ class _Question extends StatelessWidget {
               Semantics(
                 header: true,
                 liveRegion: true,
-                child: Text(title, style: styles.lockTitle),
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.4,
+                  child: Text(title, style: styles.lockTitle),
+                ),
               ),
               Text(body, style: styles.label),
             ],
@@ -684,8 +724,10 @@ class _BillRow extends StatelessWidget {
     final field = AmountField(
       controller: amount!,
       format: format,
-      label: texts.setupBillAmount(bill.name),
+      label: texts.amount,
+      spokenLabel: texts.setupBillAmount(bill.name),
       autofocus: true,
+      hasMarks: true,
       scrollPadding: scrollPadding,
       onChanged: (_) => onAmount(),
     );

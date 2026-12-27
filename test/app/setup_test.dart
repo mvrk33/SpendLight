@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/stores/category_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
@@ -56,14 +57,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Enter an amount'), findsWidgets);
 
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Rent a month'),
-      '18000',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Internet a month'),
-      '1000',
-    );
+    // In the order of the list.
+    await tester.enterText(find.byType(TextFormField).first, '18000');
+    await tester.enterText(find.byType(TextFormField).last, '1000');
     await tester.pumpAndSettle();
     expect(find.text('Left to spend so far'), findsOneWidget);
     expect(find.text('₹41,000').hitTestable(), findsOneWidget);
@@ -90,7 +86,7 @@ void main() {
     await tester.tap(find.text('USD'));
     await tester.pumpAndSettle();
     // What was typed stays, in the other currency.
-    expect(find.text('5000'), findsOneWidget);
+    expect(find.text('5,000'), findsOneWidget);
     await tester.tap(find.text('Month starts on'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Day 25'));
@@ -172,6 +168,68 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await open(tester);
     expect(find.byType(LockScreen), findsOneWidget);
+  });
+
+  testWidgets('a second tap in the same place does not skip a step', (
+    tester,
+  ) async {
+    await begin(tester);
+    await tester.enterText(find.byType(TextFormField), '60000');
+    for (final (button, step) in [('Next', 'Step 2'), ('Skip', 'Step 3')]) {
+      final place = tester.getCenter(find.text(button));
+      await tester.tapAt(place);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tapAt(place);
+      await tester.pumpAndSettle();
+      expect(find.text('$step of 3'), findsOneWidget);
+    }
+    // Nothing was saved by the second tap either.
+    expect(await SettingsStore(db).currency(), isNull);
+  });
+
+  testWidgets('an amount is marked again for another currency', (tester) async {
+    await pumpApp(
+      tester,
+      DatabaseOpened(db, isNew: true),
+      vault: vault,
+      isSetUp: false,
+      locale: const Locale('en', 'US'),
+    );
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Currency'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('INR'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '100000');
+    expect(find.text('1,00,000'), findsOneWidget);
+    await tester.tap(find.text('Currency'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('AED'));
+    expect(find.text('100,000'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 2 of 3'), findsOneWidget);
+  });
+
+  testWidgets('no lock is left behind by a try that could not be saved', (
+    tester,
+  ) async {
+    await quickLock(vault).setPin(
+      '135790',
+      const LockSettings(useBiometrics: false, delay: Duration(minutes: 1)),
+    );
+    await open(tester);
+    await typePin(tester, '135790');
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    for (final button in ['Skip', 'Skip', 'Not now']) {
+      await tester.tap(find.text(button));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Spent this month'), findsOneWidget);
+    expect(await quickLock(vault).settings(), isNull);
   });
 
   testWidgets('data from before there was a setup is not asked again', (

@@ -19,16 +19,27 @@ class ConfirmScreen extends ConsumerStatefulWidget {
 
 class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
   var _light = LampSign.resting;
+  var _isAsking = false;
 
   void _confirmed() {
-    if (mounted) Navigator.pop(context, true);
+    // The answer can come after the page was left, or a second time. Closing
+    // then would take away the page below.
+    if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+      Navigator.pop(context, true);
+    }
   }
 
   Future<void> _askBiometrics() async {
-    final result = await ref
-        .read(deviceAuthProvider)
-        .ask(Texts.of(context).confirmTitle, biometricOnly: true);
-    if (result == DeviceAuthResult.success) _confirmed();
+    if (_isAsking) return;
+    _isAsking = true;
+    try {
+      final result = await ref
+          .read(deviceAuthProvider)
+          .ask(Texts.of(context).confirmTitle, biometricOnly: true);
+      if (result == DeviceAuthResult.success) _confirmed();
+    } finally {
+      _isAsking = false;
+    }
   }
 
   @override

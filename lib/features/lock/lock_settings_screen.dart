@@ -215,9 +215,12 @@ class _LockState extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 2,
                 children: [
-                  Text(
-                    isOn ? texts.lockOn : texts.lockOff,
-                    style: styles.lockTitle,
+                  MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.4,
+                    child: Text(
+                      isOn ? texts.lockOn : texts.lockOff,
+                      style: styles.lockTitle,
+                    ),
                   ),
                   Text(
                     isOn ? texts.lockIsOn : texts.lockIsOff,

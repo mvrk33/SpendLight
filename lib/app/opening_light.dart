@@ -54,13 +54,19 @@ class _OpeningLightState extends State<OpeningLight>
     if (widget.isInRoom) {
       _hasSign = true;
       _isOver = true;
+      _stop();
     } else if (!widget.isReady) {
       _isOver = false;
-      _running?.value = 0;
-      _running = null;
+      _stop();
     } else if (!old.isReady || old.isInRoom) {
       _open();
     }
+  }
+
+  /// The app can be locked again before the light has gone.
+  void _stop() {
+    _running?.value = 0;
+    _running = null;
   }
 
   void _open() {
@@ -99,19 +105,30 @@ class _OpeningLightState extends State<OpeningLight>
   );
 
   Widget _room(BuildContext context) {
-    final room = LampRoom(light: LampSign.full, hasSign: _hasSign);
     final running = _running;
+    Animation<double> leaving(Animation<double> by, Curve curve) =>
+        ReverseAnimation(by.drive(CurveTween(curve: curve)));
+    final isWalking = _hasSign && running == _light;
+    final room = LampRoom(
+      light: LampSign.full,
+      // Gone before the words of the page can be read through it.
+      sign: !_hasSign
+          ? const AlwaysStoppedAnimation(0)
+          : isWalking
+          ? leaving(_light, const Interval(0, 0.55, curve: Curves.easeOut))
+          : const AlwaysStoppedAnimation(1),
+    );
     if (running == null) return room;
     final faded = FadeTransition(
-      opacity: running.drive(
-        Tween<double>(
-          begin: 1,
-          end: 0,
-        ).chain(CurveTween(curve: Curves.easeOutCubic)),
+      opacity: leaving(
+        running,
+        isWalking
+            ? const Interval(0.2, 1, curve: Curves.easeOut)
+            : Curves.easeOutCubic,
       ),
       child: room,
     );
-    if (!_hasSign || running == _calm) return faded;
+    if (!isWalking) return faded;
     // Towards the lamp, as if walking through its light.
     final sign = LampPlace.of(context).sign.center;
     final size = MediaQuery.sizeOf(context);

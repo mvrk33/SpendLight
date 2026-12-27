@@ -1221,7 +1221,7 @@ abstract class Texts {
   /// No description provided for @pinWrong.
   ///
   /// In en, this message translates to:
-  /// **'That PIN is not right'**
+  /// **'Wrong PIN'**
   String get pinWrong;
 
   /// No description provided for @unlockReason.
@@ -1229,6 +1229,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Unlock Spendlight'**
   String get unlockReason;
+
+  /// No description provided for @lockBrokenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN needs a reset'**
+  String get lockBrokenTitle;
 
   /// No description provided for @lockBroken.
   ///
@@ -1551,7 +1557,7 @@ abstract class Texts {
   /// No description provided for @setupSalaryBody.
   ///
   /// In en, this message translates to:
-  /// **'An estimate is fine. You can change it at any time.'**
+  /// **'An estimate is fine.'**
   String get setupSalaryBody;
 
   /// No description provided for @setupBillsTitle.
@@ -1719,7 +1725,7 @@ abstract class Texts {
   /// No description provided for @setupBillAmount.
   ///
   /// In en, this message translates to:
-  /// **'{name} a month'**
+  /// **'Amount for {name}'**
   String setupBillAmount(String name);
 
   /// No description provided for @categoryCash.
