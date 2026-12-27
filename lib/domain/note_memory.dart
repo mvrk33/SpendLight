@@ -139,3 +139,28 @@ RememberedCategory? categoryFor(
           about: word!,
         );
 }
+
+/// The other expenses to offer moving too, after one was changed from [before]
+/// to [after]: those of its month with the same note, still in the category it
+/// was in. [unsorted] holds the categories that say nothing about what was
+/// bought, such as cash.
+List<String> othersToMove(
+  Iterable<PastExpense> expenses, {
+  required PastExpense before,
+  required PastExpense after,
+  required Set<String> unsorted,
+}) {
+  final PastExpense(categoryId: from) = before;
+  final PastExpense(:key, :monthId, categoryId: to) = after;
+  if (key.isEmpty || monthId != before.monthId) return const [];
+  if (from == null || to == null || from == to) return const [];
+  if (unsorted.contains(from) || unsorted.contains(to)) return const [];
+  return [
+    for (final expense in expenses)
+      if (expense.id != after.id &&
+          expense.monthId == monthId &&
+          expense.key == key &&
+          expense.categoryId == from)
+        expense.id,
+  ];
+}

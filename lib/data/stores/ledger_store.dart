@@ -10,7 +10,9 @@ import '../../domain/models.dart';
 import '../../domain/month_range.dart';
 import '../../domain/month_rules.dart';
 import '../../domain/note_key.dart';
+import '../../domain/note_memory.dart';
 import '../../domain/reminder_plan.dart';
+import '../../domain/spending_history.dart';
 import '../../domain/what_it_leaves.dart';
 import '../db/app_database.dart';
 import '../db/reloading.dart';
@@ -354,6 +356,19 @@ final class MonthStart {
 /// More money would have come back than was spent.
 final class MoreCameBackException implements Exception {
   const MoreCameBackException();
+}
+
+/// What [LedgerStore.undoMove] needs.
+final class CategoryMove {
+  const CategoryMove._(this._to, this._before, this.moved);
+
+  final String _to;
+
+  /// The old category of every entry that was changed.
+  final Map<String, String?> _before;
+
+  /// How many expenses were moved. Money that came back is not counted.
+  final int moved;
 }
 
 /// What [LedgerStore.undoBalance] needs.
@@ -1818,6 +1833,82 @@ class LedgerStore {
         updatedAt: Value(nowMillis()),
       ),
     );
+  });
+
+  /// The other expenses that probably belong in the new category too, after an
+  /// expense was saved. [before] is how it was until then. See [othersToMove].
+  Future<List<String>> othersLike(EntryRow before) => _db.transaction(() async {
+    final after = await entry(before.id);
+    if (after == null || after.kind != EntryKind.expense) return const [];
+    // Read here, because what suggestions work with may be a moment old.
+    final month =
+        await (_db.select(_db.entries)..where(
+              (e) =>
+                  e.monthId.equals(after.monthId) &
+                  e.kind.equalsValue(EntryKind.expense) &
+                  e.deletedAt.isNull(),
+            ))
+            .get();
+    return othersToMove(
+      month.map(_pastExpense),
+      before: _pastExpense(before),
+      after: _pastExpense(after),
+      unsorted: {for (final key in unsortedCategories) 'builtin-$key'},
+    );
+  });
+
+  static PastExpense _pastExpense(EntryRow row) => PastExpense(
+    id: row.id,
+    monthId: row.monthId,
+    day: row.day,
+    amount: row.amount,
+    note: row.note,
+    categoryId: row.categoryId,
+    fromGoal: row.fromGoal,
+  );
+
+  /// Moves expenses to another category, and money that came back for them with
+  /// them, whichever month it came in. Changes nothing else. Returns what is
+  /// needed to undo it.
+  Future<CategoryMove> moveToCategory(
+    Iterable<String> expenseIds,
+    String categoryId,
+  ) => _db.transaction(() async {
+    final before = <String, String?>{};
+    var moved = 0;
+    for (final id in expenseIds.toSet()) {
+      final expense = await entry(id);
+      if (expense == null ||
+          expense.kind != EntryKind.expense ||
+          expense.categoryId == categoryId) {
+        continue;
+      }
+      moved++;
+      // Removed ones too, because Undo can still bring them back.
+      final back = await (_db.select(
+        _db.entries,
+      )..where((e) => e.refersTo.equals(id))).get();
+      for (final row in [expense, ...back]) {
+        if (row.categoryId == categoryId) continue;
+        before[row.id] = row.categoryId;
+        await _writeEntry(
+          row.id,
+          EntriesCompanion(categoryId: Value(categoryId)),
+        );
+      }
+    }
+    return CategoryMove._(categoryId, before, moved);
+  });
+
+  Future<void> undoMove(CategoryMove move) => _db.transaction(() async {
+    for (final MapEntry(key: id, value: old) in move._before.entries) {
+      // A choice made since then is not part of what is being undone.
+      await (_db.update(
+        _db.entries,
+      )..where((e) => e.id.equals(id) & e.categoryId.equals(move._to))).write(
+        EntriesCompanion(categoryId: Value(old), updatedAt: Value(nowMillis())),
+      );
+    }
   });
 
   /// Money that came back for an expense, in the order it was entered.
