@@ -1455,7 +1455,7 @@ abstract class Texts {
   /// No description provided for @eraseBody.
   ///
   /// In en, this message translates to:
-  /// **'This removes every amount, expense, setting and your PIN from this phone. It cannot be undone, and there is no copy anywhere else.'**
+  /// **'This removes every amount, expense, setting and your PIN from this phone. It cannot be undone.'**
   String get eraseBody;
 
   /// No description provided for @eraseWord.
@@ -4235,6 +4235,432 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Shown as {light} in light and {dark} in dark. A page is always very light or very dark.'**
   String backgroundShownAs(String light, String dark);
+
+  /// No description provided for @cloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Google backup'**
+  String get cloud;
+
+  /// No description provided for @cloudBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A copy in the cloud, so that a new phone can get everything back.'**
+  String get cloudBody;
+
+  /// No description provided for @cloudOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get cloudOff;
+
+  /// No description provided for @cloudNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up in this build of the app'**
+  String get cloudNotHere;
+
+  /// No description provided for @cloudIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps an encrypted copy of everything in Google\'s cloud. A new phone gets it back with your Google account and a backup password.'**
+  String get cloudIntro;
+
+  /// No description provided for @cloudIntroLock.
+  ///
+  /// In en, this message translates to:
+  /// **'It is encrypted on this phone, with a password that only you know. Nobody else can read your names, amounts or notes, not even the people who run this backup.'**
+  String get cloudIntroLock;
+
+  /// No description provided for @cloudIntroSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'They can see your Google name, picture and email address, when you sign in and back up, and how large a backup is.'**
+  String get cloudIntroSeen;
+
+  /// No description provided for @cloudIntroLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can recover the backup password. Without it, a new phone cannot open your backup.'**
+  String get cloudIntroLost;
+
+  /// No description provided for @cloudIntroRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with the Google account you used for the backup. You will see what is in it before anything changes.'**
+  String get cloudIntroRestore;
+
+  /// No description provided for @cloudSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get cloudSignIn;
+
+  /// No description provided for @cloudSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get cloudSignInAgain;
+
+  /// No description provided for @cloudNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in was not finished. Try again.'**
+  String get cloudNobody;
+
+  /// No description provided for @cloudOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another account'**
+  String get cloudOtherAccount;
+
+  /// No description provided for @cloudNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no backup for this Google account.'**
+  String get cloudNone;
+
+  /// No description provided for @cloudChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup password'**
+  String get cloudChoose;
+
+  /// No description provided for @cloudChooseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You need it on a new phone. Write it down and keep it somewhere safe. Nobody can recover it.'**
+  String get cloudChooseBody;
+
+  /// No description provided for @cloudPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password'**
+  String get cloudPassword;
+
+  /// No description provided for @cloudPasswordWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 10 characters, 5 of them different, and not only numbers'**
+  String get cloudPasswordWeak;
+
+  /// No description provided for @cloudStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on backup'**
+  String get cloudStart;
+
+  /// No description provided for @cloudEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your backup password'**
+  String get cloudEnter;
+
+  /// No description provided for @cloudEnterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The one you chose when you turned the backup on, or the latest one if you have changed it since.'**
+  String get cloudEnterBody;
+
+  /// No description provided for @cloudUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get cloudUnlock;
+
+  /// No description provided for @cloudWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not the right backup password.'**
+  String get cloudWrong;
+
+  /// No description provided for @cloudForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'I forgot the password'**
+  String get cloudForgot;
+
+  /// No description provided for @cloudForgotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup in the cloud cannot be opened without its password. You can delete it and start a new one. If another phone still has the backup turned on, choose a new password there instead.'**
+  String get cloudForgotBody;
+
+  /// No description provided for @cloudNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get cloudNow;
+
+  /// No description provided for @cloudSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Backing up'**
+  String get cloudSaving;
+
+  /// No description provided for @cloudNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get cloudNever;
+
+  /// No description provided for @cloudUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has changed since then.'**
+  String get cloudUnchanged;
+
+  /// No description provided for @cloudEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up by itself'**
+  String get cloudEvery;
+
+  /// No description provided for @cloudEveryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'While you use the app, and only when something has changed'**
+  String get cloudEveryBody;
+
+  /// No description provided for @cloudEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get cloudEveryDay;
+
+  /// No description provided for @cloudEveryWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get cloudEveryWeek;
+
+  /// No description provided for @cloudEveryNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get cloudEveryNever;
+
+  /// No description provided for @cloudCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups'**
+  String get cloudCopies;
+
+  /// No description provided for @cloudCopiesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one to open it and see what is in it. Nothing changes until you choose Restore.'**
+  String get cloudCopiesBody;
+
+  /// No description provided for @cloudCopiesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no backups yet.'**
+  String get cloudCopiesNone;
+
+  /// No description provided for @cloudCopyGone.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer backup has taken its place. Choose again.'**
+  String get cloudCopyGone;
+
+  /// No description provided for @cloudCopyDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup could not be opened. Choose another one.'**
+  String get cloudCopyDamaged;
+
+  /// No description provided for @cloudChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the backup password'**
+  String get cloudChange;
+
+  /// No description provided for @cloudChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password changed'**
+  String get cloudChanged;
+
+  /// No description provided for @cloudChangeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All your backups then open with the new one, and no longer with the old one. If somebody else knows the old one, delete the cloud backup and start a new one instead.'**
+  String get cloudChangeBody;
+
+  /// No description provided for @cloudTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off on this phone'**
+  String get cloudTurnOff;
+
+  /// No description provided for @cloudTurnOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone makes no more backups. What is in the cloud stays, and you can turn it on again with your backup password.'**
+  String get cloudTurnOffBody;
+
+  /// No description provided for @cloudDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the cloud backup'**
+  String get cloudDelete;
+
+  /// No description provided for @cloudDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes every backup of this Google account from the cloud, for all your phones. What is on this phone stays. Google asks you to sign in once more first.'**
+  String get cloudDeleteBody;
+
+  /// No description provided for @cloudDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud backup deleted'**
+  String get cloudDeleted;
+
+  /// No description provided for @cloudNeedsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Your backup needs your attention'**
+  String get cloudNeedsYou;
+
+  /// No description provided for @cloudLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get cloudLook;
+
+  /// No description provided for @cloudShrunk.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has far fewer records than your last backup, so it was not backed up. If something is missing, open a backup below. If this is right, back up as it is.'**
+  String get cloudShrunk;
+
+  /// No description provided for @cloudShrunkGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up as it is'**
+  String get cloudShrunkGo;
+
+  /// No description provided for @cloudOtherPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest backup is not from this phone. Open it below to restore it here, or keep what is on this phone and back that up. They cannot be combined.'**
+  String get cloudOtherPhone;
+
+  /// No description provided for @cloudOtherPhoneGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep what is on this phone'**
+  String get cloudOtherPhoneGo;
+
+  /// No description provided for @cloudGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup was deleted, or started again on another phone. Nothing is being backed up from this phone.'**
+  String get cloudGone;
+
+  /// No description provided for @cloudGoneGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Set it up again'**
+  String get cloudGoneGo;
+
+  /// No description provided for @cloudOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check the internet and try again.'**
+  String get cloudOffline;
+
+  /// No description provided for @cloudAsksAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Google asks you to sign in again before the next backup.'**
+  String get cloudAsksAgain;
+
+  /// No description provided for @cloudBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup service has reached its limit for now. Everything on this phone is safe. Try again tomorrow.'**
+  String get cloudBusy;
+
+  /// No description provided for @cloudChangedElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Another phone used the backup at the same moment. Try again.'**
+  String get cloudChangedElsewhere;
+
+  /// No description provided for @cloudRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Google does not accept this version of the app for backups. Everything on this phone is safe.'**
+  String get cloudRefused;
+
+  /// No description provided for @cloudTemporary.
+  ///
+  /// In en, this message translates to:
+  /// **'Google has a problem right now. Try again later.'**
+  String get cloudTemporary;
+
+  /// No description provided for @cloudTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This is too large for the cloud backup. Save a backup file instead.'**
+  String get cloudTooLarge;
+
+  /// No description provided for @cloudHasOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'This Google account already has backups. Open one below to restore it here, or keep what is on this phone and back that up. They cannot be combined.'**
+  String get cloudHasOlder;
+
+  /// No description provided for @cloudNoSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Google could not sign you in. Check the internet and that this phone has a Google account, then try again.'**
+  String get cloudNoSignIn;
+
+  /// No description provided for @cloudUnsurePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection broke at a bad moment. The old or the new password may count now. Change it once more, and only then write it down.'**
+  String get cloudUnsurePassword;
+
+  /// No description provided for @cloudWrongAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'That is another Google account. To change it, turn off the backup on this phone first.'**
+  String get cloudWrongAccount;
+
+  /// No description provided for @cloudFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Try again.'**
+  String get cloudFailed;
+
+  /// No description provided for @fromGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get it from Google'**
+  String get fromGoogle;
+
+  /// No description provided for @eraseFilesStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup files you have saved stay where they are.'**
+  String get eraseFilesStay;
+
+  /// No description provided for @eraseCloudStays.
+  ///
+  /// In en, this message translates to:
+  /// **'Your backups in the cloud stay, and so do backup files. To delete the cloud backup too, do that first under Backup and files.'**
+  String get eraseCloudStays;
+
+  /// No description provided for @cloudLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup {date}'**
+  String cloudLast(String date);
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

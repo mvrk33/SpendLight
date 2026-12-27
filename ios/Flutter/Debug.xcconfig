@@ -1,1 +1,4 @@
 #include "Generated.xcconfig"
+// Replaced by tool/cloud_config.py when this build has a cloud backup.
+GOOGLE_REVERSED_CLIENT_ID=io.github.mvrk33.spendlight.no-cloud
+#include? "Backup.xcconfig"

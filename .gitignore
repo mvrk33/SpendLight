@@ -56,3 +56,7 @@ google-services.json
 GoogleService-Info.plist
 /config/*.json
 !/config/*.example.json
+/ios/Flutter/Backup.xcconfig
+.firebase/
+firestore-debug.log
+firebase-debug.log

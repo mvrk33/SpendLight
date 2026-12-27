@@ -6,7 +6,8 @@ import '../../l10n/app_localizations.dart';
 import '../../state/files.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
-import '../../ui/palette.dart';
+import 'found_backup.dart';
+import 'password_field.dart';
 
 const _shortest = 8;
 
@@ -21,15 +22,12 @@ class BackupScreen extends ConsumerStatefulWidget {
 class _BackupScreenState extends ConsumerState<BackupScreen> {
   final _form = GlobalKey<FormState>();
   final _password = TextEditingController();
-  final _repeat = TextEditingController();
-  var _isShown = false;
   var _isBusy = false;
   var _failed = false;
 
   @override
   void dispose() {
     _password.dispose();
-    _repeat.dispose();
     super.dispose();
   }
 
@@ -91,57 +89,15 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           children: [
             Text(texts.backupPasswordBody, style: styles.bodyLarge),
             const SizedBox(height: 16),
-            TextFormField(
+            NewPasswordFields(
               controller: _password,
-              obscureText: !_isShown,
-              enableSuggestions: false,
-              autocorrect: false,
-              // A phone must not swap a typed quote or dash for a nicer one.
-              smartDashesType: SmartDashesType.disabled,
-              smartQuotesType: SmartQuotesType.disabled,
-              autofillHints: const [AutofillHints.newPassword],
-              decoration: InputDecoration(
-                labelText: texts.password,
-                helperText: texts.passwordHint,
-                helperMaxLines: 3,
-                suffixIcon: IconButton(
-                  onPressed: () => setState(() => _isShown = !_isShown),
-                  icon: Icon(
-                    _isShown
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                  ),
-                  tooltip: _isShown ? texts.passwordHide : texts.passwordShow,
-                ),
-              ),
-              validator: (text) => (text ?? '').length < _shortest
+              label: texts.password,
+              check: (password) => password.length < _shortest
                   ? texts.passwordShort(_shortest)
                   : null,
             ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _repeat,
-              obscureText: !_isShown,
-              enableSuggestions: false,
-              autocorrect: false,
-              // A phone must not swap a typed quote or dash for a nicer one.
-              smartDashesType: SmartDashesType.disabled,
-              smartQuotesType: SmartQuotesType.disabled,
-              decoration: InputDecoration(labelText: texts.passwordRepeat),
-              validator: (text) =>
-                  text == _password.text ? null : texts.passwordDiffers,
-            ),
             const SizedBox(height: 24),
-            if (_failed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Text(
-                  texts.fileFailed,
-                  style: styles.bodyLarge!.copyWith(
-                    color: Palette.of(context).over,
-                  ),
-                ),
-              ),
+            if (_failed) ProblemText(texts.fileFailed),
             if (_isBusy) const LinearProgressIndicator(),
             FilledButton(
               onPressed: _isBusy ? null : _save,

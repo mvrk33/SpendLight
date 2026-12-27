@@ -9,7 +9,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/app/app.dart';
+import 'package:spendlight/data/backup/cloud/cloud_config.dart';
+import 'package:spendlight/data/backup/cloud/google_account.dart';
 import 'package:spendlight/data/backup/sealed_box.dart';
+
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/files/file_exchange.dart';
@@ -19,7 +22,9 @@ import 'package:spendlight/data/security/device_auth.dart';
 import 'package:spendlight/data/security/key_vault.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/state/cloud.dart';
 import 'package:spendlight/state/files.dart';
+
 import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/state/providers.dart';
 
@@ -124,6 +129,26 @@ class FakeFiles implements FileExchange {
   Future<({String name, Uint8List bytes})?> pick() async => next;
 }
 
+/// Google's page, on which [next] is chosen.
+class FakeGoogleAccount implements GoogleAccount {
+  FakeGoogleAccount([this.next = 'anu']);
+
+  String? next;
+  int forgotten = 0;
+
+  /// Runs while the page is open.
+  Future<void> Function()? whileOpen;
+
+  @override
+  Future<String?> choose() async {
+    await whileOpen?.call();
+    return next;
+  }
+
+  @override
+  Future<void> forget() async => forgotten++;
+}
+
 /// A phone that remembers what it was asked to remind of.
 class FakeReminders implements ReminderScheduler {
   bool allowed = true;
@@ -214,6 +239,8 @@ Future<FakeOpen> pumpApp(
   FileExchange? files,
   Directory? safetyFolder,
   FakeReminders? reminders,
+  CloudConfig? cloud,
+  FakeGoogleAccount? account,
 }) async {
   tester.platformDispatcher
     ..textScaleFactorTestValue = textScale
@@ -247,6 +274,10 @@ Future<FakeOpen> pumpApp(
         ),
         passwordCostProvider.overrideWithValue(
           const PasswordCost(memoryKib: 64, passes: 1),
+        ),
+        cloudConfigProvider.overrideWithValue(cloud),
+        googleAccountProvider.overrideWithValue(
+          cloud == null ? null : account ?? FakeGoogleAccount(),
         ),
         todayProvider.overrideWith(FixedToday.new),
         deviceLocaleProvider.overrideWithValue(locale),

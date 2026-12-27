@@ -81,6 +81,21 @@ void main() {
     );
   });
 
+  test('nothing but the cloud backup can reach the internet', () {
+    final network = RegExp(
+      r'\b(HttpClient|WebSocket|RawSocket|SecureSocket|Socket|NetworkImage)\b|Image\.network',
+    );
+    expect([
+      for (final file in Directory('lib').listSync(recursive: true))
+        if (file is File &&
+            file.path.endsWith('.dart') &&
+            !file.path.replaceAll(r'\', '/').contains('data/backup/cloud/') &&
+            network.hasMatch(file.readAsStringSync()))
+          file.path,
+    ], isEmpty);
+    expectNone((_, target) => target.startsWith('package:http'));
+  });
+
   test('screens use the current Material package', () {
     expectNone(
       (_, target) =>

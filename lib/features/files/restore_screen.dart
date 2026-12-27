@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/backup/sealed_box.dart';
 import '../../data/backup/snapshot.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/cloud.dart';
 import '../../state/files.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
-import '../../ui/dates.dart';
-import '../../ui/palette.dart';
+import 'cloud_screen.dart';
+import 'found_backup.dart';
+import 'password_field.dart';
 
 /// Opens a backup file, shows what is in it, and restores it if wanted. Also
 /// the way to make sure that a backup works.
@@ -25,7 +27,6 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
   ({String name, Uint8List bytes})? _file;
   Snapshot? _found;
   Snapshot? _here;
-  var _isShown = false;
   var _isBusy = false;
   String? _problem;
 
@@ -77,134 +78,69 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
     _found = found;
   });
 
-  Future<void> _restore() => _run(() async {
-    final texts = Texts.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-    // Taken now, because this page may be gone by the time it is done.
-    final container = ProviderScope.containerOf(context);
-    final store = ref.read(backupStoreProvider);
-    final settings = ref.read(settingsStoreProvider);
-    final needsSetup = ref.read(needsSetupProvider.notifier);
-    if (_hasData) {
-      await (await ref.read(safetyCopyProvider.future)).save(_here!);
-    }
-    await store.replaceWith(_found!);
-    await settings.markSetUp();
-    container.invalidate(safetyListProvider);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(texts.restoreDone)));
-    if (navigator.mounted) navigator.pop();
-    needsSetup.done();
-  });
-
-  /// During the first setup there is nothing yet that could be lost.
-  bool get _hasData => !(ref.read(needsSetupProvider).value ?? false);
+  /// Someone who comes from another phone may have either kind.
+  Widget? _google(Texts texts) =>
+      ref.watch(cloudConfigProvider) != null &&
+          (ref.watch(needsSetupProvider).value ?? false)
+      ? OutlinedButton(
+          onPressed: _isBusy
+              ? null
+              : () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (context) => const CloudScreen(),
+                  ),
+                ),
+          child: Text(texts.fromGoogle),
+        )
+      : null;
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = Theme.of(context).textTheme;
-    final palette = Palette.of(context);
     final file = _file;
     final found = _found;
-    final here = _here;
-
     return PopScope(
       canPop: !_isBusy,
       child: Scaffold(
         appBar: AppBar(title: Text(texts.backupOpen)),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (_isBusy) const LinearProgressIndicator(),
-            if (file == null) ...[
-              Text(texts.restorePickBody, style: styles.bodyLarge),
-              const SizedBox(height: 16),
-            ] else if (found == null) ...[
-              Text(file.name, style: styles.titleMedium),
-              TextField(
-                controller: _password,
-                obscureText: !_isShown,
-                enableSuggestions: false,
-                autocorrect: false,
-                smartDashesType: SmartDashesType.disabled,
-                smartQuotesType: SmartQuotesType.disabled,
-                onSubmitted: (_) => _open(),
-                decoration: InputDecoration(
-                  labelText: texts.password,
-                  suffixIcon: IconButton(
-                    onPressed: () => setState(() => _isShown = !_isShown),
-                    icon: Icon(
-                      _isShown
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
+        body: found != null
+            ? FoundBackup(found: found, here: _here!)
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (_isBusy) const LinearProgressIndicator(),
+                  if (file == null)
+                    Text(texts.restorePickBody, style: styles.bodyLarge)
+                  else ...[
+                    Text(file.name, style: styles.titleMedium),
+                    PasswordField(
+                      controller: _password,
+                      label: texts.password,
+                      onSubmitted: _open,
                     ),
-                    tooltip: _isShown ? texts.passwordHide : texts.passwordShow,
-                  ),
-                ),
+                  ],
+                  const SizedBox(height: 16),
+                  if (_problem case final problem?) ProblemText(problem),
+                  if (file == null) ...[
+                    FilledButton(
+                      onPressed: _isBusy ? null : _pick,
+                      child: Text(texts.restorePick),
+                    ),
+                    ?_google(texts),
+                  ] else ...[
+                    FilledButton(
+                      onPressed: _isBusy ? null : _open,
+                      child: Text(_isBusy ? texts.opening : texts.restoreOpen),
+                    ),
+                    TextButton(
+                      onPressed: _isBusy ? null : _pick,
+                      child: Text(texts.restorePickOther),
+                    ),
+                  ],
+                ],
               ),
-              const SizedBox(height: 16),
-            ] else ...[
-              Text(texts.restoreFound, style: styles.titleMedium),
-              Text(
-                texts.restoreSummary(
-                  momentName(context, found.createdAt.toLocal()),
-                  found.months,
-                  found.entries,
-                ),
-                style: styles.bodyLarge,
-              ),
-              const SizedBox(height: 16),
-              if (here != null && _hasData) ...[
-                Text(texts.restoreHere, style: styles.titleMedium),
-                Text(
-                  texts.restoreHereSummary(here.months, here.entries),
-                  style: styles.bodyLarge,
-                ),
-                const SizedBox(height: 8),
-                Text(texts.restoreReplaces, style: styles.bodyLarge),
-                const SizedBox(height: 16),
-              ],
-            ],
-            if (_problem case final problem?)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    problem,
-                    style: styles.bodyLarge!.copyWith(color: palette.over),
-                  ),
-                ),
-              ),
-            if (file == null)
-              FilledButton(
-                onPressed: _isBusy ? null : _pick,
-                child: Text(texts.restorePick),
-              )
-            else if (found == null) ...[
-              FilledButton(
-                onPressed: _isBusy ? null : _open,
-                child: Text(_isBusy ? texts.opening : texts.restoreOpen),
-              ),
-              TextButton(
-                onPressed: _isBusy ? null : _pick,
-                child: Text(texts.restorePickOther),
-              ),
-            ] else ...[
-              FilledButton(
-                onPressed: _isBusy ? null : _restore,
-                child: Text(texts.restore),
-              ),
-              TextButton(
-                onPressed: _isBusy ? null : () => Navigator.pop(context),
-                child: Text(texts.cancel),
-              ),
-            ],
-          ],
-        ),
       ),
     );
   }

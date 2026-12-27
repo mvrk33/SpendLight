@@ -1,0 +1,490 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/app/app.dart';
+import 'package:spendlight/data/backup/cloud/cloud_backup.dart';
+import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/security/app_lock.dart';
+import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/cloud_rules.dart';
+import 'package:spendlight/state/cloud.dart';
+
+import '../data/cloud/fake_google.dart';
+import '../data/memory_key_vault.dart';
+import '../data/sample_data.dart';
+import 'pump_app.dart';
+
+const password = 'seven quiet lamps';
+
+void main() {
+  late FakeGoogle google;
+  late Directory folder;
+
+  setUp(() async {
+    // Tests of pages are otherwise not allowed to connect to anything.
+    HttpOverrides.global = null;
+    google = await FakeGoogle.start();
+    folder = Directory.systemTemp.createTempSync('spendlight_cloud');
+  });
+  tearDown(() async {
+    await google.stop();
+    folder.deleteSync(recursive: true);
+  });
+
+  Future<void> open(
+    WidgetTester tester,
+    AppDatabase db,
+    MemoryKeyVault vault, {
+    bool isSetUp = true,
+    double textScale = 1,
+    FakeGoogleAccount? account,
+  }) => pumpApp(
+    tester,
+    DatabaseOpened(db, isNew: !isSetUp),
+    vault: vault,
+    safetyFolder: folder,
+    isSetUp: isSetUp,
+    textScale: textScale,
+    cloud: google.config,
+    account: account,
+  );
+
+  /// Not while something is still going on: the test's clock would run ahead of
+  /// the answer.
+  bool shows(String text) =>
+      find.textContaining(text).evaluate().isNotEmpty &&
+      find.byType(LinearProgressIndicator).evaluate().isEmpty;
+
+  /// Taps and waits for what Google answers.
+  Future<void> tapFor(WidgetTester tester, String text, String until) async {
+    final button = find.text(text);
+    await tester.ensureVisible(button.last);
+    await tester.pump();
+    await tester.tap(button.last);
+    await tester.pump();
+    await settleForReal(tester, () => shows(until));
+    expect(find.textContaining(until), findsWidgets);
+    expect(find.textContaining('That did not work'), findsNothing);
+  }
+
+  Future<void> openCloud(WidgetTester tester, String row) async {
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Backup and files'));
+    await tester.tap(find.textContaining(row));
+    await tester.pump();
+    // The page asks Google as soon as it is there.
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await settleForReal(
+      tester,
+      () => find.byType(LinearProgressIndicator).evaluate().isEmpty,
+    );
+  }
+
+  Future<void> turnOn(WidgetTester tester) async {
+    await openCloud(tester, 'Turn on backup');
+    await tapFor(tester, 'Continue with Google', 'Choose a backup password');
+    for (final field in [0, 1]) {
+      await tester.enterText(find.byType(TextFormField).at(field), password);
+    }
+    await tapFor(tester, 'Turn on backup', 'Last backup');
+  }
+
+  /// A phone with sample data that has just made its first backup.
+  Future<(AppDatabase, MemoryKeyVault)> backedUp(WidgetTester tester) async {
+    final db = memoryDatabase();
+    final vault = MemoryKeyVault();
+    await whilePumping(tester, fillSample(db));
+    await open(tester, db, vault);
+    await turnOn(tester);
+    return (db, vault);
+  }
+
+  CloudState stateIn(MemoryKeyVault vault) => CloudState.fromStored(
+    jsonDecode(utf8.decode(vault.secrets[CloudBackup.stateName]!)),
+  );
+
+  ProviderContainer containerOf(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(SpendlightApp)));
+
+  Future<void> saveNow(WidgetTester tester) async {
+    var isDone = false;
+    unawaited(
+      containerOf(tester)
+          .read(cloudProvider.notifier)
+          .save()
+          .whenComplete(() => isDone = true),
+    );
+    await settleForReal(tester, () => isDone);
+    expect(isDone, isTrue);
+  }
+
+  Iterable<String> slots() =>
+      google.records.keys.where((k) => RegExp(r'slots/\d$').hasMatch(k));
+
+  testWidgets('without settings in the build nothing is offered', (
+    tester,
+  ) async {
+    await pumpApp(tester, await openedDatabase());
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Backup and files'));
+    await tester.tap(find.text('Not set up in this build of the app'));
+    await tester.pumpAndSettle();
+    expect(find.text('Backup file'), findsOneWidget);
+    expect(google.seen, isEmpty);
+  });
+
+  testWidgets('turning it on asks for a good password and backs up', (
+    tester,
+  ) async {
+    final db = memoryDatabase();
+    final vault = MemoryKeyVault();
+    await whilePumping(tester, fillSample(db));
+    final account = FakeGoogleAccount(null);
+    await open(tester, db, vault, account: account);
+    await openCloud(tester, 'Turn on backup');
+    expect(google.seen, isEmpty);
+    await expectAccessible(tester);
+
+    await tapFor(tester, 'Continue with Google', 'Signing in was not finished');
+    account.next = 'anu';
+    await tapFor(tester, 'Continue with Google', 'Choose a backup password');
+    expect(find.text('anu@example.com'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(0), '1234567890');
+    await tapFor(tester, 'Turn on backup', 'not only numbers');
+    expect(find.text('The two passwords are different'), findsOneWidget);
+    expect(google.records, isEmpty);
+
+    for (final field in [0, 1]) {
+      await tester.enterText(find.byType(TextFormField).at(field), password);
+    }
+    await expectAccessible(tester);
+    await tapFor(tester, 'Turn on backup', 'Last backup');
+    expect(slots(), hasLength(1));
+    expect(find.textContaining('2 months'), findsOneWidget);
+    expect(google.sent.toString(), isNot(contains(password)));
+    await expectAccessible(tester);
+
+    // Settings says so too.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Last backup'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Last backup'), findsOneWidget);
+  });
+
+  testWidgets('a new phone gets everything back during setup', (tester) async {
+    final (old, _) = await backedUp(tester);
+    final expected = await whilePumping(tester, totals(old));
+    await tester.pumpWidget(const SizedBox());
+
+    final db = memoryDatabase();
+    final vault = MemoryKeyVault();
+    await open(tester, db, vault, isSetUp: false);
+    await reachAndTap(tester, find.text('I have a backup'));
+    await tester.tap(find.text('Get it from Google'));
+    await tester.pumpAndSettle();
+    await tapFor(tester, 'Continue with Google', 'Enter your backup password');
+    await tester.enterText(find.byType(TextFormField), 'seven quiet lamp');
+    await tapFor(tester, 'Continue', 'not the right backup password');
+    await tester.enterText(find.byType(TextFormField), password);
+    await tapFor(tester, 'Continue', '2 months');
+    // It is only about getting data back here.
+    expect(find.text('Back up now'), findsNothing);
+    await tester.tap(find.textContaining('2 months'));
+    await tester.pump();
+    await settleForReal(tester, () => shows('In this backup'));
+    expect(await db.select(db.entries).get(), isEmpty);
+    await tester.tap(find.text('Restore'));
+    await tester.pump();
+    await settleForReal(tester, () => shows('April 2027'));
+    expect(find.text('Backup restored'), findsOneWidget);
+    expect(await whilePumping(tester, totals(db)), expected);
+
+    // This phone goes on from there without asking anything.
+    expect(stateIn(vault).pause, isNull);
+    await saveNow(tester);
+    expect(stateIn(vault).pause, isNull);
+    expect(slots(), hasLength(2));
+    expect(find.text('Your backup needs your attention'), findsNothing);
+  });
+
+  testWidgets('someone without a backup is told so during setup', (
+    tester,
+  ) async {
+    await open(tester, memoryDatabase(), MemoryKeyVault(), isSetUp: false);
+    await reachAndTap(tester, find.text('I have a backup'));
+    await tester.tap(find.text('Get it from Google'));
+    await tester.pumpAndSettle();
+    await tapFor(
+      tester,
+      'Continue with Google',
+      'There is no backup for this Google account',
+    );
+    expect(find.byType(TextFormField), findsNothing);
+    await tapFor(tester, 'Use another account', 'Continue with Google');
+  });
+
+  testWidgets('a second phone chooses, and the first one is asked', (
+    tester,
+  ) async {
+    final (firstDb, firstVault) = await backedUp(tester);
+    await tester.pumpWidget(const SizedBox());
+
+    final db = memoryDatabase();
+    await LedgerStore(db).addEntry(
+      amount: 777700,
+      day: testToday,
+      calendar: MonthCalendar(const StartDay(1)),
+      categoryId: 'builtin-fun',
+      note: 'Only here',
+    );
+    google.now = google.now.add(const Duration(hours: 1));
+    final vault = MemoryKeyVault();
+    await open(tester, db, vault);
+    await openCloud(tester, 'Turn on backup');
+    await tapFor(tester, 'Continue with Google', 'Enter your backup password');
+    await tester.enterText(find.byType(TextFormField), password);
+    await tapFor(tester, 'Continue', 'already has backups');
+    expect(slots(), hasLength(1));
+    await expectAccessible(tester);
+    await tapFor(tester, 'Keep what is on this phone', 'Back up now');
+    expect(slots(), hasLength(2));
+    expect(stateIn(vault).pause, isNull);
+    await tester.pumpWidget(const SizedBox());
+
+    // The first phone does not save over it, and says why on the first page.
+    await open(tester, firstDb, firstVault);
+    await saveNow(tester);
+    expect(slots(), hasLength(2));
+    await tester.tap(find.text('Your backup needs your attention'));
+    await tester.pump();
+    await settleForReal(tester, () => shows('1 expense'));
+    expect(find.textContaining('not from this phone'), findsOneWidget);
+    // Restores the one from the second phone, and can take it back.
+    await tester.tap(find.textContaining('1 expense').first);
+    await tester.pump();
+    await settleForReal(tester, () => shows('On this phone now'));
+    await tester.tap(find.text('Restore'));
+    await tester.pump();
+    await settleForReal(tester, () => shows('Backup restored'));
+    expect(stateIn(firstVault).pause, isNull);
+    expect(
+      (await firstDb.select(firstDb.entries).get()).single.note,
+      'Only here',
+    );
+    expect(folder.listSync(), hasLength(1));
+  });
+
+  testWidgets('backs up by itself, but only when something changed', (
+    tester,
+  ) async {
+    final (db, vault) = await backedUp(tester);
+    await tester.pumpWidget(const SizedBox());
+
+    /// As if this phone had last looked [ago].
+    Future<int> openLater(Duration ago) async {
+      final state = stateIn(vault);
+      vault.secrets[CloudBackup.stateName] = Uint8List.fromList(
+        utf8.encode(
+          jsonEncode({
+            ...state.toStored(),
+            'checkedAt': DateTime.now().subtract(ago).toIso8601String(),
+          }),
+        ),
+      );
+      google
+        ..seen.clear()
+        ..now = google.now.add(const Duration(days: 1));
+      await open(tester, db, vault);
+      await tester.pump(const Duration(seconds: 7));
+      expect(google.seen, isEmpty);
+      await tester.pump(const Duration(seconds: 2));
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      final writes = google.seen.where((s) => s.endsWith(':commit')).length;
+      await tester.pumpWidget(const SizedBox());
+      return writes;
+    }
+
+    expect(await openLater(const Duration(hours: 5)), 0);
+    expect(google.seen, isEmpty);
+    // It is time, but nothing is different.
+    expect(await openLater(const Duration(days: 2)), 0);
+    expect(google.seen, isNotEmpty);
+    expect(await openLater(Duration.zero), 0);
+    expect(google.seen, isEmpty);
+
+    await LedgerStore(db).addEntry(
+      amount: 5000,
+      day: testToday,
+      calendar: MonthCalendar(const StartDay(1)),
+      categoryId: 'builtin-fun',
+    );
+    expect(await openLater(const Duration(days: 2)), 1);
+    expect(slots(), hasLength(2));
+  });
+
+  testWidgets('a sign-in that ran out can be renewed', (tester) async {
+    final (db, vault) = await backedUp(tester);
+    await tester.pumpWidget(const SizedBox());
+    google.acceptsRefresh = false;
+    await open(tester, db, vault);
+    await saveNow(tester);
+    await tester.tap(find.text('Your backup needs your attention'));
+    await tester.pump();
+    await settleForReal(tester, () => shows('sign in again'));
+    await tapFor(tester, 'Sign in again', 'Back up now');
+    expect(slots(), hasLength(2));
+  });
+
+  testWidgets('also while something else has to be decided', (tester) async {
+    final (db, vault) = await backedUp(tester);
+    await tester.pumpWidget(const SizedBox());
+    final state = stateIn(vault);
+    vault.secrets[CloudBackup.stateName] = Uint8List.fromList(
+      utf8.encode(jsonEncode({...state.toStored(), 'pause': 'shrunk'})),
+    );
+    google.acceptsRefresh = false;
+    await open(tester, db, vault);
+    await tester.tap(find.text('Your backup needs your attention'));
+    await tester.pump();
+    await settleForReal(tester, () => shows('sign in again'));
+    expect(find.textContaining('far fewer records'), findsOneWidget);
+    await tapFor(tester, 'Sign in again', '2 months');
+    expect(find.textContaining('far fewer records'), findsOneWidget);
+    expect(find.text('Sign in again'), findsNothing);
+    expect(slots(), hasLength(1));
+  });
+
+  testWidgets('undoing a restore asks before replacing the other phone', (
+    tester,
+  ) async {
+    await backedUp(tester);
+    await tester.pumpWidget(const SizedBox());
+    final db = memoryDatabase();
+    final vault = MemoryKeyVault();
+    await open(tester, db, vault);
+    await openCloud(tester, 'Turn on backup');
+    await tapFor(tester, 'Continue with Google', 'Enter your backup password');
+    await tester.enterText(find.byType(TextFormField), password);
+    await tapFor(tester, 'Continue', 'already has backups');
+    await tester.tap(find.textContaining('2 months'));
+    await tester.pump();
+    await settleForReal(tester, () => shows('On this phone now'));
+    await tester.tap(find.text('Restore'));
+    await tester.pump();
+    await settleForReal(tester, () => shows('Nothing has changed since then'));
+    expect(stateIn(vault).pause, isNull);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.textContaining('Undo the restore of'));
+    await tester.tap(find.text('Undo the last restore').last);
+    await tester.pump();
+    await settleForReal(tester, () => shows('Restore undone'));
+    expect(stateIn(vault).pause, CloudPause.otherPhone);
+    expect(find.text('Your backup needs your attention'), findsOneWidget);
+  });
+
+  testWidgets('a slow answer does not keep the page open', (tester) async {
+    final (db, vault) = await backedUp(tester);
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, db, vault);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Backup and files'));
+    google.isStuck = true;
+    await tester.tap(find.textContaining('Last backup'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Backup file'), findsOneWidget);
+    google.isStuck = false;
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 6));
+  });
+
+  testWidgets('password, turning off and deleting', (tester) async {
+    final (_, vault) = await backedUp(tester);
+    await reachAndTap(tester, find.text('Every week'));
+    await settleForReal(tester, () => stateIn(vault).every == CloudEvery.week);
+    await reachAndTap(tester, find.text('Change the backup password'));
+    for (final field in [0, 1]) {
+      await tester.enterText(
+        find.byType(TextFormField).at(field),
+        'another long password',
+      );
+    }
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Change the backup password'),
+    );
+    await tester.pump();
+    await settleForReal(tester, () => shows('Backup password changed'));
+
+    await reachAndTap(tester, find.text('Turn off on this phone'));
+    await tapFor(tester, 'Turn off on this phone', 'Continue with Google');
+    expect(await vault.names(), isNot(contains(startsWith('cloud'))));
+    expect(slots(), hasLength(1));
+
+    await tapFor(tester, 'Continue with Google', 'Enter your backup password');
+    await tester.enterText(find.byType(TextFormField), 'another long password');
+    await tapFor(tester, 'Continue', 'already has backups');
+    await reachAndTap(tester, find.text('Delete the cloud backup'));
+    await tapFor(tester, 'Delete the cloud backup', 'Continue with Google');
+    expect(google.records, isEmpty);
+    expect(google.seen, contains('accounts:delete'));
+  });
+
+  testWidgets('the app does not lock behind the page of Google', (
+    tester,
+  ) async {
+    final db = memoryDatabase();
+    final vault = MemoryKeyVault();
+    await quickLock(vault).setPin(
+      '246813',
+      const LockSettings(useBiometrics: false, delay: Duration.zero),
+    );
+    final account = FakeGoogleAccount();
+    account.whileOpen = () async {
+      leaveApp(tester);
+      await Future<void>.delayed(Duration.zero);
+      returnToApp(tester);
+    };
+    await open(tester, db, vault, account: account);
+    await typePin(tester, '246813');
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Backup and files'));
+    await typePin(tester, '246813');
+    await tester.tap(find.text('Turn on backup'));
+    await tester.pumpAndSettle();
+    await tapFor(tester, 'Continue with Google', 'Choose a backup password');
+  });
+
+  testWidgets('everything fits with very large text', (tester) async {
+    final (db, vault) = await backedUp(tester);
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, db, vault, textScale: 2);
+    await openCloud(tester, 'Last backup');
+    expect(find.textContaining('No connection'), findsNothing);
+    await reachAndTap(tester, find.text('Change the backup password'));
+    expect(tester.takeException(), isNull);
+  });
+}

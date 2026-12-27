@@ -26,6 +26,11 @@ import UserNotifications
         switch call.method {
         case "clock":
           result(["elapsed": Self.elapsedMilliseconds(), "boot": Self.bootSession()])
+                case "hasUrlScheme":
+          let types = Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes")
+          let schemes = (types as? [[String: Any]] ?? [])
+            .flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }
+          result(schemes.contains(call.arguments as? String ?? ""))
         case "place":
           // iOS no longer tells the country of the network.
           result(["timeZone": TimeZone.current.identifier])

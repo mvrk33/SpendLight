@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/backup/backup_store.dart';
 import '../data/backup/safety_copy.dart';
 import '../data/backup/sealed_box.dart';
+import '../data/backup/snapshot.dart';
+
 import '../data/files/csv_store.dart';
 import '../data/files/file_exchange.dart';
 import 'providers.dart';
@@ -40,3 +42,22 @@ final safetyListProvider =
     FutureProvider.autoDispose<List<({String id, DateTime madeAt})>>(
       (ref) async => (await ref.watch(safetyCopyProvider.future)).list(),
     );
+
+/// Replaces everything on the phone with [found]. What was there before is kept
+/// first, so that it can be undone. During the first setup there is nothing yet.
+///
+/// Takes the container, because the page that asked may be gone before it ends.
+Future<void> restore(
+  ProviderContainer container,
+  Snapshot found, {
+  required Snapshot? before,
+}) async {
+  final store = container.read(backupStoreProvider);
+  final settings = container.read(settingsStoreProvider);
+  if (before != null) {
+    await (await container.read(safetyCopyProvider.future)).save(before);
+  }
+  await store.replaceWith(found);
+  await settings.markSetUp();
+  container.invalidate(safetyListProvider);
+}

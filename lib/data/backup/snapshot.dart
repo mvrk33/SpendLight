@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:cryptography/dart.dart';
+
 import 'sealed_box.dart';
 
 /// Every row of the database at one moment, independent of how the phone
@@ -33,6 +35,18 @@ final class Snapshot {
 
   int get months => _count('budget_months');
   int get entries => _count('entries') + _count('fixed_items');
+
+  /// The same for the same content, whenever it was read.
+  Future<String> fingerprint() async {
+    final sink = const DartSha256().newHashSink();
+    for (final MapEntry(:key, :value) in tables.entries) {
+      for (final row in value) {
+        sink.add(utf8.encode(jsonEncode([key, row])));
+      }
+    }
+    sink.close();
+    return base64Encode(sink.hashSync().bytes);
+  }
 
   /// Compressed and padded, so that the size says little about the content.
   Uint8List toBytes() {

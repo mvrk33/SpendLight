@@ -1,0 +1,78 @@
+rules_version = '2';
+
+// Everybody reaches only their own backup, and only in the shape the app
+// writes. What is in it is encrypted on the phone and unreadable here.
+//
+//   users/{uid}                  the key, locked with the user's password
+//   users/{uid}/slots/{0-3}      one backup
+//   users/{uid}/slots/x/parts/n  its data, in pieces
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function hasExactly(names) {
+      return request.resource.data.keys().hasOnly(names)
+        && request.resource.data.keys().hasAll(names);
+    }
+
+    function isId(value) {
+      return value is string && value.matches('^[0-9a-f]{16}$');
+    }
+
+    match /users/{uid} {
+      function isAccount() {
+        let it = request.resource.data;
+        return hasExactly(['format', 'key', 'box', 'savedAt'])
+          && it.format == 1
+          && isId(it.key)
+          && it.box is bytes && it.box.size() <= 2048
+          && it.savedAt == request.time;
+      }
+
+      allow get, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && isAccount();
+      // A new password is fine. Another key would make every backup useless.
+      allow update: if isOwner(uid) && isAccount()
+        && request.resource.data.key == resource.data.key;
+
+      match /slots/{slot} {
+        function isSlot() {
+          let it = request.resource.data;
+          let account = getAfter(/databases/$(database)/documents/users/$(uid));
+          return slot in ['0', '1', '2', '3']
+            && hasExactly(['id', 'key', 'parts', 'size', 'about', 'savedAt'])
+            && isId(it.id)
+            && it.key == account.data.key
+            && it.parts is int && it.parts >= 1 && it.parts <= 8
+            && it.size is int && it.size >= 1 && it.size <= 8 * 921600
+            && it.about is bytes && it.about.size() <= 2048
+            && it.savedAt == request.time;
+        }
+
+        allow get, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isSlot();
+
+        match /parts/{part} {
+          function isPart() {
+            let it = request.resource.data;
+            let whole = getAfter(
+              /databases/$(database)/documents/users/$(uid)/slots/$(slot));
+            return part in ['0', '1', '2', '3', '4', '5', '6', '7']
+              && hasExactly(['id', 'data'])
+              && it.data is bytes && it.data.size() <= 921600
+              // Written together with the backup it belongs to.
+              && it.id == whole.data.id
+              && int(part) < whole.data.parts;
+          }
+
+          allow get, delete: if isOwner(uid);
+          allow create, update: if isOwner(uid) && isPart();
+        }
+      }
+    }
+  }
+}

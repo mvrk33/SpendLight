@@ -824,7 +824,7 @@ class TextsEn extends Texts {
 
   @override
   String get eraseBody =>
-      'This removes every amount, expense, setting and your PIN from this phone. It cannot be undone, and there is no copy anywhere else.';
+      'This removes every amount, expense, setting and your PIN from this phone. It cannot be undone.';
 
   @override
   String get eraseWord => 'DELETE';
@@ -2577,5 +2577,252 @@ class TextsEn extends Texts {
   @override
   String backgroundShownAs(String light, String dark) {
     return 'Shown as $light in light and $dark in dark. A page is always very light or very dark.';
+  }
+
+  @override
+  String get cloud => 'Google backup';
+
+  @override
+  String get cloudBody =>
+      'A copy in the cloud, so that a new phone can get everything back.';
+
+  @override
+  String get cloudOff => 'Off';
+
+  @override
+  String get cloudNotHere => 'Not set up in this build of the app';
+
+  @override
+  String get cloudIntro =>
+      'Keeps an encrypted copy of everything in Google\'s cloud. A new phone gets it back with your Google account and a backup password.';
+
+  @override
+  String get cloudIntroLock =>
+      'It is encrypted on this phone, with a password that only you know. Nobody else can read your names, amounts or notes, not even the people who run this backup.';
+
+  @override
+  String get cloudIntroSeen =>
+      'They can see your Google name, picture and email address, when you sign in and back up, and how large a backup is.';
+
+  @override
+  String get cloudIntroLost =>
+      'Nobody can recover the backup password. Without it, a new phone cannot open your backup.';
+
+  @override
+  String get cloudIntroRestore =>
+      'Sign in with the Google account you used for the backup. You will see what is in it before anything changes.';
+
+  @override
+  String get cloudSignIn => 'Continue with Google';
+
+  @override
+  String get cloudSignInAgain => 'Sign in again';
+
+  @override
+  String get cloudNobody => 'Signing in was not finished. Try again.';
+
+  @override
+  String get cloudOtherAccount => 'Use another account';
+
+  @override
+  String get cloudNone => 'There is no backup for this Google account.';
+
+  @override
+  String get cloudChoose => 'Choose a backup password';
+
+  @override
+  String get cloudChooseBody =>
+      'You need it on a new phone. Write it down and keep it somewhere safe. Nobody can recover it.';
+
+  @override
+  String get cloudPassword => 'Backup password';
+
+  @override
+  String get cloudPasswordWeak =>
+      'Use at least 10 characters, 5 of them different, and not only numbers';
+
+  @override
+  String get cloudStart => 'Turn on backup';
+
+  @override
+  String get cloudEnter => 'Enter your backup password';
+
+  @override
+  String get cloudEnterBody =>
+      'The one you chose when you turned the backup on, or the latest one if you have changed it since.';
+
+  @override
+  String get cloudUnlock => 'Continue';
+
+  @override
+  String get cloudWrong => 'That is not the right backup password.';
+
+  @override
+  String get cloudForgot => 'I forgot the password';
+
+  @override
+  String get cloudForgotBody =>
+      'The backup in the cloud cannot be opened without its password. You can delete it and start a new one. If another phone still has the backup turned on, choose a new password there instead.';
+
+  @override
+  String get cloudNow => 'Back up now';
+
+  @override
+  String get cloudSaving => 'Backing up';
+
+  @override
+  String get cloudNever => 'No backup yet';
+
+  @override
+  String get cloudUnchanged => 'Nothing has changed since then.';
+
+  @override
+  String get cloudEvery => 'Back up by itself';
+
+  @override
+  String get cloudEveryBody =>
+      'While you use the app, and only when something has changed';
+
+  @override
+  String get cloudEveryDay => 'Every day';
+
+  @override
+  String get cloudEveryWeek => 'Every week';
+
+  @override
+  String get cloudEveryNever => 'Never';
+
+  @override
+  String get cloudCopies => 'Backups';
+
+  @override
+  String get cloudCopiesBody =>
+      'Tap one to open it and see what is in it. Nothing changes until you choose Restore.';
+
+  @override
+  String get cloudCopiesNone => 'There are no backups yet.';
+
+  @override
+  String get cloudCopyGone =>
+      'A newer backup has taken its place. Choose again.';
+
+  @override
+  String get cloudCopyDamaged =>
+      'This backup could not be opened. Choose another one.';
+
+  @override
+  String get cloudChange => 'Change the backup password';
+
+  @override
+  String get cloudChanged => 'Backup password changed';
+
+  @override
+  String get cloudChangeBody =>
+      'All your backups then open with the new one, and no longer with the old one. If somebody else knows the old one, delete the cloud backup and start a new one instead.';
+
+  @override
+  String get cloudTurnOff => 'Turn off on this phone';
+
+  @override
+  String get cloudTurnOffBody =>
+      'This phone makes no more backups. What is in the cloud stays, and you can turn it on again with your backup password.';
+
+  @override
+  String get cloudDelete => 'Delete the cloud backup';
+
+  @override
+  String get cloudDeleteBody =>
+      'This deletes every backup of this Google account from the cloud, for all your phones. What is on this phone stays. Google asks you to sign in once more first.';
+
+  @override
+  String get cloudDeleted => 'Cloud backup deleted';
+
+  @override
+  String get cloudNeedsYou => 'Your backup needs your attention';
+
+  @override
+  String get cloudLook => 'Look';
+
+  @override
+  String get cloudShrunk =>
+      'This phone has far fewer records than your last backup, so it was not backed up. If something is missing, open a backup below. If this is right, back up as it is.';
+
+  @override
+  String get cloudShrunkGo => 'Back up as it is';
+
+  @override
+  String get cloudOtherPhone =>
+      'The latest backup is not from this phone. Open it below to restore it here, or keep what is on this phone and back that up. They cannot be combined.';
+
+  @override
+  String get cloudOtherPhoneGo => 'Keep what is on this phone';
+
+  @override
+  String get cloudGone =>
+      'The backup was deleted, or started again on another phone. Nothing is being backed up from this phone.';
+
+  @override
+  String get cloudGoneGo => 'Set it up again';
+
+  @override
+  String get cloudOffline => 'No connection. Check the internet and try again.';
+
+  @override
+  String get cloudAsksAgain =>
+      'Google asks you to sign in again before the next backup.';
+
+  @override
+  String get cloudBusy =>
+      'The backup service has reached its limit for now. Everything on this phone is safe. Try again tomorrow.';
+
+  @override
+  String get cloudChangedElsewhere =>
+      'Another phone used the backup at the same moment. Try again.';
+
+  @override
+  String get cloudRefused =>
+      'Google does not accept this version of the app for backups. Everything on this phone is safe.';
+
+  @override
+  String get cloudTemporary =>
+      'Google has a problem right now. Try again later.';
+
+  @override
+  String get cloudTooLarge =>
+      'This is too large for the cloud backup. Save a backup file instead.';
+
+  @override
+  String get cloudHasOlder =>
+      'This Google account already has backups. Open one below to restore it here, or keep what is on this phone and back that up. They cannot be combined.';
+
+  @override
+  String get cloudNoSignIn =>
+      'Google could not sign you in. Check the internet and that this phone has a Google account, then try again.';
+
+  @override
+  String get cloudUnsurePassword =>
+      'The connection broke at a bad moment. The old or the new password may count now. Change it once more, and only then write it down.';
+
+  @override
+  String get cloudWrongAccount =>
+      'That is another Google account. To change it, turn off the backup on this phone first.';
+
+  @override
+  String get cloudFailed => 'That did not work. Try again.';
+
+  @override
+  String get fromGoogle => 'Get it from Google';
+
+  @override
+  String get eraseFilesStay =>
+      'Backup files you have saved stay where they are.';
+
+  @override
+  String get eraseCloudStays =>
+      'Your backups in the cloud stay, and so do backup files. To delete the cloud backup too, do that first under Backup and files.';
+
+  @override
+  String cloudLast(String date) {
+    return 'Last backup $date';
   }
 }

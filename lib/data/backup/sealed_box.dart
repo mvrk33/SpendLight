@@ -83,11 +83,26 @@ abstract final class SealedBox {
     throw const NotABackupException();
   }
 
-  static Future<Uint8List> sealWithKey(Uint8List data, List<int> key) =>
-      Isolate.run(() => _seal(data, SecretKey(key), const {}));
+  /// [about] is bound to the data without being secret. Opening needs the same.
+  static Future<Uint8List> sealWithKey(
+    Uint8List data,
+    List<int> key, {
+    Map<String, Object?> about = const {},
+  }) => Isolate.run(() => _seal(data, SecretKey(key), about));
 
-  static Future<Uint8List> openWithKey(Uint8List file, List<int> key) =>
-      Isolate.run(() => _open(file, SecretKey(key)));
+  /// Refuses a box that was made for something else than [about], such as one
+  /// that was put in the place of another.
+  static Future<Uint8List> openWithKey(
+    Uint8List file,
+    List<int> key, {
+    Map<String, Object?> about = const {},
+  }) {
+    final header = _headerOf(file);
+    for (final MapEntry(key: name, :value) in about.entries) {
+      if (header[name] != value) throw const CannotOpenException();
+    }
+    return Isolate.run(() => _open(file, SecretKey(key)));
+  }
 
   /// Whether [file] looks like one of these at all.
   static bool isOne(Uint8List file) =>

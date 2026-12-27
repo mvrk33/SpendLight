@@ -19,6 +19,8 @@ import '../data/security/key_vault.dart';
 import '../data/stores/category_store.dart';
 import '../data/stores/ledger_store.dart';
 import '../data/stores/settings_store.dart';
+import '../data/backup/cloud/cloud_backup.dart';
+import 'cloud.dart';
 import 'lock.dart';
 
 final keyVaultProvider = Provider<KeyVault>((ref) => const PlatformKeyVault());
@@ -71,6 +73,15 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
     // keep the rest from being erased.
     try {
       await ref.read(reminderSchedulerProvider).clear();
+    } on Object catch (_) {}
+    // Google's library keeps a sign-in of its own. It is only asked when there
+    // was one, so that nothing of Google starts without a reason.
+    try {
+      if ((await ref.read(keyVaultProvider).names()).contains(
+        CloudBackup.stateName,
+      )) {
+        await ref.read(googleAccountProvider)?.forget();
+      }
     } on Object catch (_) {}
     await home.eraseEverything();
     ref

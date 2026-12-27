@@ -14,7 +14,10 @@ import '../../state/goals.dart';
 import '../../state/layout.dart';
 import '../../state/limits.dart';
 import '../../state/pay_bill.dart';
+import '../../state/cloud.dart';
+import '../../state/lock.dart';
 import '../../state/providers.dart';
+
 import '../../ui/beam.dart';
 import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
@@ -119,6 +122,8 @@ class _MonthBodyState extends ConsumerState<_MonthBody> {
                   format: format,
                 ),
         ),
+        if (ref.watch(cloudProvider).value?.needsUser ?? false)
+          const SliverToBoxAdapter(child: _BackupRow()),
         if (data.offersCheck(
           today,
           declinedOn: ref.watch(checkDeclinedProvider).value,
@@ -516,6 +521,23 @@ class _SetupPrompt extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Backups have stopped until the user does something. Believing in a backup that
+/// is not made would be worse than having none.
+class _BackupRow extends ConsumerWidget {
+  const _BackupRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final styles = Theme.of(context).textTheme;
+    return ListTile(
+      onTap: () => openAfterConfirming(context, ref, '/files/cloud'),
+      title: Text(texts.cloudNeedsYou, style: styles.bodyLarge),
+      trailing: Text(texts.cloudLook, style: styles.labelLarge),
     );
   }
 }

@@ -47,7 +47,12 @@ class DatabaseHome {
   static const _active = 'finance_';
   static const _setAside = 'unreadable_';
 
+  /// What is of no use without a database: its key, those of copies beside it,
+  /// and the sign-in for a cloud backup, which must not greet a new install.
+  static const _worthless = [_keyPrefix, 'safety_', 'cloud'];
+
   final Directory directory;
+
   final KeyVault vault;
 
   /// Whether any data is on this phone, readable or not.
@@ -73,7 +78,7 @@ class DatabaseHome {
         // iOS keeps secrets after the app is removed. With no database left,
         // they open nothing.
         for (final name in await vault.names()) {
-          if (name.startsWith(_keyPrefix)) await vault.delete(name);
+          if (_worthless.any(name.startsWith)) await vault.delete(name);
         }
       }
       return _createNew();

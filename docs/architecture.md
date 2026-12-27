@@ -39,6 +39,7 @@
 - Pages of the bar live under `/tab/`. Only the bar opens those. Everything else
   links to the plain path, which has a back button.
 - A backup is rebuilt in full, in memory, before anything on the phone changes.
+- Only `lib/data/backup/cloud` may use the internet. See [cloud.md](cloud.md).
 
 ## Changing the tables
 

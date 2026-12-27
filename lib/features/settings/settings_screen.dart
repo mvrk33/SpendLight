@@ -2,11 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/backup/cloud/cloud_backup.dart';
+import '../../state/cloud.dart';
 import '../../state/layout.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
 import '../../state/reminders.dart';
 import '../../ui/colour_names.dart';
+import '../../ui/dates.dart';
 import '../../ui/palette_for.dart';
 import '../../ui/tab_look.dart';
 import '../../domain/calendar.dart';
@@ -19,19 +22,6 @@ String startDayName(Texts texts, StartDay day) =>
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
-
-  /// Asks for the PIN first when there is one.
-  Future<void> _afterConfirming(
-    BuildContext context,
-    WidgetRef ref,
-    String path,
-  ) async {
-    if (ref.read(lockProvider).value?.hasLock ?? false) {
-      final isOwner = await context.push<bool>('/confirm') ?? false;
-      if (!isOwner) return;
-    }
-    if (context.mounted) await context.push(path);
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -140,7 +130,7 @@ class SettingsScreen extends ConsumerWidget {
           title(texts.settingsPrivacy),
           row(
             texts.appLock,
-            () => _afterConfirming(context, ref, '/settings/lock'),
+            () => openAfterConfirming(context, ref, '/settings/lock'),
             hint: (ref.watch(lockProvider).value?.hasLock ?? false)
                 ? texts.lockOn
                 : texts.lockOff,
@@ -153,15 +143,20 @@ class SettingsScreen extends ConsumerWidget {
           ),
           row(
             texts.files,
-            () => _afterConfirming(context, ref, '/files'),
-            hint: texts.filesHint,
+            () => openAfterConfirming(context, ref, '/files'),
+            hint: switch (ref.watch(cloudProvider).value) {
+              CloudView(needsUser: true) => texts.cloudNeedsYou,
+              CloudView(isOn: true, state: CloudState(:final lastAt?)) =>
+                texts.cloudLast(momentName(context, lastAt)),
+              _ => texts.filesHint,
+            },
           ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(texts.privacyNote, style: styles.bodyMedium),
           ),
           ListTile(
-            onTap: () => _afterConfirming(context, ref, '/erase'),
+            onTap: () => openAfterConfirming(context, ref, '/erase'),
             title: Text(
               texts.erase,
               style: styles.bodyLarge!.copyWith(

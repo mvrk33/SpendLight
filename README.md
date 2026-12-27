@@ -20,6 +20,8 @@ see what is left.
 - Make it your own: colours that always stay readable, which tabs you see, what
   the Month screen shows and how you add expenses.
 - Works offline, with no account.
+- Optional Google backup, encrypted on the phone with a password only you know.
+
 - Data is encrypted on the phone.
 - Optional app lock with a PIN, fingerprint or face.
 - Encrypted backup file, and CSV import and export.
@@ -33,6 +35,9 @@ Needs Flutter 3.50.4. No other setup or keys.
 flutter pub get
 flutter run
 ```
+
+The Google backup needs a Firebase project of your own. Without one the app says
+that it is not set up in this build. See [docs/cloud.md](docs/cloud.md).
 
 After changing database tables, run `dart run build_runner build`.
 See [docs/testing.md](docs/testing.md) for the checks and

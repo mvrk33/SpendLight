@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/security/app_lock.dart';
 import '../data/security/device_auth.dart';
@@ -171,4 +172,17 @@ class LockNotifier extends AsyncNotifier<AppLockState> {
     await _lock.remove();
     _open(null);
   }
+}
+
+/// Opens a page, after asking for the PIN when there is one.
+Future<void> openAfterConfirming(
+  BuildContext context,
+  WidgetRef ref,
+  String path,
+) async {
+  if (ref.read(lockProvider).value?.hasLock ?? false) {
+    final isOwner = await context.push<bool>('/confirm') ?? false;
+    if (!isOwner) return;
+  }
+  if (context.mounted) await context.push(path);
 }

@@ -1,0 +1,20 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "parts",
+      "fieldPath": "data",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "slots",
+      "fieldPath": "about",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "users",
+      "fieldPath": "box",
+      "indexes": []
+    }
+  ]
+}

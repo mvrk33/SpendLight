@@ -16,6 +16,8 @@ import '../features/entry/entry_sheet.dart';
 import '../features/entry/money_back_sheet.dart';
 import '../features/erase/erase_screen.dart';
 import '../features/files/backup_screen.dart';
+import '../features/files/cloud_screen.dart';
+
 import '../features/files/files_screen.dart';
 import '../features/files/import_screen.dart';
 import '../features/files/restore_screen.dart';
@@ -134,6 +136,10 @@ GoRouter createRouter() => GoRouter(
         GoRoute(
           path: 'restore',
           builder: (context, state) => const RestoreScreen(),
+        ),
+        GoRoute(
+          path: 'cloud',
+          builder: (context, state) => const CloudScreen(),
         ),
         GoRoute(
           path: 'import',

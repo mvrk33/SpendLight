@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../state/cloud.dart';
 import '../../state/providers.dart';
+
 import '../../ui/palette.dart';
 
 /// Deletes everything after a word is typed, so it cannot happen by accident.
@@ -55,6 +57,13 @@ class _EraseScreenState extends ConsumerState<EraseScreen> {
           Text(texts.eraseTitle, style: styles.headlineSmall),
           const SizedBox(height: 8),
           Text(texts.eraseBody, style: styles.bodyLarge),
+          const SizedBox(height: 8),
+          Text(
+            ref.watch(cloudProvider).value?.isOn ?? false
+                ? texts.eraseCloudStays
+                : texts.eraseFilesStay,
+            style: styles.bodyLarge,
+          ),
           const SizedBox(height: 16),
           TextField(
             controller: _word,

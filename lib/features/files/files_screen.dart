@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../state/cloud.dart';
 import '../../state/files.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
@@ -95,8 +96,11 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
   Future<String?> _undoRestore(Texts texts, String id) async {
     final container = ProviderScope.containerOf(context);
     final store = ref.read(backupStoreProvider);
+    final cloud = ref.read(cloudProvider.notifier);
     final copies = await ref.read(safetyCopyProvider.future);
     await store.replaceWith(await copies.load(id));
+    // Backups in the cloud may have gone on from what was restored.
+    await cloud.undone();
     await copies.delete(id);
     container.invalidate(safetyListProvider);
     return texts.restoreUndone;
@@ -106,6 +110,8 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = Theme.of(context).textTheme;
+    final hasCloud = ref.watch(cloudConfigProvider) != null;
+    final cloud = ref.watch(cloudProvider).value ?? const CloudView();
     final copies = ref.watch(safetyListProvider).value ?? const [];
 
     Widget heading(String title, String body) => Padding(
@@ -135,6 +141,33 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
         body: ListView(
           children: [
             if (_isBusy) const LinearProgressIndicator(),
+            heading(texts.cloud, texts.cloudBody),
+            ListTile(
+              enabled: !_isBusy && hasCloud,
+              onTap: () => context.push('/files/cloud'),
+              leading: Icon(
+                cloud.needsUser
+                    ? Icons.cloud_off_outlined
+                    : Icons.cloud_outlined,
+                color: Palette.of(context).muted,
+              ),
+              title: Text(
+                !hasCloud
+                    ? texts.cloudNotHere
+                    : cloud.needsUser
+                    ? texts.cloudNeedsYou
+                    : !cloud.isOn
+                    ? texts.cloudStart
+                    : cloud.state!.lastAt == null
+                    ? texts.cloudNever
+                    : texts.cloudLast(
+                        momentName(context, cloud.state!.lastAt!),
+                      ),
+                style: styles.bodyLarge,
+              ),
+              trailing: hasCloud ? const Icon(Icons.chevron_right) : null,
+            ),
+            const Divider(),
             heading(texts.backupFile, texts.backupFileBody),
             action(
               Icons.save_alt_outlined,

@@ -13,7 +13,9 @@ import '../features/files/restore_screen.dart';
 import '../features/lock/lock_screen.dart';
 import '../features/setup/setup_screen.dart';
 import '../state/lock.dart';
+import 'cloud_keeper.dart';
 import 'privacy_cover.dart';
+
 import 'recovery_screen.dart';
 import 'reminder_keeper.dart';
 import 'router.dart';
@@ -108,7 +110,7 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
       builder: (context, page) => PrivacyCover(
         child: ReminderKeeper(
           router: _router,
-          child: _gate(page!, lock, opened, needsSetup),
+          child: CloudKeeper(child: _gate(page!, lock, opened, needsSetup)),
         ),
       ),
     );
