@@ -1,5 +1,6 @@
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import 'goal_art.dart';
 import 'icons.dart';
 
 String goalTypeName(Texts texts, GoalType type) => switch (type) {
@@ -19,3 +20,12 @@ AppIcon goalIcon(GoalType type) => switch (type) {
   GoalType.emergency => AppIcon.umbrella,
   GoalType.yearly => AppIcon.repeat,
 };
+
+/// The icon of one goal. A clear word in its [name] says more than its type, as
+/// it does for the picture.
+AppIcon goalIconFor(GoalType type, String name) =>
+    switch (goalArt(type, name)) {
+      GoalArt.phone => AppIcon.phone,
+      GoalArt.home => AppIcon.home,
+      _ => goalIcon(type),
+    };

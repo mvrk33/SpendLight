@@ -23,8 +23,9 @@
 - Money for a goal counts once, when it is set aside. What the goal then pays for
   takes nothing more from the month. A goal never pays more than it holds, and
   every store method that could break this checks it in its own transaction.
-- The planner in `goal_plan.dart` only suggests. Limits only warn. Neither ever
-  changes what is left to spend.
+- The planner in `goal_plan.dart` only suggests. A goal with a date can also have
+  a monthly amount, which makes it ready early and never late. Limits only warn.
+  Neither ever changes what is left to spend.
 - Suggestions are worked out on the phone from what was entered, and never change
   an amount before a tap. `firstSuggestion` allows one question at a time on the
   Month screen, and the next one waits until the app is opened again. Past

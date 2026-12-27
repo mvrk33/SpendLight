@@ -28,7 +28,7 @@ class _SalarySheetState extends ConsumerState<SalarySheet> with SavesOnce {
   void initState() {
     super.initState();
     if (_before case final amount?) {
-      _amount.text = ref.read(moneyFormatProvider).editable(amount);
+      _amount.text = ref.read(moneyFormatProvider).plain(amount);
     }
   }
 
@@ -73,7 +73,7 @@ class _SalarySheetState extends ConsumerState<SalarySheet> with SavesOnce {
             AmountField(
               controller: _amount,
               format: format,
-              label: '${texts.salaryLabel} (${format.currency})',
+              label: texts.salaryLabel,
               autofocus: true,
             ),
             const SizedBox(height: 16),

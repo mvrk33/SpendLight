@@ -79,6 +79,29 @@ GoalPlan planGoals(
   step: pow10(exponent),
 );
 
+/// What a goal would get if it were [planned] like this. Shared out together with
+/// all the others, so that nothing is promised that the list then does not show.
+/// A new one comes last.
+GoalShare shareIfPlanned(
+  PlannedGoal planned,
+  List<GoalView> goals,
+  MonthData data,
+  MonthCalendar calendar,
+  MonthSummary summary, {
+  required int exponent,
+}) {
+  final others = plannedGoals(goals);
+  return planGoals(
+    others.any((g) => g.id == planned.id)
+        ? [for (final g in others) g.id == planned.id ? planned : g]
+        : [...others, planned],
+    data,
+    calendar,
+    summary,
+    exponent: exponent,
+  ).shares.firstWhere((s) => s.id == planned.id);
+}
+
 /// Goals that can pay for something. [current] is offered with the [used]
 /// amount it already pays, and [back] returns to whichever goal pays. It and [chosen] stay even when they are empty.
 List<GoalChoice> payingGoals(

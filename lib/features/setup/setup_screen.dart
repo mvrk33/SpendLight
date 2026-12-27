@@ -357,7 +357,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         label: texts.salaryLabel,
         autofocus: true,
         isLarge: true,
-        hasMarks: true,
         scrollPadding: _clear,
       ),
       children: [
@@ -727,7 +726,6 @@ class _BillRow extends StatelessWidget {
       label: texts.amount,
       spokenLabel: texts.setupBillAmount(bill.name),
       autofocus: true,
-      hasMarks: true,
       scrollPadding: scrollPadding,
       onChanged: (_) => onAmount(),
     );

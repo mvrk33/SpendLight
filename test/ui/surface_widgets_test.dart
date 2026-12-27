@@ -15,6 +15,7 @@ import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/list_row.dart';
 import 'package:spendlight/ui/money_format.dart';
 import 'package:spendlight/ui/palette.dart';
+import 'package:spendlight/ui/pill_choice.dart';
 import 'package:spendlight/ui/pill.dart';
 import 'package:spendlight/ui/section_header.dart';
 import 'package:spendlight/ui/suggestion_card.dart';
@@ -361,6 +362,28 @@ void main() {
 
     await pump(tester, choice(Day(2027, 4, 3)));
     expect(tester.getSemantics(find.text('Apr 3')).label, 'Choose date\nApr 3');
+    semantics.dispose();
+  });
+
+  testWidgets('one of a few answers is chosen', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final chosen = <int>[];
+    await pump(
+      tester,
+      only(
+        PillChoice(
+          choices: const [(0, 'By a date'), (1, 'Later')],
+          chosen: 0,
+          onChanged: chosen.add,
+        ),
+      ),
+    );
+    Tristate isSelected(String text) =>
+        tester.getSemantics(find.text(text)).flagsCollection.isSelected;
+    expect(isSelected('By a date'), Tristate.isTrue);
+    expect(isSelected('Later'), Tristate.isFalse);
+    await tester.tap(find.text('Later'));
+    expect(chosen, [1]);
     semantics.dispose();
   });
 

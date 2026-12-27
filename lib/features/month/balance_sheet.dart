@@ -173,7 +173,7 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
             AmountField(
               controller: _inHand,
               format: format,
-              label: '${texts.balanceInHand} (${format.currency})',
+              label: texts.balanceInHand,
               allowNegative: true,
               onChanged: (_) => setState(() {}),
             ),

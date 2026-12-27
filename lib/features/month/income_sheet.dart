@@ -59,7 +59,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
         return;
       }
       _entry = entry;
-      _amount.text = ref.read(moneyFormatProvider).editable(entry.amount);
+      _amount.text = ref.read(moneyFormatProvider).plain(entry.amount);
       _note.text = entry.note;
       _day = entry.day;
       final move = await ref.read(ledgerStoreProvider).moveOfIncome(id);
@@ -142,7 +142,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
             AmountField(
               controller: _amount,
               format: format,
-              label: '${texts.amount} (${format.currency})',
+              label: texts.amount,
               allowZero: false,
               autofocus: entry == null,
             ),

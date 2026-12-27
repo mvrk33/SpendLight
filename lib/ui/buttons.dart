@@ -40,10 +40,8 @@ class MainButton extends StatelessWidget {
     final size = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(64, height)),
       padding: WidgetStatePropertyAll(
-        EdgeInsets.symmetric(
-          horizontal: kind == MainButtonKind.outline ? 16 : 24,
-          vertical: 8,
-        ),
+        // Little, so that two of them fit beside each other on a small phone.
+        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
     );
     final label = Text(text, textAlign: TextAlign.center);
@@ -168,6 +166,7 @@ class LinkButton extends StatelessWidget {
     this.color,
     this.isQuiet = false,
     this.start = 8,
+    this.end = 8,
     super.key,
   });
 
@@ -184,8 +183,9 @@ class LinkButton extends StatelessWidget {
   /// Softer than usual, for what is less important than its neighbours.
   final bool isQuiet;
 
-  /// How far the words start from the edge that reacts to a touch.
+  /// How far the words are from the edges that react to a touch.
   final double start;
+  final double end;
   final VoidCallback? onPressed;
 
   @override
@@ -196,7 +196,7 @@ class LinkButton extends StatelessWidget {
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
         padding: WidgetStatePropertyAll(
-          EdgeInsetsDirectional.only(start: start, end: 8),
+          EdgeInsetsDirectional.only(start: start, end: end),
         ),
         foregroundColor: color == null ? null : WidgetStatePropertyAll(color),
       ),

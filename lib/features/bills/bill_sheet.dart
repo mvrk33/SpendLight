@@ -123,8 +123,8 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       _item = item;
       _period = period!;
       _name.text = item.name;
-      _planned.text = format.editable(item.planned);
-      _actual.text = format.editable(item.actual ?? item.planned);
+      _planned.text = format.plain(item.planned);
+      _actual.text = format.plain(item.actual ?? item.planned);
       _status = item.status;
       _categoryId = item.categoryId;
       _dueDay = series!.dueDay;
@@ -369,8 +369,8 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
             format: format,
             // Two amounts stand here once the bill is paid.
             label: _status == FixedStatus.paid
-                ? '${texts.plannedAmount} (${format.currency})'
-                : '${texts.amount} (${format.currency})',
+                ? texts.plannedAmount
+                : texts.amount,
             onChanged: (_) => setState(() {}),
           ),
           ChoiceField<String?>(

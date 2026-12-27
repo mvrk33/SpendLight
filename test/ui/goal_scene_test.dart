@@ -118,7 +118,14 @@ Widget _chart({
     steps: goalSteps(
       saved: saved,
       target: target,
-      monthly: monthly,
+      missing: [
+        for (
+          var rest = target - saved;
+          monthly > 0 && rest > 0;
+          rest -= monthly
+        )
+          math.max(rest - monthly, 0),
+      ],
       first: _april,
       calendar: _calendar,
     ),

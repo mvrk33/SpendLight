@@ -1083,7 +1083,7 @@
   "goalYearly": "Yearly cost",
   "goalFinished": "Finished",
   "goalPaused": "Paused",
-  "goalReached": "You have everything you need for this.",
+  "goalReached": "Saved in full",
   "goalNoPlan": "No date or monthly amount yet",
   "goalNoMoney": "Needs {amount} a month, but no money is planned for it yet",
   "goalReadyIn": "Ready in {month}",
@@ -1095,6 +1095,14 @@
     }
   },
   "goalTooLate": "Ready in {month}, but you need it by {date}",
+  "goalTooLateShort": "Ready in {month}, too late",
+  "@goalTooLateShort": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "ofAmount": "{amount} of {total}",
   "@ofAmount": {
     "placeholders": {
@@ -1125,7 +1133,6 @@
       }
     }
   },
-  "goalsNone": "What are you saving for? A trip, a gift, a new phone, a rainy day. Put the most important one first, and the monthly amount is shared out in that order.",
   "goalAdd": "Add goal",
   "goalEdit": "Edit goal",
   "moveTop": "Move to the top",
@@ -1139,25 +1146,47 @@
       }
     }
   },
-  "goalsRunOut": "The monthly amount runs out here",
+  "goalsRunOut": "The monthly amount ends at {name}",
+  "@goalsRunOut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsEmpty": "What are you saving for?",
+  "goalsEmptyBody": "A trip, a gift, a rainy day. Put the most important goal first, and the monthly amount is shared out in that order.",
+  "goalsLeaves": "Leaves {amount} to spend in {month}",
+  "@goalsLeaves": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsAllSet": "{amount} set aside this month",
+  "@goalsAllSet": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalThisMonth": "this month",
+  "goalThisMonthDone": "set aside",
+  "goalNeedsNow": "needs {amount}",
+  "@goalNeedsNow": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "goalsTitle": "Goals",
   "goalsAmountNone": "Choose how much goes to goals each month.",
-  "goalsAmount": "{amount} a month for goals",
-  "@goalsAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "goalsUnused": "Goals do not need {amount} of it this month. It stays free to spend.",
-  "@goalsUnused": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "goalsAmountChoose": "Choose an amount",
   "goalsAmountTitle": "For goals each month",
   "goalsAmountBody": "This is a plan. Money only counts as set aside when you say so.",
@@ -1165,7 +1194,7 @@
   "paceGentle": "Gentle",
   "paceSteady": "Steady",
   "paceStrong": "Strong",
-  "paceNote": "These are 10%, 20% and 35% of what is left after fixed expenses.",
+  "paceNote": "10%, 20% or 35% of what fixed expenses leave.",
   "setAsideAmount": "Set aside {amount}",
   "@setAsideAmount": {
     "placeholders": {
@@ -1188,8 +1217,9 @@
   "goalOpening": "Already saved, if any",
   "goalPace": "How do you want to save?",
   "goalByDate": "By a date",
-  "goalByMonth": "A fixed amount a month",
-  "goalLater": "Decide later",
+  "goalDate": "Ready by",
+  "goalByMonth": "Each month",
+  "goalLater": "Later",
   "goalMonthly": "Amount a month",
   "goalRepeat": "Comes again",
   "everyMonths": "Every {count} months",
@@ -1213,17 +1243,65 @@
   },
   "goalNoBank": "Spendlight only keeps count. It does not move money in your bank.",
   "goalInIt": "In this goal now",
-  "goalSpent": "{amount} of it has been spent on this",
-  "@goalSpent": {
+  "goalHolds": "{amount} in it now",
+  "@goalHolds": {
     "placeholders": {
       "amount": {
         "type": "String"
       }
     }
   },
+  "goalSoFar": "Set aside so far",
+  "goalOf": "of {amount}",
+  "@goalOf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAMonth": "a month",
+  "goalLess": "Less each month",
+  "goalMore": "More each month",
+  "goalPaceSaved": "Now {amount} a month",
+  "@goalPaceSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalNeededBy": "You need it by {date}",
+  "@goalNeededBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "goalGets": "It gets {amount} this month",
+  "@goalGets": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalPausedBody": "No money is planned for it.",
+  "goalSpentOn": "Spent on this",
+  "goalKept": "Kept for a bill",
   "goalNext": "Plan the next one",
+  "goalNextFor": "A new one, ready by {date}",
+  "@goalNextFor": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "goalAddMoney": "Add money",
   "goalTakeOut": "Take money out",
+  "goalTakeOutShort": "Take out",
   "goalPause": "Pause this goal",
   "goalResume": "Resume this goal",
   "goalEnd": "End this goal",
@@ -1238,6 +1316,22 @@
   "goalHistory": "History",
   "goalChartNow": "Now",
   "goalSetAside": "Set aside",
+  "takeOutAmount": "Take out {amount}",
+  "@takeOutAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saveAmount": "Save {amount}",
+  "@saveAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "goalTakenOut": "Taken out",
   "goalPurchase": "Purchase",
   "goalMoveSpent": "This money is no longer in the goal, or is kept for a bill, so this line has to stay.",
@@ -1294,7 +1388,14 @@
   "needs": "Needs",
   "wants": "Wants",
   "savings": "Savings",
-  "budgetTitle": "This month's limits",
+  "budgetTitle": "{month}'s limits",
+  "@budgetTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "budgetChange": "Change limits",
   "budgetSet": "Set limits",
   "budgetCategory": "Limit a category",
@@ -1377,6 +1478,14 @@
       }
     }
   },
+  "goalNeedsMonthly": "Needs {amount} a month",
+  "@goalNeedsMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "@goalTooLate": {
     "placeholders": {
       "month": {
@@ -1414,18 +1523,10 @@
       }
     }
   },
-  "goalsNoSalary": "Nothing can be set aside until this month has a salary that counts. It is missing or marked as late.",
+  "goalsNoSalary": "Goals wait for this month's salary. It is missing or marked as late.",
   "goalsNothingLeft": "Fixed expenses take everything this month, so nothing is left for goals.",
   "goalsLittleLeft": "After fixed expenses, only {amount} is left for goals this month.",
   "@goalsLittleLeft": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "goalReserved": "{amount} is kept for a bill you still have to pay",
-  "@goalReserved": {
     "placeholders": {
       "amount": {
         "type": "String"
@@ -1460,14 +1561,7 @@
   },
   "goalNextGo": "Start it",
   "goalNextDone": "The next one has started",
-  "paceNeeded": "What your goals need, {amount}",
-  "@paceNeeded": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
+  "paceNeeded": "What your goals need",
   "moneyBackGoal": "{amount} goes back into {goal}, because that paid for it. What is left to spend stays the same.",
   "@moneyBackGoal": {
     "placeholders": {
@@ -2828,5 +2922,21 @@
       }
     }
   },
-  "comingNo": "Not this year"
+  "comingNo": "Not this year",
+  "comingNoTo": "Not this year: {name}",
+  "@comingNoTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comingSaveFor": "Save for {name}",
+  "@comingSaveFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

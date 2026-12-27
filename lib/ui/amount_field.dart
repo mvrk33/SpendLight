@@ -10,21 +10,24 @@ import 'palette.dart';
 import 'text_styles.dart';
 
 /// A form field for an amount. Refuses unclear text instead of rounding it.
+///
+/// The currency sign stands beside the amount, and the marks between thousands
+/// follow what is typed. Fill it in with [MoneyFormat.plain].
 class AmountField extends StatelessWidget {
   const AmountField({
     required this.controller,
     required this.format,
     required this.label,
+    this.spokenLabel,
     this.allowZero = true,
     this.allowNegative = false,
     this.autofocus = false,
     this.isOptional = false,
+    this.isMain = false,
+    this.isLarge = false,
     this.helper,
     this.icon,
     this.onChanged,
-    this.isLarge = false,
-    this.spokenLabel,
-    this.hasMarks = false,
     this.scrollPadding = const EdgeInsets.all(20),
     super.key,
   });
@@ -32,6 +35,10 @@ class AmountField extends StatelessWidget {
   final TextEditingController controller;
   final MoneyFormat format;
   final String label;
+
+  /// Read out in place of [label], where only the page around it says whose
+  /// amount this is.
+  final String? spokenLabel;
   final bool allowZero;
 
   /// For an overdrawn account.
@@ -40,63 +47,57 @@ class AmountField extends StatelessWidget {
 
   /// Allows an empty field.
   final bool isOptional;
+
+  /// Larger: the one amount a sheet is about.
+  final bool isMain;
+
+  /// For the one amount a page asks for: as large as an amount at the top of a
+  /// page.
+  final bool isLarge;
   final String? helper;
   final AppIcon? icon;
   final ValueChanged<String>? onChanged;
-
-  /// For the one amount a page asks for: as large as an amount at the top of a
-  /// page, with the currency sign in front of it.
-  final bool isLarge;
-
-  /// Read out in place of [label], where only the page around it says whose
-  /// amount this is.
-  final String? spokenLabel;
-
-  /// Puts the marks between thousands in while typing.
-  final bool hasMarks;
 
   /// What to keep clear of when the field scrolls into sight, such as buttons
   /// that stay at the bottom.
   final EdgeInsets scrollPadding;
 
   @override
-  Widget build(BuildContext context) => TextFormField(
-    controller: controller,
-    autofocus: autofocus,
-    scrollPadding: scrollPadding,
-    style: isLarge ? _largeStyle(context) : null,
-    onChanged: onChanged,
-    keyboardType: TextInputType.numberWithOptions(
-      decimal: format.exponent > 0,
-      signed: allowNegative,
-    ),
-    inputFormatters: [
-      LengthLimitingTextInputFormatter(20),
-      if (hasMarks) _Marks(format),
-    ],
-    decoration: isLarge
-        ? _largeDecoration(context)
-        : InputDecoration(
-            label: _labelText,
-            errorMaxLines: 3,
-            helperText: helper,
-            prefixIcon: icon == null ? null : LineIcon(icon!),
-          ),
-    autovalidateMode: AutovalidateMode.onUserInteractionIfError,
-    validator: (text) {
-      if (isOptional && (text ?? '').trim().isEmpty) return null;
-      final amount = format.parse(text ?? '');
-      if (amount == null ||
-          (!allowNegative && amount < 0) ||
-          (!allowZero && amount == 0)) {
-        return Texts.of(context).amountInvalid(format.plain(125000));
-      }
-      return null;
-    },
-  );
-
-  Widget get _labelText =>
-      Text(label, semanticsLabel: spokenLabel, overflow: TextOverflow.ellipsis);
+  Widget build(BuildContext context) {
+    final styles = TextStyles.of(context);
+    final style = isLarge
+        ? _largeStyle(context)
+        : isMain
+        ? styles.rateMoney
+        : styles.fieldMoney;
+    return TextFormField(
+      controller: controller,
+      autofocus: autofocus,
+      scrollPadding: scrollPadding,
+      style: style,
+      onChanged: onChanged,
+      keyboardType: TextInputType.numberWithOptions(
+        decimal: format.exponent > 0,
+        signed: allowNegative,
+      ),
+      inputFormatters: [
+        LengthLimitingTextInputFormatter(20),
+        AmountGrouping(format),
+      ],
+      decoration: _decoration(context, style),
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+      validator: (text) {
+        if (isOptional && (text ?? '').trim().isEmpty) return null;
+        final amount = format.parse(text ?? '');
+        if (amount == null ||
+            (!allowNegative && amount < 0) ||
+            (!allowZero && amount == 0)) {
+          return Texts.of(context).amountInvalid(format.plain(125000));
+        }
+        return null;
+      },
+    );
+  }
 
   /// It is large already, so it grows less than other text.
   static TextStyle _largeStyle(BuildContext context) {
@@ -105,27 +106,38 @@ class AmountField extends StatelessWidget {
     return style.copyWith(fontSize: style.fontSize! * math.min(1, 1.3 / scale));
   }
 
-  InputDecoration _largeDecoration(BuildContext context) {
-    final style = _largeStyle(context);
-    final soft = style.copyWith(color: Palette.of(context).quiet);
-    final sign = format.signAround;
+  InputDecoration _decoration(BuildContext context, TextStyle style) {
+    final palette = Palette.of(context);
+    final quiet = style.copyWith(
+      color: isLarge ? palette.quiet : palette.muted,
+    );
+    final sign = isLarge ? quiet.sign : quiet;
+    final around = format.signAround;
+    final decoration = InputDecoration(
+      label: Text(
+        label,
+        semanticsLabel: spokenLabel,
+        overflow: TextOverflow.ellipsis,
+      ),
+      errorMaxLines: 3,
+      helperText: helper,
+      prefixIcon: icon == null ? null : LineIcon(icon!),
+      prefixText: around.before.isEmpty ? null : around.before,
+      prefixStyle: sign,
+      suffixText: around.after.isEmpty ? null : around.after,
+      suffixStyle: sign,
+    );
+    if (!isLarge) return decoration;
+
     InputBorder line(Color color, double width) => UnderlineInputBorder(
       borderSide: BorderSide(color: color, width: width),
     );
-    final palette = Palette.of(context);
-    return InputDecoration(
-      label: _labelText,
-      errorMaxLines: 3,
-      helperText: helper,
+    return decoration.copyWith(
       filled: false,
       contentPadding: const EdgeInsets.only(top: 4, bottom: 6),
       floatingLabelBehavior: FloatingLabelBehavior.always,
       hintText: format.plain(0),
-      hintStyle: soft,
-      prefixText: sign.before.isEmpty ? null : sign.before,
-      prefixStyle: soft.sign,
-      suffixText: sign.after.isEmpty ? null : sign.after,
-      suffixStyle: soft.sign,
+      hintStyle: quiet,
       enabledBorder: line(palette.quiet, 1.5),
       focusedBorder: line(palette.link, 2),
       errorBorder: line(palette.over, 1.5),
@@ -136,26 +148,29 @@ class AmountField extends StatelessWidget {
 
 /// Writes 60000 as 60,000 while it is typed. Whoever types a mark of their own
 /// is left alone: it may stand for decimals, and must not become another amount.
-class _Marks extends TextInputFormatter {
-  _Marks(this.format);
+/// The field then says what is unclear.
+class AmountGrouping extends TextInputFormatter {
+  const AmountGrouping(this.format);
 
   final MoneyFormat format;
 
   static final _digit = RegExp(r'\p{Nd}', unicode: true);
+
+  int _marksIn(String text) => format.groupSeparator.allMatches(text).length;
 
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue old,
     TextEditingValue next,
   ) {
-    int marksIn(String text) => format.groupSeparator.allMatches(text).length;
-    final before = marksIn(old.text);
-    if (marksIn(next.text) > before) return next;
+    final before = _marksIn(old.text);
+    if (_marksIn(next.text) > before) return next;
     if (before > 0 && format.withMarks(old.text) != old.text) return next;
     final text = format.withMarks(next.text);
     if (text == null) return next;
 
-    // The cursor stays in front of the same digits.
+    // The cursor stays in front of the same digits, and before a mark, or
+    // deleting would never get past it.
     final cursor = next.selection.extentOffset.clamp(0, next.text.length);
     var after = _digit.allMatches(next.text.substring(cursor)).length;
     var at = text.length;

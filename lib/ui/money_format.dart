@@ -72,7 +72,8 @@ class MoneyFormat {
     );
   }
 
-  /// Without the currency sign, for places where it would only repeat.
+  /// Without the currency sign, for places where it would only repeat, and to
+  /// fill in a field.
   String plain(int minor) {
     final size = pow10(exponent);
     final fraction = minor.abs() % size;
@@ -88,18 +89,6 @@ class MoneyFormat {
   String roughly(int minor) {
     final size = pow10(exponent);
     return this(minor < size ? minor : minor - minor % size);
-  }
-
-  /// What to put in a text field that edits [minor]. Without the marks between
-  /// thousands: after deleting one digit of 12,500 the rest would read as 12.50.
-  String editable(int minor) {
-    final size = pow10(exponent);
-    final fraction = minor.abs() % size;
-    final whole = _localDigits('${minor.abs() ~/ size}');
-    final sign = minor < 0 ? '\u2212' : '';
-    if (fraction == 0) return '$sign$whole';
-    final digits = fraction.toString().padLeft(exponent, '0');
-    return '$sign$whole$decimalSeparator${_localDigits(digits)}';
   }
 
   /// Null when [text] is not a clear amount.
@@ -123,14 +112,15 @@ class MoneyFormat {
   /// Puts the marks between thousands into an amount that is being typed. Null
   /// when [typed] is not just digits, perhaps with decimals.
   String? withMarks(String typed) {
-    final parts = _westernDigits(typed)
+    final sign = typed.startsWith(RegExp('[-\u2212]')) ? typed[0] : '';
+    final parts = _westernDigits(typed.substring(sign.length))
         .replaceAll(groupSeparator, '')
         .split(decimalSeparator);
     final isPlain =
         parts.length <= 2 &&
         RegExp(r'^\d{1,15}$').hasMatch(parts.first) &&
         RegExp(r'^\d*$').hasMatch(parts.skip(1).join());
-    return isPlain ? whileTyping(parts.join('.')) : null;
+    return isPlain ? '$sign${whileTyping(parts.join('.'))}' : null;
   }
 
   int get _zero => _symbols.ZERO_DIGIT.codeUnitAt(0);

@@ -53,7 +53,7 @@ class _AmountSheet extends StatefulWidget {
 
 class _AmountSheetState extends State<_AmountSheet> {
   final _form = GlobalKey<FormState>();
-  late final _text = _selected(widget.format.editable(widget.amount));
+  late final _text = _selected(widget.format.plain(widget.amount));
 
   /// Typing replaces the old amount.
   static TextEditingController _selected(String text) =>
@@ -88,7 +88,7 @@ class _AmountSheetState extends State<_AmountSheet> {
           AmountField(
             controller: _text,
             format: widget.format,
-            label: '${texts.amount} (${widget.format.currency})',
+            label: texts.amount,
             autofocus: true,
           ),
         ],

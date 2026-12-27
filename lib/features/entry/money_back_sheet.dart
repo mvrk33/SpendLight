@@ -64,9 +64,7 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
       _entry = entry;
       _most = most;
       _day = entry?.day ?? _day;
-      _amount.text = ref
-          .read(moneyFormatProvider)
-          .editable(entry?.amount ?? most);
+      _amount.text = ref.read(moneyFormatProvider).plain(entry?.amount ?? most);
     });
   }
 
@@ -155,7 +153,7 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
             AmountField(
               controller: _amount,
               format: format,
-              label: '${texts.amount} (${format.currency})',
+              label: texts.amount,
               allowZero: false,
               autofocus: true,
               onChanged: (_) => setState(() {}),

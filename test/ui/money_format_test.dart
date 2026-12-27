@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendlight/ui/amount_field.dart';
 import 'package:spendlight/ui/money_format.dart';
 
 void main() {
@@ -41,9 +42,9 @@ void main() {
       final f = format(currency, language, country);
       for (final amount in [0, 5, 50, 999, 1000, 123456, 987654321]) {
         expect(
-          f.parse(f.editable(amount)),
+          f.parse(f.plain(amount)),
           amount,
-          reason: '$currency $language-$country ${f.editable(amount)}',
+          reason: '$currency $language-$country ${f.plain(amount)}',
         );
       }
     }
@@ -107,14 +108,18 @@ void main() {
     ]) {
       final f = MoneyFormat(currency, locale);
       for (final whole in [5000, 12500, 125000, 10000000]) {
-        final text = f.editable(whole * 100);
+        final text = f.plain(whole * 100);
+        final field = AmountGrouping(f).formatEditUpdate(
+          TextEditingValue(text: text),
+          TextEditingValue(text: text.substring(0, text.length - 1)),
+        );
         expect(
-          f.parse(text.substring(0, text.length - 1)),
+          f.parse(field.text),
           whole * 10,
           reason: '$currency $locale $text',
         );
       }
-      expect(f.parse(f.editable(-1234567)), -1234567);
+      expect(f.parse(f.plain(-1234567)), -1234567);
     }
   });
 }

@@ -734,7 +734,7 @@ class _CardDialogState extends State<_CardDialog> {
             AmountField(
               controller: _logged,
               format: widget.format,
-              label: '${texts.cardLogged} (${widget.format.currency})',
+              label: texts.cardLogged,
               autofocus: true,
             ),
           ],
