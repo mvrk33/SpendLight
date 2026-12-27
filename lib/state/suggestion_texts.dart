@@ -127,15 +127,25 @@ String repeatedText(
 
 /// After an expense got another category.
 String moreToMoveText(
-  Texts texts,
+  BuildContext context,
   MoreToMove more,
-  Map<String, CategoryRow> categories,
-) => texts.movedMore(
-  _nameOf(texts, categories[more.to]),
-  more.ids.length,
-  more.note,
-  _nameOf(texts, categories[more.from]),
-);
+  Map<String, CategoryRow> categories, {
+  required Day today,
+}) {
+  final texts = Texts.of(context);
+  final MoreToMove(:ids, :note, :month) = more;
+  final to = _nameOf(texts, categories[more.to]);
+  final from = _nameOf(texts, categories[more.from]);
+  return month.contains(today)
+      ? texts.movedMore(to, ids.length, note, from)
+      : texts.movedMoreIn(
+          to,
+          ids.length,
+          note,
+          monthName(context, month),
+          from,
+        );
+}
 
 // Month
 

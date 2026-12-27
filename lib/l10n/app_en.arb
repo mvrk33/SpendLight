@@ -2212,6 +2212,27 @@
       }
     }
   },
+  "movedMoreIn": "Moved to {to}. {count, plural, =1{1 more {note} expense in {month} is in {from}} other{{count} more {note} expenses in {month} are in {from}}}.",
+  "@movedMoreIn": {
+    "description": "For an expense of another month.",
+    "placeholders": {
+      "to": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "note": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
   "moveThemToo": "{count, plural, =1{Move it too} other{Move them too}}",
   "@moveThemToo": {
     "placeholders": {

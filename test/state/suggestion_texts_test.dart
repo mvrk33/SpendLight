@@ -140,24 +140,35 @@ void main() {
       stopLabel(texts, hint(MemoryReason.word, 'auto')),
       'Stop suggesting categories',
     );
-    final categories = {'a': category('shopping'), 'b': category('groceries')};
-    expect(
-      moreToMoveText(texts, (
-        ids: ['1', '2', '3'],
+    String moved(int count, Period month) => moreToMoveText(
+      context,
+      (
+        ids: [for (var i = 0; i < count; i++) '$i'],
         note: 'Blinkit',
         from: 'a',
         to: 'b',
-      ), categories),
+        month: month,
+      ),
+      {'a': category('shopping'), 'b': category('groceries')},
+      today: testToday,
+    );
+    expect(
+      moved(3, april),
       'Moved to Groceries. 3 more Blinkit expenses this month are in Shopping.',
     );
     expect(
-      moreToMoveText(texts, (
-        ids: ['1'],
-        note: 'Blinkit',
-        from: 'a',
-        to: 'b',
-      ), categories),
+      moved(1, april),
       'Moved to Groceries. 1 more Blinkit expense this month is in Shopping.',
+    );
+    expect(
+      moved(3, calendar.before(april)),
+      'Moved to Groceries. '
+      '3 more Blinkit expenses in March 2027 are in Shopping.',
+    );
+    expect(
+      moved(1, calendar.before(april)),
+      'Moved to Groceries. '
+      '1 more Blinkit expense in March 2027 is in Shopping.',
     );
     expect(
       (texts.moveThemToo(1), texts.moveThemToo(3)),

@@ -5087,6 +5087,18 @@ abstract class Texts {
   /// **'Moved to {to}. {count, plural, =1{1 more {note} expense this month is in {from}} other{{count} more {note} expenses this month are in {from}}}.'**
   String movedMore(String to, int count, String note, String from);
 
+  /// For an expense of another month.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {to}. {count, plural, =1{1 more {note} expense in {month} is in {from}} other{{count} more {note} expenses in {month} are in {from}}}.'**
+  String movedMoreIn(
+    String to,
+    int count,
+    String note,
+    String month,
+    String from,
+  );
+
   /// No description provided for @moveThemToo.
   ///
   /// In en, this message translates to:

@@ -45,9 +45,9 @@ const cardKinds = [
 /// something of its kind, and is asked only when its turn comes.
 ///
 /// [hasOtherRow] tells whether the screen already asks for something else, such
-/// as a decision about last month's money. [hasAnsweredBill] tells whether a
-/// question about a bill was answered since the app was last opened. Another
-/// one right after it would appear under the thumb.
+/// as a decision about last month's money. [hasAnswered] tells whether one of
+/// these questions was answered since the app was last opened. Another one right
+/// after it would appear under the thumb.
 T? firstSuggestion<T extends Object>(
   Map<SuggestionKind, T? Function()> offers, {
   required SuggestionChoices choices,
@@ -55,9 +55,9 @@ T? firstSuggestion<T extends Object>(
   required bool isCurrentMonth,
   required bool needsSetup,
   required bool hasOtherRow,
-  required bool hasAnsweredBill,
+  required bool hasAnswered,
 }) {
-  if (!isCurrentMonth || needsSetup || hasAnsweredBill) return null;
+  if (!isCurrentMonth || needsSetup || hasAnswered) return null;
   for (final kind in cardKinds) {
     if (!choices.wants(kind)) continue;
     // A bill that is counted twice makes the main number wrong, so it never

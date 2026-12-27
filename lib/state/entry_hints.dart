@@ -37,6 +37,10 @@ sealed class EntryHint {
 
   /// What the close button of the row turns off.
   SuggestionKind get kind;
+
+  /// Stays the same as long as the row offers the same. Every pause while typing
+  /// makes a new hint, also when nothing changes for the user.
+  String get id;
 }
 
 /// Notes that go on from what was typed.
@@ -47,6 +51,9 @@ final class NotesHint extends EntryHint {
 
   @override
   SuggestionKind get kind => SuggestionKind.notes;
+
+  @override
+  String get id => 'notes ${notes.join('\n')}';
 }
 
 /// An open bill that this may be the payment of.
@@ -57,6 +64,9 @@ final class BillHint extends EntryHint {
 
   @override
   SuggestionKind get kind => SuggestionKind.bills;
+
+  @override
+  String get id => 'bill ${bill.id}';
 }
 
 final class CategoryHint extends EntryHint {
@@ -67,6 +77,9 @@ final class CategoryHint extends EntryHint {
 
   @override
   SuggestionKind get kind => SuggestionKind.notes;
+
+  @override
+  String get id => 'category ${remembered.key}';
 }
 
 typedef UsualChip = ({UsualExpense usual, CategoryRow category});
@@ -78,6 +91,9 @@ final class UsualHint extends EntryHint {
 
   @override
   SuggestionKind get kind => SuggestionKind.usual;
+
+  @override
+  String get id => 'usual ${[for (final c in chips) c.usual.key].join('\n')}';
 }
 
 /// What was known when the sheet opened, or when another day was picked. When
@@ -129,6 +145,11 @@ final entryHintProvider = Provider.autoDispose.family<EntryHint?, Typing>((
   final usual = ref.watch(_usualProvider(typing.day));
   final history = ref.watch(historyProvider).value;
   final choices = ref.watch(choicesProvider).value;
+  // From the start too, or the month would be read again for every new amount
+  // while another one is on the Month screen.
+  final data = ref
+      .watch(monthDataProvider(ref.watch(currentPeriodProvider)))
+      .value;
   if (history == null || choices == null) return null;
   final Typing(:amount, :note, :day) = typing;
   final today = ref.watch(todayProvider);
@@ -140,23 +161,20 @@ final entryHintProvider = Provider.autoDispose.family<EntryHint?, Typing>((
   }
 
   if (amount > 0) {
-    final data = ref
-        .watch(monthDataProvider(ref.watch(currentPeriodProvider)))
-        .value;
-    final bill = data == null
-        ? null
-        : openBillFor(
-            data.input(),
-            history,
-            amount: amount,
-            note: note,
-            day: day,
-            today: today,
-            choices: choices,
-            hasGoal: typing.hasGoal,
-          );
+    // A bill would push aside what stands here a moment later.
+    if (data == null) return null;
+    final bill = openBillFor(
+      data.input(),
+      history,
+      amount: amount,
+      note: note,
+      day: day,
+      today: today,
+      choices: choices,
+      hasGoal: typing.hasGoal,
+    );
     if (bill != null) {
-      return BillHint(data!.fixed.firstWhere((item) => item.id == bill.id));
+      return BillHint(data.fixed.firstWhere((item) => item.id == bill.id));
     }
   }
 

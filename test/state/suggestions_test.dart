@@ -143,6 +143,19 @@ void main() {
     }
   }
 
+  /// Leaves the app and comes back.
+  Future<void> reopen() async {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(state);
+    }
+    await settle();
+  }
+
   group('Month card', () {
     test(
       'a bill counted twice shows beside another row, the rest waits',
@@ -192,17 +205,7 @@ void main() {
         FixedStatus.paid,
       );
 
-      for (final state in [
-        AppLifecycleState.inactive,
-        AppLifecycleState.hidden,
-        AppLifecycleState.inactive,
-        AppLifecycleState.resumed,
-      ]) {
-        TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(
-          state,
-        );
-      }
-      await settle();
+      await reopen();
       expect((card() as CountedTwiceCard).pair.bill.name, 'Water');
 
       await undo!();
@@ -228,8 +231,7 @@ void main() {
       await spend('electricity', 248000, Day(2027, 4, 8));
       final card = await show(monthCardProvider);
       await actions().notSamePayment((card() as CountedTwiceCard).pair);
-      container.read(hasAnsweredBillProvider.notifier).set(false);
-      await settle();
+      await reopen();
       expect(card(), isNull);
       final hint = await show(
         entryHintProvider(_typing(amount: 250000, note: 'electricity')),
@@ -246,8 +248,14 @@ void main() {
       final gym = (card() as MonthlyCard).expense;
       final left = (await store.month(april, calendar)).summary(testToday).left;
 
+      // Not even for a moment, while one table is read before the other.
+      final seen = <MonthCard?>[];
+      container.listen(monthCardProvider, (_, next) => seen.add(next));
       final undo = await actions().makeFixed(gym);
       await settle();
+      expect(card(), isNull);
+      expect(seen, everyElement(isNull));
+      await reopen();
       expect(card(), isNull);
       var data = await store.month(april, calendar);
       expect(data.fixed.single.name, 'Gym');
@@ -267,6 +275,34 @@ void main() {
       data = await store.month(april, calendar);
       expect(data.fixed, isEmpty);
       expect(data.summary(testToday).left, left);
+    });
+
+    test('nothing takes the place of a card that was just answered', () async {
+      await salary();
+      await threeTimes('Gym', 120000);
+      // Or the balance would be asked about.
+      await spend('Milk', 6000, Day(2027, 4, 10));
+      await nothingElse();
+      final card = await show(monthCardProvider);
+      await actions().notMonthly((card() as MonthlyCard).expense);
+      await bill('Electricity', 250000);
+      await spend('electricity', 248000, Day(2027, 4, 8));
+      await settle();
+      expect(card(), isNull);
+      // A wrong number does not wait for the next day.
+      await reopen();
+      expect(card(), isA<CountedTwiceCard>());
+    });
+
+    test('is the same question after something else was saved', () async {
+      await salary();
+      await bill('Electricity', 250000);
+      await spend('electricity', 248000, Day(2027, 4, 8));
+      final card = await show(monthCardProvider);
+      final id = card()!.id;
+      await spend('Milk', 6000, Day(2027, 4, 10));
+      await settle();
+      expect(card()!.id, id);
     });
 
     test('stops, and comes back with Undo', () async {
@@ -308,7 +344,7 @@ void main() {
       await actions().notMonthly((card() as MonthlyCard).expense);
       SetToday.day = testToday.addDays(1);
       container.invalidate(todayProvider);
-      await settle();
+      await reopen();
       expect(card(), isNull);
       await actions().askAgain();
       await settle();
@@ -321,7 +357,7 @@ void main() {
         await salary();
         await bill('Electricity', 250000);
         await spend('electricity', 248000, Day(2027, 4, 8));
-        for (final kind in cardKinds) {
+        for (final kind in [...cardKinds, SuggestionKind.usual]) {
           await actions().turn(kind, on: false);
         }
         final card = await show(monthCardProvider);
@@ -437,6 +473,42 @@ void main() {
       expect(late(), isA<UsualHint>());
     });
 
+    test('chips are ready on whatever month the screen shows', () async {
+      await chai();
+      for (final kind in cardKinds) {
+        await actions().turn(kind, on: false);
+      }
+      container.read(monthOffsetProvider.notifier).move(-1);
+      final card = await show(monthCardProvider);
+      expect(card(), isNull);
+      expect(await hint(_typing()), isA<UsualHint>());
+    });
+
+    test('nothing else shows before a bill is known', () async {
+      await chai();
+      await bill('Chai club', 2000);
+      await show(historyProvider);
+      await show(choicesProvider);
+      final seen = <EntryHint?>[];
+      container.listen(
+        entryHintProvider(_typing(amount: 2000, note: 'Chai')),
+        (_, next) => seen.add(next),
+        fireImmediately: true,
+      );
+      await settle();
+      expect(seen.nonNulls, everyElement(isA<BillHint>()));
+      expect(seen.last, isNotNull);
+    });
+
+    test('is the same thing after one more key', () async {
+      await chai();
+      await show(historyProvider);
+      final one = await hint(_typing(amount: 50, note: 'Chai'));
+      final two = await hint(_typing(amount: 500, note: 'Chai'));
+      expect(two, isNot(same(one)));
+      expect(two!.id, one!.id);
+    });
+
     test('hidden amounts leave no chip that is only an amount', () async {
       for (var ago = 1; ago <= 5; ago++) {
         await spend('', 6000, testToday.addDays(-ago));
@@ -542,14 +614,16 @@ void main() {
       final more = (await move('builtin-groceries'))!;
       expect((more.ids.length, more.note), (1, 'Blinkit'));
       expect((more.from, more.to), ('builtin-utilities', 'builtin-groceries'));
+      expect(more.month, april);
 
-      final (:moved, :undo) = await actions().moveToo(more);
+      final (:moved, :undo) = (await actions().moveToo(more))!;
       expect(moved, 1);
       final categories = {
         for (final entry in (await store.month(april, calendar)).entries)
           entry.categoryId,
       };
       expect(categories, {'builtin-groceries'});
+      expect(await actions().moveToo(more), isNull);
       await undo();
       expect(await move('builtin-utilities'), isNull);
       expect(await move('builtin-groceries'), isNull);
@@ -657,7 +731,33 @@ void main() {
     expect(coming(), isEmpty);
     // Only a card of the Month screen makes that one wait.
     expect((await settings.suggestions()).answeredOn, isNull);
+    expect(container.read(hasAnsweredProvider), isFalse);
   });
+
+  test(
+    'a yearly cost stops coming up once it is paid, or turned off',
+    () async {
+      await salary();
+      await store.addEntry(
+        amount: 1420000,
+        day: Day(2026, 5, 2),
+        calendar: calendar,
+        categoryId: 'builtin-transport',
+        note: 'Car insurance',
+      );
+      final coming = await show(comingUpProvider);
+      expect(coming(), hasLength(1));
+      final undo = await actions().stop({SuggestionKind.yearly});
+      await settle();
+      expect(coming(), isEmpty);
+      await undo();
+      await settle();
+      expect(coming(), hasLength(1));
+      await spend('car insurance', 1500000, testToday);
+      await settle();
+      expect(coming(), isEmpty);
+    },
+  );
 
   group('search', () {
     Future<ActivityFound> find(String text, {int limit = 100}) async {

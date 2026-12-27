@@ -48,13 +48,13 @@ Map<String, CategoryRow> suggestedCategories(List<CategoryRow>? offered) => {
     if (!unsortedCategories.contains(category.builtIn)) category.id: category,
 };
 
-/// True after a question about a bill was answered, until the app is opened
+/// True after a card of the Month screen was answered, until the app is opened
 /// again. See [firstSuggestion].
-final hasAnsweredBillProvider = NotifierProvider<HasAnsweredBill, bool>(
-  HasAnsweredBill.new,
+final hasAnsweredProvider = NotifierProvider<HasAnswered, bool>(
+  HasAnswered.new,
 );
 
-class HasAnsweredBill extends Notifier<bool> {
+class HasAnswered extends Notifier<bool> {
   @override
   bool build() {
     // Already when the app goes away, so that nothing jumps when it is back.
@@ -69,9 +69,15 @@ class HasAnsweredBill extends Notifier<bool> {
 /// Takes back what was just done. Works on after the page has closed.
 typedef Undo = Future<void> Function();
 
-/// Other expenses that probably belong in a new category too. [from] and [to]
-/// are category IDs.
-typedef MoreToMove = ({List<String> ids, String note, String from, String to});
+/// Other expenses of [month] that probably belong in a new category too. [from]
+/// and [to] are category IDs.
+typedef MoreToMove = ({
+  List<String> ids,
+  String note,
+  String from,
+  String to,
+  Period month,
+});
 
 /// Everything an answer to a suggestion does. Nothing else changes amounts or
 /// remembers a No.
@@ -90,8 +96,9 @@ class SuggestionActions {
   LedgerStore get _ledger => _ref.read(ledgerStoreProvider);
   Day get _today => _ref.read(todayProvider);
 
-  void _answeredBill(bool hasAnswered) =>
-      _ref.read(hasAnsweredBillProvider.notifier).set(hasAnswered);
+  /// Before anything is saved, or the next question would show for a moment.
+  void _answered(bool hasAnswered) =>
+      _ref.read(hasAnsweredProvider.notifier).set(hasAnswered);
 
   /// One of the switches in the settings.
   Future<void> turn(SuggestionKind kind, {required bool on}) => _settings
@@ -102,8 +109,9 @@ class SuggestionActions {
   Future<Undo> stop(Set<SuggestionKind> kinds, {bool isCard = false}) async {
     final settings = _settings;
     final today = _today;
-    final isBill = isCard && kinds.contains(SuggestionKind.bills);
-    if (isBill) _answeredBill(true);
+    // Other questions wait until the next day only after one of their own.
+    final isBill = kinds.contains(SuggestionKind.bills);
+    if (isCard) _answered(true);
     late SuggestionChoices before;
     await settings.changeSuggestions(today, (choices) {
       before = choices;
@@ -113,7 +121,7 @@ class SuggestionActions {
       );
     });
     return () async {
-      if (isBill) _answeredBill(false);
+      if (isCard) _answered(false);
       await settings.changeSuggestions(
         today,
         (choices) => kinds
@@ -136,6 +144,7 @@ class SuggestionActions {
     bool isCard = false,
   }) {
     final today = _today;
+    if (isCard) _answered(true);
     return _settings.changeSuggestions(today, (choices) {
       final next = choices.sayingNo(kind, about, today);
       return isCard ? next.answered(today) : next;
@@ -203,14 +212,22 @@ class SuggestionActions {
     final (from, to) = (before.categoryId, after?.categoryId);
     if (after == null || from == null || to == null) return null;
     if (!_offered.add(noteKey(after.note).hashCode)) return null;
-    return (ids: ids, note: after.note.trim(), from: from, to: to);
+    return (
+      ids: ids,
+      note: after.note.trim(),
+      from: from,
+      to: to,
+      month: await ledger.periodOf(after.monthId),
+    );
   }
 
-  /// "Move them too".
-  Future<({int moved, Undo undo})> moveToo(MoreToMove more) async {
+  /// "Move them too". Null when none of them was there any more.
+  Future<({int moved, Undo undo})?> moveToo(MoreToMove more) async {
     final ledger = _ledger;
     final move = await ledger.moveToCategory(more.ids, more.to);
-    return (moved: move.moved, undo: () => ledger.undoMove(move));
+    return move.moved == 0
+        ? null
+        : (moved: move.moved, undo: () => ledger.undoMove(move));
   }
 
   // The card on the Month screen
@@ -219,8 +236,7 @@ class SuggestionActions {
   /// done.
   Future<Undo?> samePayment(CountedTwice pair) async {
     final ledger = _ledger;
-    // First, or the next pair would show for a moment.
-    _answeredBill(true);
+    _answered(true);
     final paid = await ledger.payWithEntry(
       billId: pair.bill.id,
       entryId: pair.expense.id,
@@ -230,7 +246,7 @@ class SuggestionActions {
 
   /// "No". Nobody is asked about this bill again, also not while typing.
   Future<void> notSamePayment(CountedTwice pair) {
-    _answeredBill(true);
+    _answered(true);
     return _sayNo(SuggestionKind.bills, pair.bill.id);
   }
 
@@ -240,7 +256,7 @@ class SuggestionActions {
     final ledger = _ledger;
     final settings = _settings;
     final today = _today;
-    // Together, or the next question would show for a moment.
+    _answered(true);
     final move = await _ref.read(databaseProvider).transaction(() async {
       final move = await ledger.moveSpendingToFixed(
         expense.latest.id,

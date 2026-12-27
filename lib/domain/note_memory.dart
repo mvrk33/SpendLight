@@ -8,7 +8,7 @@ import 'starter_words.dart';
 import 'suggestions.dart';
 
 enum MemoryReason {
-  /// The same note was there every time.
+  /// There every time, or the last times when it used to be another one.
   always,
 
   /// Mostly there.
@@ -88,11 +88,13 @@ RememberedCategory? categoryFor(
     final latest = past.first.categoryId!;
     if (past[1].categoryId == latest) {
       final times = past.takeWhile((e) => e.categoryId == latest).length;
+      final count = past.where((e) => e.categoryId == latest).length;
       return RememberedCategory(
         categoryId: latest,
-        reason: times == past.length
-            ? MemoryReason.always
-            : MemoryReason.mostly,
+        // After a correction it was mostly something else.
+        reason: times < past.length && count * 2 > past.length
+            ? MemoryReason.mostly
+            : MemoryReason.always,
         about: about,
         times: times,
       );

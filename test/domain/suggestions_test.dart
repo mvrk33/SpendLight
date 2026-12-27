@@ -19,7 +19,7 @@ void main() {
       bool isCurrentMonth = true,
       bool needsSetup = false,
       bool hasOtherRow = false,
-      bool hasAnsweredBill = false,
+      bool hasAnswered = false,
     }) => firstSuggestion(
       {for (final kind in has) kind: () => kind.name},
       choices: choices,
@@ -27,7 +27,7 @@ void main() {
       isCurrentMonth: isCurrentMonth,
       needsSetup: needsSetup,
       hasOtherRow: hasOtherRow,
-      hasAnsweredBill: hasAnsweredBill,
+      hasAnswered: hasAnswered,
     );
     const others = {SuggestionKind.monthly, SuggestionKind.yearly};
     const yearly = {SuggestionKind.yearly};
@@ -54,7 +54,7 @@ void main() {
         isCurrentMonth: true,
         needsSetup: false,
         hasOtherRow: false,
-        hasAnsweredBill: false,
+        hasAnswered: false,
       );
       expect(found, 'monthly');
       expect(asked, [SuggestionKind.bills, SuggestionKind.monthly]);
@@ -79,9 +79,9 @@ void main() {
       expect(first(has: others, choices: answered.answered(null)), 'monthly');
     });
 
-    test('says nothing right after an answer about a bill', () {
-      expect(first(hasAnsweredBill: true), isNull);
-      expect(first(has: others, hasAnsweredBill: true), isNull);
+    test('says nothing right after an answer', () {
+      expect(first(hasAnswered: true), isNull);
+      expect(first(has: others, hasAnswered: true), isNull);
     });
 
     test('leaves out what was turned off', () {

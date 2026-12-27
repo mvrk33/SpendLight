@@ -3094,6 +3094,23 @@ class TextsEn extends Texts {
   }
 
   @override
+  String movedMoreIn(
+    String to,
+    int count,
+    String note,
+    String month,
+    String from,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more $note expenses in $month are in $from',
+      one: '1 more $note expense in $month is in $from',
+    );
+    return 'Moved to $to. $_temp0.';
+  }
+
+  @override
   String moveThemToo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

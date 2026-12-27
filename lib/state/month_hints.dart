@@ -10,6 +10,7 @@ import '../domain/double_check.dart';
 import '../domain/insight_rules.dart';
 import '../domain/models.dart';
 import '../domain/month_range.dart';
+import '../domain/note_key.dart';
 import '../domain/suggestions.dart';
 import '../domain/yearly_costs.dart';
 import 'cloud.dart';
@@ -24,6 +25,9 @@ sealed class MonthCard {
 
   /// What "Stop these" turns off.
   SuggestionKind get kind;
+
+  /// Stays the same as long as it is the same question.
+  String get id;
 }
 
 final class CountedTwiceCard extends MonthCard {
@@ -36,6 +40,9 @@ final class CountedTwiceCard extends MonthCard {
 
   @override
   SuggestionKind get kind => SuggestionKind.bills;
+
+  @override
+  String get id => 'bill ${pair.bill.id} ${pair.expense.id}';
 }
 
 final class MonthlyCard extends MonthCard {
@@ -45,6 +52,9 @@ final class MonthlyCard extends MonthCard {
 
   @override
   SuggestionKind get kind => SuggestionKind.monthly;
+
+  @override
+  String get id => 'monthly ${expense.key}';
 }
 
 final class YearlyCard extends MonthCard {
@@ -54,6 +64,9 @@ final class YearlyCard extends MonthCard {
 
   @override
   SuggestionKind get kind => SuggestionKind.yearly;
+
+  @override
+  String get id => 'yearly ${cost.about}';
 }
 
 /// Whether the Month screen asks for something else already: a backup that
@@ -97,11 +110,15 @@ final _plannedNamesProvider = Provider.autoDispose<List<String>?>((ref) {
 final monthCardProvider = Provider.autoDispose<MonthCard?>((ref) {
   final choices = ref.watch(choicesProvider).value;
   final isCurrentMonth = ref.watch(monthOffsetProvider) == 0;
-  // Nothing is read for a question that cannot come.
-  if (choices == null || !isCurrentMonth || !cardKinds.any(choices.wants)) {
+  // Nothing is read when nothing needs it.
+  if (choices == null ||
+      ![...cardKinds, SuggestionKind.usual].any(choices.wants)) {
     return null;
   }
+  // Also while another month is on the screen. Usual expenses only show when
+  // this is there before somebody adds one.
   final history = ref.watch(historyProvider).value;
+  if (!isCurrentMonth) return null;
   final calendar = ref.watch(calendarProvider).value;
   final period = ref.watch(currentPeriodProvider);
   final data = ref.watch(monthDataProvider(period)).value;
@@ -162,7 +179,7 @@ final monthCardProvider = Provider.autoDispose<MonthCard?>((ref) {
     isCurrentMonth: isCurrentMonth,
     needsSetup: data.needsSetup,
     hasOtherRow: ref.watch(_hasOtherRowProvider),
-    hasAnsweredBill: ref.watch(hasAnsweredBillProvider),
+    hasAnswered: ref.watch(hasAnsweredProvider),
   );
 });
 
@@ -306,12 +323,27 @@ final comingUpProvider = Provider.autoDispose<List<YearlyCost>>((ref) {
   if (!(choices?.wants(SuggestionKind.yearly) ?? false)) return const [];
   final past = ref.watch(_yearAgoProvider).value;
   final planned = ref.watch(_plannedNamesProvider);
-  if (past == null || planned == null) return const [];
   final period = ref.watch(currentPeriodProvider);
+  final data = ref.watch(monthDataProvider(period)).value;
+  if (past == null || planned == null || data == null) return const [];
   return yearlyCostsComing(
-    past,
+    YearAgo(
+      payments: past.payments,
+      seen: [
+        ...past.seen,
+        // Paid since that was read, so it does not have to be saved for.
+        for (final entry in data.entries)
+          if (entry.kind == EntryKind.expense)
+            (
+              key: noteKey(entry.note),
+              monthId: entry.monthId,
+              day: entry.day,
+              isPaid: true,
+            ),
+      ],
+    ),
     today: ref.watch(todayProvider),
-    salary: ref.watch(monthDataProvider(period)).value?.salary,
+    salary: data.salary,
     planned: planned,
     choices: choices!,
   );
