@@ -5,6 +5,7 @@ import 'package:spendlight/data/stores/history_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/suggestions.dart';
+import 'package:spendlight/domain/yearly_costs.dart';
 
 import 'sample_data.dart';
 
@@ -114,6 +115,146 @@ void main() {
     expect(again.withKey('new'), hasLength(1));
     await store.load();
     expect(store.lastRead, isEmpty);
+  });
+
+  group('a year ago', () {
+    final today = Day(2027, 4, 12);
+
+    Future<void> add(
+      String id,
+      String day,
+      String note, {
+      int amount = 9000,
+      String kind = 'expense',
+      String? category,
+      String? refersTo,
+      int fromGoal = 0,
+      int? deletedAt,
+    }) => db.customStatement(
+      'INSERT INTO entries (id, month_id, kind, amount, day, note, '
+      'category_id, refers_to, from_goal, deleted_at, created_at, updated_at) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1)',
+      [
+        id, day.substring(0, 7), kind, amount, day, note, category, //
+        refersTo, fromGoal, deletedAt,
+      ],
+    );
+
+    Future<void> addBill(
+      String id,
+      Day day,
+      String name, {
+      String status = 'paid',
+      int? actual,
+      int fromGoal = 0,
+    }) async {
+      await db.customStatement(
+        'INSERT INTO fixed_series (id, created_at, updated_at) '
+        'VALUES (?, 1, 1)',
+        [id],
+      );
+      await db.customStatement(
+        'INSERT INTO fixed_items (id, month_id, series_id, name, category_id, '
+        'planned, actual, status, due_date, paid_at, from_goal, created_at, '
+        "updated_at) VALUES (?, ?, ?, ?, 'builtin-home', 8000, ?, ?, ?, ?, ?, "
+        '1, 1)',
+        [
+          id,
+          '$day'.substring(0, 7),
+          id,
+          name,
+          actual,
+          status,
+          '$day',
+          status == 'paid'
+              ? DateTime(
+                  day.year,
+                  day.month,
+                  day.day,
+                  12,
+                ).millisecondsSinceEpoch
+              : null,
+          fromGoal,
+        ],
+      );
+    }
+
+    Future<List<String>> coming() async => [
+      for (final cost in yearlyCostsComing(
+        await store.yearAgo(today: today, salary: 100000),
+        today: today,
+        salary: 100000,
+        planned: const [],
+        choices: const SuggestionChoices(),
+      ))
+        cost.name,
+    ];
+
+    test('reads expenses and paid bills that count', () async {
+      for (var i = 0; i < 26; i++) {
+        await addMonth(i);
+      }
+      await add('a', '2026-06-01', 'Road tax', category: 'builtin-transport');
+      await add('small', '2026-06-01', 'LIC a', amount: 4999);
+      await add('goal', '2026-06-01', 'LIC b', fromGoal: 1);
+      await add('gone', '2026-06-01', 'LIC c', deletedAt: 5);
+      await add('back', '2026-06-01', 'LIC d');
+      await add('r', '2026-06-02', '', kind: 'moneyBack', refersTo: 'back');
+      await add('early', '2026-04-20', 'LIC e');
+      await addBill('b', Day(2026, 6, 9), 'House tax', actual: 7000);
+      await addBill('open', Day(2026, 6, 9), 'LIC f', status: 'open');
+      await addBill('goal bill', Day(2026, 6, 9), 'LIC g', fromGoal: 1);
+
+      final past = await store.yearAgo(today: today, salary: 100000);
+      expect(
+        {
+          for (final p in past.payments)
+            (p.id, p.amount, '${p.day}', p.builtIn),
+        },
+        {
+          ('a', 9000, '2026-06-01', 'transport'),
+          ('b', 7000, '2026-06-09', 'home'),
+        },
+      );
+      expect(await coming(), ['Road tax', 'House tax']);
+      for (final salary in [null, 0]) {
+        final none = await store.yearAgo(today: today, salary: salary);
+        expect(none.payments, isEmpty);
+      }
+    });
+
+    test('sees the same name in other months, as expense or bill', () async {
+      for (var i = -1; i < 26; i++) {
+        await addMonth(i);
+      }
+      await add('a', '2026-06-01', 'Road tax');
+      await add('b', '2026-06-02', 'House tax');
+      await add('c', '2026-06-03', 'Diwali gift');
+      await add('d', '2025-06-20', 'diwali GIFT!', amount: 5);
+      expect(await coming(), ['Road tax', 'House tax']);
+      // Not in that month after all.
+      await addBill('skipped', Day(2027, 2, 9), 'Road tax', status: 'skipped');
+      expect(await coming(), ['Road tax', 'House tax']);
+      await addBill('bill', Day(2027, 2, 9), 'ROAD TAX', status: 'open');
+      expect(await coming(), ['House tax', 'Diwali gift']);
+      // Already written down for this year.
+      await add('later', '2027-05-30', 'house tax', amount: 5);
+      expect(await coming(), ['Diwali gift']);
+    });
+
+    test('never overlooks a monthly cost among many expenses', () async {
+      for (var i = 0; i < 26; i++) {
+        await addMonth(i, entries: 1000);
+      }
+      await add('then', '2026-06-01', 'School fees');
+      await add('yearly', '2026-06-01', 'Road tax');
+      await add('again', '2026-05-02', 'School fees', amount: 5);
+      final watch = Stopwatch()..start();
+      expect(await coming(), ['Road tax']);
+      expect(watch.elapsedMilliseconds, lessThan(1500));
+      // The history itself does not reach that far.
+      expect((await store.load()).coversFrom, Day(2026, 11, 1));
+    });
   });
 
   test('two quick changes of the choices do not lose each other', () async {
