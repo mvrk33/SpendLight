@@ -13,10 +13,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 
 import '../test/app/pump_app.dart';
+import '../test/data/memory_key_vault.dart';
 
 Future<void> loadFonts() async {
   final root = Platform.environment['FLUTTER_ROOT']!;
@@ -58,6 +60,44 @@ void main() {
           await file.writeAsBytes(png!.buffer.asUint8List());
         });
       }
+
+      final vault = MemoryKeyVault();
+      await pumpApp(
+        tester,
+        DatabaseOpened(db, isNew: true),
+        brightness: brightness,
+        isSetUp: false,
+      );
+      await tester.enterText(find.byType(TextFormField), '60,000');
+      await tester.pumpAndSettle();
+      await shoot('01-setup-salary');
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rent'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '18,000');
+      await tester.pumpAndSettle();
+      await shoot('02-setup-bills');
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await shoot('03-setup-lock');
+      await tester.pumpWidget(const SizedBox());
+
+      await quickLock(vault).setPin(
+        '135790',
+        const LockSettings(useBiometrics: true, delay: Duration(minutes: 1)),
+      );
+      await pumpApp(
+        tester,
+        DatabaseOpened(db, isNew: false),
+        brightness: brightness,
+        vault: vault,
+      );
+      await tester.tap(find.widgetWithText(InkWell, '1'));
+      await tester.tap(find.widgetWithText(InkWell, '3'));
+      await tester.pumpAndSettle();
+      await shoot('04-lock');
+      await tester.pumpWidget(const SizedBox());
 
       await pumpApp(
         tester,
@@ -133,6 +173,14 @@ void main() {
       await tester.tap(find.text('Set up May'));
       await tester.pumpAndSettle();
       await shoot('7-new-month');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      await shoot('8-settings');
+      await tester.tap(find.text('Categories'));
+      await tester.pumpAndSettle();
+      await shoot('9-categories');
     });
   }
 }

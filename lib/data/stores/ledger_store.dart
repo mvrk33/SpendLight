@@ -310,6 +310,36 @@ class LedgerStore {
     );
   });
 
+  /// Saves everything from the first run at once, so that stopping halfway
+  /// leaves an empty app rather than half a plan.
+  Future<void> setUp({
+    required String currency,
+    required MonthCalendar calendar,
+    required Day today,
+    required int? salary,
+    required List<({String name, String categoryId, int planned, int? dueDay})>
+    bills,
+  }) => _db.transaction(() async {
+    final settings = SettingsStore(_db);
+    final period = calendar.containing(today);
+    await settings.setCurrency(currency);
+    await settings.setCalendar(calendar);
+    if (salary != null) {
+      await setSalary(salary, period: period, onlyThisMonth: false);
+    }
+    for (final bill in bills) {
+      await addFixed(
+        period: period,
+        calendar: calendar,
+        name: bill.name,
+        planned: bill.planned,
+        categoryId: bill.categoryId,
+        dueDay: bill.dueDay,
+      );
+    }
+    await settings.markSetUp();
+  });
+
   // Salary
 
   Future<void> setSalary(

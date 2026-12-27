@@ -1145,6 +1145,510 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Something is already saved for days after the new end of this month, so the start day cannot change now.'**
   String get monthStartLaterDays;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spendlight is locked'**
+  String get lockTitle;
+
+  /// No description provided for @enterPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN'**
+  String get enterPin;
+
+  /// No description provided for @useBiometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Use fingerprint or face'**
+  String get useBiometrics;
+
+  /// No description provided for @forgotPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot PIN?'**
+  String get forgotPin;
+
+  /// No description provided for @pinWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That PIN is not right'**
+  String get pinWrong;
+
+  /// No description provided for @unlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Spendlight'**
+  String get unlockReason;
+
+  /// No description provided for @lockBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone could not read your PIN. Use the phone\'s own screen lock to set a new one. Your data is safe.'**
+  String get lockBroken;
+
+  /// No description provided for @useScreenLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the phone\'s screen lock'**
+  String get useScreenLock;
+
+  /// No description provided for @resetReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Show that this is your phone, then choose a new PIN'**
+  String get resetReason;
+
+  /// No description provided for @noScreenLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN cannot be reset'**
+  String get noScreenLockTitle;
+
+  /// No description provided for @noScreenLockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no screen lock, so there is no other way to show that it is yours. You can keep trying, or erase everything and start again.'**
+  String get noScreenLockBody;
+
+  /// No description provided for @choosePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a 6-digit PIN'**
+  String get choosePin;
+
+  /// No description provided for @repeatPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter it once more'**
+  String get repeatPin;
+
+  /// No description provided for @pinsDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'The two PINs were different. Choose one again.'**
+  String get pinsDiffer;
+
+  /// No description provided for @pinEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'That PIN is easy to guess. Choose another one.'**
+  String get pinEasy;
+
+  /// No description provided for @appLock.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get appLock;
+
+  /// No description provided for @lockOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get lockOff;
+
+  /// No description provided for @lockOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get lockOn;
+
+  /// No description provided for @lockIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a PIN before showing your money. Your data is always encrypted, with or without a lock.'**
+  String get lockIntro;
+
+  /// No description provided for @setPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a PIN'**
+  String get setPin;
+
+  /// No description provided for @changePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get changePin;
+
+  /// No description provided for @turnOffLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off app lock'**
+  String get turnOffLock;
+
+  /// No description provided for @forgottenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If you forget the PIN, you can reset it with this phone\'s own screen lock.'**
+  String get forgottenNote;
+
+  /// No description provided for @noScreenLockNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no screen lock. If you forget the PIN, the only way in is to erase everything.'**
+  String get noScreenLockNote;
+
+  /// No description provided for @biometricsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN always works too'**
+  String get biometricsHint;
+
+  /// No description provided for @lockAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after leaving the app'**
+  String get lockAfter;
+
+  /// No description provided for @lockNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediately'**
+  String get lockNow;
+
+  /// No description provided for @lockMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'1 minute'**
+  String get lockMinute;
+
+  /// No description provided for @lockFive.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes'**
+  String get lockFive;
+
+  /// No description provided for @confirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN to continue'**
+  String get confirmTitle;
+
+  /// No description provided for @hideAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get hideAmounts;
+
+  /// No description provided for @hideAmountsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows dots instead of amounts'**
+  String get hideAmountsHint;
+
+  /// No description provided for @categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categories;
+
+  /// No description provided for @addCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get addCategory;
+
+  /// No description provided for @editCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get editCategory;
+
+  /// No description provided for @need.
+  ///
+  /// In en, this message translates to:
+  /// **'Need'**
+  String get need;
+
+  /// No description provided for @want.
+  ///
+  /// In en, this message translates to:
+  /// **'Want'**
+  String get want;
+
+  /// No description provided for @icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get icon;
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @unarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Use again'**
+  String get unarchive;
+
+  /// No description provided for @archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archived;
+
+  /// No description provided for @archivedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived categories keep their past expenses but are no longer offered.'**
+  String get archivedNote;
+
+  /// No description provided for @lastCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one category in use.'**
+  String get lastCategory;
+
+  /// No description provided for @moveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get moveUp;
+
+  /// No description provided for @moveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get moveDown;
+
+  /// No description provided for @deleteCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete category'**
+  String get deleteCategory;
+
+  /// No description provided for @erase.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything'**
+  String get erase;
+
+  /// No description provided for @eraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes all data from this phone'**
+  String get eraseHint;
+
+  /// No description provided for @eraseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything?'**
+  String get eraseTitle;
+
+  /// No description provided for @eraseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes every amount, expense, setting and your PIN from this phone. It cannot be undone, and there is no copy anywhere else.'**
+  String get eraseBody;
+
+  /// No description provided for @eraseWord.
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE'**
+  String get eraseWord;
+
+  /// No description provided for @eraseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not everything could be deleted. Try again.'**
+  String get eraseFailed;
+
+  /// No description provided for @setupSalaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you take home each month?'**
+  String get setupSalaryTitle;
+
+  /// No description provided for @setupSalaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate is fine. You can change it at any time.'**
+  String get setupSalaryBody;
+
+  /// No description provided for @setupBillsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you pay every month?'**
+  String get setupBillsTitle;
+
+  /// No description provided for @setupBillsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap what applies and enter the amount. Each new month starts with this list.'**
+  String get setupBillsBody;
+
+  /// No description provided for @setupLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it private'**
+  String get setupLockTitle;
+
+  /// No description provided for @setupStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get setupStart;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @setupAmountMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount, or tap the name again to remove it'**
+  String get setupAmountMissing;
+
+  /// No description provided for @billRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get billRent;
+
+  /// No description provided for @billHomeLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Home loan'**
+  String get billHomeLoan;
+
+  /// No description provided for @billElectricity.
+  ///
+  /// In en, this message translates to:
+  /// **'Electricity'**
+  String get billElectricity;
+
+  /// No description provided for @billWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get billWater;
+
+  /// No description provided for @billInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet'**
+  String get billInternet;
+
+  /// No description provided for @billPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get billPhone;
+
+  /// No description provided for @billInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get billInsurance;
+
+  /// No description provided for @billSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'School fees'**
+  String get billSchool;
+
+  /// No description provided for @billFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family support'**
+  String get billFamily;
+
+  /// No description provided for @billLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan'**
+  String get billLoan;
+
+  /// No description provided for @billSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get billSubscriptions;
+
+  /// No description provided for @billHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help at home'**
+  String get billHelp;
+
+  /// No description provided for @pinTriesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 try left before a pause} other{{count} tries left before a pause}}'**
+  String pinTriesLeft(int count);
+
+  /// No description provided for @pinWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait {time}.'**
+  String pinWait(String time);
+
+  /// No description provided for @pinProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{typed} of {total} digits entered'**
+  String pinProgress(int typed, int total);
+
+  /// No description provided for @categoryInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 expense uses it. Move it to:} other{{count} expenses use it. Move them to:}}'**
+  String categoryInUse(int count);
+
+  /// No description provided for @eraseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type {word} to confirm'**
+  String eraseType(String word);
+
+  /// No description provided for @setupStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String setupStep(int step, int total);
+
+  /// No description provided for @leftSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left to spend so far'**
+  String leftSoFar(String amount);
+
+  /// No description provided for @shortSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than your pay'**
+  String shortSoFar(String amount);
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

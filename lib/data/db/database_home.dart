@@ -19,6 +19,11 @@ final class DatabaseOpened extends OpenResult {
   final bool isNew;
 }
 
+/// The app is locked, so nothing was opened.
+final class DatabaseLocked extends OpenResult {
+  const DatabaseLocked();
+}
+
 enum UnreadableReason { keyMissing, keyUnavailable, damaged, newerVersion }
 
 /// The data is still on the phone, untouched, but could not be opened.
@@ -36,7 +41,7 @@ final class DatabaseUnreadable extends OpenResult {
 /// * Every database has its own key, named after the database. A key is never
 ///   reused or overwritten.
 /// * Keys are cleared only when there is no database file of any kind.
-final class DatabaseHome {
+class DatabaseHome {
   DatabaseHome(this.directory, this.vault);
 
   static const _active = 'finance_';
@@ -44,6 +49,19 @@ final class DatabaseHome {
 
   final Directory directory;
   final KeyVault vault;
+
+  /// Whether any data is on this phone, readable or not.
+  Future<bool> hasDatabase() async =>
+      await directory.exists() &&
+      ((await _files(_active)).isNotEmpty ||
+          (await _files(_setAside)).isNotEmpty);
+
+  /// Erases all data and every secret. The database must be closed. Files go
+  /// first: if this stops halfway, what is left is unreadable, not exposed.
+  Future<void> eraseEverything() async {
+    if (await directory.exists()) await directory.delete(recursive: true);
+    await vault.reset();
+  }
 
   Future<OpenResult> open() async {
     await directory.create(recursive: true);

@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
+import '../../data/stores/settings_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/money.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
+import '../../ui/keypad.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 
@@ -36,7 +38,29 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   @override
   void initState() {
     super.initState();
+    // Read now, because the app may be locked by the time it is needed.
+    _settings = ref.read(settingsStoreProvider);
+    _lifecycle = AppLifecycleListener(
+      onHide: _keepDraft,
+      onShow: () => WidgetsBinding.instance.addPostFrameCallback((_) {
+        // Gone when the app locked meanwhile. The draft is then still needed.
+        if (mounted) _settings.setEntryDraft(null);
+      }),
+    );
     _load();
+  }
+
+  late final SettingsStore _settings;
+  late final AppLifecycleListener _lifecycle;
+
+  /// Locking removes this sheet. A half-typed expense comes back afterwards.
+  void _keepDraft() {
+    if (_entry != null || _typed.isEmpty || isSaving) return;
+    _settings.setEntryDraft({
+      'typed': _typed,
+      'day': '$_day',
+      'note': _note.text,
+    });
   }
 
   Future<void> _load() async {
@@ -53,6 +77,14 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       _day = entry.day;
       _categoryId = entry.categoryId;
       _note.text = entry.note;
+    } else {
+      final draft = await _settings.takeEntryDraft();
+      if (!mounted) return;
+      if (draft != null) {
+        _typed = draft['typed']! as String;
+        _day = Day.parse(draft['day']! as String);
+        _note.text = draft['note']! as String;
+      }
     }
     setState(() => _ready = true);
   }
@@ -72,6 +104,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -265,7 +298,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
                 : null,
           ),
           const SizedBox(height: 8),
-          _Keypad(
+          Keypad(
             decimal: _exponent == 0 ? null : format.decimalSeparator,
             onPress: _press,
           ),
@@ -337,7 +370,10 @@ class _CategoryGrid extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          categoryIcon(category.builtIn),
+                          categoryIcon(
+                            icon: category.icon,
+                            builtIn: category.builtIn,
+                          ),
                           size: 22,
                           color: onTap == null ? palette.muted : palette.ink,
                         ),
@@ -366,57 +402,6 @@ class _CategoryGrid extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _Keypad extends StatelessWidget {
-  const _Keypad({required this.decimal, required this.onPress});
-
-  final String? decimal;
-  final ValueChanged<String> onPress;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.headlineSmall;
-    Widget key(String value, Widget child) => Expanded(
-      child: InkWell(
-        onTap: () => onPress(value),
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 52),
-          alignment: Alignment.center,
-          child: child,
-        ),
-      ),
-    );
-
-    return Column(
-      children: [
-        for (final row in ['123', '456', '789'])
-          Row(
-            children: [
-              for (final digit in row.split(''))
-                key(digit, Text(digit, style: style)),
-            ],
-          ),
-        Row(
-          children: [
-            if (decimal case final sign?)
-              key('.', Text(sign, style: style))
-            else
-              const Spacer(),
-            key('0', Text('0', style: style)),
-            key(
-              '<',
-              Icon(
-                Icons.backspace_outlined,
-                semanticLabel: Texts.of(context).eraseDigit,
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

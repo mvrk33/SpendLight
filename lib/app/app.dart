@@ -7,6 +7,11 @@ import '../data/stores/settings_store.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/palette.dart';
 import '../ui/theme.dart';
+import '../features/erase/erase_screen.dart';
+import '../features/lock/lock_screen.dart';
+import '../features/setup/setup_screen.dart';
+import '../state/lock.dart';
+import 'privacy_cover.dart';
 import 'recovery_screen.dart';
 import 'router.dart';
 
@@ -28,8 +33,16 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
 
   @override
   Widget build(BuildContext context) {
+    // After everything was erased, the first page is the right one again.
+    ref.listen(needsSetupProvider, (_, needsSetup) {
+      if (needsSetup.value ?? false) _router.go('/month');
+    });
     final opened = ref.watch(openResultProvider);
     final result = opened.value;
+    final lock = ref.watch(lockProvider).value;
+    final needsSetup = result is DatabaseOpened
+        ? ref.watch(needsSetupProvider).value
+        : null;
     final choice = result is DatabaseOpened
         ? ref.watch(themeChoiceProvider).value ?? ThemeChoice.system
         : ThemeChoice.system;
@@ -51,23 +64,44 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
       routerConfig: _router,
       // The gate sits above every page, so no link or restored page can show
       // anything before the database is open.
-      builder: (context, page) {
-        if (opened.isLoading) return const Scaffold();
-        return switch (result) {
-          DatabaseOpened() => page!,
-          DatabaseUnreadable(:final reason) => _overlay(
-            RecoveryScreen(reason: reason),
-          ),
-          null => _overlay(
-            const RecoveryScreen(reason: UnreadableReason.keyUnavailable),
-          ),
-        };
-      },
+      builder: (context, page) =>
+          PrivacyCover(child: _gate(page!, lock, opened, needsSetup)),
     );
+  }
+
+  Widget _gate(
+    Widget page,
+    AppLockState? lock,
+    AsyncValue<OpenResult> opened,
+    bool? needsSetup,
+  ) {
+    if (lock?.isLocked ?? false) {
+      return _overlay(const LockScreen(eraseScreen: EraseScreen()));
+    }
+    if (opened.isLoading) return const Scaffold();
+    return switch (opened.value) {
+      DatabaseOpened() => switch (needsSetup) {
+        true => _overlay(const SetupScreen()),
+        false => page,
+        null => const Scaffold(),
+      },
+      DatabaseLocked() => const Scaffold(),
+      DatabaseUnreadable(:final reason) => _overlay(
+        RecoveryScreen(reason: reason),
+      ),
+      null => _overlay(
+        const RecoveryScreen(reason: UnreadableReason.keyUnavailable),
+      ),
+    };
   }
 
   /// Dialogs need a navigator, and the router's own is not shown here.
   Widget _overlay(Widget screen) => Navigator(
+    // A new one for each screen, or the first would stay on show.
+    key: ValueKey((
+      screen.runtimeType,
+      screen is RecoveryScreen ? screen.reason : null,
+    )),
     onGenerateRoute: (_) =>
         MaterialPageRoute<void>(builder: (context) => screen),
   );

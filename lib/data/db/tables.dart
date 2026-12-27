@@ -50,6 +50,9 @@ class Categories extends Table with Tracked {
 
   /// Names the translation and the icon of a built-in category.
   TextColumn get builtIn => text().nullable()();
+
+  /// Names the icon when it differs from the built-in one.
+  TextColumn get icon => text().nullable()();
   TextColumn get bucket => textEnum<Bucket>()();
   IntColumn get sortOrder => integer()();
   IntColumn get archivedAt => integer().nullable()();

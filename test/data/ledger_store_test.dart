@@ -163,7 +163,7 @@ void main() {
       hasLength(builtInCategories.length),
     );
     final version = await old.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.single, 4);
+    expect(version.data.values.single, 5);
     await old.close();
   });
 }

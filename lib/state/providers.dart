@@ -13,8 +13,10 @@ import '../ui/money_format.dart';
 import '../data/db/app_database.dart';
 import '../data/db/database_home.dart';
 import '../data/security/key_vault.dart';
+import '../data/stores/category_store.dart';
 import '../data/stores/ledger_store.dart';
 import '../data/stores/settings_store.dart';
+import 'lock.dart';
 
 final keyVaultProvider = Provider<KeyVault>((ref) => const PlatformKeyVault());
 
@@ -35,6 +37,11 @@ final openResultProvider =
 class OpenResultNotifier extends AsyncNotifier<OpenResult> {
   @override
   Future<OpenResult> build() async {
+    // Locking rebuilds this, which closes the database.
+    final isLocked = await ref.watch(
+      lockProvider.selectAsync((lock) => lock.isLocked),
+    );
+    if (isLocked) return const DatabaseLocked();
     final home = await ref.watch(databaseHomeProvider.future);
     return _keep(await home.open());
   }
@@ -48,8 +55,26 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
     });
   }
 
+  /// Erases everything on this phone, including the lock. Only after the user
+  /// has confirmed it and shown who they are.
+  Future<void> eraseEverything() async {
+    final home = await ref.read(databaseHomeProvider.future);
+    await _close?.call();
+    await home.eraseEverything();
+    ref
+      ..invalidate(lockProvider)
+      ..invalidateSelf();
+  }
+
+  Future<void> Function()? _close;
+
   OpenResult _keep(OpenResult result) {
-    if (result is DatabaseOpened) ref.onDispose(result.database.close);
+    if (result is DatabaseOpened) {
+      Future<void>? closing;
+      Future<void> close() => closing ??= result.database.close();
+      _close = close;
+      ref.onDispose(close);
+    }
     return result;
   }
 }
@@ -121,8 +146,39 @@ final moneyFormatProvider = Provider<MoneyFormat>((ref) {
   return MoneyFormat(
     ref.watch(chosenCurrencyProvider).value ?? currencyFor(locale),
     locale,
+    isHidden: ref.watch(hideAmountsProvider).value ?? false,
   );
 });
+
+final hideAmountsProvider = StreamProvider<bool>(
+  (ref) => ref.watch(settingsStoreProvider).watchHideAmounts(),
+);
+
+final categoryStoreProvider = Provider(
+  (ref) => CategoryStore(ref.watch(databaseProvider)),
+);
+
+/// Every category, including archived ones.
+final allCategoriesProvider = StreamProvider<List<CategoryRow>>(
+  (ref) => ref.watch(categoryStoreProvider).watchAll(),
+);
+
+/// Whether the first-run questions still have to be asked.
+final needsSetupProvider = AsyncNotifierProvider<NeedsSetupNotifier, bool>(
+  NeedsSetupNotifier.new,
+);
+
+class NeedsSetupNotifier extends AsyncNotifier<bool> {
+  @override
+  Future<bool> build() async {
+    final settings = ref.watch(settingsStoreProvider);
+    if (await settings.isSetUp()) return false;
+    // Data from before there was a first run.
+    return !await ref.watch(ledgerStoreProvider).watchHasAmounts().first;
+  }
+
+  void done() => state = const AsyncData(false);
+}
 
 /// True once an amount exists, after which the currency cannot change.
 final hasAmountsProvider = StreamProvider<bool>(

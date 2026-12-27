@@ -60,6 +60,8 @@ tasks.matching { it.name.startsWith("connected") && it.name.endsWith("AndroidTes
 }
 
 dependencies {
+    // The fingerprint prompt on older Android versions needs this theme.
+    implementation("androidx.appcompat:appcompat:1.7.1")
     // Flutter's integration_test plugin fixes the runner at 1.3.0.
     androidTestImplementation("androidx.test:runner:1.3.0")
 }

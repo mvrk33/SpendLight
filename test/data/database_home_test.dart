@@ -177,4 +177,15 @@ void main() {
     expect(result.reason, UnreadableReason.damaged);
     expect('${result.error}'.contains(key.substring(0, 16)), isFalse);
   });
+
+  test('erasing leaves no file and no secret', () async {
+    await createWithSecret();
+    vault.secrets['lock'] = Uint8List(4);
+    expect(await home.hasDatabase(), isTrue);
+    await home.eraseEverything();
+    expect(folder.existsSync(), isFalse);
+    expect(vault.secrets, isEmpty);
+    expect(await home.hasDatabase(), isFalse);
+    expect(await readSecret(await home.open()), isNull);
+  });
 }

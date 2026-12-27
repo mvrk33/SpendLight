@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,8 +8,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/app/app.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/security/app_lock.dart';
+import 'package:spendlight/data/security/device_auth.dart';
+import 'package:spendlight/data/security/key_vault.dart';
+import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/state/providers.dart';
+
+import '../data/memory_key_vault.dart';
 
 /// Day 12 of a 30-day month, as in the plan's example.
 final testToday = Day(2027, 4, 12);
@@ -19,18 +28,79 @@ AppDatabase memoryDatabase() => AppDatabase(
 class FakeOpen extends OpenResultNotifier {
   FakeOpen(this.result);
 
-  final OpenResult result;
+  OpenResult result;
   int freshStarts = 0;
+  int erasures = 0;
 
   @override
-  Future<OpenResult> build() async => result;
+  Future<OpenResult> build() async {
+    final isLocked = await ref.watch(
+      lockProvider.selectAsync((lock) => lock.isLocked),
+    );
+    return isLocked ? const DatabaseLocked() : result;
+  }
 
   @override
   Future<void> startFresh() async {
     freshStarts++;
-    state = AsyncData(DatabaseOpened(memoryDatabase(), isNew: true));
+    result = await openedDatabase();
+    state = AsyncData(result);
+  }
+
+  @override
+  Future<void> eraseEverything() async {
+    erasures++;
+    result = DatabaseOpened(memoryDatabase(), isNew: true);
+    await ref.read(keyVaultProvider).reset();
+    ref
+      ..invalidate(lockProvider)
+      ..invalidateSelf();
   }
 }
+
+/// A database whose first-run questions are done, unless [isSetUp] is false.
+Future<DatabaseOpened> openedDatabase({
+  AppDatabase? database,
+  bool isSetUp = true,
+}) async {
+  final db = database ?? memoryDatabase();
+  if (isSetUp) await SettingsStore(db).markSetUp();
+  return DatabaseOpened(db, isNew: false);
+}
+
+class FakeHome implements DatabaseHome {
+  @override
+  Future<bool> hasDatabase() async => true;
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class FakeDevice implements DeviceAuth {
+  bool biometrics = false;
+  bool screenLock = true;
+  DeviceAuthResult answer = DeviceAuthResult.cancelled;
+  final asked = <bool>[];
+
+  @override
+  Future<bool> hasBiometrics() async => biometrics;
+
+  @override
+  Future<bool> hasScreenLock() async => screenLock;
+
+  @override
+  Future<DeviceAuthResult> ask(
+    String reason, {
+    required bool biometricOnly,
+  }) async {
+    asked.add(biometricOnly);
+    return answer;
+  }
+}
+
+/// The real rules with a hash that is quick enough for tests.
+AppLock quickLock(KeyVault vault) =>
+    AppLock(vault, hasher: (pin, salt) async => utf8.encode('$pin$salt'));
 
 class FixedToday extends TodayNotifier {
   @override
@@ -43,6 +113,9 @@ Future<FakeOpen> pumpApp(
   double textScale = 1,
   Brightness brightness = Brightness.light,
   Locale locale = const Locale('en', 'IN'),
+  KeyVault? vault,
+  FakeDevice? device,
+  bool isSetUp = true,
 }) async {
   tester.platformDispatcher
     ..textScaleFactorTestValue = textScale
@@ -53,12 +126,20 @@ Future<FakeOpen> pumpApp(
     ..devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
 
+  if (result is DatabaseOpened && isSetUp) {
+    await SettingsStore(result.database).markSetUp();
+  }
+  final secrets = vault ?? MemoryKeyVault();
   final open = FakeOpen(result);
   await tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
       overrides: [
         openResultProvider.overrideWith(() => open),
+        databaseHomeProvider.overrideWith((ref) async => FakeHome()),
+        keyVaultProvider.overrideWithValue(secrets),
+        appLockProvider.overrideWithValue(quickLock(secrets)),
+        deviceAuthProvider.overrideWithValue(device ?? FakeDevice()),
         todayProvider.overrideWith(FixedToday.new),
         deviceLocaleProvider.overrideWithValue(locale),
       ],
@@ -73,4 +154,33 @@ Future<void> expectAccessible(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   await expectLater(tester, meetsGuideline(textContrastGuideline));
+}
+
+/// Sends the app to the background.
+void leaveApp(WidgetTester tester) {
+  for (final state in [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+  ]) {
+    tester.binding.handleAppLifecycleStateChanged(state);
+  }
+}
+
+void returnToApp(WidgetTester tester) {
+  for (final state in [
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    tester.binding.handleAppLifecycleStateChanged(state);
+  }
+}
+
+Future<void> typePin(WidgetTester tester, String pin) async {
+  for (final digit in pin.split('')) {
+    await tester.tap(find.widgetWithText(InkWell, digit));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
 }

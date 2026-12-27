@@ -3,8 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/bills/bill_sheet.dart';
 import '../features/bills/bills_screen.dart';
+import '../features/categories/categories_screen.dart';
+import '../features/categories/category_sheet.dart';
 import '../features/entry/entry_sheet.dart';
+import '../features/erase/erase_screen.dart';
 import '../features/insights/insights_screen.dart';
+import '../features/lock/confirm_screen.dart';
+import '../features/lock/lock_settings_screen.dart';
 import '../features/month/breakdown_sheet.dart';
 import '../features/month/carry_sheet.dart';
 import '../features/month/income_sheet.dart';
@@ -34,6 +39,21 @@ GoRouter createRouter() => GoRouter(
       builder: (context, state) => const SettingsScreen(),
     ),
     GoRoute(path: '/bills', builder: (context, state) => const BillsScreen()),
+    GoRoute(
+      path: '/confirm',
+      builder: (context, state) => const ConfirmScreen(),
+    ),
+    GoRoute(
+      path: '/settings/lock',
+      builder: (context, state) => const LockSettingsScreen(),
+    ),
+    GoRoute(path: '/erase', builder: (context, state) => const EraseScreen()),
+    GoRoute(
+      path: '/categories',
+      builder: (context, state) => const CategoriesScreen(),
+    ),
+    _sheet('/categories/new', (_) => const CategorySheet()),
+    _sheet('/categories/item/:id', (id) => CategorySheet(categoryId: id)),
     GoRoute(
       path: '/new-month',
       builder: (context, state) => const NewMonthScreen(),

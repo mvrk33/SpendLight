@@ -7,10 +7,14 @@ import '../domain/money.dart';
 
 /// Shows and reads amounts the way people in the phone's region write them.
 class MoneyFormat {
-  MoneyFormat._(this.currency, this._numbers, this._template)
-    : exponent = currencyExponent(currency);
+  MoneyFormat._(
+    this.currency,
+    this._numbers,
+    this._template, {
+    required this.isHidden,
+  }) : exponent = currencyExponent(currency);
 
-  factory MoneyFormat(String currency, Locale locale) {
+  factory MoneyFormat(String currency, Locale locale, {bool isHidden = false}) {
     var name = Intl.canonicalizedLocale(locale.toLanguageTag());
     // English phones in India are often set to US English, but people still
     // expect 1,00,000 for rupees.
@@ -27,11 +31,14 @@ class MoneyFormat {
       name: currency,
       decimalDigits: 0,
     ).format(0);
-    return MoneyFormat._(currency, numbers, template);
+    return MoneyFormat._(currency, numbers, template, isHidden: isHidden);
   }
 
   final String currency;
   final int exponent;
+
+  /// Shows dots instead of amounts. Fields being edited still show them.
+  final bool isHidden;
   final NumberFormat _numbers;
   final String _template;
 
@@ -40,6 +47,7 @@ class MoneyFormat {
 
   /// With the currency sign. Decimals are left out when they are all zero.
   String call(int minor) {
+    if (isHidden) return '\u2022\u2022\u2022\u2022';
     final text = _template.replaceFirst(
       _symbols.ZERO_DIGIT,
       plain(minor.abs()),

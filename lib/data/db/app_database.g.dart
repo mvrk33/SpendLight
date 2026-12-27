@@ -281,6 +281,15 @@ class $CategoriesTable extends Categories
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _iconMeta = const VerificationMeta('icon');
+  @override
+  late final GeneratedColumn<String> icon = GeneratedColumn<String>(
+    'icon',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<Bucket, String> bucket =
       GeneratedColumn<String>(
@@ -320,6 +329,7 @@ class $CategoriesTable extends Categories
     id,
     name,
     builtIn,
+    icon,
     bucket,
     sortOrder,
     archivedAt,
@@ -371,6 +381,12 @@ class $CategoriesTable extends Categories
         builtIn.isAcceptableOrUnknown(data['built_in']!, _builtInMeta),
       );
     }
+    if (data.containsKey('icon')) {
+      context.handle(
+        _iconMeta,
+        icon.isAcceptableOrUnknown(data['icon']!, _iconMeta),
+      );
+    }
     if (data.containsKey('sort_order')) {
       context.handle(
         _sortOrderMeta,
@@ -418,6 +434,10 @@ class $CategoriesTable extends Categories
         DriftSqlType.string,
         data['${effectivePrefix}built_in'],
       ),
+      icon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon'],
+      ),
       bucket: $CategoriesTable.$converterbucket.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -457,6 +477,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
 
   /// Names the translation and the icon of a built-in category.
   final String? builtIn;
+
+  /// Names the icon when it differs from the built-in one.
+  final String? icon;
   final Bucket bucket;
   final int sortOrder;
   final int? archivedAt;
@@ -467,6 +490,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     required this.id,
     this.name,
     this.builtIn,
+    this.icon,
     required this.bucket,
     required this.sortOrder,
     this.archivedAt,
@@ -485,6 +509,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     }
     if (!nullToAbsent || builtIn != null) {
       map['built_in'] = Variable<String>(builtIn);
+    }
+    if (!nullToAbsent || icon != null) {
+      map['icon'] = Variable<String>(icon);
     }
     {
       map['bucket'] = Variable<String>(
@@ -510,6 +537,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       builtIn: builtIn == null && nullToAbsent
           ? const Value.absent()
           : Value(builtIn),
+      icon: icon == null && nullToAbsent ? const Value.absent() : Value(icon),
       bucket: Value(bucket),
       sortOrder: Value(sortOrder),
       archivedAt: archivedAt == null && nullToAbsent
@@ -530,6 +558,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String?>(json['name']),
       builtIn: serializer.fromJson<String?>(json['builtIn']),
+      icon: serializer.fromJson<String?>(json['icon']),
       bucket: $CategoriesTable.$converterbucket.fromJson(
         serializer.fromJson<String>(json['bucket']),
       ),
@@ -547,6 +576,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String?>(name),
       'builtIn': serializer.toJson<String?>(builtIn),
+      'icon': serializer.toJson<String?>(icon),
       'bucket': serializer.toJson<String>(
         $CategoriesTable.$converterbucket.toJson(bucket),
       ),
@@ -562,6 +592,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     String? id,
     Value<String?> name = const Value.absent(),
     Value<String?> builtIn = const Value.absent(),
+    Value<String?> icon = const Value.absent(),
     Bucket? bucket,
     int? sortOrder,
     Value<int?> archivedAt = const Value.absent(),
@@ -572,6 +603,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     id: id ?? this.id,
     name: name.present ? name.value : this.name,
     builtIn: builtIn.present ? builtIn.value : this.builtIn,
+    icon: icon.present ? icon.value : this.icon,
     bucket: bucket ?? this.bucket,
     sortOrder: sortOrder ?? this.sortOrder,
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
@@ -584,6 +616,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       builtIn: data.builtIn.present ? data.builtIn.value : this.builtIn,
+      icon: data.icon.present ? data.icon.value : this.icon,
       bucket: data.bucket.present ? data.bucket.value : this.bucket,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       archivedAt: data.archivedAt.present
@@ -601,6 +634,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('builtIn: $builtIn, ')
+          ..write('icon: $icon, ')
           ..write('bucket: $bucket, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('archivedAt: $archivedAt')
@@ -616,6 +650,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     id,
     name,
     builtIn,
+    icon,
     bucket,
     sortOrder,
     archivedAt,
@@ -630,6 +665,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
           other.id == this.id &&
           other.name == this.name &&
           other.builtIn == this.builtIn &&
+          other.icon == this.icon &&
           other.bucket == this.bucket &&
           other.sortOrder == this.sortOrder &&
           other.archivedAt == this.archivedAt);
@@ -642,6 +678,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
   final Value<String> id;
   final Value<String?> name;
   final Value<String?> builtIn;
+  final Value<String?> icon;
   final Value<Bucket> bucket;
   final Value<int> sortOrder;
   final Value<int?> archivedAt;
@@ -653,6 +690,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.builtIn = const Value.absent(),
+    this.icon = const Value.absent(),
     this.bucket = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.archivedAt = const Value.absent(),
@@ -665,6 +703,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     required String id,
     this.name = const Value.absent(),
     this.builtIn = const Value.absent(),
+    this.icon = const Value.absent(),
     required Bucket bucket,
     required int sortOrder,
     this.archivedAt = const Value.absent(),
@@ -679,6 +718,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? builtIn,
+    Expression<String>? icon,
     Expression<String>? bucket,
     Expression<int>? sortOrder,
     Expression<int>? archivedAt,
@@ -691,6 +731,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (builtIn != null) 'built_in': builtIn,
+      if (icon != null) 'icon': icon,
       if (bucket != null) 'bucket': bucket,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (archivedAt != null) 'archived_at': archivedAt,
@@ -705,6 +746,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     Value<String>? id,
     Value<String?>? name,
     Value<String?>? builtIn,
+    Value<String?>? icon,
     Value<Bucket>? bucket,
     Value<int>? sortOrder,
     Value<int?>? archivedAt,
@@ -717,6 +759,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
       id: id ?? this.id,
       name: name ?? this.name,
       builtIn: builtIn ?? this.builtIn,
+      icon: icon ?? this.icon,
       bucket: bucket ?? this.bucket,
       sortOrder: sortOrder ?? this.sortOrder,
       archivedAt: archivedAt ?? this.archivedAt,
@@ -745,6 +788,9 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     if (builtIn.present) {
       map['built_in'] = Variable<String>(builtIn.value);
     }
+    if (icon.present) {
+      map['icon'] = Variable<String>(icon.value);
+    }
     if (bucket.present) {
       map['bucket'] = Variable<String>(
         $CategoriesTable.$converterbucket.toSql(bucket.value),
@@ -771,6 +817,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('builtIn: $builtIn, ')
+          ..write('icon: $icon, ')
           ..write('bucket: $bucket, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('archivedAt: $archivedAt, ')
@@ -3858,6 +3905,7 @@ typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   required String id,
   Value<String?> name,
   Value<String?> builtIn,
+  Value<String?> icon,
   required Bucket bucket,
   required int sortOrder,
   Value<int?> archivedAt,
@@ -3870,6 +3918,7 @@ typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<String> id,
   Value<String?> name,
   Value<String?> builtIn,
+  Value<String?> icon,
   Value<Bucket> bucket,
   Value<int> sortOrder,
   Value<int?> archivedAt,
@@ -3954,6 +4003,11 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<String> get builtIn => $composableBuilder(
     column: $table.builtIn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get icon => $composableBuilder(
+    column: $table.icon,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4063,6 +4117,11 @@ class $$CategoriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get icon => $composableBuilder(
+    column: $table.icon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get bucket => $composableBuilder(
     column: $table.bucket,
     builder: (column) => ColumnOrderings(column),
@@ -4105,6 +4164,9 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<String> get builtIn =>
       $composableBuilder(column: $table.builtIn, builder: (column) => column);
+
+  GeneratedColumn<String> get icon =>
+      $composableBuilder(column: $table.icon, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<Bucket, String> get bucket =>
       $composableBuilder(column: $table.bucket, builder: (column) => column);
@@ -4202,6 +4264,7 @@ class $$CategoriesTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String?> name = const Value.absent(),
                 Value<String?> builtIn = const Value.absent(),
+                Value<String?> icon = const Value.absent(),
                 Value<Bucket> bucket = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<int?> archivedAt = const Value.absent(),
@@ -4213,6 +4276,7 @@ class $$CategoriesTableTableManager
                 id: id,
                 name: name,
                 builtIn: builtIn,
+                icon: icon,
                 bucket: bucket,
                 sortOrder: sortOrder,
                 archivedAt: archivedAt,
@@ -4226,6 +4290,7 @@ class $$CategoriesTableTableManager
                 required String id,
                 Value<String?> name = const Value.absent(),
                 Value<String?> builtIn = const Value.absent(),
+                Value<String?> icon = const Value.absent(),
                 required Bucket bucket,
                 required int sortOrder,
                 Value<int?> archivedAt = const Value.absent(),
@@ -4237,6 +4302,7 @@ class $$CategoriesTableTableManager
                 id: id,
                 name: name,
                 builtIn: builtIn,
+                icon: icon,
                 bucket: bucket,
                 sortOrder: sortOrder,
                 archivedAt: archivedAt,

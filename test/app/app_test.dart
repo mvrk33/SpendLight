@@ -23,15 +23,14 @@ void main() {
     await pumpApp(tester, result);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('True black'), 200);
     await tester.tap(find.text('True black'));
     await tester.pumpAndSettle();
 
     final scaffold = tester.element(find.text('True black'));
     expect(Theme.of(scaffold).scaffoldBackgroundColor, const Color(0xFF000000));
-    final row = await result.database
-        .select(result.database.settings)
-        .getSingle();
-    expect((row.key, row.value), ('theme', '"black"'));
+    final rows = await result.database.select(result.database.settings).get();
+    expect(rows.singleWhere((r) => r.key == 'theme').value, '"black"');
   });
 
   testWidgets('data that cannot be opened is explained, never replaced', (

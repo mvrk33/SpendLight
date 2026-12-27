@@ -12,6 +12,9 @@ class SettingsStore {
   static const _theme = 'theme';
   static const _currency = 'currency';
   static const _monthStarts = 'monthStarts';
+  static const _hideAmounts = 'hideAmounts';
+  static const _setUp = 'setUp';
+  static const _entryDraft = 'entryDraft';
 
   final AppDatabase _db;
 
@@ -32,6 +35,34 @@ class SettingsStore {
 
   Future<void> setCalendar(MonthCalendar calendar) =>
       _write(_monthStarts, calendar.toStored());
+
+  Stream<bool> watchHideAmounts() =>
+      _watch(_hideAmounts).map((value) => value == true);
+
+  Future<void> setHideAmounts(bool hide) => _write(_hideAmounts, hide);
+
+  Future<bool> isSetUp() async => await _read(_setUp) == true;
+
+  Future<void> markSetUp() => _write(_setUp, true);
+
+  /// An expense that was being typed when the app went away. Null clears it.
+  Future<void> setEntryDraft(Map<String, Object?>? draft) =>
+      _write(_entryDraft, draft);
+
+  /// Reads the draft and forgets it, so it is offered only once.
+  Future<Map<String, Object?>?> takeEntryDraft() async {
+    final draft = await _read(_entryDraft);
+    if (draft == null) return null;
+    await setEntryDraft(null);
+    return draft as Map<String, Object?>;
+  }
+
+  Future<Object?> _read(String key) async {
+    final row = await (_db.select(
+      _db.settings,
+    )..where((row) => row.key.equals(key))).getSingleOrNull();
+    return row == null ? null : jsonDecode(row.value);
+  }
 
   Stream<Object?> _watch(String key) =>
       (_db.select(_db.settings)..where((row) => row.key.equals(key)))

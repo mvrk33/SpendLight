@@ -521,5 +521,151 @@
       }
     }
   },
-  "monthStartLaterDays": "Something is already saved for days after the new end of this month, so the start day cannot change now."
+  "monthStartLaterDays": "Something is already saved for days after the new end of this month, so the start day cannot change now.",
+  "next": "Next",
+  "back": "Back",
+  "skip": "Skip",
+  "done": "Done",
+  "lockTitle": "Spendlight is locked",
+  "enterPin": "Enter your PIN",
+  "useBiometrics": "Use fingerprint or face",
+  "forgotPin": "Forgot PIN?",
+  "pinWrong": "That PIN is not right",
+  "unlockReason": "Unlock Spendlight",
+  "lockBroken": "The phone could not read your PIN. Use the phone's own screen lock to set a new one. Your data is safe.",
+  "useScreenLock": "Use the phone's screen lock",
+  "resetReason": "Show that this is your phone, then choose a new PIN",
+  "noScreenLockTitle": "The PIN cannot be reset",
+  "noScreenLockBody": "This phone has no screen lock, so there is no other way to show that it is yours. You can keep trying, or erase everything and start again.",
+  "choosePin": "Choose a 6-digit PIN",
+  "repeatPin": "Enter it once more",
+  "pinsDiffer": "The two PINs were different. Choose one again.",
+  "pinEasy": "That PIN is easy to guess. Choose another one.",
+  "appLock": "App lock",
+  "lockOff": "Off",
+  "lockOn": "On",
+  "lockIntro": "Ask for a PIN before showing your money. Your data is always encrypted, with or without a lock.",
+  "setPin": "Set a PIN",
+  "changePin": "Change PIN",
+  "turnOffLock": "Turn off app lock",
+  "forgottenNote": "If you forget the PIN, you can reset it with this phone's own screen lock.",
+  "noScreenLockNote": "This phone has no screen lock. If you forget the PIN, the only way in is to erase everything.",
+  "biometricsHint": "The PIN always works too",
+  "lockAfter": "Lock after leaving the app",
+  "lockNow": "Immediately",
+  "lockMinute": "1 minute",
+  "lockFive": "5 minutes",
+  "confirmTitle": "Enter your PIN to continue",
+  "hideAmounts": "Hide amounts",
+  "hideAmountsHint": "Shows dots instead of amounts",
+  "categories": "Categories",
+  "addCategory": "Add category",
+  "editCategory": "Edit category",
+  "need": "Need",
+  "want": "Want",
+  "icon": "Icon",
+  "archive": "Archive",
+  "unarchive": "Use again",
+  "archived": "Archived",
+  "archivedNote": "Archived categories keep their past expenses but are no longer offered.",
+  "lastCategory": "Keep at least one category in use.",
+  "moveUp": "Move up",
+  "moveDown": "Move down",
+  "deleteCategory": "Delete category",
+  "erase": "Delete everything",
+  "eraseHint": "Removes all data from this phone",
+  "eraseTitle": "Delete everything?",
+  "eraseBody": "This removes every amount, expense, setting and your PIN from this phone. It cannot be undone, and there is no copy anywhere else.",
+  "eraseWord": "DELETE",
+  "eraseFailed": "Not everything could be deleted. Try again.",
+  "setupSalaryTitle": "What do you take home each month?",
+  "setupSalaryBody": "An estimate is fine. You can change it at any time.",
+  "setupBillsTitle": "What do you pay every month?",
+  "setupBillsBody": "Tap what applies and enter the amount. Each new month starts with this list.",
+  "setupLockTitle": "Keep it private",
+  "setupStart": "Start",
+  "notNow": "Not now",
+  "setupAmountMissing": "Enter the amount, or tap the name again to remove it",
+  "billRent": "Rent",
+  "billHomeLoan": "Home loan",
+  "billElectricity": "Electricity",
+  "billWater": "Water",
+  "billInternet": "Internet",
+  "billPhone": "Phone",
+  "billInsurance": "Insurance",
+  "billSchool": "School fees",
+  "billFamily": "Family support",
+  "billLoan": "Loan",
+  "billSubscriptions": "Subscriptions",
+  "billHelp": "Help at home",
+  "pinTriesLeft": "{count, plural, =1{1 try left before a pause} other{{count} tries left before a pause}}",
+  "@pinTriesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pinWait": "Too many tries. Wait {time}.",
+  "@pinWait": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pinProgress": "{typed} of {total} digits entered",
+  "@pinProgress": {
+    "placeholders": {
+      "typed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryInUse": "{count, plural, =1{1 expense uses it. Move it to:} other{{count} expenses use it. Move them to:}}",
+  "@categoryInUse": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eraseType": "Type {word} to confirm",
+  "@eraseType": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "setupStep": "Step {step} of {total}",
+  "@setupStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "leftSoFar": "{amount} left to spend so far",
+  "@leftSoFar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shortSoFar": "{amount} more than your pay",
+  "@shortSoFar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

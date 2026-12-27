@@ -542,7 +542,7 @@ class _EntryTile extends StatelessWidget {
     return ListTile(
       onTap: () => context.push('/entry/${entry.id}'),
       leading: Icon(
-        categoryIcon(category?.builtIn),
+        categoryIcon(icon: category?.icon, builtIn: category?.builtIn),
         color: Palette.of(context).muted,
       ),
       title: Text(

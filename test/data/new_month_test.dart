@@ -249,6 +249,7 @@ void main() {
     ]) {
       await first.customStatement('ALTER TABLE $table DROP COLUMN $column');
     }
+    await first.customStatement('ALTER TABLE categories DROP COLUMN icon');
     await first.customStatement('PRAGMA user_version = 2');
     await first.close();
 
@@ -276,6 +277,7 @@ void main() {
       'ALTER TABLE fixed_series DROP COLUMN last_day',
       'ALTER TABLE fixed_series ADD COLUMN last_month TEXT',
       "UPDATE fixed_series SET last_month = '2027-06'",
+      'ALTER TABLE categories DROP COLUMN icon',
       'PRAGMA user_version = 3',
     ]) {
       await first.customStatement(statement);

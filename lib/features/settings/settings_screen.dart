@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../state/lock.dart';
 import '../../state/providers.dart';
 import '../../data/stores/settings_store.dart';
 import '../../domain/calendar.dart';
@@ -12,6 +13,19 @@ String startDayName(Texts texts, StartDay day) =>
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
+
+  /// Asks for the PIN first when there is one.
+  Future<void> _afterConfirming(
+    BuildContext context,
+    WidgetRef ref,
+    String path,
+  ) async {
+    if (ref.read(lockProvider).value?.hasLock ?? false) {
+      final isOwner = await context.push<bool>('/confirm') ?? false;
+      if (!isOwner) return;
+    }
+    if (context.mounted) await context.push(path);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,6 +47,29 @@ class SettingsScreen extends ConsumerWidget {
               style: styles.labelMedium,
             ),
             trailing: const Icon(Icons.chevron_right),
+          ),
+          ListTile(
+            onTap: () => context.push('/categories'),
+            title: Text(texts.categories, style: styles.bodyLarge),
+            trailing: const Icon(Icons.chevron_right),
+          ),
+          const Divider(),
+          ListTile(
+            onTap: () => _afterConfirming(context, ref, '/settings/lock'),
+            title: Text(texts.appLock, style: styles.bodyLarge),
+            subtitle: Text(
+              (ref.watch(lockProvider).value?.hasLock ?? false)
+                  ? texts.lockOn
+                  : texts.lockOff,
+              style: styles.labelMedium,
+            ),
+            trailing: const Icon(Icons.chevron_right),
+          ),
+          SwitchListTile(
+            value: ref.watch(hideAmountsProvider).value ?? false,
+            onChanged: ref.read(settingsStoreProvider).setHideAmounts,
+            title: Text(texts.hideAmounts, style: styles.bodyLarge),
+            subtitle: Text(texts.hideAmountsHint, style: styles.labelMedium),
           ),
           const Divider(),
           Padding(
@@ -69,6 +106,17 @@ class SettingsScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: Text(texts.privacyNote, style: styles.bodyMedium),
           ),
+          ListTile(
+            onTap: () => _afterConfirming(context, ref, '/erase'),
+            title: Text(
+              texts.erase,
+              style: styles.bodyLarge!.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+            subtitle: Text(texts.eraseHint, style: styles.labelMedium),
+          ),
+          const SizedBox(height: 16),
         ],
       ),
     );

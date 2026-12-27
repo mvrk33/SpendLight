@@ -662,4 +662,295 @@ class TextsEn extends Texts {
   @override
   String get monthStartLaterDays =>
       'Something is already saved for days after the new end of this month, so the start day cannot change now.';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get lockTitle => 'Spendlight is locked';
+
+  @override
+  String get enterPin => 'Enter your PIN';
+
+  @override
+  String get useBiometrics => 'Use fingerprint or face';
+
+  @override
+  String get forgotPin => 'Forgot PIN?';
+
+  @override
+  String get pinWrong => 'That PIN is not right';
+
+  @override
+  String get unlockReason => 'Unlock Spendlight';
+
+  @override
+  String get lockBroken =>
+      'The phone could not read your PIN. Use the phone\'s own screen lock to set a new one. Your data is safe.';
+
+  @override
+  String get useScreenLock => 'Use the phone\'s screen lock';
+
+  @override
+  String get resetReason =>
+      'Show that this is your phone, then choose a new PIN';
+
+  @override
+  String get noScreenLockTitle => 'The PIN cannot be reset';
+
+  @override
+  String get noScreenLockBody =>
+      'This phone has no screen lock, so there is no other way to show that it is yours. You can keep trying, or erase everything and start again.';
+
+  @override
+  String get choosePin => 'Choose a 6-digit PIN';
+
+  @override
+  String get repeatPin => 'Enter it once more';
+
+  @override
+  String get pinsDiffer => 'The two PINs were different. Choose one again.';
+
+  @override
+  String get pinEasy => 'That PIN is easy to guess. Choose another one.';
+
+  @override
+  String get appLock => 'App lock';
+
+  @override
+  String get lockOff => 'Off';
+
+  @override
+  String get lockOn => 'On';
+
+  @override
+  String get lockIntro =>
+      'Ask for a PIN before showing your money. Your data is always encrypted, with or without a lock.';
+
+  @override
+  String get setPin => 'Set a PIN';
+
+  @override
+  String get changePin => 'Change PIN';
+
+  @override
+  String get turnOffLock => 'Turn off app lock';
+
+  @override
+  String get forgottenNote =>
+      'If you forget the PIN, you can reset it with this phone\'s own screen lock.';
+
+  @override
+  String get noScreenLockNote =>
+      'This phone has no screen lock. If you forget the PIN, the only way in is to erase everything.';
+
+  @override
+  String get biometricsHint => 'The PIN always works too';
+
+  @override
+  String get lockAfter => 'Lock after leaving the app';
+
+  @override
+  String get lockNow => 'Immediately';
+
+  @override
+  String get lockMinute => '1 minute';
+
+  @override
+  String get lockFive => '5 minutes';
+
+  @override
+  String get confirmTitle => 'Enter your PIN to continue';
+
+  @override
+  String get hideAmounts => 'Hide amounts';
+
+  @override
+  String get hideAmountsHint => 'Shows dots instead of amounts';
+
+  @override
+  String get categories => 'Categories';
+
+  @override
+  String get addCategory => 'Add category';
+
+  @override
+  String get editCategory => 'Edit category';
+
+  @override
+  String get need => 'Need';
+
+  @override
+  String get want => 'Want';
+
+  @override
+  String get icon => 'Icon';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Use again';
+
+  @override
+  String get archived => 'Archived';
+
+  @override
+  String get archivedNote =>
+      'Archived categories keep their past expenses but are no longer offered.';
+
+  @override
+  String get lastCategory => 'Keep at least one category in use.';
+
+  @override
+  String get moveUp => 'Move up';
+
+  @override
+  String get moveDown => 'Move down';
+
+  @override
+  String get deleteCategory => 'Delete category';
+
+  @override
+  String get erase => 'Delete everything';
+
+  @override
+  String get eraseHint => 'Removes all data from this phone';
+
+  @override
+  String get eraseTitle => 'Delete everything?';
+
+  @override
+  String get eraseBody =>
+      'This removes every amount, expense, setting and your PIN from this phone. It cannot be undone, and there is no copy anywhere else.';
+
+  @override
+  String get eraseWord => 'DELETE';
+
+  @override
+  String get eraseFailed => 'Not everything could be deleted. Try again.';
+
+  @override
+  String get setupSalaryTitle => 'What do you take home each month?';
+
+  @override
+  String get setupSalaryBody =>
+      'An estimate is fine. You can change it at any time.';
+
+  @override
+  String get setupBillsTitle => 'What do you pay every month?';
+
+  @override
+  String get setupBillsBody =>
+      'Tap what applies and enter the amount. Each new month starts with this list.';
+
+  @override
+  String get setupLockTitle => 'Keep it private';
+
+  @override
+  String get setupStart => 'Start';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get setupAmountMissing =>
+      'Enter the amount, or tap the name again to remove it';
+
+  @override
+  String get billRent => 'Rent';
+
+  @override
+  String get billHomeLoan => 'Home loan';
+
+  @override
+  String get billElectricity => 'Electricity';
+
+  @override
+  String get billWater => 'Water';
+
+  @override
+  String get billInternet => 'Internet';
+
+  @override
+  String get billPhone => 'Phone';
+
+  @override
+  String get billInsurance => 'Insurance';
+
+  @override
+  String get billSchool => 'School fees';
+
+  @override
+  String get billFamily => 'Family support';
+
+  @override
+  String get billLoan => 'Loan';
+
+  @override
+  String get billSubscriptions => 'Subscriptions';
+
+  @override
+  String get billHelp => 'Help at home';
+
+  @override
+  String pinTriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tries left before a pause',
+      one: '1 try left before a pause',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pinWait(String time) {
+    return 'Too many tries. Wait $time.';
+  }
+
+  @override
+  String pinProgress(int typed, int total) {
+    return '$typed of $total digits entered';
+  }
+
+  @override
+  String categoryInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses use it. Move them to:',
+      one: '1 expense uses it. Move it to:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eraseType(String word) {
+    return 'Type $word to confirm';
+  }
+
+  @override
+  String setupStep(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String leftSoFar(String amount) {
+    return '$amount left to spend so far';
+  }
+
+  @override
+  String shortSoFar(String amount) {
+    return '$amount more than your pay';
+  }
 }

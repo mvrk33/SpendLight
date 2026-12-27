@@ -39,8 +39,10 @@ class Beam extends StatelessWidget {
     ].map((a) => math.max(a, 0)).toList();
     final used = amounts[0] + amounts[1] + amounts[2];
     final total = math.max(summary.moneyIn, used);
+    // The bar would give away how much is left.
+    final isHidden = format.isHidden;
     final shares = [
-      for (final a in amounts) total <= 0 ? 0.0 : a / total,
+      for (final a in amounts) total <= 0 || isHidden ? 0.0 : a / total,
       // Where the income ends, when more than the income is used.
       total <= 0 ? 0.0 : math.max(summary.moneyIn, 0) / total,
     ];
@@ -59,7 +61,7 @@ class Beam extends StatelessWidget {
               size: const Size(double.infinity, 36),
               painter: _BeamPainter(
                 shares: value.values,
-                isOver: summary.isOver,
+                isOver: summary.isOver && !isHidden,
                 progress: monthProgress,
                 palette: palette,
               ),
