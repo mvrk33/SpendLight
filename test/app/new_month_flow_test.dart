@@ -169,16 +169,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Month starts on'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<StartDay>));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Day 25'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.ensureVisible(find.text('Day 25').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Day 25').last);
+    await tester.tap(find.bySemanticsLabel('Day 25'));
     await tester.pumpAndSettle();
     expect(
       find.textContaining('will run from Apr 1 to May 24'),

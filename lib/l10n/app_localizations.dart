@@ -1440,6 +1440,12 @@ abstract class Texts {
   /// **'Archived categories keep their past expenses but are no longer offered.'**
   String get archivedNote;
 
+  /// No description provided for @categoriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In this order when you add an expense.'**
+  String get categoriesHint;
+
   /// No description provided for @lastCategory.
   ///
   /// In en, this message translates to:
@@ -1463,6 +1469,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Delete category'**
   String get deleteCategory;
+
+  /// No description provided for @deleteNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deleteNamed(String name);
 
   /// No description provided for @erase.
   ///
@@ -3168,6 +3180,18 @@ abstract class Texts {
   /// **'Your phone shows them, also while Spendlight is locked.'**
   String get remindersHint;
 
+  /// No description provided for @remindersOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No bill slips by'**
+  String get remindersOffTitle;
+
+  /// No description provided for @remindersOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a reminder the day before one is due, or whenever suits you.'**
+  String get remindersOffBody;
+
   /// No description provided for @remindersBlocked.
   ///
   /// In en, this message translates to:
@@ -3792,6 +3816,12 @@ abstract class Texts {
   /// **'At the bottom'**
   String get tabsShown;
 
+  /// No description provided for @tabsRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Month and up to three more'**
+  String get tabsRoom;
+
   /// No description provided for @tabsMonthHint.
   ///
   /// In en, this message translates to:
@@ -4032,12 +4062,6 @@ abstract class Texts {
   /// **'Choose a category'**
   String get pickCategory;
 
-  /// No description provided for @settingsPages.
-  ///
-  /// In en, this message translates to:
-  /// **'More pages'**
-  String get settingsPages;
-
   /// No description provided for @settingsMonths.
   ///
   /// In en, this message translates to:
@@ -4055,6 +4079,30 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Privacy and data'**
   String get settingsPrivacy;
+
+  /// No description provided for @settingsBills.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Add your first} other{{count} each month}}'**
+  String settingsBills(int count);
+
+  /// No description provided for @settingsActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Find anything'**
+  String get settingsActivity;
+
+  /// No description provided for @settingsPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals and limits'**
+  String get settingsPlan;
+
+  /// No description provided for @settingsInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it went'**
+  String get settingsInsights;
 
   /// No description provided for @look.
   ///
@@ -4161,7 +4209,7 @@ abstract class Texts {
   /// No description provided for @colourLamplight.
   ///
   /// In en, this message translates to:
-  /// **'Lamplight'**
+  /// **'Cool blue'**
   String get colourLamplight;
 
   /// No description provided for @colourGrey.
@@ -4170,11 +4218,11 @@ abstract class Texts {
   /// **'Grey'**
   String get colourGrey;
 
-  /// No description provided for @colourPaper.
+  /// No description provided for @colourSea.
   ///
   /// In en, this message translates to:
-  /// **'Paper'**
-  String get colourPaper;
+  /// **'Sea'**
+  String get colourSea;
 
   /// No description provided for @colourSage.
   ///
@@ -4632,6 +4680,12 @@ abstract class Texts {
   /// **'Your backup needs your attention'**
   String get cloudNeedsYou;
 
+  /// No description provided for @cloudLastToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup today'**
+  String get cloudLastToday;
+
   /// No description provided for @cloudLook.
   ///
   /// In en, this message translates to:
@@ -4974,6 +5028,96 @@ abstract class Texts {
   /// **'Worked out on this phone from what you entered. No amount is saved or changed until you tap.'**
   String get suggestionsIntro;
 
+  /// No description provided for @suggestionsOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out on this phone'**
+  String get suggestionsOnPhone;
+
+  /// No description provided for @suggestionsAllOn.
+  ///
+  /// In en, this message translates to:
+  /// **'All on'**
+  String get suggestionsAllOn;
+
+  /// No description provided for @suggestionsAllOff.
+  ///
+  /// In en, this message translates to:
+  /// **'All off'**
+  String get suggestionsAllOff;
+
+  /// No description provided for @suggestionsSomeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on'**
+  String suggestionsSomeOn(int count);
+
+  /// No description provided for @suggestionsAdding.
+  ///
+  /// In en, this message translates to:
+  /// **'When you add an expense'**
+  String get suggestionsAdding;
+
+  /// No description provided for @suggestionsAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking ahead'**
+  String get suggestionsAhead;
+
+  /// No description provided for @suggestUsualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to add with one tap'**
+  String get suggestUsualHint;
+
+  /// No description provided for @suggestNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills in notes and picks their category'**
+  String get suggestNotesHint;
+
+  /// No description provided for @suggestBillsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks when an expense looks like a bill'**
+  String get suggestBillsHint;
+
+  /// No description provided for @suggestTwiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells you when the same one is already there'**
+  String get suggestTwiceHint;
+
+  /// No description provided for @suggestLeavesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows it before you save'**
+  String get suggestLeavesHint;
+
+  /// No description provided for @suggestRangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A likely range, from your last months'**
+  String get suggestRangeHint;
+
+  /// No description provided for @suggestMonthlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers to make them fixed expenses'**
+  String get suggestMonthlyHint;
+
+  /// No description provided for @suggestAmountsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers what you really paid when you copy bills'**
+  String get suggestAmountsHint;
+
+  /// No description provided for @suggestYearlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminds you to save for them'**
+  String get suggestYearlyHint;
+
   /// No description provided for @suggestUsual.
   ///
   /// In en, this message translates to:
@@ -5045,6 +5189,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Ask again about everything I said No to'**
   String get suggestionsAskAgain;
+
+  /// No description provided for @suggestionsAsksAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Spendlight may ask about these again.'**
+  String get suggestionsAsksAgain;
 
   /// No description provided for @stopUsual.
   ///

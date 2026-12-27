@@ -185,9 +185,7 @@ void main() {
         offered.singleWhere((c) => c.id == 'builtin-groceries').archivedAt,
         isNotNull,
       );
-      await tester.scrollUntilVisible(find.text('Groceries'), 200);
-      await tester.tap(find.text('Groceries'));
-      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('Groceries'));
       await tester.ensureVisible(find.text('Use again'));
       await tester.tap(find.text('Use again'));
       await tester.pumpAndSettle();

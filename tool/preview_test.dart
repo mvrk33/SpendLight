@@ -291,7 +291,7 @@ void main() {
         await shoot(name);
         if (name == '21-look') {
           await tester.tap(find.text('Teal'));
-          await tester.tap(find.text('Paper'));
+          await tester.tap(find.text('Sage'));
           await tester.pumpAndSettle();
           await shoot('21-look-teal');
           await tester.tap(find.text('Your own').first);

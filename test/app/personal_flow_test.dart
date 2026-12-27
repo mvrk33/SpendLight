@@ -518,9 +518,12 @@ void main() {
       await settings.changeLook((_) => const Look(accent: Tint(40, 35)));
       await open(tester, textScale: scale);
       await tester.tap(find.byTooltip('Settings'));
+      // Every row at once, and none half below the title.
+      tester.view.physicalSize = const Size(1080, 9000);
       await tester.pumpAndSettle();
       await expectAccessible(tester);
       for (final page in [
+        'Suggestions',
         'Theme and colours',
         'Tabs',
         'Month screen',
@@ -528,13 +531,6 @@ void main() {
         'Activity',
       ]) {
         await tapText(tester, page);
-        await expectAccessible(tester);
-        await tester.drag(
-          find.byType(Scrollable).hitTestable().first,
-          const Offset(0, -600),
-          warnIfMissed: false,
-        );
-        await tester.pumpAndSettle();
         await expectAccessible(tester);
         await back(tester);
       }

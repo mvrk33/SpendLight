@@ -7,17 +7,28 @@ import '../../domain/about.dart';
 import '../../domain/calendar.dart';
 import '../../domain/layout_prefs.dart';
 import '../../domain/look.dart';
+import '../../domain/suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/cloud.dart';
 import '../../state/layout.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
 import '../../state/reminders.dart';
+import '../../state/suggestions.dart';
+import '../../ui/cards.dart';
 import '../../ui/colour_names.dart';
 import '../../ui/dates.dart';
+import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
+import '../../ui/list_row.dart';
+import '../../ui/money_tint.dart';
+import '../../ui/palette.dart';
 import '../../ui/palette_for.dart';
+import '../../ui/section_header.dart';
+import '../../ui/surfaces.dart';
 import '../../ui/tab_look.dart';
+import '../../ui/text_styles.dart';
 
 String startDayName(Texts texts, StartDay day) =>
     day.isLast ? texts.monthStartLast : texts.monthStartDay(day.day);
@@ -28,154 +39,274 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
     final tabs = ref.watch(tabLayoutProvider).value ?? const TabLayout();
     final month = ref.watch(monthLayoutProvider).value ?? const MonthLayout();
     final entry = ref.watch(quickEntryProvider).value ?? const QuickEntry();
     final look = ref.watch(lookProvider).value ?? const Look();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final categories = ref.watch(categoriesProvider).value;
+    final choices =
+        ref.watch(choicesProvider).value ?? const SuggestionChoices();
+    final hasReminders =
+        ref.watch(reminderSettingsProvider).value?.isOn ?? false;
+    final isBlocked =
+        hasReminders &&
+        !(ref.watch(reminderStatusProvider).value?.allowed ?? true);
 
-    Widget title(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Semantics(
-        header: true,
-        child: Text(text, style: styles.titleMedium),
-      ),
-    );
-    Widget row(
-      String name,
-      VoidCallback onTap, {
-      String? hint,
-      AppIcon? icon,
-    }) => ListTile(
-      onTap: onTap,
-      leading: icon == null ? null : LineIcon(icon),
-      title: Text(name, style: styles.bodyLarge),
-      subtitle: hint == null ? null : Text(hint, style: styles.labelMedium),
-      trailing: const Icon(Icons.chevron_right),
-    );
+    Widget group(List<Widget> rows) =>
+        GroupedList(lineStart: GroupedList.settingLine, children: rows);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(texts.settings)),
-      body: ListView(
-        children: [
-          title(texts.settingsPages),
-          for (final tab in tabs.others)
-            row(
-              tabName(texts, tab),
-              () => context.push(tabPath(tab)),
-              icon: tabIcon(tab),
-            ),
-          const Divider(),
-          title(texts.settingsMonths),
-          row(
-            texts.monthStart,
-            () => context.push('/settings/month-start'),
-            hint: startDayName(
-              texts,
-              ref.watch(calendarProvider).value?.current ?? const StartDay(1),
-            ),
-          ),
-          row(texts.categories, () => context.push('/categories')),
-          row(
-            texts.reminders,
-            () => context.push('/settings/reminders'),
-            hint: !(ref.watch(reminderSettingsProvider).value?.isOn ?? false)
-                ? texts.lockOff
-                : ref.watch(reminderStatusProvider).value?.allowed ?? true
-                ? texts.lockOn
-                : texts.remindersOnBlocked,
-          ),
-          const Divider(),
-          title(texts.settingsLook),
-          row(
-            texts.look,
-            () => context.push('/settings/look'),
-            hint: [
-              switch (look.mode) {
-                LookMode.system => texts.themeSystem,
-                LookMode.light => texts.themeLight,
-                LookMode.dark => texts.themeDark,
-              },
-              if (look.accent != null)
-                chosenColourName(
+    return HeroPage(
+      title: texts.settings,
+      space: 30,
+      hero: _Pages(tabs.others),
+      slivers: [
+        SliverList.list(
+          children: [
+            GroupTitle(texts.settingsMonths),
+            group([
+              SettingRow(
+                icon: AppIcon.calendar,
+                title: texts.monthStart,
+                value: startDayName(
                   texts,
-                  look.accent,
-                  readyAccents,
-                  isDark: isDark,
+                  ref.watch(calendarProvider).value?.current ??
+                      const StartDay(1),
                 ),
-            ].join(', '),
-          ),
-          row(
-            texts.tabs,
-            () => context.push('/settings/tabs'),
-            hint: [
-              texts.tabMonth,
-              for (final tab in tabs.tabs) tabName(texts, tab),
-            ].join(', '),
-          ),
-          row(
-            texts.monthLayout,
-            () => context.push('/settings/month'),
-            hint: month == const MonthLayout()
-                ? texts.layoutIsUsual
-                : texts.layoutIsOwn,
-          ),
-          row(
-            texts.quickEntry,
-            () => context.push('/settings/adding'),
-            hint: entry.hasSaveButton
-                ? texts.quickEntryButton
-                : texts.quickEntryTap,
-          ),
-          const Divider(),
-          title(texts.settingsPrivacy),
-          row(
-            texts.appLock,
-            () => openAfterConfirming(context, ref, '/settings/lock'),
-            hint: (ref.watch(lockProvider).value?.hasLock ?? false)
-                ? texts.lockOn
-                : texts.lockOff,
-          ),
-          SwitchListTile(
-            value: ref.watch(hideAmountsProvider).value ?? false,
-            onChanged: ref.read(settingsStoreProvider).setHideAmounts,
-            title: Text(texts.hideAmounts, style: styles.bodyLarge),
-            subtitle: Text(texts.hideAmountsHint, style: styles.labelMedium),
-          ),
-          row(
-            texts.files,
-            () => openAfterConfirming(context, ref, '/files'),
-            hint: switch (ref.watch(cloudProvider).value) {
-              CloudView(needsUser: true) => texts.cloudNeedsYou,
-              CloudView(isOn: true, state: CloudState(:final lastAt?)) =>
-                texts.cloudLast(momentName(context, lastAt)),
-              _ => texts.filesHint,
-            },
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(texts.privacyNote, style: styles.bodyMedium),
-          ),
-          ListTile(
-            onTap: () => openAfterConfirming(context, ref, '/erase'),
-            title: Text(
-              texts.erase,
-              style: styles.bodyLarge!.copyWith(
-                color: Theme.of(context).colorScheme.error,
+                onTap: () => context.push('/settings/month-start'),
+              ),
+              SettingRow(
+                icon: AppIcon.grid,
+                title: texts.categories,
+                value: categories == null ? null : '${categories.length}',
+                onTap: () => context.push('/categories'),
+              ),
+              SettingRow(
+                icon: AppIcon.bell,
+                title: texts.reminders,
+                details: isBlocked ? texts.remindersOnBlocked : null,
+                value: isBlocked
+                    ? null
+                    : hasReminders
+                    ? texts.lockOn
+                    : texts.lockOff,
+                onTap: () => context.push('/settings/reminders'),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            group([
+              SettingRow(
+                icon: AppIcon.bulb,
+                title: texts.suggestions,
+                details: texts.suggestionsOnPhone,
+                value: switch (SuggestionKind.values.length -
+                    choices.off.length) {
+                  0 => texts.suggestionsAllOff,
+                  final on when on < SuggestionKind.values.length =>
+                    texts.suggestionsSomeOn(on),
+                  _ => texts.suggestionsAllOn,
+                },
+                onTap: () => context.push('/settings/suggestions'),
+              ),
+            ]),
+            GroupTitle(texts.settingsPrivacy),
+            group([
+              SettingRow(
+                icon: AppIcon.lock,
+                title: texts.appLock,
+                value: (ref.watch(lockProvider).value?.hasLock ?? false)
+                    ? texts.lockOn
+                    : texts.lockOff,
+                onTap: () =>
+                    openAfterConfirming(context, ref, '/settings/lock'),
+              ),
+              SwitchRow(
+                icon: AppIcon.eyeOff,
+                title: texts.hideAmounts,
+                details: texts.hideAmountsHint,
+                isOn: ref.watch(hideAmountsProvider).value ?? false,
+                onChanged: ref.read(settingsStoreProvider).setHideAmounts,
+              ),
+              _backup(context, ref),
+            ]),
+            GroupTitle(texts.settingsLook),
+            group([
+              SettingRow(
+                icon: AppIcon.contrast,
+                title: texts.look,
+                value: [
+                  switch (look.mode) {
+                    LookMode.system => texts.themeSystem,
+                    LookMode.light => texts.themeLight,
+                    LookMode.dark => texts.themeDark,
+                  },
+                  if (look.accent != null)
+                    chosenColourName(
+                      texts,
+                      look.accent,
+                      readyAccents,
+                      isDark: Palette.of(context).isDark,
+                    ),
+                ].join(', '),
+                onTap: () => context.push('/settings/look'),
+              ),
+              SettingRow(
+                icon: AppIcon.gauge,
+                title: texts.monthLayout,
+                value: month == const MonthLayout()
+                    ? texts.layoutIsUsual
+                    : texts.layoutIsOwn,
+                onTap: () => context.push('/settings/month'),
+              ),
+              SettingRow(
+                icon: AppIcon.plus,
+                title: texts.quickEntry,
+                value: entry.hasSaveButton
+                    ? texts.quickEntryButton
+                    : texts.quickEntryTap,
+                onTap: () => context.push('/settings/adding'),
+              ),
+              SettingRow(
+                icon: AppIcon.sliders,
+                title: texts.tabs,
+                // Below, because three names need the whole row.
+                details: [
+                  texts.tabMonth,
+                  for (final tab in tabs.tabs) tabName(texts, tab),
+                ].join(', '),
+                onTap: () => context.push('/settings/tabs'),
+              ),
+            ]),
+            const SizedBox(height: 22),
+            group([
+              SettingRow(
+                icon: AppIcon.info,
+                title: texts.about,
+                value: texts.aboutVersion(appVersion),
+                onTap: () => context.push('/settings/about'),
+              ),
+              SettingRow(
+                icon: AppIcon.trash,
+                title: texts.erase,
+                details: texts.eraseHint,
+                isDanger: true,
+                onTap: () => openAfterConfirming(context, ref, '/erase'),
+              ),
+            ]),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(36, 18, 36, 12),
+              child: Text(
+                texts.privacyNote,
+                textAlign: TextAlign.center,
+                style: TextStyles.of(context).rowDetail,
               ),
             ),
-            subtitle: Text(texts.eraseHint, style: styles.labelMedium),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _backup(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final (:details, :value) = switch (ref.watch(cloudProvider).value) {
+      CloudView(needsUser: true) => (details: texts.cloudNeedsYou, value: null),
+      CloudView(isOn: true, state: CloudState(:final lastAt?)) => (
+        details: null,
+        value: Day.of(lastAt) == ref.watch(todayProvider)
+            ? texts.cloudLastToday
+            : texts.cloudLast(shortDate(context, Day.of(lastAt))),
+      ),
+      _ => (details: texts.filesHint, value: null),
+    };
+    return SettingRow(
+      icon: AppIcon.download,
+      title: texts.files,
+      details: details,
+      value: value,
+      onTap: () => openAfterConfirming(context, ref, '/files'),
+    );
+  }
+}
+
+/// The pages that have no place in the bar, as tiles in pairs.
+class _Pages extends StatelessWidget {
+  const _Pages(this.pages);
+
+  final List<AppTab> pages;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+    child: LayoutBuilder(
+      builder: (context, size) {
+        final isNarrow = hasLargeText(context) || size.maxWidth < 300;
+        final inRow = isNarrow ? 1 : 2;
+        return Column(
+          spacing: 10,
+          children: [
+            for (var i = 0; i < pages.length; i += inRow)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 10,
+                  children: [
+                    for (final page in pages.skip(i).take(inRow))
+                      Expanded(child: _PageTile(page)),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+class _PageTile extends ConsumerWidget {
+  const _PageTile(this.page);
+
+  final AppTab page;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final styles = TextStyles.of(context);
+    final (icon, details) = switch (page) {
+      AppTab.plan => (AppIcon.flag, texts.settingsPlan),
+      AppTab.insights => (AppIcon.bars, texts.settingsInsights),
+      AppTab.activity => (AppIcon.search, texts.settingsActivity),
+      AppTab.bills => (AppIcon.list, _bills(texts, ref)),
+    };
+    return SurfaceCard(
+      radius: Radii.tile,
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      onTap: () => context.push(tabPath(page)),
+      child: Row(
+        spacing: 11,
+        children: [
+          IconTile(icon, tint: MoneyTint.need),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(tabName(texts, page), style: styles.rowTitle),
+                Text(details, style: styles.rowDetail),
+              ],
+            ),
           ),
-          const Divider(),
-          row(
-            texts.about,
-            () => context.push('/settings/about'),
-            hint: texts.aboutVersion(appVersion),
-          ),
-          const SizedBox(height: 16),
         ],
       ),
     );
+  }
+
+  /// How many there are this month, once that is known.
+  String _bills(Texts texts, WidgetRef ref) {
+    final calendar = ref.watch(calendarProvider).value;
+    if (calendar == null) return '';
+    final now = calendar.containing(ref.watch(todayProvider));
+    final month = ref.watch(monthDataProvider(now)).value;
+    return month == null ? '' : texts.settingsBills(month.fixed.length);
   }
 }

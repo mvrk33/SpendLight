@@ -91,6 +91,8 @@ class SettingRow extends StatelessWidget {
     required this.onTap,
     this.details,
     this.value,
+    this.trailing = const RowArrow(),
+    this.isDanger = false,
     super.key,
   });
 
@@ -98,14 +100,21 @@ class SettingRow extends StatelessWidget {
   final String title;
   final String? details;
   final String? value;
+
+  /// An arrow, unless the row leads somewhere else than to another page.
+  final Widget trailing;
+
+  /// For what cannot be taken back.
+  final bool isDanger;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final styles = TextStyles.of(context);
+    final color = isDanger ? Palette.of(context).over : null;
     return _Row(
-      leading: _SettingIcon(icon),
-      title: Text(title, style: styles.settingTitle),
+      leading: _SettingIcon(icon, color: color),
+      title: Text(title, style: styles.settingTitle.copyWith(color: color)),
       details: switch (details) {
         final details? => Text(details, style: styles.rowDetail),
         null => null,
@@ -114,7 +123,7 @@ class SettingRow extends StatelessWidget {
         final value? => MoneyText(value, style: styles.bodySoft),
         null => null,
       },
-      trailing: const RowArrow(),
+      trailing: trailing,
       trailingGap: 4,
       onTap: onTap,
       minHeight: details == null ? 50 : 58,
@@ -179,13 +188,14 @@ class RowArrow extends StatelessWidget {
 }
 
 class _SettingIcon extends StatelessWidget {
-  const _SettingIcon(this.icon);
+  const _SettingIcon(this.icon, {this.color});
 
   final AppIcon icon;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: LineIcon(icon, size: 24, color: Palette.of(context).link),
+    child: LineIcon(icon, size: 24, color: color ?? Palette.of(context).link),
   );
 }
 

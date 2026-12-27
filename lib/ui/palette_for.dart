@@ -238,7 +238,7 @@ const readyAccents = <String, Tint?>{
 const readyTints = <String, Tint?>{
   'lamplight': null,
   'grey': Tint(0, 0),
-  'paper': Tint(85, 40),
+  'sea': Tint(205, 45),
   'sage': Tint(150, 40),
   'lilac': Tint(300, 45),
   'rose': Tint(10, 40),

@@ -43,6 +43,7 @@ import '../features/settings/month_start_sheet.dart';
 import '../features/settings/quick_entry_screen.dart';
 import '../features/settings/reminders_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/settings/suggestions_screen.dart';
 import '../features/settings/tabs_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../state/layout.dart';
@@ -72,27 +73,28 @@ GoRouter createRouter() => GoRouter(
         _branch('/tab/activity', const ActivityScreen()),
       ],
     ),
-    _page('/settings', (_) => const SettingsScreen()),
+    _widePage('/settings', (_) => const SettingsScreen()),
     // The same pages with a back button, for links from anywhere.
     _page('/plan', (_) => const PlanScreen()),
     _page('/insights', (_) => const InsightsScreen()),
     _page('/bills', (_) => const BillsScreen()),
     _page('/activity', (_) => const ActivityScreen()),
-    _page(
+    _widePage(
       '/settings/look',
       (_) => const LookScreen(),
       routes: [
-        _page('accent', (_) => const ColourScreen(isAccent: true)),
-        _page('background', (_) => const ColourScreen(isAccent: false)),
+        _widePage('accent', (_) => const ColourScreen(isAccent: true)),
+        _widePage('background', (_) => const ColourScreen(isAccent: false)),
       ],
     ),
-    _page('/settings/about', (_) => const AboutScreen()),
-    _page('/settings/tabs', (_) => const TabsScreen()),
-    _page('/settings/month', (_) => const MonthLayoutScreen()),
+    _widePage('/settings/suggestions', (_) => const SuggestionsScreen()),
+    _widePage('/settings/about', (_) => const AboutScreen()),
+    _widePage('/settings/tabs', (_) => const TabsScreen()),
+    _widePage('/settings/month', (_) => const MonthLayoutScreen()),
     _page('/settings/adding', (_) => const QuickEntryScreen()),
     _page('/confirm', (_) => const ConfirmScreen()),
     _page('/settings/lock', (_) => const LockSettingsScreen()),
-    _page('/settings/reminders', (_) => const RemindersScreen()),
+    _widePage('/settings/reminders', (_) => const RemindersScreen()),
     _sheet(
       '/insights/category/:id',
       (id) => CategoryMonthSheet(categoryId: id == 'none' ? null : id),
@@ -108,7 +110,7 @@ GoRouter createRouter() => GoRouter(
         _page('import', (_) => const ImportScreen()),
       ],
     ),
-    _page('/categories', (_) => const CategoriesScreen()),
+    _widePage('/categories', (_) => const CategoriesScreen()),
     _sheet('/categories/new', (_) => const CategorySheet()),
     _sheet('/categories/item/:id', (id) => CategorySheet(categoryId: id)),
     _page('/new-month', (_) => const NewMonthScreen()),
@@ -161,6 +163,18 @@ GoRoute _page(
     key: state.pageKey,
     child: PageWidth(child: build(state.pathParameters['id'])),
   ),
+);
+
+/// A page that keeps to its own width, so that its hero reaches the edges.
+GoRoute _widePage(
+  String path,
+  Widget Function(GoRouterState state) build, {
+  List<RouteBase> routes = const [],
+}) => GoRoute(
+  path: path,
+  routes: routes,
+  pageBuilder: (context, state) =>
+      AppPage(key: state.pageKey, child: build(state)),
 );
 
 GoRoute _sheet(String path, Widget Function(String? id) build) => GoRoute(
