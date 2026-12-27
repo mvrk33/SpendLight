@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/app_lock.dart';
@@ -239,6 +240,9 @@ void main() {
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
       await tapText(tester, 'Bill reminders');
+      // Every row at once, and none half below the title.
+      tester.view.physicalSize = const Size(1080, 7000);
+      await tester.pumpAndSettle();
       await expectAccessible(tester);
       await tapText(tester, 'Reminders not arriving?');
       await expectAccessible(tester);

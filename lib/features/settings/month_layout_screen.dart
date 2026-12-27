@@ -5,10 +5,15 @@ import '../../domain/layout_prefs.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/layout.dart';
 import '../../state/providers.dart';
+import '../../ui/cards.dart';
+import '../../ui/hero_page.dart';
+import '../../ui/large_text.dart';
 import '../../ui/move_handle.dart';
+import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
+import '../../ui/text_styles.dart';
 import 'arranging.dart';
-import 'tabs_screen.dart';
+import 'small_phone.dart';
 
 /// What the Month screen shows below what is left to spend.
 class MonthLayoutScreen extends ConsumerStatefulWidget {
@@ -51,75 +56,125 @@ class _MonthLayoutScreenState extends ConsumerState<MonthLayoutScreen> {
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(title: Text(texts.monthLayout)),
-      body: CustomScrollView(
-        slivers: [
-          SliverList.list(
-            children: [
-              MovedNote(_moved),
-              ArrangeRow(
-                name: texts.sectionTop,
-                hint: texts.sectionTopHint,
-                controls: const [],
-              ),
-              const Divider(),
-            ],
-          ),
-          SliverReorderableList(
-            itemCount: layout.order.length,
-            onReorderItem: move,
-            itemBuilder: (context, index) {
-              final section = layout.order[index];
-              final (name, hint) = words(section);
-              return Material(
-                key: ValueKey(section),
-                child: ArrangeRow(
-                  name: name,
-                  hint: hint,
-                  controls: [
-                    Semantics(
-                      label: name,
-                      child: Switch(
-                        value: !layout.hidden.contains(section),
-                        onChanged: (isShown) => store.changeMonthLayout(
-                          (now) => now.showing(section, isShown: isShown),
-                        ),
-                      ),
+    return HeroPage(
+      title: texts.monthLayout,
+      space: 24,
+      hero: _Preview(layout: layout, moved: _moved, page: Palette.of(context)),
+      slivers: [
+        const SliverToBoxAdapter(child: SizedBox(height: 18)),
+        SliverGroupedList(
+          count: layout.order.length,
+          onMove: move,
+          lineStart: 18,
+          itemBuilder: (context, index) {
+            final section = layout.order[index];
+            final (name, hint) = words(section);
+            return ArrangeRow(
+              key: ValueKey(section),
+              name: name,
+              hint: hint,
+              controls: [
+                Semantics(
+                  label: name,
+                  child: Switch(
+                    value: !layout.hidden.contains(section),
+                    onChanged: (isShown) => store.changeMonthLayout(
+                      (now) => now.showing(section, isShown: isShown),
                     ),
-                    MoveHandle(
-                      index: index,
-                      count: layout.order.length,
-                      onMove: move,
-                      name: name,
-                    ),
-                  ],
+                  ),
                 ),
-              );
-            },
+                MoveHandle(
+                  index: index,
+                  count: layout.order.length,
+                  onMove: move,
+                  name: name,
+                  isOne: true,
+                ),
+              ],
+            );
+          },
+        ),
+        SliverToBoxAdapter(
+          child: UsualLayoutButton(
+            onPressed: layout == const MonthLayout()
+                ? null
+                : () {
+                    final before = layout;
+                    change(const MonthLayout());
+                    showUndo(
+                      ScaffoldMessenger.of(context),
+                      texts,
+                      texts.layoutReset,
+                      () => change(before),
+                    );
+                  },
           ),
-          SliverList.list(
-            children: [
-              const SizedBox(height: 8),
-              UsualLayoutButton(
-                onPressed: layout == const MonthLayout()
-                    ? null
-                    : () {
-                        final before = layout;
-                        change(const MonthLayout());
-                        showUndo(
-                          ScaffoldMessenger.of(context),
-                          texts,
-                          texts.layoutReset,
-                          () => change(before),
-                        );
-                      },
-              ),
-              const SizedBox(height: 24),
-            ],
-          ),
-        ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The screen as it will be, and what cannot be changed about it.
+class _Preview extends StatelessWidget {
+  const _Preview({
+    required this.layout,
+    required this.moved,
+    required this.page,
+  });
+
+  final MonthLayout layout;
+  final String? moved;
+
+  /// The colours of the pages. Those of this hero are always dark.
+  final Palette page;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    const width = 120.0;
+    final phone = Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(width * 54 / 390 + 4),
+        border: Border.all(color: Palette.of(context).line, width: 2),
       ),
+      child: AnimatedSwitcher(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 250),
+        child: SmallPhone(
+          key: ValueKey(layout),
+          palette: page,
+          width: width,
+          sections: layout.shown,
+          isFolded: true,
+        ),
+      ),
+    );
+    final words = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(texts.sectionTop, style: TextStyles.of(context).section),
+        const SizedBox(height: 6),
+        MovedNote(moved, usual: texts.sectionTopHint),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
+      child: hasLargeText(context)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [phone, const SizedBox(height: 14), words],
+            )
+          : Row(
+              children: [
+                phone,
+                const SizedBox(width: 20),
+                Expanded(child: words),
+              ],
+            ),
     );
   }
 }

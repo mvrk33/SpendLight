@@ -261,6 +261,11 @@ void main() {
         if (value == null) continue;
         expect(clashOf(value), isNull, reason: key);
       }
+      // Hues from orange to yellow come out as beige, peach or cream.
+      for (final tint in [...readyAccents.values, ...readyTints.values]) {
+        if (tint == null || tint.strength == 0) continue;
+        expect(tint.hue, isNot(inInclusiveRange(20, 120)));
+      }
       expect(readyAccents.keys.first, 'ink');
       expect(readyTints.values.first, isNull);
     });

@@ -171,6 +171,31 @@ void main() {
       expect(find.text('Groceries'), findsNothing);
     });
 
+    testWidgets('the category that takes them over can be chosen', (
+      tester,
+    ) async {
+      final store = LedgerStore(db);
+      final id = await store.addEntry(
+        amount: 500,
+        day: testToday,
+        calendar: calendar,
+        categoryId: 'builtin-groceries',
+      );
+      await openCategories(tester);
+      await tester.tap(find.text('Groceries'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Delete category'));
+      await tester.tap(find.text('Delete category'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Category'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Transport').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete category'));
+      await tester.pumpAndSettle();
+      expect((await store.entry(id))!.categoryId, 'builtin-transport');
+    });
+
     testWidgets('an archived one is not offered but can be used again', (
       tester,
     ) async {
@@ -185,9 +210,7 @@ void main() {
         offered.singleWhere((c) => c.id == 'builtin-groceries').archivedAt,
         isNotNull,
       );
-      await tester.scrollUntilVisible(find.text('Groceries'), 200);
-      await tester.tap(find.text('Groceries'));
-      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('Groceries'));
       await tester.ensureVisible(find.text('Use again'));
       await tester.tap(find.text('Use again'));
       await tester.pumpAndSettle();

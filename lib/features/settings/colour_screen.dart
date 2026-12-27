@@ -5,12 +5,20 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/look.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
+import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
 import '../../ui/colour_math.dart';
 import '../../ui/colour_names.dart';
+import '../../ui/hero_page.dart';
+import '../../ui/icons.dart';
 import '../../ui/lamp_colours.dart';
+import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/palette_for.dart';
+import '../../ui/segments.dart';
 import '../../ui/sheet.dart';
+import '../../ui/surfaces.dart';
+import '../../ui/text_styles.dart';
 import '../../ui/theme.dart';
 
 /// Mixes an own accent or background. There is no way to make one that cannot
@@ -69,7 +77,7 @@ class _ColourScreenState extends ConsumerState<ColourScreen> {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
+    final styles = TextStyles.of(context);
     final isDark = _isDark ?? Palette.of(context).brightness == Brightness.dark;
     final used = widget.isAccent ? nearestFree(_draft) : _draft;
     final look = widget.isAccent
@@ -95,115 +103,116 @@ class _ColourScreenState extends ConsumerState<ColourScreen> {
 
     final sliders = SliderTheme.of(context).copyWith(
       thumbColor: Palette.of(context).ink,
-      activeTrackColor: Palette.of(context).muted,
-      inactiveTrackColor: Palette.of(context).muted,
-      trackHeight: 12,
+      activeTrackColor: Palette.of(context).link,
+      inactiveTrackColor: Palette.of(context).track,
+      trackHeight: 14,
       activeTickMarkColor: Colors.transparent,
       inactiveTickMarkColor: Colors.transparent,
     );
 
-    final sample = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: _Preview(palette: preview),
-    );
-    // Beside the keyboard the preview has to scroll away.
-    final isLow =
-        MediaQuery.sizeOf(context).height -
-            MediaQuery.viewInsetsOf(context).bottom <
-        480;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.isAccent ? texts.accent : texts.backgrounds),
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!isLow) sample,
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: [
-                // Always something, so that the fields below keep their place.
-                // Otherwise the keyboard would close as it opens.
-                if (isLow) sample else const SizedBox.shrink(),
-                SegmentedButton<bool>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(value: false, label: Text(texts.themeLight)),
-                    ButtonSegment(value: true, label: Text(texts.themeDark)),
-                  ],
-                  selected: {isDark},
-                  onSelectionChanged: (chosen) =>
-                      setState(() => _isDark = chosen.single),
-                ),
-                const SizedBox(height: 16),
-                Text(texts.colourHue(name), style: styles.bodyLarge),
-                SliderTheme(
-                  data: sliders.copyWith(trackShape: const _HueTrack()),
-                  child: Slider(
-                    max: 355,
-                    divisions: 71,
-                    value: (_draft.hue / 5).floor() * 5,
-                    semanticFormatterCallback: (_) => name,
-                    onChanged: (hue) =>
-                        _slide(Tint(hue.round(), _draft.strength)),
-                  ),
-                ),
-                Text(
-                  texts.colourStrength(_draft.strength),
-                  style: styles.bodyLarge,
-                ),
-                SliderTheme(
-                  data: sliders,
-                  child: Slider(
-                    max: 100,
-                    divisions: 20,
-                    value: _draft.strength.toDouble(),
-                    semanticFormatterCallback: (value) =>
-                        texts.colourStrength(value.round()),
-                    onChanged: (strength) =>
-                        _slide(Tint(_draft.hue, strength.round())),
-                  ),
-                ),
-                TextField(
-                  controller: _code,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  textCapitalization: TextCapitalization.characters,
-                  inputFormatters: [LengthLimitingTextInputFormatter(7)],
-                  decoration: InputDecoration(
-                    labelText: texts.colourCode,
-                    helperText: texts.colourCodeHint,
-                    helperMaxLines: 3,
-                    errorText: isBadCode ? texts.colourCodeWrong : null,
-                    errorMaxLines: 3,
-                  ),
-                  onChanged: (text) => setState(() {
-                    if (colourFromCode(text) case final color?) {
-                      _draft = widget.isAccent
-                          ? tintOf(color)
-                          : backgroundTintOf(color);
-                    }
-                  }),
-                ),
-                const SizedBox(height: 12),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(message ?? '', style: styles.bodyMedium),
-                ),
-              ],
+    return HeroPage(
+      title: widget.isAccent ? texts.accent : texts.backgrounds,
+      space: 20,
+      hero: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            _Preview(palette: preview),
+            Segments(
+              values: {false: texts.themeLight, true: texts.themeDark},
+              chosen: isDark,
+              onChanged: (isDark) => setState(() => _isDark = isDark),
             ),
-          ),
-          SafeArea(
-            top: false,
-            minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: FilledButton(
-              onPressed: () => _save(used),
-              child: Text(texts.save),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
+      liftsFooter: true,
+      footer: MainButton(texts.save, height: 56, onPressed: () => _save(used)),
+      slivers: [
+        SliverList.list(
+          children: [
+            const SizedBox(height: 16),
+            SurfaceCard(
+              padding: const EdgeInsets.fromLTRB(17, 15, 17, 17),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(texts.colourHue(name), style: styles.settingTitle),
+                  SliderTheme(
+                    data: sliders.copyWith(trackShape: const _HueTrack()),
+                    child: Slider(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 2,
+                        vertical: 14,
+                      ),
+                      max: 355,
+                      divisions: 71,
+                      value: (_draft.hue / 5).floor() * 5,
+                      semanticFormatterCallback: (_) => name,
+                      onChanged: (hue) =>
+                          _slide(Tint(hue.round(), _draft.strength)),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    texts.colourStrength(_draft.strength),
+                    style: styles.settingTitle,
+                  ),
+                  SliderTheme(
+                    data: sliders,
+                    child: Slider(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 2,
+                        vertical: 14,
+                      ),
+                      max: 100,
+                      divisions: 20,
+                      value: _draft.strength.toDouble(),
+                      semanticFormatterCallback: (value) =>
+                          texts.colourStrength(value.round()),
+                      onChanged: (strength) =>
+                          _slide(Tint(_draft.hue, strength.round())),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _code,
+                    // What becomes of the colour stands below the field.
+                    scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 130),
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    textCapitalization: TextCapitalization.characters,
+                    inputFormatters: [LengthLimitingTextInputFormatter(7)],
+                    decoration: InputDecoration(
+                      labelText: texts.colourCode,
+                      helperText: texts.colourCodeHint,
+                      helperMaxLines: 3,
+                      errorText: isBadCode ? texts.colourCodeWrong : null,
+                      errorMaxLines: 3,
+                    ),
+                    onChanged: (text) => setState(() {
+                      if (colourFromCode(text) case final color?) {
+                        _draft = widget.isAccent
+                            ? tintOf(color)
+                            : backgroundTintOf(color);
+                      }
+                    }),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(message ?? '', style: styles.bodySoft),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -218,7 +227,7 @@ class _ColourScreenState extends ConsumerState<ColourScreen> {
   }
 }
 
-/// The colours in use, on their own background.
+/// The colours in use, on a small page of their own.
 class _Preview extends StatelessWidget {
   const _Preview({required this.palette});
 
@@ -227,69 +236,28 @@ class _Preview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
+    final edge = Palette.of(context).line;
     return Semantics(
       label: texts.colourPreview,
       child: ExcludeSemantics(
-        child: IgnorePointer(
-          child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.3,
-            child: Theme(
-              data: themeFor(palette),
-              child: Builder(
-                builder: (context) => Container(
-                  padding: const EdgeInsets.all(12),
+        child: ExcludeFocus(
+          child: IgnorePointer(
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: Theme(
+                data: themeFor(palette),
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
                   decoration: BoxDecoration(
-                    color: palette.background,
-                    border: Border.all(color: palette.muted),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(Radii.card),
+                    border: Border.all(color: edge),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 10,
-                    children: [
-                      FractionallySizedBox(
-                        widthFactor: 0.6,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Container(
-                          height: 10,
-                          decoration: const ShapeDecoration(
-                            gradient: LinearGradient(
-                              colors: LampColours.goldBeam,
-                            ),
-                            shape: StadiumBorder(),
-                          ),
-                        ),
-                      ),
-                      Text(
-                        texts.colourExample,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                      Wrap(
-                        spacing: 12,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          FilledButton(
-                            onPressed: () {},
-                            child: Text(texts.save),
-                          ),
-                          ChoiceChip(
-                            label: Text(texts.today),
-                            selected: true,
-                            showCheckmark: false,
-                            onSelected: (_) {},
-                          ),
-                          Container(
-                            width: 56,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              color: palette.surface,
-                              border: Border.all(color: palette.line),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(Radii.card),
+                    child: CustomPaint(
+                      painter: PagePainter(palette),
+                      child: Builder(builder: _content),
+                    ),
                   ),
                 ),
               ),
@@ -299,6 +267,112 @@ class _Preview extends StatelessWidget {
       ),
     );
   }
+
+  Widget _content(BuildContext context) {
+    final texts = Texts.of(context);
+    final styles = TextStyles.of(context);
+    // Three beside each other would leave the button no room for its word.
+    final isNarrow = hasLargeText(context) || MediaQuery.widthOf(context) < 350;
+    final button = MainButton(texts.save, height: 40, onPressed: () {});
+    final others = [
+      DecoratedBox(
+        decoration: ShapeDecoration(
+          color: palette.chosen,
+          shape: const StadiumBorder(),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          child: Text(
+            texts.today,
+            style: styles.smallButton.copyWith(color: palette.onChosen),
+          ),
+        ),
+      ),
+      Text(texts.change, style: styles.linkText),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CustomPaint(
+          painter: HeroPainter(palette),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 34),
+            child: Row(
+              spacing: 4,
+              children: [
+                Expanded(flex: 3, child: _part(LampColours.fixedBeam)),
+                Expanded(
+                  flex: 2,
+                  child: _part(LampColours.goldBeam, glows: true),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Transform.translate(
+          offset: const Offset(0, -18),
+          child: SurfaceCard(
+            margin: const EdgeInsets.symmetric(horizontal: 12),
+            radius: Radii.tile,
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                Row(
+                  spacing: 10,
+                  children: [
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: palette.check,
+                        shape: BoxShape.circle,
+                      ),
+                      child: LineIcon(
+                        AppIcon.check,
+                        size: 16,
+                        stroke: 2.6,
+                        color: palette.onCheck,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(texts.colourExample, style: styles.rowDetail),
+                    ),
+                  ],
+                ),
+                if (isNarrow) ...[
+                  button,
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: others,
+                  ),
+                ] else
+                  Row(
+                    spacing: 10,
+                    children: [
+                      Expanded(child: button),
+                      ...others,
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  static Widget _part(List<Color> colors, {bool glows = false}) => Container(
+    height: 16,
+    decoration: BoxDecoration(
+      gradient: LinearGradient(colors: colors),
+      borderRadius: BorderRadius.circular(7),
+      boxShadow: glows ? goldBeamGlow : null,
+    ),
+  );
 }
 
 /// All hues in a row, in flat steps.
@@ -328,7 +402,7 @@ class _HueTrack extends RoundedRectSliderTrackShape {
     );
     context.canvas
       ..save()
-      ..clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(6)));
+      ..clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(7)));
     const steps = 36;
     for (var i = 0; i < steps; i++) {
       final hue = (textDirection == TextDirection.ltr ? i : steps - 1 - i) * 10;

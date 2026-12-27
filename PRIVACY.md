@@ -22,6 +22,10 @@ Nobody else gets this data, including the people who make Spendlight.
 - **Reminders:** their text is kept outside the encrypted database, because it
   has to appear while the app is closed. It holds only how many bills are due and
   when, unless you choose to show names or amounts.
+- **Suggestions:** the app works them out on your phone, from what you entered.
+  Nothing is sent anywhere for them. Each kind can be turned off in Settings,
+  Suggestions. If you say No to one, the app keeps a note of that without the
+  words you typed.
 - **Country:** to suggest a currency, the app reads the time zone and the country
   of your phone network. This stays on the phone. It never asks for your location.
 

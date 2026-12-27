@@ -231,14 +231,14 @@ const readyAccents = <String, Tint?>{
   'violet': Tint(290, 75),
   'plum': Tint(318, 75),
   'leaf': Tint(135, 80),
-  'clay': Tint(40, 35),
+  'slate': Tint(250, 25),
 };
 
 /// Ready-made backgrounds. Null is the one the app was drawn with.
 const readyTints = <String, Tint?>{
   'lamplight': null,
   'grey': Tint(0, 0),
-  'paper': Tint(85, 40),
+  'sea': Tint(205, 45),
   'sage': Tint(150, 40),
   'lilac': Tint(300, 45),
   'rose': Tint(10, 40),

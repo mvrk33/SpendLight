@@ -671,10 +671,19 @@
   "unarchive": "Use again",
   "archived": "Archived",
   "archivedNote": "Archived categories keep their past expenses but are no longer offered.",
+  "categoriesHint": "In this order when you add an expense.",
   "lastCategory": "Keep at least one category in use.",
   "moveUp": "Move up",
   "moveDown": "Move down",
   "deleteCategory": "Delete category",
+  "deleteNamed": "Delete {name}?",
+  "@deleteNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "erase": "Delete everything",
   "eraseHint": "Removes all data from this phone",
   "eraseTitle": "Delete everything?",
@@ -1500,6 +1509,8 @@
   "reminders": "Bill reminders",
   "remindersTurnOn": "Remind me of bills",
   "remindersHint": "Your phone shows them, also while Spendlight is locked.",
+  "remindersOffTitle": "No bill slips by",
+  "remindersOffBody": "Get a reminder the day before one is due, or whenever suits you.",
   "remindersBlocked": "Your phone does not let Spendlight show notifications, so reminders cannot arrive.",
   "remindersStopped": "Your phone stops Spendlight in the background, so reminders will not arrive.",
   "openPhoneSettings": "Open phone settings",
@@ -1523,8 +1534,16 @@
       }
     }
   },
-  "remindersWhen": "When to remind",
+  "remindersWhen": "How long before the due day",
   "onTheDay": "On the day",
+  "daysShort": "{count, plural, =1{1 day} other{{count} days}}",
+  "@daysShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "daysBefore": "{count, plural, =1{1 day before} other{{count} days before}}",
   "@daysBefore": {
     "placeholders": {
@@ -1917,6 +1936,7 @@
   },
   "tabs": "Tabs",
   "tabsShown": "At the bottom",
+  "tabsRoom": "Month and up to three more",
   "tabsMonthHint": "Always comes first",
   "tabsBillsHint": "Your fixed expenses",
   "tabsRemove": "Take {name} out",
@@ -1978,10 +1998,20 @@
   "leftHandedHint": "Puts Add and the erase key on the left",
   "more": "More",
   "pickCategory": "Choose a category",
-  "settingsPages": "More pages",
   "settingsMonths": "Your months",
   "settingsLook": "Look and layout",
   "settingsPrivacy": "Privacy and data",
+  "settingsBills": "{count, plural, =0{Add your first} other{{count} each month}}",
+  "@settingsBills": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsActivity": "Find anything",
+  "settingsPlan": "Goals and limits",
+  "settingsInsights": "Where it went",
   "look": "Theme and colours",
   "themeBlackHint": "In the dark, the page is fully black. This saves battery on some screens.",
   "strongText": "Stronger text",
@@ -1998,10 +2028,10 @@
   "colourViolet": "Violet",
   "colourPlum": "Plum",
   "colourLeaf": "Leaf",
-  "colourClay": "Clay",
-  "colourLamplight": "Lamplight",
+  "colourSlate": "Slate",
+  "colourLamplight": "Cool blue",
   "colourGrey": "Grey",
-  "colourPaper": "Paper",
+  "colourSea": "Sea",
   "colourSage": "Sage",
   "colourLilac": "Lilac",
   "colourRose": "Rose",
@@ -2119,6 +2149,7 @@
   "cloudDeleteBody": "This deletes every backup of this Google account from the cloud, for all your phones. What is on this phone stays. Google asks you to sign in once more first.",
   "cloudDeleted": "Cloud backup deleted",
   "cloudNeedsYou": "Your backup needs your attention",
+  "cloudLastToday": "Last backup today",
   "cloudLook": "Look",
   "cloudShrunk": "This phone has far fewer records than your last backup, so it was not backed up. If something is missing, open a backup below. If this is right, back up as it is.",
   "cloudShrunkGo": "Back up as it is",
@@ -2190,6 +2221,28 @@
   "iconWork": "Work",
   "suggestions": "Suggestions",
   "suggestionsIntro": "Worked out on this phone from what you entered. No amount is saved or changed until you tap.",
+  "suggestionsOnPhone": "Worked out on this phone",
+  "suggestionsAllOn": "All on",
+  "suggestionsAllOff": "All off",
+  "suggestionsSomeOn": "{count} on",
+  "@suggestionsSomeOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "suggestionsAdding": "When you add an expense",
+  "suggestionsAhead": "Looking ahead",
+  "suggestUsualHint": "Ready to add with one tap",
+  "suggestNotesHint": "Fills in notes and picks their category",
+  "suggestBillsHint": "Asks when an expense looks like a bill",
+  "suggestTwiceHint": "Tells you when the same one is already there",
+  "suggestLeavesHint": "Shows it before you save",
+  "suggestRangeHint": "A likely range, from your last months",
+  "suggestMonthlyHint": "Offers to make them fixed expenses",
+  "suggestAmountsHint": "Offers what you really paid when you copy bills",
+  "suggestYearlyHint": "Reminds you to save for them",
   "suggestUsual": "Your usual expenses",
   "suggestNotes": "Categories and notes",
   "suggestBills": "Bills counted twice",
@@ -2202,6 +2255,7 @@
   "suggestionsStop": "Stop these",
   "suggestionsStopped": "You will not see these any more.",
   "suggestionsAskAgain": "Ask again about everything I said No to",
+  "suggestionsAsksAgain": "Spendlight may ask about these again.",
   "stopUsual": "Stop showing usual expenses",
   "stopCategories": "Stop suggesting categories",
   "stopNotes": "Stop suggesting notes",

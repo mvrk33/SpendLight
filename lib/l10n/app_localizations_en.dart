@@ -885,6 +885,9 @@ class TextsEn extends Texts {
       'Archived categories keep their past expenses but are no longer offered.';
 
   @override
+  String get categoriesHint => 'In this order when you add an expense.';
+
+  @override
   String get lastCategory => 'Keep at least one category in use.';
 
   @override
@@ -895,6 +898,11 @@ class TextsEn extends Texts {
 
   @override
   String get deleteCategory => 'Delete category';
+
+  @override
+  String deleteNamed(String name) {
+    return 'Delete $name?';
+  }
 
   @override
   String get erase => 'Delete everything';
@@ -1987,6 +1995,13 @@ class TextsEn extends Texts {
       'Your phone shows them, also while Spendlight is locked.';
 
   @override
+  String get remindersOffTitle => 'No bill slips by';
+
+  @override
+  String get remindersOffBody =>
+      'Get a reminder the day before one is due, or whenever suits you.';
+
+  @override
   String get remindersBlocked =>
       'Your phone does not let Spendlight show notifications, so reminders cannot arrive.';
 
@@ -2017,10 +2032,21 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get remindersWhen => 'When to remind';
+  String get remindersWhen => 'How long before the due day';
 
   @override
   String get onTheDay => 'On the day';
+
+  @override
+  String daysShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
 
   @override
   String daysBefore(int count) {
@@ -2423,6 +2449,9 @@ class TextsEn extends Texts {
   String get tabsShown => 'At the bottom';
 
   @override
+  String get tabsRoom => 'Month and up to three more';
+
+  @override
   String get tabsMonthHint => 'Always comes first';
 
   @override
@@ -2553,9 +2582,6 @@ class TextsEn extends Texts {
   String get pickCategory => 'Choose a category';
 
   @override
-  String get settingsPages => 'More pages';
-
-  @override
   String get settingsMonths => 'Your months';
 
   @override
@@ -2563,6 +2589,26 @@ class TextsEn extends Texts {
 
   @override
   String get settingsPrivacy => 'Privacy and data';
+
+  @override
+  String settingsBills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count each month',
+      zero: 'Add your first',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsActivity => 'Find anything';
+
+  @override
+  String get settingsPlan => 'Goals and limits';
+
+  @override
+  String get settingsInsights => 'Where it went';
 
   @override
   String get look => 'Theme and colours';
@@ -2615,16 +2661,16 @@ class TextsEn extends Texts {
   String get colourLeaf => 'Leaf';
 
   @override
-  String get colourClay => 'Clay';
+  String get colourSlate => 'Slate';
 
   @override
-  String get colourLamplight => 'Lamplight';
+  String get colourLamplight => 'Cool blue';
 
   @override
   String get colourGrey => 'Grey';
 
   @override
-  String get colourPaper => 'Paper';
+  String get colourSea => 'Sea';
 
   @override
   String get colourSage => 'Sage';
@@ -2884,6 +2930,9 @@ class TextsEn extends Texts {
   String get cloudNeedsYou => 'Your backup needs your attention';
 
   @override
+  String get cloudLastToday => 'Last backup today';
+
+  @override
   String get cloudLook => 'Look';
 
   @override
@@ -3079,6 +3128,54 @@ class TextsEn extends Texts {
       'Worked out on this phone from what you entered. No amount is saved or changed until you tap.';
 
   @override
+  String get suggestionsOnPhone => 'Worked out on this phone';
+
+  @override
+  String get suggestionsAllOn => 'All on';
+
+  @override
+  String get suggestionsAllOff => 'All off';
+
+  @override
+  String suggestionsSomeOn(int count) {
+    return '$count on';
+  }
+
+  @override
+  String get suggestionsAdding => 'When you add an expense';
+
+  @override
+  String get suggestionsAhead => 'Looking ahead';
+
+  @override
+  String get suggestUsualHint => 'Ready to add with one tap';
+
+  @override
+  String get suggestNotesHint => 'Fills in notes and picks their category';
+
+  @override
+  String get suggestBillsHint => 'Asks when an expense looks like a bill';
+
+  @override
+  String get suggestTwiceHint => 'Tells you when the same one is already there';
+
+  @override
+  String get suggestLeavesHint => 'Shows it before you save';
+
+  @override
+  String get suggestRangeHint => 'A likely range, from your last months';
+
+  @override
+  String get suggestMonthlyHint => 'Offers to make them fixed expenses';
+
+  @override
+  String get suggestAmountsHint =>
+      'Offers what you really paid when you copy bills';
+
+  @override
+  String get suggestYearlyHint => 'Reminds you to save for them';
+
+  @override
   String get suggestUsual => 'Your usual expenses';
 
   @override
@@ -3113,6 +3210,9 @@ class TextsEn extends Texts {
 
   @override
   String get suggestionsAskAgain => 'Ask again about everything I said No to';
+
+  @override
+  String get suggestionsAsksAgain => 'Spendlight may ask about these again.';
 
   @override
   String get stopUsual => 'Stop showing usual expenses';

@@ -31,8 +31,8 @@ void main() {
     await tester.pumpAndSettle();
     await reachAndTap(tester, find.text('Theme and colours'));
     await tester.tap(find.text('Dark'));
-    await tester.tap(find.text('True black'));
     await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('True black'));
 
     final scaffold = tester.element(find.text('True black'));
     expect(Theme.of(scaffold).scaffoldBackgroundColor, const Color(0xFF000000));

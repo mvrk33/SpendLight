@@ -115,6 +115,8 @@ class SliverGroupedList extends StatelessWidget {
   const SliverGroupedList({
     required this.count,
     required this.itemBuilder,
+    this.onMove,
+    this.top,
     this.isLit = false,
     this.lineStart = GroupedList.tileLine,
     this.lineEnd = 17,
@@ -124,6 +126,13 @@ class SliverGroupedList extends StatelessWidget {
 
   final int count;
   final IndexedWidgetBuilder itemBuilder;
+
+  /// For a list that can be put in order. Every row then needs a key and a
+  /// `MoveHandle`.
+  final void Function(int from, int to)? onMove;
+
+  /// A row above the others that cannot be moved.
+  final Widget? top;
   final bool isLit;
   final double lineStart;
   final double lineEnd;
@@ -131,8 +140,25 @@ class SliverGroupedList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (count == 0) return const SliverToBoxAdapter();
+    final top = this.top;
+    if (count == 0 && top == null) return const SliverToBoxAdapter();
     final palette = Palette.of(context);
+
+    Widget place(Widget child, {bool isFirst = false, bool isLast = false}) =>
+        _Place(
+          key: child.key,
+          isFirst: isFirst,
+          isLast: isLast,
+          lineStart: lineStart,
+          lineEnd: lineEnd,
+          child: Material(type: MaterialType.transparency, child: child),
+        );
+    Widget row(BuildContext context, int index) => place(
+      itemBuilder(context, index),
+      isFirst: index == 0 && top == null,
+      isLast: index == count - 1,
+    );
+
     return SliverPadding(
       padding: margin,
       sliver: DecoratedSliver(
@@ -141,19 +167,26 @@ class SliverGroupedList extends StatelessWidget {
             : palette.cardBox(radius: Radii.list),
         sliver: SliverPadding(
           padding: _ends,
-          sliver: SliverList.builder(
-            itemCount: count,
-            itemBuilder: (context, index) {
-              final child = itemBuilder(context, index);
-              return _Place(
-                key: child.key,
-                isFirst: index == 0,
-                isLast: index == count - 1,
-                lineStart: lineStart,
-                lineEnd: lineEnd,
-                child: Material(type: MaterialType.transparency, child: child),
-              );
-            },
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              if (top != null)
+                SliverToBoxAdapter(
+                  child: place(top, isFirst: true, isLast: count == 0),
+                ),
+              if (onMove case final onMove?)
+                SliverReorderableList(
+                  itemCount: count,
+                  onReorderItem: onMove,
+                  itemBuilder: row,
+                  // Off the card, so that it covers what it passes.
+                  proxyDecorator: (child, index, animation) => DecoratedBox(
+                    decoration: palette.cardBox(radius: Radii.key),
+                    child: child,
+                  ),
+                )
+              else
+                SliverList.builder(itemCount: count, itemBuilder: row),
+            ],
           ),
         ),
       ),
