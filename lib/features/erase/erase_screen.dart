@@ -4,9 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/cloud.dart';
 import '../../state/providers.dart';
-
+import '../../ui/cards.dart';
+import '../../ui/fact_row.dart';
+import '../../ui/hero_page.dart';
+import '../../ui/icons.dart';
 import '../../ui/palette.dart';
 import '../../ui/problem_text.dart';
+import '../../ui/text_styles.dart';
 
 /// Deletes everything after a word is typed, so it cannot happen by accident.
 class EraseScreen extends ConsumerStatefulWidget {
@@ -48,44 +52,77 @@ class _EraseScreenState extends ConsumerState<EraseScreen> {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
     final palette = Palette.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(texts.erase)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(texts.eraseTitle, style: styles.headlineSmall),
-          const SizedBox(height: 8),
-          Text(texts.eraseBody, style: styles.bodyLarge),
-          const SizedBox(height: 8),
-          Text(
-            ref.watch(cloudProvider).value?.isOn ?? false
-                ? texts.eraseCloudStays
-                : texts.eraseFilesStay,
-            style: styles.bodyLarge,
+    final hasCloud = ref.watch(cloudProvider).value?.isOn ?? false;
+    final isRight = _word.text.trim() == texts.eraseWord;
+    return HeroPage(
+      title: texts.erase,
+      space: 24,
+      hero: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 4, 22, 0),
+        child: Builder(
+          builder: (context) => Text(
+            texts.eraseBody,
+            style: TextStyles.of(context).section.copyWith(height: 1.36),
           ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _word,
-            autocorrect: false,
-            textCapitalization: TextCapitalization.characters,
-            decoration: InputDecoration(
-              labelText: texts.eraseType(texts.eraseWord),
-            ),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 16),
-          if (_failed) ProblemText(texts.eraseFailed),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: palette.over),
-            onPressed: !_isErasing && _word.text.trim() == texts.eraseWord
-                ? _erase
-                : null,
-            child: Text(texts.erase),
-          ),
-        ],
+        ),
       ),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 18),
+              GroupedList(
+                children: [
+                  FactRow(
+                    hasCloud ? AppIcon.cloud : AppIcon.file,
+                    title: texts.eraseStays,
+                    hasCloud ? texts.eraseCloudStays : texts.eraseFilesStay,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              SurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      controller: _word,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      enabled: !_isErasing,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: InputDecoration(
+                        // Whoever cannot read the word cannot type it.
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(texts.eraseType(texts.eraseWord)),
+                        ),
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    const SizedBox(height: 14),
+                    if (_failed) ProblemText(texts.eraseFailed),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: palette.over,
+                        foregroundColor: palette.background,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 8,
+                        ),
+                      ),
+                      onPressed: !_isErasing && isRight ? _erase : null,
+                      child: Text(texts.erase, textAlign: TextAlign.center),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

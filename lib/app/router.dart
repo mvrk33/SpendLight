@@ -97,15 +97,15 @@ GoRouter createRouter() => GoRouter(
       '/insights/category/:id',
       (id) => CategoryMonthSheet(categoryId: id == 'none' ? null : id),
     ),
-    _page('/erase', (_) => const EraseScreen()),
-    _page(
+    _widePage('/erase', (_) => const EraseScreen()),
+    _widePage(
       '/files',
       (_) => const FilesScreen(),
       routes: [
-        _page('backup', (_) => const BackupScreen()),
-        _page('restore', (_) => const RestoreScreen()),
-        _page('cloud', (_) => const CloudScreen()),
-        _page('import', (_) => const ImportScreen()),
+        _widePage('backup', (_) => const BackupScreen()),
+        _widePage('restore', (_) => const RestoreScreen()),
+        _widePage('cloud', (_) => const CloudScreen()),
+        _widePage('import', (_) => const ImportScreen()),
       ],
     ),
     _page('/categories', (_) => const CategoriesScreen()),
@@ -161,6 +161,18 @@ GoRoute _page(
     key: state.pageKey,
     child: PageWidth(child: build(state.pathParameters['id'])),
   ),
+);
+
+/// A page that keeps to its own width, so that its hero reaches the edges.
+GoRoute _widePage(
+  String path,
+  Widget Function(GoRouterState state) build, {
+  List<RouteBase> routes = const [],
+}) => GoRoute(
+  path: path,
+  routes: routes,
+  pageBuilder: (context, state) =>
+      AppPage(key: state.pageKey, child: build(state)),
 );
 
 GoRoute _sheet(String path, Widget Function(String? id) build) => GoRoute(

@@ -216,6 +216,12 @@ abstract class Texts {
   /// **'Try again'**
   String get tryAgain;
 
+  /// No description provided for @working.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get working;
+
   /// No description provided for @startFresh.
   ///
   /// In en, this message translates to:
@@ -1476,12 +1482,6 @@ abstract class Texts {
   /// **'Removes all data from this phone'**
   String get eraseHint;
 
-  /// No description provided for @eraseTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete everything?'**
-  String get eraseTitle;
-
   /// No description provided for @eraseBody.
   ///
   /// In en, this message translates to:
@@ -1493,6 +1493,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'DELETE'**
   String get eraseWord;
+
+  /// No description provided for @eraseStays.
+  ///
+  /// In en, this message translates to:
+  /// **'What stays'**
+  String get eraseStays;
 
   /// No description provided for @eraseFailed.
   ///
@@ -2016,6 +2022,24 @@ abstract class Texts {
   /// **'Choose a backup file made by Spendlight. You will see what is in it before anything changes.'**
   String get restorePickBody;
 
+  /// No description provided for @restoreStepFile.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup file'**
+  String get restoreStepFile;
+
+  /// No description provided for @restoreStepPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Its password'**
+  String get restoreStepPassword;
+
+  /// No description provided for @restoreStepLook.
+  ///
+  /// In en, this message translates to:
+  /// **'See what is in it'**
+  String get restoreStepLook;
+
   /// No description provided for @restoreOpen.
   ///
   /// In en, this message translates to:
@@ -2129,6 +2153,48 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Choose a file exported from Spendlight, a bank or another app.'**
   String get importPickBody;
+
+  /// No description provided for @importStepFile.
+  ///
+  /// In en, this message translates to:
+  /// **'The file'**
+  String get importStepFile;
+
+  /// No description provided for @importStepColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'What its columns mean'**
+  String get importStepColumns;
+
+  /// No description provided for @importStepCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check it, then import'**
+  String get importStepCheck;
+
+  /// No description provided for @importNew.
+  ///
+  /// In en, this message translates to:
+  /// **'To import'**
+  String get importNew;
+
+  /// No description provided for @importHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Already here'**
+  String get importHere;
+
+  /// No description provided for @importBad.
+  ///
+  /// In en, this message translates to:
+  /// **'Unreadable'**
+  String get importBad;
+
+  /// No description provided for @importFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'The first ones'**
+  String get importFirst;
 
   /// No description provided for @importOwn.
   ///
@@ -2244,16 +2310,16 @@ abstract class Texts {
   /// **'In this file, months start on another day than here. Set the same start day first, or restore a backup file instead.'**
   String get importOtherMonths;
 
-  /// No description provided for @restoreSummary.
+  /// No description provided for @restoreSaved.
   ///
   /// In en, this message translates to:
-  /// **'Saved {date}. {months, plural, =1{1 month} other{{months} months}}, {entries, plural, =1{1 expense} other{{entries} expenses}}.'**
-  String restoreSummary(String date, int months, int entries);
+  /// **'Saved {date}'**
+  String restoreSaved(String date);
 
   /// No description provided for @restoreHereSummary.
   ///
   /// In en, this message translates to:
-  /// **'{months, plural, =1{1 month} other{{months} months}}, {entries, plural, =1{1 expense} other{{entries} expenses}}.'**
+  /// **'{months, plural, =1{1 month} other{{months} months}}, {entries, plural, =1{1 expense} other{{entries} expenses}}'**
   String restoreHereSummary(int months, int entries);
 
   /// No description provided for @restoreUndoFrom.
@@ -4374,17 +4440,35 @@ abstract class Texts {
   /// **'Keeps an encrypted copy of everything in Google\'s cloud. A new phone gets it back with your Google account and a backup password.'**
   String get cloudIntro;
 
+  /// No description provided for @cloudIntroLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can read it'**
+  String get cloudIntroLockTitle;
+
   /// No description provided for @cloudIntroLock.
   ///
   /// In en, this message translates to:
   /// **'It is encrypted on this phone, with a password that only you know. Nobody else can read your names, amounts or notes, not even the people who run this backup.'**
   String get cloudIntroLock;
 
+  /// No description provided for @cloudIntroSeenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What can be seen'**
+  String get cloudIntroSeenTitle;
+
   /// No description provided for @cloudIntroSeen.
   ///
   /// In en, this message translates to:
   /// **'They can see your Google name, picture and email address, when you sign in and back up, and how large a backup is.'**
   String get cloudIntroSeen;
+
+  /// No description provided for @cloudIntroLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the password safe'**
+  String get cloudIntroLostTitle;
 
   /// No description provided for @cloudIntroLost.
   ///
@@ -4511,6 +4595,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'No backup yet'**
   String get cloudNever;
+
+  /// No description provided for @cloudLastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup'**
+  String get cloudLastTitle;
 
   /// No description provided for @cloudUnchanged.
   ///

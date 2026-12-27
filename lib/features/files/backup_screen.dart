@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/backup/sealed_box.dart';
-import '../../domain/cloud_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/files.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
-import '../../ui/problem_text.dart';
+import '../../ui/buttons.dart';
+import '../../ui/hero_page.dart';
+import '../../ui/icons.dart';
+import 'backup_path.dart';
+import 'page_parts.dart';
 import 'password_field.dart';
 
 /// Makes a file with everything in it, readable only with a password.
@@ -78,32 +81,35 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: Text(texts.backupSave)),
-      body: Form(
-        key: _form,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text(texts.backupPasswordBody, style: styles.bodyLarge),
-            const SizedBox(height: 16),
-            NewPasswordFields(
-              controller: _password,
-              label: texts.password,
-              check: (password) => isGoodBackupPassword(password)
-                  ? null
-                  : texts.cloudPasswordWeak,
-            ),
-            const SizedBox(height: 24),
-            if (_failed) ProblemText(texts.fileFailed),
-            if (_isBusy) const LinearProgressIndicator(),
-            FilledButton(
-              onPressed: _isBusy ? null : _save,
-              child: Text(_isBusy ? texts.encrypting : texts.backupSave),
-            ),
-          ],
+    return Form(
+      key: _form,
+      child: HeroPage(
+        title: texts.backupSave,
+        actions: [if (_isBusy) const WorkingSign()],
+        space: 24,
+        hero: PageStart(
+          picture: BackupPath(
+            to: AppIcon.file,
+            state: _isBusy ? PathState.moving : PathState.off,
+          ),
+          text: texts.backupPasswordBody,
         ),
+        slivers: [
+          SliverToBoxAdapter(
+            child: PasswordCard(
+              problem: _failed ? texts.fileFailed : null,
+              button: MainButton(
+                _isBusy ? texts.encrypting : texts.backupSave,
+                onPressed: _isBusy ? null : _save,
+              ),
+              child: NewPasswordFields(
+                controller: _password,
+                label: texts.password,
+                onSubmitted: _save,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

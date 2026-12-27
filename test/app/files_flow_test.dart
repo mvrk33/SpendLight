@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/data/backup/sealed_box.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
@@ -217,7 +218,7 @@ void main() {
     await tapText(tester, 'Choose a file');
     await tester.scrollUntilVisible(find.text('Import 2 entries'), 200);
     expect(
-      find.text('2 to import, 0 already here, 1 unreadable'),
+      find.bySemanticsLabel('2 to import, 0 already here, 1 unreadable'),
       findsOneWidget,
     );
     expect(find.text('Line 4: no readable date'), findsOneWidget);
@@ -255,6 +256,112 @@ void main() {
       handle.dispose();
     });
   }
+
+  for (final (name, size, scale) in [
+    ('the smallest phone with large text', const Size(320, 640), 2.0),
+    ('a phone on its side', const Size(640, 360), 1.0),
+    ('a tablet', const Size(1000, 760), 1.0),
+  ]) {
+    testWidgets('everything can be reached on $name', (tester) async {
+      final db = memoryDatabase();
+      await whilePumping(tester, fillSample(db));
+      await pumpApp(
+        tester,
+        DatabaseOpened(db, isNew: false),
+        files: files,
+        vault: vault,
+        safetyFolder: folder,
+        textScale: scale,
+        size: size * 2.625,
+      );
+      await openFiles(tester);
+      await tapText(tester, 'Save a backup file');
+      final fields = find.byType(TextFormField, skipOffstage: false);
+      await tester.ensureVisible(fields.first);
+      await tester.pumpAndSettle();
+      await tester.enterText(fields.first, password);
+      await reachAndTap(tester, find.byType(FilledButton));
+      expect(find.text('The two passwords are different'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tapText(tester, 'Check or restore a file');
+      files.next = (
+        name: 'a-backup-with-quite-a-long-name-2027-04-12.slbackup',
+        bytes: await tester.runAsync(
+          () => SealedBox.sealWithPassword(
+            Uint8List(20),
+            password,
+            cost: const PasswordCost(memoryKib: 64, passes: 1),
+          ),
+        ) as Uint8List,
+      );
+      await tapText(tester, 'Choose a file');
+      await reachAndTap(tester, find.text('Choose another file'));
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      files.next = (
+        name: 'bank.csv',
+        bytes: Uint8List.fromList(
+          utf8.encode(
+            'Date;Details;Betrag\n'
+            '13.04.2027;A shop with quite a long name;-12.34.567,50\n'
+            '14.04.2027;Salary;1.030.000,00\n'
+            'bald;?;-5,00\n',
+          ),
+        ),
+      );
+      await tapText(tester, 'Import a CSV file');
+      await tapText(tester, 'Choose a file');
+      await reachAndTap(tester, find.byType(Switch));
+      await reachAndTap(tester, find.textContaining('Import '));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('columns that were guessed wrong can be changed', (tester) async {
+    await open(tester, memoryDatabase());
+    await openFiles(tester);
+    files.next = (
+      name: 'a.csv',
+      bytes: Uint8List.fromList(
+        utf8.encode('Date,Text,Amount\n13/04/2027,Tea,-20\n'),
+      ),
+    );
+    await tapText(tester, 'Import a CSV file');
+    await tapText(tester, 'Choose a file');
+    expect(find.text('Import 1 entry'), findsOneWidget);
+    // The date column, which comes first.
+    await reachAndTap(tester, find.text('Date').last);
+    await tapText(tester, 'Not in this file');
+    expect(find.textContaining('to go on'), findsOneWidget);
+    expect(find.textContaining('Import 1'), findsNothing);
+  });
+
+  testWidgets('erasing says what stays and wants the word', (tester) async {
+    final handle = tester.ensureSemantics();
+    final app = await pumpApp(tester, await openedDatabase());
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Delete everything');
+    expect(find.textContaining('cannot be undone'), findsOneWidget);
+    expect(find.textContaining('stay where they are'), findsOneWidget);
+    await expectAccessible(tester);
+    final button = find.widgetWithText(FilledButton, 'Delete everything');
+    await tester.enterText(find.byType(TextField), 'delete');
+    await tester.pump();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(app.erasures, 0);
+    await tester.enterText(find.byType(TextField), 'DELETE');
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(app.erasures, 1);
+    handle.dispose();
+  });
 
   test('the sample is what the other tests think it is', () async {
     final db = AppDatabase(NativeDatabase.memory());

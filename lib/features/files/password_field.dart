@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/cloud_rules.dart';
 import '../../l10n/app_localizations.dart';
+import '../../ui/cards.dart';
+import '../../ui/icons.dart';
+import '../../ui/problem_text.dart';
 
 /// Hidden until the eye is tapped. The phone must not swap a typed quote or dash
 /// for a nicer one, or the password would be another one on the next phone.
@@ -11,6 +15,7 @@ class PasswordField extends StatefulWidget {
     this.isNew = false,
     this.helper,
     this.validator,
+    this.action,
     this.onSubmitted,
     super.key,
   });
@@ -20,6 +25,9 @@ class PasswordField extends StatefulWidget {
   final bool isNew;
   final String? helper;
   final FormFieldValidator<String>? validator;
+
+  /// The key at the corner of the keyboard.
+  final TextInputAction? action;
   final VoidCallback? onSubmitted;
 
   @override
@@ -43,20 +51,18 @@ class _PasswordFieldState extends State<PasswordField> {
       autofillHints: [
         widget.isNew ? AutofillHints.newPassword : AutofillHints.password,
       ],
+      textInputAction: widget.action,
       onFieldSubmitted: (_) => widget.onSubmitted?.call(),
       validator: widget.validator,
       decoration: InputDecoration(
-        labelText: widget.label,
+        // Large text gets a little smaller rather than losing its end.
+        label: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.label)),
         helperText: widget.helper,
         helperMaxLines: 3,
         errorMaxLines: 3,
         suffixIcon: IconButton(
           onPressed: () => setState(() => _isShown = !_isShown),
-          icon: Icon(
-            _isShown
-                ? Icons.visibility_off_outlined
-                : Icons.visibility_outlined,
-          ),
+          icon: LineIcon(_isShown ? AppIcon.eyeOff : AppIcon.eye),
           tooltip: _isShown ? texts.passwordHide : texts.passwordShow,
         ),
       ),
@@ -69,15 +75,13 @@ class NewPasswordFields extends StatefulWidget {
   const NewPasswordFields({
     required this.controller,
     required this.label,
-    required this.check,
+    required this.onSubmitted,
     super.key,
   });
 
   final TextEditingController controller;
   final String label;
-
-  /// Says what is wrong with it.
-  final String? Function(String password) check;
+  final VoidCallback onSubmitted;
 
   @override
   State<NewPasswordFields> createState() => _NewPasswordFieldsState();
@@ -102,17 +106,52 @@ class _NewPasswordFieldsState extends State<NewPasswordFields> {
           label: widget.label,
           isNew: true,
           helper: texts.passwordHint,
-          validator: (text) => widget.check(text ?? ''),
+          action: TextInputAction.next,
+          validator: (text) =>
+              isGoodBackupPassword(text ?? '') ? null : texts.cloudPasswordWeak,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         PasswordField(
           controller: _repeat,
           label: texts.passwordRepeat,
           isNew: true,
+          action: TextInputAction.done,
+          onSubmitted: widget.onSubmitted,
           validator: (text) =>
               text == widget.controller.text ? null : texts.passwordDiffers,
         ),
       ],
     );
   }
+}
+
+/// A password and what is done with it, right below. The button scrolls with
+/// the fields, so that both can be reached above the keyboard.
+class PasswordCard extends StatelessWidget {
+  const PasswordCard({
+    required this.child,
+    required this.button,
+    this.problem,
+    super.key,
+  });
+
+  final Widget child;
+  final Widget button;
+  final String? problem;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 18),
+    child: SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          child,
+          const SizedBox(height: 16),
+          if (problem case final problem?) ProblemText(problem),
+          button,
+        ],
+      ),
+    ),
+  );
 }

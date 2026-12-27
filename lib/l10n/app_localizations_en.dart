@@ -80,6 +80,9 @@ class TextsEn extends Texts {
   String get tryAgain => 'Try again';
 
   @override
+  String get working => 'Working';
+
+  @override
   String get startFresh => 'Start fresh';
 
   @override
@@ -840,14 +843,14 @@ class TextsEn extends Texts {
   String get eraseHint => 'Removes all data from this phone';
 
   @override
-  String get eraseTitle => 'Delete everything?';
-
-  @override
   String get eraseBody =>
       'This removes every amount, expense, setting and your PIN from this phone. It cannot be undone.';
 
   @override
   String get eraseWord => 'DELETE';
+
+  @override
+  String get eraseStays => 'What stays';
 
   @override
   String get eraseFailed => 'Not everything could be deleted. Try again.';
@@ -1168,6 +1171,15 @@ class TextsEn extends Texts {
       'Choose a backup file made by Spendlight. You will see what is in it before anything changes.';
 
   @override
+  String get restoreStepFile => 'The backup file';
+
+  @override
+  String get restoreStepPassword => 'Its password';
+
+  @override
+  String get restoreStepLook => 'See what is in it';
+
+  @override
   String get restoreOpen => 'Open';
 
   @override
@@ -1233,6 +1245,27 @@ class TextsEn extends Texts {
       'Choose a file exported from Spendlight, a bank or another app.';
 
   @override
+  String get importStepFile => 'The file';
+
+  @override
+  String get importStepColumns => 'What its columns mean';
+
+  @override
+  String get importStepCheck => 'Check it, then import';
+
+  @override
+  String get importNew => 'To import';
+
+  @override
+  String get importHere => 'Already here';
+
+  @override
+  String get importBad => 'Unreadable';
+
+  @override
+  String get importFirst => 'The first ones';
+
+  @override
   String get importOwn =>
       'This file was exported from Spendlight. Anything that is already here is left as it is.';
 
@@ -1293,20 +1326,8 @@ class TextsEn extends Texts {
       'In this file, months start on another day than here. Set the same start day first, or restore a backup file instead.';
 
   @override
-  String restoreSummary(String date, int months, int entries) {
-    String _temp0 = intl.Intl.pluralLogic(
-      months,
-      locale: localeName,
-      other: '$months months',
-      one: '1 month',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      entries,
-      locale: localeName,
-      other: '$entries expenses',
-      one: '1 expense',
-    );
-    return 'Saved $date. $_temp0, $_temp1.';
+  String restoreSaved(String date) {
+    return 'Saved $date';
   }
 
   @override
@@ -1323,7 +1344,7 @@ class TextsEn extends Texts {
       other: '$entries expenses',
       one: '1 expense',
     );
-    return '$_temp0, $_temp1.';
+    return '$_temp0, $_temp1';
   }
 
   @override
@@ -2677,12 +2698,21 @@ class TextsEn extends Texts {
       'Keeps an encrypted copy of everything in Google\'s cloud. A new phone gets it back with your Google account and a backup password.';
 
   @override
+  String get cloudIntroLockTitle => 'Only you can read it';
+
+  @override
   String get cloudIntroLock =>
       'It is encrypted on this phone, with a password that only you know. Nobody else can read your names, amounts or notes, not even the people who run this backup.';
 
   @override
+  String get cloudIntroSeenTitle => 'What can be seen';
+
+  @override
   String get cloudIntroSeen =>
       'They can see your Google name, picture and email address, when you sign in and back up, and how large a backup is.';
+
+  @override
+  String get cloudIntroLostTitle => 'Keep the password safe';
 
   @override
   String get cloudIntroLost =>
@@ -2752,6 +2782,9 @@ class TextsEn extends Texts {
 
   @override
   String get cloudNever => 'No backup yet';
+
+  @override
+  String get cloudLastTitle => 'Last backup';
 
   @override
   String get cloudUnchanged => 'Nothing has changed since then.';

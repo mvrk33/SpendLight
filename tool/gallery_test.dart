@@ -25,6 +25,7 @@ import 'package:spendlight/ui/coming_up.dart';
 import 'package:spendlight/ui/day_choice.dart';
 import 'package:spendlight/ui/empty_state.dart';
 import 'package:spendlight/ui/goal_art.dart';
+import 'package:spendlight/ui/fact_row.dart';
 import 'package:spendlight/ui/goal_chart.dart';
 import 'package:spendlight/ui/goal_picture.dart';
 import 'package:spendlight/ui/goal_scene.dart';
@@ -926,6 +927,17 @@ Widget _settings() => HeroPage(
         ),
         const SizedBox(height: 14),
         const Center(child: Pill('Paused')),
+        const SizedBox(height: 14),
+        const GroupedList(
+          children: [
+            FactRow(
+              AppIcon.lock,
+              title: 'Only you can read it',
+              'It is encrypted on this phone, with a password that only you '
+              'know.',
+            ),
+          ],
+        ),
         const EmptyState(
           icon: AppIcon.receipt,
           title: 'No bills yet',

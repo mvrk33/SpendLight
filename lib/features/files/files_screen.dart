@@ -10,9 +10,18 @@ import '../../state/cloud.dart';
 import '../../state/files.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
+import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
 import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
-import '../../ui/palette.dart';
+import '../../ui/hero_page.dart';
+import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
+import '../../ui/list_row.dart';
+import '../../ui/money_tint.dart';
+import '../../ui/text_styles.dart';
+import 'confirm.dart';
+import 'page_parts.dart';
 
 /// Ways to take the data out and bring it back.
 class FilesScreen extends ConsumerStatefulWidget {
@@ -50,25 +59,7 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
     String body,
     Future<String?> Function(Texts texts) action,
   ) async {
-    final isSure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(Texts.of(context).cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(title),
-          ),
-        ],
-      ),
-    );
-    if ((isSure ?? false) && mounted) await _run(action);
+    if (await confirm(context, title, body) && mounted) await _run(action);
   }
 
   Future<String?> _exportCsv(Texts texts) async {
@@ -110,107 +101,160 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
-    final hasCloud = ref.watch(cloudConfigProvider) != null;
-    final cloud = ref.watch(cloudProvider).value ?? const CloudView();
     final copies = ref.watch(safetyListProvider).value ?? const [];
 
-    Widget heading(String title, String body) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: styles.titleMedium),
-          ),
-          Text(body, style: styles.bodyMedium),
-        ],
-      ),
-    );
-    Widget action(IconData icon, String title, VoidCallback onTap) => ListTile(
-      enabled: !_isBusy,
-      onTap: onTap,
-      leading: Icon(icon, color: Palette.of(context).muted),
-      title: Text(title, style: styles.bodyLarge),
-    );
+    Widget action(AppIcon icon, String title, VoidCallback onTap) =>
+        SettingRow(icon: icon, title: title, onTap: _isBusy ? null : onTap);
 
     return PopScope(
       canPop: !_isBusy,
-      child: Scaffold(
-        appBar: AppBar(title: Text(texts.files)),
-        body: ListView(
-          children: [
-            if (_isBusy) const LinearProgressIndicator(),
-            heading(texts.cloud, texts.cloudBody),
-            ListTile(
-              enabled: !_isBusy && hasCloud,
-              onTap: () => context.push('/files/cloud'),
-              leading: Icon(
-                cloud.needsUser
-                    ? Icons.cloud_off_outlined
-                    : Icons.cloud_outlined,
-                color: Palette.of(context).muted,
-              ),
-              title: Text(
+      child: HeroPage(
+        title: texts.files,
+        actions: [if (_isBusy) const WorkingSign()],
+        space: 24,
+        hero: _CloudCard(isEnabled: !_isBusy),
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              children: [
+                ExplainedSection(
+                  title: texts.backupFile,
+                  text: texts.backupFileBody,
+                  child: GroupedList(
+                    lineStart: GroupedList.settingLine,
+                    children: [
+                      action(
+                        AppIcon.download,
+                        texts.backupSave,
+                        () => context.push('/files/backup'),
+                      ),
+                      action(
+                        AppIcon.history,
+                        texts.backupOpen,
+                        () => context.push('/files/restore'),
+                      ),
+                      for (final copy in copies)
+                        action(
+                          AppIcon.undo,
+                          texts.restoreUndoFrom(
+                            momentName(context, copy.madeAt),
+                          ),
+                          () => _confirm(
+                            texts.restoreUndo,
+                            texts.restoreUndoBody,
+                            (texts) => _undoRestore(texts, copy.id),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                ExplainedSection(
+                  title: texts.csv,
+                  text: texts.csvBody,
+                  child: GroupedList(
+                    lineStart: GroupedList.settingLine,
+                    children: [
+                      action(
+                        AppIcon.table,
+                        texts.csvExport,
+                        () => _confirm(
+                          texts.csvExport,
+                          texts.csvWarning,
+                          _exportCsv,
+                        ),
+                      ),
+                      action(
+                        AppIcon.upload,
+                        texts.csvImport,
+                        () => context.push('/files/import'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// How the backup in the cloud is doing, or a button that starts it.
+class _CloudCard extends ConsumerWidget {
+  const _CloudCard({required this.isEnabled});
+
+  final bool isEnabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final styles = TextStyles.of(context);
+    final hasCloud = ref.watch(cloudConfigProvider) != null;
+    final cloud = ref.watch(cloudProvider).value ?? const CloudView();
+    final open = isEnabled ? () => context.push('/files/cloud') : null;
+    // Then there is one thing to do, and it gets a button.
+    final button = !hasCloud
+        ? null
+        : cloud.needsUser
+        ? texts.cloudLook
+        : !cloud.isOn
+        ? texts.cloudStart
+        : null;
+    final lastAt = cloud.state?.lastAt;
+    final row = Row(
+      crossAxisAlignment: hasLargeText(context)
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      children: [
+        IconTile.category(
+          cloud.needsUser || !hasCloud ? AppIcon.cloudOff : AppIcon.cloud,
+          tint: hasCloud ? MoneyTint.need : MoneyTint.neutral,
+          size: 50,
+        ),
+        const SizedBox(width: 13),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(texts.cloud, style: styles.section),
+              Text(
                 !hasCloud
                     ? texts.cloudNotHere
                     : cloud.needsUser
                     ? texts.cloudNeedsYou
                     : !cloud.isOn
-                    ? texts.cloudStart
-                    : cloud.state!.lastAt == null
+                    ? texts.cloudBody
+                    : lastAt == null
                     ? texts.cloudNever
-                    : texts.cloudLast(
-                        momentName(context, cloud.state!.lastAt!),
-                      ),
-                style: styles.bodyLarge,
-              ),
-              trailing: hasCloud ? const Icon(Icons.chevron_right) : null,
-            ),
-            const Divider(),
-            heading(texts.backupFile, texts.backupFileBody),
-            action(
-              Icons.save_alt_outlined,
-              texts.backupSave,
-              () => context.push('/files/backup'),
-            ),
-            action(
-              Icons.restore_outlined,
-              texts.backupOpen,
-              () => context.push('/files/restore'),
-            ),
-            for (final copy in copies)
-              ListTile(
-                enabled: !_isBusy,
-                onTap: () => _confirm(
-                  texts.restoreUndo,
-                  texts.restoreUndoBody,
-                  (texts) => _undoRestore(texts, copy.id),
-                ),
-                leading: Icon(
-                  Icons.undo_outlined,
-                  color: Palette.of(context).muted,
-                ),
-                title: Text(
-                  texts.restoreUndoFrom(momentName(context, copy.madeAt)),
-                  style: styles.bodyLarge,
+                    : texts.cloudLast(momentName(context, lastAt)),
+                style: styles.bodySoft.copyWith(
+                  color: cloud.needsUser ? styles.ink : null,
                 ),
               ),
-            const Divider(),
-            heading(texts.csv, texts.csvBody),
-            action(
-              Icons.table_chart_outlined,
-              texts.csvExport,
-              () => _confirm(texts.csvExport, texts.csvWarning, _exportCsv),
-            ),
-            action(
-              Icons.upload_file_outlined,
-              texts.csvImport,
-              () => context.push('/files/import'),
-            ),
-          ],
+            ],
+          ),
         ),
+        if (hasCloud && button == null) ...[
+          const SizedBox(width: 6),
+          const RowArrow(),
+        ],
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: SurfaceCard(
+        onTap: hasCloud && button == null ? open : null,
+        child: button == null
+            ? row
+            : Column(
+                children: [
+                  row,
+                  const SizedBox(height: 15),
+                  MainButton(button, onPressed: open),
+                ],
+              ),
       ),
     );
   }
