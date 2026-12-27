@@ -15,6 +15,7 @@ import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/keypad.dart';
 import 'package:spendlight/ui/limit_bar.dart';
 import 'package:spendlight/ui/nav_bar.dart';
+import 'package:spendlight/ui/lamp_page.dart';
 import 'package:spendlight/ui/palette.dart';
 
 import '../ui/show.dart' show findIcon;
@@ -506,7 +507,8 @@ void main() {
       expect(before.brightness, Brightness.dark);
       opened.showLocked();
       await tester.pumpAndSettle();
-      expect(palette(tester).background, before.background);
+      final room = tester.element(find.byType(LampRoom));
+      expect(Palette.of(room).background, before.background);
     });
   });
 
@@ -589,13 +591,12 @@ void main() {
       isSetUp: false,
       size: const Size(945, 1680),
     );
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField), '60000');
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -2000),
-    );
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();

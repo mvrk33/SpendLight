@@ -5,6 +5,11 @@ import '../data/db/database_home.dart';
 import '../state/lock.dart';
 import '../state/providers.dart';
 import '../l10n/app_localizations.dart';
+import '../ui/buttons.dart';
+import '../ui/cards.dart';
+import '../ui/lamp_page.dart';
+import '../ui/palette.dart';
+import '../ui/text_styles.dart';
 
 /// Shown when the data exists but cannot be opened. Nothing is changed unless
 /// the user asks for it.
@@ -16,56 +21,55 @@ class RecoveryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(texts.recoveryTitle, style: styles.headlineSmall),
-                ),
-                const SizedBox(height: 12),
-                Text(texts.recoverySafe, style: styles.bodyLarge),
-                const SizedBox(height: 8),
-                Text(switch (reason) {
+    return LampPage(
+      title: texts.recoveryTitle,
+      text: texts.recoverySafe,
+      light: LampSign.off,
+      footer: Column(
+        children: [
+          SurfaceCard(
+            margin: EdgeInsets.zero,
+            child: SizedBox(
+              width: double.infinity,
+              child: Text(
+                switch (reason) {
                   UnreadableReason.keyUnavailable =>
                     texts.recoveryKeyUnavailable,
                   UnreadableReason.keyMissing => texts.recoveryKeyMissing,
                   UnreadableReason.damaged => texts.recoveryDamaged,
                   UnreadableReason.newerVersion => texts.recoveryNewer,
                   UnreadableReason.noRoom => texts.recoveryNoRoom,
-                }, style: styles.bodyMedium),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: () {
-                    // Usually only the data has to be opened again. Asking for
-                    // the PIN each time would help nobody.
-                    if (ref.read(lockProvider).hasError) {
-                      ref
-                        ..invalidate(databaseHomeProvider)
-                        ..invalidate(lockProvider);
-                    }
-                    ref.invalidate(openResultProvider);
-                  },
-                  child: Text(texts.tryAgain),
-                ),
-                const SizedBox(height: 8),
-                // Neither of these is helped by starting without the data.
-                if (reason != UnreadableReason.newerVersion &&
-                    reason != UnreadableReason.noRoom)
-                  TextButton(
-                    onPressed: () => _confirmStartFresh(context, ref),
-                    child: Text(texts.startFresh),
-                  ),
-              ],
+                },
+                style: TextStyles.of(context).body
+                    .copyWith(color: Palette.of(context).hero.ink),
+              ),
             ),
           ),
-        ),
+          const SizedBox(height: 20),
+          MainButton(
+            texts.tryAgain,
+            height: 56,
+            onPressed: () {
+              // Usually only the data has to be opened again. Asking for the
+              // PIN each time would help nobody.
+              if (ref.read(lockProvider).hasError) {
+                ref
+                  ..invalidate(databaseHomeProvider)
+                  ..invalidate(lockProvider);
+              }
+              ref.invalidate(openResultProvider);
+            },
+          ),
+          // Neither of these is helped by starting without the data.
+          if (reason != UnreadableReason.newerVersion &&
+              reason != UnreadableReason.noRoom) ...[
+            const SizedBox(height: 4),
+            LinkButton(
+              texts.startFresh,
+              onPressed: () => _confirmStartFresh(context, ref),
+            ),
+          ],
+        ],
       ),
     );
   }

@@ -5,8 +5,10 @@ import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/category_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/features/lock/lock_screen.dart';
 
 import '../data/memory_key_vault.dart';
 import 'pump_app.dart';
@@ -34,8 +36,14 @@ void main() {
     textScale: textScale,
   );
 
-  testWidgets('three steps lead to a real number', (tester) async {
+  Future<void> begin(WidgetTester tester) async {
     await open(tester);
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('three steps lead to a real number', (tester) async {
+    await begin(tester);
     await tester.enterText(find.byType(TextFormField), '60000');
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
@@ -48,13 +56,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Enter an amount'), findsWidgets);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Rent'), '18000');
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Internet'),
+      find.widgetWithText(TextFormField, 'Rent a month'),
+      '18000',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Internet a month'),
       '1000',
     );
     await tester.pumpAndSettle();
-    expect(find.text('₹41,000 left to spend so far'), findsOneWidget);
+    expect(find.text('Left to spend so far'), findsOneWidget);
+    expect(find.text('₹41,000').hitTestable(), findsOneWidget);
     // Nothing is saved before the end.
     expect(await db.select(db.budgetMonths).get(), isEmpty);
     await tester.tap(find.text('Next'));
@@ -66,8 +78,86 @@ void main() {
     expect(vault.secrets, isEmpty);
   });
 
+  testWidgets('the currency, the first day and due days are kept', (
+    tester,
+  ) async {
+    await begin(tester);
+    await tester.enterText(find.byType(TextFormField), '5000');
+    await tester.tap(find.text('Currency'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('USD'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('USD'));
+    await tester.pumpAndSettle();
+    // What was typed stays, in the other currency.
+    expect(find.text('5000'), findsOneWidget);
+    await tester.tap(find.text('Month starts on'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Day 25'));
+    await tester.pumpAndSettle();
+    expect(find.text('Day 25'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rent'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '1500');
+    await tester.tap(find.text('None'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Day 5'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+    final settings = SettingsStore(db);
+    expect(await settings.currency(), 'USD');
+    expect((await settings.calendar()).current, const StartDay(25));
+    final rent = await db.select(db.fixedItems).getSingle();
+    expect((rent.planned, rent.dueDate?.day), (150000, 5));
+  });
+
+  testWidgets('a bill that is tapped can be typed at once, and taken off', (
+    tester,
+  ) async {
+    await begin(tester);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rent'));
+    await tester.pumpAndSettle();
+    tester.testTextInput.enterText('900');
+    await tester.pump();
+    expect(find.text('900'), findsOneWidget);
+    expect(find.text('Skip'), findsNothing);
+    await tester.tap(find.text('Rent'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNothing);
+    expect(find.text('Skip'), findsOneWidget);
+  });
+
+  testWidgets('the keyboard covers neither the field nor the button', (
+    tester,
+  ) async {
+    await begin(tester);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Phone'));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 1100);
+    await tester.pumpAndSettle();
+    expect(find.text('Next').hitTestable(), findsOneWidget);
+    expect(find.byType(TextFormField).hitTestable(), findsOneWidget);
+    // In landscape there is only room for the field.
+    tester.view
+      ..physicalSize = const Size(2400, 1080)
+      ..viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 560);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(TextFormField).hitTestable(), findsOneWidget);
+  });
+
   testWidgets('a PIN chosen here locks the app next time', (tester) async {
-    await open(tester);
+    await begin(tester);
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Skip'));
@@ -81,7 +171,7 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     await open(tester);
-    expect(find.text('Spendlight is locked'), findsOneWidget);
+    expect(find.byType(LockScreen), findsOneWidget);
   });
 
   testWidgets('data from before there was a setup is not asked again', (
@@ -202,12 +292,17 @@ void main() {
       final handle = tester.ensureSemantics();
       await open(tester, textScale: scale);
       await expectAccessible(tester);
+      await reachAndTap(tester, find.text('Start'));
+      await expectAccessible(tester);
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Rent'));
-      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('Rent'));
       await expectAccessible(tester);
-      await tester.tap(find.text('Rent').first);
+      await reachAndTap(tester, find.text('None'));
+      await expectAccessible(tester);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('Rent'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
@@ -229,24 +324,33 @@ void main() {
   testWidgets('back returns to the step before, not out of the app', (
     tester,
   ) async {
-    await open(tester);
+    await begin(tester);
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
     expect(find.text('Step 2 of 3'), findsOneWidget);
     expect(await tester.binding.handlePopRoute(), isTrue);
     await tester.pumpAndSettle();
     expect(find.text('Step 1 of 3'), findsOneWidget);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome to Spendlight'), findsOneWidget);
   });
 
   testWidgets('a bill without an amount is noticed when scrolled away', (
     tester,
   ) async {
-    await open(tester);
+    await begin(tester);
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
-    final chips = find.byType(FilterChip);
-    for (var i = 0; i < chips.evaluate().length; i++) {
-      await reachAndTap(tester, chips.at(i));
+    for (final bill in [
+      'Rent', 'Home loan EMI', 'Electricity', 'Water', 'Internet', 'Phone', //
+      'Insurance', 'School fees', 'Family support', 'Loan or EMI',
+      'Subscriptions', 'Help at home',
+    ]) {
+      await tester.ensureVisible(find.text(bill));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(bill));
+      await tester.pumpAndSettle();
     }
     final fields = find.byType(TextFormField);
     expect(fields, findsNWidgets(12));

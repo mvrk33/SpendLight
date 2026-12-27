@@ -689,7 +689,10 @@ class TextsEn extends Texts {
   String get done => 'Done';
 
   @override
-  String get lockTitle => 'Spendlight is locked';
+  String get lockTitle => 'Welcome back';
+
+  @override
+  String get lockNote => 'Always encrypted on this phone';
 
   @override
   String get enterPin => 'Enter your PIN';
@@ -746,6 +749,12 @@ class TextsEn extends Texts {
   String get lockOn => 'On';
 
   @override
+  String get lockIsOn => 'Your PIN is needed to open Spendlight';
+
+  @override
+  String get lockIsOff => 'Anyone with this phone can open Spendlight';
+
+  @override
   String get lockIntro =>
       'Ask for a PIN before showing your money. Your data is always encrypted, with or without a lock.';
 
@@ -765,6 +774,9 @@ class TextsEn extends Texts {
   @override
   String get noScreenLockNote =>
       'This phone has no screen lock. If you forget the PIN, the only way in is to erase everything.';
+
+  @override
+  String get biometricsToo => 'Your fingerprint or face will open it too.';
 
   @override
   String get biometricsHint => 'The PIN always works too';
@@ -853,6 +865,15 @@ class TextsEn extends Texts {
   String get eraseFailed => 'Not everything could be deleted. Try again.';
 
   @override
+  String get welcomeTitle => 'Welcome to Spendlight';
+
+  @override
+  String get welcomeBody => 'See what is left to spend, every day.';
+
+  @override
+  String get welcomeNote => 'No account needed. Encrypted on this phone.';
+
+  @override
   String get setupSalaryTitle => 'What do you take home each month?';
 
   @override
@@ -863,11 +884,13 @@ class TextsEn extends Texts {
   String get setupBillsTitle => 'What do you pay every month?';
 
   @override
-  String get setupBillsBody =>
-      'Tap what applies and enter the amount. Each new month starts with this list.';
+  String get setupBillsBody => 'Tap what applies and enter the amount.';
 
   @override
   String get setupLockTitle => 'Keep it private';
+
+  @override
+  String get setupLockBody => 'Ask for a PIN before showing your money.';
 
   @override
   String get setupStart => 'Start';
@@ -958,13 +981,14 @@ class TextsEn extends Texts {
   }
 
   @override
-  String leftSoFar(String amount) {
-    return '$amount left to spend so far';
-  }
+  String get leftSoFar => 'Left to spend so far';
 
   @override
-  String shortSoFar(String amount) {
-    return '$amount more than your pay';
+  String get shortSoFar => 'More than your pay';
+
+  @override
+  String setupBillAmount(String name) {
+    return '$name a month';
   }
 
   @override

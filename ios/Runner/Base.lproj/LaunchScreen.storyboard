@@ -16,7 +16,8 @@
                     </layoutGuides>
                     <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <color key="backgroundColor" name="Page"/>
+                        <!-- The dark room every start begins in, by day and by night. The same as LockColours.page in the app. -->
+                        <color key="backgroundColor" name="Start"/>
                     </view>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
@@ -25,8 +26,8 @@
         </scene>
     </scenes>
     <resources>
-        <namedColor name="Page">
-            <color red="0.933" green="0.949" blue="0.965" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        <namedColor name="Start">
+            <color red="0.051" green="0.082" blue="0.188" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
     </resources>
 </document>

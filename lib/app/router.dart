@@ -90,8 +90,17 @@ GoRouter createRouter() => GoRouter(
     _page('/settings/tabs', (_) => const TabsScreen()),
     _page('/settings/month', (_) => const MonthLayoutScreen()),
     _page('/settings/adding', (_) => const QuickEntryScreen()),
-    _page('/confirm', (_) => const ConfirmScreen()),
-    _page('/settings/lock', (_) => const LockSettingsScreen()),
+    // These two limit their own width.
+    GoRoute(
+      path: '/confirm',
+      pageBuilder: (context, state) =>
+          AppPage(key: state.pageKey, child: const ConfirmScreen()),
+    ),
+    GoRoute(
+      path: '/settings/lock',
+      pageBuilder: (context, state) =>
+          AppPage(key: state.pageKey, child: const LockSettingsScreen()),
+    ),
     _page('/settings/reminders', (_) => const RemindersScreen()),
     _sheet(
       '/insights/category/:id',

@@ -189,7 +189,9 @@ class _HeroPageState extends State<HeroPage>
                   (box.maxWidth - HeroPage.widest) / 2,
                   0.0,
                 );
-                final fades = widget.footer == null && hasBack;
+                // Not in the little room that a keyboard leaves in landscape.
+                final fades =
+                    widget.footer == null && hasBack && box.maxHeight > 320;
                 return Stack(
                   fit: StackFit.expand,
                   children: [
@@ -253,7 +255,8 @@ class _HeroPageState extends State<HeroPage>
             ground: ground,
             page: _page,
             content: _content,
-            folded: _folded,
+            // Its key still finds it in the frame in which it goes away.
+            folded: widget.folded == null ? null : _folded,
             below: () => _below,
             offset: _offset,
             fold: _fold,
@@ -460,7 +463,7 @@ class _HeaderGround extends CustomPainter {
   final _Ground ground;
   final GlobalKey page;
   final GlobalKey content;
-  final GlobalKey folded;
+  final GlobalKey? folded;
   final ValueGetter<double> below;
   final ValueListenable<double> offset;
   final ValueListenable<double> fold;
@@ -470,10 +473,10 @@ class _HeaderGround extends CustomPainter {
     if (offset.value <= 0) return;
     final palette = ground.palette;
     final whole = size.height + _heightOf(content) + below();
-    final left = size.height + _heightOf(folded);
+    final folded = this.folded == null ? 0.0 : _heightOf(this.folded!);
+    final left = size.height + folded;
     final hasGone = whole - offset.value <= left;
-    final shown =
-        size.height + _heightOf(folded) * (hasGone ? 1 : _slideOf(fold.value));
+    final shown = size.height + folded * (hasGone ? 1 : _slideOf(fold.value));
 
     canvas.save();
     // Past the end only the shadow of the light theme follows.

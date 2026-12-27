@@ -4,7 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/security/app_lock.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/lock.dart';
+import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
+import '../../ui/hero_page.dart';
+import '../../ui/icons.dart';
+import '../../ui/lamp_page.dart';
+import '../../ui/list_row.dart';
+import '../../ui/palette.dart';
 import '../../ui/pin_pad.dart';
+import '../../ui/section_header.dart';
+import '../../ui/text_styles.dart';
 
 /// Turns the lock on, off, or changes it. Whoever opens this has already
 /// confirmed who they are when a lock was set.
@@ -17,6 +26,7 @@ class LockSettingsScreen extends ConsumerStatefulWidget {
 
 class _LockSettingsScreenState extends ConsumerState<LockSettingsScreen> {
   var _isChoosing = false;
+  var _light = LampSign.resting;
   bool? _hasBiometrics;
   bool? _hasScreenLock;
 
@@ -25,6 +35,11 @@ class _LockSettingsScreenState extends ConsumerState<LockSettingsScreen> {
     super.initState();
     _checkDevice();
   }
+
+  void _choose(bool isChoosing) => setState(() {
+    _isChoosing = isChoosing;
+    _light = LampSign.resting;
+  });
 
   Future<void> _checkDevice() async {
     final device = ref.read(deviceAuthProvider);
@@ -50,13 +65,12 @@ class _LockSettingsScreenState extends ConsumerState<LockSettingsScreen> {
                 )
               : null,
         );
-    if (mounted) setState(() => _isChoosing = false);
+    if (mounted) _choose(false);
   }
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
     final lock = ref.read(lockProvider.notifier);
     final settings = ref.watch(lockProvider).value?.settings;
 
@@ -64,101 +78,199 @@ class _LockSettingsScreenState extends ConsumerState<LockSettingsScreen> {
       return PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) setState(() => _isChoosing = false);
+          if (!didPop) _choose(false);
         },
-        child: Scaffold(
-          appBar: AppBar(title: Text(texts.appLock)),
-          body: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 400),
-                  child: ChoosePin(onChosen: _setPin),
-                ),
-              ),
+        child: LampPage(
+          bar: LampBar(onBack: () => _choose(false), backLabel: texts.back),
+          title: settings == null ? texts.setPin : texts.changePin,
+          light: _light,
+          content: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: ChoosePin(
+              onTyped: (digits) =>
+                  setState(() => _light = LampSign.lightFor(digits)),
+              onChosen: _setPin,
             ),
           ),
         ),
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(title: Text(texts.appLock)),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                Text(texts.lockIntro, style: styles.bodyMedium),
-                if (_hasScreenLock case final hasLock?)
-                  Text(
-                    hasLock ? texts.forgottenNote : texts.noScreenLockNote,
-                    style: styles.bodyMedium,
+    final note = switch (_hasScreenLock) {
+      true => texts.forgottenNote,
+      false => texts.noScreenLockNote,
+      null => null,
+    };
+    return HeroPage(
+      title: texts.appLock,
+      space: 30,
+      hero: _LockState(isOn: settings != null),
+      footer: settings == null
+          ? MainButton(texts.setPin, height: 56, onPressed: () => _choose(true))
+          : null,
+      slivers: [
+        SliverList.list(
+          children: [
+            const SizedBox(height: 14),
+            if (settings != null) ...[
+              GroupTitle(texts.lockAfter),
+              RadioGroup<Duration>(
+                groupValue: settings.delay,
+                onChanged: (delay) => lock.change(
+                  LockSettings(
+                    useBiometrics: settings.useBiometrics,
+                    delay: delay!,
                   ),
-              ],
-            ),
-          ),
-          if (settings == null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: FilledButton(
-                onPressed: () => setState(() => _isChoosing = true),
-                child: Text(texts.setPin),
-              ),
-            )
-          else ...[
-            if (_hasBiometrics ?? false)
-              SwitchListTile(
-                value: settings.useBiometrics,
-                onChanged: (use) => lock.change(
-                  LockSettings(useBiometrics: use, delay: settings.delay),
                 ),
-                title: Text(texts.useBiometrics, style: styles.bodyLarge),
-                subtitle: Text(texts.biometricsHint, style: styles.labelMedium),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(texts.lockAfter, style: styles.titleMedium),
-            ),
-            RadioGroup<Duration>(
-              groupValue: settings.delay,
-              onChanged: (delay) => lock.change(
-                LockSettings(
-                  useBiometrics: settings.useBiometrics,
-                  delay: delay!,
+                child: GroupedList(
+                  lineStart: 17,
+                  children: [
+                    for (final (delay, name) in [
+                      (Duration.zero, texts.lockNow),
+                      (const Duration(minutes: 1), texts.lockMinute),
+                      (const Duration(minutes: 5), texts.lockFive),
+                    ])
+                      _DelayRow(delay: delay, name: name),
+                  ],
                 ),
               ),
-              child: Column(
+              const SizedBox(height: 14),
+              GroupedList(
+                lineStart: GroupedList.settingLine,
                 children: [
-                  for (final (delay, name) in [
-                    (Duration.zero, texts.lockNow),
-                    (const Duration(minutes: 1), texts.lockMinute),
-                    (const Duration(minutes: 5), texts.lockFive),
-                  ])
-                    RadioListTile(
-                      value: delay,
-                      title: Text(name, style: styles.bodyLarge),
+                  if (_hasBiometrics ?? false)
+                    SwitchRow(
+                      icon: AppIcon.fingerprint,
+                      title: texts.useBiometrics,
+                      details: texts.biometricsHint,
+                      isOn: settings.useBiometrics,
+                      onChanged: (use) => lock.change(
+                        LockSettings(useBiometrics: use, delay: settings.delay),
+                      ),
                     ),
+                  SettingRow(
+                    icon: AppIcon.pencil,
+                    title: texts.changePin,
+                    onTap: () => _choose(true),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              GroupedList(
+                children: [
+                  ListRow(
+                    title: texts.turnOffLock,
+                    minHeight: 50,
+                    padding: const EdgeInsets.symmetric(horizontal: 17),
+                    onTap: lock.remove,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+            ],
+            if (settings == null)
+              GroupedList(
+                lineStart: GroupedList.settingLine,
+                children: [
+                  _Reason(icon: AppIcon.lock, text: texts.lockIntro),
+                  if (_hasBiometrics ?? false)
+                    _Reason(
+                      icon: AppIcon.fingerprint,
+                      text: texts.biometricsToo,
+                    ),
+                  if (note != null) _Reason(icon: AppIcon.undo, text: note),
+                ],
+              )
+            else if (note != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Text(note, style: TextStyles.of(context).bodySoft),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Whether there is a lock, told by the lamp: a locked app is lit.
+class _LockState extends StatelessWidget {
+  const _LockState({required this.isOn});
+
+  final bool isOn;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final styles = TextStyles.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(28, 14, 22, 0),
+      child: Row(
+        spacing: 24,
+        children: [
+          LampSign(height: 74, light: isOn ? 1 : LampSign.off),
+          Expanded(
+            child: MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text(
+                    isOn ? texts.lockOn : texts.lockOff,
+                    style: styles.lockTitle,
+                  ),
+                  Text(
+                    isOn ? texts.lockIsOn : texts.lockIsOff,
+                    style: styles.label,
+                  ),
                 ],
               ),
             ),
-            const Divider(),
-            ListTile(
-              onTap: () => setState(() => _isChoosing = true),
-              title: Text(texts.changePin, style: styles.bodyLarge),
-            ),
-            ListTile(
-              onTap: lock.remove,
-              title: Text(texts.turnOffLock, style: styles.bodyLarge),
-            ),
-          ],
+          ),
         ],
       ),
     );
   }
+}
+
+class _DelayRow extends StatelessWidget {
+  const _DelayRow({required this.delay, required this.name});
+
+  final Duration delay;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => RadioListTile(
+    value: delay,
+    controlAffinity: ListTileControlAffinity.trailing,
+    contentPadding: const EdgeInsetsDirectional.only(start: 17, end: 7),
+    shape: RoundedRectangleBorder(borderRadius: GroupedList.cornersOf(context)),
+    title: Text(name, style: TextStyles.of(context).settingTitle),
+  );
+}
+
+/// What is worth knowing before a lock is set.
+class _Reason extends StatelessWidget {
+  const _Reason({required this.icon, required this.text});
+
+  final AppIcon icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(15, 13, 17, 11),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        LineIcon(icon, size: 24, color: Palette.of(context).link),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Text(text, style: TextStyles.of(context).body),
+          ),
+        ),
+      ],
+    ),
+  );
 }

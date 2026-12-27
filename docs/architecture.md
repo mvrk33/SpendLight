@@ -46,6 +46,15 @@
   to `build/gallery`, in dark and light. Look there after a change in `lib/ui`.
 - How the app is arranged is read forgivingly: what is unknown or damaged is left
   out. What money is counted by, such as the calendar, is read strictly.
+- What stands before the app itself is a `LampPage`: the welcome, the lock, and
+  data that cannot be opened. It is dark in both themes, like the first picture
+  Android and iOS show, so nothing flashes at the start. `OpeningLight` keeps
+  that room in front until a page is ready, and `PrivacyCover` shows it while
+  something else is in front of the app. The bar of its sign is the only gold
+  that is not money.
+- Pages, and what they hold, only go when a frame is drawn, and a phone asks for
+  none while the app is out of sight. So the app draws one itself when it locks
+  there. The database is closed at once in any case.
 - Pages scroll on beneath the bar, so each one ends with `roomBelow(context)`
   free. Pages open as an `AppPage` and sheets as a `SheetPage`, which only fade
   when the phone asks for less movement.

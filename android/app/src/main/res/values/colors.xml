@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="icon_background">#12203A</color>
-    <!-- The background of the first page, so that nothing flashes. -->
-    <color name="page">#EEF2F6</color>
+    <!-- The dark room every start begins in, by day and by night, so that
+         nothing flashes. The same as LockColours.page in the app. -->
+    <color name="start">#0D1530</color>
+    <!-- The background of the pages. -->
+    <color name="page">#EDF1F8</color>
 </resources>

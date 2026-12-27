@@ -543,7 +543,8 @@
   "back": "Back",
   "skip": "Skip",
   "done": "Done",
-  "lockTitle": "Spendlight is locked",
+  "lockTitle": "Welcome back",
+  "lockNote": "Always encrypted on this phone",
   "enterPin": "Enter your PIN",
   "useBiometrics": "Use fingerprint or face",
   "forgotPin": "Forgot PIN?",
@@ -561,12 +562,15 @@
   "appLock": "App lock",
   "lockOff": "Off",
   "lockOn": "On",
+  "lockIsOn": "Your PIN is needed to open Spendlight",
+  "lockIsOff": "Anyone with this phone can open Spendlight",
   "lockIntro": "Ask for a PIN before showing your money. Your data is always encrypted, with or without a lock.",
   "setPin": "Set a PIN",
   "changePin": "Change PIN",
   "turnOffLock": "Turn off app lock",
   "forgottenNote": "If you forget the PIN, you can reset it with this phone's own screen lock.",
   "noScreenLockNote": "This phone has no screen lock. If you forget the PIN, the only way in is to erase everything.",
+  "biometricsToo": "Your fingerprint or face will open it too.",
   "biometricsHint": "The PIN always works too",
   "lockAfter": "Lock after leaving the app",
   "lockNow": "Immediately",
@@ -595,11 +599,15 @@
   "eraseBody": "This removes every amount, expense, setting and your PIN from this phone. It cannot be undone.",
   "eraseWord": "DELETE",
   "eraseFailed": "Not everything could be deleted. Try again.",
+  "welcomeTitle": "Welcome to Spendlight",
+  "welcomeBody": "See what is left to spend, every day.",
+  "welcomeNote": "No account needed. Encrypted on this phone.",
   "setupSalaryTitle": "What do you take home each month?",
   "setupSalaryBody": "An estimate is fine. You can change it at any time.",
   "setupBillsTitle": "What do you pay every month?",
-  "setupBillsBody": "Tap what applies and enter the amount. Each new month starts with this list.",
+  "setupBillsBody": "Tap what applies and enter the amount.",
   "setupLockTitle": "Keep it private",
+  "setupLockBody": "Ask for a PIN before showing your money.",
   "setupStart": "Start",
   "notNow": "Not now",
   "setupAmountMissing": "Enter the amount, or tap the name again to remove it",
@@ -669,18 +677,12 @@
       }
     }
   },
-  "leftSoFar": "{amount} left to spend so far",
-  "@leftSoFar": {
+  "leftSoFar": "Left to spend so far",
+  "shortSoFar": "More than your pay",
+  "setupBillAmount": "{name} a month",
+  "@setupBillAmount": {
     "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "shortSoFar": "{amount} more than your pay",
-  "@shortSoFar": {
-    "placeholders": {
-      "amount": {
+      "name": {
         "type": "String"
       }
     }

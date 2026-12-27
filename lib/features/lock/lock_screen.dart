@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/security/device_auth.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/lock.dart';
-import '../../ui/page_width.dart';
+import '../../ui/app_page.dart';
+import '../../ui/buttons.dart';
+import '../../ui/lamp_page.dart';
+import '../../ui/palette.dart';
 import '../../ui/pin_pad.dart';
 import 'check_pin.dart';
 
@@ -25,13 +28,20 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   var _isChoosing = false;
   var _isAsking = false;
   var _askWhenBack = false;
+  var _light = LampSign.resting;
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
       // Whoever comes back has to show again that the phone is theirs.
-      onHide: () => setState(() => _isChoosing = false),
+      onHide: () {
+        if (!_isChoosing) return;
+        setState(() {
+          _isChoosing = false;
+          _light = LampSign.resting;
+        });
+      },
       onResume: () {
         if (_askWhenBack) _askBiometrics();
       },
@@ -74,7 +84,10 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     if (await device.hasScreenLock()) {
       final result = await device.ask(texts.resetReason, biometricOnly: false);
       if (result == DeviceAuthResult.success && mounted) {
-        setState(() => _isChoosing = true);
+        setState(() {
+          _isChoosing = true;
+          _light = LampSign.resting;
+        });
       }
       return;
     }
@@ -100,9 +113,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     if ((erase ?? false) && mounted) {
       await Navigator.push(
         context,
-        MaterialPageRoute<void>(
-          builder: (context) => PageWidth(child: widget.eraseScreen),
-        ),
+        AppPage(child: widget.eraseScreen).createRoute(context),
       );
     }
   }
@@ -110,64 +121,57 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
     final lock = ref.watch(lockProvider).value;
-    final isBroken = lock?.isBroken ?? false;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
-              child: _isChoosing
-                  ? ChoosePin(
-                      onChosen: (pin) =>
-                          ref.read(lockProvider.notifier).setPin(pin),
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            texts.lockTitle,
-                            textAlign: TextAlign.center,
-                            style: styles.headlineSmall,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        if (isBroken) ...[
-                          Text(texts.lockBroken, style: styles.bodyLarge),
-                          const SizedBox(height: 24),
-                          FilledButton(
-                            onPressed: _forgot,
-                            child: Text(texts.useScreenLock),
-                          ),
-                        ] else ...[
-                          CheckPin(
-                            check: ref
-                                .read(lockProvider.notifier)
-                                .unlockWithPin,
-                          ),
-                          const SizedBox(height: 16),
-                          if (lock?.settings?.useBiometrics ?? false)
-                            TextButton(
-                              onPressed: _askBiometrics,
-                              child: Text(texts.useBiometrics),
-                            ),
-                          TextButton(
-                            onPressed: _forgot,
-                            child: Text(texts.forgotPin),
-                          ),
-                        ],
-                      ],
-                    ),
-            ),
+    if (_isChoosing) {
+      return LampPage(
+        key: const ValueKey('choosing'),
+        title: texts.setPin,
+        light: _light,
+        content: Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: ChoosePin(
+            onTyped: (digits) =>
+                setState(() => _light = LampSign.lightFor(digits)),
+            onChosen: (pin) => ref.read(lockProvider.notifier).setPin(pin),
           ),
         ),
+      );
+    }
+    if (lock?.isBroken ?? false) {
+      return LampPage(
+        key: const ValueKey('broken'),
+        title: texts.lockTitle,
+        text: texts.lockBroken,
+        light: LampSign.off,
+        footer: MainButton(texts.useScreenLock, height: 56, onPressed: _forgot),
+      );
+    }
+    return LampPage(
+      key: const ValueKey('locked'),
+      title: texts.lockTitle,
+      text: texts.enterPin,
+      light: _light,
+      content: Padding(
+        padding: const EdgeInsets.only(top: 18),
+        child: Column(
+          children: [
+            CheckPin(
+              check: ref.read(lockProvider.notifier).unlockWithPin,
+              onLight: (light) => setState(() => _light = light),
+              onBiometrics: lock?.settings?.useBiometrics ?? false
+                  ? _askBiometrics
+                  : null,
+            ),
+            LinkButton(
+              texts.forgotPin,
+              color: Palette.of(context).hero.ink,
+              onPressed: _forgot,
+            ),
+          ],
+        ),
       ),
+      footer: LampNote(texts.lockNote),
     );
   }
 }
