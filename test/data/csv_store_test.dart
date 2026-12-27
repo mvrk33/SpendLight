@@ -2,11 +2,13 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/files/csv_store.dart';
+import 'package:spendlight/data/stores/category_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/csv_codec.dart';
 import 'package:spendlight/domain/csv_import.dart';
+import 'package:spendlight/domain/models.dart';
 
 import 'sample_data.dart';
 
@@ -73,7 +75,7 @@ void main() {
     await settings.setCurrency('USD');
     await LedgerStore(other).setSalary(
       1,
-      period: sampleCalendar.containing(sampleToday),
+      period: MonthCalendar(const StartDay(1)).containing(sampleToday),
       onlyThisMonth: false,
     );
     await expectLater(
@@ -81,11 +83,18 @@ void main() {
       throwsA(isA<OtherCurrencyException>()),
     );
     await settings.setCurrency('INR');
+    final calendar = MonthCalendar(const StartDay(1));
+    await LedgerStore(other).addEntry(
+      amount: 5,
+      day: sampleToday,
+      calendar: calendar,
+      categoryId: 'builtin-fun',
+    );
     await expectLater(
       CsvStore(other).importOwn(rows),
       throwsA(isA<OtherMonthsException>()),
     );
-    expect(await other.select(other.entries).get(), isEmpty);
+    expect(await other.select(other.entries).get(), hasLength(1));
   });
 
   test('a damaged file names the line and changes nothing', () async {
@@ -169,5 +178,113 @@ void main() {
     );
     expect(await other.select(other.entries).get(), hasLength(10000));
     expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+  });
+
+  test('categories keep their names, groups and archive', () async {
+    final store = CategoryStore(db);
+    await store.update(
+      'builtin-shopping',
+      name: null,
+      bucket: Bucket.need,
+      icon: null,
+    );
+    await store.update(
+      'builtin-fun',
+      name: 'Hobbies',
+      bucket: Bucket.want,
+      icon: 'games',
+    );
+    final pets = (await store.all()).firstWhere((c) => c.icon == 'pets');
+    await store.setArchived(pets.id, isArchived: true);
+    await LedgerStore(db).addEntry(
+      amount: 500000,
+      day: sampleToday,
+      calendar: sampleCalendar,
+      categoryId: 'builtin-shopping',
+    );
+    await CsvStore(other).importOwn(readCsv(await export()));
+    expect(await totals(other), await totals(db));
+    final all = {for (final c in await CategoryStore(other).all()) c.id: c};
+    expect(all['builtin-fun']!.name, 'Hobbies');
+    expect(all['builtin-shopping']!.bucket, Bucket.need);
+    expect(all[pets.id]!.archivedAt, isNotNull);
+  });
+
+  test('an import completes months that were only touched', () async {
+    final rows = readCsv(await export());
+    // A new phone where the pay was entered again and something was undone.
+    final store = LedgerStore(other);
+    await SettingsStore(other).setCalendar(sampleCalendar);
+    await SettingsStore(other).setCurrency('INR');
+    final may = sampleCalendar.containing(sampleToday);
+    await store.setSalary(6000000, period: may, onlyThisMonth: false);
+    await store.deleteEntry(
+      await store.addEntry(
+        amount: 1,
+        day: sampleToday,
+        calendar: sampleCalendar,
+        categoryId: 'builtin-fun',
+      ),
+    );
+    await CsvStore(other).importOwn(rows);
+    expect(await totals(other), await totals(db));
+  });
+
+  test(
+    'left-over months from another start day do not get in the way',
+    () async {
+      final store = LedgerStore(other);
+      final first = MonthCalendar(const StartDay(1));
+      await store.deleteEntry(
+        await store.addEntry(
+          amount: 1,
+          day: sampleToday,
+          calendar: first,
+          categoryId: 'builtin-fun',
+        ),
+      );
+      await CsvStore(other).importOwn(readCsv(await export()));
+      expect(await totals(other), await totals(db));
+    },
+  );
+
+  test('an older change of the start day is no obstacle', () async {
+    final changed = MonthCalendar(const StartDay(1))
+        .changedTo(const StartDay(25), Day(2026, 11, 3));
+    await SettingsStore(db).setCalendar(changed);
+    await SettingsStore(other).setCalendar(sampleCalendar);
+    await SettingsStore(other).setCurrency('INR');
+    await LedgerStore(other).setSalary(
+      1,
+      period: sampleCalendar.containing(sampleToday),
+      onlyThisMonth: false,
+    );
+    final rows = readCsv(await export());
+    expect((await CsvStore(other).importOwn(rows)).added, greaterThan(0));
+  });
+
+  test('bank rows from the day of a check are not counted twice', () async {
+    final calendar = MonthCalendar(const StartDay(1));
+    final store = LedgerStore(other);
+    final period = calendar.containing(sampleToday);
+    await store.setSalary(10000, period: period, onlyThisMonth: false);
+    await store.setSalaryState(SalaryState.received, period: period);
+    await store.checkBalance(period: period, day: sampleToday, inHand: 9500);
+    await CsvStore(other).importEntries(
+      [
+        ImportEntry(
+          day: sampleToday,
+          amount: 500,
+          isIncome: false,
+          note: 'Lunch',
+          category: '',
+        ),
+      ],
+      calendar: calendar,
+      categoryIds: const {},
+      otherwise: 'builtin-other',
+    );
+    final s = (await store.month(period, calendar)).summary(sampleToday);
+    expect((s.untracked, s.left), (0, 9500));
   });
 }

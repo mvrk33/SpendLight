@@ -120,8 +120,12 @@ class FakeFiles implements FileExchange {
 }
 
 /// The real rules with a hash that is quick enough for tests.
-AppLock quickLock(KeyVault vault) =>
-    AppLock(vault, hasher: (pin, salt) async => utf8.encode('$pin$salt'));
+AppLock quickLock(KeyVault vault) => AppLock(
+  vault,
+  hasher: (pin, salt) async => utf8.encode('$pin$salt'),
+  clock: () async =>
+      (elapsed: DateTime.now().millisecondsSinceEpoch, boot: 'test'),
+);
 
 class FixedToday extends TodayNotifier {
   @override

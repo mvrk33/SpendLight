@@ -25,6 +25,7 @@ class SpendlightApp extends ConsumerStatefulWidget {
 
 class _SpendlightAppState extends ConsumerState<SpendlightApp> {
   final _router = createRouter();
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
 
   @override
   void dispose() {
@@ -35,6 +36,14 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
   @override
   Widget build(BuildContext context) {
     // After everything was erased, the first page is the right one again.
+    ref.listen(lockProvider, (_, lock) {
+      // A message can name an amount, and would stay on top of the lock.
+      if (lock.value?.isLocked ?? false) {
+        _messenger.currentState
+          ?..clearSnackBars()
+          ..removeCurrentSnackBar();
+      }
+    });
     ref.listen(needsSetupProvider, (_, needsSetup) {
       if (needsSetup.value ?? false) _router.go('/month');
     });
@@ -49,6 +58,7 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
         : ThemeChoice.system;
 
     return MaterialApp.router(
+      scaffoldMessengerKey: _messenger,
       onGenerateTitle: (context) => Texts.of(context).appName,
       debugShowCheckedModeBanner: false,
       localizationsDelegates: Texts.localizationsDelegates,
@@ -97,13 +107,51 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
   }
 
   /// Dialogs need a navigator, and the router's own is not shown here.
-  Widget _overlay(Widget screen) => Navigator(
+  Widget _overlay(Widget screen) => _OwnNavigator(
     // A new one for each screen, or the first would stay on show.
     key: ValueKey((
       screen.runtimeType,
       screen is RecoveryScreen ? screen.reason : null,
     )),
+    screen: screen,
+  );
+}
+
+/// Pages outside the router. The phone's back button only knows the router, so
+/// this listens to it as well.
+class _OwnNavigator extends StatefulWidget {
+  const _OwnNavigator({required this.screen, super.key});
+
+  final Widget screen;
+
+  @override
+  State<_OwnNavigator> createState() => _OwnNavigatorState();
+}
+
+class _OwnNavigatorState extends State<_OwnNavigator>
+    with WidgetsBindingObserver {
+  final _navigator = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Future<bool> didPopRoute() async =>
+      await _navigator.currentState?.maybePop() ?? false;
+
+  @override
+  Widget build(BuildContext context) => Navigator(
+    key: _navigator,
     onGenerateRoute: (_) =>
-        MaterialPageRoute<void>(builder: (context) => screen),
+        MaterialPageRoute<void>(builder: (context) => widget.screen),
   );
 }

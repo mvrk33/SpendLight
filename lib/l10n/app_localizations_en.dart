@@ -1011,7 +1011,7 @@ class TextsEn extends Texts {
 
   @override
   String get balanceBody =>
-      'Count your bank account and cash, without savings. Spendlight then corrects for anything you forgot to log.';
+      'Count your bank account and cash, without savings. Leave out cash you already logged under Cash. Take away what you owe on cards, unless that card bill is one of your fixed expenses.';
 
   @override
   String get balanceSalary => 'My salary has arrived';
@@ -1316,7 +1316,7 @@ class TextsEn extends Texts {
 
   @override
   String restoreUndoFrom(String date) {
-    return 'Back to how it was on $date';
+    return 'Undo the restore of $date';
   }
 
   @override
@@ -1381,4 +1381,44 @@ class TextsEn extends Texts {
   String importBadLine(int line) {
     return 'Line $line of this file could not be read. Nothing was imported.';
   }
+
+  @override
+  String balanceBillsBefore(String month) {
+    return 'And these from $month?';
+  }
+
+  @override
+  String get balanceFinished =>
+      'This month is over, so its balance can no longer be checked.';
+
+  @override
+  String get salaryWhenTitle => 'When did your salary arrive?';
+
+  @override
+  String salaryWhenBody(String date) {
+    return 'You checked your balance on $date. If the money was already there, it has been counted.';
+  }
+
+  @override
+  String get arrivedBefore => 'Before the check';
+
+  @override
+  String get arrivedAfter => 'After it';
+
+  @override
+  String get spentWhenTitle => 'Did you spend this before your balance check?';
+
+  @override
+  String get spentWhenBody =>
+      'Money was missing when you checked. If this was part of it, it is already counted.';
+
+  @override
+  String get spentBefore => 'Yes, before';
+
+  @override
+  String get spentAfter => 'No, after';
+
+  @override
+  String get cardBillHint =>
+      'Enter only what you do not log when you buy it. Logged purchases are already counted.';
 }

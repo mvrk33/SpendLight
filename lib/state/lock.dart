@@ -74,6 +74,7 @@ class LockNotifier extends AsyncNotifier<AppLockState> {
   }
 
   void _onHide() {
+    _timer?.cancel();
     final settings = state.value?.settings;
     if (settings == null || state.value!.isLocked) return;
     _leftAt = clock();
@@ -108,8 +109,15 @@ class LockNotifier extends AsyncNotifier<AppLockState> {
     state = AsyncData(AppLockState(isLocked: true, settings: current.settings));
   }
 
-  void _open(LockSettings? settings) =>
-      state = AsyncData(AppLockState(isLocked: false, settings: settings));
+  void _open(LockSettings? settings) {
+    state = AsyncData(AppLockState(isLocked: false, settings: settings));
+    // The check can finish after the app was left. It then counts as left now.
+    final phase = WidgetsBinding.instance.lifecycleState;
+    if (phase == AppLifecycleState.hidden ||
+        phase == AppLifecycleState.paused) {
+      _onHide();
+    }
+  }
 
   /// Keeps the app open while a screen of the phone itself is in front, such as
   /// a file picker the user opened from here.

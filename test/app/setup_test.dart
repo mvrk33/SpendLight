@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/stores/category_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
@@ -224,4 +225,54 @@ void main() {
       handle.dispose();
     });
   }
+
+  testWidgets('back returns to the step before, not out of the app', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 2 of 3'), findsOneWidget);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(find.text('Step 1 of 3'), findsOneWidget);
+  });
+
+  testWidgets('a bill without an amount is noticed when scrolled away', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    final chips = find.byType(FilterChip);
+    for (var i = 0; i < chips.evaluate().length; i++) {
+      await reachAndTap(tester, chips.at(i));
+    }
+    final fields = find.byType(TextFormField);
+    expect(fields, findsNWidgets(12));
+    for (var i = 1; i < 12; i++) {
+      await tester.ensureVisible(fields.at(i));
+      await tester.enterText(fields.at(i), '10');
+    }
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 2 of 3'), findsOneWidget);
+    expect(
+      find.textContaining('Enter an amount').hitTestable(),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('new bills do not land in a deleted category', (tester) async {
+    await open(tester, isSetUp: true);
+    await CategoryStore(db).delete('builtin-home', moveTo: 'builtin-utilities');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add fixed expense'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Rent');
+    await tester.enterText(find.byType(TextFormField).at(1), '8000');
+    await reachAndTap(tester, find.text('Save'));
+    final bill = await db.select(db.fixedItems).getSingle();
+    expect(bill.categoryId, 'builtin-groceries');
+  });
 }

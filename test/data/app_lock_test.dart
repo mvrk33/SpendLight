@@ -11,13 +11,14 @@ const settings = LockSettings(useBiometrics: true, delay: Duration(minutes: 5));
 
 void main() {
   late MemoryKeyVault vault;
-  late DateTime now;
+  late Duration now;
+  late String boot;
   late AppLock lock;
   late int hashes;
 
   AppLock create() => AppLock(
     vault,
-    clock: () => now,
+    clock: () async => (elapsed: now.inMilliseconds, boot: boot),
     hasher: (pin, salt) async {
       hashes++;
       return utf8.encode('$pin/$salt');
@@ -26,14 +27,15 @@ void main() {
 
   setUp(() {
     vault = MemoryKeyVault();
-    now = DateTime(2027, 4, 12, 9);
+    now = const Duration(hours: 5);
+    boot = 'first';
     hashes = 0;
     lock = create();
   });
 
   Future<void> fail(int times) async {
     for (var i = 0; i < times; i++) {
-      now = now.add(const Duration(hours: 1));
+      now += const Duration(hours: 1);
       expect(await lock.check('000000'), isA<PinWrong>());
     }
   }
@@ -70,7 +72,7 @@ void main() {
     await lock.setPin('135790', settings);
     final waits = <Duration>[];
     for (var i = 0; i < 12; i++) {
-      now = now.add(const Duration(hours: 1));
+      now += const Duration(hours: 1);
       waits.add((await lock.check('000000') as PinWrong).wait);
     }
     expect(waits.take(4).toSet(), {Duration.zero});
@@ -81,7 +83,7 @@ void main() {
       Duration(minutes: 15),
     ]);
     expect(waits.last, const Duration(minutes: 15));
-    now = now.add(const Duration(minutes: 15));
+    now += const Duration(minutes: 15);
     expect(await lock.check('135790'), isA<PinRight>());
     expect(await lock.currentWait(), Duration.zero);
   });
@@ -90,7 +92,7 @@ void main() {
     await lock.setPin('135790', settings);
     await fail(5);
     final before = hashes;
-    now = now.add(const Duration(seconds: 10));
+    now += const Duration(seconds: 10);
     final result = await create().check('135790');
     expect((result as PinMustWait).wait, const Duration(seconds: 20));
     expect(hashes, before);
@@ -100,7 +102,7 @@ void main() {
     await lock.setPin('135790', settings);
     final interrupted = AppLock(
       vault,
-      clock: () => now,
+      clock: () async => (elapsed: now.inMilliseconds, boot: boot),
       hasher: (_, _) => throw StateError('closed'),
     );
     for (var i = 0; i < 5; i++) {
@@ -109,12 +111,13 @@ void main() {
     expect(await lock.check('135790'), isA<PinMustWait>());
   });
 
-  test('moving the clock back neither ends nor stretches a pause', () async {
+  test('restarting the phone does not end a pause', () async {
     await lock.setPin('135790', settings);
     await fail(5);
-    now = DateTime(2020);
+    now = const Duration(minutes: 2);
+    boot = 'second';
     expect(await lock.currentWait(), const Duration(seconds: 30));
-    now = now.add(const Duration(seconds: 31));
+    now += const Duration(seconds: 31);
     expect(await lock.check('135790'), isA<PinRight>());
   });
 

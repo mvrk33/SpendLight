@@ -136,27 +136,74 @@ final class ImportPlan {
   final List<({int line, RejectReason reason})> rejected;
 }
 
-/// Currency signs and codes around an amount are ignored. `(5.00)` is negative.
+/// Whether a statement marks money in and out with `Cr` and `Dr`.
+bool hasBankMark(String text) =>
+    RegExp(r'\d\s*(cr|dr)\.?$', caseSensitive: false).hasMatch(text.trim());
+
+/// Without currency signs, codes, `Rs.` and the Indian `/-`.
+String _bare(String text) => text
+    .replaceFirst(RegExp(r'/-\s*$'), '')
+    .replaceAll(RegExp(r'[A-Za-z]+\.?'), '')
+    .replaceAll(
+      RegExp(
+        r'[^0-9.,()\-\u2212/:\s'
+        "'"
+        r']',
+      ),
+      '',
+    )
+    .trim();
+
+bool isNegativeAmount(String text) =>
+    _bare(text).contains(RegExp(r'^[-(\u2212]|-$'));
+
+/// Negative for `-5`, `5-`, `(5)` and `5 Cr`. Null when it is not clearly an
+/// amount: a date or an account number must never pass for money.
 int? _amount(String text, ImportColumns columns, int exponent) {
-  var clean = text.replaceAll(RegExp(r'[^0-9.,()\-\u2212]'), '');
-  if (clean.startsWith('(') && clean.endsWith(')')) {
-    clean = '-${clean.substring(1, clean.length - 1)}';
-  }
-  if (clean.endsWith('-')) clean = '-${clean.substring(0, clean.length - 1)}';
-  // More decimals than the currency has are fine when they are zeros.
-  final extra = RegExp(
-    '^(.*${RegExp.escape(columns.decimal)}\\d{$exponent})0+\$',
+  // Letters between digits, as in `12 Apr 2027`.
+  if (RegExp(r'\d[^\d]*[A-Za-z][^\d]*\d').hasMatch(text)) return null;
+  var clean = _bare(text);
+  final shape = RegExp(
+    r"^([-\u2212(]?)\s*(\d{1,3}(?:[ '\u00A0\u202F]\d{3})+(?:[.,]\d+)?|[\d.,]+)\s*([-)]?)$",
   ).firstMatch(clean);
-  if (extra != null) clean = extra.group(1)!;
-  if (clean.endsWith(columns.decimal)) {
-    clean = clean.substring(0, clean.length - 1);
+  if (shape == null) return null;
+  final isNegative =
+      shape.group(1)!.isNotEmpty ||
+      shape.group(3)!.isNotEmpty ||
+      RegExp(r'cr\.?$', caseSensitive: false).hasMatch(text.trim());
+  clean = shape.group(2)!.replaceAll(RegExp(r"[^\d.,]"), '');
+
+  // More decimals than the currency has are fine when they are zeros. Exactly
+  // three are more likely thousands, so those are not guessed at.
+  final decimals = RegExp('${RegExp.escape(columns.decimal)}(\\d*)\$')
+      .firstMatch(clean)
+      ?.group(1);
+  if (decimals != null &&
+      decimals.length > exponent &&
+      (decimals.length != 3 || exponent == 3) &&
+      RegExp(r'^0*$').hasMatch(decimals.substring(exponent))) {
+    clean = clean.substring(0, clean.length - decimals.length + exponent);
+    if (exponent == 0) clean = clean.substring(0, clean.length - 1);
   }
-  return parseMinor(
+  final amount = parseMinor(
     clean,
     exponent: exponent,
     decimalSeparator: columns.decimal,
     groupSeparator: columns.decimal == '.' ? ',' : '.',
   );
+  return amount == null || !isNegative ? amount : -amount;
+}
+
+/// The decimal sign that [amounts] use.
+String guessDecimal(Iterable<String> amounts, {required int exponent}) {
+  final bare = [for (final a in amounts) _bare(a)];
+  bool any(String pattern) => bare.any((a) => a.contains(RegExp(pattern)));
+  if (any(r',\d{1,2}\D*$')) return ',';
+  // `15.000` without a single `15.50` is fifteen thousand, unless the currency
+  // really has three decimals.
+  return exponent != 3 && any(r'\.\d{3}\D*$') && !any(r'\.\d{1,2}\D*$')
+      ? ','
+      : '.';
 }
 
 const _months = [
@@ -168,7 +215,7 @@ const _months = [
 /// date is ignored.
 Day? readDate(String text, DateOrder order) {
   final parts = RegExp(
-    r'^(\d{1,4}|[A-Za-z]{3,9})[\s./,-]+(\d{1,2}|[A-Za-z]{3,9})[\s./,-]+(\d{1,4})(?:\D.*)?$',
+    r'^(\d{1,4}|[A-Za-z]{3,9})[\s./,-]+(\d{1,2}|[A-Za-z]{3,9})[\s./,-]+(\d{4}|\d{1,2}(?!:))(?:\D.*)?$',
   ).firstMatch(text.trim());
   if (parts == null) return null;
   final cells = [parts.group(1)!, parts.group(2)!, parts.group(3)!];
@@ -181,11 +228,12 @@ Day? readDate(String text, DateOrder order) {
     month = _months.indexOf(cells[named].substring(0, 3).toLowerCase()) + 1;
     final others = [
       for (var i = 0; i < 3; i++)
-        if (i != named) int.parse(cells[i]),
+        if (i != named) int.tryParse(cells[i]),
     ];
-    final yearIsFirst = cells.first.length == 4;
-    year = yearIsFirst ? others[0] : others[1];
-    day = yearIsFirst ? others[1] : others[0];
+    if (others.contains(null)) return null;
+    final yearIsFirst = named != 0 && cells.first.length == 4;
+    year = (yearIsFirst ? others[0] : others[1])!;
+    day = (yearIsFirst ? others[1] : others[0])!;
   } else {
     final [a, b, c] = cells.map(int.parse).toList();
     // Four digits can only be the year, whatever was chosen.
@@ -205,17 +253,44 @@ Day? readDate(String text, DateOrder order) {
   );
 }
 
-/// The order that reads every date in a column, most common first. Null when
-/// none does.
+/// The order that reads the most dates of a column. Null when none reads any.
+///
+/// `01/04/26` reads in every order, so a year in front is only assumed when it
+/// has four digits, or when nothing else fits better.
 DateOrder? guessDateOrder(Iterable<String> dates) {
+  final filled = [
+    for (final d in dates)
+      if (d.trim().isNotEmpty) d.trim(),
+  ];
+  final startWithYear = filled.where((d) => d.startsWith(RegExp(r'\d{4}\D')));
+  if (startWithYear.length * 2 > filled.length) return DateOrder.yearFirst;
+
+  DateOrder? best;
+  var most = 0;
   for (final order in [
-    DateOrder.yearFirst,
     DateOrder.dayFirst,
     DateOrder.monthFirst,
+    DateOrder.yearFirst,
   ]) {
-    if (dates.isNotEmpty && dates.every((d) => readDate(d, order) != null)) {
-      return order;
+    final count = filled.where((d) => readDate(d, order) != null).length;
+    if (count > most) {
+      most = count;
+      best = order;
     }
   }
-  return null;
+  return best;
 }
+
+/// Reads text from old Windows programs. The bytes between 0x80 and 0x9F are
+/// where it differs from Latin-1.
+String decodeWindows(List<int> bytes) => String.fromCharCodes([
+  for (final byte in bytes)
+    byte >= 0x80 && byte <= 0x9F ? _windows[byte - 0x80] : byte,
+]);
+
+const _windows = [
+  0x20AC, 0x81, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, //
+  0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0x8D, 0x017D, 0x8F,
+  0x90, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
+  0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x9D, 0x017E, 0x0178,
+];

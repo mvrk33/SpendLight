@@ -108,6 +108,19 @@ class CsvStore {
         name: currency,
         details: {'version': 1, 'months': calendar.toStored()},
       ),
+      for (final c in categories.values)
+        if (c.deletedAt == null && !_isUntouched(c))
+          row(
+            'category',
+            id: c.id,
+            name: c.name ?? '',
+            details: {
+              'group': c.bucket.name,
+              'icon': c.icon,
+              'archivedAt': c.archivedAt,
+              'order': c.sortOrder,
+            },
+          ),
       for (final m in await live(_db.budgetMonths, _db.budgetMonths.deletedAt))
         row(
           'month',
@@ -181,6 +194,14 @@ class CsvStore {
     ]);
   });
 
+  /// Whether a category is as the app made it. Its place in the list does not
+  /// matter.
+  static bool _isUntouched(CategoryRow c) =>
+      c.name == null &&
+      c.icon == null &&
+      c.archivedAt == null &&
+      builtInCategories.any((b) => b.$1 == c.builtIn && b.$2 == c.bucket);
+
   /// Brings back a file from [export]. What is already here stays as it is, so
   /// importing a file twice adds nothing. All or nothing.
   Future<({int added, int skipped})> importOwn(
@@ -206,11 +227,12 @@ class CsvStore {
         }
         final months = await settings.calendar();
         if (jsonEncode(months.toStored()) != jsonEncode(calendar.toStored())) {
-          throw const OtherMonthsException();
+          // The history can differ while every month in use is the same.
+          await _adopt(calendar);
         }
       } else {
         await settings.setCurrency(currency);
-        await settings.setCalendar(calendar);
+        await _adopt(calendar, evenIfUsed: true);
       }
       await settings.markSetUp();
       await _db.customStatement('PRAGMA defer_foreign_keys = ON');
@@ -224,10 +246,12 @@ class CsvStore {
       for (final raw in rows.skip(2)) {
         line = raw.line;
         final row = _Row(raw.cells);
+        if (row.type == 'category') {
+          await _restoreCategory(row);
+          continue;
+        }
         final isNew = switch (row.type) {
-          'month' => await _addNew(
-            _db.budgetMonths,
-            _db.budgetMonths.id.equals(row.id),
+          'month' => await _addMonth(
             BudgetMonthsCompanion.insert(
               id: row.id,
               startDay: Day.parse(row.date),
@@ -295,6 +319,103 @@ class CsvStore {
     }
     return (added: added, skipped: skipped);
   });
+
+  /// Uses [calendar] from now on. Refuses when a month that holds something
+  /// would get other days, unless [evenIfUsed].
+  Future<void> _adopt(MonthCalendar calendar, {bool evenIfUsed = false}) async {
+    for (final month in await _db.select(_db.budgetMonths).get()) {
+      final period = _periodWithId(calendar, month.id);
+      if (period != null &&
+          period.start == month.startDay &&
+          period.end == month.endDay) {
+        continue;
+      }
+      final used = await _db
+          .customSelect(
+            'SELECT EXISTS(SELECT 1 FROM entries WHERE month_id = ?1 '
+            'AND deleted_at IS NULL) OR EXISTS(SELECT 1 FROM fixed_items '
+            'WHERE month_id = ?1 AND deleted_at IS NULL) '
+            'OR EXISTS(SELECT 1 FROM balance_checks WHERE month_id = ?1 '
+            'AND deleted_at IS NULL) AS used',
+            variables: [Variable(month.id)],
+          )
+          .getSingle();
+      if (!evenIfUsed && used.read<int>('used') == 1) {
+        throw const OtherMonthsException();
+      }
+      if (period == null) continue;
+      await (_db.update(
+        _db.budgetMonths,
+      )..where((m) => m.id.equals(month.id))).write(
+        BudgetMonthsCompanion(
+          startDay: Value(period.start),
+          endDay: Value(period.end),
+        ),
+      );
+    }
+    await SettingsStore(_db).setCalendar(calendar);
+  }
+
+  static Period? _periodWithId(MonthCalendar calendar, String id) {
+    final [year, month] = id.split('-').map(int.parse).toList();
+    final period = calendar.containing(Day.clamped(year, month, 31));
+    return period.id == id ? period : null;
+  }
+
+  /// A month that was only touched, such as by looking at setup, takes over
+  /// what the file knows about it.
+  Future<bool> _addMonth(BudgetMonthsCompanion row) async {
+    final id = row.id.value;
+    final here = await (_db.select(
+      _db.budgetMonths,
+    )..where((m) => m.id.equals(id))).getSingleOrNull();
+    if (here == null) {
+      await _db.into(_db.budgetMonths).insert(row);
+      return true;
+    }
+    final isUntouched =
+        here.deletedAt != null ||
+        (here.salaryOverride == null &&
+            here.salaryState == SalaryState.expected &&
+            !here.isSetUp &&
+            here.carryIn == 0 &&
+            here.carryDecidedOn == null);
+    if (!isUntouched) return false;
+    await (_db.update(_db.budgetMonths)..where((m) => m.id.equals(id))).write(
+      row.copyWith(deletedAt: const Value(null), updatedAt: Value(nowMillis())),
+    );
+    return true;
+  }
+
+  Future<void> _restoreCategory(_Row row) async {
+    final here = await (_db.select(
+      _db.categories,
+    )..where((c) => c.id.equals(row.id))).getSingleOrNull();
+    // What was changed on this phone wins.
+    if (here != null && here.deletedAt == null && !_isUntouched(here)) return;
+    final change = CategoriesCompanion(
+      name: Value(row.name.isEmpty ? null : row.name),
+      bucket: Value(Bucket.values.byName(row.details['group']! as String)),
+      icon: Value(row.details['icon'] as String?),
+      archivedAt: Value(row.details['archivedAt'] as int?),
+      deletedAt: const Value(null),
+      updatedAt: Value(nowMillis()),
+    );
+    if (here != null) {
+      await (_db.update(
+        _db.categories,
+      )..where((c) => c.id.equals(row.id))).write(change);
+    } else {
+      await _db
+          .into(_db.categories)
+          .insert(
+            change.copyWith(
+              id: Value(row.id),
+              sortOrder: Value(row.details['order'] as int? ?? 1000),
+            ),
+          );
+    }
+  }
 
   Future<bool> _addFixed(
     _Row row,
@@ -414,6 +535,16 @@ class CsvStore {
   }) => _db.transaction(() async {
     final batchId = _uuid.v4();
     final months = {for (final e in entries) calendar.containing(e.day)};
+    // Purchases from the day of a balance check that was short were most likely
+    // part of what was missing.
+    final checks = <Day, int>{};
+    for (final month in months) {
+      final data = await LedgerStore(_db).month(month, calendar);
+      final check = data.check;
+      if (check != null && data.summary(check.day).untracked > 0) {
+        checks[check.day] = check.checkedAt;
+      }
+    }
     await _db.batch((batch) {
       for (final month in months) {
         batch.insert(
@@ -442,6 +573,7 @@ class CsvStore {
             ),
             note: Value(entry.note),
             batchId: Value(batchId),
+            createdAt: Value(checks[entry.day] ?? nowMillis()),
           ),
         );
       }

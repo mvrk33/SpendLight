@@ -140,7 +140,7 @@ class KeyVault(context: Context) {
     private fun delete(name: String): Any? {
         val file = fileFor(name)
         if (file.exists() && !file.delete()) throw VaultException(UNAVAILABLE, "Could not delete")
-        keyStore().deleteEntry(aliasFor(name))
+        withRetry { keyStore().deleteEntry(aliasFor(name)) }
         return null
     }
 

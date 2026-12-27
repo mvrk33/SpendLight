@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/db/database_home.dart';
+import '../state/lock.dart';
 import '../state/providers.dart';
 import '../l10n/app_localizations.dart';
 
@@ -40,7 +41,16 @@ class RecoveryScreen extends ConsumerWidget {
                 }, style: styles.bodyMedium),
                 const SizedBox(height: 24),
                 FilledButton(
-                  onPressed: () => ref.invalidate(openResultProvider),
+                  onPressed: () {
+                    // Usually only the data has to be opened again. Asking for
+                    // the PIN each time would help nobody.
+                    if (ref.read(lockProvider).hasError) {
+                      ref
+                        ..invalidate(databaseHomeProvider)
+                        ..invalidate(lockProvider);
+                    }
+                    ref.invalidate(openResultProvider);
+                  },
                   child: Text(texts.tryAgain),
                 ),
                 const SizedBox(height: 8),

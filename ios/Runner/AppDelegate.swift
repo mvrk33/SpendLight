@@ -14,6 +14,32 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    keyVault.attach(messenger: engineBridge.applicationRegistrar.messenger())
+    let messenger = engineBridge.applicationRegistrar.messenger()
+    keyVault.attach(messenger: messenger)
+    FlutterMethodChannel(name: "spendlight/device", binaryMessenger: messenger)
+      .setMethodCallHandler { call, result in
+        guard call.method == "clock" else { return result(FlutterMethodNotImplemented) }
+        result(["elapsed": Self.elapsedMilliseconds(), "boot": Self.bootSession()])
+      }
+  }
+
+  /// Counts while the phone sleeps, and no setting changes it.
+  private static func elapsedMilliseconds() -> Int {
+    var base = mach_timebase_info_data_t()
+    mach_timebase_info(&base)
+    let nanoseconds = Double(mach_continuous_time()) * Double(base.numer) / Double(base.denom)
+    return Int(nanoseconds / 1_000_000)
+  }
+
+  /// Differs after every restart. Empty when iOS does not tell, and then a
+  /// restart is noticed by the smaller elapsed time.
+  private static func bootSession() -> String {
+    var size = 0
+    guard sysctlbyname("kern.bootsessionuuid", nil, &size, nil, 0) == 0, size > 0 else {
+      return ""
+    }
+    var bytes = [CChar](repeating: 0, count: size)
+    guard sysctlbyname("kern.bootsessionuuid", &bytes, &size, nil, 0) == 0 else { return "" }
+    return String(cString: bytes)
   }
 }

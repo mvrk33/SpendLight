@@ -74,10 +74,7 @@ class BillsScreen extends ConsumerWidget {
                                   ref.read(todayProvider),
                                 );
                                 if (!when.go) return;
-                                return store.markPaid(
-                                  item.id,
-                                  paidAt: when.paidAt,
-                                );
+                                return store.markPaid(item.id, paidAt: when.at);
                               }
                               await store.markOpen(item.id);
                               // The amount that was paid goes with it, so

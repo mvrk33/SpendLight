@@ -92,11 +92,13 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
     return isSaved ? texts.fileSaved : null;
   }
 
-  Future<String?> _undoRestore(Texts texts) async {
-    final copy = await ref.read(safetyCopyProvider.future);
-    await ref.read(backupStoreProvider).replaceWith(await copy.load());
-    await copy.delete();
-    ref.invalidate(safetyCopyDateProvider);
+  Future<String?> _undoRestore(Texts texts, String id) async {
+    final container = ProviderScope.containerOf(context);
+    final store = ref.read(backupStoreProvider);
+    final copies = await ref.read(safetyCopyProvider.future);
+    await store.replaceWith(await copies.load(id));
+    await copies.delete(id);
+    container.invalidate(safetyListProvider);
     return texts.restoreUndone;
   }
 
@@ -104,7 +106,7 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = Theme.of(context).textTheme;
-    final undoDate = ref.watch(safetyCopyDateProvider).value;
+    final copies = ref.watch(safetyListProvider).value ?? const [];
 
     Widget heading(String title, String body) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
@@ -126,53 +128,55 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
       title: Text(title, style: styles.bodyLarge),
     );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(texts.files)),
-      body: ListView(
-        children: [
-          if (_isBusy) const LinearProgressIndicator(),
-          heading(texts.backupFile, texts.backupFileBody),
-          action(
-            Icons.save_alt_outlined,
-            texts.backupSave,
-            () => context.push('/files/backup'),
-          ),
-          action(
-            Icons.restore_outlined,
-            texts.backupOpen,
-            () => context.push('/files/restore'),
-          ),
-          if (undoDate != null)
-            ListTile(
-              enabled: !_isBusy,
-              onTap: () => _confirm(
-                texts.restoreUndo,
-                texts.restoreUndoBody,
-                _undoRestore,
-              ),
-              leading: Icon(
-                Icons.undo_outlined,
-                color: Palette.of(context).muted,
-              ),
-              title: Text(texts.restoreUndo, style: styles.bodyLarge),
-              subtitle: Text(
-                texts.restoreUndoFrom(momentName(context, undoDate)),
-                style: styles.labelMedium,
-              ),
+    return PopScope(
+      canPop: !_isBusy,
+      child: Scaffold(
+        appBar: AppBar(title: Text(texts.files)),
+        body: ListView(
+          children: [
+            if (_isBusy) const LinearProgressIndicator(),
+            heading(texts.backupFile, texts.backupFileBody),
+            action(
+              Icons.save_alt_outlined,
+              texts.backupSave,
+              () => context.push('/files/backup'),
             ),
-          const Divider(),
-          heading(texts.csv, texts.csvBody),
-          action(
-            Icons.table_chart_outlined,
-            texts.csvExport,
-            () => _confirm(texts.csvExport, texts.csvWarning, _exportCsv),
-          ),
-          action(
-            Icons.upload_file_outlined,
-            texts.csvImport,
-            () => context.push('/files/import'),
-          ),
-        ],
+            action(
+              Icons.restore_outlined,
+              texts.backupOpen,
+              () => context.push('/files/restore'),
+            ),
+            for (final copy in copies)
+              ListTile(
+                enabled: !_isBusy,
+                onTap: () => _confirm(
+                  texts.restoreUndo,
+                  texts.restoreUndoBody,
+                  (texts) => _undoRestore(texts, copy.id),
+                ),
+                leading: Icon(
+                  Icons.undo_outlined,
+                  color: Palette.of(context).muted,
+                ),
+                title: Text(
+                  texts.restoreUndoFrom(momentName(context, copy.madeAt)),
+                  style: styles.bodyLarge,
+                ),
+              ),
+            const Divider(),
+            heading(texts.csv, texts.csvBody),
+            action(
+              Icons.table_chart_outlined,
+              texts.csvExport,
+              () => _confirm(texts.csvExport, texts.csvWarning, _exportCsv),
+            ),
+            action(
+              Icons.upload_file_outlined,
+              texts.csvImport,
+              () => context.push('/files/import'),
+            ),
+          ],
+        ),
       ),
     );
   }

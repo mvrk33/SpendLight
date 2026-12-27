@@ -111,13 +111,6 @@ void main() {
     await Future<void>.delayed(const Duration(seconds: 1));
     expect(isClosed(), isTrue);
 
-    // And it opens again, with everything still there.
-    await container.read(lockProvider.notifier).unlockWithPin('135790');
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    expect(
-      await container.read(openResultProvider.future),
-      isA<DatabaseOpened>(),
-    );
     for (final state in [
       AppLifecycleState.hidden,
       AppLifecycleState.inactive,
@@ -125,5 +118,12 @@ void main() {
     ]) {
       TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(state);
     }
+    // And it opens again, with everything still there.
+    await container.read(lockProvider.notifier).unlockWithPin('135790');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(
+      await container.read(openResultProvider.future),
+      isA<DatabaseOpened>(),
+    );
   });
 }

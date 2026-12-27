@@ -704,7 +704,7 @@
     }
   },
   "balanceTitle": "What do you have now?",
-  "balanceBody": "Count your bank account and cash, without savings. Spendlight then corrects for anything you forgot to log.",
+  "balanceBody": "Count your bank account and cash, without savings. Leave out cash you already logged under Cash. Take away what you owe on cards, unless that card bill is one of your fixed expenses.",
   "balanceSalary": "My salary has arrived",
   "balanceBills": "Have any of these been paid?",
   "balanceInHand": "Money you have",
@@ -845,7 +845,7 @@
       }
     }
   },
-  "restoreUndoFrom": "Back to how it was on {date}",
+  "restoreUndoFrom": "Undo the restore of {date}",
   "@restoreUndoFrom": {
     "placeholders": {
       "date": {
@@ -941,5 +941,30 @@
         "type": "int"
       }
     }
-  }
+  },
+  "balanceBillsBefore": "And these from {month}?",
+  "@balanceBillsBefore": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceFinished": "This month is over, so its balance can no longer be checked.",
+  "salaryWhenTitle": "When did your salary arrive?",
+  "salaryWhenBody": "You checked your balance on {date}. If the money was already there, it has been counted.",
+  "@salaryWhenBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "arrivedBefore": "Before the check",
+  "arrivedAfter": "After it",
+  "spentWhenTitle": "Did you spend this before your balance check?",
+  "spentWhenBody": "Money was missing when you checked. If this was part of it, it is already counted.",
+  "spentBefore": "Yes, before",
+  "spentAfter": "No, after",
+  "cardBillHint": "Enter only what you do not log when you buy it. Logged purchases are already counted."
 }

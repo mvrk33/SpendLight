@@ -87,7 +87,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   ];
 
   void _next() {
-    if (_form.currentState?.validate() ?? true) setState(() => _step++);
+    final wrong = _form.currentState?.validateGranularly() ?? const {};
+    if (wrong.isEmpty) {
+      setState(() => _step++);
+    } else {
+      Scrollable.ensureVisible(wrong.first.context, alignment: 0.3);
+    }
   }
 
   Future<void> _finish({String? pin}) async {
@@ -187,18 +192,23 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       child: Column(
         children: [
           Expanded(
-            child: ListView(
+            // Not a lazy list: a field that is scrolled away must still be
+            // checked.
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(title, style: styles.headlineSmall),
-                ),
-                const SizedBox(height: 8),
-                Text(body, style: styles.bodyMedium),
-                const SizedBox(height: 16),
-                ...children,
-              ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(title, style: styles.headlineSmall),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(body, style: styles.bodyMedium),
+                  const SizedBox(height: 16),
+                  ...children,
+                ],
+              ),
             ),
           ),
           Padding(

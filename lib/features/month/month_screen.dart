@@ -423,7 +423,7 @@ class _FixedSectionState extends ConsumerState<_FixedSection> {
       ref.read(todayProvider),
     );
     if (!when.go) return;
-    await store.markPaid(item.id, paidAt: when.paidAt);
+    await store.markPaid(item.id, paidAt: when.at);
     showUndo(
       messenger,
       texts,

@@ -74,7 +74,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       text = utf8.decode(file.bytes);
     } on FormatException {
       // Older programs still write this.
-      text = latin1.decode(file.bytes);
+      text = decodeWindows(file.bytes);
     }
     final rows = readCsv(text);
     if (rows.isEmpty || rows.first.cells.length < 2) {
@@ -88,25 +88,32 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   /// Suggests what each column is, from its name and content.
   void _guess() {
     final names = [for (final c in _rows.first.cells) c.trim().toLowerCase()];
+    // A date in the first row means that there are no column names, whatever
+    // words the row contains.
+    _hasHeader = _rows.first.cells.every((c) => guessDateOrder([c]) == null);
+    const date = r'date|datum|fecha|\bday\b';
     int? named(String pattern) {
-      final index = names.indexWhere((n) => n.contains(RegExp(pattern)));
+      if (!_hasHeader) return null;
+      final index = names.indexWhere(
+        (n) =>
+            n.contains(RegExp(pattern)) &&
+            (pattern == date || !n.contains(RegExp(date))),
+      );
       return index < 0 ? null : index;
     }
 
-    final body = _rows.skip(1).take(50).toList();
-    Iterable<String> column(int index) => [
+    final body = _hasHeader ? _rows.skip(1) : _rows;
+    List<String> column(int index) => [
       for (final row in body)
-        if (index < row.cells.length) row.cells[index],
+        if (index < row.cells.length && row.cells[index].trim().isNotEmpty)
+          row.cells[index],
     ];
 
-    _date = named(r'date|datum|fecha|day');
-    _amount = named(r'amount|debit|withdraw|value|betrag|importe|sum');
-    _note = named(r'note|descr|narrat|detail|payee|merchant|memo|title|name');
-    _category = named(r'categ|type');
-    _hasHeader =
-        _date != null ||
-        _amount != null ||
-        _rows.first.cells.every((c) => guessDateOrder([c]) == null);
+    _date = named(date);
+    _amount =
+        named('amount|debit|withdraw|betrag|importe') ?? named('value|sum');
+    _note = named('note|descr|narrat|detail|payee|merchant|memo|title|name');
+    _category = named('categ|type');
     for (var i = 0; i < names.length && _date == null; i++) {
       if (guessDateOrder(column(i)) != null) _date = i;
     }
@@ -114,21 +121,35 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       _order = guessDateOrder(column(date)) ?? DateOrder.dayFirst;
     }
     if (_amount case final amount?) {
-      final amounts = column(amount).toList();
-      _decimal = amounts.any((a) => a.contains(RegExp(r',\d{1,2}\D*$')))
-          ? ','
-          : '.';
-      _spent = amounts.any((a) => a.contains(RegExp(r'[-(\u2212]')))
+      final amounts = column(amount);
+      _decimal = guessDecimal(
+        amounts,
+        exponent: ref.read(moneyFormatProvider).exponent,
+      );
+      _spent = amounts.any(hasBankMark)
+          ? SpentSign.positive
+          : amounts.any(isNegativeAmount)
           ? SpentSign.negative
           : SpentSign.all;
     }
   }
 
+  ImportPlan? _lastPlan;
+  Object? _planKey;
+
+  /// Worked out again only when something it depends on has changed, because a
+  /// file can have thousands of rows.
   ImportPlan? get _plan {
     final date = _date;
     final amount = _amount;
     if (date == null || amount == null) return null;
-    return ImportPlan.of(
+    final key = (
+      _rows, _hasHeader, date, amount, _note, _category, _order, _spent, //
+      _decimal,
+    );
+    if (key == _planKey) return _lastPlan;
+    _planKey = key;
+    return _lastPlan = ImportPlan.of(
       _hasHeader ? _rows.sublist(1) : _rows,
       ImportColumns(
         date: date,

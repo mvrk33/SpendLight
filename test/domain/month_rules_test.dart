@@ -51,6 +51,7 @@ MonthSummary summary({
   int carryIn = 0,
   BalanceCheck? check,
   int? salaryReceivedAt,
+  PreviousMonth? previous,
   List<FixedItem> fixed = const [],
   List<Entry> entries = const [],
   List<GoalMove> goalMoves = const [],
@@ -63,6 +64,7 @@ MonthSummary summary({
     carryIn: carryIn,
     check: check,
     salaryReceivedAt: salaryReceivedAt,
+    previous: previous,
     fixed: fixed,
     entries: entries,
     goalMoves: goalMoves,
@@ -325,6 +327,40 @@ void main() {
       expect(month(received, 60).left, 21000);
       // Had it been there already, far more would be missing.
       expect(month(received, 40).left, 1000);
+    });
+
+    test('money for last month\'s unpaid rent is still in hand', () {
+      MonthSummary month(FixedStatus status, {int? paidAt}) => summary(
+        salary: null,
+        carryIn: 5000,
+        previous: PreviousMonth(
+          fixed: [fixed(15000, status: status, paidAt: paidAt)],
+        ),
+        check: check(20000),
+        today: day12,
+      );
+      expect(month(FixedStatus.open).left, 5000);
+      expect(month(paid, paidAt: 60).left, 5000);
+      // Paid before, so the 15,000 really are more than expected.
+      expect(month(paid, paidAt: 40).left, 20000);
+    });
+
+    test('last month\'s salary that came after the check is new money', () {
+      MonthSummary month({required int carryIn, required bool isInCarry}) =>
+          summary(
+            salary: null,
+            carryIn: carryIn,
+            previous: PreviousMonth(
+              salary: 60000,
+              salaryReceivedAt: 60,
+              isInCarry: isInCarry,
+            ),
+            check: check(2000),
+            today: day12,
+          );
+      expect(month(carryIn: 2000, isInCarry: false).left, 2000);
+      final decidedAgain = month(carryIn: 62000, isInCarry: true);
+      expect((decidedAgain.left, decidedAgain.untracked), (62000, 0));
     });
 
     test('extra money is a correction, not income', () {

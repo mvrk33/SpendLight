@@ -28,14 +28,15 @@ final safetyFolderProvider = FutureProvider<Directory>(
   (ref) async => (await ref.watch(databaseHomeProvider.future)).directory,
 );
 
-final safetyCopyProvider = FutureProvider<SafetyCopy>(
-  (ref) async => SafetyCopy(
+final safetyCopyProvider = FutureProvider<SafetyCopies>(
+  (ref) async => SafetyCopies(
     await ref.watch(safetyFolderProvider.future),
     ref.watch(keyVaultProvider),
   ),
 );
 
-/// When the data from before the last restore was kept, if it still is.
-final safetyCopyDateProvider = FutureProvider.autoDispose<DateTime?>(
-  (ref) async => (await ref.watch(safetyCopyProvider.future)).madeAt(),
-);
+/// The ways back to before a restore, latest first.
+final safetyListProvider =
+    FutureProvider.autoDispose<List<({String id, DateTime madeAt})>>(
+      (ref) async => (await ref.watch(safetyCopyProvider.future)).list(),
+    );

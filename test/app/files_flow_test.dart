@@ -130,7 +130,7 @@ void main() {
     );
     await open(tester, db);
     await openFiles(tester);
-    expect(find.text('Undo the last restore'), findsNothing);
+    expect(find.textContaining('Undo the restore of'), findsNothing);
     files.next = (name: 'my.slbackup', bytes: backup);
     await tapText(tester, 'Check or restore a file');
     await tapText(tester, 'Choose a file');
@@ -139,17 +139,17 @@ void main() {
     await settleForReal(tester, () => shows('On this phone now'));
     expect(find.textContaining('undo it for 30 days'), findsOneWidget);
     await start(tester, 'Restore');
-    await settleForReal(tester, () => shows('Undo the last restore'));
+    await settleForReal(tester, () => shows('Undo the restore of'));
     expect(
       (await db.select(db.entries).get()).any((e) => e.note == 'Only here'),
       isFalse,
     );
 
-    await tapText(tester, 'Undo the last restore');
+    await reachAndTap(tester, find.textContaining('Undo the restore of'));
     await start(tester, 'Undo the last restore');
     await settleForReal(tester, () => shows('Restore undone'));
     expect((await db.select(db.entries).get()).single.note, 'Only here');
-    expect(find.text('Undo the last restore'), findsNothing);
+    expect(find.textContaining('Undo the restore of'), findsNothing);
   });
 
   testWidgets('other files are refused politely', (tester) async {

@@ -29,6 +29,8 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
+      // Whoever comes back has to show again that the phone is theirs.
+      onHide: () => setState(() => _isChoosing = false),
       onResume: () {
         if (_askWhenBack) _askBiometrics();
       },

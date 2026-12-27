@@ -63,6 +63,7 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
     await home.eraseEverything();
     ref
       ..invalidate(lockProvider)
+      ..invalidate(monthOffsetProvider)
       ..invalidateSelf();
   }
 

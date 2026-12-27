@@ -18,3 +18,14 @@
 - A database that cannot be opened is never deleted or replaced automatically.
 - The Keystore key is never recreated while a stored secret exists.
 - Dates are calendar days without times, so travel cannot move an expense.
+- What is missing after a balance check is worked out from the records each
+  time and never stored, so later corrections cannot count anything twice.
+- A backup is rebuilt in full, in memory, before anything on the phone changes.
+
+## Changing the tables
+
+1. Change `lib/data/db/tables.dart` and add an upgrade step in
+   `app_database.dart`, with the new version number.
+2. Run `dart run build_runner build`.
+3. Run `flutter test tool/dump_schema_test.dart`. It keeps the new layout for
+   backups and for upgrade tests. Never edit the layout of a published version.

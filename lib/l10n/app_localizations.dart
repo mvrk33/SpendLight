@@ -1743,7 +1743,7 @@ abstract class Texts {
   /// No description provided for @balanceBody.
   ///
   /// In en, this message translates to:
-  /// **'Count your bank account and cash, without savings. Spendlight then corrects for anything you forgot to log.'**
+  /// **'Count your bank account and cash, without savings. Leave out cash you already logged under Cash. Take away what you owe on cards, unless that card bill is one of your fixed expenses.'**
   String get balanceBody;
 
   /// No description provided for @balanceSalary.
@@ -2241,7 +2241,7 @@ abstract class Texts {
   /// No description provided for @restoreUndoFrom.
   ///
   /// In en, this message translates to:
-  /// **'Back to how it was on {date}'**
+  /// **'Undo the restore of {date}'**
   String restoreUndoFrom(String date);
 
   /// No description provided for @importColumn.
@@ -2303,6 +2303,72 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Line {line} of this file could not be read. Nothing was imported.'**
   String importBadLine(int line);
+
+  /// No description provided for @balanceBillsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'And these from {month}?'**
+  String balanceBillsBefore(String month);
+
+  /// No description provided for @balanceFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'This month is over, so its balance can no longer be checked.'**
+  String get balanceFinished;
+
+  /// No description provided for @salaryWhenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When did your salary arrive?'**
+  String get salaryWhenTitle;
+
+  /// No description provided for @salaryWhenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You checked your balance on {date}. If the money was already there, it has been counted.'**
+  String salaryWhenBody(String date);
+
+  /// No description provided for @arrivedBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the check'**
+  String get arrivedBefore;
+
+  /// No description provided for @arrivedAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After it'**
+  String get arrivedAfter;
+
+  /// No description provided for @spentWhenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you spend this before your balance check?'**
+  String get spentWhenTitle;
+
+  /// No description provided for @spentWhenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Money was missing when you checked. If this was part of it, it is already counted.'**
+  String get spentWhenBody;
+
+  /// No description provided for @spentBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, before'**
+  String get spentBefore;
+
+  /// No description provided for @spentAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'No, after'**
+  String get spentAfter;
+
+  /// No description provided for @cardBillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter only what you do not log when you buy it. Logged purchases are already counted.'**
+  String get cardBillHint;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

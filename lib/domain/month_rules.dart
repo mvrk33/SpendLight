@@ -15,6 +15,7 @@ final class MonthInput {
     this.salaryState = SalaryState.expected,
     this.salaryReceivedAt,
     this.carryIn = 0,
+    this.previous,
     this.check,
     this.fixed = const [],
     this.entries = const [],
@@ -33,6 +34,9 @@ final class MonthInput {
   /// When the salary was marked as received, in UTC milliseconds.
   final int? salaryReceivedAt;
 
+  /// What was still open in the month before.
+  final PreviousMonth? previous;
+
   /// The latest balance check. Earlier ones no longer matter, because each one
   /// looks at the whole month so far.
   final BalanceCheck? check;
@@ -50,7 +54,21 @@ final class MonthInput {
         entry.day < moment.day ||
         (entry.day == moment.day && entry.recordedAt <= moment.at);
 
+    // What was carried over says what the month before had left on paper. Its
+    // unpaid bills were still in hand, and a salary that had not come was not.
     var expected = carryIn;
+    if (previous case final before?) {
+      for (final item in before.fixed) {
+        if (item.status == FixedStatus.open ||
+            (item.status == FixedStatus.paid &&
+                (item.paidAt ?? 0) > moment.at)) {
+          expected += item.charge;
+        }
+      }
+      if (before.isInCarry && before.salaryReceivedAt > moment.at) {
+        expected -= before.salary;
+      }
+    }
     if (salaryState == SalaryState.received &&
         (salaryReceivedAt ?? 0) <= moment.at) {
       expected += salary ?? 0;
@@ -65,6 +83,25 @@ final class MonthInput {
     }
     return expected - goalMoves.fold(0, (sum, move) => sum + move.charge);
   }
+}
+
+/// The part of the month before that matters for the money in hand.
+final class PreviousMonth {
+  const PreviousMonth({
+    this.fixed = const [],
+    this.salary = 0,
+    this.salaryReceivedAt = 0,
+    this.isInCarry = false,
+  });
+
+  final List<FixedItem> fixed;
+  final int salary;
+
+  /// Zero unless it was marked as received.
+  final int salaryReceivedAt;
+
+  /// Whether the amount that was carried over already includes that salary.
+  final bool isInCarry;
 }
 
 final class MonthSummary {

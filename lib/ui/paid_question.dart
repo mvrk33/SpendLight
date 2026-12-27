@@ -1,34 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/calendar.dart';
-import '../l10n/app_localizations.dart';
-import 'dates.dart';
-
-/// Asks whether a bill was paid before the last balance check. If so, its money
-/// was already missing then, and counting it now would count it twice.
+/// Asks whether something happened before the last balance check. If so, the
+/// money was already counted then, and counting it now would count it twice.
 ///
 /// Null when the question was closed without an answer.
-Future<bool?> askPaidBeforeCheck(
+Future<bool?> askBeforeCheck(
   BuildContext context, {
-  required String name,
-  required Day checkDay,
+  required String title,
+  required String body,
+  required String before,
+  required String after,
 }) => showDialog<bool>(
   context: context,
-  builder: (context) {
-    final texts = Texts.of(context);
-    return AlertDialog(
-      title: Text(texts.paidWhenTitle(name)),
-      content: Text(texts.paidWhenBody(shortDate(context, checkDay))),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(texts.paidBefore),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(texts.paidAfter),
-        ),
-      ],
-    );
-  },
+  builder: (context) => AlertDialog(
+    title: Text(title),
+    content: Text(body),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context, true),
+        child: Text(before),
+      ),
+      TextButton(
+        onPressed: () => Navigator.pop(context, false),
+        child: Text(after),
+      ),
+    ],
+  ),
 );

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/sheet.dart';
 
@@ -16,22 +17,37 @@ class SalaryStatusSheet extends ConsumerStatefulWidget {
 class _SalaryStatusSheetState extends ConsumerState<SalaryStatusSheet>
     with SavesOnce {
   late final _period = ref.read(shownPeriodProvider);
-  late final _before =
-      ref.read(shownMonthProvider).value?.salaryState ?? SalaryState.expected;
+  late final _data = ref.read(shownMonthProvider).value;
+  late final _before = _data?.salaryState ?? SalaryState.expected;
 
-  Future<void> _set(SalaryState state) async {
+  Future<void> _tapped(SalaryState state) async {
+    // Saying the same again must not move the moment it arrived.
+    if (state == _before) return closeSheet(context);
+    int? receivedAt;
+    final data = _data;
+    if (state == SalaryState.received && data != null) {
+      final when = await whenArrived(context, data, ref.read(todayProvider));
+      if (!when.go || !mounted) return;
+      receivedAt = when.at;
+    }
+    await saveOnce(() => _set(state, receivedAt));
+  }
+
+  Future<void> _set(SalaryState state, int? receivedAt) async {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(ledgerStoreProvider);
-    await store.setSalaryState(state, period: _period);
-    if (state != _before) {
-      showUndo(
-        messenger,
-        texts,
-        texts.salaryStatusSaved,
-        () => store.setSalaryState(_before, period: _period),
-      );
-    }
+    await store.setSalaryState(state, period: _period, receivedAt: receivedAt);
+    showUndo(
+      messenger,
+      texts,
+      texts.salaryStatusSaved,
+      () => store.setSalaryState(
+        _before,
+        period: _period,
+        receivedAt: _data?.salaryReceivedAt,
+      ),
+    );
   }
 
   @override
@@ -62,7 +78,7 @@ class _SalaryStatusSheetState extends ConsumerState<SalaryStatusSheet>
                   ? null
                   : Text(hint, style: styles.labelMedium),
               trailing: value == _before ? const Icon(Icons.check) : null,
-              onTap: () => saveOnce(() => _set(value)),
+              onTap: isSaving ? null : () => _tapped(value),
             ),
           saveError,
         ],

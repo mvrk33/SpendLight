@@ -29,6 +29,7 @@ final class MonthData {
     this.copySources = const [],
     this.salaryReceivedAt,
     this.check,
+    this.nextCheck,
     this.cameBack = const {},
   });
 
@@ -62,6 +63,10 @@ final class MonthData {
 
   /// The latest balance check in this month.
   final BalanceCheckRow? check;
+
+  /// The latest balance check in the month after. Bills and salary of this
+  /// month that were still open then change what it means.
+  final BalanceCheckRow? nextCheck;
 
   /// Money that came back for this month's expenses, whenever it came, by the
   /// ID of the expense.
@@ -135,6 +140,19 @@ final class MonthData {
     salaryState: salaryArrived ? SalaryState.received : salaryState,
     salaryReceivedAt: salaryReceivedAt,
     carryIn: carryIn ?? this.carryIn,
+    previous: switch (previous) {
+      final before? => PreviousMonth(
+        fixed: before.input(alsoPaid: alsoPaid).fixed,
+        salary: before.salary ?? 0,
+        salaryReceivedAt: before.salaryState == SalaryState.received
+            ? before.salaryReceivedAt ?? 0
+            : 0,
+        isInCarry:
+            this.carryIn != 0 &&
+            carryDecidedOn == before.summary(period.start).left,
+      ),
+      null => null,
+    },
     check: switch (check) {
       final row? => BalanceCheck(
         inHand: row.inHand,
@@ -265,6 +283,10 @@ class LedgerStore {
         _db.balanceChecks,
       ], () => _loadMonth(period, calendar));
 
+  /// One look at a month, without watching it.
+  Future<MonthData> month(Period period, MonthCalendar calendar) =>
+      _loadMonth(period, calendar);
+
   Stream<List<CategoryRow>> watchCategories() =>
       (_db.select(_db.categories)
             ..where((c) => c.deletedAt.isNull() & c.archivedAt.isNull())
@@ -340,6 +362,19 @@ class LedgerStore {
               ..orderBy([(c) => OrderingTerm.desc(c.checkedAt)])
               ..limit(1))
             .getSingleOrNull();
+    BalanceCheckRow? nextCheck;
+    if (withPrevious) {
+      nextCheck =
+          await (_db.select(_db.balanceChecks)
+                ..where(
+                  (c) =>
+                      c.monthId.equals(calendar.after(period).id) &
+                      c.deletedAt.isNull(),
+                )
+                ..orderBy([(c) => OrderingTerm.desc(c.checkedAt)])
+                ..limit(1))
+              .getSingleOrNull();
+    }
     final cameBack = {
       for (final row
           in await _db
@@ -390,6 +425,7 @@ class LedgerStore {
       salaryIsForThisMonthOnly: month?.salaryOverride != null,
       salaryReceivedAt: month?.salaryReceivedAt,
       check: check,
+      nextCheck: nextCheck,
       cameBack: cameBack,
       isSetUp: month?.isSetUp ?? false,
       carryIn: month?.carryIn ?? 0,
@@ -462,19 +498,23 @@ class LedgerStore {
     );
   });
 
-  Future<void> setSalaryState(SalaryState state, {required Period period}) =>
-      _db.transaction(() async {
-        await _ensureMonth(period);
-        await _writeMonth(
-          period,
-          BudgetMonthsCompanion(
-            salaryState: Value(state),
-            salaryReceivedAt: Value(
-              state == SalaryState.received ? nowMillis() : null,
-            ),
-          ),
-        );
-      });
+  /// [receivedAt] is now unless it is known to have been earlier.
+  Future<void> setSalaryState(
+    SalaryState state, {
+    required Period period,
+    int? receivedAt,
+  }) => _db.transaction(() async {
+    await _ensureMonth(period);
+    await _writeMonth(
+      period,
+      BudgetMonthsCompanion(
+        salaryState: Value(state),
+        salaryReceivedAt: Value(
+          state == SalaryState.received ? receivedAt ?? nowMillis() : null,
+        ),
+      ),
+    );
+  });
 
   // Starting a month
 
@@ -941,6 +981,7 @@ class LedgerStore {
     String? categoryId,
     EntryKind kind = EntryKind.expense,
     String note = '',
+    int? recordedAt,
   }) => _db.transaction(() async {
     final period = calendar.containing(day);
     await _ensureMonth(period);
@@ -956,6 +997,7 @@ class LedgerStore {
             day: day,
             categoryId: Value(categoryId),
             note: Value(note),
+            createdAt: Value(recordedAt ?? nowMillis()),
           ),
         );
     return id;

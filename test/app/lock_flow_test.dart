@@ -287,4 +287,58 @@ void main() {
       handle.dispose();
     });
   }
+
+  testWidgets('no message about money stays on top of the lock', (
+    tester,
+  ) async {
+    await setLock(delay: Duration.zero);
+    await open(tester);
+    await typePin(tester, pin);
+    await tester.tap(find.byTooltip('Add expense'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(InkWell, '7').last);
+    await tester.pump();
+    await tester.tap(find.text('Groceries'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('for Groceries saved'), findsOneWidget);
+    leaveApp(tester);
+    await tester.pump();
+    returnToApp(tester);
+    await tester.pumpAndSettle();
+    expectNothingShown();
+    expect(find.textContaining('Groceries'), findsNothing);
+    expect(find.text('Undo'), findsNothing);
+  });
+
+  testWidgets('leaving while choosing a new PIN asks again who it is', (
+    tester,
+  ) async {
+    await setLock();
+    device.answer = DeviceAuthResult.success;
+    await open(tester);
+    await tester.tap(find.text('Forgot PIN?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a 6-digit PIN'), findsOneWidget);
+    leaveApp(tester);
+    returnToApp(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a 6-digit PIN'), findsNothing);
+    expectNothingShown();
+  });
+
+  testWidgets('back goes one page back in front of the lock too', (
+    tester,
+  ) async {
+    device.screenLock = false;
+    await setLock();
+    await open(tester);
+    await tester.tap(find.text('Forgot PIN?'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete everything'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete everything?'), findsOneWidget);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expectNothingShown();
+  });
 }

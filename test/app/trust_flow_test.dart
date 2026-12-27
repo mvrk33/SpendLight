@@ -207,4 +207,97 @@ void main() {
       handle.dispose();
     });
   }
+
+  Future<void> checked(int inHand, {SalaryState? state}) async {
+    if (state != null) await store.setSalaryState(state, period: april);
+    await store.checkBalance(period: april, day: testToday, inHand: inHand);
+  }
+
+  testWidgets('saying again that the salary came changes nothing', (
+    tester,
+  ) async {
+    await checked(5950000, state: SalaryState.received);
+    await open(tester);
+    expect(find.text('₹59,500'), findsOneWidget);
+    await openBreakdown(tester);
+    await tapText(tester, 'Change whether your salary has arrived');
+    await tapText(tester, 'Yes, it has arrived');
+    expect(find.text('₹59,500'), findsOneWidget);
+
+    await openBreakdown(tester);
+    await tapText(tester, 'Change whether your salary has arrived');
+    await tapText(tester, 'It is late');
+    await tapText(tester, 'Undo');
+    expect(find.text('₹59,500'), findsOneWidget);
+  });
+
+  testWidgets('a salary that was already there is not counted twice', (
+    tester,
+  ) async {
+    // Checked without saying that the salary had come.
+    await checked(6000000);
+    await open(tester);
+    expect(find.text('₹120,000'), findsNothing);
+    await tapText(tester, 'Includes salary not received yet');
+    await tapText(tester, 'Yes, it has arrived');
+    expect(find.text('When did your salary arrive?'), findsOneWidget);
+    await tapText(tester, 'Before the check');
+    expect(find.text('₹60,000'), findsOneWidget);
+  });
+
+  testWidgets('a forgotten purchase from the day of the check', (tester) async {
+    await checked(5950000, state: SalaryState.received);
+    await open(tester);
+    await addAs(tester, '500', 'Groceries');
+    expect(find.textContaining('before your balance check?'), findsOneWidget);
+    await tapText(tester, 'Yes, before');
+    expect(find.text('₹59,500'), findsOneWidget);
+    await addAs(tester, '100', 'Groceries');
+    // Nothing is missing any more, so there is nothing to ask.
+    expect(find.text('₹59,400'), findsOneWidget);
+  });
+
+  testWidgets('an overdrawn account can be entered', (tester) async {
+    await store.setSalaryState(SalaryState.received, period: april);
+    await open(tester);
+    await openBreakdown(tester);
+    await tapText(tester, 'Check against what you have');
+    await tester.enterText(find.byType(TextFormField), '-200');
+    await tapText(tester, 'Save');
+    expect(find.text('₹200'), findsOneWidget);
+    expect(find.text('Over your plan'), findsOneWidget);
+  });
+
+  testWidgets('a finished month can only lose its check', (tester) async {
+    final march = calendar.before(april);
+    await store.setSalary(6000000, period: march, onlyThisMonth: false);
+    await store.setSalaryState(SalaryState.received, period: march);
+    await store.checkBalance(
+      period: march,
+      day: Day(2027, 3, 20),
+      inHand: 3500000,
+    );
+    await open(tester);
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Left at the end');
+    await tester.tap(find.byTooltip('Change: Spending you did not log'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNothing);
+    await tapText(tester, 'Remove the balance check');
+    expect(find.text('₹60,000'), findsOneWidget);
+  });
+
+  testWidgets('changing an expense to a card bill asks the question too', (
+    tester,
+  ) async {
+    await spend(900000);
+    await open(tester);
+    await tapText(tester, 'Dinner');
+    await tapText(tester, 'Card bill');
+    await tapText(tester, 'Save');
+    await tester.enterText(find.byType(TextFormField), '7500');
+    await tapText(tester, 'Save');
+    expect(find.text('₹58,500'), findsOneWidget);
+  });
 }

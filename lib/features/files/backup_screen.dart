@@ -96,6 +96,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               obscureText: !_isShown,
               enableSuggestions: false,
               autocorrect: false,
+              // A phone must not swap a typed quote or dash for a nicer one.
+              smartDashesType: SmartDashesType.disabled,
+              smartQuotesType: SmartQuotesType.disabled,
               autofillHints: const [AutofillHints.newPassword],
               decoration: InputDecoration(
                 labelText: texts.password,
@@ -121,6 +124,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               obscureText: !_isShown,
               enableSuggestions: false,
               autocorrect: false,
+              // A phone must not swap a typed quote or dash for a nicer one.
+              smartDashesType: SmartDashesType.disabled,
+              smartQuotesType: SmartQuotesType.disabled,
               decoration: InputDecoration(labelText: texts.passwordRepeat),
               validator: (text) =>
                   text == _password.text ? null : texts.passwordDiffers,

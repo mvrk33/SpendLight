@@ -11,6 +11,7 @@ class AmountField extends StatelessWidget {
     required this.format,
     required this.label,
     this.allowZero = true,
+    this.allowNegative = false,
     this.autofocus = false,
     this.onChanged,
     super.key,
@@ -20,6 +21,9 @@ class AmountField extends StatelessWidget {
   final MoneyFormat format;
   final String label;
   final bool allowZero;
+
+  /// For an overdrawn account.
+  final bool allowNegative;
   final bool autofocus;
   final ValueChanged<String>? onChanged;
 
@@ -28,13 +32,18 @@ class AmountField extends StatelessWidget {
     controller: controller,
     autofocus: autofocus,
     onChanged: onChanged,
-    keyboardType: TextInputType.numberWithOptions(decimal: format.exponent > 0),
+    keyboardType: TextInputType.numberWithOptions(
+      decimal: format.exponent > 0,
+      signed: allowNegative,
+    ),
     inputFormatters: [LengthLimitingTextInputFormatter(20)],
     decoration: InputDecoration(labelText: label, errorMaxLines: 3),
     autovalidateMode: AutovalidateMode.onUserInteractionIfError,
     validator: (text) {
       final amount = format.parse(text ?? '');
-      if (amount == null || amount < 0 || (!allowZero && amount == 0)) {
+      if (amount == null ||
+          (!allowNegative && amount < 0) ||
+          (!allowZero && amount == 0)) {
         return Texts.of(context).amountInvalid(format.plain(125000));
       }
       return null;

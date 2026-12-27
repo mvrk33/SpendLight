@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -81,21 +81,26 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    // Taken now, because this page may be gone by the time it is done.
+    final container = ProviderScope.containerOf(context);
     final store = ref.read(backupStoreProvider);
+    final settings = ref.read(settingsStoreProvider);
     final needsSetup = ref.read(needsSetupProvider.notifier);
-    final here = _here!;
-    if (here.entries > 0) {
-      await (await ref.read(safetyCopyProvider.future)).save(here);
+    if (_hasData) {
+      await (await ref.read(safetyCopyProvider.future)).save(_here!);
     }
     await store.replaceWith(_found!);
-    await ref.read(settingsStoreProvider).markSetUp();
-    ref.invalidate(safetyCopyDateProvider);
+    await settings.markSetUp();
+    container.invalidate(safetyListProvider);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(texts.restoreDone)));
     if (navigator.mounted) navigator.pop();
     needsSetup.done();
   });
+
+  /// During the first setup there is nothing yet that could be lost.
+  bool get _hasData => !(ref.read(needsSetupProvider).value ?? false);
 
   @override
   Widget build(BuildContext context) {
@@ -106,95 +111,100 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
     final found = _found;
     final here = _here;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(texts.backupOpen)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (_isBusy) const LinearProgressIndicator(),
-          if (file == null) ...[
-            Text(texts.restorePickBody, style: styles.bodyLarge),
-            const SizedBox(height: 16),
-          ] else if (found == null) ...[
-            Text(file.name, style: styles.titleMedium),
-            TextField(
-              controller: _password,
-              obscureText: !_isShown,
-              enableSuggestions: false,
-              autocorrect: false,
-              onSubmitted: (_) => _open(),
-              decoration: InputDecoration(
-                labelText: texts.password,
-                suffixIcon: IconButton(
-                  onPressed: () => setState(() => _isShown = !_isShown),
-                  icon: Icon(
-                    _isShown
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
+    return PopScope(
+      canPop: !_isBusy,
+      child: Scaffold(
+        appBar: AppBar(title: Text(texts.backupOpen)),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (_isBusy) const LinearProgressIndicator(),
+            if (file == null) ...[
+              Text(texts.restorePickBody, style: styles.bodyLarge),
+              const SizedBox(height: 16),
+            ] else if (found == null) ...[
+              Text(file.name, style: styles.titleMedium),
+              TextField(
+                controller: _password,
+                obscureText: !_isShown,
+                enableSuggestions: false,
+                autocorrect: false,
+                smartDashesType: SmartDashesType.disabled,
+                smartQuotesType: SmartQuotesType.disabled,
+                onSubmitted: (_) => _open(),
+                decoration: InputDecoration(
+                  labelText: texts.password,
+                  suffixIcon: IconButton(
+                    onPressed: () => setState(() => _isShown = !_isShown),
+                    icon: Icon(
+                      _isShown
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                    ),
+                    tooltip: _isShown ? texts.passwordHide : texts.passwordShow,
                   ),
-                  tooltip: _isShown ? texts.passwordHide : texts.passwordShow,
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-          ] else ...[
-            Text(texts.restoreFound, style: styles.titleMedium),
-            Text(
-              texts.restoreSummary(
-                momentName(context, found.createdAt.toLocal()),
-                found.months,
-                found.entries,
-              ),
-              style: styles.bodyLarge,
-            ),
-            const SizedBox(height: 16),
-            if (here != null && here.entries > 0) ...[
-              Text(texts.restoreHere, style: styles.titleMedium),
+              const SizedBox(height: 16),
+            ] else ...[
+              Text(texts.restoreFound, style: styles.titleMedium),
               Text(
-                texts.restoreHereSummary(here.months, here.entries),
+                texts.restoreSummary(
+                  momentName(context, found.createdAt.toLocal()),
+                  found.months,
+                  found.entries,
+                ),
                 style: styles.bodyLarge,
               ),
-              const SizedBox(height: 8),
-              Text(texts.restoreReplaces, style: styles.bodyLarge),
               const SizedBox(height: 16),
+              if (here != null && _hasData) ...[
+                Text(texts.restoreHere, style: styles.titleMedium),
+                Text(
+                  texts.restoreHereSummary(here.months, here.entries),
+                  style: styles.bodyLarge,
+                ),
+                const SizedBox(height: 8),
+                Text(texts.restoreReplaces, style: styles.bodyLarge),
+                const SizedBox(height: 16),
+              ],
             ],
-          ],
-          if (_problem case final problem?)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  problem,
-                  style: styles.bodyLarge!.copyWith(color: palette.over),
+            if (_problem case final problem?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    problem,
+                    style: styles.bodyLarge!.copyWith(color: palette.over),
+                  ),
                 ),
               ),
-            ),
-          if (file == null)
-            FilledButton(
-              onPressed: _isBusy ? null : _pick,
-              child: Text(texts.restorePick),
-            )
-          else if (found == null) ...[
-            FilledButton(
-              onPressed: _isBusy ? null : _open,
-              child: Text(_isBusy ? texts.opening : texts.restoreOpen),
-            ),
-            TextButton(
-              onPressed: _isBusy ? null : _pick,
-              child: Text(texts.restorePickOther),
-            ),
-          ] else ...[
-            FilledButton(
-              onPressed: _isBusy ? null : _restore,
-              child: Text(texts.restore),
-            ),
-            TextButton(
-              onPressed: _isBusy ? null : () => Navigator.pop(context),
-              child: Text(texts.cancel),
-            ),
+            if (file == null)
+              FilledButton(
+                onPressed: _isBusy ? null : _pick,
+                child: Text(texts.restorePick),
+              )
+            else if (found == null) ...[
+              FilledButton(
+                onPressed: _isBusy ? null : _open,
+                child: Text(_isBusy ? texts.opening : texts.restoreOpen),
+              ),
+              TextButton(
+                onPressed: _isBusy ? null : _pick,
+                child: Text(texts.restorePickOther),
+              ),
+            ] else ...[
+              FilledButton(
+                onPressed: _isBusy ? null : _restore,
+                child: Text(texts.restore),
+              ),
+              TextButton(
+                onPressed: _isBusy ? null : () => Navigator.pop(context),
+                child: Text(texts.cancel),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

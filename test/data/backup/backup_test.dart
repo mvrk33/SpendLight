@@ -4,7 +4,6 @@ import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path/path.dart' as p;
 import 'package:spendlight/data/backup/backup_store.dart';
 import 'package:spendlight/data/backup/safety_copy.dart';
 import 'package:spendlight/data/backup/schemas.dart';
@@ -125,8 +124,9 @@ void main() {
       await BackupStore(other).replaceWith(await open(file.readAsBytesSync()));
       final all = await totals(other);
       expect(all, hasLength(2));
-      // Pay, bonus, carry-over and the correction from the balance check.
-      expect('${all.last}', contains('10352395'));
+      // Pay, bonus, carry-over and the correction from the balance check, which
+      // leaves out the money for April's unpaid loan.
+      expect('${all.last}', contains('9652395'));
       await other.close();
     });
   });
@@ -253,31 +253,63 @@ void main() {
     });
     tearDown(() => folder.delete(recursive: true));
 
-    test('the copy from before a restore can be put back', () async {
-      final copy = SafetyCopy(folder, vault);
-      expect(await copy.madeAt(), isNull);
-      await copy.save(await BackupStore(db).read());
-      expect(await copy.madeAt(), isNotNull);
+    test('every restore keeps its own way back', () async {
+      final copies = SafetyCopies(folder, vault);
+      expect(await copies.list(), isEmpty);
+      final first = await copies.save(await BackupStore(db).read());
+      final expected = await totals(db);
       final other = AppDatabase(NativeDatabase.memory());
-      await BackupStore(other).replaceWith(await copy.load());
-      expect(await totals(other), await totals(db));
+      final second = await copies.save(await BackupStore(other).read());
+      expect((await copies.list()).map((c) => c.id).toSet(), {first, second});
+
+      await BackupStore(other).replaceWith(await copies.load(first));
+      expect(await totals(other), expected);
       await other.close();
-      await copy.delete();
+      await copies.delete(first);
+      expect((await copies.list()).single.id, second);
+      await copies.delete(second);
       expect(folder.listSync(), isEmpty);
       expect(vault.secrets, isEmpty);
     });
 
     test('an old copy is not kept forever', () async {
-      final copy = SafetyCopy(folder, vault);
-      await copy.save(await BackupStore(db).read());
-      File(
-        p.join(folder.path, 'before_restore.bin'),
-      ).setLastModifiedSync(DateTime.now().subtract(const Duration(days: 31)));
-      expect(await copy.madeAt(), isNull);
+      final copies = SafetyCopies(folder, vault);
+      await copies.save(await BackupStore(db).read());
+      (folder.listSync().single as File).setLastModifiedSync(
+        DateTime.now().subtract(const Duration(days: 31)),
+      );
+      expect(await copies.list(), isEmpty);
       expect(folder.listSync(), isEmpty);
+      expect(vault.secrets, isEmpty);
     });
 
-    test('an upgrade first keeps an encrypted copy, for one start', () async {
+    test('decades of entries are replaced quickly', () async {
+      await db.batch((batch) {
+        for (var i = 0; i < 24000; i++) {
+          batch.customStatement(
+            'INSERT INTO entries (id, month_id, kind, amount, day, '
+            "category_id, created_at, updated_at) VALUES (?, '2027-04', "
+            "'expense', 5, '2027-05-01', 'builtin-fun', 1, 1)",
+            ['n$i'],
+          );
+        }
+      });
+      final snapshot = await BackupStore(db).read();
+      final watch = Stopwatch()..start();
+      await BackupStore(db).replaceWith(snapshot);
+      expect(watch.elapsed, lessThan(const Duration(seconds: 8)));
+      // The index that makes it quick is not left behind.
+      expect(
+        await db
+            .customSelect(
+              "SELECT 1 FROM sqlite_master WHERE name LIKE 'temporary%'",
+            )
+            .get(),
+        isEmpty,
+      );
+    });
+
+    test('an upgrade first keeps an encrypted copy, for a week', () async {
       final home = DatabaseHome(folder, vault);
       Future<void> openAndClose({int? thenVersion}) async {
         final opened = await home.open() as DatabaseOpened;

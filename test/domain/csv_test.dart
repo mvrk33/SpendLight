@@ -43,10 +43,11 @@ void main() {
     test('no cell can run as a formula, and nothing is lost', () {
       for (final text in [
         '=1+1', '+1', '-1', '@SUM(A1)', '\t=1', '\uFF1D1', //
-        "'already", "''", 'normal', '',
+        "'already", "''", 'normal', '', "a;=1+1;b", "x;'=1", 'a\t-5', ';;',
       ]) {
         final safe = protectText(text);
         expect(safe.startsWith(RegExp('[=+@\t\uFF1D-]')), isFalse);
+        expect(safe, isNot(matches(RegExp('[;\t][=+@-]'))));
         expect(restoreText(safe), text);
       }
     });
@@ -65,6 +66,8 @@ void main() {
         ('Apr 12, 2027', DateOrder.yearFirst),
         ('12-April-27', DateOrder.yearFirst),
         ('27-04-12', DateOrder.yearFirst),
+        ('April 12, 2027', DateOrder.dayFirst),
+        ('12 April 2027', DateOrder.dayFirst),
         ('2027-04-12T08:00:00Z', DateOrder.yearFirst),
       ]) {
         expect(readDate(text, order), day, reason: text);
@@ -72,9 +75,41 @@ void main() {
     });
 
     test('impossible ones are refused', () {
-      for (final text in ['', '31/02/2027', '2027-13-01', 'today', '12/04']) {
+      for (final text in [
+        '', '31/02/2027', '2027-13-01', 'today', '12/04', //
+        '12/04 18:30', '12 Apr 09:15', 'Closing Balance 1500.00',
+        'UBER TRIP 1234', 'Mon Apr 12 2027',
+      ]) {
         expect(readDate(text, DateOrder.dayFirst), isNull, reason: text);
       }
+    });
+
+    test('long month names are not taken for years', () {
+      for (final (name, month) in [('June', 6), ('July', 7), ('Sept', 9)]) {
+        expect(
+          readDate('$name 5, 2026', DateOrder.dayFirst),
+          Day(2026, month, 5),
+        );
+        expect(
+          readDate('$name 5, 26', DateOrder.dayFirst),
+          Day(2026, month, 5),
+        );
+      }
+    });
+
+    test('short years are not taken for the first number', () {
+      expect(
+        guessDateOrder(['01/04/26', '15/04/26', '30/04/26']),
+        DateOrder.dayFirst,
+      );
+      expect(guessDateOrder(['04/01/26', '04/15/26']), DateOrder.monthFirst);
+    });
+
+    test('one odd row does not decide the order', () {
+      expect(
+        guessDateOrder(['04/05/2026', '04/13/2026', '', 'Total']),
+        DateOrder.monthFirst,
+      );
     });
 
     test('the order is worked out from all of them', () {
@@ -130,6 +165,64 @@ void main() {
       expect(
         plan('1/4/2027,-1250.00,A,', exponent: 0).entries.single.amount,
         1250,
+      );
+    });
+
+    test('reads what Indian banks write', () {
+      int? amount(String text, {SpentSign spent = SpentSign.positive}) {
+        final entry = plan('1/4/2027,"$text",A,', spent: spent).entries;
+        if (entry.isEmpty) return null;
+        return entry.single.isIncome
+            ? entry.single.amount
+            : -entry.single.amount;
+      }
+
+      expect(amount('Rs. 500'), -50000);
+      expect(amount('Rs. 1,250.50'), -125050);
+      expect(amount('Rs. 500/-'), -50000);
+      expect(amount('500/-'), -50000);
+      expect(amount('1,00,000.00'), -10000000);
+      expect(amount('1,250.00 Dr'), -125000);
+      expect(amount('60,000.00 Cr'), 6000000);
+      expect(amount('60,000.00CR.'), 6000000);
+      expect(hasBankMark('60,000.00 Cr'), isTrue);
+      expect(hasBankMark('Rs. 500'), isFalse);
+    });
+
+    test('dates and numbers in words never pass for money', () {
+      for (final text in [
+        '01/04/26',
+        '12 Apr 2027',
+        '2027-04-12',
+        '12 34 56',
+        'A1B2',
+        '1 2',
+      ]) {
+        final result = plan('1/4/2027,$text,A,');
+        expect(result.entries, isEmpty, reason: text);
+      }
+      expect(plan("1/4/2027,-1 250.50,A,").entries.single.amount, 125050);
+      expect(plan("1/4/2027,-1'250.50,A,").entries.single.amount, 125050);
+    });
+
+    test('a dot for thousands is not read as a decimal sign', () {
+      expect(guessDecimal(['15.000', '250.000'], exponent: 2), ',');
+      expect(guessDecimal(['15.000', '12.50'], exponent: 2), '.');
+      expect(guessDecimal(['1.234,5'], exponent: 2), ',');
+      expect(guessDecimal(['15.250'], exponent: 3), '.');
+      expect(guessDecimal(['1,250', '300'], exponent: 2), '.');
+      // Whatever was chosen, a thousandfold mistake is refused.
+      expect(plan('1/4/2027,-15.000,A,').entries, isEmpty);
+      expect(
+        plan('1/4/2027;-15.000;A;', decimal: ',').entries.single.amount,
+        1500000,
+      );
+    });
+
+    test('text from old Windows programs keeps its signs', () {
+      expect(
+        decodeWindows([0x32, 0x30, 0x80, 0x20, 0x96, 0x20, 0x4D, 0xFC, 0x92]),
+        '20\u20AC \u2013 M\u00FC\u2019',
       );
     });
 

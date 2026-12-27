@@ -153,14 +153,18 @@ class DatabaseHome {
     required bool isNew,
   }) async {
     final copy = copyBeforeUpgrade(file);
-    final hadCopy = await copy.exists();
+
     final database = AppDatabase(
       openEncrypted(file, key, schemaVersion: AppDatabase.currentVersion),
     );
     try {
       await database.customSelect('SELECT 1').get();
-      // Kept for one more start after an upgrade, then no longer needed.
-      if (hadCopy) await copy.delete();
+      // By then a wrong upgrade would have been noticed.
+      if (await copy.exists() &&
+          DateTime.now().difference(await copy.lastModified()) >
+              const Duration(days: 7)) {
+        await copy.delete();
+      }
       return DatabaseOpened(database, isNew: isNew);
     } catch (e) {
       try {

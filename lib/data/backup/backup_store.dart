@@ -43,6 +43,10 @@ class BackupStore {
     await _db.transaction(() async {
       // Rows that belong together can then go in in any order.
       await _db.customStatement('PRAGMA defer_foreign_keys = ON');
+      // Without it, every deleted entry makes SQLite look through all others.
+      await _db.customStatement(
+        'CREATE INDEX temporary_refers_to ON entries (refers_to)',
+      );
       for (final table in _db.allTables) {
         await _db.customStatement('DELETE FROM "${table.actualTableName}"');
       }
@@ -67,6 +71,7 @@ class BackupStore {
         }
       }
       await _expectConsistent(_db);
+      await _db.customStatement('DROP INDEX temporary_refers_to');
     });
     _db.markTablesUpdated(_db.allTables);
   }

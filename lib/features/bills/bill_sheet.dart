@@ -96,7 +96,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
         item.status != FixedStatus.paid) {
       final when = await whenPaid(context, data, item, ref.read(todayProvider));
       if (!when.go || !mounted) return;
-      paidAt = when.paidAt;
+      paidAt = when.at;
     }
     await saveOnce(() => _save(paidAt));
   }
@@ -177,7 +177,9 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
         _PaidChoice.keep => ref.read(ledgerStoreProvider).moveFixedToSpending(
           item,
           switch (item.paidAt) {
-            final at? => Day.of(DateTime.fromMillisecondsSinceEpoch(at)),
+            final at? => _inPeriod(
+              Day.of(DateTime.fromMillisecondsSinceEpoch(at)),
+            ),
             null =>
               item.dueDate ?? (_period.contains(today) ? today : _period.start),
           },
@@ -185,6 +187,14 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       },
     );
   }
+
+  /// A bill can be paid just before or after its month. The expense has to stay
+  /// in the month it was planned in.
+  Day _inPeriod(Day day) => day < _period.start
+      ? _period.start
+      : day >= _period.end
+      ? _period.lastDay
+      : day;
 
   Future<void> _remove(FixedItemRow item) async {
     final texts = Texts.of(context);
@@ -226,6 +236,10 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     final categories = ref.watch(categoriesProvider).value ?? const [];
     if (!_ready || categories.isEmpty) return const SizedBox(height: 200);
     final item = _item;
+    // The usual suggestion may have been archived or deleted.
+    if (item == null && !categories.any((c) => c.id == _categoryId)) {
+      _categoryId = categories.first.id;
+    }
 
     return Form(
       key: _form,
@@ -272,8 +286,13 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
                     ),
                   ),
               ],
-              onChanged: (id) => _categoryId = id!,
+              onChanged: (id) => setState(() => _categoryId = id!),
             ),
+            if (_categoryId == 'builtin-cardBill')
+              Text(
+                texts.cardBillHint,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             DropdownButtonFormField<int?>(
               initialValue: _dueDay,
               isExpanded: true,

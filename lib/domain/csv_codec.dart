@@ -9,14 +9,25 @@ const _runs = {
 };
 
 /// Makes text safe to open in a spreadsheet. [restoreText] takes it back.
-String protectText(String text) =>
-    text.isNotEmpty && (_runs.contains(text[0]) || text[0] == "'")
-    ? "'$text"
-    : text;
+///
+/// Some versions of Excel split at every semicolon, so what follows one is
+/// protected as well.
+String protectText(String text) {
+  final inside = text.replaceAllMapped(
+    RegExp("([;\t])(['=+\\-@])"),
+    (m) => "${m[1]}'${m[2]}",
+  );
+  return inside.isNotEmpty && (_runs.contains(inside[0]) || inside[0] == "'")
+      ? "'$inside"
+      : inside;
+}
 
 /// Only for files this app wrote. In any other file a leading `'` is just text.
 String restoreText(String text) =>
-    text.startsWith("'") ? text.substring(1) : text;
+    (text.startsWith("'") ? text.substring(1) : text).replaceAllMapped(
+      RegExp("([;\t])'(['=+\\-@])"),
+      (m) => '${m[1]}${m[2]}',
+    );
 
 String writeCsv(Iterable<List<String>> rows) {
   final out = StringBuffer();

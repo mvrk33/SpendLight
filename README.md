@@ -12,6 +12,8 @@ from your salary and fixed expenses, log what you spend, and see what is left.
 
 - Works offline, with no account.
 - Data is encrypted on the phone.
+- Optional app lock with a PIN, fingerprint or face.
+- Encrypted backup file, and CSV import and export.
 - No ads, analytics or tracking.
 
 ## Run it

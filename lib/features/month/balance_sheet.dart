@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/db/app_database.dart';
 import '../../data/stores/ledger_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/models.dart';
@@ -74,16 +75,17 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
     final data = ref.watch(monthDataProvider(_period)).value;
     if (data == null) return const SizedBox(height: 200);
 
+    if (!_period.contains(_today)) return _finished(texts, styles, data);
     final leftover = data.undecidedCarry(_today);
     if (leftover != null) return _decideFirst(texts, styles, data, leftover);
 
-    // Bills that may have been paid without being ticked.
-    final open = [
-      for (final item in data.fixed)
-        if (item.status == FixedStatus.open &&
-            (item.dueDate == null || item.dueDate! <= _today))
-          item,
+    // Bills that may have been paid without being ticked, also early.
+    List<FixedItemRow> openIn(MonthData? month) => [
+      for (final item in month?.fixed ?? const <FixedItemRow>[])
+        if (item.status == FixedStatus.open) item,
     ];
+    final open = openIn(data);
+    final openBefore = openIn(data.previous);
     final inHand = format.parse(_inHand.text);
     final gap = inHand == null
         ? null
@@ -117,9 +119,20 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
                 controlAffinity: ListTileControlAffinity.leading,
                 title: Text(texts.balanceSalary, style: styles.bodyLarge),
               ),
-            if (open.isNotEmpty) ...[
+            if (open.isNotEmpty || openBefore.isNotEmpty)
               Text(texts.balanceBills, style: styles.titleMedium),
-              for (final item in open)
+            for (final (bills, isBefore) in [
+              (open, false),
+              (openBefore, true),
+            ]) ...[
+              if (isBefore && bills.isNotEmpty)
+                Text(
+                  texts.balanceBillsBefore(
+                    shortMonthName(context, data.previous!.period),
+                  ),
+                  style: styles.bodyMedium,
+                ),
+              for (final item in bills)
                 CheckboxListTile(
                   value: _paid.contains(item.id),
                   onChanged: (value) => setState(
@@ -144,6 +157,7 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
               controller: _inHand,
               format: format,
               label: '${texts.balanceInHand} (${format.currency})',
+              allowNegative: true,
               onChanged: (_) => setState(() {}),
             ),
             if (gap != null)
@@ -176,6 +190,28 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
       ),
     );
   }
+
+  /// A finished month can only lose its check. What is in hand today says
+  /// nothing about it.
+  Widget _finished(Texts texts, TextTheme styles, MonthData data) =>
+      SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            SheetTitle(texts.balanceTitle),
+            Text(texts.balanceFinished, style: styles.bodyLarge),
+            saveError,
+            if (data.check != null)
+              TextButton(
+                onPressed: isSaving ? null : () => saveOnce(_remove),
+                child: Text(texts.balanceRemove),
+              ),
+          ],
+        ),
+      );
 
   /// Money left from last month is also in hand, so it has to be settled before
   /// anything can be compared.
