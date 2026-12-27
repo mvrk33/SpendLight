@@ -1895,17 +1895,15 @@ class $FixedSeriesTable extends FixedSeries
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _lastMonthMeta = const VerificationMeta(
-    'lastMonth',
-  );
   @override
-  late final GeneratedColumn<String> lastMonth = GeneratedColumn<String>(
-    'last_month',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
+  late final GeneratedColumnWithTypeConverter<Day?, String> lastDay =
+      GeneratedColumn<String>(
+        'last_day',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Day?>($FixedSeriesTable.$converterlastDayn);
   @override
   List<GeneratedColumn> get $columns => [
     createdAt,
@@ -1913,7 +1911,7 @@ class $FixedSeriesTable extends FixedSeries
     deletedAt,
     id,
     dueDay,
-    lastMonth,
+    lastDay,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1956,12 +1954,6 @@ class $FixedSeriesTable extends FixedSeries
         dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta),
       );
     }
-    if (data.containsKey('last_month')) {
-      context.handle(
-        _lastMonthMeta,
-        lastMonth.isAcceptableOrUnknown(data['last_month']!, _lastMonthMeta),
-      );
-    }
     return context;
   }
 
@@ -1991,9 +1983,11 @@ class $FixedSeriesTable extends FixedSeries
         DriftSqlType.int,
         data['${effectivePrefix}due_day'],
       ),
-      lastMonth: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}last_month'],
+      lastDay: $FixedSeriesTable.$converterlastDayn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}last_day'],
+        ),
       ),
     );
   }
@@ -2003,6 +1997,9 @@ class $FixedSeriesTable extends FixedSeries
     return $FixedSeriesTable(attachedDatabase, alias);
   }
 
+  static TypeConverter<Day, String> $converterlastDay = const DayConverter();
+  static TypeConverter<Day?, String?> $converterlastDayn =
+      NullAwareTypeConverter.wrap($converterlastDay);
   @override
   bool get isStrict => true;
 }
@@ -2016,15 +2013,16 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
   /// 1 to 31. Kept as chosen, so the 31st returns after a short month.
   final int? dueDay;
 
-  /// `YYYY-MM` of the last month it is due in, for loans that end.
-  final String? lastMonth;
+  /// Nothing is due after this day, for loans that end. A date rather than a
+  /// month, so that changing the start day cannot move it.
+  final Day? lastDay;
   const FixedSeriesRow({
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
     required this.id,
     this.dueDay,
-    this.lastMonth,
+    this.lastDay,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2038,8 +2036,10 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
     if (!nullToAbsent || dueDay != null) {
       map['due_day'] = Variable<int>(dueDay);
     }
-    if (!nullToAbsent || lastMonth != null) {
-      map['last_month'] = Variable<String>(lastMonth);
+    if (!nullToAbsent || lastDay != null) {
+      map['last_day'] = Variable<String>(
+        $FixedSeriesTable.$converterlastDayn.toSql(lastDay),
+      );
     }
     return map;
   }
@@ -2055,9 +2055,9 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
       dueDay: dueDay == null && nullToAbsent
           ? const Value.absent()
           : Value(dueDay),
-      lastMonth: lastMonth == null && nullToAbsent
+      lastDay: lastDay == null && nullToAbsent
           ? const Value.absent()
-          : Value(lastMonth),
+          : Value(lastDay),
     );
   }
 
@@ -2072,7 +2072,7 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
       id: serializer.fromJson<String>(json['id']),
       dueDay: serializer.fromJson<int?>(json['dueDay']),
-      lastMonth: serializer.fromJson<String?>(json['lastMonth']),
+      lastDay: serializer.fromJson<Day?>(json['lastDay']),
     );
   }
   @override
@@ -2084,7 +2084,7 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
       'deletedAt': serializer.toJson<int?>(deletedAt),
       'id': serializer.toJson<String>(id),
       'dueDay': serializer.toJson<int?>(dueDay),
-      'lastMonth': serializer.toJson<String?>(lastMonth),
+      'lastDay': serializer.toJson<Day?>(lastDay),
     };
   }
 
@@ -2094,14 +2094,14 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
     Value<int?> deletedAt = const Value.absent(),
     String? id,
     Value<int?> dueDay = const Value.absent(),
-    Value<String?> lastMonth = const Value.absent(),
+    Value<Day?> lastDay = const Value.absent(),
   }) => FixedSeriesRow(
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     id: id ?? this.id,
     dueDay: dueDay.present ? dueDay.value : this.dueDay,
-    lastMonth: lastMonth.present ? lastMonth.value : this.lastMonth,
+    lastDay: lastDay.present ? lastDay.value : this.lastDay,
   );
   FixedSeriesRow copyWithCompanion(FixedSeriesCompanion data) {
     return FixedSeriesRow(
@@ -2110,7 +2110,7 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       id: data.id.present ? data.id.value : this.id,
       dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
-      lastMonth: data.lastMonth.present ? data.lastMonth.value : this.lastMonth,
+      lastDay: data.lastDay.present ? data.lastDay.value : this.lastDay,
     );
   }
 
@@ -2122,14 +2122,14 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
           ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('dueDay: $dueDay, ')
-          ..write('lastMonth: $lastMonth')
+          ..write('lastDay: $lastDay')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(createdAt, updatedAt, deletedAt, id, dueDay, lastMonth);
+      Object.hash(createdAt, updatedAt, deletedAt, id, dueDay, lastDay);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2139,7 +2139,7 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
           other.deletedAt == this.deletedAt &&
           other.id == this.id &&
           other.dueDay == this.dueDay &&
-          other.lastMonth == this.lastMonth);
+          other.lastDay == this.lastDay);
 }
 
 class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
@@ -2148,7 +2148,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
   final Value<int?> deletedAt;
   final Value<String> id;
   final Value<int?> dueDay;
-  final Value<String?> lastMonth;
+  final Value<Day?> lastDay;
   final Value<int> rowid;
   const FixedSeriesCompanion({
     this.createdAt = const Value.absent(),
@@ -2156,7 +2156,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
     this.deletedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.dueDay = const Value.absent(),
-    this.lastMonth = const Value.absent(),
+    this.lastDay = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FixedSeriesCompanion.insert({
@@ -2165,7 +2165,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
     this.deletedAt = const Value.absent(),
     required String id,
     this.dueDay = const Value.absent(),
-    this.lastMonth = const Value.absent(),
+    this.lastDay = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id);
   static Insertable<FixedSeriesRow> custom({
@@ -2174,7 +2174,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
     Expression<int>? deletedAt,
     Expression<String>? id,
     Expression<int>? dueDay,
-    Expression<String>? lastMonth,
+    Expression<String>? lastDay,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2183,7 +2183,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (id != null) 'id': id,
       if (dueDay != null) 'due_day': dueDay,
-      if (lastMonth != null) 'last_month': lastMonth,
+      if (lastDay != null) 'last_day': lastDay,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2194,7 +2194,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
     Value<int?>? deletedAt,
     Value<String>? id,
     Value<int?>? dueDay,
-    Value<String?>? lastMonth,
+    Value<Day?>? lastDay,
     Value<int>? rowid,
   }) {
     return FixedSeriesCompanion(
@@ -2203,7 +2203,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
       deletedAt: deletedAt ?? this.deletedAt,
       id: id ?? this.id,
       dueDay: dueDay ?? this.dueDay,
-      lastMonth: lastMonth ?? this.lastMonth,
+      lastDay: lastDay ?? this.lastDay,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2226,8 +2226,10 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
     if (dueDay.present) {
       map['due_day'] = Variable<int>(dueDay.value);
     }
-    if (lastMonth.present) {
-      map['last_month'] = Variable<String>(lastMonth.value);
+    if (lastDay.present) {
+      map['last_day'] = Variable<String>(
+        $FixedSeriesTable.$converterlastDayn.toSql(lastDay.value),
+      );
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -2243,7 +2245,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
           ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('dueDay: $dueDay, ')
-          ..write('lastMonth: $lastMonth, ')
+          ..write('lastDay: $lastDay, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5056,7 +5058,7 @@ typedef $$FixedSeriesTableCreateCompanionBuilder =
       Value<int?> deletedAt,
       required String id,
       Value<int?> dueDay,
-      Value<String?> lastMonth,
+      Value<Day?> lastDay,
       Value<int> rowid,
     });
 typedef $$FixedSeriesTableUpdateCompanionBuilder =
@@ -5066,7 +5068,7 @@ typedef $$FixedSeriesTableUpdateCompanionBuilder =
       Value<int?> deletedAt,
       Value<String> id,
       Value<int?> dueDay,
-      Value<String?> lastMonth,
+      Value<Day?> lastDay,
       Value<int> rowid,
     });
 
@@ -5127,10 +5129,11 @@ class $$FixedSeriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get lastMonth => $composableBuilder(
-    column: $table.lastMonth,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<Day?, Day, String> get lastDay =>
+      $composableBuilder(
+        column: $table.lastDay,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   Expression<bool> fixedItemsRefs(
     Expression<bool> Function($$FixedItemsTableFilterComposer f) f,
@@ -5192,8 +5195,8 @@ class $$FixedSeriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get lastMonth => $composableBuilder(
-    column: $table.lastMonth,
+  ColumnOrderings<String> get lastDay => $composableBuilder(
+    column: $table.lastDay,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -5222,8 +5225,8 @@ class $$FixedSeriesTableAnnotationComposer
   GeneratedColumn<int> get dueDay =>
       $composableBuilder(column: $table.dueDay, builder: (column) => column);
 
-  GeneratedColumn<String> get lastMonth =>
-      $composableBuilder(column: $table.lastMonth, builder: (column) => column);
+  GeneratedColumnWithTypeConverter<Day?, String> get lastDay =>
+      $composableBuilder(column: $table.lastDay, builder: (column) => column);
 
   Expression<T> fixedItemsRefs<T extends Object>(
     Expression<T> Function($$FixedItemsTableAnnotationComposer a) f,
@@ -5284,7 +5287,7 @@ class $$FixedSeriesTableTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<int?> dueDay = const Value.absent(),
-                Value<String?> lastMonth = const Value.absent(),
+                Value<Day?> lastDay = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FixedSeriesCompanion(
                 createdAt: createdAt,
@@ -5292,7 +5295,7 @@ class $$FixedSeriesTableTableManager
                 deletedAt: deletedAt,
                 id: id,
                 dueDay: dueDay,
-                lastMonth: lastMonth,
+                lastDay: lastDay,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5302,7 +5305,7 @@ class $$FixedSeriesTableTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 required String id,
                 Value<int?> dueDay = const Value.absent(),
-                Value<String?> lastMonth = const Value.absent(),
+                Value<Day?> lastDay = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FixedSeriesCompanion.insert(
                 createdAt: createdAt,
@@ -5310,7 +5313,7 @@ class $$FixedSeriesTableTableManager
                 deletedAt: deletedAt,
                 id: id,
                 dueDay: dueDay,
-                lastMonth: lastMonth,
+                lastDay: lastDay,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

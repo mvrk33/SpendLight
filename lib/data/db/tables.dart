@@ -107,8 +107,9 @@ class FixedSeries extends Table with Tracked {
   IntColumn get dueDay =>
       integer().nullable().check(dueDay.isBetweenValues(1, 31))();
 
-  /// `YYYY-MM` of the last month it is due in, for loans that end.
-  TextColumn get lastMonth => text().nullable()();
+  /// Nothing is due after this day, for loans that end. A date rather than a
+  /// month, so that changing the start day cannot move it.
+  TextColumn get lastDay => text().map(const DayConverter()).nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

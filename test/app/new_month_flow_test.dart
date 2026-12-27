@@ -26,10 +26,10 @@ void main() {
   /// March: pay 60,000, bills 32,000, and [spent] spent.
   Future<void> fillMarch({int spent = 2570000}) async {
     await store.setSalary(6000000, period: march, onlyThisMonth: false);
-    for (final (name, amount, lastMonth) in [
+    for (final (name, amount, lastDay) in [
       ('Rent', 2000000, null),
       ('Electricity', 200000, null),
-      ('Car loan', 1000000, '2027-03'),
+      ('Car loan', 1000000, march.lastDay),
     ]) {
       final id = await store.addFixed(
         period: march,
@@ -38,7 +38,7 @@ void main() {
         planned: amount,
         categoryId: 'builtin-home',
         dueDay: 5,
-        lastMonth: lastMonth,
+        lastDay: lastDay,
       );
       await store.markPaid(id, actual: name == 'Electricity' ? 230000 : null);
     }

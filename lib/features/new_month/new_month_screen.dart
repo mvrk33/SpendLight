@@ -31,6 +31,8 @@ class NewMonthScreen extends ConsumerStatefulWidget {
 }
 
 class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
+  // The month this was opened for, also if midnight passes meanwhile.
+  late final _period = ref.read(shownPeriodProvider);
   Period? _from;
   var _saving = false;
 
@@ -71,7 +73,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
         texts.monthStarted(start.added, month),
         () => store.undoStart(start),
       );
-      if (mounted) context.go('/month');
+      if (mounted) closeSheet(context);
     } on Object {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -97,7 +99,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = Theme.of(context).textTheme;
-    final data = ref.watch(shownMonthProvider).value;
+    final data = ref.watch(monthDataProvider(_period)).value;
     final calendar = ref.watch(calendarProvider).value;
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
@@ -117,7 +119,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     final plan = CopyPlan.of(
       from: sources,
       to: data.period,
-      startDay: calendar.startDayOf(data.period),
+      calendar: calendar,
       existing: {for (final item in data.fixed) item.seriesId},
     );
     final ready = plan.ready.toList();
@@ -125,7 +127,8 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
       for (final row in ready)
         if (!_skipped.contains(row.source.seriesId)) row,
     ];
-    final leftover = data.undecidedCarry(today);
+    // Once the month is set up, the Month screen asks this instead.
+    final leftover = data.isSetUp ? null : data.undecidedCarry(today);
     final summary = data.summary(
       today,
       carryIn: leftover == null || _carry == null
@@ -237,6 +240,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                   ),
               ],
               onChanged: (period) => setState(() {
+                if (period == from) return;
                 _from = period;
                 _skipped.clear();
                 _amounts.clear();
@@ -360,15 +364,17 @@ class _CopyTile extends StatelessWidget {
             if (isReady)
               Padding(
                 padding: const EdgeInsets.only(right: 4),
-                child: Semantics(
-                  label: texts.editAmountOf(row.source.name),
-                  child: TextButton(
-                    onPressed: onEdit,
-                    child: Text(
-                      format(amount),
-                      style: const TextStyle(
-                        fontFeatures: [FontFeature.tabularFigures()],
-                        decoration: TextDecoration.underline,
+                child: MergeSemantics(
+                  child: Semantics(
+                    label: texts.editAmountOf(row.source.name),
+                    child: TextButton(
+                      onPressed: onEdit,
+                      child: Text(
+                        format(amount),
+                        style: const TextStyle(
+                          fontFeatures: [FontFeature.tabularFigures()],
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
                     ),
                   ),

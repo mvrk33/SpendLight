@@ -6,14 +6,38 @@ import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../ui/sheet.dart';
 
-class SalaryStatusSheet extends ConsumerWidget {
+class SalaryStatusSheet extends ConsumerStatefulWidget {
   const SalaryStatusSheet({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SalaryStatusSheet> createState() => _SalaryStatusSheetState();
+}
+
+class _SalaryStatusSheetState extends ConsumerState<SalaryStatusSheet>
+    with SavesOnce {
+  late final _period = ref.read(shownPeriodProvider);
+  late final _before =
+      ref.read(shownMonthProvider).value?.salaryState ?? SalaryState.expected;
+
+  Future<void> _set(SalaryState state) async {
+    final texts = Texts.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final store = ref.read(ledgerStoreProvider);
+    await store.setSalaryState(state, period: _period);
+    if (state != _before) {
+      showUndo(
+        messenger,
+        texts,
+        texts.salaryStatusSaved,
+        () => store.setSalaryState(_before, period: _period),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = Theme.of(context).textTheme;
-    final state = ref.watch(shownMonthProvider).value?.salaryState;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -32,22 +56,15 @@ class SalaryStatusSheet extends ConsumerWidget {
           ])
             ListTile(
               contentPadding: EdgeInsets.zero,
-              selected: value == state,
+              selected: value == _before,
               title: Text(title, style: styles.bodyLarge),
               subtitle: hint == null
                   ? null
                   : Text(hint, style: styles.labelMedium),
-              trailing: value == state ? const Icon(Icons.check) : null,
-              onTap: () async {
-                await ref
-                    .read(ledgerStoreProvider)
-                    .setSalaryState(
-                      value,
-                      period: ref.read(shownPeriodProvider),
-                    );
-                if (context.mounted) Navigator.pop(context);
-              },
+              trailing: value == _before ? const Icon(Icons.check) : null,
+              onTap: () => saveOnce(() => _set(value)),
             ),
+          saveError,
         ],
       ),
     );

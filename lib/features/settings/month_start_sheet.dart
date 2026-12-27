@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/stores/ledger_store.dart';
 import '../../domain/calendar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
@@ -8,7 +9,7 @@ import '../../ui/dates.dart';
 import '../../ui/sheet.dart';
 import 'settings_screen.dart';
 
-/// Changes the day months start on, after showing what that does.
+/// Changes the day months start on, after showing everything that does.
 class MonthStartSheet extends ConsumerStatefulWidget {
   const MonthStartSheet({super.key});
 
@@ -16,34 +17,49 @@ class MonthStartSheet extends ConsumerStatefulWidget {
   ConsumerState<MonthStartSheet> createState() => _MonthStartSheetState();
 }
 
-class _MonthStartSheetState extends ConsumerState<MonthStartSheet> {
+class _MonthStartSheetState extends ConsumerState<MonthStartSheet>
+    with SavesOnce {
+  late final _today = ref.read(todayProvider);
   StartDay? _chosen;
-  var _blocked = false;
+  StartDayChange? _effect;
 
-  Future<void> _save(MonthCalendar changed) async {
-    final store = ref.read(ledgerStoreProvider);
+  Future<void> _choose(StartDay day) async {
+    setState(() {
+      _chosen = day;
+      _effect = null;
+    });
     final calendar = await ref.read(calendarProvider.future);
-    final today = ref.read(todayProvider);
-    if (await store.hasMonthsAfter(calendar.containing(today))) {
-      if (mounted) setState(() => _blocked = true);
-      return;
+    final effect = await ref
+        .read(ledgerStoreProvider)
+        .planStartDay(day, calendar: calendar, today: _today);
+    if (mounted && _chosen == day) setState(() => _effect = effect);
+  }
+
+  Future<void> _save(StartDay day) async {
+    final months = ref.read(monthOffsetProvider.notifier);
+    final result = await ref
+        .read(ledgerStoreProvider)
+        .changeStartDay(
+          day,
+          calendar: await ref.read(calendarProvider.future),
+          today: _today,
+        );
+    if (result is StartDayBlocked) {
+      if (mounted) setState(() => _effect = result);
+      throw StateError('blocked');
     }
-    await store.resizeMonth(changed.containing(today));
-    await ref.read(settingsStoreProvider).setCalendar(changed);
-    ref.read(monthOffsetProvider.notifier).toCurrent();
-    if (mounted) Navigator.pop(context);
+    months.toCurrent();
   }
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = Theme.of(context).textTheme;
+    final format = ref.watch(moneyFormatProvider);
     final calendar = ref.watch(calendarProvider).value;
     if (calendar == null) return const SizedBox(height: 200);
-    final today = ref.watch(todayProvider);
     final chosen = _chosen ?? calendar.current;
-    final changed = calendar.changedTo(chosen, today);
-    final now = changed.containing(today);
+    final effect = _effect;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -69,30 +85,55 @@ class _MonthStartSheetState extends ConsumerState<MonthStartSheet> {
                 child: Text(startDayName(texts, StartDay.last)),
               ),
             ],
-            onChanged: (day) => setState(() {
-              _chosen = day;
-              _blocked = false;
-            }),
+            onChanged: (day) => _choose(day!),
           ),
-          Text(
-            texts.monthStartPreview(
-              monthName(context, now),
-              shortDate(context, now.start),
-              shortDate(context, now.lastDay),
-            ),
-            style: styles.bodyLarge,
-          ),
-          if (_blocked)
+          if (effect is StartDayAllowed && chosen != calendar.current) ...[
             Text(
-              texts.monthStartBlocked,
+              texts.monthStartPreview(
+                monthName(context, effect.month),
+                shortDate(context, effect.month.start),
+                shortDate(context, effect.month.lastDay),
+              ),
+              style: styles.bodyLarge,
+            ),
+            if (effect.extra.isNotEmpty) ...[
+              Text(texts.extraPayments, style: styles.bodyLarge),
+              for (final payment in effect.extra)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${payment.name}, ${shortDate(context, payment.date)}',
+                        style: styles.bodyLarge,
+                      ),
+                    ),
+                    Text(format(payment.amount), style: styles.bodyLarge),
+                  ],
+                ),
+            ],
+          ],
+          if (effect is StartDayBlocked)
+            Text(
+              switch (effect.problem) {
+                StartDayProblem.alreadyChanging => texts.monthStartWait(
+                  shortDate(context, effect.from!),
+                ),
+                StartDayProblem.laterMonthInUse => texts.monthStartBlocked,
+                StartDayProblem.laterDaysInUse => texts.monthStartLaterDays,
+              },
               style: styles.bodyLarge!.copyWith(
                 color: Theme.of(context).colorScheme.error,
               ),
-            ),
+            )
+          else
+            saveError,
           FilledButton(
-            onPressed: chosen == calendar.current && !_blocked
+            onPressed:
+                chosen == calendar.current ||
+                    effect is! StartDayAllowed ||
+                    isSaving
                 ? null
-                : () => _save(changed),
+                : () => saveOnce(() => _save(chosen)),
             child: Text(texts.save),
           ),
         ],

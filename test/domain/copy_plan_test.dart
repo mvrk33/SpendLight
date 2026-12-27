@@ -10,7 +10,7 @@ CopySource bill(
   int planned = 1000,
   int? actual,
   int? dueDay = 5,
-  String? lastMonth,
+  Day? lastDay,
 }) => CopySource(
   seriesId: id,
   name: id,
@@ -18,18 +18,18 @@ CopySource bill(
   actual: actual,
   categoryId: 'c',
   dueDay: dueDay,
-  lastMonth: lastMonth,
+  lastDay: lastDay,
 );
 
 CopyPlan plan(
   List<CopySource> from, {
   Period? to,
-  StartDay start = startDay,
+  MonthCalendar? calendar,
   Set<String> existing = const {},
 }) => CopyPlan.of(
   from: from,
   to: to ?? february,
-  startDay: start,
+  calendar: calendar ?? MonthCalendar(startDay),
   existing: existing,
 );
 
@@ -66,7 +66,7 @@ void main() {
   });
 
   test('a loan is copied up to its last month, then frees its money', () {
-    final loan = bill('loan', planned: 7000, lastMonth: '2027-02');
+    final loan = bill('loan', planned: 7000, lastDay: Day(2027, 2, 28));
     expect(plan([loan]).rows.single.state, CopyState.ready);
     final march = plan([
       loan,
@@ -85,12 +85,29 @@ void main() {
   });
 
   test('a longer month after a start day change can hold a bill twice', () {
-    final long = Period(Day(2027, 2, 1), Day(2027, 3, 25));
-    final row = plan(
-      [bill('rent')],
-      to: long,
-      start: const StartDay(25),
-    ).rows.single;
+    final calendar = MonthCalendar(startDay)
+        .changedTo(const StartDay(25), Day(2027, 2, 10));
+    final long = calendar.containing(Day(2027, 2, 10));
+    final row = plan([bill('rent')], to: long, calendar: calendar).rows.single;
     expect(row.dueDates, [Day(2027, 2, 5), Day(2027, 3, 5)]);
+  });
+
+  test('a start day change does not move the last payment', () {
+    final calendar = MonthCalendar(startDay)
+        .changedTo(const StartDay(28), Day(2027, 2, 10));
+    final loan = bill('loan', lastDay: Day(2027, 3, 31));
+    CopyRow row(Day day) => plan(
+      [loan],
+      to: calendar.containing(day),
+      calendar: calendar,
+    ).rows.single;
+    // February runs to 27 March and holds the last two payments.
+    expect(row(Day(2027, 2, 10)).dueDates, [Day(2027, 2, 5), Day(2027, 3, 5)]);
+    expect(row(Day(2027, 4, 1)).state, CopyState.ended);
+  });
+
+  test('a loan without a due day also ends', () {
+    final loan = bill('loan', dueDay: null, lastDay: Day(2027, 1, 31));
+    expect(plan([loan]).rows.single.state, CopyState.ended);
   });
 }

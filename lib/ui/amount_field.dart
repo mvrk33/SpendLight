@@ -12,6 +12,7 @@ class AmountField extends StatelessWidget {
     required this.label,
     this.allowZero = true,
     this.autofocus = false,
+    this.onChanged,
     super.key,
   });
 
@@ -20,11 +21,13 @@ class AmountField extends StatelessWidget {
   final String label;
   final bool allowZero;
   final bool autofocus;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) => TextFormField(
     controller: controller,
     autofocus: autofocus,
+    onChanged: onChanged,
     keyboardType: TextInputType.numberWithOptions(decimal: format.exponent > 0),
     inputFormatters: [LengthLimitingTextInputFormatter(20)],
     decoration: InputDecoration(labelText: label, errorMaxLines: 3),

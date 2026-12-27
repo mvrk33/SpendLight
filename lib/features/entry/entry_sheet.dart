@@ -23,12 +23,10 @@ class EntrySheet extends ConsumerStatefulWidget {
   ConsumerState<EntrySheet> createState() => _EntrySheetState();
 }
 
-class _EntrySheetState extends ConsumerState<EntrySheet> {
+class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   final _note = TextEditingController();
   EntryRow? _entry;
   var _ready = false;
-  var _saving = false;
-  var _failed = false;
 
   /// What was typed, with `.` for decimals whatever the region uses.
   var _typed = '';
@@ -47,7 +45,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
       final entry = await ref.read(ledgerStoreProvider).entry(id);
       if (!mounted) return;
       if (entry == null) {
-        Navigator.pop(context);
+        closeSheet(context);
         return;
       }
       _entry = entry;
@@ -105,69 +103,54 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
     if (picked != null && mounted) setState(() => _day = Day.of(picked));
   }
 
-  Future<void> _save(CategoryRow category) async {
-    // Two quick taps must not save the same expense twice.
-    if (_saving || _amount <= 0) return;
-    setState(() {
-      _saving = true;
-      _failed = false;
-    });
-
+  Future<void> _add(CategoryRow category) async {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final format = ref.read(moneyFormatProvider);
     final store = ref.read(ledgerStoreProvider);
-    final entry = _entry;
-    try {
-      final calendar = await ref.read(calendarProvider.future);
-      if (entry != null) {
-        await store.updateEntry(
-          entry.id,
-          amount: _amount,
-          day: _day,
-          calendar: calendar,
-          categoryId: category.id,
-          note: _note.text.trim(),
-        );
-      } else {
-        await ref.read(settingsStoreProvider).setCurrency(format.currency);
-        final id = await store.addEntry(
-          amount: _amount,
-          day: _day,
-          calendar: calendar,
-          categoryId: category.id,
-          note: _note.text.trim(),
-        );
-        if (!mounted) return;
-        final period = calendar.containing(_day);
-        final name = categoryName(
-          texts,
-          name: category.name,
-          builtIn: category.builtIn,
-        );
-        showUndo(
-          messenger,
-          texts,
-          period == ref.read(shownPeriodProvider)
-              ? texts.savedExpense(format(_amount), name)
-              : texts.savedExpenseIn(
-                  format(_amount),
-                  name,
-                  monthName(context, period),
-                ),
-          () => store.deleteEntry(id),
-        );
-      }
-      if (mounted) Navigator.pop(context);
-    } on Object {
-      // Everything typed stays, so nothing has to be entered again.
-      if (mounted) {
-        setState(() {
-          _saving = false;
-          _failed = true;
-        });
-      }
-    }
+    final shown = ref.read(shownPeriodProvider);
+    final amount = _amount;
+    final calendar = await ref.read(calendarProvider.future);
+    await ref.read(settingsStoreProvider).setCurrency(format.currency);
+    final id = await store.addEntry(
+      amount: amount,
+      day: _day,
+      calendar: calendar,
+      categoryId: category.id,
+      note: _note.text.trim(),
+    );
+    if (!mounted) return;
+    final period = calendar.containing(_day);
+    final name = categoryName(
+      texts,
+      name: category.name,
+      builtIn: category.builtIn,
+    );
+    showUndo(
+      messenger,
+      texts,
+      period == shown
+          ? texts.savedExpense(format(amount), name)
+          : texts.savedExpenseIn(
+              format(amount),
+              name,
+              monthName(context, period),
+            ),
+      () => store.deleteEntry(id),
+    );
+  }
+
+  Future<void> _update(EntryRow entry) async {
+    final store = ref.read(ledgerStoreProvider);
+    await store.updateEntry(
+      entry.id,
+      amount: _amount,
+      day: _day,
+      calendar: await ref.read(calendarProvider.future),
+      // Kept as it is when its category is no longer offered.
+      categoryId: _categoryId,
+      note: _note.text.trim(),
+    );
   }
 
   Future<void> _delete(EntryRow entry) async {
@@ -181,7 +164,6 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
       texts.deletedExpense,
       () => store.restoreEntry(entry.id),
     );
-    if (mounted) Navigator.pop(context);
   }
 
   @override
@@ -196,7 +178,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
     if (!_ready || calendar == null) return const SizedBox(height: 200);
 
     final entry = _entry;
-    final enabled = _amount > 0 && !_saving;
+    final enabled = _amount > 0 && !isSaving;
     final period = calendar.containing(_day);
     final yesterday = today.addDays(-1);
 
@@ -213,7 +195,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
               child: Text(
-                format.whileTyping(_typed),
+                '${format.whileTyping(_typed)} ${format.currency}',
                 style: TextStyle(
                   fontSize: 44,
                   height: 1.2,
@@ -267,14 +249,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
             decoration: InputDecoration(labelText: texts.note),
           ),
           const SizedBox(height: 12),
-          if (_failed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                texts.saveFailed,
-                style: styles.bodyLarge!.copyWith(color: palette.over),
-              ),
-            ),
+          saveError,
           if (entry == null)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
@@ -286,7 +261,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
             onTap: entry != null
                 ? (category) => setState(() => _categoryId = category.id)
                 : enabled
-                ? _save
+                ? (category) => saveOnce(() => _add(category))
                 : null,
           ),
           const SizedBox(height: 8),
@@ -297,18 +272,11 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
           if (entry != null) ...[
             const SizedBox(height: 12),
             FilledButton(
-              onPressed: enabled && _categoryId != null
-                  ? () => _save(
-                      categories.firstWhere(
-                        (c) => c.id == _categoryId,
-                        orElse: () => categories.first,
-                      ),
-                    )
-                  : null,
+              onPressed: enabled ? () => saveOnce(() => _update(entry)) : null,
               child: Text(texts.save),
             ),
             TextButton(
-              onPressed: _saving ? null : () => _delete(entry),
+              onPressed: isSaving ? null : () => saveOnce(() => _delete(entry)),
               child: Text(texts.delete),
             ),
           ],

@@ -47,6 +47,7 @@ final class DatabaseHome {
 
   Future<OpenResult> open() async {
     await directory.create(recursive: true);
+    await _finishSettingAside();
     final active = await _files(_active);
 
     if (active.isEmpty) {
@@ -65,7 +66,11 @@ final class DatabaseHome {
     try {
       key = await vault.read(_keyName(_idOf(file)));
     } on KeyVaultException catch (e) {
-      return DatabaseUnreadable(UnreadableReason.keyUnavailable, e);
+      return DatabaseUnreadable(switch (e.problem) {
+        KeyVaultProblem.keyLost => UnreadableReason.keyMissing,
+        KeyVaultProblem.unreadable => UnreadableReason.damaged,
+        _ => UnreadableReason.keyUnavailable,
+      }, e);
     }
     if (key == null) {
       return const DatabaseUnreadable(UnreadableReason.keyMissing, null);
@@ -76,17 +81,39 @@ final class DatabaseHome {
   /// Keeps the unreadable database under another name and starts an empty one.
   /// Only after the user has chosen to start fresh.
   Future<OpenResult> startFresh() async {
+    // The new key comes first. If the phone cannot store one, nothing has moved
+    // and the old database is still there to try again.
+    final (id, key) = await _createKey();
     for (final file in await _files(_active)) {
-      final target = p.join(directory.path, '$_setAside${_idOf(file)}.db');
-      for (final suffix in ['-wal', '-shm', '']) {
-        final part = File('${file.path}$suffix');
-        if (await part.exists()) await part.rename('$target$suffix');
+      await file.rename(_setAsidePath(_idOf(file)));
+    }
+    await _finishSettingAside();
+    return _openNew(id, key);
+  }
+
+  String _setAsidePath(String id) => p.join(directory.path, '$_setAside$id.db');
+
+  /// Recent changes can still be in a file beside the database, and one is
+  /// useless without the other. The database is always moved first, so its name
+  /// decides where the rest belongs, even after a crash halfway.
+  Future<void> _finishSettingAside() async {
+    for (final file in await _files(_setAside)) {
+      final id = _idOf(file);
+      for (final suffix in ['-wal', '-shm']) {
+        final left = File(p.join(directory.path, '$_active$id.db$suffix'));
+        if (await left.exists()) await left.rename('${file.path}$suffix');
       }
     }
-    return _createNew();
   }
 
   Future<OpenResult> _createNew() async {
+    final (id, key) = await _createKey();
+    return _openNew(id, key);
+  }
+
+  /// The key is safely stored before the database exists. A crash in between
+  /// leaves an unused key, never a database without one.
+  Future<(String, Uint8List)> _createKey() async {
     final random = Random.secure();
     Uint8List bytes(int length) => Uint8List.fromList([
       for (var i = 0; i < length; i++) random.nextInt(256),
@@ -95,15 +122,12 @@ final class DatabaseHome {
     final id = [for (final b in bytes(8)) b.toRadixString(16).padLeft(2, '0')]
         .join();
     final key = bytes(databaseKeyLength);
-    // The key is safely stored before the database exists. A crash in between
-    // leaves an unused key, never a database without one.
     await vault.create(_keyName(id), key);
-    return _open(
-      File(p.join(directory.path, '$_active$id.db')),
-      key,
-      isNew: true,
-    );
+    return (id, key);
   }
+
+  Future<OpenResult> _openNew(String id, Uint8List key) =>
+      _open(File(p.join(directory.path, '$_active$id.db')), key, isNew: true);
 
   Future<OpenResult> _open(
     File file,

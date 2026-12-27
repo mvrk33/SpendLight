@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -71,23 +73,44 @@ final ledgerStoreProvider = Provider(
   (ref) => LedgerStore(ref.watch(databaseProvider)),
 );
 
-/// The current day. Changes at midnight, so an app left open stays right.
+/// The current day. Changes at midnight, and is checked again whenever the app
+/// comes back, because timers stand still while the phone sleeps and the clock
+/// can jump when travelling.
 final todayProvider = NotifierProvider<TodayNotifier, Day>(TodayNotifier.new);
 
 class TodayNotifier extends Notifier<Day> {
   @override
   Day build() {
-    final now = DateTime.now();
+    final now = clock();
     final midnight = DateTime(now.year, now.month, now.day + 1);
     final timer = Timer(midnight.difference(now), ref.invalidateSelf);
-    ref.onDispose(timer.cancel);
+    final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
+    ref.onDispose(() {
+      timer.cancel();
+      listener.dispose();
+    });
     return Day.of(now);
   }
+
+  @visibleForTesting
+  DateTime clock() => DateTime.now();
 }
 
-final deviceLocaleProvider = Provider<Locale>(
-  (ref) => PlatformDispatcher.instance.locale,
-);
+final deviceLocaleProvider = Provider<Locale>((ref) {
+  final observer = _LocaleObserver(ref.invalidateSelf);
+  WidgetsBinding.instance.addObserver(observer);
+  ref.onDispose(() => WidgetsBinding.instance.removeObserver(observer));
+  return PlatformDispatcher.instance.locale;
+});
+
+class _LocaleObserver with WidgetsBindingObserver {
+  _LocaleObserver(this.onChanged);
+
+  final void Function() onChanged;
+
+  @override
+  void didChangeLocales(List<Locale>? locales) => onChanged();
+}
 
 final chosenCurrencyProvider = StreamProvider<String?>(
   (ref) => ref.watch(settingsStoreProvider).watchCurrency(),

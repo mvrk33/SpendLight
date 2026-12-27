@@ -4,6 +4,20 @@ library;
 
 import 'calendar.dart';
 
+/// When a fixed expense has to be paid in [period]: once for each date, a single
+/// null when it has no due day, and nothing after its last day.
+List<Day?> paymentsIn(
+  Period period, {
+  required MonthCalendar calendar,
+  int? dueDay,
+  Day? lastDay,
+}) => dueDay == null
+    ? [if (lastDay == null || period.start <= lastDay) null]
+    : [
+        for (final date in calendar.dueDatesIn(period, dueDay))
+          if (lastDay == null || date <= lastDay) date,
+      ];
+
 /// One fixed expense in the month being copied from.
 final class CopySource {
   const CopySource({
@@ -13,7 +27,7 @@ final class CopySource {
     required this.categoryId,
     this.actual,
     this.dueDay,
-    this.lastMonth,
+    this.lastDay,
   });
 
   final String seriesId;
@@ -25,8 +39,8 @@ final class CopySource {
   final int? actual;
   final int? dueDay;
 
-  /// `YYYY-MM` of the last month it is due in, for loans that end.
-  final String? lastMonth;
+  /// Nothing is due after this day, for loans that end.
+  final Day? lastDay;
 }
 
 enum CopyState {
@@ -36,7 +50,7 @@ enum CopyState {
   /// The month already has it. Copying again must add nothing.
   alreadyAdded,
 
-  /// Its last payment month has passed.
+  /// Its last payment has been made.
   ended,
 }
 
@@ -69,7 +83,7 @@ final class CopyPlan {
   factory CopyPlan.of({
     required List<CopySource> from,
     required Period to,
-    required StartDay startDay,
+    required MonthCalendar calendar,
     required Set<String> existing,
   }) {
     final rows = <CopyRow>[];
@@ -78,18 +92,21 @@ final class CopyPlan {
       // A bill can be in the source month twice. How often it falls in the
       // target depends only on its due day there.
       if (!seen.add(source.seriesId)) continue;
-      final lastMonth = source.lastMonth;
+      final dates = paymentsIn(
+        to,
+        calendar: calendar,
+        dueDay: source.dueDay,
+        lastDay: source.lastDay,
+      );
       rows.add(
         CopyRow(
           source: source,
           state: existing.contains(source.seriesId)
               ? CopyState.alreadyAdded
-              : lastMonth != null && to.id.compareTo(lastMonth) > 0
+              : dates.isEmpty
               ? CopyState.ended
               : CopyState.ready,
-          dueDates: source.dueDay == null
-              ? const [null]
-              : dueDatesIn(to, source.dueDay!, startDay),
+          dueDates: dates,
         ),
       );
     }

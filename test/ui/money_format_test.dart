@@ -60,6 +60,10 @@ void main() {
   test('finds the usual currency of a region', () {
     expect(currencyFor(const Locale('en', 'IN')), 'INR');
     expect(currencyFor(const Locale('en', 'US')), 'USD');
+    // Regions that intl has no language data for.
+    expect(currencyFor(const Locale('es', 'AR')), 'ARS');
+    expect(currencyFor(const Locale('en', 'NG')), 'NGN');
+    expect(currencyFor(const Locale('en', 'DE')), 'EUR');
     expect(currencyFor(const Locale('xx', 'YY')), isNotEmpty);
   });
 }

@@ -20,13 +20,13 @@ class IncomeSheet extends ConsumerStatefulWidget {
   ConsumerState<IncomeSheet> createState() => _IncomeSheetState();
 }
 
-class _IncomeSheetState extends ConsumerState<IncomeSheet> {
+class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
   final _form = GlobalKey<FormState>();
   final _amount = TextEditingController();
   final _note = TextEditingController();
   EntryRow? _entry;
   var _ready = false;
-  var _saving = false;
+
   late Day _day = _firstDay();
 
   /// Today, or the first day of the month being looked at.
@@ -48,7 +48,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> {
       final entry = await ref.read(ledgerStoreProvider).entry(id);
       if (!mounted) return;
       if (entry == null) {
-        Navigator.pop(context);
+        closeSheet(context);
         return;
       }
       _entry = entry;
@@ -67,8 +67,6 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> {
   }
 
   Future<void> _save() async {
-    if (_saving || !_form.currentState!.validate()) return;
-    _saving = true;
     final format = ref.read(moneyFormatProvider);
     final store = ref.read(ledgerStoreProvider);
     final calendar = await ref.read(calendarProvider.future);
@@ -92,7 +90,6 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> {
         note: _note.text.trim(),
       );
     }
-    if (mounted) Navigator.pop(context);
   }
 
   Future<void> _delete(EntryRow entry) async {
@@ -106,7 +103,6 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> {
       texts.deletedFixed(entry.note.isEmpty ? texts.extraIncome : entry.note),
       () => store.restoreEntry(entry.id),
     );
-    if (mounted) Navigator.pop(context);
   }
 
   @override
@@ -162,10 +158,20 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> {
                 label: Text(dayName(context, _day, today)),
               ),
             ),
-            FilledButton(onPressed: _save, child: Text(texts.save)),
+            saveError,
+            FilledButton(
+              onPressed: isSaving
+                  ? null
+                  : () {
+                      if (_form.currentState!.validate()) saveOnce(_save);
+                    },
+              child: Text(texts.save),
+            ),
             if (entry != null)
               TextButton(
-                onPressed: () => _delete(entry),
+                onPressed: isSaving
+                    ? null
+                    : () => saveOnce(() => _delete(entry)),
                 child: Text(texts.delete),
               ),
           ],

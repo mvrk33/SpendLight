@@ -26,8 +26,9 @@ final class KeyVaultException implements Exception {
 
 /// Small secrets protected by Android Keystore or the iOS Keychain.
 ///
-/// Implementations must never recreate the protecting key while any secret is
-/// stored, because that would destroy the only way into the user's data.
+/// Implementations must never replace the protecting key of a stored secret to
+/// repair it, because that would destroy the only way into the user's data. A
+/// lost key must also never stop another secret from being stored.
 abstract interface class KeyVault {
   /// Null when nothing was ever stored under [name]. A secret that exists but
   /// cannot be read throws instead, so the two can never be confused.

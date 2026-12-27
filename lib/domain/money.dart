@@ -30,6 +30,10 @@ int pow10(int exponent) {
 ///
 /// Returns null when the text is not a clear amount, including when it has
 /// more decimals than the currency allows. It never rounds.
+///
+/// Many number keyboards offer only `.`, whatever the region uses. So `.` or
+/// `,` counts as the decimal sign when it cannot be a thousands separator:
+/// `12.50` is twelve and a half also where `1.250` is one thousand.
 int? parseMinor(
   String input, {
   required int exponent,
@@ -37,24 +41,35 @@ int? parseMinor(
   String groupSeparator = ',',
 }) {
   var text = input.trim().replaceAll(RegExp(r'[\s\u00A0\u202F]'), '');
-  if (text.isEmpty) return null;
-
   var negative = false;
   if (text.startsWith('-') || text.startsWith('\u2212')) {
     negative = true;
     text = text.substring(1);
   }
 
+  // Spaces between groups are already gone.
+  final group = groupSeparator.trim().replaceAll(RegExp(r'[\u00A0\u202F]'), '');
   final parts = text.split(decimalSeparator);
   if (parts.length > 2) return null;
-  final fraction = parts.length == 2 ? parts[1] : '';
   var whole = parts[0];
-  if (groupSeparator.trim().isNotEmpty) {
-    whole = whole.replaceAll(groupSeparator, '');
+  var fraction = parts.length == 2 ? parts[1] : '';
+
+  if (group.isNotEmpty && whole.contains(group)) {
+    final sign = RegExp.escape(group);
+    if (RegExp('^[1-9]\\d{0,2}($sign\\d{2,3})*$sign\\d{3}\$').hasMatch(whole)) {
+      whole = whole.replaceAll(group, '');
+    }
   }
-  if (whole.isEmpty && fraction.isEmpty) return null;
+  if (parts.length == 1) {
+    final other = RegExp(r'^(\d*)[.,](\d*)$').firstMatch(whole);
+    if (other != null) {
+      whole = other.group(1)!;
+      fraction = other.group(2)!;
+    }
+  }
 
   final digits = RegExp(r'^\d*$');
+  if (whole.isEmpty && fraction.isEmpty) return null;
   if (!digits.hasMatch(whole) || !digits.hasMatch(fraction)) return null;
   if (fraction.length > exponent) return null;
   if (whole.length > 15) return null;

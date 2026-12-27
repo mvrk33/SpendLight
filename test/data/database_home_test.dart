@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/db/encrypted_database.dart';
 import 'package:spendlight/data/security/key_vault.dart';
 
 import 'memory_key_vault.dart';
@@ -73,17 +74,14 @@ void main() {
 
   test('a failing Keystore never costs the data', () async {
     await createWithSecret();
-    for (final problem in [
-      KeyVaultProblem.keyLost,
-      KeyVaultProblem.unreadable,
-      KeyVaultProblem.unavailable,
+    for (final (problem, reason) in [
+      (KeyVaultProblem.keyLost, UnreadableReason.keyMissing),
+      (KeyVaultProblem.unreadable, UnreadableReason.damaged),
+      (KeyVaultProblem.unavailable, UnreadableReason.keyUnavailable),
     ]) {
       vault.failure = problem;
       final result = await home.open();
-      expect(
-        (result as DatabaseUnreadable).reason,
-        UnreadableReason.keyUnavailable,
-      );
+      expect((result as DatabaseUnreadable).reason, reason);
     }
     vault.failure = null;
     expect(await readSecret(await home.open()), secret);
@@ -136,5 +134,47 @@ void main() {
         UnreadableReason.newerVersion,
       );
     }
+  });
+
+  test('starting fresh works after the key is lost', () async {
+    await createWithSecret();
+    vault.failure = KeyVaultProblem.keyLost;
+    expect(await home.open(), isA<DatabaseUnreadable>());
+    final fresh = await home.startFresh();
+    expect(await readSecret(fresh), isNull);
+  });
+
+  test('a failed fresh start leaves everything where it was', () async {
+    await createWithSecret();
+    vault.cannotStore = true;
+    await expectLater(home.startFresh(), throwsA(isA<KeyVaultException>()));
+    vault.cannotStore = false;
+    expect(await readSecret(await home.open()), secret);
+  });
+
+  test('a crash while setting data aside keeps its parts together', () async {
+    await createWithSecret();
+    final file = files().single;
+    final id = p.basenameWithoutExtension(file.path).split('_').last;
+    // As left by a crash straight after the database itself was renamed.
+    File('${file.path}-wal').writeAsStringSync('recent changes');
+    file.renameSync(p.join(folder.path, 'unreadable_$id.db'));
+
+    final next = await home.open() as DatabaseOpened;
+    await next.database.close();
+    expect(
+      File(p.join(folder.path, 'unreadable_$id.db-wal')).readAsStringSync(),
+      'recent changes',
+    );
+    expect(vault.secrets.keys, contains('dbkey_$id'));
+  });
+
+  test('an error about a damaged file does not contain the key', () async {
+    await createWithSecret();
+    final key = databaseKeyHex(vault.secrets.values.single);
+    files().single.writeAsBytesSync([1, 2, 3]);
+    final result = await home.open() as DatabaseUnreadable;
+    expect(result.reason, UnreadableReason.damaged);
+    expect('${result.error}'.contains(key.substring(0, 16)), isFalse);
   });
 }

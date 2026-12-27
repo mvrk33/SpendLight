@@ -1,8 +1,11 @@
 package io.github.mvrk33.spendlight
 
+import android.security.keystore.KeyGenParameterSpec
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -66,17 +69,50 @@ class KeyVaultTest {
     fun aLostKeystoreKeyIsReportedAndNeverReplaced() {
         vault.write("dbkey_a", secret, overwrite = false)
         val before = fileFor("dbkey_a").readBytes()
-        keyStore().deleteEntry(KeyVault.ALIAS)
+        keyStore().deleteEntry(KeyVault.aliasFor("dbkey_a"))
 
         assertEquals("key_lost", codeOf { vault.read("dbkey_a") })
-        assertEquals("key_lost", codeOf { vault.write("pin", secret, overwrite = true) })
-        assertFalse(keyStore().containsAlias(KeyVault.ALIAS))
+        assertEquals("exists", codeOf { vault.write("dbkey_a", secret, overwrite = false) })
+        assertFalse(keyStore().containsAlias(KeyVault.aliasFor("dbkey_a")))
         assertArrayEquals(before, fileFor("dbkey_a").readBytes())
     }
 
     @Test
-    fun aDamagedOrRenamedSecretIsRefused() {
+    fun aLostKeyDoesNotStopANewSecret() {
+        vault.write("dbkey_old", secret, overwrite = false)
+        val before = fileFor("dbkey_old").readBytes()
+        keyStore().deleteEntry(KeyVault.aliasFor("dbkey_old"))
+
+        vault.write("dbkey_new", secret, overwrite = false)
+        assertArrayEquals(secret, vault.read("dbkey_new"))
+        assertEquals("key_lost", codeOf { vault.read("dbkey_old") })
+        assertArrayEquals(before, fileFor("dbkey_old").readBytes())
+    }
+
+    @Test
+    fun aSecretFromAnEarlyBuildCanStillBeRead() {
+        val generator = KeyGenerator.getInstance("AES", "AndroidKeyStore")
+        generator.init(
+            KeyGenParameterSpec.Builder(KeyVault.SHARED_ALIAS, 3)
+                .setBlockModes("GCM")
+                .setEncryptionPaddings("NoPadding")
+                .setKeySize(256)
+                .build(),
+        )
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, generator.generateKey())
+        cipher.updateAAD("dbkey_a".toByteArray())
+        val encrypted = cipher.doFinal(secret)
+        fileFor("dbkey_a").apply { parentFile!!.mkdirs() }
+            .writeBytes(byteArrayOf(1) + cipher.iv + encrypted)
+
+        assertArrayEquals(secret, vault.read("dbkey_a"))
+    }
+
+    @Test
+    fun aDamagedOrSwappedSecretIsRefused() {
         vault.write("dbkey_a", secret, overwrite = false)
+        vault.write("dbkey_b", secret, overwrite = false)
         val bytes = fileFor("dbkey_a").readBytes()
         fileFor("dbkey_b").writeBytes(bytes)
         assertEquals("unreadable", codeOf { vault.read("dbkey_b") })

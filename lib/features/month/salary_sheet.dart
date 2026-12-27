@@ -15,11 +15,14 @@ class SalarySheet extends ConsumerStatefulWidget {
   ConsumerState<SalarySheet> createState() => _SalarySheetState();
 }
 
-class _SalarySheetState extends ConsumerState<SalarySheet> {
+class _SalarySheetState extends ConsumerState<SalarySheet> with SavesOnce {
   final _form = GlobalKey<FormState>();
   final _amount = TextEditingController();
-  late final int? _before = ref.read(shownMonthProvider).value?.salary;
-  var _onlyThisMonth = false;
+  // The month this was opened for, also if midnight passes meanwhile.
+  late final _data = ref.read(shownMonthProvider).value;
+  late final _period = ref.read(shownPeriodProvider);
+  late final int? _before = _data?.salary;
+  late var _onlyThisMonth = _data?.salaryIsForThisMonthOnly ?? false;
 
   @override
   void initState() {
@@ -36,7 +39,6 @@ class _SalarySheetState extends ConsumerState<SalarySheet> {
   }
 
   Future<void> _save() async {
-    if (!_form.currentState!.validate()) return;
     final format = ref.read(moneyFormatProvider);
     // Kept from now on, so a phone set to another region later does not
     // relabel the amounts.
@@ -45,10 +47,9 @@ class _SalarySheetState extends ConsumerState<SalarySheet> {
         .read(ledgerStoreProvider)
         .setSalary(
           format.parse(_amount.text)!,
-          period: ref.read(shownPeriodProvider),
+          period: _period,
           onlyThisMonth: _onlyThisMonth,
         );
-    if (mounted) Navigator.pop(context);
   }
 
   @override
@@ -57,7 +58,7 @@ class _SalarySheetState extends ConsumerState<SalarySheet> {
     final styles = Theme.of(context).textTheme;
     final format = ref.watch(moneyFormatProvider);
     final locked = ref.watch(hasAmountsProvider).value ?? true;
-    final month = monthName(context, ref.watch(shownPeriodProvider));
+    final month = monthName(context, _period);
 
     return Form(
       key: _form,
@@ -91,6 +92,15 @@ class _SalarySheetState extends ConsumerState<SalarySheet> {
                 ],
                 onChanged: (code) =>
                     ref.read(settingsStoreProvider).setCurrency(code!),
+              )
+            else
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  '${texts.currency}: ${format.currency}',
+                  style: styles.bodyLarge,
+                ),
+                subtitle: Text(texts.currencyLocked, style: styles.labelMedium),
               ),
             if (_before != null)
               RadioGroup<bool>(
@@ -118,7 +128,15 @@ class _SalarySheetState extends ConsumerState<SalarySheet> {
                 ),
               ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _save, child: Text(texts.save)),
+            saveError,
+            FilledButton(
+              onPressed: isSaving
+                  ? null
+                  : () {
+                      if (_form.currentState!.validate()) saveOnce(_save);
+                    },
+              child: Text(texts.save),
+            ),
           ],
         ),
       ),

@@ -16,6 +16,7 @@ import '../../ui/dates.dart';
 import '../../ui/money_format.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
+import 'carry_sheet.dart';
 
 class MonthScreen extends ConsumerWidget {
   const MonthScreen({super.key});
@@ -325,9 +326,21 @@ class _SetupPrompt extends ConsumerWidget {
                 ),
               ),
               TextButton(
-                onPressed: () => ref
-                    .read(ledgerStoreProvider)
-                    .startMonth(period: data.period, copy: const []),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final month = shortMonthName(context, data.period);
+                  final store = ref.read(ledgerStoreProvider);
+                  final start = await store.startMonth(
+                    period: data.period,
+                    copy: const [],
+                  );
+                  showUndo(
+                    messenger,
+                    texts,
+                    texts.monthStarted(0, month),
+                    () => store.undoStart(start),
+                  );
+                },
                 child: Text(texts.startEmpty),
               ),
             ],
@@ -354,38 +367,61 @@ class _CarryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = Theme.of(context).textTheme;
-    final month = shortMonthName(context, data.previous!.period);
-    final amount = format(left.abs());
-    final changed = data.carryDecidedOn != null;
-    final sentence = switch ((left > 0, changed)) {
-      (true, false) => texts.endedLeft(month, amount),
-      (true, true) => texts.carryChangedLeft(month, amount),
-      (false, false) => texts.endedOver(month, amount),
-      (false, true) => texts.carryChangedOver(month, amount),
-    };
     return ListTile(
       onTap: () => context.push('/carry'),
-      title: Text(sentence, style: styles.bodyLarge),
+      title: Text(
+        carrySentence(context, data, left, format),
+        style: styles.bodyLarge,
+      ),
       trailing: Text(texts.decide, style: styles.labelLarge),
     );
   }
 }
 
-class _FixedSection extends ConsumerWidget {
+class _FixedSection extends ConsumerStatefulWidget {
   const _FixedSection({
     required this.data,
     required this.summary,
     required this.format,
   });
 
-  static const _shown = 3;
-
   final MonthData data;
   final MonthSummary summary;
   final MoneyFormat format;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_FixedSection> createState() => _FixedSectionState();
+}
+
+class _FixedSectionState extends ConsumerState<_FixedSection> {
+  static const _shown = 3;
+
+  /// After a tick the next bill slides into the same place, and the second half
+  /// of a double tap would pay that one too.
+  final _sinceTick = Stopwatch();
+
+  Future<void> _pay(FixedItemRow item) async {
+    if (_sinceTick.isRunning && _sinceTick.elapsedMilliseconds < 400) return;
+    _sinceTick
+      ..reset()
+      ..start();
+    HapticFeedback.selectionClick();
+    final texts = Texts.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final store = ref.read(ledgerStoreProvider);
+    await store.markPaid(item.id);
+    showUndo(
+      messenger,
+      texts,
+      '${item.name}: ${texts.paid}',
+      () => store.markOpen(item.id),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final MonthData data = widget.data;
+    final MoneyFormat format = widget.format;
     final texts = Texts.of(context);
     final styles = Theme.of(context).textTheme;
     final open = [
@@ -413,7 +449,10 @@ class _FixedSection extends ConsumerWidget {
                   ),
                   TextButton(
                     onPressed: () => context.push(
-                      data.fixed.isEmpty ? '/bills/new' : '/bills',
+                      // The list also offers to copy from another month.
+                      data.fixed.isEmpty && data.copySources.isEmpty
+                          ? '/bills/new'
+                          : '/bills',
                     ),
                     child: Text(
                       data.fixed.isEmpty ? texts.addFixed : texts.seeAll,
@@ -434,16 +473,7 @@ class _FixedSection extends ConsumerWidget {
           for (final item in open.take(_shown))
             CheckboxListTile(
               value: false,
-              onChanged: (_) {
-                HapticFeedback.selectionClick();
-                ref.read(ledgerStoreProvider).markPaid(item.id);
-                showUndo(
-                  ScaffoldMessenger.of(context),
-                  texts,
-                  '${item.name}: ${texts.paid}',
-                  () => ref.read(ledgerStoreProvider).markOpen(item.id),
-                );
-              },
+              onChanged: (_) => _pay(item),
               checkboxSemanticLabel: texts.markPaid(item.name),
               controlAffinity: ListTileControlAffinity.leading,
               title: Text(item.name, style: styles.bodyLarge),

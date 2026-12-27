@@ -44,12 +44,72 @@ class SheetTitle extends StatelessWidget {
         ),
       ),
       IconButton(
-        onPressed: () => Navigator.pop(context),
+        onPressed: () => closeSheet(context),
         icon: const Icon(Icons.close),
         tooltip: Texts.of(context).close,
       ),
     ],
   );
+}
+
+/// Closes the sheet or page [context] belongs to, once. A second call, or one
+/// after the user has already gone back, must not close the page underneath.
+void closeSheet(BuildContext context) {
+  if (!context.mounted) return;
+  final route = ModalRoute.of(context);
+  if (route == null || !route.isCurrent) return;
+
+  final navigator = Navigator.of(context)..pop();
+  // Flutter lets taps through a sheet while it slides away, so the second half
+  // of a double tap would press whatever is underneath.
+  final shield = OverlayEntry(
+    builder: (_) => const AbsorbPointer(child: SizedBox.expand()),
+  );
+  navigator.overlay!.insert(shield);
+  route.completed.whenComplete(() {
+    shield
+      ..remove()
+      ..dispose();
+  });
+}
+
+/// Runs a save at most once at a time, closes the sheet when it worked, and
+/// says so when it did not.
+mixin SavesOnce<T extends StatefulWidget> on State<T> {
+  var isSaving = false;
+  var _failed = false;
+
+  Future<void> saveOnce(Future<void> Function() save) async {
+    if (isSaving) return;
+    setState(() {
+      isSaving = true;
+      _failed = false;
+    });
+    try {
+      await save();
+      // Still saving as far as this sheet is concerned, so that a tap while it
+      // slides away does nothing.
+      if (mounted) closeSheet(context);
+    } on Object {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+          _failed = true;
+        });
+      }
+    }
+  }
+
+  Widget get saveError => _failed
+      ? Semantics(
+          liveRegion: true,
+          child: Text(
+            Texts.of(context).saveFailed,
+            style: Theme.of(context).textTheme.bodyLarge!
+                .copyWith(color: Palette.of(context).over),
+          ),
+        )
+      : const SizedBox.shrink();
 }
 
 /// A short message with Undo, shown on the page under a closing sheet.
@@ -66,7 +126,9 @@ void showUndo(
         content: Text(message),
         behavior: SnackBarBehavior.floating,
         elevation: 0,
-        persist: false,
+        // Six seconds is too short to reach Undo with a screen reader.
+        persist: MediaQuery.accessibleNavigationOf(messenger.context),
+        showCloseIcon: MediaQuery.accessibleNavigationOf(messenger.context),
         duration: const Duration(seconds: 6),
         action: SnackBarAction(label: texts.undo, onPressed: undo),
       ),

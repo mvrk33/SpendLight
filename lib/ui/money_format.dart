@@ -104,6 +104,11 @@ class MoneyFormat {
 
 /// The usual currency for the phone's region.
 String currencyFor(Locale locale) {
+  // `intl` knows languages rather than countries, so on its own it would offer
+  // euros in Argentina.
+  final country = locale.countryCode?.toUpperCase();
+  if (_currencyOf[country] case final code?) return code;
+  if (_euroCountries.contains(country)) return 'EUR';
   try {
     return NumberFormat.simpleCurrency(
           locale: Intl.canonicalizedLocale(locale.toLanguageTag()),
@@ -114,6 +119,24 @@ String currencyFor(Locale locale) {
     return 'USD';
   }
 }
+
+const _euroCountries = {
+  'AT', 'BE', 'BG', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', //
+  'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SI', 'SK',
+};
+
+const _currencyOf = {
+  'AE': 'AED', 'AR': 'ARS', 'AU': 'AUD', 'BD': 'BDT', 'BH': 'BHD', //
+  'BR': 'BRL', 'CA': 'CAD', 'CH': 'CHF', 'CL': 'CLP', 'CN': 'CNY',
+  'CO': 'COP', 'CZ': 'CZK', 'DK': 'DKK', 'EG': 'EGP', 'GB': 'GBP',
+  'HK': 'HKD', 'HU': 'HUF', 'ID': 'IDR', 'IL': 'ILS', 'IN': 'INR',
+  'JP': 'JPY', 'KE': 'KES', 'KR': 'KRW', 'KW': 'KWD', 'LK': 'LKR',
+  'MX': 'MXN', 'MY': 'MYR', 'NG': 'NGN', 'NO': 'NOK', 'NP': 'NPR',
+  'NZ': 'NZD', 'OM': 'OMR', 'PE': 'PEN', 'PH': 'PHP', 'PK': 'PKR',
+  'PL': 'PLN', 'QA': 'QAR', 'RO': 'RON', 'SA': 'SAR', 'SE': 'SEK',
+  'SG': 'SGD', 'TH': 'THB', 'TR': 'TRY', 'TW': 'TWD', 'UA': 'UAH',
+  'US': 'USD', 'VN': 'VND', 'ZA': 'ZAR',
+};
 
 const commonCurrencies = [
   'AED', 'ARS', 'AUD', 'BDT', 'BHD', 'BRL', 'CAD', 'CHF', 'CLP', 'CNY', //

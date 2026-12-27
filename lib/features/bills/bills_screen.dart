@@ -7,6 +7,7 @@ import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../ui/dates.dart';
+import '../../ui/sheet.dart';
 
 /// Every fixed expense of the month being shown.
 class BillsScreen extends ConsumerWidget {
@@ -61,11 +62,22 @@ class BillsScreen extends ConsumerWidget {
                       semanticLabel: texts.markPaid(item.name),
                       onChanged: item.status == FixedStatus.skipped
                           ? null
-                          : (paid) {
+                          : (paid) async {
                               HapticFeedback.selectionClick();
-                              paid!
-                                  ? store.markPaid(item.id)
-                                  : store.markOpen(item.id);
+                              final messenger = ScaffoldMessenger.of(context);
+                              if (paid!) return store.markPaid(item.id);
+                              await store.markOpen(item.id);
+                              // The amount that was paid goes with it, so
+                              // offer it back.
+                              showUndo(
+                                messenger,
+                                texts,
+                                texts.markedUnpaid(item.name),
+                                () => store.markPaid(
+                                  item.id,
+                                  actual: item.actual,
+                                ),
+                              );
                             },
                     ),
                     title: Text(item.name, style: styles.bodyLarge),

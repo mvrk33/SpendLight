@@ -12,18 +12,19 @@ import java.io.File
 import java.io.FileOutputStream
 import java.security.KeyStore
 import java.util.concurrent.Executors
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Keeps small secrets, such as the database key, encrypted by a key that lives
- * in Android Keystore.
+ * Keeps small secrets, such as the database key, encrypted by keys that live in
+ * Android Keystore.
  *
- * The rule that matters most: a new Keystore key is NEVER created while any
- * stored secret exists. Doing so would make every stored secret unreadable for
- * good, and a Keystore fault can be temporary. The app asks the user instead.
+ * Every secret has its own Keystore key. Losing one is reported and never
+ * repaired by replacing it, because the fault can be temporary. It also cannot
+ * get in the way of storing another secret, so starting fresh always works.
  */
 class KeyVault(context: Context) {
     internal class VaultException(val code: String, message: String, cause: Throwable? = null) :
@@ -79,20 +80,26 @@ class KeyVault(context: Context) {
         val file = fileFor(name)
         if (!file.exists()) return null
         val stored = file.readBytes()
-        if (stored.size <= HEADER || stored[0] != VERSION) {
+        val alias = when (stored.firstOrNull()) {
+            VERSION -> aliasFor(name)
+            VERSION_SHARED -> SHARED_ALIAS
+            else -> null
+        }
+        if (alias == null || stored.size <= HEADER) {
             throw VaultException(UNREADABLE, "Unknown format")
         }
-        val key = withRetry { loadKey() }
+        val key = withRetry { loadKey(alias) }
             ?: throw VaultException(KEY_LOST, "The Keystore key is missing")
-        try {
-            return withRetry {
-                val cipher = Cipher.getInstance(TRANSFORMATION)
-                cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, stored, 1, IV_BYTES))
-                cipher.updateAAD(name.toByteArray())
+        return withRetry {
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, stored, 1, IV_BYTES))
+            cipher.updateAAD(name.toByteArray())
+            try {
                 cipher.doFinal(stored, HEADER, stored.size - HEADER)
+            } catch (e: AEADBadTagException) {
+                // Damaged, or not ours. Trying again cannot help.
+                throw VaultException(UNREADABLE, "Damaged", e)
             }
-        } catch (e: Exception) {
-            throw VaultException(UNREADABLE, e.javaClass.simpleName, e)
         }
     }
 
@@ -103,12 +110,10 @@ class KeyVault(context: Context) {
             throw VaultException(UNAVAILABLE, "No storage")
         }
 
-        val key = withRetry { loadKey() } ?: run {
-            if (storedFiles().isNotEmpty()) {
-                throw VaultException(KEY_LOST, "Refusing to replace the Keystore key")
-            }
-            createKey()
-        }
+        // This key protects only this one value, which is being replaced, so a
+        // new key here cannot make anything else unreadable.
+        val alias = aliasFor(name)
+        val key = withRetry { loadKey(alias) ?: createKey(alias) }
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, key)
         cipher.updateAAD(name.toByteArray())
@@ -135,25 +140,27 @@ class KeyVault(context: Context) {
     private fun delete(name: String): Any? {
         val file = fileFor(name)
         if (file.exists() && !file.delete()) throw VaultException(UNAVAILABLE, "Could not delete")
+        keyStore().deleteEntry(aliasFor(name))
         return null
     }
 
     /** Only called after the user has chosen to erase everything. */
     internal fun reset(): Any? {
         directory.deleteRecursively()
-        keyStore().deleteEntry(ALIAS)
+        val store = keyStore()
+        store.aliases().toList().filter { it.startsWith(ALIAS_PREFIX) }.forEach(store::deleteEntry)
         return null
     }
 
     private fun keyStore() = KeyStore.getInstance(PROVIDER).apply { load(null) }
 
-    private fun loadKey(): SecretKey? = keyStore().getKey(ALIAS, null) as SecretKey?
+    private fun loadKey(alias: String): SecretKey? = keyStore().getKey(alias, null) as SecretKey?
 
-    private fun createKey(): SecretKey {
+    private fun createKey(alias: String): SecretKey {
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, PROVIDER)
         generator.init(
             KeyGenParameterSpec.Builder(
-                ALIAS,
+                alias,
                 KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
             )
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
@@ -170,6 +177,8 @@ class KeyVault(context: Context) {
         while (true) {
             try {
                 return action()
+            } catch (e: VaultException) {
+                throw e
             } catch (e: Exception) {
                 if (++attempt >= ATTEMPTS) throw e
                 Thread.sleep(50L * attempt)
@@ -180,10 +189,14 @@ class KeyVault(context: Context) {
     internal companion object {
         const val CHANNEL = "spendlight/key_vault"
         const val PROVIDER = "AndroidKeyStore"
-        const val ALIAS = "spendlight_vault_v1"
+        const val ALIAS_PREFIX = "spendlight_vault_"
+
+        /** Early builds used one key for everything. */
+        const val SHARED_ALIAS = "spendlight_vault_v1"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val SUFFIX = ".bin"
-        const val VERSION: Byte = 1
+        const val VERSION_SHARED: Byte = 1
+        const val VERSION: Byte = 2
         const val IV_BYTES = 12
         const val HEADER = 1 + IV_BYTES
         const val TAG_BITS = 128
@@ -194,6 +207,8 @@ class KeyVault(context: Context) {
         const val KEY_LOST = "key_lost"
         const val UNREADABLE = "unreadable"
         const val UNAVAILABLE = "unavailable"
+
+        fun aliasFor(name: String) = "${ALIAS_PREFIX}v2_$name"
 
         val NAME = Regex("^[a-z0-9_-]{1,64}$")
     }

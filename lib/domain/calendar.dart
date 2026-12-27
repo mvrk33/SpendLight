@@ -147,7 +147,19 @@ final class Period {
 
   /// The calendar month this period is named after. A period that starts after
   /// the 15th is mostly in the next month, so it takes that name.
-  ({int year, int month}) get label {
+  ({int year, int month}) get label => _labelOf(start);
+
+  /// Set for the one longer month after a start day change, when the month
+  /// after it would otherwise skip a name. This one then carries both.
+  ({int year, int month})? get secondLabel {
+    final next = _labelOf(end);
+    final gap = (next.year - label.year) * 12 + next.month - label.month;
+    if (gap < 2) return null;
+    final second = DateTime.utc(label.year, label.month + 1);
+    return (year: second.year, month: second.month);
+  }
+
+  static ({int year, int month}) _labelOf(Day start) {
     if (start.day <= 15) return (year: start.year, month: start.month);
     final next = DateTime.utc(start.year, start.month + 1);
     return (year: next.year, month: next.month);
@@ -162,37 +174,6 @@ final class Period {
 
   @override
   String toString() => '$start..$end';
-}
-
-/// Every date in [period] on which something due on [dueDay] falls.
-///
-/// Always worked out from the original due day, never from last month's date,
-/// so the 31st becomes 28 February and returns to 31 March.
-///
-/// An ordinary period gives exactly one date. A longer period, created when the
-/// start day is changed, can give two.
-List<Day> dueDatesIn(Period period, int dueDay, StartDay startDay) {
-  if (dueDay < 1 || dueDay > 31) {
-    throw ArgumentError.value(dueDay, 'dueDay', 'must be 1 to 31');
-  }
-  final start = period.start;
-  final regular = Period.startingIn(start.year, start.month, startDay);
-
-  if (startDay.isLast && period == regular) {
-    // With periods starting on the last day, clamping alone would put some due
-    // days twice in one period and never in the next.
-    if (dueDay == 31) return [start];
-    final next = Day.clamped(start.year, start.month + 1, dueDay);
-    return [next < period.end ? next : period.lastDay];
-  }
-
-  final dates = <Day>[];
-  for (var offset = 0; ; offset++) {
-    if (Day.clamped(start.year, start.month + offset, 1) >= period.end) break;
-    final date = Day.clamped(start.year, start.month + offset, dueDay);
-    if (period.contains(date)) dates.add(date);
-  }
-  return dates;
 }
 
 /// Works out every budget month, including across changes of the start day.
@@ -269,6 +250,37 @@ final class MonthCalendar {
       result = offset > 0 ? after(result) : before(result);
     }
     return result;
+  }
+
+  /// Every date in [period] on which something due on [dueDay] falls.
+  ///
+  /// Always worked out from the original due day, never from last month's date,
+  /// so the 31st becomes 28 February and returns to 31 March. Every calendar
+  /// month gives one date, and each date is in exactly one period. An ordinary
+  /// period therefore has one, and a longer one after a change can have two.
+  List<Day> dueDatesIn(Period period, int dueDay) {
+    if (dueDay < 1 || dueDay > 31) {
+      throw ArgumentError.value(dueDay, 'dueDay', 'must be 1 to 31');
+    }
+    bool startsOnLastDay(Day start) =>
+        _changes[_indexAt(start)].startDay.isLast;
+
+    final dates = <Day>[];
+    final first = period.start;
+    for (var offset = 0; ; offset++) {
+      final month = Day.clamped(first.year, first.month + offset, 1);
+      if (month > period.end) break;
+      var date = Day.clamped(month.year, month.month, dueDay);
+      // The 30th of a short month would land on the first day of a month that
+      // starts on the last day, and that month has a 30th of its own.
+      if (dueDay < 31 &&
+          (date == period.start || date == period.end) &&
+          startsOnLastDay(date)) {
+        date = date.addDays(-1);
+      }
+      if (period.contains(date)) dates.add(date);
+    }
+    return dates;
   }
 
   /// Starts months on [startDay] after the one in progress on [today].

@@ -33,6 +33,14 @@ class BreakdownSheet extends ConsumerWidget {
             format(s.salaryCounted),
             onChange: () => context.pushReplacement('/salary'),
           ),
+          if (s.hasSalary)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => context.pushReplacement('/salary/status'),
+                child: Text(texts.salaryStatusChange),
+              ),
+            ),
           if (s.extraIncome != 0) _Line(texts.lineExtra, format(s.extraIncome)),
           if (s.carryIn != 0)
             _Line(

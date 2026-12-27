@@ -42,7 +42,7 @@ class Beam extends StatelessWidget {
     final shares = [
       for (final a in amounts) total <= 0 ? 0.0 : a / total,
       // Where the income ends, when more than the income is used.
-      total <= 0 ? 1.0 : math.max(summary.moneyIn, 0) / total,
+      total <= 0 ? 0.0 : math.max(summary.moneyIn, 0) / total,
     ];
 
     return Column(

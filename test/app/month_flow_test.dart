@@ -106,7 +106,7 @@ void main() {
     expect(find.text('Add expense'), findsOneWidget);
 
     await tapKeys(tester, '180.5');
-    expect(find.text('180.5'), findsOneWidget);
+    expect(find.text('180.5 INR'), findsOneWidget);
     // Two quick taps save once.
     await tester.tap(find.text('Transport'));
     await tester.tap(find.text('Transport'), warnIfMissed: false);

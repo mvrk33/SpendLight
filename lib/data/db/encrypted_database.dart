@@ -12,6 +12,16 @@ final class EncryptionMissingException implements Exception {
   String toString() => 'EncryptionMissingException';
 }
 
+/// SQLite failed while the key was set, usually because of a damaged file.
+final class DatabaseKeyException implements Exception {
+  const DatabaseKeyException(this.code);
+
+  final int code;
+
+  @override
+  String toString() => 'DatabaseKeyException($code)';
+}
+
 const int databaseKeyLength = 32;
 
 /// Opens [file] with [key] on a background isolate.
@@ -31,10 +41,15 @@ void unlockDatabase(sqlite.Database db, String keyHex) {
     throw const EncryptionMissingException();
   }
   // Named explicitly, so a changed library default cannot lock anyone out.
-  db
-    ..execute("PRAGMA cipher = 'chacha20'")
+  db.execute("PRAGMA cipher = 'chacha20'");
+  try {
     // A raw random key needs no slow key derivation at every start.
-    ..execute('PRAGMA key = "raw:hex:$keyHex"')
+    db.execute('PRAGMA key = "raw:hex:$keyHex"');
+  } on sqlite.SqliteException catch (e) {
+    // The original error contains the statement, and so the key.
+    throw DatabaseKeyException(e.extendedResultCode);
+  }
+  db
     // PRAGMA key succeeds even with a wrong key. Reading proves it.
     ..select('SELECT count(*) FROM sqlite_master')
     ..execute('PRAGMA foreign_keys = ON')

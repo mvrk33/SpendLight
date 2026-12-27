@@ -8,6 +8,9 @@ class MemoryKeyVault implements KeyVault {
   /// When set, reading fails the way a broken Keystore does.
   KeyVaultProblem? failure;
 
+  /// When set, the phone cannot store anything new either.
+  bool cannotStore = false;
+
   @override
   Future<Uint8List?> read(String name) async {
     if (!secrets.containsKey(name)) return null;
@@ -17,6 +20,9 @@ class MemoryKeyVault implements KeyVault {
 
   @override
   Future<void> create(String name, Uint8List value) async {
+    if (cannotStore) {
+      throw const KeyVaultException(KeyVaultProblem.unavailable);
+    }
     if (secrets.containsKey(name)) {
       throw const KeyVaultException(KeyVaultProblem.exists);
     }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import '../../domain/calendar.dart';
@@ -21,14 +23,15 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) async {
+    onCreate: (m) => transaction(() async {
       await m.createAll();
       await _addBuiltInCategories();
-    },
+      await customStatement('PRAGMA user_version = $schemaVersion');
+    }),
     onUpgrade: (m, from, to) async {
       // Drift reports any version difference as an upgrade, so an older app
       // opening newer data has to be stopped here.
@@ -49,18 +52,49 @@ class AppDatabase extends _$AppDatabase {
           }
           await m.createIndex(entriesByMonth);
           await _addBuiltInCategories();
-        } else if (from < 3) {
+        } else {
           // Tables made above are already up to date.
-          await m.addColumn(budgetMonths, budgetMonths.isSetUp);
-          await m.addColumn(budgetMonths, budgetMonths.carryIn);
-          await m.addColumn(budgetMonths, budgetMonths.carryDecidedOn);
-          await m.addColumn(fixedSeries, fixedSeries.lastMonth);
-          await m.addColumn(fixedItems, fixedItems.batchId);
+          if (from < 3) {
+            await m.addColumn(budgetMonths, budgetMonths.isSetUp);
+            await m.addColumn(budgetMonths, budgetMonths.carryIn);
+            await m.addColumn(budgetMonths, budgetMonths.carryDecidedOn);
+            await m.addColumn(fixedItems, fixedItems.batchId);
+          }
+          if (from < 4) {
+            await m.addColumn(fixedSeries, fixedSeries.lastDay);
+            if (from == 3) await _lastMonthsToDays();
+          }
         }
         await customStatement('PRAGMA user_version = $to');
       });
     },
   );
+
+  /// Version 3 kept the last payment as the ID of a month.
+  Future<void> _lastMonthsToDays() async {
+    final stored = await customSelect(
+      "SELECT value FROM settings WHERE key = 'monthStarts'",
+    ).getSingleOrNull();
+    final calendar = MonthCalendar.fromStored(
+      stored == null ? null : jsonDecode(stored.read<String>('value')),
+    );
+    final rows = await customSelect(
+      'SELECT id, last_month FROM fixed_series WHERE last_month IS NOT NULL',
+    ).get();
+    for (final row in rows) {
+      final [year, month] = row
+          .read<String>('last_month')
+          .split('-')
+          .map(int.parse)
+          .toList();
+      final last = calendar.containing(Day.clamped(year, month, 31)).lastDay;
+      await customStatement(
+        'UPDATE fixed_series SET last_day = ? WHERE id = ?',
+        ['$last', row.read<String>('id')],
+      );
+    }
+    await customStatement('ALTER TABLE fixed_series DROP COLUMN last_month');
+  }
 
   Future<void> _addBuiltInCategories() => batch((batch) {
     var order = 0;

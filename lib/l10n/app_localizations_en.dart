@@ -70,7 +70,7 @@ class TextsEn extends Texts {
 
   @override
   String get recoveryKeyMissing =>
-      'The key that protects it is missing from this phone.';
+      'The key that protects it is missing from this phone. This also happens after moving to a new phone.';
 
   @override
   String get recoveryDamaged => 'The file may be damaged.';
@@ -395,7 +395,7 @@ class TextsEn extends Texts {
 
   @override
   String get saveFailed =>
-      'That could not be saved. Your entry is still here, so try again.';
+      'That could not be saved. Nothing was changed, so you can try again.';
 
   @override
   String get categoryGroceries => 'Groceries';
@@ -625,4 +625,41 @@ class TextsEn extends Texts {
 
   @override
   String get noLastPayment => 'No end date';
+
+  @override
+  String endedEven(String month) {
+    return '$month has changed and now has nothing left over';
+  }
+
+  @override
+  String carryNothing(String month) {
+    return 'Bring nothing into $month';
+  }
+
+  @override
+  String get choiceSaved => 'Choice saved';
+
+  @override
+  String get salaryStatusSaved => 'Salary status saved';
+
+  @override
+  String get salaryStatusChange => 'Change whether your salary has arrived';
+
+  @override
+  String markedUnpaid(String name) {
+    return '$name is unpaid again';
+  }
+
+  @override
+  String get extraPayments =>
+      'These fall once more in the longer month and will be added:';
+
+  @override
+  String monthStartWait(String date) {
+    return 'This month is already longer because of an earlier change. You can change the start day again from $date.';
+  }
+
+  @override
+  String get monthStartLaterDays =>
+      'Something is already saved for days after the new end of this month, so the start day cannot change now.';
 }

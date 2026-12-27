@@ -48,6 +48,36 @@ void main() {
       );
     });
 
+    test('never mistakes a decimal sign for a thousands separator', () {
+      int? german(String text) => parseMinor(
+        text,
+        exponent: 2,
+        decimalSeparator: ',',
+        groupSeparator: '.',
+      );
+      expect(german('12.50'), 1250);
+      expect(german('1250.00'), 125000);
+      expect(german('1.250'), 125000);
+      expect(german('1.250,00'), 125000);
+      expect(german('0.500'), isNull);
+      expect(german('1.2.50'), isNull);
+      expect(parseMinor('12,50', exponent: 2), 1250);
+      expect(parseMinor('1234,56', exponent: 2), 123456);
+      expect(parseMinor('1,250', exponent: 2), 125000);
+      expect(parseMinor('1,00,000', exponent: 2), 10000000);
+      expect(parseMinor('1,000,00', exponent: 2), isNull);
+      // Arabic keyboards can offer the Latin sign too.
+      expect(
+        parseMinor(
+          '12.5',
+          exponent: 2,
+          decimalSeparator: '\u066B',
+          groupSeparator: '\u066C',
+        ),
+        1250,
+      );
+    });
+
     test('refuses unclear text instead of guessing', () {
       for (final bad in ['', '.', 'abc', '1.2.3', '1.234', '12a', '--5']) {
         expect(parseMinor(bad, exponent: 2), isNull, reason: bad);

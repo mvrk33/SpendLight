@@ -23,7 +23,10 @@ class BillSheet extends ConsumerStatefulWidget {
 
 enum _PaidChoice { keep, remove }
 
-class _BillSheetState extends ConsumerState<BillSheet> {
+class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
+  // The month this was opened for, also if midnight passes meanwhile.
+  late final _period = ref.read(shownPeriodProvider);
+
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _planned = TextEditingController();
@@ -33,11 +36,18 @@ class _BillSheetState extends ConsumerState<BillSheet> {
   var _status = FixedStatus.open;
   var _categoryId = 'builtin-home';
   int? _dueDay;
-  String? _lastMonth;
+  Day? _lastDay;
+
+  /// Whether the paid amount was entered separately. Until then it follows the
+  /// planned amount.
+  var _hasOwnActual = false;
 
   @override
   void initState() {
     super.initState();
+    _planned.addListener(() {
+      if (!_hasOwnActual) _actual.text = _planned.text;
+    });
     _load();
   }
 
@@ -49,7 +59,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       final series = item == null ? null : await store.seriesOf(item);
       if (!mounted) return;
       if (item == null) {
-        Navigator.pop(context);
+        closeSheet(context);
         return;
       }
       final format = ref.read(moneyFormatProvider);
@@ -60,7 +70,8 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       _status = item.status;
       _categoryId = item.categoryId;
       _dueDay = series!.dueDay;
-      _lastMonth = series.lastMonth;
+      _lastDay = series.lastDay;
+      _hasOwnActual = item.actual != null;
     }
     setState(() => _ready = true);
   }
@@ -74,88 +85,93 @@ class _BillSheetState extends ConsumerState<BillSheet> {
   }
 
   Future<void> _save() async {
-    if (!_form.currentState!.validate()) return;
     final format = ref.read(moneyFormatProvider);
     final store = ref.read(ledgerStoreProvider);
-    final period = ref.read(shownPeriodProvider);
     final calendar = await ref.read(calendarProvider.future);
+    final name = _name.text.trim();
     final planned = format.parse(_planned.text)!;
     final item = _item;
 
     if (item == null) {
       await ref.read(settingsStoreProvider).setCurrency(format.currency);
       await store.addFixed(
-        period: period,
+        period: _period,
         calendar: calendar,
-        name: _name.text.trim(),
+        name: name,
         planned: planned,
         categoryId: _categoryId,
         dueDay: _dueDay,
-        lastMonth: _lastMonth,
+        lastDay: _lastDay,
       );
-    } else {
-      await store.updateFixed(
-        item,
-        period: period,
-        calendar: calendar,
-        name: _name.text.trim(),
-        planned: planned,
-        categoryId: _categoryId,
-        dueDay: _dueDay,
-        lastMonth: _lastMonth,
-      );
-      await switch (_status) {
-        FixedStatus.open => store.markOpen(item.id),
-        FixedStatus.skipped => store.markSkipped(item.id),
-        FixedStatus.paid => store.markPaid(
-          item.id,
-          actual: format.parse(_actual.text),
-        ),
-      };
+      return;
     }
-    if (mounted) Navigator.pop(context);
+    await store.updateFixed(
+      item,
+      calendar: calendar,
+      name: name,
+      planned: planned,
+      categoryId: _categoryId,
+      dueDay: _dueDay,
+      lastDay: _lastDay,
+    );
+    await switch (_status) {
+      FixedStatus.open => store.markOpen(item.id),
+      FixedStatus.skipped => store.markSkipped(item.id),
+      FixedStatus.paid => store.markPaid(
+        item.id,
+        actual: _hasOwnActual ? format.parse(_actual.text) : null,
+      ),
+    };
   }
 
   Future<void> _delete(FixedItemRow item) async {
     final texts = Texts.of(context);
-    final store = ref.read(ledgerStoreProvider);
-    final messenger = ScaffoldMessenger.of(context);
-
-    if (item.status == FixedStatus.paid) {
-      final amount = ref.read(moneyFormatProvider)(item.actual ?? item.planned);
-      final choice = await showDialog<_PaidChoice>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(texts.deletePaidTitle(item.name)),
-          content: Text(texts.deletePaidBody(amount)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(texts.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, _PaidChoice.remove),
-              child: Text(texts.removePayment),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, _PaidChoice.keep),
-              child: Text(texts.keepAsSpending),
-            ),
-          ],
-        ),
-      );
-      if (choice == null) return;
-      if (choice == _PaidChoice.keep) {
-        final period = ref.read(shownPeriodProvider);
-        final today = ref.read(todayProvider);
-        await store.moveFixedToSpending(
-          item,
-          item.dueDate ?? (period.contains(today) ? today : period.start),
-        );
-        if (mounted) Navigator.pop(context);
-        return;
-      }
+    if (item.status != FixedStatus.paid) {
+      return saveOnce(() => _remove(item));
     }
+    final amount = ref.read(moneyFormatProvider)(item.actual ?? item.planned);
+    final choice = await showDialog<_PaidChoice>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(texts.deletePaidTitle(item.name)),
+        content: Text(texts.deletePaidBody(amount)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(texts.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, _PaidChoice.remove),
+            child: Text(texts.removePayment),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, _PaidChoice.keep),
+            child: Text(texts.keepAsSpending),
+          ),
+        ],
+      ),
+    );
+    if (choice == null || !mounted) return;
+    final today = ref.read(todayProvider);
+    await saveOnce(
+      () => switch (choice) {
+        _PaidChoice.remove => _remove(item),
+        _PaidChoice.keep =>
+          ref
+              .read(ledgerStoreProvider)
+              .moveFixedToSpending(
+                item,
+                item.dueDate ??
+                    (_period.contains(today) ? today : _period.start),
+              ),
+      },
+    );
+  }
+
+  Future<void> _remove(FixedItemRow item) async {
+    final texts = Texts.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final store = ref.read(ledgerStoreProvider);
     await store.deleteFixed(item.id);
     showUndo(
       messenger,
@@ -163,23 +179,24 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       texts.deletedFixed(item.name),
       () => store.restoreFixed(item.id),
     );
-    if (mounted) Navigator.pop(context);
   }
 
-  /// The month shown and the ten years after it, plus one chosen earlier.
-  List<(String, String)> _endMonths(BuildContext context) {
+  /// The months that can hold the last payment: the one shown and the ten years
+  /// after it, plus the one chosen earlier.
+  List<(Day, String)> _endMonths(BuildContext context) {
     final calendar =
         ref.read(calendarProvider).value ?? MonthCalendar(const StartDay(1));
-    var period = ref.read(shownPeriodProvider);
-    final months = <(String, String)>[];
+    final chosen = _lastDay;
+    var period = _period;
+    final months = <(Day, String)>[];
     for (var i = 0; i < 120; i++) {
-      months.add((period.id, monthName(context, period)));
+      months.add((period.lastDay, monthName(context, period)));
       period = calendar.after(period);
     }
-    final chosen = _lastMonth;
     if (chosen != null && !months.any((m) => m.$1 == chosen)) {
-      final [year, month] = chosen.split('-').map(int.parse).toList();
-      months.insert(0, (chosen, monthOfYear(context, year, month)));
+      months
+        ..add((chosen, monthName(context, calendar.containing(chosen))))
+        ..sort((a, b) => a.$1.compareTo(b.$1));
     }
     return months;
   }
@@ -250,16 +267,16 @@ class _BillSheetState extends ConsumerState<BillSheet> {
               ],
               onChanged: (day) => _dueDay = day,
             ),
-            DropdownButtonFormField<String?>(
-              initialValue: _lastMonth,
+            DropdownButtonFormField<Day?>(
+              initialValue: _lastDay,
               isExpanded: true,
               decoration: InputDecoration(labelText: texts.lastPayment),
               items: [
                 DropdownMenuItem(value: null, child: Text(texts.noLastPayment)),
-                for (final (id, name) in _endMonths(context))
-                  DropdownMenuItem(value: id, child: Text(name)),
+                for (final (day, name) in _endMonths(context))
+                  DropdownMenuItem(value: day, child: Text(name)),
               ],
-              onChanged: (month) => _lastMonth = month,
+              onChanged: (day) => _lastDay = day,
             ),
             if (item != null) ...[
               SegmentedButton<FixedStatus>(
@@ -287,12 +304,21 @@ class _BillSheetState extends ConsumerState<BillSheet> {
                   controller: _actual,
                   format: format,
                   label: texts.actualAmount,
+                  onChanged: (_) => _hasOwnActual = true,
                 ),
             ],
-            FilledButton(onPressed: _save, child: Text(texts.save)),
+            saveError,
+            FilledButton(
+              onPressed: isSaving
+                  ? null
+                  : () {
+                      if (_form.currentState!.validate()) saveOnce(_save);
+                    },
+              child: Text(texts.save),
+            ),
             if (item != null)
               TextButton(
-                onPressed: () => _delete(item),
+                onPressed: isSaving ? null : () => _delete(item),
                 child: Text(texts.delete),
               ),
           ],

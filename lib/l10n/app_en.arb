@@ -18,7 +18,7 @@
   "recoveryTitle": "Your data could not be opened",
   "recoverySafe": "It is still on this phone and nothing has been changed.",
   "recoveryKeyUnavailable": "The phone did not release the key that protects it. This can be temporary. Try again, or restart the phone first.",
-  "recoveryKeyMissing": "The key that protects it is missing from this phone.",
+  "recoveryKeyMissing": "The key that protects it is missing from this phone. This also happens after moving to a new phone.",
   "recoveryDamaged": "The file may be damaged.",
   "recoveryNewer": "It was saved by a newer version of Spendlight. Update the app to open it.",
   "tryAgain": "Try again",
@@ -272,7 +272,7 @@
   "lineGoals": "Set aside for goals",
   "lineSpent": "Spending",
   "change": "Change",
-  "saveFailed": "That could not be saved. Your entry is still here, so try again.",
+  "saveFailed": "That could not be saved. Nothing was changed, so you can try again.",
   "categoryGroceries": "Groceries",
   "categoryEatingOut": "Eating out",
   "categoryTransport": "Transport",
@@ -484,5 +484,42 @@
   },
   "monthStartBlocked": "You have already saved something in a later month, so the start day cannot change now.",
   "lastPayment": "Last payment month",
-  "noLastPayment": "No end date"
+  "noLastPayment": "No end date",
+  "endedEven": "{month} has changed and now has nothing left over",
+  "@endedEven": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "carryNothing": "Bring nothing into {month}",
+  "@carryNothing": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "choiceSaved": "Choice saved",
+  "salaryStatusSaved": "Salary status saved",
+  "salaryStatusChange": "Change whether your salary has arrived",
+  "markedUnpaid": "{name} is unpaid again",
+  "@markedUnpaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "extraPayments": "These fall once more in the longer month and will be added:",
+  "monthStartWait": "This month is already longer because of an earlier change. You can change the start day again from {date}.",
+  "@monthStartWait": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "monthStartLaterDays": "Something is already saved for days after the new end of this month, so the start day cannot change now."
 }

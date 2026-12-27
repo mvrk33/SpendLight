@@ -51,6 +51,14 @@ flutter {
     source = "../.."
 }
 
+// These tests erase keys and uninstall the app they ran in.
+tasks.matching { it.name.startsWith("connected") && it.name.endsWith("AndroidTest") }.configureEach {
+    val isCheckApp = project.hasProperty("checkApp")
+    doFirst {
+        check(isCheckApp) { "Add -PcheckApp=true, or this would remove the real app and its data." }
+    }
+}
+
 dependencies {
     // Flutter's integration_test plugin fixes the runner at 1.3.0.
     androidTestImplementation("androidx.test:runner:1.3.0")

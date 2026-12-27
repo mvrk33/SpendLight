@@ -201,7 +201,7 @@ abstract class Texts {
   /// No description provided for @recoveryKeyMissing.
   ///
   /// In en, this message translates to:
-  /// **'The key that protects it is missing from this phone.'**
+  /// **'The key that protects it is missing from this phone. This also happens after moving to a new phone.'**
   String get recoveryKeyMissing;
 
   /// No description provided for @recoveryDamaged.
@@ -735,7 +735,7 @@ abstract class Texts {
   /// No description provided for @saveFailed.
   ///
   /// In en, this message translates to:
-  /// **'That could not be saved. Your entry is still here, so try again.'**
+  /// **'That could not be saved. Nothing was changed, so you can try again.'**
   String get saveFailed;
 
   /// No description provided for @categoryGroceries.
@@ -1091,6 +1091,60 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'No end date'**
   String get noLastPayment;
+
+  /// No description provided for @endedEven.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} has changed and now has nothing left over'**
+  String endedEven(String month);
+
+  /// No description provided for @carryNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring nothing into {month}'**
+  String carryNothing(String month);
+
+  /// No description provided for @choiceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Choice saved'**
+  String get choiceSaved;
+
+  /// No description provided for @salaryStatusSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary status saved'**
+  String get salaryStatusSaved;
+
+  /// No description provided for @salaryStatusChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change whether your salary has arrived'**
+  String get salaryStatusChange;
+
+  /// No description provided for @markedUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is unpaid again'**
+  String markedUnpaid(String name);
+
+  /// No description provided for @extraPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'These fall once more in the longer month and will be added:'**
+  String get extraPayments;
+
+  /// No description provided for @monthStartWait.
+  ///
+  /// In en, this message translates to:
+  /// **'This month is already longer because of an earlier change. You can change the start day again from {date}.'**
+  String monthStartWait(String date);
+
+  /// No description provided for @monthStartLaterDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Something is already saved for days after the new end of this month, so the start day cannot change now.'**
+  String get monthStartLaterDays;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

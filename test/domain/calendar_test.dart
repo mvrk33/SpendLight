@@ -68,7 +68,8 @@ void main() {
     test('the 31st becomes 28 February and returns to 31 March', () {
       const startDay = StartDay(1);
       List<Day> due(int month) =>
-          dueDatesIn(Period.startingIn(2027, month, startDay), 31, startDay);
+          MonthCalendar(startDay)
+              .dueDatesIn(Period.startingIn(2027, month, startDay), 31);
       expect(due(1), [Day(2027, 1, 31)]);
       expect(due(2), [Day(2027, 2, 28)]);
       expect(due(3), [Day(2027, 3, 31)]);
@@ -80,7 +81,7 @@ void main() {
           var period = Period.startingIn(2026, 1, startDay);
           Day? previous;
           for (var i = 0; i < 48; i++) {
-            final dates = dueDatesIn(period, dueDay, startDay);
+            final dates = MonthCalendar(startDay).dueDatesIn(period, dueDay);
             final where = 'start ${startDay.day}, due $dueDay, $period';
             expect(dates, hasLength(1), reason: where);
             expect(period.contains(dates.single), isTrue, reason: where);
@@ -94,13 +95,27 @@ void main() {
       }
     });
 
-    test('can fall twice in the long month after a start day change', () {
-      final long = Period(Day(2027, 1, 1), Day(2027, 2, 25));
-      expect(dueDatesIn(long, 5, const StartDay(25)), [
-        Day(2027, 1, 5),
-        Day(2027, 2, 5),
-      ]);
-      expect(dueDatesIn(long, 28, const StartDay(25)), [Day(2027, 1, 28)]);
+    test('fall once for every calendar month, whatever changes', () {
+      for (final from in startDays) {
+        for (final to in startDays) {
+          for (final today in [Day(2027, 1, 12), Day(2027, 1, 31)]) {
+            final calendar = MonthCalendar(from).changedTo(to, today);
+            for (final dueDay in [1, 5, 15, 27, 28, 29, 30, 31]) {
+              final dates = <Day>[];
+              var period = calendar.containing(Day(2026, 11, 15));
+              while (period.start < Day(2027, 8, 1)) {
+                dates.addAll(calendar.dueDatesIn(period, dueDay));
+                period = calendar.after(period);
+              }
+              final where = 'start ${from.day} to ${to.day}, due $dueDay';
+              for (var i = 1; i < dates.length; i++) {
+                final gap = dates[i].daysSince(dates[i - 1]);
+                expect(gap, inInclusiveRange(27, 32), reason: where);
+              }
+            }
+          }
+        }
+      }
     });
   });
 
@@ -172,5 +187,25 @@ void main() {
         expect(loaded.containing(day), calendar.containing(day));
       }
     });
+  });
+
+  test('a longer month carries both names, so none is skipped', () {
+    for (final from in startDays) {
+      for (final to in startDays) {
+        final calendar = MonthCalendar(from).changedTo(to, Day(2027, 1, 12));
+        var period = calendar.containing(Day(2026, 11, 15));
+        var last = period.secondLabel ?? period.label;
+        for (var i = 0; i < 8; i++) {
+          period = calendar.after(period);
+          final next = DateTime.utc(last.year, last.month + 1);
+          expect(
+            (period.label.year, period.label.month),
+            (next.year, next.month),
+            reason: 'start ${from.day} to ${to.day}, $period',
+          );
+          last = period.secondLabel ?? period.label;
+        }
+      }
+    }
   });
 }

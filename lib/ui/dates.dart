@@ -9,12 +9,11 @@ String _locale(BuildContext context) =>
 
 String monthName(BuildContext context, Period period) {
   final (:year, :month) = period.label;
-  if (period.start.day <= 15 && period.end.day > 15) {
-    // One longer month after a start day change. The next one takes the name
-    // of the month after, so this one carries both.
+  // One longer month after a start day change carries two names.
+  if (period.secondLabel case final second?) {
     return Texts.of(context).twoMonths(
       DateFormat.MMMM(_locale(context)).format(DateTime.utc(year, month)),
-      monthOfYear(context, year, month + 1),
+      monthOfYear(context, second.year, second.month),
     );
   }
   return monthOfYear(context, year, month);
