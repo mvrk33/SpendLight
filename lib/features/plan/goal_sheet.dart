@@ -7,22 +7,33 @@ import '../../data/stores/goal_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/goal_plan.dart';
 import '../../domain/models.dart';
-
+import '../../domain/yearly_costs.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
 import '../../state/providers.dart';
+import '../../state/suggestions.dart';
 import '../../ui/amount_field.dart';
+import '../../ui/buttons.dart';
 import '../../ui/dates.dart';
 import '../../ui/goal_look.dart';
+import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
+import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
+import '../../ui/surfaces.dart';
+import '../../ui/text_styles.dart';
 
 enum _Pace { date, monthly, later }
 
 /// Makes a goal, or changes one.
 class GoalSheet extends ConsumerStatefulWidget {
-  const GoalSheet({this.goalId, super.key});
+  const GoalSheet({this.goalId, this.cost, super.key});
 
   final String? goalId;
+
+  /// What a new goal is filled in from. It counts as answered once the goal is
+  /// saved, and not when the sheet is closed.
+  final YearlyCost? cost;
 
   @override
   ConsumerState<GoalSheet> createState() => _GoalSheetState();
@@ -41,6 +52,9 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
   var _pace = _Pace.date;
   late Day _date = Day.clamped(_today.year, _today.month + 6, _today.day);
   var _repeat = 12;
+
+  /// A day that was only worked out moves along with how often it comes.
+  late var _isDateChosen = widget.cost == null;
   var _isReady = false;
 
   @override
@@ -72,6 +86,11 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
       if (goal.monthly case final monthly?) {
         _monthly.text = format.editable(monthly);
       }
+    } else if (widget.cost case final cost?) {
+      _type = GoalType.yearly;
+      _name.text = cost.name.characters.take(_longestName).string;
+      _target.text = ref.read(moneyFormatProvider).editable(cost.amount);
+      _date = cost.next(_today);
     }
     setState(() => _isReady = true);
   }
@@ -85,6 +104,8 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
     super.dispose();
   }
 
+  static const _longestName = 40;
+
   int get _saved => _opening.text.trim().isEmpty
       ? 0
       : ref.read(moneyFormatProvider).parse(_opening.text) ?? 0;
@@ -95,7 +116,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
     final name = _name.text.trim();
     final target = format.parse(_target.text)!;
     final date = _pace == _Pace.date ? _date : null;
-    final monthly = _pace == _Pace.monthly ? format.parse(_monthly.text) : null;
+    final monthly = _paceAmount;
     final repeat = _type == GoalType.yearly ? _repeat : null;
     await ref.read(settingsStoreProvider).setCurrency(format.currency);
     if (_view case final view?) {
@@ -118,9 +139,25 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
         date: date,
         monthly: monthly,
         repeatMonths: repeat,
+        // The 31st stays the 31st, also when it comes first in a short month.
+        dueDay: _isDateChosen ? null : widget.cost?.paidOn.day,
       );
+      if (widget.cost case final cost?) {
+        try {
+          await ref.read(suggestionActionsProvider).settleYearly(cost);
+        } on Object {
+          // The goal is there, and saving it again would make a second one.
+        }
+      }
     }
   }
+
+  /// What was chosen on the page of a goal to be ready before its date stays.
+  int? get _paceAmount => switch (_pace) {
+    _Pace.date => _view?.goal.date == null ? null : _view?.goal.monthly,
+    _Pace.monthly => ref.read(moneyFormatProvider).parse(_monthly.text),
+    _Pace.later => null,
+  };
 
   /// What it would take, before anything is saved.
   String? _effect(BuildContext context) {
@@ -129,7 +166,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
     final calendar = ref.read(calendarProvider).value;
     final target = format.parse(_target.text);
     if (target == null || calendar == null || _pace == _Pace.later) return null;
-    final monthly = _pace == _Pace.monthly ? format.parse(_monthly.text) : null;
+    final monthly = _paceAmount;
     if (_pace == _Pace.monthly && (monthly ?? 0) <= 0) return null;
     final goals = ref.read(goalsProvider(_period)).value;
     final data = ref.read(monthDataProvider(_period)).value;
@@ -147,18 +184,14 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
       monthly: monthly,
       setAsideNow: now,
     );
-    // Planned with all the others, so that this promises what the list will
-    // show. A new goal comes last.
-    final others = plannedGoals(goals);
-    final share = planGoals(
-      others.any((g) => g.id == id)
-          ? [for (final g in others) g.id == id ? planned : g]
-          : [...others, planned],
+    final share = shareIfPlanned(
+      planned,
+      goals,
       data,
       calendar,
       data.summary(_today),
       exponent: format.exponent,
-    ).shares.firstWhere((s) => s.id == id);
+    );
     final amount = format(share.needed);
     final reached = share.reachedIn;
     if ((data.goalAmount ?? 0) == 0) return texts.goalEffectAlone(amount);
@@ -176,7 +209,8 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
+    final styles = TextStyles.of(context);
+    final palette = Palette.of(context);
     final isLoaded =
         ref.watch(goalsProvider(_period)).hasValue &&
         ref.watch(monthDataProvider(_period)).hasValue;
@@ -186,132 +220,229 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
 
     return Form(
       key: _form,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            SheetTitle(_view == null ? texts.goalAdd : texts.goalEdit),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final type in GoalType.values)
-                  ChoiceChip(
-                    label: Text(goalTypeName(texts, type)),
-                    selected: type == _type,
-                    showCheckmark: false,
-                    onSelected: (_) => setState(() => _type = type),
+      child: SheetBody(
+        title: _view == null ? texts.goalAdd : texts.goalEdit,
+        button: MainButton(
+          texts.save,
+          onPressed: isSaving
+              ? null
+              : () {
+                  if (_form.currentState!.validate()) saveOnce(_save);
+                },
+        ),
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: hasLargeText(context) ? 8 : 0,
+            children: [
+              for (final type in GoalType.values)
+                ChoiceChip(
+                  avatar: LineIcon(
+                    goalIcon(type),
+                    size: 20,
+                    color: type == _type ? palette.onChosen : palette.link,
+                  ),
+                  label: Text(goalTypeName(texts, type)),
+                  selected: type == _type,
+                  showCheckmark: false,
+                  onSelected: (_) => setState(() => _type = type),
+                ),
+            ],
+          ),
+          TextFormField(
+            controller: _name,
+            maxLength: _longestName,
+            // Keyboards learn from what is typed.
+            enableIMEPersonalizedLearning: false,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(labelText: texts.name, counterText: ''),
+            validator: (text) =>
+                (text ?? '').trim().isEmpty ? texts.nameMissing : null,
+          ),
+          AmountField(
+            controller: _target,
+            format: format,
+            label: '${texts.goalTarget} (${format.currency})',
+            allowZero: false,
+            onChanged: (_) => setState(() {}),
+          ),
+          AmountField(
+            controller: _opening,
+            format: format,
+            label: texts.goalOpening,
+            isOptional: true,
+            onChanged: (_) => setState(() {}),
+          ),
+          if (_type == GoalType.yearly)
+            DropdownButtonFormField<int>(
+              initialValue: _repeat,
+              isExpanded: true,
+              style: styles.body,
+              icon: const LineIcon(AppIcon.down, size: 20),
+              decoration: InputDecoration(labelText: texts.goalRepeat),
+              items: [
+                for (final months in {3, 6, 12, 24, _repeat}.toList()..sort())
+                  DropdownMenuItem(
+                    value: months,
+                    child: Text(switch (months) {
+                      12 => texts.everyYear,
+                      24 => texts.everyTwoYears,
+                      _ => texts.everyMonths(months),
+                    }),
                   ),
               ],
+              onChanged: (months) => setState(() {
+                _repeat = months!;
+                if (!_isDateChosen) {
+                  _date = widget.cost!.next(_today, months: months);
+                }
+              }),
             ),
-            TextFormField(
-              controller: _name,
-              maxLength: 40,
-              // Keyboards learn from what is typed.
-              enableIMEPersonalizedLearning: false,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: texts.name,
-                counterText: '',
+          Padding(
+            padding: const EdgeInsets.only(top: 8, left: 2, right: 2),
+            child: Semantics(
+              header: true,
+              child: Text(texts.goalPace, style: styles.section),
+            ),
+          ),
+          RadioGroup<_Pace>(
+            groupValue: _pace,
+            onChanged: (pace) => setState(() => _pace = pace!),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: palette.field,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(Radii.tile)),
+                ),
               ),
-              validator: (text) =>
-                  (text ?? '').trim().isEmpty ? texts.nameMissing : null,
+              child: Material(
+                type: MaterialType.transparency,
+                child: Column(
+                  children: [
+                    for (final (pace, name) in [
+                      (_Pace.date, texts.goalByDate),
+                      (_Pace.monthly, texts.goalByMonth),
+                      (_Pace.later, texts.goalLater),
+                    ])
+                      RadioListTile(
+                        value: pace,
+                        visualDensity: const VisualDensity(vertical: -2),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                        ),
+                        horizontalTitleGap: 4,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.all(
+                            Radius.circular(Radii.tile),
+                          ),
+                        ),
+                        title: Text(name, style: styles.settingTitle),
+                      ),
+                  ],
+                ),
+              ),
             ),
+          ),
+          if (_pace == _Pace.date)
+            _DateField(
+              label: texts.goalDate,
+              day: _date,
+              firstYear: min(_today.year - 1, _date.year),
+              lastYear: _today.year + 50,
+              onChanged: (day) => setState(() {
+                _date = day;
+                _isDateChosen = true;
+              }),
+            ),
+          if (_pace == _Pace.monthly)
             AmountField(
-              controller: _target,
+              controller: _monthly,
               format: format,
-              label: '${texts.goalTarget} (${format.currency})',
+              label: '${texts.goalMonthly} (${format.currency})',
               allowZero: false,
               onChanged: (_) => setState(() {}),
             ),
-            AmountField(
-              controller: _opening,
-              format: format,
-              label: texts.goalOpening,
-              isOptional: true,
-              onChanged: (_) => setState(() {}),
-            ),
-            Text(texts.goalPace, style: styles.titleMedium),
-            RadioGroup<_Pace>(
-              groupValue: _pace,
-              onChanged: (pace) => setState(() => _pace = pace!),
-              child: Column(
-                children: [
-                  for (final (pace, name) in [
-                    (_Pace.date, texts.goalByDate),
-                    (_Pace.monthly, texts.goalByMonth),
-                    (_Pace.later, texts.goalLater),
-                  ])
-                    RadioListTile(
-                      value: pace,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(name, style: styles.bodyLarge),
-                    ),
-                ],
-              ),
-            ),
-            if (_pace == _Pace.date)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: () async {
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate: DateTime(_date.year, _date.month, _date.day),
-                      firstDate: DateTime(_today.year - 1),
-                      lastDate: DateTime(_today.year + 50),
-                    );
-                    if (picked != null && mounted) {
-                      setState(() => _date = Day.of(picked));
-                    }
-                  },
-                  icon: const Icon(Icons.calendar_today_outlined, size: 20),
-                  label: Text(fullDate(context, _date)),
+          if (effect != null)
+            Semantics(
+              liveRegion: true,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: palette.savingTile,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(Radii.key)),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(13, 12, 15, 12),
+                  child: Row(
+                    children: [
+                      LineIcon(
+                        AppIcon.flag,
+                        size: 22,
+                        color: palette.savingInk,
+                      ),
+                      const SizedBox(width: 11),
+                      Expanded(child: Text(effect, style: styles.body)),
+                    ],
+                  ),
                 ),
               ),
-            if (_pace == _Pace.monthly)
-              AmountField(
-                controller: _monthly,
-                format: format,
-                label: '${texts.goalMonthly} (${format.currency})',
-                allowZero: false,
-                onChanged: (_) => setState(() {}),
-              ),
-            if (_type == GoalType.yearly)
-              DropdownButtonFormField<int>(
-                initialValue: _repeat,
-                isExpanded: true,
-                style: Theme.of(context).textTheme.bodyLarge,
-                decoration: InputDecoration(labelText: texts.goalRepeat),
-                items: [
-                  for (final months in {3, 6, 12, 24, _repeat}.toList()..sort())
-                    DropdownMenuItem(
-                      value: months,
-                      child: Text(switch (months) {
-                        12 => texts.everyYear,
-                        24 => texts.everyTwoYears,
-                        _ => texts.everyMonths(months),
-                      }),
-                    ),
-                ],
-                onChanged: (months) => _repeat = months!,
-              ),
-            if (effect != null) Text(effect, style: styles.bodyLarge),
-            Text(texts.goalNoBank, style: styles.bodyMedium),
-            saveError,
-            FilledButton(
-              onPressed: isSaving
-                  ? null
-                  : () {
-                      if (_form.currentState!.validate()) saveOnce(_save);
-                    },
-              child: Text(texts.save),
             ),
-          ],
-        ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(texts.goalNoBank, style: styles.rowDetail),
+          ),
+          saveError,
+        ],
       ),
     );
   }
+}
+
+/// A day that looks like the other fields and opens the calendar.
+class _DateField extends StatelessWidget {
+  const _DateField({
+    required this.label,
+    required this.day,
+    required this.firstYear,
+    required this.lastYear,
+    required this.onChanged,
+  });
+
+  final String label;
+  final Day day;
+  final int firstYear;
+  final int lastYear;
+  final ValueChanged<Day> onChanged;
+
+  Future<void> _choose(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime(day.year, day.month, day.day),
+      firstDate: DateTime(firstYear),
+      lastDate: DateTime(lastYear),
+    );
+    if (picked != null && context.mounted) onChanged(Day.of(picked));
+  }
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      button: true,
+      child: InkWell(
+        onTap: () => _choose(context),
+        borderRadius: const BorderRadius.all(Radius.circular(Radii.field)),
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: label,
+            suffixIcon: const LineIcon(AppIcon.calendar, size: 22),
+          ),
+          child: Text(
+            fullDate(context, day),
+            style: TextStyles.of(context).body,
+          ),
+        ),
+      ),
+    ),
+  );
 }

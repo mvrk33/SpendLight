@@ -26,7 +26,8 @@ final class PlannedGoal {
   /// The day the money is needed.
   final Day? date;
 
-  /// A fixed amount a month, for goals without a date.
+  /// A fixed amount a month. With a [date] it is the least the goal asks for, so
+  /// that it can be ready early but never late.
   final int? monthly;
 
   /// Set aside this month, less what was taken out again. Zero when more was
@@ -41,6 +42,7 @@ final class GoalShare {
     required this.share,
     required this.suggested,
     required this.reachedIn,
+    this.missing = const [],
   });
 
   final String id;
@@ -57,6 +59,10 @@ final class GoalShare {
   /// The month in which it will be complete. Null when that is not in sight.
   final Period? reachedIn;
 
+  /// What is still missing at the end of this month and of each one after it,
+  /// up to nothing in [reachedIn]. Empty when that is not in sight.
+  final List<int> missing;
+
   bool get isShort => share < needed;
 }
 
@@ -65,8 +71,8 @@ final class GoalPlan {
 
   /// [goals] in order of importance. [amount] is for each month, and [most] is
   /// what this month can really spare. [free] is what is left of that after
-  /// everything set aside so far, so that no money is offered twice. Goals with a date ask for multiples of [step],
-  /// so that nobody has to set 1,666.67 aside.
+  /// everything set aside so far, so that no money is offered twice. Goals with a
+  /// date ask for multiples of [step], so that nobody has to set 1,666.67 aside.
   factory GoalPlan.of(
     List<PlannedGoal> goals, {
     required int amount,
@@ -86,6 +92,7 @@ final class GoalPlan {
 
     final missing = [for (final goal in goals) goal.missing];
     final reached = List<Period?>.filled(goals.length, null);
+    final rest = [for (final _ in goals) <int>[]];
     for (final (i, goal) in goals.indexed) {
       if (goal.missing - goal.setAsideNow <= 0) reached[i] = now;
     }
@@ -93,17 +100,17 @@ final class GoalPlan {
     int needIn(int goal, int index) {
       final PlannedGoal(:date, :monthly) = goals[goal];
       if (missing[goal] <= 0) return 0;
+      var need = monthly ?? 0;
       if (date != null) {
         // This month and every later one that starts by then.
         var left = 1;
         while (left < _longest && month(index + left).start <= date) {
           left++;
         }
-        final need = ceilDiv(ceilDiv(missing[goal], left), step) * step;
-        return need < missing[goal] ? need : missing[goal];
+        final inTime = ceilDiv(ceilDiv(missing[goal], left), step) * step;
+        if (inTime > need) need = inTime;
       }
-      if (monthly == null) return 0;
-      return monthly < missing[goal] ? monthly : missing[goal];
+      return need < missing[goal] ? need : missing[goal];
     }
 
     /// Gives every goal what it needs, from the top, until nothing is left.
@@ -128,6 +135,7 @@ final class GoalPlan {
     for (var i = 0; i < goals.length; i++) {
       final done = goals[i].setAsideNow;
       missing[i] -= done > first[i] ? done : first[i];
+      rest[i].add(missing[i] < 0 ? 0 : missing[i]);
       if (missing[i] <= 0) reached[i] ??= now;
     }
     for (var index = 1; index < _longest; index++) {
@@ -135,8 +143,10 @@ final class GoalPlan {
       final shares = shareOut(index, amount);
       if (shares.every((s) => s == 0)) break;
       for (var i = 0; i < goals.length; i++) {
+        if (missing[i] <= 0) continue;
         missing[i] -= shares[i];
-        if (missing[i] <= 0) reached[i] ??= month(index);
+        rest[i].add(missing[i]);
+        if (missing[i] <= 0) reached[i] = month(index);
       }
     }
 
@@ -146,12 +156,12 @@ final class GoalPlan {
     for (final (i, goal) in goals.indexed) {
       final done = goal.setAsideNow;
       total += done > first[i] ? done : first[i];
-      var rest = first[i] > done ? first[i] - done : 0;
+      var more = first[i] > done ? first[i] - done : 0;
       if (room != null) {
-        if (rest > room) rest = room;
-        room -= rest;
+        if (more > room) more = room;
+        room -= more;
       }
-      suggested.add(rest);
+      suggested.add(more);
     }
     return GoalPlan(
       [
@@ -162,6 +172,7 @@ final class GoalPlan {
             share: first[i],
             suggested: suggested[i],
             reachedIn: reached[i],
+            missing: reached[i] == null ? const [] : rest[i],
           ),
       ],
       unused: possible > total ? possible - total : 0,

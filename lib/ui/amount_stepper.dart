@@ -60,7 +60,11 @@ class AmountStepper extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 5,
             children: [
-              MoneyText(amount, style: styles.rateMoney),
+              // Smaller rather than on two lines, where it reads as two amounts.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: MoneyText(amount, style: styles.rateMoney),
+              ),
               if (unit case final unit?)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),

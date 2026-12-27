@@ -4,8 +4,12 @@ import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/ui/amount_stepper.dart';
+import 'package:spendlight/ui/big_amount.dart';
+import 'package:spendlight/ui/buttons.dart';
 import 'package:spendlight/ui/keypad.dart';
 
 import 'pump_app.dart';
@@ -55,6 +59,26 @@ void main() {
     target: 2000000,
     monthly: 500000,
   );
+
+  /// The large amount at the top of a page.
+  Finder bigAmount(String amount, {bool skipOffstage = true}) =>
+      find.widgetWithText(BigAmount, amount, skipOffstage: skipOffstage);
+
+  /// A link that says more to a screen reader than it shows.
+  Finder link(String label) =>
+      find.byWidgetPredicate((w) => w is LinkButton && w.label == label);
+
+  /// Opens the menu of a goal and taps [text] in it.
+  Future<void> choose(WidgetTester tester, String text) async {
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tapText(tester, text);
+  }
+
+  /// What a row says as a whole.
+  Finder said(String text) =>
+      find.bySemanticsLabel(RegExp(RegExp.escape(text)));
+
   Future<GoalView> view(String id) async => (await goals.one(id, april))!;
   Future<int> left() async =>
       (await ledger.month(april, calendar)).summary(testToday).left;
@@ -65,7 +89,7 @@ void main() {
     await tapText(tester, 'Choose an amount');
     await type(tester, 'Amount a month', '10,000');
     await tapText(tester, 'Save');
-    expect(find.text('₹10,000 a month for goals'), findsOneWidget);
+    expect(bigAmount('₹10,000'), findsOneWidget);
 
     await tapText(tester, 'Add goal');
     await type(tester, 'Name', 'Goa');
@@ -79,7 +103,10 @@ void main() {
     await tapText(tester, 'Save');
     expect(find.text('Goa'), findsOneWidget);
     expect(find.text('Ready in June 2027'), findsOneWidget);
-    expect(find.textContaining('Goals do not need ₹2,000'), findsOneWidget);
+    // What no goal needs stays free.
+    expect(find.text('Free'), findsOneWidget);
+    expect(find.text('₹2,000'), findsOneWidget);
+    expect(find.text('Leaves ₹52,000 to spend in April'), findsOneWidget);
     // A plan alone takes nothing from the month.
     expect(await left(), 6000000);
 
@@ -89,6 +116,7 @@ void main() {
     expect(await left(), 5200000);
     expect(find.text('₹8,000 of ₹24,000'), findsOneWidget);
     expect(find.text('Set aside ₹8,000'), findsNothing);
+    expect(find.text('₹8,000 set aside this month'), findsOneWidget);
 
     await tapText(tester, 'Undo');
     expect(await left(), 6000000);
@@ -97,25 +125,40 @@ void main() {
   testWidgets('when money is short the most important goal comes first', (
     tester,
   ) async {
+    final handle = tester.ensureSemantics();
     await trip();
     await phone();
     await goals.setMonthlyAmount(1200000, period: april);
     await open(tester);
     await tapText(tester, 'Plan');
-    expect(find.text('The monthly amount runs out here'), findsOneWidget);
-    expect(find.text('₹10,000 this month'), findsOneWidget);
-    expect(find.text('₹2,000 this month, but it needs ₹5,000'), findsOneWidget);
+    expect(find.text('The monthly amount ends at Phone'), findsOneWidget);
+    expect(said('₹10,000 this month'), findsWidgets);
+    expect(said('₹2,000 this month, but it needs ₹5,000'), findsWidgets);
 
     await tester.tap(find.byTooltip('Move Phone'));
     await tester.pumpAndSettle();
     await tapText(tester, 'Move up');
-    expect(find.text('₹5,000 this month'), findsOneWidget);
+    expect(said('₹5,000 this month'), findsWidgets);
+    expect(said('₹7,000 this month, but it needs ₹10,000'), findsWidgets);
     expect(
-      find.text('₹7,000 this month, but it needs ₹10,000'),
+      find.text('The monthly amount ends at Goa', skipOffstage: false),
       findsOneWidget,
     );
     await tapText(tester, 'Undo');
-    expect(find.text('₹10,000 this month'), findsOneWidget);
+    expect(said('₹10,000 this month'), findsWidgets);
+
+    // The same by dragging.
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byTooltip('Move Phone')),
+    );
+    for (var i = 0; i < 8; i++) {
+      await finger.moveBy(const Offset(0, -20));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(said('₹7,000 this month, but it needs ₹10,000'), findsWidgets);
+    handle.dispose();
   });
 
   testWidgets('the Month screen offers to set aside, and to take back', (
@@ -196,7 +239,7 @@ void main() {
     await tapText(tester, 'Plan');
     await tapText(tester, 'Goa');
     expect(find.text('History'), findsOneWidget);
-    await tapText(tester, 'End this goal');
+    await choose(tester, 'End this goal');
     await tapText(tester, 'To Phone');
     expect((await view(id)).goal.state, GoalState.done);
     expect((await view(other)).balance, 700000);
@@ -296,7 +339,8 @@ void main() {
     await tapText(tester, 'Save');
     expect(find.text('₹20,000 of ₹15,000'), findsOneWidget);
     // Savings and the monthly amount for goals are one number.
-    expect(find.text('₹12,000 a month for goals'), findsOneWidget);
+    expect(find.text('₹0 of ₹12,000'), findsOneWidget);
+    expect(bigAmount('₹12,000', skipOffstage: false), findsOneWidget);
     expect(await left(), 4000000);
 
     await tapText(tester, 'Limit a category');
@@ -367,20 +411,22 @@ void main() {
       }
 
       for (final button in [
-        'Change',
-        'Add goal',
-        'Change limits',
-        'Limit a category',
+        link('Change: For goals each month'),
+        find.text('Add goal'),
+        link('Change limits'),
+        find.text('Limit a category'),
       ]) {
-        await tapText(tester, button);
+        await reachAndTap(tester, button);
         await expectAccessible(tester);
         await close();
       }
       await tapText(tester, 'Goa');
       await expectAccessible(tester);
-      await tapText(tester, 'Take money out');
+      await tapText(tester, 'Take out');
       await expectAccessible(tester);
       await close();
+      await reachAndTap(tester, find.byTooltip('More'));
+      await expectAccessible(tester);
       await tapText(tester, 'End this goal');
       await expectAccessible(tester);
       handle.dispose();
@@ -402,10 +448,15 @@ void main() {
       findsOneWidget,
     );
     await tapText(tester, 'Save');
+    expect(find.text('Needs ₹8,000 a month'), findsOneWidget);
+    expect(find.textContaining('Ready in'), findsNothing);
+    await tapText(tester, 'Goa');
     expect(
       find.text('Needs ₹8,000 a month, but no money is planned for it yet'),
       findsOneWidget,
     );
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
     await tapText(tester, 'Choose an amount');
     await tapText(tester, 'What your goals need, ₹8,000');
     await tapText(tester, 'Save');
@@ -629,8 +680,7 @@ void main() {
     const text = 'At this pace it takes more than 50 years.';
     expect(find.text(text), findsOneWidget);
     await tapText(tester, 'House');
-    await tester.tap(find.byTooltip('Edit goal'));
-    await tester.pumpAndSettle();
+    await choose(tester, 'Edit goal');
     expect(find.text(text), findsNWidgets(2));
   });
 
@@ -709,4 +759,214 @@ void main() {
     expect(find.text('Bring it into April'), findsOneWidget);
     expect(find.text('Put it into Goa'), findsNothing);
   });
+
+  testWidgets('another amount a month is tried out before it is saved', (
+    tester,
+  ) async {
+    // 24,000 in three months.
+    final id = await trip(target: 2400000);
+    await goals.setMonthlyAmount(2000000, period: april);
+    await open(tester);
+    await tapText(tester, 'Plan');
+    await tapText(tester, 'Goa');
+    Future<void> press(String tip) => reachAndTap(tester, find.byTooltip(tip));
+    Finder pace(String amount) => find.descendant(
+      of: find.byType(AmountStepper),
+      matching: find.text(amount),
+    );
+    expect(pace('₹8,000'), findsOneWidget);
+    expect(find.text('Ready in June 2027'), findsOneWidget);
+    // Any less would be too late.
+    await press('Less each month');
+    expect(pace('₹8,000'), findsOneWidget);
+
+    for (var i = 0; i < 6; i++) {
+      await press('More each month');
+    }
+    expect(pace('₹12,000'), findsOneWidget);
+    expect(find.text('Ready in May 2027'), findsOneWidget);
+    expect((await view(id)).goal.monthly, isNull);
+    await tapText(tester, 'Cancel');
+    expect(pace('₹8,000'), findsOneWidget);
+
+    await press('More each month');
+    await tapText(tester, 'Save');
+    var goal = (await view(id)).goal;
+    expect((goal.monthly, goal.date), (850000, Day(2027, 6, 20)));
+    expect(find.text('Set aside ₹8,500'), findsOneWidget);
+    await tapText(tester, 'Undo');
+    goal = (await view(id)).goal;
+    expect((goal.monthly, goal.date), (null, Day(2027, 6, 20)));
+  });
+
+  testWidgets('changing the name of a goal keeps its faster pace', (
+    tester,
+  ) async {
+    final id = await goals.add(
+      name: 'Goa',
+      type: GoalType.trip,
+      target: 2400000,
+      date: Day(2027, 6, 20),
+      monthly: 1200000,
+    );
+    await open(tester);
+    await tapText(tester, 'Plan');
+    await tapText(tester, 'Goa');
+    await choose(tester, 'Edit goal');
+    await type(tester, 'Name', 'Goa in June');
+    await tapText(tester, 'Save');
+    final goal = (await view(id)).goal;
+    expect((goal.name, goal.monthly), ('Goa in June', 1200000));
+    expect(goal.date, Day(2027, 6, 20));
+  });
+
+  testWidgets('money set aside is taken out of the history after asking', (
+    tester,
+  ) async {
+    final id = await trip();
+    await goals.setAside({id: 700000}, period: april, day: testToday);
+    await open(tester);
+    await tapText(tester, 'Plan');
+    await tapText(tester, 'Goa');
+    await tapText(tester, '+₹7,000');
+    await tapText(tester, 'Close');
+    expect((await view(id)).balance, 700000);
+    await tapText(tester, '+₹7,000');
+    await tapText(tester, 'Delete');
+    expect((await view(id)).balance, 0);
+    await tapText(tester, 'Undo');
+    expect((await view(id)).balance, 700000);
+  });
+
+  testWidgets('a paused goal waits until it is resumed', (tester) async {
+    final id = await trip();
+    await goals.setMonthlyAmount(1000000, period: april);
+    await open(tester);
+    await tapText(tester, 'Plan');
+    await tapText(tester, 'Goa');
+    await choose(tester, 'Pause this goal');
+    expect((await view(id)).goal.state, GoalState.paused);
+    expect(find.text('No money is planned for it.'), findsOneWidget);
+    expect(find.byType(AmountStepper), findsNothing);
+    await tapText(tester, 'Resume this goal');
+    expect((await view(id)).goal.state, GoalState.active);
+    expect(find.byType(AmountStepper), findsOneWidget);
+  });
+
+  testWidgets('finished goals are folded away', (tester) async {
+    final id = await trip(opening: 3000000);
+    await goals.setState(id, GoalState.done);
+    await open(tester);
+    await tapText(tester, 'Plan');
+    expect(find.text('Goa'), findsNothing);
+    await tapText(tester, '1 finished goal');
+    await tapText(tester, 'Goa');
+    expect(find.byType(AmountStepper), findsNothing);
+    await tapText(tester, 'Take out the remaining ₹30,000');
+    expect((await view(id)).balance, 0);
+  });
+
+  group('a yearly cost', () {
+    setUp(
+      () => ledger.addEntry(
+        amount: 1420000,
+        day: Day(2026, 5, 31),
+        calendar: calendar,
+        categoryId: 'builtin-transport',
+        note: 'Car insurance',
+      ),
+    );
+
+    testWidgets('becomes a goal only when that is saved', (tester) async {
+      await open(tester);
+      await tapText(tester, 'Plan');
+      await tapText(tester, 'Save for it');
+      expect(find.text('Car insurance'), findsOneWidget);
+      expect(find.text('14200'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(await goals.all(april), isEmpty);
+      expect(find.text('Save for it'), findsOneWidget);
+
+      await tapText(tester, 'Save for it');
+      await reachAndTap(tester, find.text('Every year'));
+      await tapText(tester, 'Every 6 months');
+      // Half a year after it was paid has gone by, so it is a whole one.
+      expect(find.text('May 31, 2027'), findsOneWidget);
+      await tapText(tester, 'Save');
+      final goal = (await goals.all(april)).single.goal;
+      expect(
+        (goal.name, goal.type, goal.target, goal.date),
+        ('Car insurance', GoalType.yearly, 1420000, Day(2027, 5, 31)),
+      );
+      expect((goal.repeatMonths, goal.dueDay), (6, 31));
+      expect(find.text('Save for it'), findsNothing);
+    });
+
+    testWidgets('moves its date with how often it comes', (tester) async {
+      await open(tester);
+      await tapText(tester, 'Plan');
+      await tapText(tester, 'Save for it');
+      await reachAndTap(tester, find.text('Every year'));
+      await tapText(tester, 'Every 2 years');
+      expect(find.text('May 31, 2028'), findsOneWidget);
+    });
+
+    testWidgets('is not asked about again after a No, or at all', (
+      tester,
+    ) async {
+      await open(tester);
+      await tapText(tester, 'Plan');
+      await tapText(tester, 'Stop these');
+      expect(find.text('Coming up'), findsNothing);
+      await tapText(tester, 'Undo');
+      expect(find.text('Coming up'), findsOneWidget);
+      await tapText(tester, 'Not this year');
+      expect(find.text('Coming up'), findsNothing);
+      expect(await goals.all(april), isEmpty);
+    });
+  });
+
+  testWidgets('hidden amounts stay hidden on the plan and in a goal', (
+    tester,
+  ) async {
+    final id = await trip(opening: 600000);
+    await phone();
+    await goals.setMonthlyAmount(1200000, period: april);
+    await goals.setAside({id: 123400}, period: april, day: testToday);
+    await SettingsStore(db).setHideAmounts(true);
+    await open(tester);
+    await tapText(tester, 'Plan');
+    expect(find.textContaining('₹'), findsNothing);
+    await tapText(tester, 'Goa');
+    expect(find.textContaining('₹'), findsNothing);
+  });
+
+  for (final (name, size) in [
+    ('a small phone', const Size(840, 1680)),
+    ('landscape', const Size(1890, 945)),
+    ('a tablet', const Size(2890, 2100)),
+  ]) {
+    testWidgets('long names and large amounts fit on $name', (tester) async {
+      for (final date in [null, Day(2027, 8, 10)]) {
+        await goals.add(
+          name: 'A house with a garden for the family',
+          type: GoalType.want,
+          target: 1234567890,
+          opening: 123456789,
+          date: date,
+          monthly: date == null ? 12345678 : null,
+        );
+      }
+      await goals.setMonthlyAmount(123456789, period: april);
+      await pumpApp(tester, DatabaseOpened(db, isNew: false), size: size);
+      await tapText(tester, 'Plan');
+      await reachAndTap(
+        tester,
+        find.text('A house with a garden for the family').first,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AmountStepper, skipOffstage: false), findsOneWidget);
+    });
+  }
 }

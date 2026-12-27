@@ -14,6 +14,7 @@ class MoveHandle extends StatelessWidget {
     required this.onMove,
     required this.name,
     this.isSaid = false,
+    this.isOne = false,
     super.key,
   });
 
@@ -27,37 +28,36 @@ class MoveHandle extends StatelessWidget {
   /// Says where it went, on pages that do not show it in words.
   final bool isSaid;
 
+  /// One grip for both, for rows with little room: a tap opens the menu.
+  final bool isOne;
+
   @override
   Widget build(BuildContext context) {
-    final texts = Texts.of(context);
     if (count < 2) return const SizedBox.shrink();
+    if (isOne) {
+      // A long press must not show the name, because that ends a drag before it
+      // has begun.
+      return TooltipTheme(
+        data: const TooltipThemeData(triggerMode: TooltipTriggerMode.manual),
+        child: ReorderableDragStartListener(
+          index: index,
+          child: _menu(
+            context,
+            LineIcon(
+              AppIcon.grip,
+              size: 20,
+              stroke: 2.6,
+              color: Palette.of(context).quiet,
+            ),
+          ),
+        ),
+      );
+    }
     final ink = Palette.of(context).ink;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        PopupMenuButton<int>(
-          icon: LineIcon(AppIcon.more, color: ink),
-          tooltip: texts.moveItem(name),
-          onSelected: (to) {
-            onMove(index, to);
-            if (!isSaid) return;
-            SemanticsService.sendAnnouncement(
-              View.of(context),
-              texts.movedTo(name, to + 1, count),
-              Directionality.of(context),
-            );
-          },
-          itemBuilder: (context) => [
-            if (index > 0) ...[
-              PopupMenuItem(value: 0, child: Text(texts.moveTop)),
-              PopupMenuItem(value: index - 1, child: Text(texts.moveUp)),
-            ],
-            if (index < count - 1) ...[
-              PopupMenuItem(value: index + 1, child: Text(texts.moveDown)),
-              PopupMenuItem(value: count - 1, child: Text(texts.moveBottom)),
-            ],
-          ],
-        ),
+        _menu(context, LineIcon(AppIcon.more, color: ink)),
         ExcludeSemantics(
           child: ReorderableDragStartListener(
             index: index,
@@ -67,6 +67,33 @@ class MoveHandle extends StatelessWidget {
             ),
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _menu(BuildContext context, Widget icon) {
+    final texts = Texts.of(context);
+    return PopupMenuButton<int>(
+      icon: icon,
+      tooltip: texts.moveItem(name),
+      onSelected: (to) {
+        onMove(index, to);
+        if (!isSaid) return;
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          texts.movedTo(name, to + 1, count),
+          Directionality.of(context),
+        );
+      },
+      itemBuilder: (context) => [
+        if (index > 0) ...[
+          PopupMenuItem(value: 0, child: Text(texts.moveTop)),
+          PopupMenuItem(value: index - 1, child: Text(texts.moveUp)),
+        ],
+        if (index < count - 1) ...[
+          PopupMenuItem(value: index + 1, child: Text(texts.moveDown)),
+          PopupMenuItem(value: count - 1, child: Text(texts.moveBottom)),
+        ],
       ],
     );
   }

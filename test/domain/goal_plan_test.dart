@@ -170,4 +170,29 @@ void main() {
     // Nothing of the monthly amount is left over either.
     expect(of(free: 1000).unused, 0);
   });
+
+  test('a goal with a date and an amount is early, and never late', () {
+    final june = Day(2027, 6, 30);
+    GoalShare of(int monthly) => plan([
+      goal('a', 12000, date: june, monthly: monthly),
+    ], 10000).shares.single;
+    // 2,000 a month is enough until June.
+    expect((of(4000).needed, of(4000).reachedIn!.id), (4000, '2027-03'));
+    expect((of(500).needed, of(500).reachedIn!.id), (2000, '2027-06'));
+    expect(of(50000).needed, 12000);
+  });
+
+  test('says how much is missing after each month', () {
+    final [first, second, idea] = plan([
+      goal('a', 6000, monthly: 3000),
+      goal('b', 5000, monthly: 3000),
+      goal('c', 5000),
+    ], 4000).shares;
+    expect(first.missing, [3000, 0]);
+    expect(second.missing, [4000, 3000, 0]);
+    expect(idea.missing, isEmpty);
+    // More than planned was set aside this month already.
+    final share = plan([goal('a', 6000, monthly: 3000, now: 5000)], 4000);
+    expect(share.shares.single.missing, [1000, 0]);
+  });
 }

@@ -40,10 +40,8 @@ class MainButton extends StatelessWidget {
     final size = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(64, height)),
       padding: WidgetStatePropertyAll(
-        EdgeInsets.symmetric(
-          horizontal: kind == MainButtonKind.outline ? 16 : 24,
-          vertical: 8,
-        ),
+        // Little, so that two of them fit beside each other on a small phone.
+        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
     );
     final label = Text(text, textAlign: TextAlign.center);

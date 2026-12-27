@@ -232,7 +232,9 @@ void main() {
       await tester.tap(find.text('Goa trip'));
       await tester.pumpAndSettle();
       await shoot('14-goal');
-      await tester.tap(find.byTooltip('Edit goal'));
+      await tester.tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit goal'));
       await tester.pumpAndSettle();
       await shoot('15-goal-edit');
       await tester.tap(find.byTooltip('Close'));

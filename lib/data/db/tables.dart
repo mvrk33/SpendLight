@@ -233,7 +233,8 @@ class Goals extends Table with Tracked {
       .withDefault(const Constant(0))
       .check(opening.isBiggerOrEqualValue(0))();
 
-  /// When the money is needed. A goal has a date, a monthly amount or neither.
+  /// When the money is needed. A goal can have a date, a monthly amount, both or
+  /// neither. With both, [monthly] is the least it gets.
   TextColumn get date => text().map(const DayConverter()).nullable()();
 
   /// The day of the month [date] was first set to. A repeat due on the 31st

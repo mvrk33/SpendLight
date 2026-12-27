@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/layout_prefs.dart';
 import '../domain/models.dart';
+import '../domain/yearly_costs.dart';
 import '../features/activity/activity_screen.dart';
 import '../features/bills/bill_sheet.dart';
 import '../features/bills/bills_screen.dart';
@@ -66,7 +67,14 @@ GoRouter createRouter() => GoRouter(
         // All of them always exist, and the bar shows the chosen ones. Nothing
         // links to these paths but the bar: go_router cannot open the same one
         // twice.
-        _branch('/tab/plan', const PlanScreen()),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/tab/plan',
+              builder: (context, state) => const PlanScreen(),
+            ),
+          ],
+        ),
         _branch('/tab/insights', const InsightsScreen()),
         _branch('/tab/bills', const BillsScreen()),
         _branch('/tab/activity', const ActivityScreen()),
@@ -74,7 +82,11 @@ GoRouter createRouter() => GoRouter(
     ),
     _page('/settings', (_) => const SettingsScreen()),
     // The same pages with a back button, for links from anywhere.
-    _page('/plan', (_) => const PlanScreen()),
+    GoRoute(
+      path: '/plan',
+      pageBuilder: (context, state) =>
+          AppPage(key: state.pageKey, child: const PlanScreen()),
+    ),
     _page('/insights', (_) => const InsightsScreen()),
     _page('/bills', (_) => const BillsScreen()),
     _page('/activity', (_) => const ActivityScreen()),
@@ -112,14 +124,32 @@ GoRouter createRouter() => GoRouter(
     _sheet('/categories/new', (_) => const CategorySheet()),
     _sheet('/categories/item/:id', (id) => CategorySheet(categoryId: id)),
     _page('/new-month', (_) => const NewMonthScreen()),
-    _sheet('/goals/new', (_) => const GoalSheet()),
+    GoRoute(
+      path: '/goals/new',
+      pageBuilder: (context, state) => SheetPage(
+        key: state.pageKey,
+        child: GoalSheet(
+          // A cost that comes once a year, to save for.
+          cost: switch (state.extra) {
+            final YearlyCost cost => cost,
+            _ => null,
+          },
+        ),
+      ),
+    ),
     _sheet('/goals/amount', (_) => const GoalAmountSheet()),
     _sheet('/goals/set-aside', (_) => const SetAsideSheet()),
     _sheet(
       '/goals/take',
       (_) => const GoalMoveSheet(goalId: null, kind: GoalMoveKind.takeOut),
     ),
-    _page('/goals/item/:id', (id) => GoalScreen(goalId: id!)),
+    GoRoute(
+      path: '/goals/item/:id',
+      pageBuilder: (context, state) => AppPage(
+        key: state.pageKey,
+        child: GoalScreen(goalId: state.pathParameters['id']!),
+      ),
+    ),
     _sheet('/goals/item/:id/edit', (id) => GoalSheet(goalId: id)),
     _sheet('/goals/item/:id/end', (id) => EndGoalSheet(goalId: id!)),
     _sheet(

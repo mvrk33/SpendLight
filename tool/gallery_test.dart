@@ -781,7 +781,7 @@ Widget _goal() => GoalPage(
           steps: goalSteps(
             saved: 600000,
             target: 2400000,
-            monthly: 360000,
+            missing: const [1440000, 1080000, 720000, 360000, 0],
             first: sampleApril,
             calendar: MonthCalendar(const StartDay(1)),
           ),

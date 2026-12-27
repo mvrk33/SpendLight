@@ -8,22 +8,26 @@ import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
 import '../../state/providers.dart';
+import '../../ui/big_amount.dart';
+import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
 import '../../ui/dates.dart';
-import '../../ui/goal_look.dart';
+import '../../ui/goal_art.dart';
+import '../../ui/goal_scene.dart';
+import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
-import '../../ui/limit_bar.dart';
+import '../../ui/list_row.dart';
+import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
-import '../../ui/sheet.dart';
 import '../../ui/money_tint.dart';
-import 'goal_tile.dart';
+import '../../ui/sheet.dart';
+import '../../ui/text_styles.dart';
+import 'goal_history.dart';
+import 'goal_pace.dart';
 
-final _historyProvider = StreamProvider.autoDispose
-    .family<List<GoalEvent>, String>(
-      (ref, id) => ref.watch(goalStoreProvider).watchHistory(id),
-    );
-
-/// One goal: how far it is, and everything that can be done with it.
+/// One goal: how far it is, what it gets each month, and everything that can be
+/// done with it.
 class GoalScreen extends ConsumerWidget {
   const GoalScreen({required this.goalId, super.key});
 
@@ -90,27 +94,77 @@ class GoalScreen extends ConsumerWidget {
     if (context.mounted) context.pushReplacement('/goals/item/${next.id}');
   }
 
+  /// Asks first where the money goes, if there is any.
+  Future<void> _end(BuildContext context, WidgetRef ref, GoalView view) async {
+    if (view.balance > 0) {
+      await context.push('/goals/item/$goalId/end');
+      return;
+    }
+    final texts = Texts.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final store = ref.read(goalStoreProvider);
+    final isGone = await store.deleteIfUnused(goalId);
+    if (!isGone) await store.setState(goalId, GoalState.done);
+    showUndo(
+      messenger,
+      texts,
+      texts.goalEnded(view.goal.name),
+      () => isGone
+          ? store.restore(goalId)
+          : store.setState(goalId, view.goal.state),
+    );
+    if (context.mounted) Navigator.pop(context);
+  }
+
+  Future<void> _free(
+    BuildContext context,
+    WidgetRef ref,
+    GoalView view,
+    Period period,
+    Day today,
+  ) async {
+    final texts = Texts.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final store = ref.read(goalStoreProvider);
+    final id = await store.addMove(
+      goalId,
+      kind: GoalMoveKind.takeOut,
+      amount: view.balance,
+      period: period,
+      day: today,
+    );
+    showUndo(
+      messenger,
+      texts,
+      texts.goalMoneyFreed,
+      () => store.removeMoves([id]),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
     final period = ref.watch(currentPeriodProvider);
     final today = ref.watch(todayProvider);
     final format = ref.watch(moneyFormatProvider);
-    final view = ref
-        .watch(goalsProvider(period))
-        .value
-        ?.where((g) => g.goal.id == goalId)
-        .firstOrNull;
+    final goals = ref.watch(goalsProvider(period));
+    final view = goals.value?.where((g) => g.goal.id == goalId).firstOrNull;
     if (view == null) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: ref.watch(goalsProvider(period)).hasValue
-            ? Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(texts.goalGone, style: styles.bodyLarge),
-              )
-            : null,
+      return HeroPage(
+        title: texts.goalsTitle,
+        slivers: [
+          if (goals.hasValue)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(28, 28, 28, 0),
+                child: Text(
+                  texts.goalGone,
+                  textAlign: TextAlign.center,
+                  style: TextStyles.of(context).bodySoft,
+                ),
+              ),
+            ),
+        ],
       );
     }
     final share = ref
@@ -118,8 +172,6 @@ class GoalScreen extends ConsumerWidget {
         ?.shares
         .where((s) => s.id == goalId)
         .firstOrNull;
-    final history = ref.watch(_historyProvider(goalId)).value ?? const [];
-    final store = ref.read(goalStoreProvider);
     final goal = view.goal;
     final isDone = goal.state == GoalState.done;
     final date = goal.date;
@@ -129,244 +181,232 @@ class GoalScreen extends ConsumerWidget {
         // Paid, or its day has gone by.
         ((view.missing == 0 && view.spent > view.reserved) ||
             (date != null && date < today));
+    final suggested = share?.suggested ?? 0;
+    // Two large buttons would cover half of a small phone.
+    final isLarge = hasLargeText(context);
 
-    Future<void> undoable(
-      Future<List<String>> Function() action,
-      String message,
-    ) async {
-      final messenger = ScaffoldMessenger.of(context);
-      final ids = await action();
-      showUndo(messenger, texts, message, () => store.removeMoves(ids));
-    }
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(goal.name),
-        actions: [
-          IconButton(
-            onPressed: () => context.push('/goals/item/$goalId/edit'),
-            icon: const Icon(Icons.edit_outlined),
-            tooltip: texts.goalEdit,
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  spacing: 8,
-                  children: [
-                    LineIcon(goalIcon(goal.type), size: 20),
-                    Flexible(
-                      child: Text(
-                        goalTypeName(texts, goal.type),
-                        style: styles.bodyMedium,
-                      ),
-                    ),
-                  ],
-                ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: MoneyText(
-                    format(view.balance),
-                    style: styles.headlineSmall!.copyWith(
-                      fontSize: 36,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-                Text(texts.goalInIt, style: styles.bodyMedium),
-                const SizedBox(height: 12),
-                PatternBar(
-                  tint: MoneyTint.saving,
-                  share: format.isHidden ? 0 : view.saved / goal.target,
-                ),
-                const SizedBox(height: 8),
-                MoneyText(
-                  texts.ofAmount(format(view.saved), format(goal.target)),
-                  style: styles.bodyLarge,
-                ),
-                if (view.spent != view.reserved)
-                  MoneyText(
-                    texts.goalSpent(format(view.spent - view.reserved)),
-                    style: styles.bodyLarge,
-                  ),
-                if (view.reserved > 0)
-                  MoneyText(
-                    texts.goalReserved(format(view.reserved)),
-                    style: styles.bodyLarge,
-                  ),
-                Text(
-                  goalSentence(context, view, share, format),
-                  style: styles.bodyLarge,
-                ),
-                const SizedBox(height: 8),
-                Text(texts.goalNoBank, style: styles.bodyMedium),
-              ],
+    return GoalPage(
+      title: goal.name,
+      art: goalArt(goal.type, goal.name),
+      saved: view.saved,
+      target: goal.target,
+      format: format,
+      actions: [
+        _Menu(
+          isDone: isDone,
+          isPaused: goal.state != GoalState.active,
+          onEdit: () => context.push('/goals/item/$goalId/edit'),
+          onPause: () => ref
+              .read(goalStoreProvider)
+              .setState(
+                goalId,
+                goal.state == GoalState.active
+                    ? GoalState.paused
+                    : GoalState.active,
+              ),
+          onEnd: () => _end(context, ref, view),
+        ),
+      ],
+      amounts: _Amounts(view: view, format: format),
+      card: GoalPace(view: view, share: share, period: period),
+      footer: isDone
+          ? view.balance <= 0
+                ? null
+                : MainButton(
+                    texts.goalFree(format(view.balance)),
+                    height: 56,
+                    onPressed: () => _free(context, ref, view, period, today),
+                  )
+          : _Buttons(
+              canTake: view.balance > 0 && !isLarge,
+              add: suggested > 0
+                  ? texts.setAsideAmount(format(suggested))
+                  : texts.goalAddMoney,
+              onAdd: () => context.push('/goals/item/$goalId/add'),
+              onTake: () => context.push('/goals/item/$goalId/take'),
             ),
-          ),
-          if (canRepeat)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: FilledButton(
-                onPressed: () => _startNext(context, ref, view, period, today),
-                child: Text(texts.goalNext),
+      slivers: [
+        if (isLarge && !isDone && view.balance > 0)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+              child: MainButton(
+                texts.goalTakeOutShort,
+                kind: MainButtonKind.outline,
+                onPressed: () => context.push('/goals/item/$goalId/take'),
               ),
             ),
-          if (!isDone)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Wrap(
-                spacing: 8,
+          ),
+        if (canRepeat)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: GroupedList(
                 children: [
-                  FilledButton(
-                    onPressed: () => context.push('/goals/item/$goalId/add'),
-                    child: Text(texts.goalAddMoney),
-                  ),
-                  if (view.balance > 0)
-                    TextButton(
-                      onPressed: () => context.push('/goals/item/$goalId/take'),
-                      child: Text(texts.goalTakeOut),
+                  ListRow(
+                    leading: const IconTile(
+                      AppIcon.repeat,
+                      tint: MoneyTint.saving,
                     ),
+                    title: texts.goalNext,
+                    details: switch (GoalStore.nextDate(goal, today)) {
+                      final next? => texts.goalNextFor(fullDate(context, next)),
+                      null => null,
+                    },
+                    trailing: const RowArrow(),
+                    onTap: () => _startNext(context, ref, view, period, today),
+                  ),
                 ],
               ),
             ),
-          const Divider(height: 24),
-          ListTile(
-            onTap: () => store.setState(
-              goalId,
-              goal.state == GoalState.active
-                  ? GoalState.paused
-                  : GoalState.active,
-            ),
-            title: Text(
-              goal.state == GoalState.active
-                  ? texts.goalPause
-                  : texts.goalResume,
-              style: styles.bodyLarge,
+          ),
+        if (view.spent != 0)
+          SliverToBoxAdapter(
+            child: _Spent(view: view, format: format),
+          ),
+        GoalHistory(goalId: goalId),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(28, 18, 28, 0),
+            child: Text(
+              texts.goalNoBank,
+              textAlign: TextAlign.center,
+              style: TextStyles.of(context).rowDetail,
             ),
           ),
-          if (!isDone)
-            ListTile(
-              onTap: () async {
-                if (view.balance > 0) {
-                  await context.push('/goals/item/$goalId/end');
-                  return;
-                }
-                final messenger = ScaffoldMessenger.of(context);
-                final isGone = await store.deleteIfUnused(goalId);
-                if (!isGone) await store.setState(goalId, GoalState.done);
-                showUndo(
-                  messenger,
-                  texts,
-                  texts.goalEnded(goal.name),
-                  () => isGone
-                      ? store.restore(goalId)
-                      : store.setState(goalId, goal.state),
-                );
-                if (context.mounted) Navigator.pop(context);
-              },
-              title: Text(texts.goalEnd, style: styles.bodyLarge),
+        ),
+      ],
+    );
+  }
+}
+
+class _Amounts extends StatelessWidget {
+  const _Amounts({required this.view, required this.format});
+
+  final GoalView view;
+  final MoneyFormat format;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final styles = TextStyles.of(context);
+    final target = format(view.goal.target);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(texts.goalSoFar, style: styles.label),
+        BigAmount(view.saved, format: format, style: styles.goalMoney),
+        MoneyText(
+          texts.goalOf(target),
+          strong: [target],
+          style: styles.body.copyWith(fontSize: 17),
+        ),
+      ],
+    );
+  }
+}
+
+class _Menu extends StatelessWidget {
+  const _Menu({
+    required this.isDone,
+    required this.isPaused,
+    required this.onEdit,
+    required this.onPause,
+    required this.onEnd,
+  });
+
+  final bool isDone;
+  final bool isPaused;
+  final VoidCallback onEdit;
+  final VoidCallback onPause;
+  final VoidCallback onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    return PopupMenuButton<VoidCallback>(
+      icon: const LineIcon(AppIcon.more),
+      tooltip: texts.more,
+      position: PopupMenuPosition.under,
+      onSelected: (action) => action(),
+      itemBuilder: (context) => [
+        PopupMenuItem(value: onEdit, child: Text(texts.goalEdit)),
+        PopupMenuItem(
+          value: onPause,
+          child: Text(isPaused ? texts.goalResume : texts.goalPause),
+        ),
+        if (!isDone) PopupMenuItem(value: onEnd, child: Text(texts.goalEnd)),
+      ],
+    );
+  }
+}
+
+class _Buttons extends StatelessWidget {
+  const _Buttons({
+    required this.canTake,
+    required this.add,
+    required this.onAdd,
+    required this.onTake,
+  });
+
+  final bool canTake;
+  final String add;
+  final VoidCallback onAdd;
+  final VoidCallback onTake;
+
+  @override
+  Widget build(BuildContext context) {
+    final main = MainButton(
+      add,
+      kind: MainButtonKind.setAside,
+      height: 56,
+      onPressed: onAdd,
+    );
+    return !canTake
+        ? main
+        : TwoButtons(
+            other: MainButton(
+              Texts.of(context).goalTakeOutShort,
+              kind: MainButtonKind.outline,
+              height: 56,
+              onPressed: onTake,
             ),
-          if (history.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(texts.goalHistory, style: styles.titleMedium),
+            main: main,
+          );
+  }
+}
+
+/// Once something was paid from it, what is in it differs from what was set
+/// aside.
+class _Spent extends StatelessWidget {
+  const _Spent({required this.view, required this.format});
+
+  final GoalView view;
+  final MoneyFormat format;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: GroupedList(
+        children: [
+          ListRow(
+            leading: const IconTile(AppIcon.wallet, tint: MoneyTint.saving),
+            title: texts.goalInIt,
+            amount: format(view.balance),
+          ),
+          if (view.spent != view.reserved)
+            ListRow(
+              leading: const IconTile(AppIcon.bag),
+              title: texts.goalSpentOn,
+              amount: format(view.spent - view.reserved),
             ),
-            for (final event in history)
-              Builder(
-                builder: (context) {
-                  final placed = placeAmount(
-                    context,
-                    subtitle: Text(
-                      event.kind == GoalEventKind.openBill
-                          ? texts.goalStillToPay(fullDate(context, event.day))
-                          : fullDate(context, event.day),
-                      style: styles.labelMedium,
-                    ),
-                    amount: MoneyText(
-                      event.isIn
-                          ? '+${format(event.amount)}'
-                          : format(-event.amount),
-                      style: styles.bodyLarge,
-                    ),
-                  );
-                  return ListTile(
-                    onTap: event.kind == GoalEventKind.expense
-                        ? () => context.push('/entry/${event.id}')
-                        : null,
-                    title: Text(switch (event.kind) {
-                      GoalEventKind.setAside => texts.goalSetAside,
-                      GoalEventKind.takeOut => texts.goalTakenOut,
-                      GoalEventKind.moneyBack => texts.moneyBack,
-                      _ => event.name.isEmpty ? texts.goalPurchase : event.name,
-                    }, style: styles.bodyLarge),
-                    subtitle: placed.subtitle,
-                    trailing: !event.isMove
-                        ? placed.trailing
-                        : Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              ?placed.trailing,
-                              IconButton(
-                                onPressed: () async {
-                                  final messenger = ScaffoldMessenger.of(
-                                    context,
-                                  );
-                                  try {
-                                    await store.removeMoves([event.id]);
-                                  } on NotEnoughInGoalException {
-                                    messenger.showSnackBar(
-                                      SnackBar(
-                                        content: Text(texts.goalMoveSpent),
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  showUndo(
-                                    messenger,
-                                    texts,
-                                    texts.goalMoveRemoved,
-                                    () => store.restoreMoves([event.id]),
-                                  );
-                                },
-                                icon: const Icon(Icons.close, size: 20),
-                                // There can be many of these on the page.
-                                tooltip:
-                                    '${texts.delete}: '
-                                    '${event.isIn ? texts.goalSetAside : texts.goalTakenOut}, '
-                                    '${fullDate(context, event.day)}',
-                              ),
-                            ],
-                          ),
-                  );
-                },
-              ),
-          ],
-          if (view.balance > 0 && isDone)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: TextButton(
-                onPressed: () => undoable(
-                  () async => [
-                    await store.addMove(
-                      goalId,
-                      kind: GoalMoveKind.takeOut,
-                      amount: view.balance,
-                      period: period,
-                      day: today,
-                    ),
-                  ],
-                  texts.goalMoneyFreed,
-                ),
-                child: Text(texts.goalFree(format(view.balance))),
-              ),
+          if (view.reserved > 0)
+            ListRow(
+              leading: const IconTile(AppIcon.receipt),
+              title: texts.goalKept,
+              amount: format(view.reserved),
             ),
         ],
       ),

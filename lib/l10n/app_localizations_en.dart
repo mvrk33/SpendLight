@@ -1498,10 +1498,6 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get goalsNone =>
-      'What are you saving for? A trip, a gift, a new phone, a rainy day. Put the most important one first, and the monthly amount is shared out in that order.';
-
-  @override
   String get goalAdd => 'Add goal';
 
   @override
@@ -1528,23 +1524,43 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get goalsRunOut => 'The monthly amount runs out here';
+  String goalsRunOut(String name) {
+    return 'The monthly amount ends at $name';
+  }
+
+  @override
+  String get goalsEmpty => 'What are you saving for?';
+
+  @override
+  String get goalsEmptyBody =>
+      'A trip, a gift, a rainy day. Put the most important goal first, and the monthly amount is shared out in that order.';
+
+  @override
+  String goalsLeaves(String amount, String month) {
+    return 'Leaves $amount to spend in $month';
+  }
+
+  @override
+  String goalsAllSet(String amount) {
+    return '$amount set aside this month';
+  }
+
+  @override
+  String get goalThisMonth => 'this month';
+
+  @override
+  String get goalThisMonthDone => 'set aside';
+
+  @override
+  String goalNeedsNow(String amount) {
+    return 'needs $amount';
+  }
 
   @override
   String get goalsTitle => 'Goals';
 
   @override
   String get goalsAmountNone => 'Choose how much goes to goals each month.';
-
-  @override
-  String goalsAmount(String amount) {
-    return '$amount a month for goals';
-  }
-
-  @override
-  String goalsUnused(String amount) {
-    return 'Goals do not need $amount of it this month. It stays free to spend.';
-  }
 
   @override
   String get goalsAmountChoose => 'Choose an amount';
@@ -1601,6 +1617,9 @@ class TextsEn extends Texts {
   String get goalByDate => 'By a date';
 
   @override
+  String get goalDate => 'Ready by';
+
+  @override
   String get goalByMonth => 'A fixed amount a month';
 
   @override
@@ -1630,18 +1649,67 @@ class TextsEn extends Texts {
   String get goalInIt => 'In this goal now';
 
   @override
-  String goalSpent(String amount) {
-    return '$amount of it has been spent on this';
+  String goalHolds(String amount) {
+    return '$amount in it now';
   }
 
   @override
+  String get goalSoFar => 'Set aside so far';
+
+  @override
+  String goalOf(String amount) {
+    return 'of $amount';
+  }
+
+  @override
+  String get goalAMonth => 'a month';
+
+  @override
+  String get goalLess => 'Less each month';
+
+  @override
+  String get goalMore => 'More each month';
+
+  @override
+  String goalPaceSaved(String amount) {
+    return 'Now $amount a month';
+  }
+
+  @override
+  String goalNeededBy(String date) {
+    return 'You need it by $date';
+  }
+
+  @override
+  String goalGets(String amount) {
+    return 'It gets $amount this month';
+  }
+
+  @override
+  String get goalPausedBody => 'No money is planned for it.';
+
+  @override
+  String get goalSpentOn => 'Spent on this';
+
+  @override
+  String get goalKept => 'Kept for a bill';
+
+  @override
   String get goalNext => 'Plan the next one';
+
+  @override
+  String goalNextFor(String date) {
+    return 'A new one, ready by $date';
+  }
 
   @override
   String get goalAddMoney => 'Add money';
 
   @override
   String get goalTakeOut => 'Take money out';
+
+  @override
+  String get goalTakeOutShort => 'Take out';
 
   @override
   String get goalPause => 'Pause this goal';
@@ -1732,10 +1800,12 @@ class TextsEn extends Texts {
   String get savings => 'Savings';
 
   @override
-  String get budgetTitle => 'This month\'s limits';
+  String get budgetChange => 'Change limits';
 
   @override
-  String get budgetChange => 'Change limits';
+  String budgetTitle(String month) {
+    return '$month\'s limits';
+  }
 
   @override
   String get budgetSet => 'Set limits';
@@ -1821,6 +1891,11 @@ class TextsEn extends Texts {
   String get everyTwoYears => 'Every 2 years';
 
   @override
+  String goalNeedsMonthly(String amount) {
+    return 'Needs $amount a month';
+  }
+
+  @override
   String goalEffectAlone(String amount) {
     return 'That is $amount a month. After saving, choose how much goes to goals each month to see when it is ready.';
   }
@@ -1846,11 +1921,6 @@ class TextsEn extends Texts {
   @override
   String goalsLittleLeft(String amount) {
     return 'After fixed expenses, only $amount is left for goals this month.';
-  }
-
-  @override
-  String goalReserved(String amount) {
-    return '$amount is kept for a bill you still have to pay';
   }
 
   @override
@@ -3411,4 +3481,14 @@ class TextsEn extends Texts {
 
   @override
   String get comingNo => 'Not this year';
+
+  @override
+  String comingNoTo(String name) {
+    return 'Not this year: $name';
+  }
+
+  @override
+  String comingSaveFor(String name) {
+    return 'Save for $name';
+  }
 }
