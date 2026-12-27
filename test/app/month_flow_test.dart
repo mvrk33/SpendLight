@@ -1,0 +1,226 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/domain/calendar.dart';
+
+import 'pump_app.dart';
+
+const startDay = StartDay(1);
+final april = Period.startingIn(2027, 4, startDay);
+
+void main() {
+  late AppDatabase db;
+  late LedgerStore store;
+
+  setUp(() {
+    db = memoryDatabase();
+    store = LedgerStore(db);
+  });
+
+  Future<void> open(WidgetTester tester, {double textScale = 1}) =>
+      pumpApp(tester, DatabaseOpened(db, isNew: false), textScale: textScale);
+
+  /// Pay 60,000, fixed 42,000 and 9,500 spent, in rupees.
+  Future<void> fillMonth() async {
+    await store.setSalary(6000000, period: april, onlyThisMonth: false);
+    for (final (name, amount, day) in [
+      ('Rent', 3000000, 5),
+      ('Loan', 900000, 10),
+      ('Internet', 100000, 15),
+      ('Family', 200000, 20),
+    ]) {
+      await store.addFixed(
+        period: april,
+        startDay: startDay,
+        name: name,
+        planned: amount,
+        categoryId: 'builtin-home',
+        dueDay: day,
+      );
+    }
+    await store.addExpense(
+      amount: 950000,
+      day: Day(2027, 4, 5),
+      startDay: startDay,
+      categoryId: 'builtin-groceries',
+      note: 'Weekly shop',
+    );
+  }
+
+  Future<void> tapKeys(WidgetTester tester, String keys) async {
+    for (final key in keys.split('')) {
+      await tester.tap(find.widgetWithText(InkWell, key).last);
+      await tester.pump();
+    }
+  }
+
+  testWidgets('salary first, then the main number', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Add salary'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '60,000');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Left to spend'), findsOneWidget);
+    expect(find.text('₹60,000'), findsOneWidget);
+    // 60,000 over the 19 days left.
+    expect(find.text('₹3,157.89 a day for 19 days'), findsOneWidget);
+    expect(find.text('Includes salary not received yet'), findsOneWidget);
+  });
+
+  testWidgets('unclear amounts are refused, not guessed', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Add salary'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '60.0.0');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Enter an amount'), findsOneWidget);
+    expect(await db.select(db.salaryRates).get(), isEmpty);
+  });
+
+  testWidgets('the example in the plan', (tester) async {
+    await fillMonth();
+    await open(tester);
+    expect(find.text('₹8,500'), findsOneWidget);
+    expect(find.text('₹447.36 a day for 19 days'), findsOneWidget);
+    // Three unpaid bills, and a note that there is one more.
+    expect(find.text('Rent'), findsOneWidget);
+    expect(find.text('Family'), findsNothing);
+    expect(find.text('1 more to pay'), findsOneWidget);
+  });
+
+  testWidgets('an expense is saved with the digits and one tap', (
+    tester,
+  ) async {
+    await fillMonth();
+    await open(tester);
+    await tester.tap(find.byTooltip('Add expense'));
+    await tester.pumpAndSettle();
+
+    // Nothing can be saved without an amount.
+    await tester.tap(find.text('Transport'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add expense'), findsOneWidget);
+
+    await tapKeys(tester, '180.5');
+    expect(find.text('180.5'), findsOneWidget);
+    // Two quick taps save once.
+    await tester.tap(find.text('Transport'));
+    await tester.tap(find.text('Transport'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('₹8,319.50'), findsOneWidget);
+    expect(await db.select(db.entries).get(), hasLength(2));
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('₹8,500'), findsOneWidget);
+  });
+
+  testWidgets('paying a bill does not count it twice', (tester) async {
+    await fillMonth();
+    await open(tester);
+    await tester.tap(find.bySemanticsLabel('Mark Rent as paid'));
+    await tester.pumpAndSettle();
+    expect(find.text('₹8,500'), findsOneWidget);
+    expect(find.text('Rent'), findsNothing);
+    expect(find.text('Family'), findsOneWidget);
+  });
+
+  testWidgets('a different paid amount changes only the difference', (
+    tester,
+  ) async {
+    await fillMonth();
+    await open(tester);
+    await tester.tap(find.text('See all'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Internet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Paid'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Amount you paid'),
+      '1,200',
+    );
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Paid, planned ₹1,000'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('₹8,300'), findsOneWidget);
+  });
+
+  testWidgets('deleting a paid bill asks what to do with the money', (
+    tester,
+  ) async {
+    await fillMonth();
+    final rent = await (db.select(
+      db.fixedItems,
+    )..where((i) => i.name.equals('Rent'))).getSingle();
+    await store.markPaid(rent.id);
+    await open(tester);
+    await tester.tap(find.text('See all'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rent'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Delete'));
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rent is already paid'), findsOneWidget);
+    await tester.tap(find.text('Keep as spending'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('₹8,500'), findsOneWidget);
+  });
+
+  testWidgets('looking at other months saves nothing', (tester) async {
+    await fillMonth();
+    await open(tester);
+    await tester.tap(find.byTooltip('Next month'));
+    await tester.pumpAndSettle();
+    expect(find.text('May 2027'), findsOneWidget);
+    expect(find.text('Planned to be left'), findsOneWidget);
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    expect(find.text('March 2027'), findsOneWidget);
+    expect(await db.select(db.budgetMonths).get(), hasLength(1));
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('every screen is accessible at ${scale}x text', (tester) async {
+      final handle = tester.ensureSemantics();
+      await fillMonth();
+      await open(tester, textScale: scale);
+      await expectAccessible(tester);
+
+      await tester.tap(find.byTooltip('Add expense'));
+      await tester.pumpAndSettle();
+      await expectAccessible(tester);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Left to spend'));
+      await tester.pumpAndSettle();
+      await expectAccessible(tester);
+      await tester.tap(find.byTooltip('Change: Salary, not received yet'));
+      await tester.pumpAndSettle();
+      await expectAccessible(tester);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('See all'));
+      await tester.tap(find.text('See all'));
+      await tester.pumpAndSettle();
+      await expectAccessible(tester);
+      await tester.tap(find.text('Rent'));
+      await tester.pumpAndSettle();
+      await expectAccessible(tester);
+      handle.dispose();
+    });
+  }
+}

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../domain/calendar.dart';
 import '../db/app_database.dart';
 
 enum ThemeChoice { system, light, dark, black }
@@ -9,6 +10,8 @@ class SettingsStore {
   const SettingsStore(this._db);
 
   static const _theme = 'theme';
+  static const _currency = 'currency';
+  static const _startDay = 'monthStartDay';
 
   final AppDatabase _db;
 
@@ -17,6 +20,16 @@ class SettingsStore {
   ).map((value) => ThemeChoice.values.asNameMap()[value] ?? ThemeChoice.system);
 
   Future<void> setTheme(ThemeChoice choice) => _write(_theme, choice.name);
+
+  /// Null until the user has chosen one.
+  Stream<String?> watchCurrency() =>
+      _watch(_currency).map((value) => value as String?);
+
+  Future<void> setCurrency(String code) => _write(_currency, code);
+
+  Stream<StartDay> watchStartDay() => _watch(_startDay).map(
+    (value) => value is int ? StartDay.fromStored(value) : const StartDay(1),
+  );
 
   Stream<Object?> _watch(String key) =>
       (_db.select(_db.settings)..where((row) => row.key.equals(key)))

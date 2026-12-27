@@ -120,18 +120,6 @@ abstract class Texts {
   /// **'Settings'**
   String get settings;
 
-  /// No description provided for @monthEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your month starts here'**
-  String get monthEmptyTitle;
-
-  /// No description provided for @monthEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Set your salary and fixed expenses to see what is left to spend.'**
-  String get monthEmptyBody;
-
   /// No description provided for @planEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -257,6 +245,570 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get add;
+
+  /// No description provided for @previousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nextMonth;
+
+  /// No description provided for @dateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String dateRange(String from, String to);
+
+  /// No description provided for @leftToSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to spend'**
+  String get leftToSpend;
+
+  /// No description provided for @overPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Over your plan'**
+  String get overPlan;
+
+  /// No description provided for @spentThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent this month'**
+  String get spentThisMonth;
+
+  /// No description provided for @leftAtEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Left at the end'**
+  String get leftAtEnd;
+
+  /// No description provided for @leftPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned to be left'**
+  String get leftPlanned;
+
+  /// No description provided for @perDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a day for {days, plural, =1{1 day} other{{days} days}}'**
+  String perDay(String amount, int days);
+
+  /// No description provided for @perDayLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is the last day of this month'**
+  String get perDayLast;
+
+  /// No description provided for @salaryNotReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes salary not received yet'**
+  String get salaryNotReceived;
+
+  /// No description provided for @addSalaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your salary to see what is left to spend.'**
+  String get addSalaryHint;
+
+  /// No description provided for @addSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Add salary'**
+  String get addSalary;
+
+  /// No description provided for @beamFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed {amount}'**
+  String beamFixed(String amount);
+
+  /// No description provided for @beamGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals {amount}'**
+  String beamGoals(String amount);
+
+  /// No description provided for @beamSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent {amount}'**
+  String beamSpent(String amount);
+
+  /// No description provided for @beamLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left {amount}'**
+  String beamLeft(String amount);
+
+  /// No description provided for @beamOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over {amount}'**
+  String beamOver(String amount);
+
+  /// No description provided for @seeBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'See how this is worked out'**
+  String get seeBreakdown;
+
+  /// No description provided for @fixedExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed expenses'**
+  String get fixedExpenses;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @fixedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent, bills, loans: add what you pay every month.'**
+  String get fixedNone;
+
+  /// No description provided for @addFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Add fixed expense'**
+  String get addFixed;
+
+  /// No description provided for @editFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit fixed expense'**
+  String get editFixed;
+
+  /// No description provided for @fixedAllPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is paid.'**
+  String get fixedAllPaid;
+
+  /// No description provided for @fixedPaidOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} paid, {open} still to pay'**
+  String fixedPaidOf(String paid, String open);
+
+  /// No description provided for @fixedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more to pay} other{{count} more to pay}}'**
+  String fixedMore(int count);
+
+  /// No description provided for @markPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {name} as paid'**
+  String markPaid(String name);
+
+  /// No description provided for @dueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String dueOn(String date);
+
+  /// No description provided for @paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paid;
+
+  /// No description provided for @paidPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid, planned {amount}'**
+  String paidPlanned(String amount);
+
+  /// No description provided for @skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped this month'**
+  String get skipped;
+
+  /// No description provided for @noDueDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No due day'**
+  String get noDueDay;
+
+  /// No description provided for @statusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get statusOpen;
+
+  /// No description provided for @statusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get statusPaid;
+
+  /// No description provided for @statusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get statusSkipped;
+
+  /// No description provided for @spending.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending'**
+  String get spending;
+
+  /// No description provided for @spendingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged this month. Tap Add when you spend something.'**
+  String get spendingNone;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @pickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date'**
+  String get pickDate;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amount;
+
+  /// No description provided for @actualAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount you paid'**
+  String get actualAmount;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @dueDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Due day of the month'**
+  String get dueDay;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @amountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount, for example {example}'**
+  String amountInvalid(String example);
+
+  /// No description provided for @nameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get nameMissing;
+
+  /// No description provided for @salaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly salary'**
+  String get salaryTitle;
+
+  /// No description provided for @salaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Take-home pay'**
+  String get salaryLabel;
+
+  /// No description provided for @fromThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'From {month} on'**
+  String fromThisMonth(String month);
+
+  /// No description provided for @onlyThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} only'**
+  String onlyThisMonth(String month);
+
+  /// No description provided for @currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currency;
+
+  /// No description provided for @currencyLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed once you have entered an amount'**
+  String get currencyLocked;
+
+  /// No description provided for @savedExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} for {category} saved'**
+  String savedExpense(String amount, String category);
+
+  /// No description provided for @savedExpenseIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} for {category} saved in {month}'**
+  String savedExpenseIn(String amount, String category, String month);
+
+  /// No description provided for @deletedExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense deleted'**
+  String get deletedExpense;
+
+  /// No description provided for @deletedFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String deletedFixed(String name);
+
+  /// No description provided for @editExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit expense'**
+  String get editExpense;
+
+  /// No description provided for @chooseCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a category to save'**
+  String get chooseCategory;
+
+  /// No description provided for @eraseDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete last digit'**
+  String get eraseDigit;
+
+  /// No description provided for @goesToMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This will be saved in {month}'**
+  String goesToMonth(String month);
+
+  /// No description provided for @deletePaidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already paid'**
+  String deletePaidTitle(String name);
+
+  /// No description provided for @deletePaidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the {amount} in your spending, or remove the payment too?'**
+  String deletePaidBody(String amount);
+
+  /// No description provided for @keepAsSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as spending'**
+  String get keepAsSpending;
+
+  /// No description provided for @removePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove payment too'**
+  String get removePayment;
+
+  /// No description provided for @breakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How this is worked out'**
+  String get breakdownTitle;
+
+  /// No description provided for @lineSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get lineSalary;
+
+  /// No description provided for @lineSalaryExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary, not received yet'**
+  String get lineSalaryExpected;
+
+  /// No description provided for @lineExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra income'**
+  String get lineExtra;
+
+  /// No description provided for @lineFixedPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed expenses, paid'**
+  String get lineFixedPaid;
+
+  /// No description provided for @lineFixedOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed expenses, still to pay'**
+  String get lineFixedOpen;
+
+  /// No description provided for @lineGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside for goals'**
+  String get lineGoals;
+
+  /// No description provided for @lineSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending'**
+  String get lineSpent;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That could not be saved. Your entry is still here, so try again.'**
+  String get saveFailed;
+
+  /// No description provided for @categoryGroceries.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get categoryGroceries;
+
+  /// No description provided for @categoryEatingOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Eating out'**
+  String get categoryEatingOut;
+
+  /// No description provided for @categoryTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get categoryTransport;
+
+  /// No description provided for @categoryShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get categoryShopping;
+
+  /// No description provided for @categoryHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get categoryHome;
+
+  /// No description provided for @categoryUtilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Utilities'**
+  String get categoryUtilities;
+
+  /// No description provided for @categoryHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get categoryHealth;
+
+  /// No description provided for @categoryFun.
+  ///
+  /// In en, this message translates to:
+  /// **'Fun'**
+  String get categoryFun;
+
+  /// No description provided for @categoryFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get categoryFamily;
+
+  /// No description provided for @categoryGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts'**
+  String get categoryGifts;
+
+  /// No description provided for @categoryLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans'**
+  String get categoryLoans;
+
+  /// No description provided for @categoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get categoryOther;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

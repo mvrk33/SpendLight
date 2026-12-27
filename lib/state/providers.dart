@@ -1,0 +1,152 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import '../domain/calendar.dart';
+import '../ui/money_format.dart';
+import '../data/db/app_database.dart';
+import '../data/db/database_home.dart';
+import '../data/security/key_vault.dart';
+import '../data/stores/ledger_store.dart';
+import '../data/stores/settings_store.dart';
+
+final keyVaultProvider = Provider<KeyVault>((ref) => const PlatformKeyVault());
+
+final databaseHomeProvider = FutureProvider<DatabaseHome>((ref) async {
+  final support = await getApplicationSupportDirectory();
+  return DatabaseHome(
+    Directory(p.join(support.path, 'data')),
+    ref.watch(keyVaultProvider),
+  );
+});
+
+/// The open database, or the reason it could not be opened.
+final openResultProvider =
+    AsyncNotifierProvider<OpenResultNotifier, OpenResult>(
+      OpenResultNotifier.new,
+    );
+
+class OpenResultNotifier extends AsyncNotifier<OpenResult> {
+  @override
+  Future<OpenResult> build() async {
+    final home = await ref.watch(databaseHomeProvider.future);
+    return _keep(await home.open());
+  }
+
+  /// Sets unreadable data aside. Only after the user has confirmed it.
+  Future<void> startFresh() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final home = await ref.read(databaseHomeProvider.future);
+      return _keep(await home.startFresh());
+    });
+  }
+
+  OpenResult _keep(OpenResult result) {
+    if (result is DatabaseOpened) ref.onDispose(result.database.close);
+    return result;
+  }
+}
+
+/// Only used by screens that are shown once the database is open.
+final databaseProvider = Provider<AppDatabase>((ref) {
+  final result = ref.watch(openResultProvider).value;
+  if (result is DatabaseOpened) return result.database;
+  throw StateError('The database is not open');
+});
+
+final settingsStoreProvider = Provider(
+  (ref) => SettingsStore(ref.watch(databaseProvider)),
+);
+
+final themeChoiceProvider = StreamProvider<ThemeChoice>(
+  (ref) => ref.watch(settingsStoreProvider).watchTheme(),
+);
+
+final ledgerStoreProvider = Provider(
+  (ref) => LedgerStore(ref.watch(databaseProvider)),
+);
+
+/// The current day. Changes at midnight, so an app left open stays right.
+final todayProvider = NotifierProvider<TodayNotifier, Day>(TodayNotifier.new);
+
+class TodayNotifier extends Notifier<Day> {
+  @override
+  Day build() {
+    final now = DateTime.now();
+    final midnight = DateTime(now.year, now.month, now.day + 1);
+    final timer = Timer(midnight.difference(now), ref.invalidateSelf);
+    ref.onDispose(timer.cancel);
+    return Day.of(now);
+  }
+}
+
+final deviceLocaleProvider = Provider<Locale>(
+  (ref) => PlatformDispatcher.instance.locale,
+);
+
+final chosenCurrencyProvider = StreamProvider<String?>(
+  (ref) => ref.watch(settingsStoreProvider).watchCurrency(),
+);
+
+final moneyFormatProvider = Provider<MoneyFormat>((ref) {
+  final locale = ref.watch(deviceLocaleProvider);
+  return MoneyFormat(
+    ref.watch(chosenCurrencyProvider).value ?? currencyFor(locale),
+    locale,
+  );
+});
+
+/// True once an amount exists, after which the currency cannot change.
+final hasAmountsProvider = StreamProvider<bool>(
+  (ref) => ref.watch(ledgerStoreProvider).watchHasAmounts(),
+);
+
+final startDayProvider = StreamProvider<StartDay>(
+  (ref) => ref.watch(settingsStoreProvider).watchStartDay(),
+);
+
+final categoriesProvider = StreamProvider<List<CategoryRow>>(
+  (ref) => ref.watch(ledgerStoreProvider).watchCategories(),
+);
+
+/// Months away from the current one that the Month screen shows.
+final monthOffsetProvider = NotifierProvider<MonthOffsetNotifier, int>(
+  MonthOffsetNotifier.new,
+);
+
+class MonthOffsetNotifier extends Notifier<int> {
+  static const furthestAhead = 12;
+
+  @override
+  int build() => 0;
+
+  void move(int by) {
+    if (state + by <= furthestAhead) state += by;
+  }
+
+  void toCurrent() => state = 0;
+}
+
+/// The month being looked at.
+final shownPeriodProvider = Provider<Period>((ref) {
+  final startDay = ref.watch(startDayProvider).value ?? const StartDay(1);
+  final now = Period.containing(ref.watch(todayProvider), startDay);
+  return Period.startingIn(
+    now.start.year,
+    now.start.month + ref.watch(monthOffsetProvider),
+    startDay,
+  );
+});
+
+final monthDataProvider = StreamProvider.autoDispose.family<MonthData, Period>(
+  (ref, period) => ref.watch(ledgerStoreProvider).watchMonth(period),
+);
+
+final shownMonthProvider = Provider.autoDispose<AsyncValue<MonthData>>(
+  (ref) => ref.watch(monthDataProvider(ref.watch(shownPeriodProvider))),
+);

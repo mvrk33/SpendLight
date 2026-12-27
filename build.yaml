@@ -1,0 +1,7 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        generate_for: [lib/data/db/*.dart]
+      source_gen:combining_builder:
+        generate_for: [lib/data/db/*.dart]

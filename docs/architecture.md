@@ -3,9 +3,10 @@
 | Folder | Holds | May import |
 |---|---|---|
 | `lib/domain` | Money, calendar and month rules, in plain Dart | Nothing else |
-| `lib/data` | Encrypted database, key storage, stores, providers | `domain` |
+| `lib/data` | Encrypted database, key storage, stores | `domain` |
+| `lib/state` | Providers that join stores to screens | `domain`, `data`, `ui` |
 | `lib/ui` | Colours, theme, shared widgets | `domain` |
-| `lib/features` | One folder per screen or flow. Never import each other | `domain`, `data`, `ui` |
+| `lib/features` | One folder per screen or flow. Never import each other | `domain`, `data`, `state`, `ui` |
 | `lib/app` | Startup, routing and the gate in front of every page | Everything |
 
 `test/architecture_test.dart` enforces this.

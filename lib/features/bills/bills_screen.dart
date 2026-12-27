@@ -1,0 +1,109 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../domain/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../../state/providers.dart';
+import '../../ui/dates.dart';
+
+/// Every fixed expense of the month being shown.
+class BillsScreen extends ConsumerWidget {
+  const BillsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final styles = Theme.of(context).textTheme;
+    final data = ref.watch(shownMonthProvider).value;
+    final format = ref.watch(moneyFormatProvider);
+    final store = ref.read(ledgerStoreProvider);
+    final summary = data?.summary(ref.watch(todayProvider));
+
+    return Scaffold(
+      appBar: AppBar(
+        toolbarHeight: 72,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(texts.fixedExpenses, maxLines: 1),
+            Text(
+              monthName(context, ref.watch(shownPeriodProvider)),
+              style: styles.labelMedium,
+              maxLines: 1,
+            ),
+          ],
+        ),
+      ),
+      body: data == null || summary == null
+          ? const SizedBox.shrink()
+          : ListView(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  child: Text(
+                    data.fixed.isEmpty
+                        ? texts.fixedNone
+                        : texts.fixedPaidOf(
+                            format(summary.fixedPaid),
+                            format(summary.fixedOpen),
+                          ),
+                    style: styles.bodyMedium,
+                  ),
+                ),
+                for (final item in data.fixed)
+                  ListTile(
+                    onTap: () => context.push('/bills/item/${item.id}'),
+                    contentPadding: const EdgeInsets.only(left: 4, right: 16),
+                    leading: Checkbox(
+                      value: item.status == FixedStatus.paid,
+                      semanticLabel: texts.markPaid(item.name),
+                      onChanged: item.status == FixedStatus.skipped
+                          ? null
+                          : (paid) {
+                              HapticFeedback.selectionClick();
+                              paid!
+                                  ? store.markPaid(item.id)
+                                  : store.markOpen(item.id);
+                            },
+                    ),
+                    title: Text(item.name, style: styles.bodyLarge),
+                    subtitle: Text(switch (item.status) {
+                      FixedStatus.skipped => texts.skipped,
+                      FixedStatus.paid
+                          when item.actual != null &&
+                              item.actual != item.planned =>
+                        texts.paidPlanned(format(item.planned)),
+                      FixedStatus.paid => texts.paid,
+                      FixedStatus.open when item.dueDate != null => texts.dueOn(
+                        shortDate(context, item.dueDate!),
+                      ),
+                      FixedStatus.open => texts.noDueDay,
+                    }, style: styles.labelMedium),
+                    trailing: Text(
+                      format(
+                        item.status == FixedStatus.paid
+                            ? item.actual ?? item.planned
+                            : item.planned,
+                      ),
+                      style: styles.bodyLarge!.copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        decoration: item.status == FixedStatus.skipped
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: FilledButton(
+                    onPressed: () => context.push('/bills/new'),
+                    child: Text(texts.addFixed),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}

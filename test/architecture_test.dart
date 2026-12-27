@@ -53,6 +53,16 @@ void main() {
     );
   });
 
+  test('stores and shared widgets do not reach up into screens', () {
+    expectNone(
+      (file, target) =>
+          (file.startsWith('lib/data/') &&
+              RegExp('^lib/(ui|state|features)/').hasMatch(target)) ||
+          (file.startsWith('lib/ui/') &&
+              RegExp('^lib/(data|state|features)/').hasMatch(target)),
+    );
+  });
+
   test('nothing below the app layer imports it', () {
     expectNone(
       (file, target) =>

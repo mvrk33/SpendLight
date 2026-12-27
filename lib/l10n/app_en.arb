@@ -5,8 +5,6 @@
   "tabPlan": "Plan",
   "tabInsights": "Insights",
   "settings": "Settings",
-  "monthEmptyTitle": "Your month starts here",
-  "monthEmptyBody": "Set your salary and fixed expenses to see what is left to spend.",
   "planEmptyTitle": "Plan what comes next",
   "planEmptyBody": "Trips, gifts, needs and wants will be ranked here, most important first.",
   "insightsEmptyTitle": "Nothing to compare yet",
@@ -27,5 +25,264 @@
   "startFresh": "Start fresh",
   "startFreshTitle": "Start with an empty app?",
   "startFreshBody": "Your old data stays on this phone in case it can be opened later, but the app will not show it.",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "close": "Close",
+  "undo": "Undo",
+  "save": "Save",
+  "delete": "Delete",
+  "add": "Add expense",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "dateRange": "{from} to {to}",
+  "@dateRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "leftToSpend": "Left to spend",
+  "overPlan": "Over your plan",
+  "spentThisMonth": "Spent this month",
+  "leftAtEnd": "Left at the end",
+  "leftPlanned": "Planned to be left",
+  "perDay": "{amount} a day for {days, plural, =1{1 day} other{{days} days}}",
+  "@perDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "perDayLast": "Today is the last day of this month",
+  "salaryNotReceived": "Includes salary not received yet",
+  "addSalaryHint": "Add your salary to see what is left to spend.",
+  "addSalary": "Add salary",
+  "beamFixed": "Fixed {amount}",
+  "@beamFixed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "beamGoals": "Goals {amount}",
+  "@beamGoals": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "beamSpent": "Spent {amount}",
+  "@beamSpent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "beamLeft": "Left {amount}",
+  "@beamLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "beamOver": "Over {amount}",
+  "@beamOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "seeBreakdown": "See how this is worked out",
+  "fixedExpenses": "Fixed expenses",
+  "seeAll": "See all",
+  "fixedNone": "Rent, bills, loans: add what you pay every month.",
+  "addFixed": "Add fixed expense",
+  "editFixed": "Edit fixed expense",
+  "fixedAllPaid": "Everything is paid.",
+  "fixedPaidOf": "{paid} paid, {open} still to pay",
+  "@fixedPaidOf": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "open": {
+        "type": "String"
+      }
+    }
+  },
+  "fixedMore": "{count, plural, =1{1 more to pay} other{{count} more to pay}}",
+  "@fixedMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markPaid": "Mark {name} as paid",
+  "@markPaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dueOn": "Due {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paid": "Paid",
+  "paidPlanned": "Paid, planned {amount}",
+  "@paidPlanned": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "skipped": "Skipped this month",
+  "noDueDay": "No due day",
+  "statusOpen": "To pay",
+  "statusPaid": "Paid",
+  "statusSkipped": "Skipped",
+  "spending": "Spending",
+  "spendingNone": "Nothing logged this month. Tap Add when you spend something.",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "pickDate": "Choose date",
+  "name": "Name",
+  "amount": "Amount",
+  "actualAmount": "Amount you paid",
+  "category": "Category",
+  "dueDay": "Due day of the month",
+  "note": "Note",
+  "amountInvalid": "Enter an amount, for example {example}",
+  "@amountInvalid": {
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "nameMissing": "Enter a name",
+  "salaryTitle": "Monthly salary",
+  "salaryLabel": "Take-home pay",
+  "fromThisMonth": "From {month} on",
+  "@fromThisMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "onlyThisMonth": "{month} only",
+  "@onlyThisMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "currency": "Currency",
+  "currencyLocked": "Fixed once you have entered an amount",
+  "savedExpense": "{amount} for {category} saved",
+  "@savedExpense": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "savedExpenseIn": "{amount} for {category} saved in {month}",
+  "@savedExpenseIn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "deletedExpense": "Expense deleted",
+  "deletedFixed": "{name} deleted",
+  "@deletedFixed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editExpense": "Edit expense",
+  "chooseCategory": "Tap a category to save",
+  "eraseDigit": "Delete last digit",
+  "goesToMonth": "This will be saved in {month}",
+  "@goesToMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePaidTitle": "{name} is already paid",
+  "@deletePaidTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePaidBody": "Keep the {amount} in your spending, or remove the payment too?",
+  "@deletePaidBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "keepAsSpending": "Keep as spending",
+  "removePayment": "Remove payment too",
+  "breakdownTitle": "How this is worked out",
+  "lineSalary": "Salary",
+  "lineSalaryExpected": "Salary, not received yet",
+  "lineExtra": "Extra income",
+  "lineFixedPaid": "Fixed expenses, paid",
+  "lineFixedOpen": "Fixed expenses, still to pay",
+  "lineGoals": "Set aside for goals",
+  "lineSpent": "Spending",
+  "change": "Change",
+  "saveFailed": "That could not be saved. Your entry is still here, so try again.",
+  "categoryGroceries": "Groceries",
+  "categoryEatingOut": "Eating out",
+  "categoryTransport": "Transport",
+  "categoryShopping": "Shopping",
+  "categoryHome": "Home",
+  "categoryUtilities": "Utilities",
+  "categoryHealth": "Health",
+  "categoryFun": "Fun",
+  "categoryFamily": "Family",
+  "categoryGifts": "Gifts",
+  "categoryLoans": "Loans",
+  "categoryOther": "Other"
 }

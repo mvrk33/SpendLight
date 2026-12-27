@@ -1,0 +1,40 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
+import 'money_format.dart';
+
+/// A form field for an amount. Refuses unclear text instead of rounding it.
+class AmountField extends StatelessWidget {
+  const AmountField({
+    required this.controller,
+    required this.format,
+    required this.label,
+    this.allowZero = true,
+    this.autofocus = false,
+    super.key,
+  });
+
+  final TextEditingController controller;
+  final MoneyFormat format;
+  final String label;
+  final bool allowZero;
+  final bool autofocus;
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+    controller: controller,
+    autofocus: autofocus,
+    keyboardType: TextInputType.numberWithOptions(decimal: format.exponent > 0),
+    inputFormatters: [LengthLimitingTextInputFormatter(20)],
+    decoration: InputDecoration(labelText: label, errorMaxLines: 3),
+    autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+    validator: (text) {
+      final amount = format.parse(text ?? '');
+      if (amount == null || amount < 0 || (!allowZero && amount == 0)) {
+        return Texts.of(context).amountInvalid(format.plain(125000));
+      }
+      return null;
+    },
+  );
+}
