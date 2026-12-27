@@ -77,6 +77,7 @@ class _CategoryLimitSheetState extends ConsumerState<CategoryLimitSheet>
             DropdownButtonFormField<String>(
               initialValue: _categoryId,
               isExpanded: true,
+              style: Theme.of(context).textTheme.bodyLarge,
               decoration: InputDecoration(labelText: texts.category),
               items: [
                 for (final c in choices)

@@ -68,10 +68,11 @@ final class Look {
   /// In the dark, a background without any light.
   final bool trueBlack;
 
-  /// For what can be pressed or is chosen. Null is the ink of the text.
+  /// For what can be pressed or is chosen. Null is ink
+  /// for buttons and blue for links.
   final Tint? accent;
 
-  /// For backgrounds and lines. Null is the usual cool one.
+  /// For pages, cards, lines and the hero. Null is the usual cool one.
   final Tint? tint;
   final bool strongText;
 

@@ -308,6 +308,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
             child: DropdownButtonFormField<Period>(
               initialValue: from,
               isExpanded: true,
+              style: Theme.of(context).textTheme.bodyLarge,
               decoration: InputDecoration(labelText: texts.copyFrom),
               items: [
                 for (final source in data.copySources)

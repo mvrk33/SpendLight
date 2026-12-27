@@ -101,6 +101,7 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
               DropdownButtonFormField<String>(
                 initialValue: goalId,
                 isExpanded: true,
+                style: Theme.of(context).textTheme.bodyLarge,
                 decoration: InputDecoration(labelText: texts.goalFrom),
                 items: [
                   for (final g in choices)

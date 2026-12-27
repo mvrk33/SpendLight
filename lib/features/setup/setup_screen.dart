@@ -249,6 +249,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           key: ValueKey(format.currency),
           initialValue: format.currency,
           isExpanded: true,
+          style: Theme.of(context).textTheme.bodyLarge,
           decoration: InputDecoration(
             labelText: texts.currency,
             helperText: texts.currencyLocked,
@@ -270,6 +271,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         DropdownButtonFormField<StartDay>(
           initialValue: _startDay,
           isExpanded: true,
+          style: Theme.of(context).textTheme.bodyLarge,
           decoration: InputDecoration(
             labelText: texts.monthStart,
             helperText: texts.monthStartHint,
@@ -392,6 +394,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     DropdownButtonFormField<int?>(
                       initialValue: _dueDays[id],
                       isExpanded: true,
+                      style: Theme.of(context).textTheme.bodyLarge,
                       decoration: InputDecoration(labelText: texts.dueDayShort),
                       items: [
                         DropdownMenuItem(

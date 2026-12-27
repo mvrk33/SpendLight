@@ -254,6 +254,8 @@ void main() {
       await tester.ensureVisible(fields.at(i));
       await tester.enterText(fields.at(i), '10');
     }
+    // The last field first scrolls to its cursor.
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     expect(find.text('Step 2 of 3'), findsOneWidget);

@@ -81,6 +81,7 @@ class _SalarySheetState extends ConsumerState<SalarySheet> with SavesOnce {
               DropdownButtonFormField<String>(
                 initialValue: format.currency,
                 isExpanded: true,
+                style: Theme.of(context).textTheme.bodyLarge,
                 decoration: InputDecoration(
                   labelText: texts.currency,
                   helperText: texts.currencyLocked,

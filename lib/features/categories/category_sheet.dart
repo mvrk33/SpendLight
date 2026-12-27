@@ -127,6 +127,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
                 DropdownButtonFormField<String>(
                   initialValue: _moveTo ?? _others.first.id,
                   isExpanded: true,
+                  style: Theme.of(context).textTheme.bodyLarge,
                   decoration: InputDecoration(
                     labelText: texts.categoryInUse(_uses),
                     labelStyle: styles.bodyLarge,

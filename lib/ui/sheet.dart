@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 import 'palette.dart';
+import 'surfaces.dart';
+import 'text_styles.dart';
 
 /// A route shown as a sheet from the bottom, so features can open each other
 /// by path without importing each other.
@@ -19,9 +21,7 @@ class SheetPage extends Page<void> {
     useSafeArea: true,
     elevation: 0,
     backgroundColor: Palette.of(context).surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-    ),
+    shape: Palette.of(context).sheetShape,
     builder: (context) => Padding(
       // Keeps fields above the keyboard.
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -41,7 +41,7 @@ class SheetTitle extends StatelessWidget {
       Expanded(
         child: Semantics(
           header: true,
-          child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+          child: Text(text, style: TextStyles.of(context).sheetTitle),
         ),
       ),
       IconButton(
@@ -132,8 +132,6 @@ void showUndo(
     ..showSnackBar(
       SnackBar(
         content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        elevation: 0,
         // Six seconds is too short to reach Undo with a screen reader.
         persist: MediaQuery.accessibleNavigationOf(messenger.context),
         showCloseIcon: MediaQuery.accessibleNavigationOf(messenger.context),

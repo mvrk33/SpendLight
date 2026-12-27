@@ -629,7 +629,7 @@ class _Trend extends StatelessWidget {
                         child: i == chosen
                             ? DecoratedBox(
                                 decoration: BoxDecoration(
-                                  color: palette.line.withValues(alpha: 0.45),
+                                  color: palette.field,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                               )

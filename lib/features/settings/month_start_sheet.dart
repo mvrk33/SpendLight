@@ -75,6 +75,7 @@ class _MonthStartSheetState extends ConsumerState<MonthStartSheet>
           DropdownButtonFormField<StartDay>(
             initialValue: chosen,
             isExpanded: true,
+            style: Theme.of(context).textTheme.bodyLarge,
             decoration: InputDecoration(labelText: texts.monthStart),
             items: [
               for (var day = 1; day <= 28; day++)

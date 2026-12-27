@@ -280,6 +280,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       child: DropdownButtonFormField<T>(
         initialValue: value,
         isExpanded: true,
+        style: Theme.of(context).textTheme.bodyLarge,
         decoration: InputDecoration(labelText: label),
         items: [
           for (final (option, name) in options)

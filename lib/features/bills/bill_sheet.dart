@@ -339,6 +339,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
                   ? _categoryId
                   : null,
               isExpanded: true,
+              style: Theme.of(context).textTheme.bodyLarge,
               decoration: InputDecoration(labelText: texts.category),
               items: [
                 for (final c in categories)
@@ -359,6 +360,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
             DropdownButtonFormField<int?>(
               initialValue: _dueDay,
               isExpanded: true,
+              style: Theme.of(context).textTheme.bodyLarge,
               decoration: InputDecoration(labelText: texts.dueDay),
               items: [
                 DropdownMenuItem(value: null, child: Text(texts.noDueDay)),
@@ -371,6 +373,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
               DropdownButtonFormField<BillReminder>(
                 initialValue: _reminder,
                 isExpanded: true,
+                style: Theme.of(context).textTheme.bodyLarge,
                 decoration: InputDecoration(
                   labelText: texts.reminder,
                   helperText: _reminder == BillReminder.automatic
@@ -391,6 +394,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
             DropdownButtonFormField<Day?>(
               initialValue: _lastDay,
               isExpanded: true,
+              style: Theme.of(context).textTheme.bodyLarge,
               decoration: InputDecoration(labelText: texts.lastPayment),
               items: [
                 DropdownMenuItem(value: null, child: Text(texts.noLastPayment)),

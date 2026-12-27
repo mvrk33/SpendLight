@@ -283,6 +283,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
               DropdownButtonFormField<int>(
                 initialValue: _repeat,
                 isExpanded: true,
+                style: Theme.of(context).textTheme.bodyLarge,
                 decoration: InputDecoration(labelText: texts.goalRepeat),
                 items: [
                   for (final months in {3, 6, 12, 24, _repeat}.toList()..sort())

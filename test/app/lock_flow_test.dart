@@ -252,7 +252,7 @@ void main() {
     final before = topColour();
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump();
-    expect(topColour(), const Color(0xFFEEF2F6));
+    expect(topColour(), Palette.day.background);
     expect(find.semantics.byLabel(RegExp('₹')), findsNothing);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();

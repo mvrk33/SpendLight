@@ -13,9 +13,26 @@ const blackColour = Color(0xFF000000);
 void expectReadable(Palette p, {required bool strong, String? reason}) {
   final text = strong ? 7.0 : 4.5;
   final marks = strong ? 4.5 : 3.0;
-  for (final paper in [p.background, p.surface]) {
+  Color on(Color above, Color below) => Color.alphaBlend(above, below);
+  for (final paper in [
+    ...p.page,
+    p.background,
+    p.surface,
+    p.card,
+    p.cardEnd,
+    p.litCard,
+  ]) {
     expect(contrast(p.ink, paper), greaterThanOrEqualTo(7), reason: reason);
-    for (final color in [p.muted, p.accent, p.over]) {
+    for (final color in [
+      p.muted,
+      p.quiet,
+      p.accent,
+      p.link,
+      p.over,
+      p.needInk,
+      p.wantInk,
+      p.savingInk,
+    ]) {
       expect(
         contrast(color, paper),
         greaterThanOrEqualTo(text),
@@ -30,9 +47,41 @@ void expectReadable(Palette p, {required bool strong, String? reason}) {
       );
     }
   }
-  expect(contrast(p.ink, p.line), greaterThanOrEqualTo(7), reason: reason);
-  expect(contrast(p.muted, p.line), greaterThanOrEqualTo(4.5), reason: reason);
-  expect(contrast(p.accent, p.line), greaterThanOrEqualTo(3), reason: reason);
+  // The brightest corner of a hero, the bar, fields and keys.
+  for (final paper in [
+    on(p.sky, p.page.first),
+    p.bar,
+    on(p.field, p.card),
+    on(p.field, p.surface),
+    on(p.keyFill, p.surface),
+  ]) {
+    for (final color in [p.ink, p.muted, p.accent, p.link]) {
+      expect(contrast(color, paper), greaterThanOrEqualTo(4.5), reason: reason);
+    }
+  }
+  for (final (fill, above, least) in [
+    (p.tonal, p.ink, 7.0),
+    (p.accent, p.onAccent, text),
+    (p.chosen, p.onChosen, text),
+    (p.setAside, p.onSetAside, text),
+    // Only a check or the round part of a switch.
+    (p.check, p.onCheck, 3.0),
+    (p.needTile, p.needInk, 4.5),
+    (p.wantTile, p.wantInk, 4.5),
+    (p.savingTile, p.savingInk, 4.5),
+  ]) {
+    expect(
+      contrast(fill, above),
+      greaterThanOrEqualTo(least),
+      reason: '$reason ${hexOf(fill)}',
+    );
+  }
+}
+
+/// Whether a surface looks cream, beige, peach or brown.
+bool isWarm(Color color) {
+  final (l: _, :c, :h) = toOklch(color);
+  return color.a > 0 && c > 0.004 && (h < 115 || h > 340);
 }
 
 void main() {
@@ -64,8 +113,70 @@ void main() {
   test('the usual look is exactly the one the app was drawn with', () {
     for (final base in PaletteBase.values) {
       expect(paletteFor(const Look(), base), same(base.palette));
-      expect(base.palette.accent, base.palette.ink);
       expectReadable(base.palette, strong: false);
+    }
+  });
+
+  test('nothing is cream, beige, peach or brown', () {
+    for (final base in PaletteBase.values) {
+      final p = base.palette;
+      for (final color in [
+        ...p.page,
+        p.background,
+        p.surface,
+        p.card,
+        p.cardEnd,
+        p.litCard,
+        p.litCardEnd,
+        p.bar,
+        p.barEnd,
+        p.tonal,
+        p.field,
+        p.keyFill,
+        p.ink,
+        p.muted,
+        p.quiet,
+      ]) {
+        expect(isWarm(color), isFalse, reason: '$base ${hexOf(color)}');
+      }
+    }
+  });
+
+  test('a hero is dark in both themes and wears the same choices', () {
+    expect(Palette.day.hero, same(Palette.night));
+    expect(Palette.night.hero, same(Palette.night));
+    expect(Palette.black.hero, same(Palette.black));
+    const look = Look(accent: Tint(205, 85), tint: Tint(150, 40));
+    final hero = paletteFor(look, PaletteBase.day).hero;
+    final night = paletteFor(look, PaletteBase.night);
+    expect(hero.isDark, isTrue);
+    expect(hero.page, night.page);
+    expect(hero.link, night.link);
+  });
+
+  test('an own accent is for what can be pressed, and nothing else', () {
+    for (final base in PaletteBase.values) {
+      final original = base.palette;
+      final p = paletteFor(const Look(accent: Tint(205, 85)), base);
+      for (final color in [p.link, p.check, p.chosen]) {
+        expect(color, p.accent);
+      }
+      expect(
+        [p.light, p.need, p.want, p.saving, p.over, p.setAside, p.fixed],
+        [
+          original.light,
+          original.need,
+          original.want,
+          original.saving,
+          original.over,
+          original.setAside,
+          original.fixed,
+        ],
+      );
+      expect(
+        [p.page, p.card, p.ink],
+        [original.page, original.card, original.ink],
+      );
     }
   });
 
@@ -88,6 +199,7 @@ void main() {
               reason: '$base $hue $strength $strong',
             );
             expect(p.light, base.palette.light);
+            expectReadable(p.hero, strong: strong, reason: 'hero $hue');
           }
         }
       }
@@ -110,6 +222,7 @@ void main() {
   test('true black stays black and only sheets take a colour', () {
     final p = paletteFor(const Look(tint: Tint(150, 100)), PaletteBase.black);
     expect(p.background, blackColour);
+    expect(p.page.toSet(), {blackColour});
     expect(p.surface, isNot(Palette.black.surface));
     expect(
       paletteFor(const Look(tint: Tint(150, 100)), PaletteBase.day).surface,

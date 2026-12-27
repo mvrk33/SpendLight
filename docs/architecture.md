@@ -32,8 +32,10 @@
 - Insights compares equal numbers of finished days and says nothing when a
   comparison would not be fair. It shows amounts, never scores.
 - Colours that are chosen have no lightness. `paletteFor` works it out, so that
-  no choice can make anything unreadable. Marigold only ever means money that is
+  no choice can make anything unreadable. Gold only ever means money that is
   available, and an accent only ever marks what can be pressed or is chosen.
+- Every page starts with a hero that is dark in both themes. Whatever is inside
+  stands in `HeroColours` and takes its colours from there, never from the page.
 - How the app is arranged is read forgivingly: what is unknown or damaged is left
   out. What money is counted by, such as the calendar, is read strictly.
 - Pages of the bar live under `/tab/`. Only the bar opens those. Everything else

@@ -39,14 +39,20 @@ Future<void> loadFonts() async {
   final root = Platform.environment['FLUTTER_ROOT']!;
   final folder = '$root/bin/cache/artifacts/material_fonts';
   for (final (family, files) in [
-    ('Roboto', ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf']),
-    ('MaterialIcons', ['MaterialIcons-Regular.otf']),
+    ('Anek', ['assets/fonts/AnekLatin.ttf']),
+    // For letters that the font of the app does not have.
+    (
+      'Roboto',
+      [
+        for (final weight in ['Regular', 'Medium', 'Bold'])
+          '$folder/Roboto-$weight.ttf',
+      ],
+    ),
+    ('MaterialIcons', ['$folder/MaterialIcons-Regular.otf']),
   ]) {
     final loader = FontLoader(family);
     for (final file in files) {
-      loader.addFont(
-        File('$folder/$file').readAsBytes().then(ByteData.sublistView),
-      );
+      loader.addFont(File(file).readAsBytes().then(ByteData.sublistView));
     }
     await loader.load();
   }
