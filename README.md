@@ -7,12 +7,13 @@ It starts in rupees and follows where your phone is, and other currencies work
 too. Plan the month from your salary and fixed expenses, log what you spend, and
 see what is left.
 
-**Early development. Do not rely on it for real records yet.**
+**[Download the first pre-release for Android](https://github.com/mvrk33/spendlight/releases/tag/v1.0.0).**
+It is new, so keep a backup of anything you cannot lose.
 
 | Platform | Status |
 |---|---|
-| Android | In development, tested on an emulator |
-| iOS | Not tested on a device |
+| Android 7 or later | Pre-release, tested on an emulator |
+| iOS | Compiles, but not tested on a device. No download |
 
 - Copy fixed expenses into the next month in one go.
 - Rank goals such as trips, gifts and yearly costs, and see when each is ready.
