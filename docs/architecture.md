@@ -25,6 +25,11 @@
   every store method that could break this checks it in its own transaction.
 - The planner in `goal_plan.dart` only suggests. Limits only warn. Neither ever
   changes what is left to spend.
+- Suggestions are worked out on the phone from what was entered, and never change
+  an amount before a tap. `firstSuggestion` allows one question at a time on the
+  Month screen, and the next one waits until the app is opened again. Past
+  expenses are only in memory while a page needs them, so they go with the pages
+  when the app is locked. A No is stored without any words of a note.
 - Reminders are shown while the app is locked, so their text is kept outside the
   encrypted database: in `reminders.json` on Android, and by iOS itself. By
   default it holds only how many bills are due and when. Anything more is the

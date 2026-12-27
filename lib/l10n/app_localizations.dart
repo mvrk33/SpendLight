@@ -4961,6 +4961,533 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Work'**
   String get iconWork;
+
+  /// No description provided for @suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get suggestions;
+
+  /// No description provided for @suggestionsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out on this phone from what you entered. No amount is saved or changed until you tap.'**
+  String get suggestionsIntro;
+
+  /// No description provided for @suggestUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'Your usual expenses'**
+  String get suggestUsual;
+
+  /// No description provided for @suggestNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories and notes'**
+  String get suggestNotes;
+
+  /// No description provided for @suggestBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills counted twice'**
+  String get suggestBills;
+
+  /// No description provided for @suggestTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses added twice'**
+  String get suggestTwice;
+
+  /// No description provided for @suggestLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'What an expense leaves'**
+  String get suggestLeaves;
+
+  /// No description provided for @suggestRange.
+  ///
+  /// In en, this message translates to:
+  /// **'How the month may end'**
+  String get suggestRange;
+
+  /// No description provided for @suggestMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly expenses'**
+  String get suggestMonthly;
+
+  /// No description provided for @suggestAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill amounts'**
+  String get suggestAmounts;
+
+  /// No description provided for @suggestYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly costs'**
+  String get suggestYearly;
+
+  /// No description provided for @suggestionsStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop these'**
+  String get suggestionsStop;
+
+  /// No description provided for @suggestionsStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'You will not see these any more.'**
+  String get suggestionsStopped;
+
+  /// No description provided for @suggestionsAskAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again about everything I said No to'**
+  String get suggestionsAskAgain;
+
+  /// No description provided for @stopUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop showing usual expenses'**
+  String get stopUsual;
+
+  /// No description provided for @stopCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop suggesting categories'**
+  String get stopCategories;
+
+  /// No description provided for @stopNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop suggesting notes'**
+  String get stopNotes;
+
+  /// No description provided for @stopBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop asking about bills'**
+  String get stopBills;
+
+  /// No description provided for @sayNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get sayNo;
+
+  /// No description provided for @usual.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual'**
+  String get usual;
+
+  /// No description provided for @usualWithAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {amount}'**
+  String usualWithAmount(String name, String amount);
+
+  /// No description provided for @usualReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Because you added this on {days} days in the last {within} days.'**
+  String usualReason(int days, int within);
+
+  /// No description provided for @usualHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this one'**
+  String get usualHide;
+
+  /// No description provided for @billTick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick {name}'**
+  String billTick(String name);
+
+  /// No description provided for @billTickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill due {date}, already counted'**
+  String billTickHint(String date);
+
+  /// No description provided for @billTickHintNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Open bill, already counted'**
+  String get billTickHintNoDate;
+
+  /// No description provided for @billTicked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: Paid'**
+  String billTicked(String name);
+
+  /// {saved} is a sentence such as "₹450 for Groceries saved".
+  ///
+  /// In en, this message translates to:
+  /// **'{saved}. You also added this at {time}.'**
+  String savedAlsoAt(String saved, String time);
+
+  /// No description provided for @savedAlreadyThere.
+  ///
+  /// In en, this message translates to:
+  /// **'{saved}. The same is already there for that day.'**
+  String savedAlreadyThere(String saved);
+
+  /// No description provided for @savedBillPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{saved}. {name} for {amount} is ticked as paid.'**
+  String savedBillPaid(String saved, String name, String amount);
+
+  /// No description provided for @countedTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'You added {amount} for {category} on {date}. Was that the {bill} bill?'**
+  String countedTwice(String amount, String category, String date, String bill);
+
+  /// For a name that already says that it is a bill.
+  ///
+  /// In en, this message translates to:
+  /// **'You added {amount} for {category} on {date}. Was that the {bill}?'**
+  String countedTwiceBill(
+    String amount,
+    String category,
+    String date,
+    String bill,
+  );
+
+  /// No description provided for @countedTwiceReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Because the bill of {amount} is still open, so both are counted.'**
+  String countedTwiceReason(String amount);
+
+  /// No description provided for @countedTwiceYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, same payment'**
+  String get countedTwiceYes;
+
+  /// No description provided for @countedTwiceDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{bill}: Paid. The separate expense is removed.'**
+  String countedTwiceDone(String bill);
+
+  /// No description provided for @noteWasAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} was {category} the last {count} times'**
+  String noteWasAlways(String note, String category, int count);
+
+  /// No description provided for @noteWasMostly.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} was mostly {category}'**
+  String noteWasMostly(String note, String category);
+
+  /// No description provided for @noteWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Because of the word {word}'**
+  String noteWord(String word);
+
+  /// No description provided for @noteNotFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Not for {note}'**
+  String noteNotFor(String note);
+
+  /// No description provided for @movedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {to}. {count, plural, =1{1 more {note} expense this month is in {from}} other{{count} more {note} expenses this month are in {from}}}.'**
+  String movedMore(String to, int count, String note, String from);
+
+  /// For an expense of another month.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {to}. {count, plural, =1{1 more {note} expense in {month} is in {from}} other{{count} more {note} expenses in {month} are in {from}}}.'**
+  String movedMoreIn(
+    String to,
+    int count,
+    String note,
+    String month,
+    String from,
+  );
+
+  /// No description provided for @moveThemToo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Move it too} other{Move them too}}'**
+  String moveThemToo(int count);
+
+  /// No description provided for @movedTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} moved to {to}'**
+  String movedTogether(int count, String to);
+
+  /// No description provided for @leaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves {amount}'**
+  String leaves(String amount);
+
+  /// No description provided for @leavesPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves {amount}, about {perDay} a day from tomorrow'**
+  String leavesPerDay(String amount, String perDay);
+
+  /// No description provided for @leavesTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'That is {amount} more than is left this month'**
+  String leavesTooMuch(String amount);
+
+  /// No description provided for @leavesGoalPays.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal} pays this. Nothing leaves this month.'**
+  String leavesGoalPays(String goal);
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a note, category, bill or amount'**
+  String get searchHint;
+
+  /// No description provided for @searchOften.
+  ///
+  /// In en, this message translates to:
+  /// **'Often'**
+  String get searchOften;
+
+  /// No description provided for @searchFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 found} other{{count} found}}'**
+  String searchFound(int count);
+
+  /// No description provided for @searchLast.
+  ///
+  /// In en, this message translates to:
+  /// **'{found}. Last time: {date}, {amount}'**
+  String searchLast(String found, String date, String amount);
+
+  /// No description provided for @searchLastNoAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{found}. Last time: {date}'**
+  String searchLastNoAmount(String found, String date);
+
+  /// No description provided for @searchNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found for {text}'**
+  String searchNothing(String text);
+
+  /// What people type before an amount to find larger ones, as in "over 1000". Single words, with commas between them.
+  ///
+  /// In en, this message translates to:
+  /// **'over'**
+  String get searchOver;
+
+  /// What people type before an amount to find smaller ones, as in "under 200". Single words, with commas between them.
+  ///
+  /// In en, this message translates to:
+  /// **'under'**
+  String get searchUnder;
+
+  /// No description provided for @addAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Add again today'**
+  String get addAgain;
+
+  /// No description provided for @useAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {amount}'**
+  String useAmount(String amount);
+
+  /// No description provided for @amountSameTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'You paid this the last 2 times'**
+  String get amountSameTwice;
+
+  /// No description provided for @amountMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'The middle of your last 3: {low}, {middle}, {high}'**
+  String amountMiddle(String low, String middle, String high);
+
+  /// No description provided for @amountSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'It was that last {month}'**
+  String amountSeason(String month);
+
+  /// No description provided for @alsoPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You also paid'**
+  String get alsoPaid;
+
+  /// No description provided for @alsoPaidRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {amount}'**
+  String alsoPaidRow(String name, String amount);
+
+  /// No description provided for @alsoPaidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by hand 3 months in a row'**
+  String get alsoPaidHint;
+
+  /// No description provided for @monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, about {amount} around the {day, select, 1{1st} 2{2nd} 3{3rd} 21{21st} 22{22nd} 23{23rd} 31{31st} other{{day}th}}. Make it a fixed expense?'**
+  String monthly(String name, String amount, String day);
+
+  /// No description provided for @monthlyReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Because you added this 3 months in a row.'**
+  String get monthlyReason;
+
+  /// No description provided for @monthlyYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it fixed'**
+  String get monthlyYes;
+
+  /// No description provided for @monthlyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now a fixed expense. What is left stays the same.'**
+  String monthlyDone(String name);
+
+  /// No description provided for @rangeLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'If it goes like your last {count} months: {range}'**
+  String rangeLatest(int count, String range);
+
+  /// No description provided for @rangeEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'If it goes like {count} earlier months: {range}'**
+  String rangeEarlier(int count, String range);
+
+  /// No description provided for @rangeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{low} to {high} left at the end'**
+  String rangeLeft(String low, String high);
+
+  /// No description provided for @rangeOverToLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'from {over} over to {left} left'**
+  String rangeOverToLeft(String over, String left);
+
+  /// No description provided for @rangeOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{low} to {high} over'**
+  String rangeOver(String low, String high);
+
+  /// No description provided for @rangeSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last {days} days of those months you spent {low} to {high}. Your open bills are already taken off.'**
+  String rangeSpent(int days, String low, String high);
+
+  /// No description provided for @rangeGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'This is before the {amount} you plan for goals.'**
+  String rangeGoals(String amount);
+
+  /// No description provided for @rangeStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop showing this'**
+  String get rangeStop;
+
+  /// No description provided for @yearlyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {amount}. Save a little each month for the next one?'**
+  String yearlyPaid(String name, String amount);
+
+  /// No description provided for @yearlyPaidReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Because insurance, fees and taxes often come again.'**
+  String get yearlyPaidReason;
+
+  /// No description provided for @yearlySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save for it'**
+  String get yearlySave;
+
+  /// No description provided for @comingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get comingUp;
+
+  /// No description provided for @coming.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} may come around {date}. It was {amount} last year.'**
+  String coming(String name, String date, String amount);
+
+  /// When it was last paid early in this same year.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} may come around {date}. It was {amount} last time.'**
+  String comingThisYear(String name, String date, String amount);
+
+  /// No description provided for @comingReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Because you paid this in {month} last year.'**
+  String comingReason(String month);
+
+  /// No description provided for @comingReasonThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Because you paid this in {month} this year.'**
+  String comingReasonThisYear(String month);
+
+  /// No description provided for @comingReasonTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'Because you paid this in {month} in the last 2 years.'**
+  String comingReasonTwice(String month);
+
+  /// No description provided for @comingNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not this year'**
+  String get comingNo;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

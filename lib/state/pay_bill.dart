@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../data/db/app_database.dart';
 import '../data/stores/ledger_store.dart';
 import '../domain/calendar.dart';
+import '../domain/what_it_leaves.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/dates.dart';
 import '../ui/paid_question.dart';
@@ -67,11 +68,7 @@ Future<Moment> whenArrived(
 /// Whether a purchase from the day of a check was part of what was missing.
 Future<Moment> whenSpent(BuildContext context, MonthData data, Day day) async {
   final check = data.check;
-  if (check == null ||
-      check.day != day ||
-      data.summary(check.day).untracked == 0) {
-    return _now;
-  }
+  if (check == null || !mayBeMissing(data.input(), day)) return _now;
   final texts = Texts.of(context);
   final before = await askBeforeCheck(
     context,

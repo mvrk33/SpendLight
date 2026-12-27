@@ -33,6 +33,44 @@ enum SuggestionKind {
   yearly,
 }
 
+/// The kinds that may ask something on the Month screen, the most important
+/// first.
+const cardKinds = [
+  SuggestionKind.bills,
+  SuggestionKind.monthly,
+  SuggestionKind.yearly,
+];
+
+/// The one question for the Month screen, or null. Each of [offers] looks for
+/// something of its kind, and is asked only when its turn comes.
+///
+/// [hasOtherRow] tells whether the screen already asks for something else, such
+/// as a decision about last month's money. [hasAnswered] tells whether one of
+/// these questions was answered since the app was last opened. Another one right
+/// after it would appear under the thumb.
+T? firstSuggestion<T extends Object>(
+  Map<SuggestionKind, T? Function()> offers, {
+  required SuggestionChoices choices,
+  required Day today,
+  required bool isCurrentMonth,
+  required bool needsSetup,
+  required bool hasOtherRow,
+  required bool hasAnswered,
+}) {
+  if (!isCurrentMonth || needsSetup || hasAnswered) return null;
+  for (final kind in cardKinds) {
+    if (!choices.wants(kind)) continue;
+    // A bill that is counted twice makes the main number wrong, so it never
+    // waits. It may even be why the month looks overspent.
+    if (kind != SuggestionKind.bills &&
+        (hasOtherRow || choices.answeredOn == today)) {
+      continue;
+    }
+    if (offers[kind]?.call() case final found?) return found;
+  }
+  return null;
+}
+
 final class SuggestionChoices {
   const SuggestionChoices({
     this.off = const {},
@@ -77,6 +115,15 @@ final class SuggestionChoices {
   bool saidNo(SuggestionKind kind, String about) =>
       no.containsKey(_hidden(kind, about));
 
+  /// Whether any of [kind] was turned down less than [days] days ago. A clock
+  /// that was wrong for a while must not silence it for years.
+  bool saidNoLately(SuggestionKind kind, Day today, {required int days}) =>
+      no.entries.any(
+        (entry) =>
+            entry.key.startsWith('${kind.name}:') &&
+            today.daysSince(entry.value).abs() < days,
+      );
+
   SuggestionChoices turned(SuggestionKind kind, {required bool on}) =>
       SuggestionChoices(
         off: on ? ({...off}..remove(kind)) : {...off, kind},
@@ -91,8 +138,9 @@ final class SuggestionChoices {
         answeredOn: answeredOn,
       );
 
-  SuggestionChoices answered(Day today) =>
-      SuggestionChoices(off: off, no: no, answeredOn: today);
+  /// Null takes an answer back.
+  SuggestionChoices answered(Day? on) =>
+      SuggestionChoices(off: off, no: no, answeredOn: on);
 
   /// Asks again about everything.
   SuggestionChoices get afresh => SuggestionChoices(off: off);

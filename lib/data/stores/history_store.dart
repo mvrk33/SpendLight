@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:isolate';
 
 import 'package:drift/drift.dart';
@@ -6,6 +7,7 @@ import 'package:drift/drift.dart';
 import '../../domain/calendar.dart';
 import '../../domain/note_key.dart';
 import '../../domain/spending_history.dart';
+import '../../domain/yearly_costs.dart';
 import '../db/app_database.dart';
 import '../db/reloading.dart';
 
@@ -94,6 +96,113 @@ class HistoryStore {
       for (final month in wanted) ..._read[month.id]!.expenses,
     ], coversFrom: Day.parse(wanted.last.start));
   }
+
+  /// What `yearlyCostsComing` needs. It has its own query, because the history
+  /// may not reach back that far. [salary] keeps small amounts out.
+  Future<YearAgo> yearAgo({required Day today, required int? salary}) async {
+    if (salary == null || salary <= 0) return const YearAgo();
+    final window = yearAgoWindow(today);
+    final payments = await _db
+        .customSelect(
+          'WITH paid AS ('
+          'SELECT id, month_id, day, amount, note AS name, category_id '
+          "FROM entries e WHERE kind = 'expense' AND deleted_at IS NULL "
+          'AND from_goal = 0 AND NOT EXISTS (SELECT 1 FROM entries b '
+          'WHERE b.refers_to = e.id AND b.deleted_at IS NULL) '
+          'UNION ALL '
+          'SELECT i.id, i.month_id, $_billDay, coalesce(i.actual, i.planned), '
+          'i.name, i.category_id '
+          'FROM fixed_items i JOIN budget_months m ON m.id = i.month_id '
+          "WHERE i.status = 'paid' AND i.deleted_at IS NULL "
+          'AND i.from_goal = 0) '
+          'SELECT paid.*, c.built_in FROM paid '
+          'LEFT JOIN categories c ON c.id = paid.category_id '
+          'WHERE day >= ?1 AND day < ?2 AND amount >= ?3',
+          variables: [
+            Variable('${window.start}'),
+            Variable('${window.end}'),
+            Variable(leastYearlyAmount(salary)),
+          ],
+        )
+        .map(
+          (row) => PastPayment(
+            id: row.read<String>('id'),
+            monthId: row.read<String>('month_id'),
+            day: Day.parse(row.read<String>('day')),
+            amount: row.read<int>('amount'),
+            name: row.read<String>('name'),
+            builtIn: row.readNullable<String>('built_in'),
+          ),
+        )
+        .get();
+    final keys = {
+      for (final payment in payments)
+        if (payment.key.isNotEmpty) payment.key,
+    };
+    if (keys.isEmpty) return const YearAgo();
+
+    // A skipped bill was not there that month. Planned expenses count, so
+    // nothing is announced that is already written down. What came back was not
+    // really paid, but it was there.
+    const seen =
+        'WITH seen AS ('
+        'SELECT note AS name, month_id, day, NOT EXISTS (SELECT 1 '
+        'FROM entries b WHERE b.refers_to = e.id AND b.deleted_at IS NULL) '
+        "AS is_paid FROM entries e WHERE kind = 'expense' "
+        'AND deleted_at IS NULL '
+        'UNION ALL '
+        "SELECT i.name, i.month_id, $_billDay, i.status = 'paid' "
+        'FROM fixed_items i JOIN budget_months m ON m.id = i.month_id '
+        "WHERE i.status <> 'skipped' AND i.deleted_at IS NULL) ";
+    final from = Variable('${yearlySeenFrom(today)}');
+    final names = [
+      for (final row
+          in await _db
+              .customSelect(
+                '${seen}SELECT DISTINCT name FROM seen WHERE day >= ?1',
+                variables: [from],
+              )
+              .get())
+        row.read<String>('name'),
+    ];
+    final wanted = names.length > _manyRows
+        ? await Isolate.run(() => _withKeys(names, keys))
+        : _withKeys(names, keys);
+    final rows = await _db
+        .customSelect(
+          '${seen}SELECT DISTINCT * FROM seen WHERE day >= ?1 '
+          'AND name IN (SELECT value FROM json_each(?2))',
+          variables: [
+            from,
+            Variable(jsonEncode([...wanted.keys])),
+          ],
+        )
+        .get();
+    return YearAgo(
+      payments: payments,
+      seen: [
+        for (final row in rows)
+          (
+            key: wanted[row.read<String>('name')]!,
+            monthId: row.read<String>('month_id'),
+            day: Day.parse(row.read<String>('day')),
+            isPaid: row.read<bool>('is_paid'),
+          ),
+      ],
+    );
+  }
+
+  /// The [names] that have one of [keys], with that key.
+  static Map<String, String> _withKeys(List<String> names, Set<String> keys) =>
+      {
+        for (final name in names)
+          if (noteKey(name) case final key when keys.contains(key)) name: key,
+      };
+
+  /// The day a bill was paid by the phone's clock, or else when it is due.
+  static const _billDay =
+      "coalesce(date(i.paid_at / 1000, 'unixepoch', 'localtime'), "
+      'i.due_date, m.start_day)';
 
   Future<Map<String, List<PastExpense>>> _load(
     Set<String> months,

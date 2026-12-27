@@ -2101,5 +2101,559 @@
   "iconGiving": "Giving",
   "iconGames": "Games",
   "iconSubscriptions": "Subscriptions",
-  "iconWork": "Work"
+  "iconWork": "Work",
+  "suggestions": "Suggestions",
+  "suggestionsIntro": "Worked out on this phone from what you entered. No amount is saved or changed until you tap.",
+  "suggestUsual": "Your usual expenses",
+  "suggestNotes": "Categories and notes",
+  "suggestBills": "Bills counted twice",
+  "suggestTwice": "Expenses added twice",
+  "suggestLeaves": "What an expense leaves",
+  "suggestRange": "How the month may end",
+  "suggestMonthly": "Monthly expenses",
+  "suggestAmounts": "Bill amounts",
+  "suggestYearly": "Yearly costs",
+  "suggestionsStop": "Stop these",
+  "suggestionsStopped": "You will not see these any more.",
+  "suggestionsAskAgain": "Ask again about everything I said No to",
+  "stopUsual": "Stop showing usual expenses",
+  "stopCategories": "Stop suggesting categories",
+  "stopNotes": "Stop suggesting notes",
+  "stopBills": "Stop asking about bills",
+  "sayNo": "No",
+  "usual": "Usual",
+  "usualWithAmount": "{name} {amount}",
+  "@usualWithAmount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "usualReason": "Because you added this on {days} days in the last {within} days.",
+  "@usualReason": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "within": {
+        "type": "int"
+      }
+    }
+  },
+  "usualHide": "Hide this one",
+  "billTick": "Tick {name}",
+  "@billTick": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billTickHint": "Bill due {date}, already counted",
+  "@billTickHint": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billTickHintNoDate": "Open bill, already counted",
+  "billTicked": "{name}: Paid",
+  "@billTicked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "savedAlsoAt": "{saved}. You also added this at {time}.",
+  "@savedAlsoAt": {
+    "description": "{saved} is a sentence such as \"₹450 for Groceries saved\".",
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "savedAlreadyThere": "{saved}. The same is already there for that day.",
+  "@savedAlreadyThere": {
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      }
+    }
+  },
+  "savedBillPaid": "{saved}. {name} for {amount} is ticked as paid.",
+  "@savedBillPaid": {
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "countedTwice": "You added {amount} for {category} on {date}. Was that the {bill} bill?",
+  "@countedTwice": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "countedTwiceBill": "You added {amount} for {category} on {date}. Was that the {bill}?",
+  "@countedTwiceBill": {
+    "description": "For a name that already says that it is a bill.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "countedTwiceReason": "Because the bill of {amount} is still open, so both are counted.",
+  "@countedTwiceReason": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "countedTwiceYes": "Yes, same payment",
+  "countedTwiceDone": "{bill}: Paid. The separate expense is removed.",
+  "@countedTwiceDone": {
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "noteWasAlways": "{note} was {category} the last {count} times",
+  "@noteWasAlways": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteWasMostly": "{note} was mostly {category}",
+  "@noteWasMostly": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "noteWord": "Because of the word {word}",
+  "@noteWord": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNotFor": "Not for {note}",
+  "@noteNotFor": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "movedMore": "Moved to {to}. {count, plural, =1{1 more {note} expense this month is in {from}} other{{count} more {note} expenses this month are in {from}}}.",
+  "@movedMore": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "note": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "movedMoreIn": "Moved to {to}. {count, plural, =1{1 more {note} expense in {month} is in {from}} other{{count} more {note} expenses in {month} are in {from}}}.",
+  "@movedMoreIn": {
+    "description": "For an expense of another month.",
+    "placeholders": {
+      "to": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "note": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "moveThemToo": "{count, plural, =1{Move it too} other{Move them too}}",
+  "@moveThemToo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movedTogether": "{count} moved to {to}",
+  "@movedTogether": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "leaves": "Leaves {amount}",
+  "@leaves": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "leavesPerDay": "Leaves {amount}, about {perDay} a day from tomorrow",
+  "@leavesPerDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "perDay": {
+        "type": "String"
+      }
+    }
+  },
+  "leavesTooMuch": "That is {amount} more than is left this month",
+  "@leavesTooMuch": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "leavesGoalPays": "{goal} pays this. Nothing leaves this month.",
+  "@leavesGoalPays": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "search": "Search",
+  "searchHint": "Search a note, category, bill or amount",
+  "searchOften": "Often",
+  "searchFound": "{count, plural, =1{1 found} other{{count} found}}",
+  "@searchFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchLast": "{found}. Last time: {date}, {amount}",
+  "@searchLast": {
+    "placeholders": {
+      "found": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "searchLastNoAmount": "{found}. Last time: {date}",
+  "@searchLastNoAmount": {
+    "placeholders": {
+      "found": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNothing": "Nothing found for {text}",
+  "@searchNothing": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "searchOver": "over",
+  "@searchOver": {
+    "description": "What people type before an amount to find larger ones, as in \"over 1000\". Single words, with commas between them."
+  },
+  "searchUnder": "under",
+  "@searchUnder": {
+    "description": "What people type before an amount to find smaller ones, as in \"under 200\". Single words, with commas between them."
+  },
+  "addAgain": "Add again today",
+  "useAmount": "Use {amount}",
+  "@useAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountSameTwice": "You paid this the last 2 times",
+  "amountMiddle": "The middle of your last 3: {low}, {middle}, {high}",
+  "@amountMiddle": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "middle": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "amountSeason": "It was that last {month}",
+  "@amountSeason": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "alsoPaid": "You also paid",
+  "alsoPaidRow": "{name} {amount}",
+  "@alsoPaidRow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "alsoPaidHint": "Added by hand 3 months in a row",
+  "monthly": "{name}, about {amount} around the {day, select, 1{1st} 2{2nd} 3{3rd} 21{21st} 22{22nd} 23{23rd} 31{31st} other{{day}th}}. Make it a fixed expense?",
+  "@monthly": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyReason": "Because you added this 3 months in a row.",
+  "monthlyYes": "Make it fixed",
+  "monthlyDone": "{name} is now a fixed expense. What is left stays the same.",
+  "@monthlyDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rangeLatest": "If it goes like your last {count} months: {range}",
+  "@rangeLatest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "rangeEarlier": "If it goes like {count} earlier months: {range}",
+  "@rangeEarlier": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "rangeLeft": "{low} to {high} left at the end",
+  "@rangeLeft": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "rangeOverToLeft": "from {over} over to {left} left",
+  "@rangeOverToLeft": {
+    "placeholders": {
+      "over": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "rangeOver": "{low} to {high} over",
+  "@rangeOver": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "rangeSpent": "In the last {days} days of those months you spent {low} to {high}. Your open bills are already taken off.",
+  "@rangeSpent": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "rangeGoals": "This is before the {amount} you plan for goals.",
+  "@rangeGoals": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rangeStop": "Stop showing this",
+  "yearlyPaid": "{name}, {amount}. Save a little each month for the next one?",
+  "@yearlyPaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "yearlyPaidReason": "Because insurance, fees and taxes often come again.",
+  "yearlySave": "Save for it",
+  "comingUp": "Coming up",
+  "coming": "{name} may come around {date}. It was {amount} last year.",
+  "@coming": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "comingThisYear": "{name} may come around {date}. It was {amount} last time.",
+  "@comingThisYear": {
+    "description": "When it was last paid early in this same year.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "comingReason": "Because you paid this in {month} last year.",
+  "@comingReason": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "comingReasonThisYear": "Because you paid this in {month} this year.",
+  "@comingReasonThisYear": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "comingReasonTwice": "Because you paid this in {month} in the last 2 years.",
+  "@comingReasonTwice": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "comingNo": "Not this year"
 }

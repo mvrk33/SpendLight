@@ -5,9 +5,10 @@ import 'calendar.dart';
 import 'note_key.dart';
 import 'spending_history.dart';
 import 'starter_words.dart';
+import 'suggestions.dart';
 
 enum MemoryReason {
-  /// The same note was there every time.
+  /// There every time, or the last times when it used to be another one.
   always,
 
   /// Mostly there.
@@ -33,6 +34,9 @@ final class RememberedCategory {
 
   /// How often in a row, for [MemoryReason.always].
   final int times;
+
+  /// What a No to it is stored under, with [SuggestionKind.notes].
+  String get key => '${noteKey(about)} $categoryId';
 }
 
 const _completionDays = 180;
@@ -84,11 +88,13 @@ RememberedCategory? categoryFor(
     final latest = past.first.categoryId!;
     if (past[1].categoryId == latest) {
       final times = past.takeWhile((e) => e.categoryId == latest).length;
+      final count = past.where((e) => e.categoryId == latest).length;
       return RememberedCategory(
         categoryId: latest,
-        reason: times == past.length
-            ? MemoryReason.always
-            : MemoryReason.mostly,
+        // After a correction it was mostly something else.
+        reason: times < past.length && count * 2 > past.length
+            ? MemoryReason.mostly
+            : MemoryReason.always,
         about: about,
         times: times,
       );
@@ -138,4 +144,29 @@ RememberedCategory? categoryFor(
           reason: MemoryReason.word,
           about: word!,
         );
+}
+
+/// The other expenses to offer moving too, after one was changed from [before]
+/// to [after]: those of its month with the same note, still in the category it
+/// was in. [unsorted] holds the categories that say nothing about what was
+/// bought, such as cash.
+List<String> othersToMove(
+  Iterable<PastExpense> expenses, {
+  required PastExpense before,
+  required PastExpense after,
+  required Set<String> unsorted,
+}) {
+  final PastExpense(categoryId: from) = before;
+  final PastExpense(:key, :monthId, categoryId: to) = after;
+  if (key.isEmpty || monthId != before.monthId) return const [];
+  if (from == null || to == null || from == to) return const [];
+  if (unsorted.contains(from) || unsorted.contains(to)) return const [];
+  return [
+    for (final expense in expenses)
+      if (expense.id != after.id &&
+          expense.monthId == monthId &&
+          expense.key == key &&
+          expense.categoryId == from)
+        expense.id,
+  ];
 }

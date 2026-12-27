@@ -160,8 +160,12 @@ void main() {
         for (var i = 3; i <= 12; i++)
           spent('Petrol', ago: i, category: 'transport'),
       ];
-      expect(found(moved, 'Petrol')!.categoryId, 'shopping');
-      expect(found(moved, 'Petrol')!.reason, MemoryReason.mostly);
+      final corrected = found(moved, 'Petrol')!;
+      expect(corrected.categoryId, 'shopping');
+      // Two of twelve are not "mostly".
+      expect((corrected.reason, corrected.times), (MemoryReason.always, 2));
+      final once = [...petrol, spent('Petrol', ago: 5, category: 'shopping')];
+      expect(found(once, 'Petrol')!.reason, MemoryReason.mostly);
     });
 
     test('stay silent when it is split on purpose', () {

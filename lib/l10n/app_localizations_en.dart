@@ -3007,4 +3007,408 @@ class TextsEn extends Texts {
 
   @override
   String get iconWork => 'Work';
+
+  @override
+  String get suggestions => 'Suggestions';
+
+  @override
+  String get suggestionsIntro =>
+      'Worked out on this phone from what you entered. No amount is saved or changed until you tap.';
+
+  @override
+  String get suggestUsual => 'Your usual expenses';
+
+  @override
+  String get suggestNotes => 'Categories and notes';
+
+  @override
+  String get suggestBills => 'Bills counted twice';
+
+  @override
+  String get suggestTwice => 'Expenses added twice';
+
+  @override
+  String get suggestLeaves => 'What an expense leaves';
+
+  @override
+  String get suggestRange => 'How the month may end';
+
+  @override
+  String get suggestMonthly => 'Monthly expenses';
+
+  @override
+  String get suggestAmounts => 'Bill amounts';
+
+  @override
+  String get suggestYearly => 'Yearly costs';
+
+  @override
+  String get suggestionsStop => 'Stop these';
+
+  @override
+  String get suggestionsStopped => 'You will not see these any more.';
+
+  @override
+  String get suggestionsAskAgain => 'Ask again about everything I said No to';
+
+  @override
+  String get stopUsual => 'Stop showing usual expenses';
+
+  @override
+  String get stopCategories => 'Stop suggesting categories';
+
+  @override
+  String get stopNotes => 'Stop suggesting notes';
+
+  @override
+  String get stopBills => 'Stop asking about bills';
+
+  @override
+  String get sayNo => 'No';
+
+  @override
+  String get usual => 'Usual';
+
+  @override
+  String usualWithAmount(String name, String amount) {
+    return '$name $amount';
+  }
+
+  @override
+  String usualReason(int days, int within) {
+    return 'Because you added this on $days days in the last $within days.';
+  }
+
+  @override
+  String get usualHide => 'Hide this one';
+
+  @override
+  String billTick(String name) {
+    return 'Tick $name';
+  }
+
+  @override
+  String billTickHint(String date) {
+    return 'Bill due $date, already counted';
+  }
+
+  @override
+  String get billTickHintNoDate => 'Open bill, already counted';
+
+  @override
+  String billTicked(String name) {
+    return '$name: Paid';
+  }
+
+  @override
+  String savedAlsoAt(String saved, String time) {
+    return '$saved. You also added this at $time.';
+  }
+
+  @override
+  String savedAlreadyThere(String saved) {
+    return '$saved. The same is already there for that day.';
+  }
+
+  @override
+  String savedBillPaid(String saved, String name, String amount) {
+    return '$saved. $name for $amount is ticked as paid.';
+  }
+
+  @override
+  String countedTwice(
+    String amount,
+    String category,
+    String date,
+    String bill,
+  ) {
+    return 'You added $amount for $category on $date. Was that the $bill bill?';
+  }
+
+  @override
+  String countedTwiceBill(
+    String amount,
+    String category,
+    String date,
+    String bill,
+  ) {
+    return 'You added $amount for $category on $date. Was that the $bill?';
+  }
+
+  @override
+  String countedTwiceReason(String amount) {
+    return 'Because the bill of $amount is still open, so both are counted.';
+  }
+
+  @override
+  String get countedTwiceYes => 'Yes, same payment';
+
+  @override
+  String countedTwiceDone(String bill) {
+    return '$bill: Paid. The separate expense is removed.';
+  }
+
+  @override
+  String noteWasAlways(String note, String category, int count) {
+    return '$note was $category the last $count times';
+  }
+
+  @override
+  String noteWasMostly(String note, String category) {
+    return '$note was mostly $category';
+  }
+
+  @override
+  String noteWord(String word) {
+    return 'Because of the word $word';
+  }
+
+  @override
+  String noteNotFor(String note) {
+    return 'Not for $note';
+  }
+
+  @override
+  String movedMore(String to, int count, String note, String from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more $note expenses this month are in $from',
+      one: '1 more $note expense this month is in $from',
+    );
+    return 'Moved to $to. $_temp0.';
+  }
+
+  @override
+  String movedMoreIn(
+    String to,
+    int count,
+    String note,
+    String month,
+    String from,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more $note expenses in $month are in $from',
+      one: '1 more $note expense in $month is in $from',
+    );
+    return 'Moved to $to. $_temp0.';
+  }
+
+  @override
+  String moveThemToo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move them too',
+      one: 'Move it too',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movedTogether(int count, String to) {
+    return '$count moved to $to';
+  }
+
+  @override
+  String leaves(String amount) {
+    return 'Leaves $amount';
+  }
+
+  @override
+  String leavesPerDay(String amount, String perDay) {
+    return 'Leaves $amount, about $perDay a day from tomorrow';
+  }
+
+  @override
+  String leavesTooMuch(String amount) {
+    return 'That is $amount more than is left this month';
+  }
+
+  @override
+  String leavesGoalPays(String goal) {
+    return '$goal pays this. Nothing leaves this month.';
+  }
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get searchHint => 'Search a note, category, bill or amount';
+
+  @override
+  String get searchOften => 'Often';
+
+  @override
+  String searchFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count found',
+      one: '1 found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchLast(String found, String date, String amount) {
+    return '$found. Last time: $date, $amount';
+  }
+
+  @override
+  String searchLastNoAmount(String found, String date) {
+    return '$found. Last time: $date';
+  }
+
+  @override
+  String searchNothing(String text) {
+    return 'Nothing found for $text';
+  }
+
+  @override
+  String get searchOver => 'over';
+
+  @override
+  String get searchUnder => 'under';
+
+  @override
+  String get addAgain => 'Add again today';
+
+  @override
+  String useAmount(String amount) {
+    return 'Use $amount';
+  }
+
+  @override
+  String get amountSameTwice => 'You paid this the last 2 times';
+
+  @override
+  String amountMiddle(String low, String middle, String high) {
+    return 'The middle of your last 3: $low, $middle, $high';
+  }
+
+  @override
+  String amountSeason(String month) {
+    return 'It was that last $month';
+  }
+
+  @override
+  String get alsoPaid => 'You also paid';
+
+  @override
+  String alsoPaidRow(String name, String amount) {
+    return '$name $amount';
+  }
+
+  @override
+  String get alsoPaidHint => 'Added by hand 3 months in a row';
+
+  @override
+  String monthly(String name, String amount, String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      '1': '1st',
+      '2': '2nd',
+      '3': '3rd',
+      '21': '21st',
+      '22': '22nd',
+      '23': '23rd',
+      '31': '31st',
+      'other': '${day}th',
+    });
+    return '$name, about $amount around the $_temp0. Make it a fixed expense?';
+  }
+
+  @override
+  String get monthlyReason => 'Because you added this 3 months in a row.';
+
+  @override
+  String get monthlyYes => 'Make it fixed';
+
+  @override
+  String monthlyDone(String name) {
+    return '$name is now a fixed expense. What is left stays the same.';
+  }
+
+  @override
+  String rangeLatest(int count, String range) {
+    return 'If it goes like your last $count months: $range';
+  }
+
+  @override
+  String rangeEarlier(int count, String range) {
+    return 'If it goes like $count earlier months: $range';
+  }
+
+  @override
+  String rangeLeft(String low, String high) {
+    return '$low to $high left at the end';
+  }
+
+  @override
+  String rangeOverToLeft(String over, String left) {
+    return 'from $over over to $left left';
+  }
+
+  @override
+  String rangeOver(String low, String high) {
+    return '$low to $high over';
+  }
+
+  @override
+  String rangeSpent(int days, String low, String high) {
+    return 'In the last $days days of those months you spent $low to $high. Your open bills are already taken off.';
+  }
+
+  @override
+  String rangeGoals(String amount) {
+    return 'This is before the $amount you plan for goals.';
+  }
+
+  @override
+  String get rangeStop => 'Stop showing this';
+
+  @override
+  String yearlyPaid(String name, String amount) {
+    return '$name, $amount. Save a little each month for the next one?';
+  }
+
+  @override
+  String get yearlyPaidReason =>
+      'Because insurance, fees and taxes often come again.';
+
+  @override
+  String get yearlySave => 'Save for it';
+
+  @override
+  String get comingUp => 'Coming up';
+
+  @override
+  String coming(String name, String date, String amount) {
+    return '$name may come around $date. It was $amount last year.';
+  }
+
+  @override
+  String comingThisYear(String name, String date, String amount) {
+    return '$name may come around $date. It was $amount last time.';
+  }
+
+  @override
+  String comingReason(String month) {
+    return 'Because you paid this in $month last year.';
+  }
+
+  @override
+  String comingReasonThisYear(String month) {
+    return 'Because you paid this in $month this year.';
+  }
+
+  @override
+  String comingReasonTwice(String month) {
+    return 'Because you paid this in $month in the last 2 years.';
+  }
+
+  @override
+  String get comingNo => 'Not this year';
 }

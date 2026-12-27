@@ -1,6 +1,8 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
@@ -264,6 +266,153 @@ void main() {
       );
       final s = await summary();
       expect((s.wants, s.needs, s.unsorted), (0, 0, 500));
+    });
+  });
+
+  group('a bill that was added as an expense', () {
+    late String bill;
+    final noon = DateTime(2027, 4, 12, 12).millisecondsSinceEpoch;
+
+    setUp(() async {
+      await salary(60000, april);
+      bill = await rent();
+    });
+
+    Future<String> pay({int? at, Day? day, int amount = 7800}) =>
+        store.addEntry(
+          amount: amount,
+          day: day ?? today,
+          calendar: calendar,
+          categoryId: 'builtin-home',
+          recordedAt: at,
+        );
+    Future<void> checkAtNoon() async {
+      await store.checkBalance(period: april, day: today, inHand: 50000);
+      await db
+          .update(db.balanceChecks)
+          .write(BalanceChecksCompanion(checkedAt: Value(noon)));
+    }
+
+    Future<(int, int, int)> totals() async {
+      final s = await summary();
+      return (s.left, s.untracked, s.balanceAdjustment);
+    }
+
+    test('knows its due date and its months', () async {
+      final data = await month();
+      final item = data.input().fixed.single;
+      expect(item.dueDate, Day(2027, 4, 30));
+      expect(item.seriesId, data.fixed.single.seriesId);
+    });
+
+    test('ticking it instead adds no expense', () async {
+      await store.markPaid(bill, actual: 7800);
+      expect((await month()).entries, isEmpty);
+      expect((await summary()).left, 52200);
+    });
+
+    test('becomes its payment, and undo brings everything back', () async {
+      final expense = await pay(at: noon);
+      final before = await totals();
+      expect(before.$1, 44200);
+      final undo = await store.payWithEntry(billId: bill, entryId: expense);
+      final data = await month();
+      expect(data.entries, isEmpty);
+      final item = data.fixed.single;
+      expect((item.status, item.actual), (FixedStatus.paid, 7800));
+      expect(item.paidAt, noon);
+      expect((await totals()).$1, 52200);
+
+      await store.undoPayWithEntry(undo!);
+      expect(await totals(), before);
+      expect((await month()).fixed.single.status, FixedStatus.open);
+      expect((await month()).entries.single.createdAt, noon);
+    });
+
+    test('stays on its side of a balance check', () async {
+      await store.setSalaryState(
+        SalaryState.received,
+        period: april,
+        receivedAt: noon - 9000,
+      );
+      await checkAtNoon();
+      for (final (name, at, day) in [
+        ('before', noon - 5000, today),
+        ('at the same moment', noon, today),
+        ('after', noon + 5000, today),
+        ('later, for a day before', noon + 5000, Day(2027, 4, 10)),
+        ('earlier, for a day after', noon - 5000, Day(2027, 4, 14)),
+      ]) {
+        final expense = await pay(at: at, day: day);
+        final before = await totals();
+        final undo = await store.payWithEntry(billId: bill, entryId: expense);
+        final (left, untracked, extra) = await totals();
+        expect(left, before.$1 + 8000, reason: name);
+        expect((untracked, extra), (before.$2, before.$3), reason: name);
+        await store.undoPayWithEntry(undo!);
+        expect(await totals(), before, reason: name);
+        await store.deleteEntry(expense);
+      }
+    });
+
+    test('stays when something has changed meanwhile', () async {
+      Future<void> refuses(String entry) async {
+        final before = await totals();
+        expect(await store.payWithEntry(billId: bill, entryId: entry), isNull);
+        expect(await totals(), before);
+      }
+
+      final expense = await pay();
+      await store.markPaid(bill);
+      await refuses(expense);
+      await store.markOpen(bill);
+
+      await store.saveMoneyBack(
+        expenseId: expense,
+        amount: 100,
+        day: today,
+        calendar: calendar,
+      );
+      await refuses(expense);
+      await store.deleteEntry(expense);
+      await refuses(expense);
+      await refuses(await pay(day: Day(2027, 5, 2)));
+
+      final other = await pay();
+      await store.deleteFixed(bill);
+      await refuses(other);
+    });
+
+    test('stays when a goal paid for either of them', () async {
+      final goals = GoalStore(db);
+      final goal = await goals.add(
+        name: 'Trip',
+        type: GoalType.trip,
+        target: 90000,
+        opening: 20000,
+      );
+      final bought = await store.addEntry(
+        amount: 7800,
+        day: today,
+        calendar: calendar,
+        goalId: goal,
+        fromGoal: 100,
+      );
+      expect(await store.payWithEntry(billId: bill, entryId: bought), isNull);
+      final covered = await store.addFixed(
+        period: april,
+        calendar: calendar,
+        name: 'Hotel',
+        planned: 7800,
+        categoryId: 'builtin-home',
+        goalId: goal,
+        fromGoal: 100,
+      );
+      expect(
+        await store.payWithEntry(billId: covered, entryId: await pay()),
+        isNull,
+      );
+      expect((await month()).entries, hasLength(2));
     });
   });
 }
