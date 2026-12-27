@@ -34,21 +34,28 @@ class Keypad extends StatelessWidget {
   /// Shows a fingerprint in the free corner of a PIN pad.
   final VoidCallback? onBiometrics;
 
+  /// How high the keys of a PIN pad are on a screen of this height. The drawing
+  /// is 844 high. Smaller phones get lower keys, so that there is room for the
+  /// rest, and a phone on its side the lowest, so that all of them are in sight.
+  static double pinKeyHeight(double screen) =>
+      screen < 420 ? 48 : (70 * screen / _drawnFor).clamp(56.0, 70.0);
+
+  static const _drawnFor = 844;
+
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final palette = Palette.of(context);
     final styles = TextStyles.of(context);
-    // The drawing is 844 high. Smaller phones get lower keys, so that there is
-    // room for the rest.
-    final share = MediaQuery.sizeOf(context).height / 844;
+    final screen = MediaQuery.sizeOf(context).height;
+    final share = screen / _drawnFor;
     final gap = isForPin
         ? 10.0
         : share < 0.9
         ? 5.0
         : 6.0;
     final height = isForPin
-        ? (70 * share).clamp(56.0, 70.0)
+        ? pinKeyHeight(screen)
         : (51 * share).clamp(46.0, 51.0);
     final color = onPress == null ? palette.quiet : palette.ink;
     final style = (isForPin ? styles.lockKeypad : styles.keypad).copyWith(

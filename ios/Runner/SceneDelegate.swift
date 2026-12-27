@@ -9,7 +9,8 @@ class SceneDelegate: FlutterSceneDelegate {
     super.sceneWillResignActive(scene)
     guard cover == nil, let window else { return }
     let view = UIView(frame: window.bounds)
-    view.backgroundColor = .systemBackground
+    // The room that the app covers itself with, so that nothing flashes.
+    view.backgroundColor = UIColor(named: "Start") ?? .black
     view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
     window.addSubview(view)
     cover = view

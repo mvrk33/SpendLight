@@ -61,8 +61,8 @@ class HeroPage extends StatefulWidget {
   /// sunset of a trip.
   final HeroScene? scene;
 
-  /// The short form of [hero]. It slides out below the title row while the hero
-  /// leaves the screen.
+  /// The short form of [hero]. It slides out below the title row once most of
+  /// the hero has left the screen.
   final Widget? folded;
 
   /// A card of the page that lies over the end of the ink by [overlap]. It has
@@ -108,8 +108,7 @@ abstract class HeroScene {
   void paint(Canvas canvas, Size size, double top);
 }
 
-class _HeroPageState extends State<HeroPage>
-    with SingleTickerProviderStateMixin {
+class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
   final _page = GlobalKey();
   final _header = GlobalKey();
   final _content = GlobalKey();
@@ -122,6 +121,13 @@ class _HeroPageState extends State<HeroPage>
 
   /// On a low screen the hero reaches down behind the buttons.
   final _isFooterOnHero = ValueNotifier(false);
+
+  /// How far [HeroPage.folded] is out. Not tied to the finger, or it would stay
+  /// half hidden wherever the page comes to rest.
+  late final _slide = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 160),
+  );
 
   late final _cardSize = AnimationController(
     vsync: this,
@@ -147,6 +153,7 @@ class _HeroPageState extends State<HeroPage>
   @override
   void dispose() {
     _cardSize.dispose();
+    _slide.dispose();
     _offset.dispose();
     _pulled.dispose();
     _fold.dispose();
@@ -167,6 +174,10 @@ class _HeroPageState extends State<HeroPage>
     _fold.value = way <= 0 ? 0 : (metrics.pixels / way).clamp(0.0, 1.0);
     _isFooterOnHero.value =
         _pageBelowHero(metrics.viewportDimension) < _heightOf(_footer) / 2;
+    final isOut = _fold.value > 0.7;
+    if (isOut != _slide.isForwardOrCompleted) {
+      isOut ? _slide.forward() : _slide.reverse();
+    }
     return false;
   }
 
@@ -188,13 +199,8 @@ class _HeroPageState extends State<HeroPage>
         widget.leading != null || (ModalRoute.canPopOf(context) ?? false);
     final ground = _Ground(palette: palette, scene: widget.scene);
     final footer = widget.footer;
-    final isLifted =
-        widget.liftsFooter && MediaQuery.viewInsetsOf(context).bottom > 0;
-    // Then the keyboard ends the page, and a fade would lie on the field.
-    final isTyping =
-        hasBack &&
-        widget.footer == null &&
-        MediaQuery.viewInsetsOf(context).bottom > 0;
+    final isTyping = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final isLifted = widget.liftsFooter && isTyping;
 
     return AnnotatedRegion(
       value: barIconsFor(palette.hero),
@@ -218,11 +224,9 @@ class _HeroPageState extends State<HeroPage>
                   ),
             body: LayoutBuilder(
               builder: (context, box) {
-                final side = math.max(
-                  (box.maxWidth - HeroPage.widest) / 2,
-                  0.0,
-                );
-                final fades = footer == null && hasBack;
+                final side = _sideOf(context, box.maxWidth);
+                // The keyboard ends the page, and a fade would lie on the field.
+                final fades = footer == null && hasBack && !isTyping;
                 final page = Stack(
                   fit: StackFit.expand,
                   children: [
@@ -261,7 +265,7 @@ class _HeroPageState extends State<HeroPage>
                         ),
                       ),
                     ),
-                    if (fades && !isTyping)
+                    if (fades)
                       Align(
                         alignment: Alignment.bottomCenter,
                         child: IgnorePointer(
@@ -305,10 +309,11 @@ class _HeroPageState extends State<HeroPage>
             ground: ground,
             page: _page,
             content: _content,
-            folded: _folded,
+            // Its key still finds it in the frame in which it goes away.
+            folded: widget.folded == null ? null : _folded,
             below: () => _below,
             offset: _offset,
-            fold: _fold,
+            slide: _slide,
           ),
         ),
       ),
@@ -333,12 +338,12 @@ class _HeroPageState extends State<HeroPage>
               child: IgnorePointer(
                 child: ClipRect(
                   child: ValueListenableBuilder(
-                    valueListenable: _fold,
+                    valueListenable: _slide,
                     // Not even its light is there before it comes out.
-                    builder: (context, fold, child) => Opacity(
-                      opacity: _slideOf(fold) > 0 ? 1 : 0,
+                    builder: (context, slide, child) => Opacity(
+                      opacity: slide > 0 ? 1 : 0,
                       child: FractionalTranslation(
-                        translation: Offset(0, _slideOf(fold) - 1),
+                        translation: Offset(0, slide - 1),
                         child: child,
                       ),
                     ),
@@ -415,8 +420,16 @@ double _heightOf(GlobalKey key) {
   return box != null && box.hasSize ? box.size.height : 0;
 }
 
-/// The short form only comes once most of the hero has gone.
-double _slideOf(double fold) => ((fold - 0.55) / 0.45).clamp(0.0, 1.0);
+/// Free at both sides. The same on both, so that a camera at one side of a phone
+/// that lies on its side does not push the page out of the middle.
+double _sideOf(BuildContext context, double width) {
+  final sides = MediaQuery.paddingOf(context);
+  return [
+    (width - HeroPage.widest) / 2,
+    sides.left,
+    sides.right,
+  ].reduce(math.max);
+}
 
 class _Fold extends InheritedWidget {
   const _Fold({required this.fold, required super.child});
@@ -506,26 +519,26 @@ class _HeaderGround extends CustomPainter {
     required this.folded,
     required this.below,
     required this.offset,
-    required this.fold,
-  }) : super(repaint: Listenable.merge([offset, fold, ground.scene?.repaint]));
+    required this.slide,
+  }) : super(repaint: Listenable.merge([offset, slide, ground.scene?.repaint]));
 
   final _Ground ground;
   final GlobalKey page;
   final GlobalKey content;
-  final GlobalKey folded;
+  final GlobalKey? folded;
   final ValueGetter<double> below;
   final ValueListenable<double> offset;
-  final ValueListenable<double> fold;
+  final ValueListenable<double> slide;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (offset.value <= 0) return;
     final palette = ground.palette;
     final whole = size.height + _heightOf(content) + below();
-    final left = size.height + _heightOf(folded);
+    final folded = this.folded == null ? 0.0 : _heightOf(this.folded!);
+    final left = size.height + folded;
     final hasGone = whole - offset.value <= left;
-    final shown =
-        size.height + _heightOf(folded) * (hasGone ? 1 : _slideOf(fold.value));
+    final shown = size.height + folded * (hasGone ? 1 : slide.value);
 
     canvas.save();
     // Past the end only the shadow of the light theme follows.
@@ -576,6 +589,9 @@ class _TitleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final styles = TextStyles.of(context);
     return SafeArea(
+      // The page has taken care of the sides.
+      left: false,
+      right: false,
       bottom: false,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 52),
@@ -658,18 +674,18 @@ class _Footer extends StatelessWidget {
       gradient: Palette.of(context).bottomFade(solidAt: 0.3),
     ),
     child: SafeArea(
+      left: false,
+      right: false,
       top: false,
       minimum: EdgeInsets.only(bottom: room),
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: HeroPage.widest),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final side = _sideOf(context, box.maxWidth) + 20;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(side, 24, side, 0),
             child: child,
-          ),
-        ),
+          );
+        },
       ),
     ),
   );

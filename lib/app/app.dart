@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,7 +9,6 @@ import '../state/providers.dart';
 import '../domain/look.dart';
 import '../l10n/app_localizations.dart';
 import '../state/layout.dart';
-import '../ui/page_width.dart';
 import '../ui/palette_for.dart';
 import '../ui/theme.dart';
 import '../features/erase/erase_screen.dart';
@@ -15,8 +17,8 @@ import '../features/lock/lock_screen.dart';
 import '../features/setup/setup_screen.dart';
 import '../state/lock.dart';
 import 'housekeeper.dart';
+import 'opening_light.dart';
 import 'privacy_cover.dart';
-
 import 'recovery_screen.dart';
 import 'reminder_keeper.dart';
 import 'router.dart';
@@ -53,6 +55,14 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
     );
   }
 
+  /// What pages show, such as a month and past expenses, only leaves the memory
+  /// together with them, and they only go when a frame is drawn. While the app
+  /// is out of sight the phone asks for none, so this draws one of its own.
+  void _clearPages() => scheduleMicrotask(() {
+    final scheduler = SchedulerBinding.instance;
+    if (mounted && !scheduler.framesEnabled) scheduler.scheduleWarmUpFrame();
+  });
+
   @override
   void dispose() {
     _router.dispose();
@@ -63,12 +73,12 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
   Widget build(BuildContext context) {
     // After everything was erased, the first page is the right one again.
     ref.listen(lockProvider, (_, lock) {
+      if (!(lock.value?.isLocked ?? false)) return;
       // A message can name an amount, and would stay on top of the lock.
-      if (lock.value?.isLocked ?? false) {
-        _messenger.currentState
-          ?..clearSnackBars()
-          ..removeCurrentSnackBar();
-      }
+      _messenger.currentState
+        ?..clearSnackBars()
+        ..removeCurrentSnackBar();
+      _clearPages();
     });
     ref.listen(needsSetupProvider, (_, needsSetup) {
       if (needsSetup.value ?? false) {
@@ -123,21 +133,34 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
     AsyncValue<OpenResult> opened,
     bool? needsSetup,
   ) {
-    if (lock?.isLocked ?? false) {
-      return _overlay(const LockScreen(eraseScreen: EraseScreen()));
-    }
-    if (opened.isLoading) return const Scaffold();
+    final screen = lock?.isLocked ?? false
+        ? _overlay(const LockScreen(eraseScreen: EraseScreen()))
+        : _firstScreen(page, opened, needsSetup);
+    return OpeningLight(
+      isReady: screen != null,
+      isInRoom: screen != null && screen != page,
+      child: screen ?? const SizedBox.expand(),
+    );
+  }
+
+  /// Null while there is nothing to show yet.
+  Widget? _firstScreen(
+    Widget page,
+    AsyncValue<OpenResult> opened,
+    bool? needsSetup,
+  ) {
+    if (opened.isLoading) return null;
     return switch (opened.value) {
       DatabaseOpened() => switch (needsSetup) {
         true => _overlay(const SetupScreen(restoreScreen: RestoreScreen())),
         false =>
           ref.watch(tabLayoutProvider).isLoading &&
                   !ref.watch(tabLayoutProvider).hasValue
-              ? const Scaffold()
+              ? null
               : page,
-        null => const Scaffold(),
+        null => null,
       },
-      DatabaseLocked() => const Scaffold(),
+      DatabaseLocked() => null,
       DatabaseUnreadable(:final reason) => _overlay(
         RecoveryScreen(reason: reason),
       ),
@@ -190,10 +213,13 @@ class _OwnNavigatorState extends State<_OwnNavigator>
       await _navigator.currentState?.maybePop() ?? false;
 
   @override
-  Widget build(BuildContext context) => Navigator(
-    key: _navigator,
-    onGenerateRoute: (_) => MaterialPageRoute<void>(
-      builder: (context) => PageWidth(child: widget.screen),
+  Widget build(BuildContext context) => HeroControllerScope.none(
+    // One of these can follow another within a frame, and two may not share
+    // what the app has for its own pages.
+    child: Navigator(
+      key: _navigator,
+      onGenerateRoute: (_) =>
+          MaterialPageRoute<void>(builder: (context) => widget.screen),
     ),
   );
 }

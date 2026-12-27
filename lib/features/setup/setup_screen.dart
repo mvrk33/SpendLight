@@ -8,15 +8,28 @@ import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
-import '../../ui/page_width.dart';
 import '../../ui/amount_field.dart';
+import '../../ui/app_page.dart';
+import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
+import '../../ui/category_look.dart';
+import '../../ui/hero_page.dart';
+import '../../ui/icons.dart';
+import '../../ui/lamp.dart';
+import '../../ui/lamp_page.dart';
+import '../../ui/large_text.dart';
+import '../../ui/list_row.dart';
 import '../../ui/money_format.dart';
+import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/pin_pad.dart';
 import '../../ui/problem_text.dart';
+import '../../ui/text_styles.dart';
+import '../../ui/theme.dart';
+import 'pickers.dart';
 
-/// Three short questions, each of which can be skipped. Everything is saved
-/// together at the end.
+/// A welcome and three short questions, each of which can be skipped. Everything
+/// is saved together at the end.
 class SetupScreen extends ConsumerStatefulWidget {
   const SetupScreen({required this.restoreScreen, super.key});
 
@@ -28,7 +41,11 @@ class SetupScreen extends ConsumerStatefulWidget {
 }
 
 class _SetupScreenState extends ConsumerState<SetupScreen> {
+  /// After the welcome, which is step 0.
   static const _steps = 3;
+
+  /// As bright as in the pictures of the app.
+  static const _welcoming = 1.0;
 
   final _form = GlobalKey<FormState>();
   final _salary = TextEditingController();
@@ -36,16 +53,19 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   var _step = 0;
   String? _currency;
   var _startDay = const StartDay(1);
-  String? _pin;
   bool? _hasBiometrics;
   bool? _hasScreenLock;
   var _isSaving = false;
   var _failed = false;
+  var _light = LampSign.off;
 
   @override
   void initState() {
     super.initState();
     _checkDevice();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _step == 0) setState(() => _light = _welcoming);
+    });
   }
 
   Future<void> _checkDevice() async {
@@ -70,37 +90,67 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   final _dueDays = <String, int?>{};
 
-  static Widget _wide(BuildContext context, int flex, Widget child) =>
-      MediaQuery.textScalerOf(context).scale(10) > 13
-      ? SizedBox(width: double.infinity, child: child)
-      : Expanded(flex: flex, child: child);
-
   MoneyFormat get _format {
     final locale = ref.read(deviceLocaleProvider);
     return MoneyFormat(_currency ?? ref.read(defaultCurrencyProvider), locale);
   }
 
-  List<(String, String, String)> _commonBills(Texts texts) => [
-    ('rent', texts.billRent, 'home'),
-    ('homeLoan', texts.billHomeLoan, 'loans'),
-    ('electricity', texts.billElectricity, 'utilities'),
-    ('water', texts.billWater, 'utilities'),
-    ('internet', texts.billInternet, 'utilities'),
-    ('phone', texts.billPhone, 'utilities'),
-    ('insurance', texts.billInsurance, 'health'),
-    ('school', texts.billSchool, 'family'),
-    ('family', texts.billFamily, 'family'),
-    ('loan', texts.billLoan, 'loans'),
-    ('subscriptions', texts.billSubscriptions, 'fun'),
-    ('help', texts.billHelp, 'home'),
+  List<_Bill> _commonBills(Texts texts) => [
+    (id: 'rent', name: texts.billRent, category: 'home', icon: null),
+    (id: 'homeLoan', name: texts.billHomeLoan, category: 'loans', icon: null),
+    (
+      id: 'electricity',
+      name: texts.billElectricity,
+      category: 'utilities',
+      icon: null,
+    ),
+    (id: 'water', name: texts.billWater, category: 'utilities', icon: null),
+    (
+      id: 'internet',
+      name: texts.billInternet,
+      category: 'utilities',
+      icon: AppIcon.wifi,
+    ),
+    (
+      id: 'phone',
+      name: texts.billPhone,
+      category: 'utilities',
+      icon: AppIcon.phone,
+    ),
+    (
+      id: 'insurance',
+      name: texts.billInsurance,
+      category: 'health',
+      icon: AppIcon.umbrella,
+    ),
+    (
+      id: 'school',
+      name: texts.billSchool,
+      category: 'family',
+      icon: AppIcon.cap,
+    ),
+    (id: 'family', name: texts.billFamily, category: 'family', icon: null),
+    (id: 'loan', name: texts.billLoan, category: 'loans', icon: null),
+    (
+      id: 'subscriptions',
+      name: texts.billSubscriptions,
+      category: 'fun',
+      icon: AppIcon.subscriptions,
+    ),
+    (id: 'help', name: texts.billHelp, category: 'home', icon: AppIcon.giving),
   ];
+
+  void _go(int step) => setState(() {
+    _step = step;
+    _light = step == 0 ? _welcoming : LampSign.resting;
+  });
 
   void _next() {
     final wrong = _form.currentState?.validateGranularly() ?? const {};
     if (wrong.isEmpty) {
-      setState(() => _step++);
+      _go(_step + 1);
     } else {
-      Scrollable.ensureVisible(wrong.first.context, alignment: 0.3);
+      Scrollable.ensureVisible(wrong.first.context, alignment: 0.4);
     }
   }
 
@@ -111,7 +161,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     setState(() {
       _isSaving = true;
       _failed = false;
-      _pin = pin;
     });
     try {
       if (pin != null) {
@@ -124,6 +173,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 delay: const Duration(minutes: 1),
               ),
             );
+      } else if (ref.read(lockProvider).value?.hasLock ?? false) {
+        // Left from a try in which only the PIN could be saved.
+        await ref.read(lockProvider.notifier).remove();
       }
       await ref
           .read(ledgerStoreProvider)
@@ -133,14 +185,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             today: ref.read(todayProvider),
             salary: format.parse(_salary.text),
             bills: [
-              for (final (id, name, category) in _commonBills(texts))
-                if (_bills[id] case final amount?)
+              for (final bill in _commonBills(texts))
+                if (_bills[bill.id] case final amount?)
                   if (format.parse(amount.text) case final planned?)
                     (
-                      name: name,
-                      categoryId: 'builtin-$category',
+                      name: bill.name,
+                      categoryId: 'builtin-${bill.category}',
                       planned: planned,
-                      dueDay: _dueDays[id],
+                      dueDay: _dueDays[bill.id],
                     ),
             ],
           );
@@ -150,6 +202,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         setState(() {
           _isSaving = false;
           _failed = true;
+          _light = LampSign.resting;
         });
       }
     }
@@ -158,166 +211,232 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
     // The phone answers a moment after the first page is drawn.
     ref.watch(defaultCurrencyProvider);
     return PopScope(
       canPop: _step == 0,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_isSaving) setState(() => _step--);
+        if (!didPop && !_isSaving) _go(_step - 1);
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Semantics(
-            liveRegion: true,
-            child: Text(
-              texts.setupStep(_step + 1, _steps),
-              style: styles.labelMedium,
+      child: Form(
+        key: _form,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 260),
+          // The step before stays as it is while the next one comes over it.
+          switchInCurve: Curves.easeOut,
+          switchOutCurve: const Threshold(0),
+          transitionBuilder: (step, coming) => FadeTransition(
+            opacity: coming,
+            // The buttons of two steps are in the same place, and a second tap
+            // would skip a whole step.
+            child: AnimatedBuilder(
+              animation: coming,
+              builder: (context, step) =>
+                  AbsorbPointer(absorbing: !coming.isCompleted, child: step),
+              child: step,
             ),
           ),
-          leading: _step == 0
-              ? null
-              : IconButton(
-                  onPressed: _isSaving ? null : () => setState(() => _step--),
-                  icon: const Icon(Icons.arrow_back),
-                  tooltip: texts.back,
-                ),
-        ),
-        body: Form(
-          key: _form,
-          child: switch (_step) {
-            0 => _salaryStep(texts, styles),
-            1 => _billsStep(texts, styles),
-            _ => _lockStep(texts, styles),
-          },
+          layoutBuilder: (step, before) =>
+              Stack(fit: StackFit.expand, children: [...before, ?step]),
+          child: KeyedSubtree(
+            // Every step starts at its top.
+            key: ValueKey(_step),
+            child: switch (_step) {
+              0 => _welcome(texts),
+              1 => _salaryStep(texts),
+              2 => _billsStep(texts),
+              _ => _lockStep(texts),
+            },
+          ),
         ),
       ),
     );
   }
+
+  Widget _welcome(Texts texts) => LampPage(
+    title: texts.welcomeTitle,
+    text: texts.welcomeBody,
+    // The lamp goes on as the page comes.
+    light: _light,
+    footer: Column(
+      children: [
+        MainButton(texts.setupStart, height: 56, onPressed: () => _go(1)),
+        const SizedBox(height: 6),
+        LinkButton(
+          texts.haveBackup,
+          onPressed: () => Navigator.push(
+            context,
+            AppPage(child: widget.restoreScreen).createRoute(context),
+          ),
+        ),
+        const SizedBox(height: 14),
+        LampNote(texts.welcomeNote),
+      ],
+    ),
+  );
 
   Widget _page({
     required String title,
     required String body,
     required List<Widget> children,
-    required List<Widget> actions,
+    required VoidCallback? onSkip,
+    Widget? answer,
+    Widget? folded,
   }) {
-    final styles = Theme.of(context).textTheme;
-    return SafeArea(
-      child: Column(
-        children: [
-          Expanded(
-            // Not a lazy list: a field that is scrolled away must still be
-            // checked.
-            child: SingleChildScrollView(
-              // Every step starts at its top.
-              key: ValueKey(_step),
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(title, style: styles.headlineSmall),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(body, style: styles.bodyMedium),
-                  const SizedBox(height: 16),
-                  ...children,
-                ],
+    final texts = Texts.of(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final button = MainButton(texts.next, height: 56, onPressed: _next);
+    final isTight = _isTight;
+    return ColoredBox(
+      color: Palette.of(context).background,
+      // The button stays above the keyboard, so that one hand does it all.
+      child: Padding(
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: HeroPage(
+            title: texts.setupStep(_step, _steps),
+            leading: IconButton(
+              onPressed: () => _go(_step - 1),
+              icon: const LineIcon(AppIcon.back),
+              tooltip: texts.back,
+            ),
+            actions: [
+              if (onSkip != null)
+                HeroColours(child: LinkButton(texts.skip, onPressed: onSkip)),
+            ],
+            hero: _Question(
+              step: _step,
+              steps: _steps,
+              title: title,
+              body: body,
+              answer: answer,
+            ),
+            folded: _isCramped ? null : folded,
+            space: 26,
+            footer: isTight ? null : button,
+            slivers: [
+              // Not a lazy list: a field that is scrolled away must still be
+              // checked.
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 14),
+                    ...children,
+                    if (isTight)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                        child: button,
+                      ),
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: actions,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _salaryStep(Texts texts, TextTheme styles) {
+  Widget _salaryStep(Texts texts) {
     final format = _format;
     return _page(
       title: texts.setupSalaryTitle,
       body: texts.setupSalaryBody,
+      onSkip: () {
+        _salary.clear();
+        _go(2);
+      },
+      answer: AmountField(
+        // Another currency writes its amounts in another way.
+        key: ValueKey(format.currency),
+        controller: _salary,
+        format: format,
+        label: texts.salaryLabel,
+        autofocus: true,
+        isLarge: true,
+        hasMarks: true,
+        scrollPadding: _clear,
+      ),
       children: [
-        DropdownButtonFormField<String>(
-          key: ValueKey(format.currency),
-          initialValue: format.currency,
-          isExpanded: true,
-          style: Theme.of(context).textTheme.bodyLarge,
-          decoration: InputDecoration(
-            labelText: texts.currency,
-            helperText: texts.currencyLocked,
-            helperMaxLines: 3,
-          ),
-          items: [
-            for (final code in {...currencies, format.currency})
-              DropdownMenuItem(value: code, child: Text(code)),
-          ],
-          onChanged: (code) => setState(() => _currency = code),
-        ),
-        const SizedBox(height: 16),
-        AmountField(
-          controller: _salary,
-          format: format,
-          label: '${texts.salaryLabel} (${format.currency})',
-        ),
-        const SizedBox(height: 16),
-        DropdownButtonFormField<StartDay>(
-          initialValue: _startDay,
-          isExpanded: true,
-          style: Theme.of(context).textTheme.bodyLarge,
-          decoration: InputDecoration(
-            labelText: texts.monthStart,
-            helperText: texts.monthStartHint,
-            helperMaxLines: 3,
-          ),
-          items: [
-            for (var day = 1; day <= 28; day++)
-              DropdownMenuItem(
-                value: StartDay(day),
-                child: Text(texts.monthStartDay(day)),
+        GroupedList(
+          lineStart: GroupedList.settingLine,
+          children: [
+            SettingRow(
+              icon: AppIcon.cash,
+              title: texts.currency,
+              value: format.currency,
+              onTap: () => pickCurrency(
+                context,
+                title: texts.currency,
+                chosen: format.currency,
+                onChosen: _useCurrency,
               ),
-            DropdownMenuItem(
-              value: StartDay.last,
-              child: Text(texts.monthStartLast),
+            ),
+            SettingRow(
+              icon: AppIcon.calendar,
+              title: texts.monthStart,
+              value: _startDay.isLast
+                  ? texts.monthStartLast
+                  : texts.monthStartDay(_startDay.day),
+              onTap: () => pickDay(
+                context,
+                title: texts.monthStart,
+                hint: texts.monthStartHint,
+                days: 28,
+                chosen: _startDay.isLast ? null : _startDay.day,
+                other: texts.monthStartLast,
+                onChosen: (day) => setState(
+                  () => _startDay = day == null ? StartDay.last : StartDay(day),
+                ),
+              ),
             ),
           ],
-          onChanged: (day) => _startDay = day!,
-        ),
-      ],
-      actions: [
-        FilledButton(onPressed: _next, child: Text(texts.next)),
-        TextButton(
-          onPressed: () => setState(() {
-            _salary.clear();
-            _step++;
-          }),
-          child: Text(texts.skip),
-        ),
-        TextButton(
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(
-              builder: (context) => PageWidth(child: widget.restoreScreen),
-            ),
-          ),
-          child: Text(texts.haveBackup),
         ),
       ],
     );
   }
 
-  Widget _billsStep(Texts texts, TextTheme styles) {
+  /// What was typed stays, with the marks that belong to the new currency.
+  void _useCurrency(String code) => setState(() {
+    final before = _format;
+    _currency = code;
+    for (final amount in [_salary, ..._bills.values]) {
+      if (before.withMarks(amount.text) != amount.text) continue;
+      final plain = amount.text.replaceAll(before.groupSeparator, '');
+      amount.text = _format.withMarks(plain) ?? plain;
+    }
+  });
+
+  /// On a phone on its side the button scrolls with the page.
+  bool get _isTight => _isCramped || MediaQuery.sizeOf(context).height < 480;
+
+  /// Above a keyboard there is then only room for the field itself.
+  bool get _isCramped =>
+      MediaQuery.sizeOf(context).height -
+          MediaQuery.viewInsetsOf(context).bottom <
+      320;
+
+  /// Keeps a field between the folded lamp and the button.
+  EdgeInsets get _clear => _isCramped
+      ? const EdgeInsets.all(8)
+      : const EdgeInsets.fromLTRB(20, 64, 20, 110);
+
+  void _toggle(String id) => setState(() {
+    if (_bills.remove(id) case final amount?) {
+      _dueDays.remove(id);
+      // Its field is still on the screen until the next frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) => amount.dispose());
+    } else {
+      _bills[id] = TextEditingController();
+    }
+  });
+
+  Widget _billsStep(Texts texts) {
     final format = _format;
-    final palette = Palette.of(context);
     final salary = format.parse(_salary.text);
-    final common = _commonBills(texts);
     final today = ref.read(todayProvider);
     final summary = MonthSummary.of(
       MonthInput(
@@ -341,125 +460,290 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     return _page(
       title: texts.setupBillsTitle,
       body: texts.setupBillsBody,
+      onSkip: _bills.isEmpty ? () => _go(3) : null,
+      // The lamp shows what each bill leaves, while it is typed.
+      answer: salary == null
+          ? null
+          : Lamp.half(
+              summary: summary,
+              format: format,
+              label: summary.isOver ? texts.shortSoFar : texts.leftSoFar,
+            ),
+      folded: salary == null
+          ? null
+          : FoldedLamp(summary: summary, format: format),
       children: [
-        Wrap(
-          spacing: 8,
+        GroupedList(
           children: [
-            for (final (id, name, _) in common)
-              FilterChip(
-                label: Text(name),
-                selected: _bills.containsKey(id),
-                onSelected: (isChosen) => setState(() {
-                  if (isChosen) {
-                    _bills[id] = TextEditingController();
-                  } else {
-                    _dueDays.remove(id);
-                    final amount = _bills.remove(id);
-                    // Its field is still on the screen until the next frame.
-                    WidgetsBinding.instance.addPostFrameCallback(
-                      (_) => amount?.dispose(),
-                    );
-                  }
-                }),
+            for (final bill in _commonBills(texts))
+              _BillRow(
+                key: ValueKey(bill.id),
+                bill: bill,
+                format: format,
+                amount: _bills[bill.id],
+                dueDay: _dueDays[bill.id],
+                scrollPadding: _clear,
+                onToggle: () => _toggle(bill.id),
+                onAmount: () => setState(() {}),
+                onDueDay: (day) => setState(() => _dueDays[bill.id] = day),
               ),
           ],
         ),
-        for (final (id, name, _) in common)
-          if (_bills[id] case final amount?)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Flex(
-                key: ValueKey(id),
-                // Beside each other, unless the text is large.
-                direction: MediaQuery.textScalerOf(context).scale(10) > 13
-                    ? Axis.vertical
-                    : Axis.horizontal,
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 16,
-                children: [
-                  _wide(
-                    context,
-                    3,
-                    AmountField(
-                      controller: amount,
-                      format: format,
-                      label: name,
-                      onChanged: (_) => setState(() {}),
-                    ),
-                  ),
-                  _wide(
-                    context,
-                    2,
-                    DropdownButtonFormField<int?>(
-                      initialValue: _dueDays[id],
-                      isExpanded: true,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                      decoration: InputDecoration(labelText: texts.dueDayShort),
-                      items: [
-                        DropdownMenuItem(
-                          value: null,
-                          child: Text(texts.noDueDayShort),
-                        ),
-                        for (var day = 1; day <= 31; day++)
-                          DropdownMenuItem(value: day, child: Text('$day')),
-                      ],
-                      onChanged: (day) => _dueDays[id] = day,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        if (salary != null) ...[
-          const SizedBox(height: 24),
-          Text(
-            summary.isOver
-                ? texts.shortSoFar(format(-summary.left))
-                : texts.leftSoFar(format(summary.left)),
-            style: styles.titleMedium!.copyWith(
-              color: summary.isOver ? palette.over : null,
-            ),
-          ),
-        ],
-      ],
-      actions: [
-        FilledButton(onPressed: _next, child: Text(texts.next)),
-        if (_bills.isEmpty)
-          TextButton(
-            onPressed: () => setState(() => _step++),
-            child: Text(texts.skip),
-          ),
       ],
     );
   }
 
-  Widget _lockStep(Texts texts, TextTheme styles) => _page(
-    title: texts.setupLockTitle,
-    body: texts.lockIntro,
-    children: [
-      if (_hasScreenLock case final hasLock?)
-        Text(
-          hasLock ? texts.forgottenNote : texts.noScreenLockNote,
-          style: styles.bodyMedium,
+  Widget _lockStep(Texts texts) {
+    final styles = TextStyles.of(context);
+    final soft = Palette.of(context).hero.muted;
+    return LampPage(
+      bar: Column(
+        children: [
+          LampBar(
+            title: texts.setupStep(_step, _steps),
+            onBack: _isSaving ? null : () => _go(_step - 1),
+            backLabel: texts.back,
+            action: LinkButton(
+              texts.notNow,
+              onPressed: _isSaving ? null : _finish,
+            ),
+          ),
+          _Progress(step: _step, steps: _steps),
+        ],
+      ),
+      barHeight: 62,
+      more: 40,
+      title: texts.setupLockTitle,
+      text: texts.setupLockBody,
+      light: _light,
+      content: Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Column(
+          children: [
+            if (_failed)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: HeroColours(child: ProblemText(texts.saveFailed)),
+              ),
+            ChoosePin(
+              // Starts again when nothing could be saved.
+              key: ValueKey(_failed),
+              onTyped: (digits) =>
+                  setState(() => _light = LampSign.lightFor(digits)),
+              onChosen: (pin) => _finish(pin: pin),
+            ),
+          ],
         ),
-      if (_hasBiometrics ?? false)
+      ),
+      footer: Text(
+        [
+          switch (_hasScreenLock) {
+            true => texts.forgottenNote,
+            false => texts.noScreenLockNote,
+            null => null,
+          },
+          if (_hasBiometrics ?? false) texts.biometricsToo,
+        ].nonNulls.join(' '),
+        textAlign: TextAlign.center,
+        style: styles.rowDetail.copyWith(color: soft),
+      ),
+    );
+  }
+}
+
+typedef _Bill = ({String id, String name, String category, AppIcon? icon});
+
+/// What a step asks, below the title row, and the [answer] to it.
+class _Question extends StatelessWidget {
+  const _Question({
+    required this.step,
+    required this.steps,
+    required this.title,
+    required this.body,
+    required this.answer,
+  });
+
+  final int step;
+  final int steps;
+  final String title;
+  final String body;
+  final Widget? answer;
+
+  @override
+  Widget build(BuildContext context) {
+    final styles = TextStyles.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Progress(step: step, steps: steps),
         Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(
-            '${texts.useBiometrics}: ${texts.lockOn}. ${texts.biometricsHint}.',
-            style: styles.bodyMedium,
+          padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 6,
+            children: [
+              // Said when the step begins.
+              Semantics(
+                header: true,
+                liveRegion: true,
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.4,
+                  child: Text(title, style: styles.lockTitle),
+                ),
+              ),
+              Text(body, style: styles.label),
+            ],
           ),
         ),
-      const SizedBox(height: 24),
-      if (_failed) ProblemText(texts.saveFailed),
-      if (_pin == null || _failed)
-        ChoosePin(onChosen: (pin) => _finish(pin: pin)),
-    ],
-    actions: [
-      TextButton(
-        onPressed: _isSaving ? null : _finish,
-        child: Text(texts.notNow),
+        if (answer case final answer?)
+          answer is Lamp
+              ? Padding(padding: const EdgeInsets.only(top: 14), child: answer)
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 22, 22, 4),
+                  child: answer,
+                ),
+      ],
+    );
+  }
+}
+
+/// How far the questions are. The title says it in words.
+class _Progress extends StatelessWidget {
+  const _Progress({required this.step, required this.steps});
+
+  final int step;
+  final int steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Palette.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 3),
+      child: Row(
+        spacing: 6,
+        children: [
+          for (var i = 1; i <= steps; i++)
+            Expanded(
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: const StadiumBorder(),
+                  color: i <= step ? palette.link : palette.track,
+                ),
+                child: const SizedBox(height: 4),
+              ),
+            ),
+        ],
       ),
-    ],
-  );
+    );
+  }
+}
+
+/// A bill that many people have. A tap opens the fields for it.
+class _BillRow extends StatelessWidget {
+  const _BillRow({
+    required this.bill,
+    required this.format,
+    required this.amount,
+    required this.dueDay,
+    required this.scrollPadding,
+    required this.onToggle,
+    required this.onAmount,
+    required this.onDueDay,
+    super.key,
+  });
+
+  final _Bill bill;
+  final MoneyFormat format;
+
+  /// Null as long as it was not chosen.
+  final TextEditingController? amount;
+  final int? dueDay;
+  final EdgeInsets scrollPadding;
+  final VoidCallback onToggle;
+  final VoidCallback onAmount;
+  final ValueChanged<int?> onDueDay;
+
+  @override
+  Widget build(BuildContext context) {
+    final isOn = amount != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MergeSemantics(
+          child: Semantics(
+            checked: isOn,
+            child: ListRow(
+              title: bill.name,
+              leading: IconTile(
+                bill.icon ?? categoryIcon(builtIn: bill.category),
+                tint: bill.category == 'fun' ? MoneyTint.want : MoneyTint.need,
+              ),
+              padding: const EdgeInsetsDirectional.only(start: 13, end: 8),
+              // The whole row can be pressed, and says whether it is on.
+              trailing: ExcludeSemantics(
+                child: IgnorePointer(
+                  child: CheckCircle(
+                    isOn: isOn,
+                    label: bill.name,
+                    onChanged: (_) {},
+                  ),
+                ),
+              ),
+              onTap: onToggle,
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: amount == null
+              ? const SizedBox(width: double.infinity)
+              : _fields(context),
+        ),
+      ],
+    );
+  }
+
+  Widget _fields(BuildContext context) {
+    final texts = Texts.of(context);
+    final day = PickField(
+      label: texts.dueDayShort,
+      value: dueDay == null ? texts.noDueDayShort : '$dueDay',
+      onTap: () => pickDay(
+        context,
+        title: '${bill.name}: ${texts.dueDayShort}',
+        days: 31,
+        chosen: dueDay,
+        other: texts.noDueDay,
+        onChosen: onDueDay,
+      ),
+    );
+    final field = AmountField(
+      controller: amount!,
+      format: format,
+      label: texts.amount,
+      spokenLabel: texts.setupBillAmount(bill.name),
+      autofocus: true,
+      hasMarks: true,
+      scrollPadding: scrollPadding,
+      onChanged: (_) => onAmount(),
+    );
+    final isLarge = hasLargeText(context);
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(isLarge ? 13 : 63, 2, 17, 13),
+      child: isLarge
+          ? Column(spacing: 10, children: [field, day])
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Expanded(flex: 3, child: field),
+                Expanded(flex: 2, child: day),
+              ],
+            ),
+    );
+  }
 }

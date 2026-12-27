@@ -128,6 +128,48 @@ void main() {
     expect(tester.getTopLeft(find.text('S')).dy, 92);
   });
 
+  testWidgets('the short form is never left half hidden', (tester) async {
+    await pump(
+      tester,
+      page(folded: const SizedBox(height: 40, child: Text('S'))),
+    );
+    final scroll = tester.state<ScrollableState>(
+      find.descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    for (var offset = 0.0; offset < 400; offset += 20) {
+      scroll.position.jumpTo(offset);
+      await tester.pumpAndSettle();
+      // Under the title row, or all the way out below it.
+      expect(tester.getTopLeft(find.text('S')).dy, anyOf(52, 92));
+    }
+  });
+
+  testWidgets('a camera at one side does not move the page off the middle', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      HeroPage(
+        title: 'April',
+        footer: FilledButton(onPressed: () {}, child: const Text('Start')),
+        slivers: const [
+          SliverToBoxAdapter(child: SizedBox(height: 60, child: Placeholder())),
+        ],
+      ),
+    );
+    tester.view
+      ..physicalSize = const Size(740, 360)
+      ..padding = const FakeViewPadding(left: 48);
+    await tester.pumpAndSettle();
+    final row = tester.getRect(find.byType(Placeholder));
+    expect((row.left, row.right), (48, 692));
+    expect(tester.getCenter(find.byType(FilledButton)).dx, row.center.dx);
+    expect(tester.getTopLeft(find.text('April')).dx, 48 + 22);
+  });
+
   testWidgets('a card folds away, and at once without motion', (tester) async {
     const card = SurfaceCard(child: SizedBox(height: 80, child: Text('Card')));
     double firstRow() => tester.getTopLeft(find.text('Row 0')).dy;

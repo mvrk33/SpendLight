@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Shown from the tap on the icon until the first page is drawn. Colours
-         for the night are in values-night/colors.xml. -->
-    <style name="LaunchTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:windowBackground">@color/page</item>
+    <!-- Shown from the tap on the icon until the app has drawn itself. Android
+         12 and later use values-v31. -->
+    <style name="LaunchTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/start</item>
     </style>
-    <!-- Behind the pages while the app runs. -->
+    <!-- Behind the pages while the app runs. Colours for the night are in
+         values-night/colors.xml. -->
     <style name="NormalTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/page</item>
     </style>

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendlight/app/privacy_cover.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/app_lock.dart';
@@ -11,7 +10,9 @@ import 'package:spendlight/data/security/device_auth.dart';
 import 'package:spendlight/data/security/key_vault.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/features/lock/lock_screen.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
+import 'package:spendlight/ui/lamp_page.dart';
 import 'package:spendlight/ui/nav_bar.dart';
 import 'package:spendlight/ui/palette.dart';
 import 'package:spendlight/ui/pin_pad.dart';
@@ -19,6 +20,17 @@ import 'package:spendlight/ui/theme.dart';
 
 import '../data/memory_key_vault.dart';
 import 'pump_app.dart';
+
+/// Answers when the test says so, as a person does.
+class _LateDevice extends FakeDevice {
+  var now = Completer<DeviceAuthResult>();
+
+  @override
+  Future<DeviceAuthResult> ask(String reason, {required bool biometricOnly}) {
+    super.ask(reason, biometricOnly: biometricOnly);
+    return now.future;
+  }
+}
 
 const pin = '135790';
 final calendar = MonthCalendar(const StartDay(1));
@@ -60,7 +72,7 @@ void main() {
   );
 
   void expectNothingShown() {
-    expect(find.text('Spendlight is locked'), findsOneWidget);
+    expect(find.byType(LockScreen), findsOneWidget);
     expect(find.textContaining('₹'), findsNothing);
     expect(find.text('Month'), findsNothing);
   }
@@ -149,7 +161,7 @@ void main() {
     expectNothingShown();
 
     device.answer = DeviceAuthResult.success;
-    await tester.tap(find.text('Use fingerprint or face'));
+    await tester.tap(find.bySemanticsLabel('Use fingerprint or face'));
     await tester.pumpAndSettle();
     expect(find.text('₹60,000'), findsOneWidget);
   });
@@ -173,6 +185,23 @@ void main() {
     expect(await quickLock(vault).check('246813'), isA<PinRight>());
   });
 
+  testWidgets('pressing Forgot twice asks once', (tester) async {
+    await setLock();
+    final phone = _LateDevice();
+    device = phone;
+    await open(tester);
+    await tester.tap(find.text('Forgot PIN?'));
+    await tester.tap(find.text('Forgot PIN?'));
+    await tester.pump();
+    expect(phone.asked, [false]);
+    phone.now.complete(DeviceAuthResult.cancelled);
+    await tester.pumpAndSettle();
+    phone.now = Completer()..complete(DeviceAuthResult.cancelled);
+    await tester.tap(find.text('Forgot PIN?'));
+    await tester.pumpAndSettle();
+    expect(phone.asked, [false, false]);
+  });
+
   testWidgets('without a phone lock the only other way is to erase', (
     tester,
   ) async {
@@ -194,7 +223,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Delete everything'));
     await tester.pumpAndSettle();
     expect(app.erasures, 1);
-    expect(find.text('What do you take home each month?'), findsOneWidget);
+    expect(find.text('Welcome to Spendlight'), findsOneWidget);
   });
 
   testWidgets('a lock the phone cannot read stays shut', (tester) async {
@@ -237,28 +266,157 @@ void main() {
     expect(app.erasures, 0);
   });
 
+  testWidgets('an answer that comes late closes no other page', (tester) async {
+    final phone = _LateDevice()..biometrics = true;
+    device = phone;
+    await setLock(biometrics: true);
+    await open(tester);
+    await typePin(tester, pin);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('App lock'));
+    phone.asked.clear();
+    // The phone asks once, however often the key is pressed.
+    await tester.tap(find.bySemanticsLabel('Use fingerprint or face'));
+    await tester.tap(find.bySemanticsLabel('Use fingerprint or face'));
+    await tester.pump();
+    expect(phone.asked, [true]);
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 50));
+    phone.now.complete(DeviceAuthResult.success);
+    await tester.pumpAndSettle();
+    expect(find.text('Turn off app lock'), findsNothing);
+    expect(find.text('App lock'), findsOneWidget);
+  });
+
   testWidgets('amounts are covered as soon as something is in front', (
     tester,
   ) async {
     await open(tester);
-    final cover = find.descendant(
-      of: find.byType(PrivacyCover),
-      matching: find.byType(ColoredBox),
-    );
-    Color? topColour() => tester
-        .widgetList<ColoredBox>(cover)
-        .where((box) => box.child == null)
-        .lastOrNull
-        ?.color;
-    final before = topColour();
+    expect(find.byType(LampRoom), findsNothing);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump();
-    expect(topColour(), Palette.day.background);
+    // The whole screen, and in the very first frame.
+    final cover = find.byType(LampRoom);
+    expect(
+      tester.getRect(cover),
+      Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio),
+    );
+    final seen = tester.widget<FadeTransition>(
+      find.ancestor(of: cover, matching: find.byType(FadeTransition)).first,
+    );
+    expect(seen.opacity.value, 1);
+    expect(find.text('₹60,000').hitTestable(), findsNothing);
     expect(find.semantics.byLabel(RegExp('₹')), findsNothing);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pump();
-    expect(topColour(), before);
+    await tester.pumpAndSettle();
+    expect(cover, findsNothing);
     expect(find.text('₹60,000'), findsOneWidget);
+  });
+
+  testWidgets('the sign stays in its place between the cover and the lock', (
+    tester,
+  ) async {
+    await setLock();
+    await open(tester);
+    final ofLock = tester.getRect(find.byType(LampSign));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    final ofCover = tester.getRect(
+      find.descendant(
+        of: find.byType(LampRoom),
+        matching: find.byType(LampSign),
+      ),
+    );
+    expect(ofCover, rectMoreOrLessEquals(ofLock, epsilon: 0.5));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('each digit turns the lamp up, and a wrong PIN turns it off', (
+    tester,
+  ) async {
+    double light() => tester.widget<LampSign>(find.byType(LampSign)).light;
+    await setLock();
+    await open(tester);
+    var before = light();
+    expect(before, LampSign.resting);
+    for (final digit in ['1', '3', '5']) {
+      await tester.tap(find.widgetWithText(InkWell, digit));
+      await tester.pump();
+      expect(light(), greaterThan(before));
+      before = light();
+    }
+    for (final digit in ['1', '3', '5']) {
+      await tester.tap(find.widgetWithText(InkWell, digit));
+      await tester.pump();
+    }
+    await tester.pump();
+    expect(light(), LampSign.off);
+    await tester.pump(const Duration(seconds: 1));
+    expect(light(), LampSign.resting);
+
+    // It stays off as long as nobody can try.
+    for (var i = 0; i < 4; i++) {
+      await typePin(tester, '000001');
+    }
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('Too many tries'), findsOneWidget);
+    expect(light(), LampSign.off);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the room stays in front until the month is there', (
+    tester,
+  ) async {
+    await setLock();
+    await open(tester);
+    for (final digit in pin.split('')) {
+      await tester.tap(find.widgetWithText(InkWell, digit));
+      await tester.pump();
+    }
+    for (var i = 0; i < 20 && find.byType(NavBar).evaluate().isEmpty; i++) {
+      expect(
+        find.byType(LampSign),
+        findsOneWidget,
+        reason: 'nothing may flash between the lock and the month',
+      );
+      await tester.pump();
+    }
+    expect(find.byType(LampRoom), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(LampRoom), findsNothing);
+    expect(find.text('₹60,000'), findsOneWidget);
+  });
+
+  testWidgets('all keys are in sight on a small phone', (tester) async {
+    await setLock(biometrics: true);
+    await open(tester);
+    for (final size in [const Size(360, 640), const Size(320, 640)]) {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = size;
+      await tester.pumpAndSettle();
+      expect(find.text('0').hitTestable(), findsOneWidget);
+      expect(find.text('Forgot PIN?').hitTestable(), findsOneWidget);
+    }
+    // Beside the sign in landscape.
+    tester.view.physicalSize = const Size(800, 360);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getCenter(find.text('5')).dx,
+      greaterThan(tester.getRect(find.byType(LampSign)).right),
+    );
+    for (final text in ['1', '0', 'Forgot PIN?']) {
+      expect(find.text(text).hitTestable(), findsOneWidget);
+    }
+    expect(
+      tester.getRect(find.widgetWithText(InkWell, '0')).bottom,
+      lessThan(360),
+    );
+    await typePin(tester, pin);
+    expect(find.byType(NavBar), findsOneWidget);
   });
 
   testWidgets('hidden amounts are hidden everywhere on Month', (tester) async {
@@ -285,10 +443,10 @@ void main() {
       await expectAccessible(tester);
       device.answer = DeviceAuthResult.success;
       await tester.scrollUntilVisible(
-        find.text('Use fingerprint or face'),
+        find.bySemanticsLabel('Use fingerprint or face'),
         200,
       );
-      await tester.tap(find.text('Use fingerprint or face'));
+      await tester.tap(find.bySemanticsLabel('Use fingerprint or face'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();

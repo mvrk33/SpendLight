@@ -1257,8 +1257,14 @@ abstract class Texts {
   /// No description provided for @lockTitle.
   ///
   /// In en, this message translates to:
-  /// **'Spendlight is locked'**
+  /// **'Welcome back'**
   String get lockTitle;
+
+  /// No description provided for @lockNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Always encrypted on this phone'**
+  String get lockNote;
 
   /// No description provided for @enterPin.
   ///
@@ -1281,7 +1287,7 @@ abstract class Texts {
   /// No description provided for @pinWrong.
   ///
   /// In en, this message translates to:
-  /// **'That PIN is not right'**
+  /// **'Wrong PIN'**
   String get pinWrong;
 
   /// No description provided for @unlockReason.
@@ -1289,6 +1295,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Unlock Spendlight'**
   String get unlockReason;
+
+  /// No description provided for @lockBrokenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN needs a reset'**
+  String get lockBrokenTitle;
 
   /// No description provided for @lockBroken.
   ///
@@ -1362,6 +1374,18 @@ abstract class Texts {
   /// **'On'**
   String get lockOn;
 
+  /// No description provided for @lockIsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN is needed to open Spendlight'**
+  String get lockIsOn;
+
+  /// No description provided for @lockIsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with this phone can open Spendlight'**
+  String get lockIsOff;
+
   /// No description provided for @lockIntro.
   ///
   /// In en, this message translates to:
@@ -1397,6 +1421,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'This phone has no screen lock. If you forget the PIN, the only way in is to erase everything.'**
   String get noScreenLockNote;
+
+  /// No description provided for @biometricsToo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fingerprint or face will open it too.'**
+  String get biometricsToo;
 
   /// No description provided for @biometricsHint.
   ///
@@ -1578,6 +1608,24 @@ abstract class Texts {
   /// **'Not everything could be deleted. Try again.'**
   String get eraseFailed;
 
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Spendlight'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See what is left to spend, every day.'**
+  String get welcomeBody;
+
+  /// No description provided for @welcomeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No account needed. Encrypted on this phone.'**
+  String get welcomeNote;
+
   /// No description provided for @setupSalaryTitle.
   ///
   /// In en, this message translates to:
@@ -1587,7 +1635,7 @@ abstract class Texts {
   /// No description provided for @setupSalaryBody.
   ///
   /// In en, this message translates to:
-  /// **'An estimate is fine. You can change it at any time.'**
+  /// **'An estimate is fine.'**
   String get setupSalaryBody;
 
   /// No description provided for @setupBillsTitle.
@@ -1599,7 +1647,7 @@ abstract class Texts {
   /// No description provided for @setupBillsBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap what applies and enter the amount. Each new month starts with this list.'**
+  /// **'Tap what applies and enter the amount.'**
   String get setupBillsBody;
 
   /// No description provided for @setupLockTitle.
@@ -1607,6 +1655,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Keep it private'**
   String get setupLockTitle;
+
+  /// No description provided for @setupLockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a PIN before showing your money.'**
+  String get setupLockBody;
 
   /// No description provided for @setupStart.
   ///
@@ -1737,14 +1791,20 @@ abstract class Texts {
   /// No description provided for @leftSoFar.
   ///
   /// In en, this message translates to:
-  /// **'{amount} left to spend so far'**
-  String leftSoFar(String amount);
+  /// **'Left to spend so far'**
+  String get leftSoFar;
 
   /// No description provided for @shortSoFar.
   ///
   /// In en, this message translates to:
-  /// **'{amount} more than your pay'**
-  String shortSoFar(String amount);
+  /// **'More than your pay'**
+  String get shortSoFar;
+
+  /// No description provided for @setupBillAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount for {name}'**
+  String setupBillAmount(String name);
 
   /// No description provided for @categoryCash.
   ///

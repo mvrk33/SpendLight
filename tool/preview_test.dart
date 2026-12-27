@@ -96,6 +96,9 @@ void main() {
         brightness: brightness,
         isSetUp: false,
       );
+      await shoot('00-welcome');
+      await tester.tap(find.text('Start'));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), '60,000');
       await tester.pumpAndSettle();
       await shoot('01-setup-salary');

@@ -9,6 +9,7 @@ import 'keypad.dart';
 import 'lamp_colours.dart';
 import 'palette.dart';
 import 'surfaces.dart';
+import 'text_styles.dart';
 
 /// Enters a PIN. [onEntered] runs once every digit is there, and the digits are
 /// cleared afterwards.
@@ -125,13 +126,14 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
           ),
         ),
         ConstrainedBox(
+          // Room for two lines, so that no key moves away under a finger.
           constraints: const BoxConstraints(minHeight: 45),
           child: Center(
             heightFactor: 1,
             child: message == null
                 ? null
                 : Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.fromLTRB(16, 3, 16, 1),
                     child: Semantics(
                       liveRegion: true,
                       label: widget.spokenMessage,
@@ -139,7 +141,7 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
                       child: Text(
                         message,
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyLarge!
+                        style: TextStyles.of(context).body
                             .copyWith(color: Palette.of(context).over),
                       ),
                     ),
@@ -195,9 +197,12 @@ class _PinDot extends StatelessWidget {
 
 /// Chooses a new PIN by entering it twice.
 class ChoosePin extends StatefulWidget {
-  const ChoosePin({required this.onChosen, super.key});
+  const ChoosePin({required this.onChosen, this.onTyped, super.key});
 
   final Future<void> Function(String pin) onChosen;
+
+  /// See [PinPad.onTyped].
+  final ValueChanged<int>? onTyped;
 
   @override
   State<ChoosePin> createState() => _ChoosePinState();
@@ -247,11 +252,11 @@ class _ChoosePinState extends State<ChoosePin> {
           child: Text(
             _first == null ? texts.choosePin : texts.repeatPin,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
+            style: TextStyles.of(context).rowTitle,
           ),
         ),
-        const SizedBox(height: 24),
-        PinPad(onEntered: _entered, message: _message),
+        const SizedBox(height: 18),
+        PinPad(onEntered: _entered, onTyped: widget.onTyped, message: _message),
       ],
     );
   }

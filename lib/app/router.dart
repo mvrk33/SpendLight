@@ -103,8 +103,8 @@ GoRouter createRouter() => GoRouter(
     _widePage('/settings/tabs', (_) => const TabsScreen()),
     _widePage('/settings/month', (_) => const MonthLayoutScreen()),
     _page('/settings/adding', (_) => const QuickEntryScreen()),
-    _page('/confirm', (_) => const ConfirmScreen()),
-    _page('/settings/lock', (_) => const LockSettingsScreen()),
+    _widePage('/confirm', (_) => const ConfirmScreen()),
+    _widePage('/settings/lock', (_) => const LockSettingsScreen()),
     _widePage('/settings/reminders', (_) => const RemindersScreen()),
     _sheet(
       '/insights/category/:id',
