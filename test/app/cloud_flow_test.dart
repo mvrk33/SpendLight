@@ -14,6 +14,7 @@ import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/cloud_rules.dart';
+import 'package:spendlight/features/files/page_parts.dart';
 import 'package:spendlight/state/cloud.dart';
 
 import '../data/cloud/fake_google.dart';
@@ -60,7 +61,7 @@ void main() {
   /// the answer.
   bool shows(String text) =>
       find.textContaining(text).evaluate().isNotEmpty &&
-      find.byType(LinearProgressIndicator).evaluate().isEmpty;
+      find.byType(WorkingSign).evaluate().isEmpty;
 
   /// Taps and waits for what Google answers.
   Future<void> tapFor(WidgetTester tester, String text, String until) async {
@@ -78,6 +79,8 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await reachAndTap(tester, find.text('Backup and files'));
+    await tester.ensureVisible(find.textContaining(row));
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining(row));
     await tester.pump();
     // The page asks Google as soon as it is there.
@@ -86,7 +89,7 @@ void main() {
     }
     await settleForReal(
       tester,
-      () => find.byType(LinearProgressIndicator).evaluate().isEmpty,
+      () => find.byType(WorkingSign).evaluate().isEmpty,
     );
   }
 
@@ -393,8 +396,10 @@ void main() {
     expect(stateIn(vault).pause, isNull);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await reachAndTap(tester, find.textContaining('Undo the restore of'));
-    await tester.tap(find.text('Undo the last restore').last);
+    // The page looks for the copy again, among real files.
+    await settleForReal(tester, () => shows('Undo the restore'));
+    await reachAndTap(tester, find.text('Undo the restore'));
+    await tester.tap(find.text('Undo the restore').last);
     await tester.pump();
     await settleForReal(tester, () => shows('Restore undone'));
     expect(stateIn(vault).pause, CloudPause.otherPhone);
@@ -412,7 +417,7 @@ void main() {
     await tester.tap(find.textContaining('Last backup'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(WorkingSign), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Backup file'), findsOneWidget);
@@ -450,6 +455,46 @@ void main() {
     await tapFor(tester, 'Delete the cloud backup', 'Continue with Google');
     expect(google.records, isEmpty);
     expect(google.seen, contains('accounts:delete'));
+  });
+
+  testWidgets('what went wrong further down is said where it can be seen', (
+    tester,
+  ) async {
+    final (db, vault) = await backedUp(tester);
+    await tester.pumpWidget(const SizedBox());
+    final account = FakeGoogleAccount(null);
+    await open(tester, db, vault, account: account);
+    await openCloud(tester, 'Last backup');
+    await reachAndTap(tester, find.text('Delete the cloud backup'));
+    await tapFor(tester, 'Delete the cloud backup', 'was not finished');
+    expect(
+      find.textContaining('was not finished').hitTestable(),
+      findsOneWidget,
+    );
+    expect(slots(), hasLength(1));
+  });
+
+  testWidgets('a sign-in that breaks off is said in sight on a small phone', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      DatabaseOpened(memoryDatabase(), isNew: false),
+      vault: MemoryKeyVault(),
+      safetyFolder: folder,
+      textScale: 2,
+      size: const Size(320, 640) * 2.625,
+      cloud: google.config,
+      account: FakeGoogleAccount(null),
+    );
+    await openCloud(tester, 'Turn on backup');
+    await tapFor(tester, 'Continue with Google', 'was not finished');
+    final problem = find.textContaining('was not finished');
+    expect(problem.hitTestable(), findsOneWidget);
+    expect(
+      tester.getBottomLeft(problem).dy,
+      lessThan(tester.getTopLeft(find.text('Continue with Google')).dy),
+    );
   });
 
   testWidgets('the app does not lock behind the page of Google', (

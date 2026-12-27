@@ -9,11 +9,18 @@ import '../../state/cloud.dart';
 import '../../state/files.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
-import '../../ui/page_width.dart';
+import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
+import '../../ui/hero_page.dart';
+import '../../ui/icons.dart';
+import '../../ui/list_row.dart';
 import '../../ui/problem_text.dart';
+import 'backup_path.dart';
 import 'cloud_screen.dart';
 import 'found_backup.dart';
+import 'page_parts.dart';
 import 'password_field.dart';
+import 'steps.dart';
 
 /// Opens a backup file, shows what is in it, and restores it if wanted. Also
 /// the way to make sure that a backup works.
@@ -80,69 +87,105 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
     _found = found;
   });
 
-  /// Someone who comes from another phone may have either kind.
-  Widget? _google(Texts texts) =>
-      ref.watch(cloudConfigProvider) != null &&
-          (ref.watch(needsSetupProvider).value ?? false)
-      ? OutlinedButton(
-          onPressed: _isBusy
-              ? null
-              : () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (context) => const PageWidth(child: CloudScreen()),
-                  ),
-                ),
-          child: Text(texts.fromGoogle),
-        )
-      : null;
-
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
-    final file = _file;
     final found = _found;
+    if (found != null) {
+      return FoundBackup(
+        found: found,
+        here: _here!,
+        title: texts.backupOpen,
+        from: AppIcon.file,
+      );
+    }
+    final file = _file;
+    // Someone who comes from another phone may have either kind.
+    final hasGoogle =
+        file == null &&
+        ref.watch(cloudConfigProvider) != null &&
+        (ref.watch(needsSetupProvider).value ?? false);
     return PopScope(
       canPop: !_isBusy,
-      child: Scaffold(
-        appBar: AppBar(title: Text(texts.backupOpen)),
-        body: found != null
-            ? FoundBackup(found: found, here: _here!)
-            : ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  if (_isBusy) const LinearProgressIndicator(),
-                  if (file == null)
-                    Text(texts.restorePickBody, style: styles.bodyLarge)
-                  else ...[
-                    Text(file.name, style: styles.titleMedium),
-                    PasswordField(
-                      controller: _password,
-                      label: texts.password,
-                      onSubmitted: _open,
-                    ),
+      child: HeroPage(
+        title: texts.backupOpen,
+        actions: [if (_isBusy) const WorkingSign()],
+        space: 24,
+        hero: PageStart(
+          picture: BackupPath(
+            from: AppIcon.file,
+            to: AppIcon.phone,
+            state: _isBusy && file != null ? PathState.moving : PathState.off,
+          ),
+          text: file == null ? texts.restorePickBody : texts.restoreLookFirst,
+        ),
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              children: [
+                const SizedBox(height: 18),
+                Steps(
+                  titles: [
+                    file?.name ?? texts.restoreStepFile,
+                    texts.restoreStepPassword,
+                    texts.restoreStepLook,
                   ],
-                  const SizedBox(height: 16),
-                  if (_problem case final problem?) ProblemText(problem),
-                  if (file == null) ...[
-                    FilledButton(
-                      onPressed: _isBusy ? null : _pick,
-                      child: Text(texts.restorePick),
-                    ),
-                    ?_google(texts),
-                  ] else ...[
-                    FilledButton(
-                      onPressed: _isBusy ? null : _open,
-                      child: Text(_isBusy ? texts.opening : texts.restoreOpen),
-                    ),
-                    TextButton(
-                      onPressed: _isBusy ? null : _pick,
-                      child: Text(texts.restorePickOther),
-                    ),
-                  ],
+                  current: file == null ? 0 : 1,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (file != null) ...[
+                        PasswordField(
+                          controller: _password,
+                          label: texts.password,
+                          autofocus: true,
+                          onSubmitted: _open,
+                        ),
+                        const SizedBox(height: 14),
+                      ],
+                      if (_problem case final problem?) ProblemText(problem),
+                      if (file == null)
+                        MainButton(
+                          texts.restorePick,
+                          onPressed: _isBusy ? null : _pick,
+                        )
+                      else ...[
+                        MainButton(
+                          _isBusy ? texts.opening : texts.restoreOpen,
+                          onPressed: _isBusy ? null : _open,
+                        ),
+                        LinkButton(
+                          texts.restorePickOther,
+                          onPressed: _isBusy ? null : _pick,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (hasGoogle) ...[
+                  const SizedBox(height: 10),
+                  GroupedList(
+                    lineStart: GroupedList.settingLine,
+                    children: [
+                      SettingRow(
+                        icon: AppIcon.cloud,
+                        title: texts.fromGoogle,
+                        onTap: _isBusy
+                            ? null
+                            : () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (context) => const CloudScreen(),
+                                ),
+                              ),
+                      ),
+                    ],
+                  ),
                 ],
-              ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

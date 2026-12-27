@@ -110,15 +110,15 @@ GoRouter createRouter() => GoRouter(
       '/insights/category/:id',
       (id) => CategoryMonthSheet(categoryId: id == 'none' ? null : id),
     ),
-    _page('/erase', (_) => const EraseScreen()),
-    _page(
+    _widePage('/erase', (_) => const EraseScreen()),
+    _widePage(
       '/files',
       (_) => const FilesScreen(),
       routes: [
-        _page('backup', (_) => const BackupScreen()),
-        _page('restore', (_) => const RestoreScreen()),
-        _page('cloud', (_) => const CloudScreen()),
-        _page('import', (_) => const ImportScreen()),
+        _widePage('backup', (_) => const BackupScreen()),
+        _widePage('restore', (_) => const RestoreScreen()),
+        _widePage('cloud', (_) => const CloudScreen()),
+        _widePage('import', (_) => const ImportScreen()),
       ],
     ),
     _widePage('/categories', (_) => const CategoriesScreen()),

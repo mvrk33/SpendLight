@@ -349,7 +349,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete everything'));
     await tester.pumpAndSettle();
-    expect(find.text('Delete everything?'), findsOneWidget);
+    expect(find.textContaining('cannot be undone'), findsOneWidget);
     expect(await tester.binding.handlePopRoute(), isTrue);
     await tester.pumpAndSettle();
     expectNothingShown();

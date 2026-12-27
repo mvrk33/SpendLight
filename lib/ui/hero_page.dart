@@ -190,6 +190,11 @@ class _HeroPageState extends State<HeroPage>
     final footer = widget.footer;
     final isLifted =
         widget.liftsFooter && MediaQuery.viewInsetsOf(context).bottom > 0;
+    // Then the keyboard ends the page, and a fade would lie on the field.
+    final isTyping =
+        hasBack &&
+        widget.footer == null &&
+        MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return AnnotatedRegion(
       value: barIconsFor(palette.hero),
@@ -256,7 +261,7 @@ class _HeroPageState extends State<HeroPage>
                         ),
                       ),
                     ),
-                    if (fades)
+                    if (fades && !isTyping)
                       Align(
                         alignment: Alignment.bottomCenter,
                         child: IgnorePointer(

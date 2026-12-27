@@ -5,8 +5,15 @@ import '../../data/backup/snapshot.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/files.dart';
 import '../../state/providers.dart';
+import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
 import '../../ui/dates.dart';
-import '../../ui/problem_text.dart';
+import '../../ui/fact_row.dart';
+import '../../ui/hero_page.dart';
+import '../../ui/icons.dart';
+import '../../ui/text_styles.dart';
+import 'backup_path.dart';
+import 'page_parts.dart';
 
 /// Shows what is in a backup that was opened, next to what is on this phone, and
 /// restores it if wanted. The last step of every way to a backup.
@@ -14,12 +21,18 @@ class FoundBackup extends ConsumerStatefulWidget {
   const FoundBackup({
     required this.found,
     required this.here,
+    required this.title,
+    required this.from,
     this.onRestored,
     super.key,
   });
 
   final Snapshot found;
   final Snapshot here;
+  final String title;
+
+  /// Where the backup was.
+  final AppIcon from;
 
   /// Runs after everything was replaced and before the page closes.
   final Future<void> Function()? onRestored;
@@ -29,8 +42,15 @@ class FoundBackup extends ConsumerStatefulWidget {
 }
 
 class _FoundBackupState extends ConsumerState<FoundBackup> {
+  final _scroll = ScrollController();
   var _isBusy = false;
   var _failed = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   /// During the first setup there is nothing yet that could be lost.
   bool get _hasData => !(ref.read(needsSetupProvider).value ?? false);
@@ -59,6 +79,7 @@ class _FoundBackupState extends ConsumerState<FoundBackup> {
           _isBusy = false;
           _failed = true;
         });
+        showStart(context, _scroll);
       }
       return;
     }
@@ -79,46 +100,104 @@ class _FoundBackupState extends ConsumerState<FoundBackup> {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
     final found = widget.found;
     final here = widget.here;
     return PopScope(
       canPop: !_isBusy,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (_isBusy) const LinearProgressIndicator(),
-          Text(texts.restoreFound, style: styles.titleMedium),
-          Text(
-            texts.restoreSummary(
-              momentName(context, found.createdAt.toLocal()),
-              found.months,
-              found.entries,
+      child: HeroPage(
+        title: widget.title,
+        actions: [if (_isBusy) const WorkingSign()],
+        controller: _scroll,
+        space: 24,
+        hero: Column(
+          children: [
+            PageStart(
+              picture: BackupPath(
+                from: widget.from,
+                to: AppIcon.phone,
+                state: _isBusy ? PathState.moving : PathState.off,
+              ),
+              problem: _failed ? texts.restoreFailed : null,
             ),
-            style: styles.bodyLarge,
-          ),
-          const SizedBox(height: 16),
-          if (_hasData) ...[
-            Text(texts.restoreHere, style: styles.titleMedium),
-            Text(
-              texts.restoreHereSummary(here.months, here.entries),
-              style: styles.bodyLarge,
+            if (_failed) const SizedBox(height: 16),
+            _Holding(
+              label: texts.restoreFound,
+              title: texts.restoreHereSummary(found.months, found.entries),
+              text: texts.restoreSaved(
+                recentMomentName(
+                  context,
+                  found.createdAt.toLocal(),
+                  ref.watch(todayProvider),
+                ),
+              ),
             ),
-            const SizedBox(height: 8),
-            Text(texts.restoreReplaces, style: styles.bodyLarge),
-            const SizedBox(height: 16),
           ],
-          if (_failed) ProblemText(texts.restoreFailed),
-          FilledButton(
-            onPressed: _isBusy ? null : _restore,
-            child: Text(texts.restore),
-          ),
-          TextButton(
+        ),
+        footer: TwoButtons(
+          other: MainButton(
+            texts.cancel,
+            kind: MainButtonKind.outline,
+            height: 56,
             onPressed: _isBusy ? null : () => Navigator.pop(context),
-            child: Text(texts.cancel),
           ),
+          main: MainButton(
+            texts.restore,
+            height: 56,
+            onPressed: _isBusy ? null : _restore,
+          ),
+        ),
+        slivers: [
+          if (_hasData)
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  const SizedBox(height: 18),
+                  _Holding(
+                    label: texts.restoreHere,
+                    title: texts.restoreHereSummary(here.months, here.entries),
+                  ),
+                  const SizedBox(height: 10),
+                  GroupedList(
+                    children: [FactRow(AppIcon.undo, texts.restoreReplaces)],
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
+}
+
+/// How much there is in one place.
+class _Holding extends StatelessWidget {
+  const _Holding({required this.label, required this.title, this.text});
+
+  final String label;
+  final String title;
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) => SurfaceCard(
+    padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 14),
+    child: Builder(
+      builder: (context) {
+        final styles = TextStyles.of(context);
+        return MergeSemantics(
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(label, style: styles.bodySoft),
+                Text(title, style: styles.section),
+                if (text case final text?) Text(text, style: styles.body),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }

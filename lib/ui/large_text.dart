@@ -58,6 +58,15 @@ T _measured<T>(
   return result;
 }
 
+/// The `scrollPadding` of the last field above a button. The keyboard then leaves
+/// the button in sight as well, where the phone has room for both.
+EdgeInsets roomForButton(BuildContext context) => EdgeInsets.fromLTRB(
+  20,
+  20,
+  20,
+  MediaQuery.heightOf(context) >= 560 && !hasLargeText(context) ? 100 : 20,
+);
+
 /// Where the [amount] of a list row goes: at its end, or below the name when the
 /// text is large. Beside it, it would squeeze the name to a few letters.
 ({Widget? subtitle, Widget? trailing}) placeAmount(

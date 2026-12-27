@@ -10,12 +10,23 @@ import '../../l10n/app_localizations.dart';
 import '../../state/cloud.dart';
 import '../../state/files.dart';
 import '../../state/providers.dart';
-import '../../ui/page_width.dart';
-import '../../ui/problem_text.dart';
+import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
 import '../../ui/dates.dart';
+import '../../ui/fact_row.dart';
 import '../../ui/google_button.dart';
+import '../../ui/hero_page.dart';
+import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
+import '../../ui/list_row.dart';
+import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
+import '../../ui/surfaces.dart';
+import '../../ui/text_styles.dart';
+import 'backup_path.dart';
+import 'confirm.dart';
 import 'found_backup.dart';
+import 'page_parts.dart';
 import 'password_field.dart';
 
 String cloudProblemText(Texts texts, CloudProblem problem) => switch (problem) {
@@ -43,6 +54,7 @@ class CloudScreen extends ConsumerStatefulWidget {
 class _CloudScreenState extends ConsumerState<CloudScreen> {
   final _form = GlobalKey<FormState>();
   final _password = TextEditingController();
+  final _scroll = ScrollController();
   var _isBusy = false;
 
   /// Looking something up can take long on a bad connection, and leaving then
@@ -70,6 +82,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
   @override
   void dispose() {
     _password.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -100,6 +113,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
   }) async {
     if (_isBusy || !mounted) return;
     final texts = Texts.of(context);
+    final stage = _stage;
     setState(() {
       _isBusy = true;
       _canLeave = canLeave;
@@ -121,8 +135,24 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
         _isBusy = false;
         _canLeave = true;
       });
+      if (_stage != stage || (_problem != null && !_hasForm)) {
+        showStart(context, _scroll);
+      }
     }
   }
+
+  /// What the page is about at the moment. Its content differs with each.
+  Object get _stage {
+    final view = ref.read(cloudProvider).value;
+    return (view?.state == null, view?.isOn, _hasPassword);
+  }
+
+  /// Then the page says right above the button what went wrong.
+  bool get _hasForm => switch (ref.read(cloudProvider).value) {
+    CloudView(state: != null, hasKey: false) =>
+      (_hasPassword ?? false) || (_hasPassword == false && !_isSetup),
+    _ => false,
+  };
 
   Future<void> _signIn({bool andSave = false}) => _run(() async {
     final texts = Texts.of(context);
@@ -202,15 +232,12 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
     navigator
         .push(
           MaterialPageRoute<void>(
-            builder: (context) => PageWidth(
-              child: Scaffold(
-                appBar: AppBar(title: Text(texts.cloud)),
-                body: FoundBackup(
-                  found: found,
-                  here: here,
-                  onRestored: () => cloud.restored(copy, seen),
-                ),
-              ),
+            builder: (context) => FoundBackup(
+              found: found,
+              here: here,
+              title: texts.cloud,
+              from: AppIcon.cloud,
+              onRestored: () => cloud.restored(copy, seen),
             ),
           ),
         )
@@ -221,39 +248,23 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
         .ignore();
   });
 
-  Future<bool> _confirm(String title, String body) async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(title),
-          content: SingleChildScrollView(child: Text(body)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(Texts.of(context).cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(title),
-            ),
-          ],
-        ),
-      ) ??
-      false;
-
   void _tell(String text) => ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(text)));
 
   Future<void> _turnOff() async {
     final texts = Texts.of(context);
-    if (!await _confirm(texts.cloudTurnOff, texts.cloudTurnOffBody)) return;
+    if (!await confirm(context, texts.cloudTurnOff, texts.cloudTurnOffBody)) {
+      return;
+    }
     await _run(_cloud.turnOff);
   }
 
   Future<void> _delete(String body) async {
     final texts = Texts.of(context);
-    if (!await _confirm(texts.cloudDelete, body)) return;
+    if (!await confirm(context, texts.cloudDelete, body, isDangerous: true)) {
+      return;
+    }
     await _run(() async {
       if (!await _cloud.deleteEverything()) {
         _problem = texts.cloudNobody;
@@ -274,6 +285,8 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
 
   Future<void> _useAnother() => _run(() async {
     await _cloud.leave();
+    // It belongs to the account that was left.
+    _password.clear();
     _hasPassword = null;
     _copies = null;
   }, canLeave: false);
@@ -282,9 +295,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
     final texts = Texts.of(context);
     final isChanged = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(
-        builder: (context) => const PageWidth(child: _ChangePasswordPage()),
-      ),
+      MaterialPageRoute(builder: (context) => const _ChangePasswordPage()),
     );
     if ((isChanged ?? false) && mounted) _tell(texts.cloudChanged);
   }
@@ -294,302 +305,267 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
     final texts = Texts.of(context);
     final cloud = ref.watch(cloudProvider);
     final view = cloud.value;
-    final isWorking = _isBusy || (view?.isSaving ?? false);
+    final isWorking =
+        _isBusy ||
+        (view?.isSaving ?? false) ||
+        (cloud.isLoading && view == null);
+    final (hero, content) = switch (view) {
+      null => (
+        PageStart(
+          picture: const BackupPath(),
+          text: cloud.hasError ? texts.cloudFailed : null,
+        ),
+        const <Widget>[],
+      ),
+      CloudView(state: null) => _intro(),
+      CloudView(:final state?, hasKey: false) => _passwordPart(state),
+      _ when _isSetup => _choice(view, isWorking: isWorking),
+      _ => _home(view, isWorking: isWorking),
+    };
     return PopScope(
       canPop: !_isBusy || _canLeave,
-      child: Scaffold(
-        appBar: AppBar(title: Text(texts.cloud)),
-        body: Form(
-          key: _form,
-          child: Column(
-            children: [
-              // Above the list, or it would be out of sight for buttons at the
-              // end. Always the same height, so that nothing jumps.
-              SizedBox(
-                height: 4,
-                child: isWorking || (cloud.isLoading && view == null)
-                    ? const LinearProgressIndicator()
-                    : null,
-              ),
-              if (_problem case final problem?)
-                Flexible(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: ProblemText(problem),
-                    ),
+      child: Form(
+        key: _form,
+        child: HeroPage(
+          title: texts.cloud,
+          note: view?.state?.session.email,
+          actions: [if (isWorking) const WorkingSign()],
+          controller: _scroll,
+          space: 24,
+          hero: hero,
+          footer: view != null && view.state == null
+              ? SizedBox(
+                  width: double.infinity,
+                  child: GoogleButton(
+                    onPressed: _isBusy ? null : _signIn,
+                    text: texts.cloudSignIn,
                   ),
-                ),
-              Expanded(
-                flex: 3,
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  children: [
-                    if (view == null)
-                      if (cloud.hasError)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: ProblemText(texts.cloudFailed),
-                        )
-                      else
-                        const SizedBox.shrink()
-                    else if (view.isOn)
-                      ..._home(view)
-                    else
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: view.state == null
-                              ? _intro()
-                              : _passwordPart(view.state!),
-                        ),
-                      ),
-                  ],
-                ),
+                )
+              : null,
+          slivers: [
+            SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: content,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _text(String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
-  );
-
-  List<Widget> _intro() {
+  /// Every stage has the start of the page and what comes below it.
+  (Widget, List<Widget>) _intro() {
     final texts = Texts.of(context);
-    return [
-      if (_isSetup) ...[
-        _text(texts.cloudIntroRestore),
-        _text(texts.cloudIntroSeen),
-      ] else ...[
-        _text(texts.cloudIntro),
-        _text(texts.cloudIntroLock),
-        _text(texts.cloudIntroSeen),
-        _text(texts.cloudIntroLost),
-      ],
-      const SizedBox(height: 4),
-      GoogleButton(
-        onPressed: _isBusy ? null : _signIn,
-        text: texts.cloudSignIn,
+    final seen = FactRow(
+      AppIcon.eye,
+      title: texts.cloudIntroSeenTitle,
+      texts.cloudIntroSeen,
+    );
+    return (
+      PageStart(
+        picture: BackupPath(
+          from: _isSetup ? AppIcon.cloud : AppIcon.phone,
+          to: _isSetup ? AppIcon.phone : AppIcon.cloud,
+        ),
+        problem: _problem,
+        text: _isSetup ? texts.cloudIntroRestore : texts.cloudIntro,
       ),
-    ];
+      [
+        const SizedBox(height: 18),
+        GroupedList(
+          children: _isSetup
+              ? [seen]
+              : [
+                  FactRow(
+                    AppIcon.lock,
+                    title: texts.cloudIntroLockTitle,
+                    texts.cloudIntroLock,
+                  ),
+                  FactRow(
+                    AppIcon.pencil,
+                    title: texts.cloudIntroLostTitle,
+                    texts.cloudIntroLost,
+                  ),
+                  seen,
+                ],
+        ),
+      ],
+    );
   }
 
-  List<Widget> _passwordPart(CloudState state) {
+  (Widget, List<Widget>) _passwordPart(CloudState state) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
-    final another = TextButton(
-      onPressed: _isBusy ? null : _useAnother,
-      child: Text(texts.cloudOtherAccount),
+    final picture = BackupPath(
+      from: _isSetup ? AppIcon.cloud : AppIcon.phone,
+      to: _isSetup ? AppIcon.phone : AppIcon.cloud,
+      state: _isBusy && _hasPassword != null ? PathState.moving : PathState.off,
     );
-    return [
-      Text(state.session.email, style: styles.bodyMedium),
-      const SizedBox(height: 8),
-      ...switch (_hasPassword) {
-        null => [
-          if (!_isBusy) ...[
-            FilledButton(
-              onPressed: () => _run(_askGoogle),
-              child: Text(texts.tryAgain),
+    final another = LinkButton(
+      texts.cloudOtherAccount,
+      onPressed: _isBusy ? null : _useAnother,
+    );
+    Widget centred(List<Widget> links) => Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+      child: Column(children: links),
+    );
+    return switch (_hasPassword) {
+      null => (
+        PageStart(
+          picture: picture,
+          problem: _problem,
+          children: [
+            if (!_isBusy) ...[
+              const SizedBox(height: 16),
+              MainButton(texts.tryAgain, onPressed: () => _run(_askGoogle)),
+            ],
+          ],
+        ),
+        [
+          if (!_isBusy)
+            centred([
+              LinkButton(texts.cloudSignInAgain, onPressed: _signIn),
+              another,
+            ]),
+        ],
+      ),
+      false when _isSetup => (
+        PageStart(picture: picture, problem: _problem, text: texts.cloudNone),
+        [
+          centred([another]),
+        ],
+      ),
+      false => (
+        PageStart(
+          picture: picture,
+          title: texts.cloudChoose,
+          text: texts.cloudChooseBody,
+        ),
+        [
+          PasswordCard(
+            key: const ValueKey('new'),
+            problem: _problem,
+            button: MainButton(
+              _isBusy ? texts.encrypting : texts.cloudStart,
+              onPressed: _isBusy ? null : _create,
             ),
-            TextButton(onPressed: _signIn, child: Text(texts.cloudSignInAgain)),
+            child: NewPasswordFields(
+              controller: _password,
+              label: texts.cloudPassword,
+              onSubmitted: _create,
+            ),
+          ),
+          centred([another]),
+        ],
+      ),
+      true => (
+        PageStart(
+          picture: picture,
+          title: texts.cloudEnter,
+          text: texts.cloudEnterBody,
+        ),
+        [
+          PasswordCard(
+            key: const ValueKey('known'),
+            problem: _problem,
+            button: MainButton(
+              _isBusy ? texts.opening : texts.cloudUnlock,
+              onPressed: _isBusy ? null : _unlock,
+            ),
+            child: PasswordField(
+              controller: _password,
+              label: texts.cloudPassword,
+              onSubmitted: _unlock,
+            ),
+          ),
+          centred([
             another,
+            LinkButton(
+              texts.cloudForgot,
+              isQuiet: true,
+              onPressed: _isBusy
+                  ? null
+                  : () => _delete(
+                      '${texts.cloudForgotBody}\n\n${texts.cloudDeleteBody}',
+                    ),
+            ),
+          ]),
+        ],
+      ),
+    };
+  }
+
+  /// During the first setup, where it is only about getting data back.
+  (Widget, List<Widget>) _choice(CloudView view, {required bool isWorking}) {
+    final texts = Texts.of(context);
+    return (
+      PageStart(
+        picture: BackupPath(
+          from: AppIcon.cloud,
+          to: AppIcon.phone,
+          state: isWorking ? PathState.moving : PathState.off,
+        ),
+        problem: _problem,
+        text: switch (_copies) {
+          null => null,
+          [] => texts.cloudCopiesNone,
+          _ => texts.cloudCopiesBody,
+        },
+        children: [
+          if (_mustSignIn || view.problem == CloudProblem.signInAgain) ...[
+            const SizedBox(height: 14),
+            MainButton(
+              texts.cloudSignInAgain,
+              onPressed: isWorking ? null : _signIn,
+            ),
           ],
         ],
-        false when _isSetup => [_text(texts.cloudNone), another],
-        false => [
-          Text(texts.cloudChoose, style: styles.titleMedium),
-          _text(texts.cloudChooseBody),
-          NewPasswordFields(
-            key: const ValueKey('new'),
-            controller: _password,
-            label: texts.cloudPassword,
-            check: (password) =>
-                isGoodBackupPassword(password) ? null : texts.cloudPasswordWeak,
+      ),
+      [
+        const SizedBox(height: 18),
+        ?_copyList(isWorking: isWorking),
+        if (_copies?.isEmpty ?? false)
+          Center(
+            child: LinkButton(
+              texts.cloudOtherAccount,
+              onPressed: isWorking ? null : _useAnother,
+            ),
           ),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: _isBusy ? null : _create,
-            child: Text(_isBusy ? texts.encrypting : texts.cloudStart),
-          ),
-          another,
-        ],
-        true => [
-          Text(texts.cloudEnter, style: styles.titleMedium),
-          _text(texts.cloudEnterBody),
-          PasswordField(
-            key: const ValueKey('known'),
-            controller: _password,
-            label: texts.cloudPassword,
-            onSubmitted: _unlock,
-          ),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: _isBusy ? null : _unlock,
-            child: Text(_isBusy ? texts.opening : texts.cloudUnlock),
-          ),
-          another,
-          TextButton(
-            onPressed: _isBusy
-                ? null
-                : () => _delete(
-                    '${texts.cloudForgotBody}\n\n${texts.cloudDeleteBody}',
-                  ),
-            child: Text(texts.cloudForgot),
-          ),
-        ],
-      },
-    ];
+      ],
+    );
   }
 
-  List<Widget> _home(CloudView view) {
+  (Widget, List<Widget>) _home(CloudView view, {required bool isWorking}) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
     final state = view.state!;
-    final isWorking = _isBusy || view.isSaving;
-    final lastAt = state.lastAt;
-    final signIn = FilledButton(
-      onPressed: isWorking
-          ? null
-          : () => _signIn(andSave: state.pause == null && !_isSetup),
-      child: Text(texts.cloudSignInAgain),
-    );
-    final mustSignIn = _mustSignIn || view.problem == CloudProblem.signInAgain;
-
-    Widget action(String title, VoidCallback onTap) => ListTile(
-      enabled: !isWorking,
-      onTap: onTap,
-      title: Text(title, style: styles.bodyLarge),
-    );
-    final copies = [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(texts.cloudCopies, style: styles.titleMedium),
-            ),
-            Text(switch (_copies) {
-              null => '',
+    final isGone = state.pause == CloudPause.deleted;
+    final copyList = _copyList(isWorking: isWorking);
+    return (
+      _status(view, isWorking: isWorking),
+      [
+        if (!isGone) ...[
+          ExplainedSection(
+            title: texts.cloudCopies,
+            text: switch (_copies) {
+              null => null,
               [] => texts.cloudCopiesNone,
               _ => texts.cloudCopiesBody,
-            }, style: styles.bodyMedium),
-          ],
-        ),
-      ),
-      if (_copies == null && !isWorking)
-        action(texts.tryAgain, () => _run(_loadCopies)),
-      for (final copy in _copies ?? const <CloudCopy>[])
-        ListTile(
-          enabled: !isWorking,
-          onTap: () => _open(copy),
-          title: Text(
-            momentName(context, copy.madeAt),
-            style: styles.bodyLarge,
-          ),
-          subtitle: Text(
-            texts.restoreHereSummary(copy.months, copy.entries),
-            style: styles.labelMedium,
-          ),
-          trailing: const Icon(Icons.chevron_right),
-        ),
-    ];
-    if (_isSetup) {
-      return [
-        if (mustSignIn)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SizedBox(width: double.infinity, child: signIn),
-          ),
-        ...copies,
-        if (_copies?.isEmpty ?? false)
-          action(texts.cloudOtherAccount, _useAnother),
-      ];
-    }
-    return [
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(state.session.email, style: styles.bodyMedium),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                view.isSaving
-                    ? texts.cloudSaving
-                    : lastAt == null
-                    ? texts.cloudNever
-                    : texts.cloudLast(momentName(context, lastAt)),
-                style: styles.titleMedium,
-              ),
-            ),
-            if (_hasEverything && !view.isSaving && state.pause == null)
-              Text(texts.cloudUnchanged, style: styles.bodyMedium),
-            const SizedBox(height: 8),
-            if (_problem == null)
-              if (view.problem case final problem?)
-                ProblemText(cloudProblemText(texts, problem)),
-            if (mustSignIn) ...[signIn, const SizedBox(height: 12)],
-            ...switch (state.pause) {
-              null when mustSignIn => const <Widget>[],
-              null => [
-                FilledButton(
-                  onPressed: isWorking ? null : _save,
-                  child: Text(texts.cloudNow),
-                ),
-              ],
-              CloudPause.shrunk => [
-                _text(texts.cloudShrunk),
-                OutlinedButton(
-                  onPressed: isWorking ? null : () => _save(isConfirmed: true),
-                  child: Text(texts.cloudShrunkGo),
-                ),
-              ],
-              CloudPause.otherPhone => [
-                _text(
-                  state.lastId == null
-                      ? texts.cloudHasOlder
-                      : texts.cloudOtherPhone,
-                ),
-                OutlinedButton(
-                  onPressed: isWorking ? null : () => _save(isConfirmed: true),
-                  child: Text(texts.cloudOtherPhoneGo),
-                ),
-              ],
-              CloudPause.deleted => [
-                _text(texts.cloudGone),
-                FilledButton(
-                  onPressed: isWorking ? null : _startAgain,
-                  child: Text(texts.cloudGoneGo),
-                ),
-              ],
             },
-          ],
-        ),
-      ),
-      if (state.pause != CloudPause.deleted) ...[
-        const SizedBox(height: 8),
-        const Divider(),
-        ...copies,
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(texts.cloudEvery, style: styles.titleMedium),
-              Text(texts.cloudEveryBody, style: styles.bodyMedium),
-              Wrap(
+            child:
+                copyList ??
+                (_copies == null && state.lastId != null
+                    ? const _CopiesToCome()
+                    : const SizedBox.shrink()),
+          ),
+          ExplainedSection(
+            title: texts.cloudEvery,
+            text: texts.cloudEveryBody,
+            child: Padding(
+              padding: cardMargin,
+              child: Wrap(
                 spacing: 8,
+                runSpacing: hasLargeText(context) ? 8 : 0,
                 children: [
                   for (final (every, name) in [
                     (CloudEvery.day, texts.cloudEveryDay),
@@ -599,29 +575,257 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                     ChoiceChip(
                       label: Text(name),
                       selected: state.every == every,
+                      // It would push the others aside.
+                      showCheckmark: false,
                       onSelected: isWorking
                           ? null
                           : (_) => _run(() => _cloud.setEvery(every)),
                     ),
                 ],
               ),
-            ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 18),
+        GroupedList(
+          lineStart: GroupedList.settingLine,
+          children: [
+            if (!isGone)
+              SettingRow(
+                icon: AppIcon.lock,
+                title: texts.cloudChange,
+                onTap: isWorking ? null : _changePassword,
+              ),
+            SettingRow(
+              icon: AppIcon.cloudOff,
+              title: texts.cloudTurnOff,
+              onTap: isWorking ? null : _turnOff,
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        // Apart from the others, so that nobody meets it by accident.
+        Center(
+          child: LinkButton(
+            texts.cloudDelete,
+            color: isWorking ? null : Palette.of(context).over,
+            onPressed: isWorking ? null : () => _delete(texts.cloudDeleteBody),
           ),
         ),
       ],
-      const Divider(),
-      if (state.pause != CloudPause.deleted)
-        action(texts.cloudChange, _changePassword),
-      action(texts.cloudTurnOff, _turnOff),
-      ListTile(
-        enabled: !isWorking,
-        onTap: () => _delete(texts.cloudDeleteBody),
-        title: Text(
-          texts.cloudDelete,
-          style: styles.bodyLarge!.copyWith(color: Palette.of(context).over),
-        ),
+    );
+  }
+
+  /// Null while there is nothing to show.
+  Widget? _copyList({required bool isWorking}) {
+    final texts = Texts.of(context);
+    final copies = _copies;
+    if (copies == null) {
+      return isWorking
+          ? null
+          : Center(
+              child: PillButton(
+                texts.tryAgain,
+                onPressed: () => _run(_loadCopies),
+              ),
+            );
+    }
+    if (copies.isEmpty) return null;
+    return GroupedList(
+      children: [
+        for (final copy in copies)
+          ListRow(
+            leading: const IconTile(AppIcon.history, tint: MoneyTint.need),
+            title: recentMomentName(
+              context,
+              copy.madeAt,
+              ref.watch(todayProvider),
+            ),
+            details: texts.restoreHereSummary(copy.months, copy.entries),
+            trailing: const RowArrow(),
+            onTap: isWorking ? null : () => _open(copy),
+          ),
+      ],
+    );
+  }
+
+  /// How the backup is doing, and the one thing to do about it.
+  Widget _status(CloudView view, {required bool isWorking}) {
+    final texts = Texts.of(context);
+    final state = view.state!;
+    final lastAt = state.lastAt;
+    final mustSignIn = _mustSignIn || view.problem == CloudProblem.signInAgain;
+    final isUpToDate = _hasEverything && state.pause == null;
+    // The words below say it better when the last one is no longer there, or when
+    // there are only those of another phone.
+    final hasMoment =
+        view.isSaving ||
+        (state.pause != CloudPause.deleted &&
+            (lastAt != null || state.pause == null));
+    final problem =
+        _problem ??
+        switch (view.problem) {
+          final problem? => cloudProblemText(texts, problem),
+          null => null,
+        };
+
+    Widget explained(String text) => Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Text(text, textAlign: TextAlign.center),
+    );
+    Widget button(
+      String text,
+      VoidCallback onPressed, [
+      MainButtonKind kind = MainButtonKind.primary,
+    ]) => Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: MainButton(
+        text,
+        kind: kind,
+        onPressed: isWorking ? null : onPressed,
       ),
-    ];
+    );
+
+    return PageStart(
+      picture: BackupPath(
+        state: isWorking
+            ? PathState.moving
+            : state.pause != null || problem != null
+            ? PathState.stuck
+            : lastAt == null
+            ? PathState.off
+            : PathState.done,
+      ),
+      children: [
+        if (hasMoment)
+          Semantics(
+            liveRegion: true,
+            child: view.isSaving
+                ? _Moment(title: texts.cloudSaving)
+                : lastAt == null
+                ? _Moment(title: texts.cloudNever)
+                : _Moment(
+                    label: texts.cloudLastTitle,
+                    title: recentMomentName(
+                      context,
+                      lastAt,
+                      ref.watch(todayProvider),
+                    ),
+                    text: isUpToDate ? texts.cloudUnchanged : null,
+                  ),
+          ),
+        if (problem != null) ...[
+          const SizedBox(height: 14),
+          CentredProblem(problem),
+        ],
+        if (mustSignIn)
+          button(
+            texts.cloudSignInAgain,
+            () => _signIn(andSave: state.pause == null),
+          ),
+        ...switch (state.pause) {
+          null when mustSignIn => const <Widget>[],
+          null => [
+            button(
+              texts.cloudNow,
+              _save,
+              // It can be done, but nothing waits for it.
+              isUpToDate && problem == null
+                  ? MainButtonKind.outline
+                  : MainButtonKind.primary,
+            ),
+          ],
+          CloudPause.shrunk => [
+            explained(texts.cloudShrunk),
+            button(
+              texts.cloudShrunkGo,
+              () => _save(isConfirmed: true),
+              MainButtonKind.outline,
+            ),
+          ],
+          CloudPause.otherPhone => [
+            explained(
+              state.lastId == null
+                  ? texts.cloudHasOlder
+                  : texts.cloudOtherPhone,
+            ),
+            button(
+              texts.cloudOtherPhoneGo,
+              () => _save(isConfirmed: true),
+              MainButtonKind.outline,
+            ),
+          ],
+          CloudPause.deleted => [
+            explained(texts.cloudGone),
+            button(texts.cloudGoneGo, _startAgain),
+          ],
+        },
+      ],
+    );
+  }
+}
+
+/// When it was, large, with a line above and below it.
+class _Moment extends StatelessWidget {
+  const _Moment({required this.title, this.label, this.text});
+
+  final String title;
+  final String? label;
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) {
+    final styles = TextStyles.of(context);
+    return MergeSemantics(
+      child: Column(
+        children: [
+          if (label case final label?) Text(label, style: styles.label),
+          Text(title, textAlign: TextAlign.center, style: styles.pageTitle),
+          if (text case final text?) ...[
+            const SizedBox(height: 3),
+            Text(text, textAlign: TextAlign.center, style: styles.bodySoft),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Holds the place of the list of backups until Google has answered.
+class _CopiesToCome extends StatelessWidget {
+  const _CopiesToCome();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Palette.of(context).line;
+    Widget bar(double width, double height, double radius) => DecoratedBox(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: SizedBox(width: width, height: height),
+    );
+    return ExcludeSemantics(
+      child: GroupedList(
+        children: [
+          for (final width in [150.0, 126.0])
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(13, 10, 17, 9),
+              child: Row(
+                spacing: 12,
+                children: [
+                  bar(38, 38, Radii.iconTile),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 7,
+                    children: [bar(width, 11, 6), bar(100, 9, 5)],
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 
@@ -669,34 +873,45 @@ class _ChangePasswordPageState extends ConsumerState<_ChangePasswordPage> {
     final texts = Texts.of(context);
     return PopScope(
       canPop: !_isBusy,
-      child: Scaffold(
-        appBar: AppBar(title: Text(texts.cloudChange)),
-        body: Form(
-          key: _form,
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (_isBusy) const LinearProgressIndicator(),
-              Text(
-                '${texts.cloudChangeBody} ${texts.cloudChooseBody}',
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              const SizedBox(height: 16),
-              NewPasswordFields(
-                controller: _password,
-                label: texts.cloudPassword,
-                check: (password) => isGoodBackupPassword(password)
-                    ? null
-                    : texts.cloudPasswordWeak,
-              ),
-              const SizedBox(height: 24),
-              if (_problem case final problem?) ProblemText(problem),
-              FilledButton(
-                onPressed: _isBusy ? null : _change,
-                child: Text(_isBusy ? texts.encrypting : texts.cloudChange),
-              ),
-            ],
+      child: Form(
+        key: _form,
+        child: HeroPage(
+          title: texts.cloudPassword,
+          actions: [if (_isBusy) const WorkingSign()],
+          space: 24,
+          hero: PageStart(
+            picture: BackupPath(
+              state: _isBusy ? PathState.moving : PathState.off,
+            ),
+            text: texts.cloudChooseBody,
           ),
+          slivers: [
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  const SizedBox(height: 18),
+                  GroupedList(
+                    children: [
+                      FactRow(AppIcon.history, texts.cloudChangeOpens),
+                      FactRow(AppIcon.eye, texts.cloudChangeKnown),
+                    ],
+                  ),
+                  PasswordCard(
+                    problem: _problem,
+                    button: MainButton(
+                      _isBusy ? texts.encrypting : texts.cloudChange,
+                      onPressed: _isBusy ? null : _change,
+                    ),
+                    child: NewPasswordFields(
+                      controller: _password,
+                      label: texts.cloudNewPassword,
+                      onSubmitted: _change,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

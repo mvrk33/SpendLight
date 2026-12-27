@@ -12,10 +12,23 @@ import '../../l10n/app_localizations.dart';
 import '../../state/files.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
+import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
 import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
-import '../../ui/palette.dart';
+import '../../ui/hero_page.dart';
+import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
+import '../../ui/list_row.dart';
+import '../../ui/money_tint.dart';
+import '../../ui/problem_text.dart';
 import '../../ui/sheet.dart';
+import '../../ui/surfaces.dart';
+import '../../ui/text_styles.dart';
+import 'backup_path.dart';
+import 'choice_sheet.dart';
+import 'page_parts.dart';
+import 'steps.dart';
 
 /// Brings in a CSV file: one from this app as it is, any other after choosing
 /// what its columns mean. Nothing is saved before the last button.
@@ -27,6 +40,8 @@ class ImportScreen extends ConsumerStatefulWidget {
 }
 
 class _ImportScreenState extends ConsumerState<ImportScreen> {
+  final _scroll = ScrollController();
+  var _name = '';
   List<CsvRow> _rows = const [];
   Map<String, int> _existing = const {};
   var _hasHeader = true;
@@ -41,6 +56,12 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   String? _problem;
 
   bool get _isOwn => CsvStore.isOwnFile(_rows);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   Future<void> _run(Future<void> Function(Texts texts) action) async {
     if (_isBusy) return;
@@ -67,6 +88,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     }
     if (mounted) {
       setState(() => _isBusy = false);
+      // Without a file it stands above the button that was just pressed.
+      if (_problem != null && _rows.isNotEmpty) showStart(context, _scroll);
     } else if (_problem != null) {
       // The app locked in between, which takes the page and the database away.
       messenger.showSnackBar(SnackBar(content: Text(texts.importBrokenOff)));
@@ -90,7 +113,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       throw const FormatException();
     }
     _existing = await ref.read(csvStoreProvider).existingKeys();
+    _name = file.name;
     _rows = rows;
+    if (mounted) showStart(context, _scroll);
     if (!_isOwn) _guess();
   });
 
@@ -118,6 +143,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           row.cells[index],
     ];
 
+    _order = DateOrder.dayFirst;
+    _spent = SpentSign.negative;
+    _decimal = '.';
     _date = named(date);
     _amount =
         named('amount|debit|withdraw|betrag|importe') ?? named('value|sum');
@@ -221,159 +249,367 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = Theme.of(context).textTheme;
+    final plan = _rows.isEmpty || _isOwn ? null : _plan;
     return PopScope(
       canPop: !_isBusy,
-      child: Scaffold(
-        appBar: AppBar(title: Text(texts.csvImport)),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (_isBusy) const LinearProgressIndicator(),
-            if (_problem case final problem?)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    problem,
-                    style: styles.bodyLarge!.copyWith(
-                      color: Palette.of(context).over,
+      child: HeroPage(
+        title: texts.csvImport,
+        note: _rows.isEmpty ? null : _name,
+        actions: [if (_isBusy) const WorkingSign()],
+        controller: _scroll,
+        space: 24,
+        hero: plan != null
+            ? Column(
+                children: [
+                  if (_problem case final problem?)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 10, 24, 6),
+                      child: CentredProblem(problem),
+                    ),
+                  _Counts(plan),
+                ],
+              )
+            : PageStart(
+                picture: BackupPath(
+                  from: AppIcon.table,
+                  to: AppIcon.phone,
+                  isLocked: false,
+                  state: _isBusy ? PathState.moving : PathState.off,
+                ),
+                // Beside the button while there is only that.
+                problem: _rows.isEmpty ? null : _problem,
+                text: _rows.isEmpty
+                    ? texts.importPickBody
+                    : _isOwn
+                    ? texts.importOwn
+                    : texts.importNeeds,
+              ),
+        footer: _rows.isEmpty || (plan == null && !_isOwn)
+            ? null
+            : plan == null
+            ? MainButton(
+                texts.importNow,
+                height: 56,
+                onPressed: _isBusy ? null : _importOwn,
+              )
+            : MainButton(
+                texts.importButton(plan.entries.length),
+                height: 56,
+                onPressed: _isBusy || plan.entries.isEmpty
+                    ? null
+                    : () => _import(plan),
+              ),
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_rows.isEmpty) ...[
+                  const SizedBox(height: 18),
+                  Steps(
+                    titles: [
+                      texts.importStepFile,
+                      texts.importStepColumns,
+                      texts.importStepCheck,
+                    ],
+                    current: 0,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_problem case final problem?) ProblemText(problem),
+                        MainButton(
+                          texts.restorePick,
+                          onPressed: _isBusy ? null : _pick,
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ),
-            if (_rows.isEmpty) ...[
-              Text(texts.importPickBody, style: styles.bodyLarge),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _isBusy ? null : _pick,
-                child: Text(texts.restorePick),
-              ),
-            ] else if (_isOwn) ...[
-              Text(texts.importOwn, style: styles.bodyLarge),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _isBusy ? null : _importOwn,
-                child: Text(texts.csvImport),
-              ),
-            ] else
-              ..._columns(texts, styles),
-          ],
-        ),
+                ] else ...[
+                  if (!_isOwn) ...[
+                    if (plan != null) ..._preview(plan),
+                    ..._columns(),
+                  ],
+                  const SizedBox(height: 8),
+                  Center(
+                    child: LinkButton(
+                      texts.restorePickOther,
+                      onPressed: _isBusy ? null : _pick,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  List<Widget> _columns(Texts texts, TextTheme styles) {
-    final first = _rows.first.cells;
+  /// What the file turns into, before anything is saved.
+  List<Widget> _preview(ImportPlan plan) {
+    final texts = Texts.of(context);
     final format = ref.watch(moneyFormatProvider);
-    final plan = _plan;
+    return [
+      if (plan.entries.isNotEmpty)
+        ExplainedSection(
+          title: texts.importFirst,
+          child: GroupedList(
+            children: [
+              for (final entry in plan.entries.take(3))
+                ListRow(
+                  leading: IconTile(
+                    entry.isIncome ? AppIcon.incoming : AppIcon.receipt,
+                    tint: entry.isIncome ? MoneyTint.saving : MoneyTint.neutral,
+                  ),
+                  title: entry.note.isNotEmpty
+                      ? entry.note
+                      : entry.category.isNotEmpty
+                      ? entry.category
+                      : fullDate(context, entry.day),
+                  details: entry.note.isEmpty && entry.category.isEmpty
+                      ? null
+                      : [
+                          fullDate(context, entry.day),
+                          if (entry.note.isNotEmpty &&
+                              entry.category.isNotEmpty)
+                            entry.category,
+                        ].join(', '),
+                  amount: '${entry.isIncome ? '+' : ''}${format(entry.amount)}',
+                ),
+            ],
+          ),
+        ),
+      if (plan.rejected.isNotEmpty) ...[
+        SizedBox(height: plan.entries.isEmpty ? 18 : 10),
+        GroupedList(children: [_rejected(plan)]),
+      ],
+    ];
+  }
 
-    Widget choice<T>(
-      String label,
-      T value,
-      List<(T, String)> options,
-      ValueChanged<T> onChanged,
-    ) => Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: DropdownButtonFormField<T>(
-        initialValue: value,
-        isExpanded: true,
-        style: Theme.of(context).textTheme.bodyLarge,
-        decoration: InputDecoration(labelText: label),
-        items: [
-          for (final (option, name) in options)
-            DropdownMenuItem(value: option, child: Text(name)),
+  Widget _rejected(ImportPlan plan) {
+    final texts = Texts.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(13, 9, 17, 9),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const IconTile(AppIcon.eyeOff),
+          const SizedBox(width: 12),
+          Expanded(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 38),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 3,
+                children: [
+                  for (final line in [
+                    for (final (:line, :reason) in plan.rejected.take(5))
+                      switch (reason) {
+                        RejectReason.date => texts.importBadDate(line),
+                        RejectReason.amount => texts.importBadAmount(line),
+                      },
+                    if (plan.rejected.length > 5)
+                      texts.importMoreRejected(plan.rejected.length - 5),
+                  ])
+                    Text(line, style: TextStyles.of(context).bodySoft),
+                ],
+              ),
+            ),
+          ),
         ],
-        onChanged: (chosen) => setState(() => onChanged(chosen as T)),
       ),
     );
-    final columns = [
-      (null, texts.importNone),
+  }
+
+  /// The first thing that stands in a column, which often says more than its
+  /// name. Not while amounts are hidden.
+  String? _sample(int column) {
+    if (ref.read(moneyFormatProvider).isHidden) return null;
+    for (final row in _rows.skip(_hasHeader ? 1 : 0)) {
+      final cell = row.cells.elementAtOrNull(column)?.trim() ?? '';
+      if (cell.isNotEmpty) return _short(cell);
+    }
+    return null;
+  }
+
+  /// A file can have anything in it, also a whole letter in one cell.
+  static String _short(String text) =>
+      text.characters.length <= 40 ? text : '${text.characters.take(39)}\u2026';
+
+  List<Widget> _columns() {
+    final texts = Texts.of(context);
+    final first = _rows.first.cells;
+
+    Widget choice<T>(
+      AppIcon icon,
+      String title,
+      T chosen,
+      List<Choice<T>> choices,
+      ValueChanged<T> onChosen,
+    ) => SettingRow(
+      icon: icon,
+      title: title,
+      value: choices.firstWhere((c) => c.value == chosen).name,
+      onTap: _isBusy
+          ? null
+          : () async {
+              final answer = await chooseOne(
+                context,
+                title: title,
+                choices: choices,
+                chosen: chosen,
+              );
+              if (answer != null && mounted) {
+                setState(() => onChosen(answer.$1));
+              }
+            },
+    );
+    Choice<T> named<T>(T value, String name) =>
+        (value: value, name: name, details: null);
+
+    final columns = <Choice<int?>>[
+      named(null, texts.importNone),
       for (var i = 0; i < first.length; i++)
-        (i, _hasHeader ? first[i] : texts.importColumn(i + 1)),
+        (
+          value: i,
+          name: _hasHeader && first[i].trim().isNotEmpty
+              ? _short(first[i].trim())
+              : texts.importColumn(i + 1),
+          details: _sample(i),
+        ),
     ];
 
     return [
-      Text(texts.importColumns, style: styles.bodyLarge),
-      const SizedBox(height: 12),
-      choice<int?>(texts.importDate, _date, columns, (v) => _date = v),
-      choice<int?>(texts.amount, _amount, columns, (v) => _amount = v),
-      choice<int?>(texts.note, _note, columns, (v) => _note = v),
-      choice<int?>(texts.category, _category, columns, (v) => _category = v),
-      choice(texts.importOrder, _order, [
-        (DateOrder.dayFirst, texts.importDayFirst),
-        (DateOrder.monthFirst, texts.importMonthFirst),
-        (DateOrder.yearFirst, texts.importYearFirst),
-      ], (v) => _order = v),
-      choice(texts.importSpent, _spent, [
-        (SpentSign.negative, texts.importNegative),
-        (SpentSign.positive, texts.importPositive),
-        (SpentSign.all, texts.importAll),
-      ], (v) => _spent = v),
-      choice(texts.importDecimal, _decimal, const [
-        ('.', '1,234.56'),
-        (',', '1.234,56'),
-      ], (v) => _decimal = v),
-      SwitchListTile(
-        value: _hasHeader,
-        onChanged: (value) => setState(() => _hasHeader = value),
-        contentPadding: EdgeInsets.zero,
-        title: Text(texts.importHeader, style: styles.bodyLarge),
-      ),
-      const Divider(height: 24),
-      if (plan == null)
-        Text(texts.importNeeds, style: styles.bodyLarge)
-      else ...[
-        Text(
-          texts.importCounts(
-            plan.entries.length,
-            plan.duplicates.length,
-            plan.rejected.length,
-          ),
-          style: styles.titleMedium,
-        ),
-        for (final entry in plan.entries.take(3))
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${shortDate(context, entry.day)} ${entry.day.year}, '
-                    '${entry.note.isEmpty ? entry.category : entry.note}',
-                    style: styles.bodyLarge,
-                  ),
-                ),
-                Text(
-                  '${entry.isIncome ? '+' : ''}${format(entry.amount)}',
-                  style: styles.bodyLarge,
-                ),
-              ],
+      ExplainedSection(
+        title: texts.importColumns,
+        child: GroupedList(
+          lineStart: GroupedList.settingLine,
+          children: [
+            choice(
+              AppIcon.calendar,
+              texts.importDate,
+              _date,
+              columns,
+              (v) => _date = v,
             ),
-          ),
-        for (final (:line, :reason) in plan.rejected.take(5))
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(switch (reason) {
-              RejectReason.date => texts.importBadDate(line),
-              RejectReason.amount => texts.importBadAmount(line),
-            }, style: styles.bodyMedium),
-          ),
-        if (plan.rejected.length > 5)
-          Text(
-            texts.importMoreRejected(plan.rejected.length - 5),
-            style: styles.bodyMedium,
-          ),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: _isBusy || plan.entries.isEmpty
-              ? null
-              : () => _import(plan),
-          child: Text(texts.importButton(plan.entries.length)),
+            choice(
+              AppIcon.cash,
+              texts.amount,
+              _amount,
+              columns,
+              (v) => _amount = v,
+            ),
+            choice(
+              AppIcon.pencil,
+              texts.note,
+              _note,
+              columns,
+              (v) => _note = v,
+            ),
+            choice(
+              AppIcon.grid,
+              texts.category,
+              _category,
+              columns,
+              (v) => _category = v,
+            ),
+          ],
         ),
-      ],
+      ),
+      const SizedBox(height: 10),
+      GroupedList(
+        lineStart: GroupedList.settingLine,
+        children: [
+          choice(AppIcon.calendar, texts.importOrder, _order, [
+            named(DateOrder.dayFirst, texts.importDayFirst),
+            named(DateOrder.monthFirst, texts.importMonthFirst),
+            named(DateOrder.yearFirst, texts.importYearFirst),
+          ], (v) => _order = v),
+          choice(AppIcon.receipt, texts.importSpent, _spent, [
+            named(SpentSign.negative, texts.importNegative),
+            named(SpentSign.positive, texts.importPositive),
+            named(SpentSign.all, texts.importAll),
+          ], (v) => _spent = v),
+          choice(AppIcon.cash, texts.importDecimal, _decimal, [
+            named('.', '1,234.56'),
+            named(',', '1.234,56'),
+          ], (v) => _decimal = v),
+          SwitchRow(
+            icon: AppIcon.table,
+            title: texts.importHeader,
+            isOn: _hasHeader,
+            onChanged: _isBusy
+                ? null
+                : (value) => setState(() => _hasHeader = value),
+          ),
+        ],
+      ),
     ];
+  }
+}
+
+/// How much of the file can be used. It changes with the choices below it.
+class _Counts extends StatelessWidget {
+  const _Counts(this.plan);
+
+  final ImportPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final styles = TextStyles.of(context);
+    final isLarge = hasLargeText(context);
+    final parts = [
+      for (final (count, name) in [
+        (plan.entries.length, texts.importNew),
+        (plan.duplicates.length, texts.importHere),
+        (plan.rejected.length, texts.importBad),
+      ])
+        SurfaceCard(
+          margin: EdgeInsets.zero,
+          radius: Radii.tile,
+          padding: const EdgeInsetsDirectional.fromSTEB(13, 11, 6, 11),
+          child: isLarge
+              ? Row(
+                  spacing: 12,
+                  children: [
+                    Text('$count', style: styles.rateMoney),
+                    Expanded(child: Text(name, style: styles.rowDetail)),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final text in [
+                      Text('$count', style: styles.rateMoney),
+                      Text(name, style: styles.rowDetail),
+                    ])
+                      FittedBox(fit: BoxFit.scaleDown, child: text),
+                  ],
+                ),
+        ),
+    ];
+    return Semantics(
+      liveRegion: true,
+      label: texts.importCounts(
+        plan.entries.length,
+        plan.duplicates.length,
+        plan.rejected.length,
+      ),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+        child: isLarge
+            ? Column(spacing: 8, children: parts)
+            : IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 9,
+                  children: [for (final part in parts) Expanded(child: part)],
+                ),
+              ),
+      ),
+    );
   }
 }

@@ -21,6 +21,7 @@
   "recoveryNoRoom": "The phone did not let Spendlight save. Usually its storage is full. Your data is fine. Make some room and try again.",
   "recoveryNewer": "It was saved by a newer version of Spendlight. Update the app to open it.",
   "tryAgain": "Try again",
+  "working": "Working",
   "startFresh": "Start fresh",
   "startFreshTitle": "Start with an empty app?",
   "startFreshBody": "Your old data stays on this phone in case it can be opened later, but the app will not show it.",
@@ -686,9 +687,9 @@
   },
   "erase": "Delete everything",
   "eraseHint": "Removes all data from this phone",
-  "eraseTitle": "Delete everything?",
   "eraseBody": "This removes every amount, expense, setting and your PIN from this phone. It cannot be undone.",
   "eraseWord": "DELETE",
+  "eraseStays": "What stays",
   "eraseFailed": "Not everything could be deleted. Try again.",
   "setupSalaryTitle": "What do you take home each month?",
   "setupSalaryBody": "An estimate is fine. You can change it at any time.",
@@ -887,6 +888,10 @@
   "restorePick": "Choose a file",
   "restorePickOther": "Choose another file",
   "restorePickBody": "Choose a backup file made by Spendlight. You will see what is in it before anything changes.",
+  "restoreLookFirst": "You will see what is in it before anything changes.",
+  "restoreStepFile": "The backup file",
+  "restoreStepPassword": "Its password",
+  "restoreStepLook": "See what is in it",
   "restoreOpen": "Open",
   "restoreWrongPassword": "That password does not open this file. If you are sure it is right, the file is damaged.",
   "restoreNewer": "This backup was made by a newer version of Spendlight. Update the app first.",
@@ -896,7 +901,7 @@
   "restoreHere": "On this phone now",
   "restoreReplaces": "Restoring replaces what is on this phone. You can undo it for 30 days.",
   "restoreDone": "Backup restored",
-  "restoreUndo": "Undo the last restore",
+  "restoreUndo": "Undo the restore",
   "restoreUndoBody": "This brings back what was on this phone before. Anything entered since the restore is lost.",
   "restoreUndone": "Restore undone",
   "haveBackup": "I have a backup",
@@ -906,6 +911,14 @@
   "csvImport": "Import a CSV file",
   "csvWarning": "This file is not encrypted. Anyone who gets it can read it.",
   "importPickBody": "Choose a file exported from Spendlight, a bank or another app.",
+  "importStepFile": "The file",
+  "importStepColumns": "What its columns mean",
+  "importStepCheck": "Check it, then import",
+  "importNew": "To import",
+  "importHere": "Already here",
+  "importBad": "Unreadable",
+  "importFirst": "The first entries",
+  "importNow": "Import",
   "importOwn": "This file was exported from Spendlight. Anything that is already here is left as it is.",
   "importColumns": "What do the columns mean?",
   "importNone": "Not in this file",
@@ -925,21 +938,15 @@
   "importTooLarge": "This file is too large.",
   "importBrokenOff": "The import was interrupted and nothing was added. Try again.",
   "importOtherMonths": "In this file, months start on another day than here. Set the same start day first, or restore a backup file instead.",
-  "restoreSummary": "Saved {date}. {months, plural, =1{1 month} other{{months} months}}, {entries, plural, =1{1 expense} other{{entries} expenses}}.",
-  "@restoreSummary": {
+  "restoreSaved": "Saved: {date}",
+  "@restoreSaved": {
     "placeholders": {
       "date": {
         "type": "String"
-      },
-      "months": {
-        "type": "int"
-      },
-      "entries": {
-        "type": "int"
       }
     }
   },
-  "restoreHereSummary": "{months, plural, =1{1 month} other{{months} months}}, {entries, plural, =1{1 expense} other{{entries} expenses}}.",
+  "restoreHereSummary": "{months, plural, =1{1 month} other{{months} months}}, {entries, plural, =1{1 expense} other{{entries} expenses}}",
   "@restoreHereSummary": {
     "placeholders": {
       "months": {
@@ -947,14 +954,6 @@
       },
       "entries": {
         "type": "int"
-      }
-    }
-  },
-  "restoreUndoFrom": "Undo the restore of {date}",
-  "@restoreUndoFrom": {
-    "placeholders": {
-      "date": {
-        "type": "String"
       }
     }
   },
@@ -2106,8 +2105,11 @@
   "cloudOff": "Off",
   "cloudNotHere": "Not set up in this build of the app",
   "cloudIntro": "Keeps an encrypted copy of everything in Google's cloud. A new phone gets it back with your Google account and a backup password.",
+  "cloudIntroLockTitle": "Only you can read it",
   "cloudIntroLock": "It is encrypted on this phone, with a password that only you know. Nobody else can read your names, amounts or notes, not even the people who run this backup.",
+  "cloudIntroSeenTitle": "What can be seen",
   "cloudIntroSeen": "They can see your Google name, picture and email address, when you sign in and back up, and how large a backup is.",
+  "cloudIntroLostTitle": "Keep the password safe",
   "cloudIntroLost": "Nobody can recover the backup password. Without it, a new phone cannot open your backup.",
   "cloudIntroRestore": "Sign in with the Google account you used for the backup. You will see what is in it before anything changes.",
   "cloudSignIn": "Continue with Google",
@@ -2129,6 +2131,7 @@
   "cloudNow": "Back up now",
   "cloudSaving": "Backing up",
   "cloudNever": "No backup yet",
+  "cloudLastTitle": "Last backup",
   "cloudUnchanged": "Nothing has changed since then.",
   "cloudEvery": "Back up by itself",
   "cloudEveryBody": "While you use the app, and only when something has changed",
@@ -2141,8 +2144,10 @@
   "cloudCopyGone": "A newer backup has taken its place. Choose again.",
   "cloudCopyDamaged": "This backup could not be opened. Choose another one.",
   "cloudChange": "Change the backup password",
+  "cloudNewPassword": "New password",
   "cloudChanged": "Backup password changed",
-  "cloudChangeBody": "All your backups then open with the new one, and no longer with the old one. If somebody else knows the old one, delete the cloud backup and start a new one instead.",
+  "cloudChangeOpens": "All your backups then open with the new one, and no longer with the old one.",
+  "cloudChangeKnown": "If somebody else knows the old one, delete the cloud backup and start a new one instead.",
   "cloudTurnOff": "Turn off on this phone",
   "cloudTurnOffBody": "This phone makes no more backups. What is in the cloud stays, and you can turn it on again with your backup password.",
   "cloudDelete": "Delete the cloud backup",
@@ -2169,6 +2174,31 @@
   "cloudUnsurePassword": "The connection broke at a bad moment. The old or the new password may count now. Change it once more, and only then write it down.",
   "cloudWrongAccount": "That is another Google account. To change it, turn off the backup on this phone first.",
   "cloudFailed": "That did not work. Try again.",
+  "cloudSeeWhat": "See what to do",
+  "cloudLastWhen": "Last backup: {moment}",
+  "@cloudLastWhen": {
+    "placeholders": {
+      "moment": {
+        "type": "String"
+      }
+    }
+  },
+  "momentToday": "Today, {time}",
+  "@momentToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "momentYesterday": "Yesterday, {time}",
+  "@momentYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "fromGoogle": "Get it from Google",
   "eraseFilesStay": "Backup files you have saved stay where they are.",
   "eraseCloudStays": "Your backups in the cloud stay, and so do backup files. To delete the cloud backup too, do that first under Backup and files.",
