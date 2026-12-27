@@ -869,6 +869,44 @@ class $BudgetMonthsTable extends BudgetMonths
         requiredDuringInsert: false,
         defaultValue: const Constant('expected'),
       ).withConverter<SalaryState>($BudgetMonthsTable.$convertersalaryState);
+  static const VerificationMeta _isSetUpMeta = const VerificationMeta(
+    'isSetUp',
+  );
+  @override
+  late final GeneratedColumn<bool> isSetUp = GeneratedColumn<bool>(
+    'is_set_up',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_set_up" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _carryInMeta = const VerificationMeta(
+    'carryIn',
+  );
+  @override
+  late final GeneratedColumn<int> carryIn = GeneratedColumn<int>(
+    'carry_in',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _carryDecidedOnMeta = const VerificationMeta(
+    'carryDecidedOn',
+  );
+  @override
+  late final GeneratedColumn<int> carryDecidedOn = GeneratedColumn<int>(
+    'carry_decided_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     createdAt,
@@ -879,6 +917,9 @@ class $BudgetMonthsTable extends BudgetMonths
     endDay,
     salaryOverride,
     salaryState,
+    isSetUp,
+    carryIn,
+    carryDecidedOn,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -921,6 +962,27 @@ class $BudgetMonthsTable extends BudgetMonths
         salaryOverride.isAcceptableOrUnknown(
           data['salary_override']!,
           _salaryOverrideMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_set_up')) {
+      context.handle(
+        _isSetUpMeta,
+        isSetUp.isAcceptableOrUnknown(data['is_set_up']!, _isSetUpMeta),
+      );
+    }
+    if (data.containsKey('carry_in')) {
+      context.handle(
+        _carryInMeta,
+        carryIn.isAcceptableOrUnknown(data['carry_in']!, _carryInMeta),
+      );
+    }
+    if (data.containsKey('carry_decided_on')) {
+      context.handle(
+        _carryDecidedOnMeta,
+        carryDecidedOn.isAcceptableOrUnknown(
+          data['carry_decided_on']!,
+          _carryDecidedOnMeta,
         ),
       );
     }
@@ -971,6 +1033,18 @@ class $BudgetMonthsTable extends BudgetMonths
           data['${effectivePrefix}salary_state'],
         )!,
       ),
+      isSetUp: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_set_up'],
+      )!,
+      carryIn: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}carry_in'],
+      )!,
+      carryDecidedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}carry_decided_on'],
+      ),
     );
   }
 
@@ -1002,6 +1076,16 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
   /// Set when the salary differs in this month only.
   final int? salaryOverride;
   final SalaryState salaryState;
+
+  /// Set once the user has copied last month's list or chosen to start empty.
+  final bool isSetUp;
+
+  /// Brought over from the month before. Negative after an overspend.
+  final int carryIn;
+
+  /// What the month before had left when the user decided about it. Null while
+  /// undecided. A different figure now means that month was changed later.
+  final int? carryDecidedOn;
   const MonthRow({
     required this.createdAt,
     required this.updatedAt,
@@ -1011,6 +1095,9 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
     required this.endDay,
     this.salaryOverride,
     required this.salaryState,
+    required this.isSetUp,
+    required this.carryIn,
+    this.carryDecidedOn,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1039,6 +1126,11 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
         $BudgetMonthsTable.$convertersalaryState.toSql(salaryState),
       );
     }
+    map['is_set_up'] = Variable<bool>(isSetUp);
+    map['carry_in'] = Variable<int>(carryIn);
+    if (!nullToAbsent || carryDecidedOn != null) {
+      map['carry_decided_on'] = Variable<int>(carryDecidedOn);
+    }
     return map;
   }
 
@@ -1056,6 +1148,11 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
           ? const Value.absent()
           : Value(salaryOverride),
       salaryState: Value(salaryState),
+      isSetUp: Value(isSetUp),
+      carryIn: Value(carryIn),
+      carryDecidedOn: carryDecidedOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(carryDecidedOn),
     );
   }
 
@@ -1075,6 +1172,9 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
       salaryState: $BudgetMonthsTable.$convertersalaryState.fromJson(
         serializer.fromJson<String>(json['salaryState']),
       ),
+      isSetUp: serializer.fromJson<bool>(json['isSetUp']),
+      carryIn: serializer.fromJson<int>(json['carryIn']),
+      carryDecidedOn: serializer.fromJson<int?>(json['carryDecidedOn']),
     );
   }
   @override
@@ -1091,6 +1191,9 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
       'salaryState': serializer.toJson<String>(
         $BudgetMonthsTable.$convertersalaryState.toJson(salaryState),
       ),
+      'isSetUp': serializer.toJson<bool>(isSetUp),
+      'carryIn': serializer.toJson<int>(carryIn),
+      'carryDecidedOn': serializer.toJson<int?>(carryDecidedOn),
     };
   }
 
@@ -1103,6 +1206,9 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
     Day? endDay,
     Value<int?> salaryOverride = const Value.absent(),
     SalaryState? salaryState,
+    bool? isSetUp,
+    int? carryIn,
+    Value<int?> carryDecidedOn = const Value.absent(),
   }) => MonthRow(
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -1114,6 +1220,11 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
         ? salaryOverride.value
         : this.salaryOverride,
     salaryState: salaryState ?? this.salaryState,
+    isSetUp: isSetUp ?? this.isSetUp,
+    carryIn: carryIn ?? this.carryIn,
+    carryDecidedOn: carryDecidedOn.present
+        ? carryDecidedOn.value
+        : this.carryDecidedOn,
   );
   MonthRow copyWithCompanion(BudgetMonthsCompanion data) {
     return MonthRow(
@@ -1129,6 +1240,11 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
       salaryState: data.salaryState.present
           ? data.salaryState.value
           : this.salaryState,
+      isSetUp: data.isSetUp.present ? data.isSetUp.value : this.isSetUp,
+      carryIn: data.carryIn.present ? data.carryIn.value : this.carryIn,
+      carryDecidedOn: data.carryDecidedOn.present
+          ? data.carryDecidedOn.value
+          : this.carryDecidedOn,
     );
   }
 
@@ -1142,7 +1258,10 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
           ..write('startDay: $startDay, ')
           ..write('endDay: $endDay, ')
           ..write('salaryOverride: $salaryOverride, ')
-          ..write('salaryState: $salaryState')
+          ..write('salaryState: $salaryState, ')
+          ..write('isSetUp: $isSetUp, ')
+          ..write('carryIn: $carryIn, ')
+          ..write('carryDecidedOn: $carryDecidedOn')
           ..write(')'))
         .toString();
   }
@@ -1157,6 +1276,9 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
     endDay,
     salaryOverride,
     salaryState,
+    isSetUp,
+    carryIn,
+    carryDecidedOn,
   );
   @override
   bool operator ==(Object other) =>
@@ -1169,7 +1291,10 @@ class MonthRow extends DataClass implements Insertable<MonthRow> {
           other.startDay == this.startDay &&
           other.endDay == this.endDay &&
           other.salaryOverride == this.salaryOverride &&
-          other.salaryState == this.salaryState);
+          other.salaryState == this.salaryState &&
+          other.isSetUp == this.isSetUp &&
+          other.carryIn == this.carryIn &&
+          other.carryDecidedOn == this.carryDecidedOn);
 }
 
 class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
@@ -1181,6 +1306,9 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
   final Value<Day> endDay;
   final Value<int?> salaryOverride;
   final Value<SalaryState> salaryState;
+  final Value<bool> isSetUp;
+  final Value<int> carryIn;
+  final Value<int?> carryDecidedOn;
   final Value<int> rowid;
   const BudgetMonthsCompanion({
     this.createdAt = const Value.absent(),
@@ -1191,6 +1319,9 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
     this.endDay = const Value.absent(),
     this.salaryOverride = const Value.absent(),
     this.salaryState = const Value.absent(),
+    this.isSetUp = const Value.absent(),
+    this.carryIn = const Value.absent(),
+    this.carryDecidedOn = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BudgetMonthsCompanion.insert({
@@ -1202,6 +1333,9 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
     required Day endDay,
     this.salaryOverride = const Value.absent(),
     this.salaryState = const Value.absent(),
+    this.isSetUp = const Value.absent(),
+    this.carryIn = const Value.absent(),
+    this.carryDecidedOn = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        startDay = Value(startDay),
@@ -1215,6 +1349,9 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
     Expression<String>? endDay,
     Expression<int>? salaryOverride,
     Expression<String>? salaryState,
+    Expression<bool>? isSetUp,
+    Expression<int>? carryIn,
+    Expression<int>? carryDecidedOn,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1226,6 +1363,9 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
       if (endDay != null) 'end_day': endDay,
       if (salaryOverride != null) 'salary_override': salaryOverride,
       if (salaryState != null) 'salary_state': salaryState,
+      if (isSetUp != null) 'is_set_up': isSetUp,
+      if (carryIn != null) 'carry_in': carryIn,
+      if (carryDecidedOn != null) 'carry_decided_on': carryDecidedOn,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1239,6 +1379,9 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
     Value<Day>? endDay,
     Value<int?>? salaryOverride,
     Value<SalaryState>? salaryState,
+    Value<bool>? isSetUp,
+    Value<int>? carryIn,
+    Value<int?>? carryDecidedOn,
     Value<int>? rowid,
   }) {
     return BudgetMonthsCompanion(
@@ -1250,6 +1393,9 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
       endDay: endDay ?? this.endDay,
       salaryOverride: salaryOverride ?? this.salaryOverride,
       salaryState: salaryState ?? this.salaryState,
+      isSetUp: isSetUp ?? this.isSetUp,
+      carryIn: carryIn ?? this.carryIn,
+      carryDecidedOn: carryDecidedOn ?? this.carryDecidedOn,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1287,6 +1433,15 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
         $BudgetMonthsTable.$convertersalaryState.toSql(salaryState.value),
       );
     }
+    if (isSetUp.present) {
+      map['is_set_up'] = Variable<bool>(isSetUp.value);
+    }
+    if (carryIn.present) {
+      map['carry_in'] = Variable<int>(carryIn.value);
+    }
+    if (carryDecidedOn.present) {
+      map['carry_decided_on'] = Variable<int>(carryDecidedOn.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1304,6 +1459,9 @@ class BudgetMonthsCompanion extends UpdateCompanion<MonthRow> {
           ..write('endDay: $endDay, ')
           ..write('salaryOverride: $salaryOverride, ')
           ..write('salaryState: $salaryState, ')
+          ..write('isSetUp: $isSetUp, ')
+          ..write('carryIn: $carryIn, ')
+          ..write('carryDecidedOn: $carryDecidedOn, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1737,6 +1895,17 @@ class $FixedSeriesTable extends FixedSeries
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _lastMonthMeta = const VerificationMeta(
+    'lastMonth',
+  );
+  @override
+  late final GeneratedColumn<String> lastMonth = GeneratedColumn<String>(
+    'last_month',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     createdAt,
@@ -1744,6 +1913,7 @@ class $FixedSeriesTable extends FixedSeries
     deletedAt,
     id,
     dueDay,
+    lastMonth,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1786,6 +1956,12 @@ class $FixedSeriesTable extends FixedSeries
         dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta),
       );
     }
+    if (data.containsKey('last_month')) {
+      context.handle(
+        _lastMonthMeta,
+        lastMonth.isAcceptableOrUnknown(data['last_month']!, _lastMonthMeta),
+      );
+    }
     return context;
   }
 
@@ -1815,6 +1991,10 @@ class $FixedSeriesTable extends FixedSeries
         DriftSqlType.int,
         data['${effectivePrefix}due_day'],
       ),
+      lastMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_month'],
+      ),
     );
   }
 
@@ -1835,12 +2015,16 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
 
   /// 1 to 31. Kept as chosen, so the 31st returns after a short month.
   final int? dueDay;
+
+  /// `YYYY-MM` of the last month it is due in, for loans that end.
+  final String? lastMonth;
   const FixedSeriesRow({
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
     required this.id,
     this.dueDay,
+    this.lastMonth,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1853,6 +2037,9 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || dueDay != null) {
       map['due_day'] = Variable<int>(dueDay);
+    }
+    if (!nullToAbsent || lastMonth != null) {
+      map['last_month'] = Variable<String>(lastMonth);
     }
     return map;
   }
@@ -1868,6 +2055,9 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
       dueDay: dueDay == null && nullToAbsent
           ? const Value.absent()
           : Value(dueDay),
+      lastMonth: lastMonth == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastMonth),
     );
   }
 
@@ -1882,6 +2072,7 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
       id: serializer.fromJson<String>(json['id']),
       dueDay: serializer.fromJson<int?>(json['dueDay']),
+      lastMonth: serializer.fromJson<String?>(json['lastMonth']),
     );
   }
   @override
@@ -1893,6 +2084,7 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
       'deletedAt': serializer.toJson<int?>(deletedAt),
       'id': serializer.toJson<String>(id),
       'dueDay': serializer.toJson<int?>(dueDay),
+      'lastMonth': serializer.toJson<String?>(lastMonth),
     };
   }
 
@@ -1902,12 +2094,14 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
     Value<int?> deletedAt = const Value.absent(),
     String? id,
     Value<int?> dueDay = const Value.absent(),
+    Value<String?> lastMonth = const Value.absent(),
   }) => FixedSeriesRow(
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     id: id ?? this.id,
     dueDay: dueDay.present ? dueDay.value : this.dueDay,
+    lastMonth: lastMonth.present ? lastMonth.value : this.lastMonth,
   );
   FixedSeriesRow copyWithCompanion(FixedSeriesCompanion data) {
     return FixedSeriesRow(
@@ -1916,6 +2110,7 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       id: data.id.present ? data.id.value : this.id,
       dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
+      lastMonth: data.lastMonth.present ? data.lastMonth.value : this.lastMonth,
     );
   }
 
@@ -1926,13 +2121,15 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
-          ..write('dueDay: $dueDay')
+          ..write('dueDay: $dueDay, ')
+          ..write('lastMonth: $lastMonth')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(createdAt, updatedAt, deletedAt, id, dueDay);
+  int get hashCode =>
+      Object.hash(createdAt, updatedAt, deletedAt, id, dueDay, lastMonth);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1941,7 +2138,8 @@ class FixedSeriesRow extends DataClass implements Insertable<FixedSeriesRow> {
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
           other.id == this.id &&
-          other.dueDay == this.dueDay);
+          other.dueDay == this.dueDay &&
+          other.lastMonth == this.lastMonth);
 }
 
 class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
@@ -1950,6 +2148,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
   final Value<int?> deletedAt;
   final Value<String> id;
   final Value<int?> dueDay;
+  final Value<String?> lastMonth;
   final Value<int> rowid;
   const FixedSeriesCompanion({
     this.createdAt = const Value.absent(),
@@ -1957,6 +2156,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
     this.deletedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.dueDay = const Value.absent(),
+    this.lastMonth = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FixedSeriesCompanion.insert({
@@ -1965,6 +2165,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
     this.deletedAt = const Value.absent(),
     required String id,
     this.dueDay = const Value.absent(),
+    this.lastMonth = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id);
   static Insertable<FixedSeriesRow> custom({
@@ -1973,6 +2174,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
     Expression<int>? deletedAt,
     Expression<String>? id,
     Expression<int>? dueDay,
+    Expression<String>? lastMonth,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1981,6 +2183,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (id != null) 'id': id,
       if (dueDay != null) 'due_day': dueDay,
+      if (lastMonth != null) 'last_month': lastMonth,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1991,6 +2194,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
     Value<int?>? deletedAt,
     Value<String>? id,
     Value<int?>? dueDay,
+    Value<String?>? lastMonth,
     Value<int>? rowid,
   }) {
     return FixedSeriesCompanion(
@@ -1999,6 +2203,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
       deletedAt: deletedAt ?? this.deletedAt,
       id: id ?? this.id,
       dueDay: dueDay ?? this.dueDay,
+      lastMonth: lastMonth ?? this.lastMonth,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2021,6 +2226,9 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
     if (dueDay.present) {
       map['due_day'] = Variable<int>(dueDay.value);
     }
+    if (lastMonth.present) {
+      map['last_month'] = Variable<String>(lastMonth.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2035,6 +2243,7 @@ class FixedSeriesCompanion extends UpdateCompanion<FixedSeriesRow> {
           ..write('deletedAt: $deletedAt, ')
           ..write('id: $id, ')
           ..write('dueDay: $dueDay, ')
+          ..write('lastMonth: $lastMonth, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2195,6 +2404,17 @@ class $FixedItemsTable extends FixedItems
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       ).withConverter<Day?>($FixedItemsTable.$converterdueDaten);
+  static const VerificationMeta _batchIdMeta = const VerificationMeta(
+    'batchId',
+  );
+  @override
+  late final GeneratedColumn<String> batchId = GeneratedColumn<String>(
+    'batch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     createdAt,
@@ -2210,6 +2430,7 @@ class $FixedItemsTable extends FixedItems
     actual,
     status,
     dueDate,
+    batchId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2298,6 +2519,12 @@ class $FixedItemsTable extends FixedItems
         actual.isAcceptableOrUnknown(data['actual']!, _actualMeta),
       );
     }
+    if (data.containsKey('batch_id')) {
+      context.handle(
+        _batchIdMeta,
+        batchId.isAcceptableOrUnknown(data['batch_id']!, _batchIdMeta),
+      );
+    }
     return context;
   }
 
@@ -2367,6 +2594,10 @@ class $FixedItemsTable extends FixedItems
           data['${effectivePrefix}due_date'],
         ),
       ),
+      batchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}batch_id'],
+      ),
     );
   }
 
@@ -2400,6 +2631,9 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
   final int? actual;
   final FixedStatus status;
   final Day? dueDate;
+
+  /// The bulk copy that added it, so that the copy can be undone as one.
+  final String? batchId;
   const FixedItemRow({
     required this.createdAt,
     required this.updatedAt,
@@ -2414,6 +2648,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
     this.actual,
     required this.status,
     this.dueDate,
+    this.batchId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2443,6 +2678,9 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
         $FixedItemsTable.$converterdueDaten.toSql(dueDate),
       );
     }
+    if (!nullToAbsent || batchId != null) {
+      map['batch_id'] = Variable<String>(batchId);
+    }
     return map;
   }
 
@@ -2467,6 +2705,9 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
       dueDate: dueDate == null && nullToAbsent
           ? const Value.absent()
           : Value(dueDate),
+      batchId: batchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(batchId),
     );
   }
 
@@ -2491,6 +2732,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
         serializer.fromJson<String>(json['status']),
       ),
       dueDate: serializer.fromJson<Day?>(json['dueDate']),
+      batchId: serializer.fromJson<String?>(json['batchId']),
     );
   }
   @override
@@ -2512,6 +2754,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
         $FixedItemsTable.$converterstatus.toJson(status),
       ),
       'dueDate': serializer.toJson<Day?>(dueDate),
+      'batchId': serializer.toJson<String?>(batchId),
     };
   }
 
@@ -2529,6 +2772,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
     Value<int?> actual = const Value.absent(),
     FixedStatus? status,
     Value<Day?> dueDate = const Value.absent(),
+    Value<String?> batchId = const Value.absent(),
   }) => FixedItemRow(
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -2543,6 +2787,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
     actual: actual.present ? actual.value : this.actual,
     status: status ?? this.status,
     dueDate: dueDate.present ? dueDate.value : this.dueDate,
+    batchId: batchId.present ? batchId.value : this.batchId,
   );
   FixedItemRow copyWithCompanion(FixedItemsCompanion data) {
     return FixedItemRow(
@@ -2563,6 +2808,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
       actual: data.actual.present ? data.actual.value : this.actual,
       status: data.status.present ? data.status.value : this.status,
       dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      batchId: data.batchId.present ? data.batchId.value : this.batchId,
     );
   }
 
@@ -2581,7 +2827,8 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
           ..write('planned: $planned, ')
           ..write('actual: $actual, ')
           ..write('status: $status, ')
-          ..write('dueDate: $dueDate')
+          ..write('dueDate: $dueDate, ')
+          ..write('batchId: $batchId')
           ..write(')'))
         .toString();
   }
@@ -2601,6 +2848,7 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
     actual,
     status,
     dueDate,
+    batchId,
   );
   @override
   bool operator ==(Object other) =>
@@ -2618,7 +2866,8 @@ class FixedItemRow extends DataClass implements Insertable<FixedItemRow> {
           other.planned == this.planned &&
           other.actual == this.actual &&
           other.status == this.status &&
-          other.dueDate == this.dueDate);
+          other.dueDate == this.dueDate &&
+          other.batchId == this.batchId);
 }
 
 class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
@@ -2635,6 +2884,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
   final Value<int?> actual;
   final Value<FixedStatus> status;
   final Value<Day?> dueDate;
+  final Value<String?> batchId;
   final Value<int> rowid;
   const FixedItemsCompanion({
     this.createdAt = const Value.absent(),
@@ -2650,6 +2900,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
     this.actual = const Value.absent(),
     this.status = const Value.absent(),
     this.dueDate = const Value.absent(),
+    this.batchId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FixedItemsCompanion.insert({
@@ -2666,6 +2917,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
     this.actual = const Value.absent(),
     this.status = const Value.absent(),
     this.dueDate = const Value.absent(),
+    this.batchId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        monthId = Value(monthId),
@@ -2687,6 +2939,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
     Expression<int>? actual,
     Expression<String>? status,
     Expression<String>? dueDate,
+    Expression<String>? batchId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2703,6 +2956,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
       if (actual != null) 'actual': actual,
       if (status != null) 'status': status,
       if (dueDate != null) 'due_date': dueDate,
+      if (batchId != null) 'batch_id': batchId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2721,6 +2975,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
     Value<int?>? actual,
     Value<FixedStatus>? status,
     Value<Day?>? dueDate,
+    Value<String?>? batchId,
     Value<int>? rowid,
   }) {
     return FixedItemsCompanion(
@@ -2737,6 +2992,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
       actual: actual ?? this.actual,
       status: status ?? this.status,
       dueDate: dueDate ?? this.dueDate,
+      batchId: batchId ?? this.batchId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2787,6 +3043,9 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
         $FixedItemsTable.$converterdueDaten.toSql(dueDate.value),
       );
     }
+    if (batchId.present) {
+      map['batch_id'] = Variable<String>(batchId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2809,6 +3068,7 @@ class FixedItemsCompanion extends UpdateCompanion<FixedItemRow> {
           ..write('actual: $actual, ')
           ..write('status: $status, ')
           ..write('dueDate: $dueDate, ')
+          ..write('batchId: $batchId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4071,6 +4331,9 @@ typedef $$BudgetMonthsTableCreateCompanionBuilder =
       required Day endDay,
       Value<int?> salaryOverride,
       Value<SalaryState> salaryState,
+      Value<bool> isSetUp,
+      Value<int> carryIn,
+      Value<int?> carryDecidedOn,
       Value<int> rowid,
     });
 typedef $$BudgetMonthsTableUpdateCompanionBuilder =
@@ -4083,6 +4346,9 @@ typedef $$BudgetMonthsTableUpdateCompanionBuilder =
       Value<Day> endDay,
       Value<int?> salaryOverride,
       Value<SalaryState> salaryState,
+      Value<bool> isSetUp,
+      Value<int> carryIn,
+      Value<int?> carryDecidedOn,
       Value<int> rowid,
     });
 
@@ -4178,6 +4444,21 @@ class $$BudgetMonthsTableFilterComposer
   get salaryState => $composableBuilder(
     column: $table.salaryState,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get isSetUp => $composableBuilder(
+    column: $table.isSetUp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get carryIn => $composableBuilder(
+    column: $table.carryIn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get carryDecidedOn => $composableBuilder(
+    column: $table.carryDecidedOn,
+    builder: (column) => ColumnFilters(column),
   );
 
   Expression<bool> fixedItemsRefs(
@@ -4279,6 +4560,21 @@ class $$BudgetMonthsTableOrderingComposer
     column: $table.salaryState,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isSetUp => $composableBuilder(
+    column: $table.isSetUp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get carryIn => $composableBuilder(
+    column: $table.carryIn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get carryDecidedOn => $composableBuilder(
+    column: $table.carryDecidedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BudgetMonthsTableAnnotationComposer
@@ -4318,6 +4614,17 @@ class $$BudgetMonthsTableAnnotationComposer
         column: $table.salaryState,
         builder: (column) => column,
       );
+
+  GeneratedColumn<bool> get isSetUp =>
+      $composableBuilder(column: $table.isSetUp, builder: (column) => column);
+
+  GeneratedColumn<int> get carryIn =>
+      $composableBuilder(column: $table.carryIn, builder: (column) => column);
+
+  GeneratedColumn<int> get carryDecidedOn => $composableBuilder(
+    column: $table.carryDecidedOn,
+    builder: (column) => column,
+  );
 
   Expression<T> fixedItemsRefs<T extends Object>(
     Expression<T> Function($$FixedItemsTableAnnotationComposer a) f,
@@ -4406,6 +4713,9 @@ class $$BudgetMonthsTableTableManager
                 Value<Day> endDay = const Value.absent(),
                 Value<int?> salaryOverride = const Value.absent(),
                 Value<SalaryState> salaryState = const Value.absent(),
+                Value<bool> isSetUp = const Value.absent(),
+                Value<int> carryIn = const Value.absent(),
+                Value<int?> carryDecidedOn = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BudgetMonthsCompanion(
                 createdAt: createdAt,
@@ -4416,6 +4726,9 @@ class $$BudgetMonthsTableTableManager
                 endDay: endDay,
                 salaryOverride: salaryOverride,
                 salaryState: salaryState,
+                isSetUp: isSetUp,
+                carryIn: carryIn,
+                carryDecidedOn: carryDecidedOn,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4428,6 +4741,9 @@ class $$BudgetMonthsTableTableManager
                 required Day endDay,
                 Value<int?> salaryOverride = const Value.absent(),
                 Value<SalaryState> salaryState = const Value.absent(),
+                Value<bool> isSetUp = const Value.absent(),
+                Value<int> carryIn = const Value.absent(),
+                Value<int?> carryDecidedOn = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BudgetMonthsCompanion.insert(
                 createdAt: createdAt,
@@ -4438,6 +4754,9 @@ class $$BudgetMonthsTableTableManager
                 endDay: endDay,
                 salaryOverride: salaryOverride,
                 salaryState: salaryState,
+                isSetUp: isSetUp,
+                carryIn: carryIn,
+                carryDecidedOn: carryDecidedOn,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4737,6 +5056,7 @@ typedef $$FixedSeriesTableCreateCompanionBuilder =
       Value<int?> deletedAt,
       required String id,
       Value<int?> dueDay,
+      Value<String?> lastMonth,
       Value<int> rowid,
     });
 typedef $$FixedSeriesTableUpdateCompanionBuilder =
@@ -4746,6 +5066,7 @@ typedef $$FixedSeriesTableUpdateCompanionBuilder =
       Value<int?> deletedAt,
       Value<String> id,
       Value<int?> dueDay,
+      Value<String?> lastMonth,
       Value<int> rowid,
     });
 
@@ -4803,6 +5124,11 @@ class $$FixedSeriesTableFilterComposer
 
   ColumnFilters<int> get dueDay => $composableBuilder(
     column: $table.dueDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastMonth => $composableBuilder(
+    column: $table.lastMonth,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4865,6 +5191,11 @@ class $$FixedSeriesTableOrderingComposer
     column: $table.dueDay,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get lastMonth => $composableBuilder(
+    column: $table.lastMonth,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FixedSeriesTableAnnotationComposer
@@ -4890,6 +5221,9 @@ class $$FixedSeriesTableAnnotationComposer
 
   GeneratedColumn<int> get dueDay =>
       $composableBuilder(column: $table.dueDay, builder: (column) => column);
+
+  GeneratedColumn<String> get lastMonth =>
+      $composableBuilder(column: $table.lastMonth, builder: (column) => column);
 
   Expression<T> fixedItemsRefs<T extends Object>(
     Expression<T> Function($$FixedItemsTableAnnotationComposer a) f,
@@ -4950,6 +5284,7 @@ class $$FixedSeriesTableTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<int?> dueDay = const Value.absent(),
+                Value<String?> lastMonth = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FixedSeriesCompanion(
                 createdAt: createdAt,
@@ -4957,6 +5292,7 @@ class $$FixedSeriesTableTableManager
                 deletedAt: deletedAt,
                 id: id,
                 dueDay: dueDay,
+                lastMonth: lastMonth,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4966,6 +5302,7 @@ class $$FixedSeriesTableTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 required String id,
                 Value<int?> dueDay = const Value.absent(),
+                Value<String?> lastMonth = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FixedSeriesCompanion.insert(
                 createdAt: createdAt,
@@ -4973,6 +5310,7 @@ class $$FixedSeriesTableTableManager
                 deletedAt: deletedAt,
                 id: id,
                 dueDay: dueDay,
+                lastMonth: lastMonth,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5046,6 +5384,7 @@ typedef $$FixedItemsTableCreateCompanionBuilder = FixedItemsCompanion Function({
   Value<int?> actual,
   Value<FixedStatus> status,
   Value<Day?> dueDate,
+  Value<String?> batchId,
   Value<int> rowid,
 });
 typedef $$FixedItemsTableUpdateCompanionBuilder = FixedItemsCompanion Function({
@@ -5062,6 +5401,7 @@ typedef $$FixedItemsTableUpdateCompanionBuilder = FixedItemsCompanion Function({
   Value<int?> actual,
   Value<FixedStatus> status,
   Value<Day?> dueDate,
+  Value<String?> batchId,
   Value<int> rowid,
 });
 
@@ -5181,6 +5521,11 @@ class $$FixedItemsTableFilterComposer
         column: $table.dueDate,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<String> get batchId => $composableBuilder(
+    column: $table.batchId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$BudgetMonthsTableFilterComposer get monthId {
     final $$BudgetMonthsTableFilterComposer composer = $composerBuilder(
@@ -5311,6 +5656,11 @@ class $$FixedItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get batchId => $composableBuilder(
+    column: $table.batchId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$BudgetMonthsTableOrderingComposer get monthId {
     final $$BudgetMonthsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5421,6 +5771,9 @@ class $$FixedItemsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<Day?, String> get dueDate =>
       $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumn<String> get batchId =>
+      $composableBuilder(column: $table.batchId, builder: (column) => column);
 
   $$BudgetMonthsTableAnnotationComposer get monthId {
     final $$BudgetMonthsTableAnnotationComposer composer = $composerBuilder(
@@ -5533,6 +5886,7 @@ class $$FixedItemsTableTableManager
                 Value<int?> actual = const Value.absent(),
                 Value<FixedStatus> status = const Value.absent(),
                 Value<Day?> dueDate = const Value.absent(),
+                Value<String?> batchId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FixedItemsCompanion(
                 createdAt: createdAt,
@@ -5548,6 +5902,7 @@ class $$FixedItemsTableTableManager
                 actual: actual,
                 status: status,
                 dueDate: dueDate,
+                batchId: batchId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5565,6 +5920,7 @@ class $$FixedItemsTableTableManager
                 Value<int?> actual = const Value.absent(),
                 Value<FixedStatus> status = const Value.absent(),
                 Value<Day?> dueDate = const Value.absent(),
+                Value<String?> batchId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FixedItemsCompanion.insert(
                 createdAt: createdAt,
@@ -5580,6 +5936,7 @@ class $$FixedItemsTableTableManager
                 actual: actual,
                 status: status,
                 dueDate: dueDate,
+                batchId: batchId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

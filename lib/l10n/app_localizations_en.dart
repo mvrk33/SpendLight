@@ -432,4 +432,197 @@ class TextsEn extends Texts {
 
   @override
   String get categoryOther => 'Other';
+
+  @override
+  String twoMonths(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String setUpMonth(String month) {
+    return 'Set up $month';
+  }
+
+  @override
+  String setUpHint(String month) {
+    return 'Copy your fixed expenses from $month to see what is left to spend.';
+  }
+
+  @override
+  String get startEmpty => 'Start empty';
+
+  @override
+  String newMonthTitle(String month) {
+    return 'Set up $month';
+  }
+
+  @override
+  String get leftAfterSetup => 'Left to spend with this plan';
+
+  @override
+  String get shortAfterSetup => 'Short with this plan';
+
+  @override
+  String get copyFrom => 'Copy from';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get selectNone => 'Select none';
+
+  @override
+  String get alreadyAdded => 'Already added';
+
+  @override
+  String endedNote(String names, String amount) {
+    return '$names ended, which frees $amount a month.';
+  }
+
+  @override
+  String useActual(String amount) {
+    return 'Use $amount, what you paid';
+  }
+
+  @override
+  String editAmountOf(String name) {
+    return 'Change amount for $name';
+  }
+
+  @override
+  String startMonth(String month) {
+    return 'Start $month';
+  }
+
+  @override
+  String addCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count fixed expenses',
+      one: 'Add 1 fixed expense',
+      zero: 'Nothing to add',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthStarted(int count, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$month is ready with $count fixed expenses',
+      one: '$month is ready with 1 fixed expense',
+      zero: '$month is ready',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get copyFromAnother => 'Copy from another month';
+
+  @override
+  String endedLeft(String month, String amount) {
+    return '$month ended with $amount left';
+  }
+
+  @override
+  String endedOver(String month, String amount) {
+    return '$month ended $amount over';
+  }
+
+  @override
+  String carryChangedLeft(String month, String amount) {
+    return '$month has changed and now ends with $amount left';
+  }
+
+  @override
+  String carryChangedOver(String month, String amount) {
+    return '$month has changed and now ends $amount over';
+  }
+
+  @override
+  String carryLeft(String month) {
+    return 'Bring it into $month';
+  }
+
+  @override
+  String carryOver(String month) {
+    return 'Start $month lower';
+  }
+
+  @override
+  String get carryFresh => 'Start fresh';
+
+  @override
+  String get decide => 'Decide';
+
+  @override
+  String get lineCarryLeft => 'Brought over from last month';
+
+  @override
+  String get lineCarryOver => 'Overspent last month';
+
+  @override
+  String get salaryStatus => 'Has your salary arrived?';
+
+  @override
+  String get salaryArrived => 'Yes, it has arrived';
+
+  @override
+  String get salaryWaiting => 'Not yet, but expected';
+
+  @override
+  String get salaryWaitingHint => 'Counted in what is left to spend';
+
+  @override
+  String get salaryLate => 'It is late';
+
+  @override
+  String get salaryLateHint => 'Left out until it arrives';
+
+  @override
+  String get salaryLateNote => 'Your salary is late, so it is not counted';
+
+  @override
+  String get addIncome => 'Add extra income';
+
+  @override
+  String get editIncome => 'Edit extra income';
+
+  @override
+  String get extraIncome => 'Extra income';
+
+  @override
+  String get incomeLabel => 'What is it for?';
+
+  @override
+  String get monthStart => 'Month starts on';
+
+  @override
+  String monthStartDay(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get monthStartLast => 'Last day of the month';
+
+  @override
+  String get monthStartHint =>
+      'Choose your payday to see what is left until the next one.';
+
+  @override
+  String monthStartPreview(String month, String from, String to) {
+    return '$month will run from $from to $to. Earlier months stay as they are.';
+  }
+
+  @override
+  String get monthStartBlocked =>
+      'You have already saved something in a later month, so the start day cannot change now.';
+
+  @override
+  String get lastPayment => 'Last payment month';
+
+  @override
+  String get noLastPayment => 'No end date';
 }

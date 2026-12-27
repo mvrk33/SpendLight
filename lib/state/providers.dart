@@ -106,8 +106,8 @@ final hasAmountsProvider = StreamProvider<bool>(
   (ref) => ref.watch(ledgerStoreProvider).watchHasAmounts(),
 );
 
-final startDayProvider = StreamProvider<StartDay>(
-  (ref) => ref.watch(settingsStoreProvider).watchStartDay(),
+final calendarProvider = StreamProvider<MonthCalendar>(
+  (ref) => ref.watch(settingsStoreProvider).watchCalendar(),
 );
 
 final categoriesProvider = StreamProvider<List<CategoryRow>>(
@@ -134,18 +134,23 @@ class MonthOffsetNotifier extends Notifier<int> {
 
 /// The month being looked at.
 final shownPeriodProvider = Provider<Period>((ref) {
-  final startDay = ref.watch(startDayProvider).value ?? const StartDay(1);
-  final now = Period.containing(ref.watch(todayProvider), startDay);
-  return Period.startingIn(
-    now.start.year,
-    now.start.month + ref.watch(monthOffsetProvider),
-    startDay,
+  final calendar =
+      ref.watch(calendarProvider).value ?? MonthCalendar(const StartDay(1));
+  return calendar.step(
+    calendar.containing(ref.watch(todayProvider)),
+    ref.watch(monthOffsetProvider),
   );
 });
 
-final monthDataProvider = StreamProvider.autoDispose.family<MonthData, Period>(
-  (ref, period) => ref.watch(ledgerStoreProvider).watchMonth(period),
-);
+final monthDataProvider = StreamProvider.autoDispose.family<MonthData, Period>((
+  ref,
+  period,
+) {
+  final calendar = ref.watch(calendarProvider).value;
+  // Still loading. This runs again as soon as the calendar is known.
+  if (calendar == null) return const Stream.empty();
+  return ref.watch(ledgerStoreProvider).watchMonth(period, calendar);
+});
 
 final shownMonthProvider = Provider.autoDispose<AsyncValue<MonthData>>(
   (ref) => ref.watch(monthDataProvider(ref.watch(shownPeriodProvider))),

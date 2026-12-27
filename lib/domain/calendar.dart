@@ -194,3 +194,97 @@ List<Day> dueDatesIn(Period period, int dueDay, StartDay startDay) {
   }
   return dates;
 }
+
+/// Works out every budget month, including across changes of the start day.
+///
+/// A new start day never rewrites the past. The month in progress runs on until
+/// the first new start day after its old end, so it can be longer once.
+final class MonthCalendar {
+  MonthCalendar._(this._changes);
+
+  factory MonthCalendar(StartDay startDay) =>
+      MonthCalendar._([(from: _beginning, startDay: startDay)]);
+
+  /// Reads what [toStored] wrote.
+  factory MonthCalendar.fromStored(Object? stored) {
+    if (stored is! List || stored.isEmpty) {
+      return MonthCalendar(const StartDay(1));
+    }
+    return MonthCalendar._([
+      for (final change in stored.cast<Map<String, Object?>>())
+        (
+          from: Day.parse(change['from']! as String),
+          startDay: StartDay.fromStored(change['day']! as int),
+        ),
+    ]);
+  }
+
+  static final _beginning = Day(1, 1, 1);
+
+  /// Oldest first. The first one covers everything before the second.
+  final List<({Day from, StartDay startDay})> _changes;
+
+  List<Map<String, Object?>> toStored() => [
+    for (final change in _changes)
+      {'from': '${change.from}', 'day': change.startDay.day},
+  ];
+
+  /// The start day that applies from now on.
+  StartDay get current => _changes.last.startDay;
+
+  int _indexAt(Day day) => _changes.lastIndexWhere((c) => c.from <= day);
+
+  StartDay startDayOf(Period period) =>
+      _changes[_indexAt(period.start)].startDay;
+
+  Period containing(Day day) {
+    final index = _indexAt(day);
+    final change = _changes[index];
+    final next = index + 1 < _changes.length ? _changes[index + 1].from : null;
+    final regular = Period.containing(day, change.startDay);
+    if (next == null) return regular;
+
+    if (regular.end > next) {
+      // Cut short by the change, so it belongs to the month before it.
+      final before = Period.containing(
+        regular.start.addDays(-1),
+        change.startDay,
+      );
+      return Period(before.start, next);
+    }
+    final following = Period.containing(regular.end, change.startDay);
+    return regular.end < next && following.end > next
+        ? Period(regular.start, next)
+        : regular;
+  }
+
+  Period after(Period period) => containing(period.end);
+
+  Period before(Period period) => containing(period.start.addDays(-1));
+
+  /// The month [offset] months away from [period].
+  Period step(Period period, int offset) {
+    var result = period;
+    for (var i = 0; i < offset.abs(); i++) {
+      result = offset > 0 ? after(result) : before(result);
+    }
+    return result;
+  }
+
+  /// Starts months on [startDay] after the one in progress on [today].
+  MonthCalendar changedTo(StartDay startDay, Day today) {
+    // A change that has not taken effect yet is replaced, so trying several
+    // start days in a row never stretches the month further and further.
+    final kept = [
+      for (final change in _changes)
+        if (change.from <= today) change,
+    ];
+    final settled = MonthCalendar._(kept);
+    if (settled.current == startDay) return settled;
+
+    final end = settled.containing(today).end;
+    var from = Day.clamped(end.year, end.month, startDay.day);
+    if (from < end) from = Day.clamped(end.year, end.month + 1, startDay.day);
+    return MonthCalendar._([...kept, (from: from, startDay: startDay)]);
+  }
+}

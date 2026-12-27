@@ -11,7 +11,7 @@ class SettingsStore {
 
   static const _theme = 'theme';
   static const _currency = 'currency';
-  static const _startDay = 'monthStartDay';
+  static const _monthStarts = 'monthStarts';
 
   final AppDatabase _db;
 
@@ -27,15 +27,18 @@ class SettingsStore {
 
   Future<void> setCurrency(String code) => _write(_currency, code);
 
-  Stream<StartDay> watchStartDay() => _watch(_startDay).map(
-    (value) => value is int ? StartDay.fromStored(value) : const StartDay(1),
-  );
+  Stream<MonthCalendar> watchCalendar() =>
+      _watch(_monthStarts).map(MonthCalendar.fromStored);
+
+  Future<void> setCalendar(MonthCalendar calendar) =>
+      _write(_monthStarts, calendar.toStored());
 
   Stream<Object?> _watch(String key) =>
       (_db.select(_db.settings)..where((row) => row.key.equals(key)))
           .watchSingleOrNull()
-          .map((row) => row == null ? null : jsonDecode(row.value))
-          .distinct();
+          .map((row) => row?.value)
+          .distinct()
+          .map((value) => value == null ? null : jsonDecode(value));
 
   Future<void> _write(String key, Object? value) => _db
       .into(_db.settings)

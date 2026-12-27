@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
+import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/category_look.dart';
+import '../../ui/dates.dart';
 import '../../ui/sheet.dart';
 
 /// Adds a fixed expense, or edits one in the month being shown.
@@ -31,6 +33,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
   var _status = FixedStatus.open;
   var _categoryId = 'builtin-home';
   int? _dueDay;
+  String? _lastMonth;
 
   @override
   void initState() {
@@ -43,7 +46,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     if (id != null) {
       final store = ref.read(ledgerStoreProvider);
       final item = await store.fixedItem(id);
-      final dueDay = item == null ? null : await store.dueDayOf(item);
+      final series = item == null ? null : await store.seriesOf(item);
       if (!mounted) return;
       if (item == null) {
         Navigator.pop(context);
@@ -56,7 +59,8 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       _actual.text = format.editable(item.actual ?? item.planned);
       _status = item.status;
       _categoryId = item.categoryId;
-      _dueDay = dueDay;
+      _dueDay = series!.dueDay;
+      _lastMonth = series.lastMonth;
     }
     setState(() => _ready = true);
   }
@@ -74,7 +78,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     final format = ref.read(moneyFormatProvider);
     final store = ref.read(ledgerStoreProvider);
     final period = ref.read(shownPeriodProvider);
-    final startDay = await ref.read(startDayProvider.future);
+    final calendar = await ref.read(calendarProvider.future);
     final planned = format.parse(_planned.text)!;
     final item = _item;
 
@@ -82,21 +86,23 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       await ref.read(settingsStoreProvider).setCurrency(format.currency);
       await store.addFixed(
         period: period,
-        startDay: startDay,
+        calendar: calendar,
         name: _name.text.trim(),
         planned: planned,
         categoryId: _categoryId,
         dueDay: _dueDay,
+        lastMonth: _lastMonth,
       );
     } else {
       await store.updateFixed(
         item,
         period: period,
-        startDay: startDay,
+        calendar: calendar,
         name: _name.text.trim(),
         planned: planned,
         categoryId: _categoryId,
         dueDay: _dueDay,
+        lastMonth: _lastMonth,
       );
       await switch (_status) {
         FixedStatus.open => store.markOpen(item.id),
@@ -158,6 +164,24 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       () => store.restoreFixed(item.id),
     );
     if (mounted) Navigator.pop(context);
+  }
+
+  /// The month shown and the ten years after it, plus one chosen earlier.
+  List<(String, String)> _endMonths(BuildContext context) {
+    final calendar =
+        ref.read(calendarProvider).value ?? MonthCalendar(const StartDay(1));
+    var period = ref.read(shownPeriodProvider);
+    final months = <(String, String)>[];
+    for (var i = 0; i < 120; i++) {
+      months.add((period.id, monthName(context, period)));
+      period = calendar.after(period);
+    }
+    final chosen = _lastMonth;
+    if (chosen != null && !months.any((m) => m.$1 == chosen)) {
+      final [year, month] = chosen.split('-').map(int.parse).toList();
+      months.insert(0, (chosen, monthOfYear(context, year, month)));
+    }
+    return months;
   }
 
   @override
@@ -225,6 +249,17 @@ class _BillSheetState extends ConsumerState<BillSheet> {
                   DropdownMenuItem(value: day, child: Text('$day')),
               ],
               onChanged: (day) => _dueDay = day,
+            ),
+            DropdownButtonFormField<String?>(
+              initialValue: _lastMonth,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: texts.lastPayment),
+              items: [
+                DropdownMenuItem(value: null, child: Text(texts.noLastPayment)),
+                for (final (id, name) in _endMonths(context))
+                  DropdownMenuItem(value: id, child: Text(name)),
+              ],
+              onChanged: (month) => _lastMonth = month,
             ),
             if (item != null) ...[
               SegmentedButton<FixedStatus>(

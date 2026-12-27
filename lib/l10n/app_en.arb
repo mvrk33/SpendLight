@@ -284,5 +284,205 @@
   "categoryFamily": "Family",
   "categoryGifts": "Gifts",
   "categoryLoans": "Loans",
-  "categoryOther": "Other"
+  "categoryOther": "Other",
+  "twoMonths": "{first} and {second}",
+  "@twoMonths": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "setUpMonth": "Set up {month}",
+  "@setUpMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "setUpHint": "Copy your fixed expenses from {month} to see what is left to spend.",
+  "@setUpHint": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "startEmpty": "Start empty",
+  "newMonthTitle": "Set up {month}",
+  "@newMonthTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "leftAfterSetup": "Left to spend with this plan",
+  "shortAfterSetup": "Short with this plan",
+  "copyFrom": "Copy from",
+  "selectAll": "Select all",
+  "selectNone": "Select none",
+  "alreadyAdded": "Already added",
+  "endedNote": "{names} ended, which frees {amount} a month.",
+  "@endedNote": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "useActual": "Use {amount}, what you paid",
+  "@useActual": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "editAmountOf": "Change amount for {name}",
+  "@editAmountOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startMonth": "Start {month}",
+  "@startMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "addCount": "{count, plural, =0{Nothing to add} =1{Add 1 fixed expense} other{Add {count} fixed expenses}}",
+  "@addCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthStarted": "{count, plural, =0{{month} is ready} =1{{month} is ready with 1 fixed expense} other{{month} is ready with {count} fixed expenses}}",
+  "@monthStarted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "copyFromAnother": "Copy from another month",
+  "endedLeft": "{month} ended with {amount} left",
+  "@endedLeft": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "endedOver": "{month} ended {amount} over",
+  "@endedOver": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "carryChangedLeft": "{month} has changed and now ends with {amount} left",
+  "@carryChangedLeft": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "carryChangedOver": "{month} has changed and now ends {amount} over",
+  "@carryChangedOver": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "carryLeft": "Bring it into {month}",
+  "@carryLeft": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "carryOver": "Start {month} lower",
+  "@carryOver": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "carryFresh": "Start fresh",
+  "decide": "Decide",
+  "lineCarryLeft": "Brought over from last month",
+  "lineCarryOver": "Overspent last month",
+  "salaryStatus": "Has your salary arrived?",
+  "salaryArrived": "Yes, it has arrived",
+  "salaryWaiting": "Not yet, but expected",
+  "salaryWaitingHint": "Counted in what is left to spend",
+  "salaryLate": "It is late",
+  "salaryLateHint": "Left out until it arrives",
+  "salaryLateNote": "Your salary is late, so it is not counted",
+  "addIncome": "Add extra income",
+  "editIncome": "Edit extra income",
+  "extraIncome": "Extra income",
+  "incomeLabel": "What is it for?",
+  "monthStart": "Month starts on",
+  "monthStartDay": "Day {day}",
+  "@monthStartDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "monthStartLast": "Last day of the month",
+  "monthStartHint": "Choose your payday to see what is left until the next one.",
+  "monthStartPreview": "{month} will run from {from} to {to}. Earlier months stay as they are.",
+  "@monthStartPreview": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "monthStartBlocked": "You have already saved something in a later month, so the start day cannot change now.",
+  "lastPayment": "Last payment month",
+  "noLastPayment": "No end date"
 }

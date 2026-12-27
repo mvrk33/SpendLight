@@ -85,13 +85,20 @@ class _MonthBody extends ConsumerWidget {
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
-          child: _Headline(
-            summary: summary,
-            period: data.period,
-            today: today,
-            format: format,
-          ),
+          child: data.needsSetup
+              ? _SetupPrompt(data: data, summary: summary, format: format)
+              : _Headline(
+                  data: data,
+                  summary: summary,
+                  today: today,
+                  format: format,
+                ),
         ),
+        if (!data.needsSetup)
+          if (data.undecidedCarry(today) case final left?)
+            SliverToBoxAdapter(
+              child: _CarryRow(data: data, left: left, format: format),
+            ),
         const SliverToBoxAdapter(child: Divider()),
         SliverToBoxAdapter(
           child: _FixedSection(data: data, summary: summary, format: format),
@@ -147,14 +154,14 @@ class _MonthBody extends ConsumerWidget {
 
 class _Headline extends StatelessWidget {
   const _Headline({
+    required this.data,
     required this.summary,
-    required this.period,
     required this.today,
     required this.format,
   });
 
+  final MonthData data;
   final MonthSummary summary;
-  final Period period;
   final Day today;
   final MoneyFormat format;
 
@@ -165,6 +172,7 @@ class _Headline extends StatelessWidget {
     final palette = Palette.of(context);
     final days = summary.daysLeft;
     final perDay = summary.perDay;
+    final period = data.period;
 
     final (label, amount) = !summary.hasSalary
         ? (texts.spentThisMonth, summary.fixedPaid + summary.spent)
@@ -208,9 +216,28 @@ class _Headline extends StatelessWidget {
                     : texts.perDay(format.roughly(perDay), days),
                 style: styles.bodyLarge,
               ),
-            if (summary.salaryNotReceived > 0 && days != null)
-              Text(texts.salaryNotReceived, style: styles.labelMedium),
-            const SizedBox(height: 16),
+            if (summary.salaryNotReceived > 0 && period.start <= today)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    textStyle: styles.labelMedium,
+                    foregroundColor: palette.muted,
+                    alignment: AlignmentDirectional.centerStart,
+                  ),
+                  onPressed: () => context.push('/salary/status'),
+                  iconAlignment: IconAlignment.end,
+                  icon: const Icon(Icons.chevron_right, size: 18),
+                  label: Text(
+                    data.salaryState == SalaryState.late
+                        ? texts.salaryLateNote
+                        : texts.salaryNotReceived,
+                  ),
+                ),
+              )
+            else
+              const SizedBox(height: 16),
             Beam(
               summary: summary,
               format: format,
@@ -252,6 +279,94 @@ class _Headline extends StatelessWidget {
         onTap: () => context.push('/breakdown'),
         child: SizedBox(width: double.infinity, child: content),
       ),
+    );
+  }
+}
+
+/// Shown until the month's fixed expenses are known. "Left to spend" would look
+/// far too good without them, so it is not shown yet.
+class _SetupPrompt extends ConsumerWidget {
+  const _SetupPrompt({
+    required this.data,
+    required this.summary,
+    required this.format,
+  });
+
+  final MonthData data;
+  final MonthSummary summary;
+  final MoneyFormat format;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final styles = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (summary.spent != 0) ...[
+            Text(texts.spentThisMonth, style: styles.bodyMedium),
+            Text(format(summary.spent), style: styles.headlineSmall),
+            const SizedBox(height: 12),
+          ],
+          Text(
+            texts.setUpHint(shortMonthName(context, data.copySources.first)),
+            style: styles.bodyLarge,
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            children: [
+              FilledButton(
+                onPressed: () => context.push('/new-month'),
+                child: Text(
+                  texts.setUpMonth(shortMonthName(context, data.period)),
+                ),
+              ),
+              TextButton(
+                onPressed: () => ref
+                    .read(ledgerStoreProvider)
+                    .startMonth(period: data.period, copy: const []),
+                child: Text(texts.startEmpty),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A quiet reminder that last month's leftover or overspend is undecided.
+class _CarryRow extends StatelessWidget {
+  const _CarryRow({
+    required this.data,
+    required this.left,
+    required this.format,
+  });
+
+  final MonthData data;
+  final int left;
+  final MoneyFormat format;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final styles = Theme.of(context).textTheme;
+    final month = shortMonthName(context, data.previous!.period);
+    final amount = format(left.abs());
+    final changed = data.carryDecidedOn != null;
+    final sentence = switch ((left > 0, changed)) {
+      (true, false) => texts.endedLeft(month, amount),
+      (true, true) => texts.carryChangedLeft(month, amount),
+      (false, false) => texts.endedOver(month, amount),
+      (false, true) => texts.carryChangedOver(month, amount),
+    };
+    return ListTile(
+      onTap: () => context.push('/carry'),
+      title: Text(sentence, style: styles.bodyLarge),
+      trailing: Text(texts.decide, style: styles.labelLarge),
     );
   }
 }
@@ -372,6 +487,23 @@ class _EntryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = Theme.of(context).textTheme;
+    if (entry.kind == EntryKind.income) {
+      return ListTile(
+        onTap: () => context.push('/income/${entry.id}'),
+        leading: Icon(
+          Icons.south_west_outlined,
+          color: Palette.of(context).muted,
+        ),
+        title: Text(
+          entry.note.isEmpty ? texts.extraIncome : entry.note,
+          style: styles.bodyLarge,
+        ),
+        subtitle: entry.note.isEmpty
+            ? null
+            : Text(texts.extraIncome, style: styles.labelMedium),
+        trailing: Text('+${format(entry.amount)}', style: _amountStyle(styles)),
+      );
+    }
     final name = categoryName(
       texts,
       name: category?.name,

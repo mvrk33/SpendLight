@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../ui/sheet.dart';
@@ -26,13 +27,18 @@ class BreakdownSheet extends ConsumerWidget {
         children: [
           SheetTitle(texts.breakdownTitle),
           _Line(
-            s.salaryNotReceived > 0
-                ? texts.lineSalaryExpected
-                : texts.lineSalary,
+            data.salaryState == SalaryState.received
+                ? texts.lineSalary
+                : texts.lineSalaryExpected,
             format(s.salaryCounted),
             onChange: () => context.pushReplacement('/salary'),
           ),
           if (s.extraIncome != 0) _Line(texts.lineExtra, format(s.extraIncome)),
+          if (s.carryIn != 0)
+            _Line(
+              s.carryIn > 0 ? texts.lineCarryLeft : texts.lineCarryOver,
+              format(s.carryIn),
+            ),
           _Line(
             texts.lineFixedPaid,
             minus(s.fixedPaid),
@@ -46,6 +52,13 @@ class BreakdownSheet extends ConsumerWidget {
             s.isOver ? texts.overPlan : texts.leftToSpend,
             format(s.isOver ? -s.left : s.left),
             strong: true,
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () => context.pushReplacement('/income/new'),
+              child: Text(texts.addIncome),
+            ),
           ),
         ],
       ),

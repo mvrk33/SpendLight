@@ -74,6 +74,16 @@ class BudgetMonths extends Table with Tracked {
   TextColumn get salaryState =>
       textEnum<SalaryState>().withDefault(const Constant('expected'))();
 
+  /// Set once the user has copied last month's list or chosen to start empty.
+  BoolColumn get isSetUp => boolean().withDefault(const Constant(false))();
+
+  /// Brought over from the month before. Negative after an overspend.
+  IntColumn get carryIn => integer().withDefault(const Constant(0))();
+
+  /// What the month before had left when the user decided about it. Null while
+  /// undecided. A different figure now means that month was changed later.
+  IntColumn get carryDecidedOn => integer().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -96,6 +106,9 @@ class FixedSeries extends Table with Tracked {
   /// 1 to 31. Kept as chosen, so the 31st returns after a short month.
   IntColumn get dueDay =>
       integer().nullable().check(dueDay.isBetweenValues(1, 31))();
+
+  /// `YYYY-MM` of the last month it is due in, for loans that end.
+  TextColumn get lastMonth => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -120,6 +133,9 @@ class FixedItems extends Table with Tracked {
   TextColumn get status =>
       textEnum<FixedStatus>().withDefault(const Constant('open'))();
   TextColumn get dueDate => text().map(const DayConverter()).nullable()();
+
+  /// The bulk copy that added it, so that the copy can be undone as one.
+  TextColumn get batchId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

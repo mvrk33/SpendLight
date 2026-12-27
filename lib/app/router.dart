@@ -6,9 +6,14 @@ import '../features/bills/bills_screen.dart';
 import '../features/entry/entry_sheet.dart';
 import '../features/insights/insights_screen.dart';
 import '../features/month/breakdown_sheet.dart';
+import '../features/month/carry_sheet.dart';
+import '../features/month/income_sheet.dart';
 import '../features/month/month_screen.dart';
 import '../features/month/salary_sheet.dart';
+import '../features/month/salary_status_sheet.dart';
+import '../features/new_month/new_month_screen.dart';
 import '../features/plan/plan_screen.dart';
+import '../features/settings/month_start_sheet.dart';
 import '../features/settings/settings_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/sheet.dart';
@@ -29,12 +34,21 @@ GoRouter createRouter() => GoRouter(
       builder: (context, state) => const SettingsScreen(),
     ),
     GoRoute(path: '/bills', builder: (context, state) => const BillsScreen()),
+    GoRoute(
+      path: '/new-month',
+      builder: (context, state) => const NewMonthScreen(),
+    ),
     _sheet('/bills/new', (_) => const BillSheet()),
     _sheet('/bills/item/:id', (id) => BillSheet(itemId: id)),
     _sheet('/entry/new', (_) => const EntrySheet()),
     _sheet('/entry/:id', (id) => EntrySheet(entryId: id)),
     _sheet('/salary', (_) => const SalarySheet()),
+    _sheet('/salary/status', (_) => const SalaryStatusSheet()),
+    _sheet('/income/new', (_) => const IncomeSheet()),
+    _sheet('/income/:id', (id) => IncomeSheet(entryId: id)),
+    _sheet('/carry', (_) => const CarrySheet()),
     _sheet('/breakdown', (_) => const BreakdownSheet()),
+    _sheet('/settings/month-start', (_) => const MonthStartSheet()),
   ],
 );
 

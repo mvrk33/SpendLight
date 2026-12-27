@@ -43,8 +43,8 @@ void main() {
     testWidgets('previews in ${brightness.name}', (tester) async {
       final db = memoryDatabase();
       final store = LedgerStore(db);
-      const startDay = StartDay(1);
-      final month = Period.containing(testToday, startDay);
+      final calendar = MonthCalendar(const StartDay(1));
+      final month = calendar.containing(testToday);
 
       Future<void> shoot(String name) async {
         // The whole screen, including sheets above the page.
@@ -76,7 +76,7 @@ void main() {
       ]) {
         final id = await store.addFixed(
           period: month,
-          startDay: startDay,
+          calendar: calendar,
           name: name,
           planned: amount,
           categoryId: 'builtin-$category',
@@ -91,10 +91,10 @@ void main() {
         (124900, 11, 'shopping', 'Running shoes'),
         (9000, 12, 'eatingOut', 'Coffee with Anu'),
       ]) {
-        await store.addExpense(
+        await store.addEntry(
           amount: amount,
           day: Day(2027, 4, day),
-          startDay: startDay,
+          calendar: calendar,
           categoryId: 'builtin-$category',
           note: note,
         );
@@ -118,14 +118,21 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      await store.addExpense(
+      await store.addEntry(
         amount: 3500000,
         day: testToday,
-        startDay: startDay,
+        calendar: calendar,
         categoryId: 'builtin-fun',
       );
       await tester.pumpAndSettle();
       await shoot('5-over');
+
+      await tester.tap(find.byTooltip('Next month'));
+      await tester.pumpAndSettle();
+      await shoot('6-next');
+      await tester.tap(find.text('Set up May'));
+      await tester.pumpAndSettle();
+      await shoot('7-new-month');
     });
   }
 }

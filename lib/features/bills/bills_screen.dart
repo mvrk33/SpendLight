@@ -102,6 +102,14 @@ class BillsScreen extends ConsumerWidget {
                     child: Text(texts.addFixed),
                   ),
                 ),
+                if (data.copySources.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    child: TextButton(
+                      onPressed: () => context.push('/new-month'),
+                      child: Text(texts.copyFromAnother),
+                    ),
+                  ),
               ],
             ),
     );

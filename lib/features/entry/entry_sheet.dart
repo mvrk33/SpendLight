@@ -119,27 +119,27 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
     final store = ref.read(ledgerStoreProvider);
     final entry = _entry;
     try {
-      final startDay = await ref.read(startDayProvider.future);
+      final calendar = await ref.read(calendarProvider.future);
       if (entry != null) {
-        await store.updateExpense(
+        await store.updateEntry(
           entry.id,
           amount: _amount,
           day: _day,
-          startDay: startDay,
+          calendar: calendar,
           categoryId: category.id,
           note: _note.text.trim(),
         );
       } else {
         await ref.read(settingsStoreProvider).setCurrency(format.currency);
-        final id = await store.addExpense(
+        final id = await store.addEntry(
           amount: _amount,
           day: _day,
-          startDay: startDay,
+          calendar: calendar,
           categoryId: category.id,
           note: _note.text.trim(),
         );
         if (!mounted) return;
-        final period = Period.containing(_day, startDay);
+        final period = calendar.containing(_day);
         final name = categoryName(
           texts,
           name: category.name,
@@ -191,13 +191,13 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
     final palette = Palette.of(context);
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
-    final startDay = ref.watch(startDayProvider).value;
+    final calendar = ref.watch(calendarProvider).value;
     final categories = ref.watch(categoriesProvider).value ?? const [];
-    if (!_ready || startDay == null) return const SizedBox(height: 200);
+    if (!_ready || calendar == null) return const SizedBox(height: 200);
 
     final entry = _entry;
     final enabled = _amount > 0 && !_saving;
-    final period = Period.containing(_day, startDay);
+    final period = calendar.containing(_day);
     final yesterday = today.addDays(-1);
 
     return SingleChildScrollView(

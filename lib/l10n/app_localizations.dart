@@ -809,6 +809,288 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Other'**
   String get categoryOther;
+
+  /// No description provided for @twoMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String twoMonths(String first, String second);
+
+  /// No description provided for @setUpMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up {month}'**
+  String setUpMonth(String month);
+
+  /// No description provided for @setUpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy your fixed expenses from {month} to see what is left to spend.'**
+  String setUpHint(String month);
+
+  /// No description provided for @startEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Start empty'**
+  String get startEmpty;
+
+  /// No description provided for @newMonthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up {month}'**
+  String newMonthTitle(String month);
+
+  /// No description provided for @leftAfterSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to spend with this plan'**
+  String get leftAfterSetup;
+
+  /// No description provided for @shortAfterSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Short with this plan'**
+  String get shortAfterSetup;
+
+  /// No description provided for @copyFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy from'**
+  String get copyFrom;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @selectNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get selectNone;
+
+  /// No description provided for @alreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Already added'**
+  String get alreadyAdded;
+
+  /// No description provided for @endedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} ended, which frees {amount} a month.'**
+  String endedNote(String names, String amount);
+
+  /// No description provided for @useActual.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {amount}, what you paid'**
+  String useActual(String amount);
+
+  /// No description provided for @editAmountOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Change amount for {name}'**
+  String editAmountOf(String name);
+
+  /// No description provided for @startMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Start {month}'**
+  String startMonth(String month);
+
+  /// No description provided for @addCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to add} =1{Add 1 fixed expense} other{Add {count} fixed expenses}}'**
+  String addCount(int count);
+
+  /// No description provided for @monthStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{{month} is ready} =1{{month} is ready with 1 fixed expense} other{{month} is ready with {count} fixed expenses}}'**
+  String monthStarted(int count, String month);
+
+  /// No description provided for @copyFromAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy from another month'**
+  String get copyFromAnother;
+
+  /// No description provided for @endedLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} ended with {amount} left'**
+  String endedLeft(String month, String amount);
+
+  /// No description provided for @endedOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} ended {amount} over'**
+  String endedOver(String month, String amount);
+
+  /// No description provided for @carryChangedLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} has changed and now ends with {amount} left'**
+  String carryChangedLeft(String month, String amount);
+
+  /// No description provided for @carryChangedOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} has changed and now ends {amount} over'**
+  String carryChangedOver(String month, String amount);
+
+  /// No description provided for @carryLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring it into {month}'**
+  String carryLeft(String month);
+
+  /// No description provided for @carryOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Start {month} lower'**
+  String carryOver(String month);
+
+  /// No description provided for @carryFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Start fresh'**
+  String get carryFresh;
+
+  /// No description provided for @decide.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide'**
+  String get decide;
+
+  /// No description provided for @lineCarryLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Brought over from last month'**
+  String get lineCarryLeft;
+
+  /// No description provided for @lineCarryOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Overspent last month'**
+  String get lineCarryOver;
+
+  /// No description provided for @salaryStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Has your salary arrived?'**
+  String get salaryStatus;
+
+  /// No description provided for @salaryArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it has arrived'**
+  String get salaryArrived;
+
+  /// No description provided for @salaryWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet, but expected'**
+  String get salaryWaiting;
+
+  /// No description provided for @salaryWaitingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted in what is left to spend'**
+  String get salaryWaitingHint;
+
+  /// No description provided for @salaryLate.
+  ///
+  /// In en, this message translates to:
+  /// **'It is late'**
+  String get salaryLate;
+
+  /// No description provided for @salaryLateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out until it arrives'**
+  String get salaryLateHint;
+
+  /// No description provided for @salaryLateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your salary is late, so it is not counted'**
+  String get salaryLateNote;
+
+  /// No description provided for @addIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add extra income'**
+  String get addIncome;
+
+  /// No description provided for @editIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit extra income'**
+  String get editIncome;
+
+  /// No description provided for @extraIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra income'**
+  String get extraIncome;
+
+  /// No description provided for @incomeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it for?'**
+  String get incomeLabel;
+
+  /// No description provided for @monthStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Month starts on'**
+  String get monthStart;
+
+  /// No description provided for @monthStartDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String monthStartDay(int day);
+
+  /// No description provided for @monthStartLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day of the month'**
+  String get monthStartLast;
+
+  /// No description provided for @monthStartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your payday to see what is left until the next one.'**
+  String get monthStartHint;
+
+  /// No description provided for @monthStartPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} will run from {from} to {to}. Earlier months stay as they are.'**
+  String monthStartPreview(String month, String from, String to);
+
+  /// No description provided for @monthStartBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already saved something in a later month, so the start day cannot change now.'**
+  String get monthStartBlocked;
+
+  /// No description provided for @lastPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Last payment month'**
+  String get lastPayment;
+
+  /// No description provided for @noLastPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get noLastPayment;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

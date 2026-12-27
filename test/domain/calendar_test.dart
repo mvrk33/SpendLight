@@ -103,4 +103,74 @@ void main() {
       expect(dueDatesIn(long, 28, const StartDay(25)), [Day(2027, 1, 28)]);
     });
   });
+
+  group('changing the start day', () {
+    final today = Day(2027, 1, 12);
+
+    void expectNoGaps(MonthCalendar calendar) {
+      var period = calendar.containing(Day(2026, 6, 1));
+      final ids = <String>{period.id};
+      while (period.end < Day(2029, 1, 1)) {
+        final next = calendar.after(period);
+        expect(next.start, period.end);
+        expect(calendar.before(next), period);
+        expect(ids.add(next.id), isTrue, reason: 'repeated ${next.id}');
+        for (var i = 0; i < next.length; i++) {
+          expect(calendar.containing(next.start.addDays(i)), next);
+        }
+        period = next;
+      }
+    }
+
+    test('keeps the past and runs the current month on', () {
+      final calendar = MonthCalendar(const StartDay(1))
+          .changedTo(const StartDay(25), today);
+      expect(
+        calendar.containing(Day(2026, 12, 25)),
+        Period(Day(2026, 12, 1), Day(2027, 1, 1)),
+      );
+      final now = Period(Day(2027, 1, 1), Day(2027, 2, 25));
+      expect(calendar.containing(today), now);
+      expect(calendar.containing(Day(2027, 2, 20)), now);
+      expect(calendar.after(now), Period(Day(2027, 2, 25), Day(2027, 3, 25)));
+    });
+
+    test('never leaves a gap, an overlap or a repeated month', () {
+      for (final from in startDays) {
+        for (final to in startDays) {
+          expectNoGaps(MonthCalendar(from).changedTo(to, today));
+        }
+      }
+    });
+
+    test('trying several days does not stretch the month', () {
+      final once = MonthCalendar(const StartDay(1))
+          .changedTo(const StartDay(25), today);
+      final many = MonthCalendar(const StartDay(1))
+          .changedTo(const StartDay(10), today)
+          .changedTo(StartDay.last, today)
+          .changedTo(const StartDay(25), today);
+      expect(many.containing(today), once.containing(today));
+      final back = many.changedTo(const StartDay(1), today);
+      expect(back.containing(today), Period(Day(2027, 1, 1), Day(2027, 2, 1)));
+    });
+
+    test('can happen again later', () {
+      final calendar = MonthCalendar(const StartDay(1))
+          .changedTo(const StartDay(25), today)
+          .changedTo(const StartDay(5), Day(2027, 9, 1));
+      expectNoGaps(calendar);
+      expect(calendar.current, const StartDay(5));
+    });
+
+    test('is the same after saving and loading', () {
+      final calendar = MonthCalendar(const StartDay(1))
+          .changedTo(StartDay.last, today);
+      final loaded = MonthCalendar.fromStored(calendar.toStored());
+      for (var i = 0; i < 500; i++) {
+        final day = Day(2026, 11, 1).addDays(i);
+        expect(loaded.containing(day), calendar.containing(day));
+      }
+    });
+  });
 }

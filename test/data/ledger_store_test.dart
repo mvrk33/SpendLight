@@ -6,6 +6,7 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/month_rules.dart';
 
 const startDay = StartDay(1);
+final calendar = MonthCalendar(startDay);
 final april = Period.startingIn(2027, 4, startDay);
 final may = Period.startingIn(2027, 5, startDay);
 final today = Day(2027, 4, 12);
@@ -21,21 +22,21 @@ void main() {
   tearDown(() => db.close());
 
   Future<MonthData> month([Period? period]) =>
-      store.watchMonth(period ?? april).first;
+      store.watchMonth(period ?? april, calendar).first;
   Future<MonthSummary> summary([Period? period]) async =>
       (await month(period)).summary(today);
   Future<String> rent({int planned = 8000}) => store.addFixed(
     period: april,
-    startDay: startDay,
+    calendar: calendar,
     name: 'Rent',
     planned: planned,
     categoryId: 'builtin-home',
     dueDay: 31,
   );
-  Future<String> spend(int amount, {Day? day}) => store.addExpense(
+  Future<String> spend(int amount, {Day? day}) => store.addEntry(
     amount: amount,
     day: day ?? today,
-    startDay: startDay,
+    calendar: calendar,
     categoryId: 'builtin-groceries',
   );
   Future<void> salary(int amount, Period from, {bool only = false}) =>
@@ -79,7 +80,7 @@ void main() {
   test('a due day of 31 is shown as 30 April', () async {
     await rent();
     expect((await month()).fixed.single.dueDate, Day(2027, 4, 30));
-    expect(await store.dueDayOf((await month()).fixed.single), 31);
+    expect((await store.seriesOf((await month()).fixed.single)).dueDay, 31);
   });
 
   test('removing a paid bill can keep the payment', () async {
@@ -101,11 +102,11 @@ void main() {
     expect((await month(may)).entries, isEmpty);
     await store.restoreEntry(id);
     expect((await month(may)).entries, hasLength(1));
-    await store.updateExpense(
+    await store.updateEntry(
       id,
       amount: 200,
       day: today,
-      startDay: startDay,
+      calendar: calendar,
       categoryId: 'builtin-fun',
       note: 'Cinema',
     );
@@ -114,7 +115,9 @@ void main() {
   });
 
   test('the open month updates after every change', () async {
-    final lefts = store.watchMonth(april).map((m) => m.summary(today).left);
+    final lefts = store
+        .watchMonth(april, calendar)
+        .map((m) => m.summary(today).left);
     final seen = expectLater(
       lefts,
       emitsInOrder([0, emitsThrough(60000), emitsThrough(59820)]),
@@ -160,7 +163,7 @@ void main() {
       hasLength(builtInCategories.length),
     );
     final version = await old.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.single, 2);
+    expect(version.data.values.single, 3);
     await old.close();
   });
 }

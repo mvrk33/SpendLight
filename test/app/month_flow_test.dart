@@ -7,8 +7,8 @@ import 'package:spendlight/domain/calendar.dart';
 
 import 'pump_app.dart';
 
-const startDay = StartDay(1);
-final april = Period.startingIn(2027, 4, startDay);
+final calendar = MonthCalendar(const StartDay(1));
+final april = calendar.containing(testToday);
 
 void main() {
   late AppDatabase db;
@@ -33,17 +33,17 @@ void main() {
     ]) {
       await store.addFixed(
         period: april,
-        startDay: startDay,
+        calendar: calendar,
         name: name,
         planned: amount,
         categoryId: 'builtin-home',
         dueDay: day,
       );
     }
-    await store.addExpense(
+    await store.addEntry(
       amount: 950000,
       day: Day(2027, 4, 5),
-      startDay: startDay,
+      calendar: calendar,
       categoryId: 'builtin-groceries',
       note: 'Weekly shop',
     );
@@ -183,7 +183,7 @@ void main() {
     await tester.tap(find.byTooltip('Next month'));
     await tester.pumpAndSettle();
     expect(find.text('May 2027'), findsOneWidget);
-    expect(find.text('Planned to be left'), findsOneWidget);
+    expect(find.text('Set up May'), findsOneWidget);
     await tester.tap(find.byTooltip('Previous month'));
     await tester.tap(find.byTooltip('Previous month'));
     await tester.pumpAndSettle();

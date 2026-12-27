@@ -21,7 +21,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -49,6 +49,13 @@ class AppDatabase extends _$AppDatabase {
           }
           await m.createIndex(entriesByMonth);
           await _addBuiltInCategories();
+        } else if (from < 3) {
+          // Tables made above are already up to date.
+          await m.addColumn(budgetMonths, budgetMonths.isSetUp);
+          await m.addColumn(budgetMonths, budgetMonths.carryIn);
+          await m.addColumn(budgetMonths, budgetMonths.carryDecidedOn);
+          await m.addColumn(fixedSeries, fixedSeries.lastMonth);
+          await m.addColumn(fixedItems, fixedItems.batchId);
         }
         await customStatement('PRAGMA user_version = $to');
       });
