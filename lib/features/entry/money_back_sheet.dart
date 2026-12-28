@@ -157,12 +157,13 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
       child: SheetBody(
         title: texts.moneyBack,
         spacing: 14,
+        problem: saveError,
         button: MainButton(
           texts.save,
           onPressed: isSaving
               ? null
               : () {
-                  if (_form.currentState!.validate()) saveOnce(_save);
+                  if (isComplete(_form)) saveOnce(_save);
                 },
         ),
         children: [
@@ -221,7 +222,6 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
             strong: [if (goal != null && toGoal > 0) format(toGoal)],
             style: TextStyles.of(context).bodySoft,
           ),
-          if (hasSaveError) saveError,
           if (entry != null)
             Align(
               alignment: AlignmentDirectional.centerStart,

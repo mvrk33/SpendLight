@@ -52,6 +52,9 @@ class SearchField extends StatelessWidget {
                   controller: controller,
                   focusNode: focus,
                   autofocus: opensKeyboard,
+                  // The same words as in the notes, and just as private.
+                  enableSuggestions: false,
+                  autocorrect: false,
                   enableIMEPersonalizedLearning: false,
                   // More would only fill the page when nothing is found.
                   inputFormatters: [LengthLimitingTextInputFormatter(60)],

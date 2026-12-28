@@ -110,15 +110,31 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
 
   /// Asks for more once the end is near. Only once for each list, however many
   /// rows ask.
-  void _askForMore(int shown, {required bool isFound}) {
+  void _askForMore(int shown) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (isFound) {
-        if (_limit == shown) setState(() => _limit += 200);
-      } else if (ref.read(activityLimitProvider) == shown) {
+      if (mounted && ref.read(activityLimitProvider) == shown) {
         ref.read(activityLimitProvider.notifier).more();
       }
     });
+  }
+
+  /// The same for what was found. Its rows cannot ask themselves: the first one
+  /// of every month is built at once, however far down it is.
+  bool _onMetrics(ScrollMetrics metrics) {
+    if (metrics.axis == Axis.vertical &&
+        metrics.extentAfter < metrics.viewportDimension &&
+        _answer?.found.rows.length == _limit) {
+      setState(() => _limit += 200);
+    }
+    return false;
+  }
+
+  bool _onStart(ScrollStartNotification start) {
+    // The keyboard covers what the finger is looking for.
+    if (start.dragDetails != null && start.metrics.axis == Axis.vertical) {
+      _focus.unfocus();
+    }
+    return false;
   }
 
   @override
@@ -139,13 +155,13 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final hasNothing = answer == null && (rows?.isEmpty ?? false);
     final isEmptyAnswer = answer?.found.count == 0;
 
-    return NotificationListener<ScrollStartNotification>(
-      onNotification: (start) {
-        // The keyboard covers what the finger is looking for.
-        if (start.dragDetails != null && start.metrics.axis == Axis.vertical) {
-          _focus.unfocus();
-        }
-        return false;
+    return NotificationListener<Notification>(
+      onNotification: (event) => switch (event) {
+        ScrollUpdateNotification() => _onMetrics(event.metrics),
+        // For an answer that does not fill the screen.
+        ScrollMetricsNotification() => _onMetrics(event.metrics),
+        ScrollStartNotification() => _onStart(event),
+        _ => false,
       },
       child: HeroPage(
         title: texts.tabActivity,
@@ -207,8 +223,8 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               rows: rows,
               calendar: calendar!,
               isFound: answer != null,
-              onNearEnd: rows.length == (answer == null ? logLimit : _limit)
-                  ? () => _askForMore(rows.length, isFound: answer != null)
+              onNearEnd: answer == null && rows.length == logLimit
+                  ? () => _askForMore(rows.length)
                   : null,
             ),
         ],
@@ -353,7 +369,7 @@ class _Log extends ConsumerWidget {
   final MonthCalendar calendar;
   final bool isFound;
 
-  /// Null when there is nothing more to read.
+  /// Null when there is nothing more to read, and for what was found.
   final VoidCallback? onNearEnd;
 
   @override
@@ -366,10 +382,6 @@ class _Log extends ConsumerWidget {
         category.id: category,
     };
     Widget tile(int index) => _tile(context, rows[index], format, categories);
-    void reach(int index) {
-      if (index >= rows.length - 20) onNearEnd?.call();
-    }
-
     // Where each month or day begins, and ends with the next one.
     List<(int, int)> parts(bool Function(Day day, Day before) isNew) {
       final starts = [
@@ -398,10 +410,7 @@ class _Log extends ConsumerWidget {
             SliverToBoxAdapter(child: monthTitle(start)),
             SliverGroupedList(
               count: end - start,
-              itemBuilder: (context, index) {
-                reach(start + index);
-                return tile(start + index);
-              },
+              itemBuilder: (context, index) => tile(start + index),
             ),
           ],
         ],
@@ -413,7 +422,7 @@ class _Log extends ConsumerWidget {
       itemCount: days.length,
       itemBuilder: (context, index) {
         final (start, end) = days[index];
-        reach(end);
+        if (end >= rows.length - 20) onNearEnd?.call();
         final day = rows[start].day;
         final isNewMonth = start == 0 || isOtherMonth(day, rows[start - 1].day);
         return Column(

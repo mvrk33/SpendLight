@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/layout_prefs.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/features/activity/activity_screen.dart';
+import 'package:spendlight/state/search.dart';
 
 import 'pump_app.dart';
 
@@ -117,10 +119,52 @@ void main() {
     await tester.tap(find.text('Add again today'));
     await tester.pumpAndSettle();
     expect(
-      GoRouter.of(tester.element(find.byType(ActivityScreen))).state.uri
-          .toString(),
+      GoRouter.of(
+        // The page for the expense covers it.
+        tester.element(find.byType(ActivityScreen, skipOffstage: false)),
+      ).state.uri.toString(),
       '/entry/new?like=$id',
     );
+  });
+
+  testWidgets('more of what was found is read only near its end', (
+    tester,
+  ) async {
+    // Fifteen in each of sixty months.
+    await db.batch((batch) {
+      for (var ago = 0; ago < 60; ago++) {
+        final month = calendar.step(april, -ago);
+        batch.customStatement(
+          'INSERT INTO budget_months (id, start_day, end_day, created_at, '
+          'updated_at) VALUES (?, ?, ?, 1, 1)',
+          [month.id, '${month.start}', '${month.end}'],
+        );
+        for (var i = 0; i < 15; i++) {
+          batch.customStatement(
+            'INSERT INTO entries (id, month_id, kind, amount, day, note, '
+            "created_at, updated_at) VALUES (?, ?, 'expense', 5, ?, ?, 1, 1)",
+            ['$ago-$i', month.id, '${month.start.addDays(i)}', 'Petrol'],
+          );
+        }
+      }
+    });
+    await open(tester);
+    await type(tester, 'petrol');
+    final container = ProviderScope.containerOf(tester.element(page()));
+    bool isRead(int limit) => container.read(
+      activitySearchProvider((text: 'petrol', limit: limit)).exists,
+    );
+    expect(find.textContaining('900 found'), findsOneWidget);
+    expect(isRead(100), isTrue);
+    expect(isRead(300), isFalse);
+
+    // The last one is still reached by scrolling.
+    final last = find.byKey(const ValueKey('59-0'));
+    for (var i = 0; i < 200 && last.evaluate().isEmpty; i++) {
+      await tester.drag(page(), const Offset(0, -700));
+      await tester.pumpAndSettle();
+    }
+    expect(last, findsWidgets);
   });
 
   testWidgets('a bill was paid last, and cannot be added as an expense', (
@@ -270,4 +314,15 @@ void main() {
       handle.dispose();
     });
   }
+
+  testWidgets('a keyboard learns nothing from what is searched', (
+    tester,
+  ) async {
+    await spend(10000, 'Petrol');
+    await open(tester);
+    final search = tester.widget<TextField>(field());
+    expect(search.enableSuggestions, isFalse);
+    expect(search.autocorrect, isFalse);
+    expect(search.enableIMEPersonalizedLearning, isFalse);
+  });
 }

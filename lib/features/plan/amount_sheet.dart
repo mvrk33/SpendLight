@@ -99,12 +99,13 @@ class _GoalAmountSheetState extends ConsumerState<GoalAmountSheet>
       key: _form,
       child: SheetBody(
         title: texts.goalsAmountTitle,
+        problem: saveError,
         button: MainButton(
           texts.save,
           onPressed: isSaving
               ? null
               : () {
-                  if (_form.currentState!.validate()) saveOnce(_save);
+                  if (isComplete(_form)) saveOnce(_save);
                 },
         ),
         children: [
@@ -134,7 +135,6 @@ class _GoalAmountSheetState extends ConsumerState<GoalAmountSheet>
                   ),
           if (spare > 0)
             Balanced(child: Text(texts.paceNote, style: styles.rowDetail)),
-          saveError,
         ],
       ),
     );

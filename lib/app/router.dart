@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/layout_prefs.dart';
 import '../domain/models.dart';
-import '../domain/yearly_costs.dart';
 import '../features/activity/activity_screen.dart';
 import '../features/bills/bill_sheet.dart';
 import '../features/bills/bills_screen.dart';
@@ -136,13 +135,9 @@ GoRouter createRouter() => GoRouter(
     _page('/new-month', (_) => const NewMonthScreen()),
     _sheet(
       '/goals/new',
-      (state) => GoalSheet(
-        // A cost that comes once a year, to save for.
-        cost: switch (state.extra) {
-          final YearlyCost cost => cost,
-          _ => null,
-        },
-      ),
+      // With `?cost` for a cost that comes once a year. Only its ID: an address
+      // outlives the page while the app is locked.
+      (state) => GoalSheet(costId: state.uri.queryParameters['cost']),
     ),
     _sheet('/goals/amount', (_) => const GoalAmountSheet()),
     _sheet('/goals/set-aside', (_) => const SetAsideSheet()),
@@ -167,7 +162,12 @@ GoRouter createRouter() => GoRouter(
       '/budget/category/:id',
       (state) => CategoryLimitSheet(categoryId: state.id),
     ),
-    _sheet('/bills/new', (_) => const BillSheet()),
+    // With `?later` it is only saved together with the month being set up.
+    _sheet(
+      '/bills/new',
+      (state) =>
+          BillSheet(isForLater: state.uri.queryParameters.containsKey('later')),
+    ),
     _sheet('/bills/item/:id', (state) => BillSheet(itemId: state.id)),
     // Adding and changing an expense takes the whole screen.
     _sheet(

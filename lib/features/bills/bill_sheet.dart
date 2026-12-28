@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
+import '../../domain/bill_habits.dart';
 import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/category_look_of.dart';
 import '../../state/goals.dart';
+import '../../state/month_hints.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
@@ -25,9 +27,12 @@ import '../../ui/text_styles.dart';
 
 /// Adds a bill, or edits one in the month being shown.
 class BillSheet extends ConsumerStatefulWidget {
-  const BillSheet({this.itemId, super.key});
+  const BillSheet({this.itemId, this.isForLater = false, super.key});
 
   final String? itemId;
+
+  /// Hands a new bill to the page that sets up a month, which saves it.
+  final bool isForLater;
 
   @override
   ConsumerState<BillSheet> createState() => _BillSheetState();
@@ -148,7 +153,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
 
   Future<void> _saveTapped() async {
     // A second tap would ask when it was paid once more.
-    if (_isAsking || !_form.currentState!.validate()) return;
+    if (_isAsking || !isComplete(_form)) return;
     _isAsking = true;
     try {
       await _askAndSave();
@@ -182,6 +187,24 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     final planned = format.parse(_planned.text)!;
     final item = _item;
 
+    if (widget.isForLater) {
+      ref
+          .read(typedBillsProvider.notifier)
+          .add(
+            NewBill(
+              _period,
+              calendar: calendar,
+              name: name,
+              categoryId: _categoryId,
+              planned: planned,
+              dueDay: _dueDay,
+              lastDay: _lastDay,
+              reminder: _reminder,
+              isTyped: true,
+            ),
+          );
+      return;
+    }
     if (item == null) {
       await ref.read(settingsStoreProvider).setCurrency(format.currency);
       await store.addFixed(
@@ -324,13 +347,10 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       key: _form,
       child: SheetBody(
         title: item == null ? texts.addBill : texts.editBill,
-        button: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            saveError,
-            MainButton(texts.save, onPressed: isSaving ? null : _saveTapped),
-          ],
+        problem: saveError,
+        button: MainButton(
+          texts.save,
+          onPressed: isSaving ? null : _saveTapped,
         ),
         children: [
           // What an open bill is opened for most often comes first.
@@ -421,7 +441,10 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
             ],
             onChanged: (day) => setState(() => _lastDay = day),
           ),
-          if (choices.isNotEmpty && _status != FixedStatus.skipped)
+          // What a goal has can change until the month is started.
+          if (choices.isNotEmpty &&
+              _status != FixedStatus.skipped &&
+              !widget.isForLater)
             GoalField(
               label: texts.payFrom,
               none: texts.payFromMonth,

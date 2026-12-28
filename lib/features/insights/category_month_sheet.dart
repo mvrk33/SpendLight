@@ -21,14 +21,26 @@ import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
 
 /// What a category is made of in the month Insights shows.
-class CategoryMonthSheet extends ConsumerWidget {
+class CategoryMonthSheet extends ConsumerStatefulWidget {
   const CategoryMonthSheet({required this.categoryId, super.key});
 
   /// Null for spending without a category.
   final String? categoryId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CategoryMonthSheet> createState() => _CategoryMonthSheetState();
+}
+
+class _CategoryMonthSheetState extends ConsumerState<CategoryMonthSheet> {
+  /// Expenses shown at first. A sheet builds all of its rows at once.
+  static const _few = 20;
+
+  var _isUnfolded = false;
+
+  String? get categoryId => widget.categoryId;
+
+  @override
+  Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
     final shown = ref.watch(shownInsightsProvider);
@@ -48,6 +60,8 @@ class CategoryMonthSheet extends ConsumerWidget {
         if (entry.kind != EntryKind.income && entry.categoryId == categoryId)
           entry,
     ];
+
+    final isFolded = !_isUnfolded && entries.length > _few;
 
     Widget rows(String title, List<Widget> children) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -167,7 +181,18 @@ class CategoryMonthSheet extends ConsumerWidget {
         if (bills.isNotEmpty)
           rows(texts.tabBills, [for (final bill in bills) billRow(bill)]),
         if (entries.isNotEmpty)
-          rows(texts.spending, [for (final entry in entries) entryRow(entry)]),
+          rows(texts.spending, [
+            for (final entry in isFolded ? entries.take(_few) : entries)
+              entryRow(entry),
+          ]),
+        if (isFolded)
+          Center(
+            child: LinkButton(
+              texts.showAll(entries.length),
+              icon: AppIcon.down,
+              onPressed: () => setState(() => _isUnfolded = true),
+            ),
+          ),
       ],
     );
   }

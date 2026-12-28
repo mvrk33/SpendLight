@@ -173,8 +173,10 @@ class Stage {
 
   // Finding the way
 
-  GoRouter get _router =>
-      GoRouter.of(tester.element(find.byType(Scaffold).first));
+  /// The first page may be covered by the one for an expense.
+  GoRouter get _router => GoRouter.of(
+    tester.element(find.byType(Scaffold, skipOffstage: false).first),
+  );
 
   Future<void> go(String path, {Object? extra}) async {
     unawaited(_router.push(path, extra: extra));

@@ -74,12 +74,13 @@ class _SalarySheetState extends ConsumerState<SalarySheet> with SavesOnce {
       key: _form,
       child: SheetBody(
         title: texts.salaryTitle,
+        problem: saveError,
         button: MainButton(
           texts.save,
           onPressed: isSaving
               ? null
               : () {
-                  if (_form.currentState!.validate()) saveOnce(_save);
+                  if (isComplete(_form)) saveOnce(_save);
                 },
         ),
         children: [
@@ -132,7 +133,6 @@ class _SalarySheetState extends ConsumerState<SalarySheet> with SavesOnce {
                 style: styles.rowDetail,
               ),
             ),
-          saveError,
         ],
       ),
     );

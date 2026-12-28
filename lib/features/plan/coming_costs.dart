@@ -107,7 +107,7 @@ class _Cost extends ConsumerWidget {
                 texts.yearlySave,
                 label: texts.comingSaveFor(cost.name),
                 // The sheet says that this is settled once it has saved.
-                onPressed: () => context.push('/goals/new', extra: cost),
+                onPressed: () => context.push('/goals/new?cost=${cost.id}'),
               ),
               LinkButton(
                 texts.comingNo,

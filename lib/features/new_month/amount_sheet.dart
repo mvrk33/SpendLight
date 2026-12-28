@@ -71,7 +71,7 @@ class _AmountSheetState extends State<_AmountSheet> {
   }
 
   void _save() {
-    if (!_form.currentState!.validate()) return;
+    if (!isComplete(_form)) return;
     widget.onSave(widget.format.parse(_text.text)!);
     closeSheet(context);
   }

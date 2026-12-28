@@ -139,7 +139,7 @@ class _SuggestionPlaceState extends ConsumerState<SuggestionPlace> {
       (actions) => actions.makeFixed(expense),
     ),
     // The question is settled once the goal is saved.
-    YearlyCard(:final cost) => context.push('/goals/new', extra: cost),
+    YearlyCard(:final cost) => context.push('/goals/new?cost=${cost.id}'),
   };
 
   void _decline(MonthCard card) => _answer(null, (actions) async {

@@ -193,7 +193,7 @@ class _CardSheetState extends State<_CardSheet> {
         button: MainButton(
           texts.save,
           onPressed: () {
-            if (!_form.currentState!.validate()) return;
+            if (!isComplete(_form)) return;
             Navigator.pop(context, format.parse(_logged.text));
           },
         ),

@@ -42,6 +42,7 @@ class NoteField extends StatelessWidget {
                   // Keyboards learn from what is typed. Notes should stay
                   // private.
                   enableSuggestions: false,
+                  autocorrect: false,
                   enableIMEPersonalizedLearning: false,
                   inputFormatters: [LengthLimitingTextInputFormatter(200)],
                   style: styles.smallButton.copyWith(

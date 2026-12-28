@@ -71,6 +71,7 @@ class _MonthStartSheetState extends ConsumerState<MonthStartSheet>
 
     return SheetBody(
       title: texts.monthStart,
+      problem: effect is StartDayBlocked ? null : saveError,
       button: MainButton(
         texts.save,
         onPressed:
@@ -137,9 +138,7 @@ class _MonthStartSheetState extends ConsumerState<MonthStartSheet>
               StartDayProblem.laterMonthInUse => texts.monthStartBlocked,
               StartDayProblem.laterDaysInUse => texts.monthStartLaterDays,
             }, style: styles.body.copyWith(color: Palette.of(context).over)),
-          )
-        else
-          saveError,
+          ),
       ],
     );
   }

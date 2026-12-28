@@ -137,12 +137,13 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
       key: _form,
       child: SheetBody(
         title: entry == null ? texts.addIncome : texts.editIncome,
+        problem: saveError,
         button: MainButton(
           texts.save,
           onPressed: isSaving
               ? null
               : () {
-                  if (_form.currentState!.validate()) saveOnce(_save);
+                  if (isComplete(_form)) saveOnce(_save);
                 },
         ),
         children: [
@@ -203,7 +204,6 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
                     : () => saveOnce(() => _delete(entry)),
               ),
             ),
-          saveError,
         ],
       ),
     );

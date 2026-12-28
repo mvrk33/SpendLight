@@ -1,9 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
 import 'balanced_text.dart';
 import 'icons.dart';
 import 'nav_bar.dart';
 import 'text_styles.dart';
+
+/// In place of what could not be read.
+class ReadFailed extends StatelessWidget {
+  const ReadFailed({required this.onRetry, super.key});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    return EmptyState(
+      icon: AppIcon.info,
+      title: texts.readFailedTitle,
+      body: texts.readFailedBody,
+      action: FilledButton(onPressed: onRetry, child: Text(texts.tryAgain)),
+    );
+  }
+}
 
 /// What a page or list says while there is nothing on it yet.
 class EmptyState extends StatelessWidget {

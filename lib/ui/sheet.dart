@@ -65,6 +65,7 @@ class _SheetRoute extends ModalBottomSheetRoute<void> {
     required MaterialLocalizations names,
     AnimationController? calm,
   }) : _isCalm = calm != null,
+       _isFull = page.isFull,
        super(
          settings: page,
          isScrollControlled: true,
@@ -91,6 +92,12 @@ class _SheetRoute extends ModalBottomSheetRoute<void> {
        );
 
   final bool _isCalm;
+  final bool _isFull;
+
+  /// So that the page below is neither drawn nor kept up to date while nothing
+  /// of it can be seen. It is there again as soon as this one begins to close.
+  @override
+  bool get opaque => _isFull;
 
   @override
   AnimationController createAnimationController() {
@@ -141,6 +148,7 @@ class SheetBody extends StatelessWidget {
     required this.title,
     required this.children,
     this.button,
+    this.problem,
     this.spacing = 12,
     super.key,
   });
@@ -150,7 +158,20 @@ class SheetBody extends StatelessWidget {
 
   /// The main button, always in reach.
   final Widget? button;
+
+  /// Why the button did not work, right above it. Further up it could be out of
+  /// sight.
+  final Widget? problem;
   final double spacing;
+
+  Widget? get _end => button == null || problem == null
+      ? button
+      : Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [problem!, button!],
+        );
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -198,7 +219,7 @@ class SheetBody extends StatelessWidget {
                     if (!isRoomy && button != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 12),
-                        child: button,
+                        child: _end,
                       ),
                   ],
                 ),
@@ -206,10 +227,7 @@ class SheetBody extends StatelessWidget {
             ),
           ),
           if (isRoomy && button != null)
-            Padding(
-              padding: EdgeInsets.fromLTRB(20, 0, 20, end),
-              child: button,
-            ),
+            Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, end), child: _end),
         ],
       );
     },
@@ -346,18 +364,36 @@ mixin SavesOnce<T extends StatefulWidget> on State<T> {
   /// Says more than "could not be saved" when the reason is known.
   String? describeError(Object error) => null;
 
-  bool get hasSaveError => _problem != null;
-
-  Widget get saveError => _problem != null
-      ? Semantics(
+  /// Null as long as nothing went wrong.
+  Widget? get saveError => _problem == null
+      ? null
+      : Semantics(
           liveRegion: true,
           child: Text(
             _problem!,
             style: Theme.of(context).textTheme.bodyLarge!
                 .copyWith(color: Palette.of(context).over),
           ),
-        )
-      : const SizedBox.shrink();
+        );
+}
+
+/// Whether everything in [form] can be saved. If not, the first field that is
+/// wrong comes into sight. It may have been scrolled away while the button was
+/// not.
+bool isComplete(GlobalKey<FormState> form) {
+  final wrong = form.currentState!.validateGranularly();
+  if (wrong.isEmpty) return true;
+  double top(FormFieldState<Object?> field) =>
+      (field.context.findRenderObject()! as RenderBox)
+          .localToGlobal(Offset.zero)
+          .dy;
+  // They come in the order in which they were made, not as they stand.
+  final first = wrong.reduce((a, b) => top(b) < top(a) ? b : a);
+  // Together with what it says, which makes it higher.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (first.mounted) Scrollable.ensureVisible(first.context, alignment: 0.5);
+  });
+  return false;
 }
 
 /// A smaller button in a message, on its own line below the words.

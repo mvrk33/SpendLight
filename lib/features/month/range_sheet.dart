@@ -99,7 +99,7 @@ class _RangeSheetState extends ConsumerState<RangeSheet> with SavesOnce {
               ],
             ),
           ),
-        saveError,
+        ?saveError,
         Center(
           child: LinkButton(
             texts.rangeStop,

@@ -13,6 +13,9 @@ import 'check_pin.dart';
 
 /// Stands in front of everything while the app is locked. It shows nothing
 /// about the user's money, because the database is not even open.
+///
+/// It is a [Scaffold] for the messages that only come once the app is locked,
+/// such as that an import was interrupted.
 class LockScreen extends ConsumerStatefulWidget {
   const LockScreen({required this.eraseScreen, super.key});
 
@@ -130,7 +133,13 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.transparent,
+    resizeToAvoidBottomInset: false,
+    body: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final texts = Texts.of(context);
     final lock = ref.watch(lockProvider).value;
 

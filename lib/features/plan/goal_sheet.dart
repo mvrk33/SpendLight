@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/goal_store.dart';
+import '../../data/stores/history_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/goal_plan.dart';
 import '../../domain/models.dart';
@@ -33,13 +34,13 @@ enum _Pace { date, monthly, later }
 
 /// Makes a goal, or changes one.
 class GoalSheet extends ConsumerStatefulWidget {
-  const GoalSheet({this.goalId, this.cost, super.key});
+  const GoalSheet({this.goalId, this.costId, super.key});
 
   final String? goalId;
 
-  /// What a new goal is filled in from. It counts as answered once the goal is
-  /// saved, and not when the sheet is closed.
-  final YearlyCost? cost;
+  /// The payment a new goal is filled in from. It counts as answered once the
+  /// goal is saved, and not when the sheet is closed.
+  final String? costId;
 
   @override
   ConsumerState<GoalSheet> createState() => _GoalSheetState();
@@ -54,13 +55,14 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
   late final Day _today = ref.read(todayProvider);
   late final Period _period = ref.read(currentPeriodProvider);
   GoalView? _view;
+  YearlyCost? _cost;
   var _type = GoalType.trip;
   var _pace = _Pace.date;
   late Day _date = Day.clamped(_today.year, _today.month + 6, _today.day);
   var _repeat = 12;
 
   /// A day that was only worked out moves along with how often it comes.
-  late var _isDateChosen = widget.cost == null;
+  var _isDateChosen = true;
   var _isReady = false;
 
   @override
@@ -92,11 +94,18 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
       if (goal.monthly case final monthly?) {
         _monthly.text = format.plain(monthly);
       }
-    } else if (widget.cost case final cost?) {
-      _type = GoalType.yearly;
-      _name.text = cost.name.characters.take(_longestName).string;
-      _target.text = ref.read(moneyFormatProvider).plain(cost.amount);
-      _date = cost.next(_today);
+    } else if (widget.costId case final id?) {
+      final payment = await HistoryStore(ref.read(databaseProvider))
+          .payment(id);
+      if (!mounted) return;
+      if (payment != null) {
+        final cost = _cost = YearlyCost.of(payment, today: _today);
+        _type = GoalType.yearly;
+        _name.text = cost.name.characters.take(_longestName).string;
+        _target.text = ref.read(moneyFormatProvider).plain(cost.amount);
+        _date = cost.next(_today);
+        _isDateChosen = false;
+      }
     }
     setState(() => _isReady = true);
   }
@@ -146,9 +155,9 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
         monthly: monthly,
         repeatMonths: repeat,
         // The 31st stays the 31st, also when it comes first in a short month.
-        dueDay: _isDateChosen ? null : widget.cost?.paidOn.day,
+        dueDay: _isDateChosen ? null : _cost?.paidOn.day,
       );
-      if (widget.cost case final cost?) {
+      if (_cost case final cost?) {
         try {
           await ref.read(suggestionActionsProvider).settleYearly(cost);
         } on Object {
@@ -228,12 +237,13 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
       key: _form,
       child: SheetBody(
         title: _view == null ? texts.goalAdd : texts.goalEdit,
+        problem: saveError,
         button: MainButton(
           texts.save,
           onPressed: isSaving
               ? null
               : () {
-                  if (_form.currentState!.validate()) saveOnce(_save);
+                  if (isComplete(_form)) saveOnce(_save);
                 },
         ),
         children: [
@@ -311,7 +321,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
               onChanged: (months) => setState(() {
                 _repeat = months;
                 if (!_isDateChosen) {
-                  _date = widget.cost!.next(_today, months: months);
+                  _date = _cost!.next(_today, months: months);
                 }
               }),
             ),
@@ -386,7 +396,6 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
               child: Text(texts.goalNoBank, style: styles.rowDetail),
             ),
           ),
-          saveError,
         ],
       ),
     );

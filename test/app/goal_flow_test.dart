@@ -809,9 +809,21 @@ void main() {
     var goal = (await view(id)).goal;
     expect((goal.monthly, goal.date), (850000, Day(2027, 6, 20)));
     expect(find.text('Set aside ₹8,500'), findsOneWidget);
+    // The message can still be there after the goal was edited.
+    await goals.update(
+      id,
+      name: goal.name,
+      type: goal.type,
+      target: 3000000,
+      opening: goal.opening,
+      date: goal.date,
+      monthly: goal.monthly,
+      repeatMonths: goal.repeatMonths,
+    );
+    await tester.pumpAndSettle();
     await tapText(tester, 'Undo');
     goal = (await view(id)).goal;
-    expect((goal.monthly, goal.date), (null, Day(2027, 6, 20)));
+    expect((goal.monthly, goal.target), (null, 3000000));
   });
 
   testWidgets('changing the name of a goal keeps its faster pace', (
@@ -1051,4 +1063,34 @@ void main() {
       expect(find.byType(AmountStepper, skipOffstage: false), findsOneWidget);
     });
   }
+
+  testWidgets('hidden amounts give away neither an overspend nor the salary', (
+    tester,
+  ) async {
+    await trip(opening: 2000000);
+    await ledger.addEntry(
+      amount: 6543200,
+      day: testToday,
+      calendar: calendar,
+      categoryId: 'builtin-fun',
+    );
+    await goals.setLimits({'need': 3000000}, period: april);
+    await SettingsStore(db).setHideAmounts(true);
+    await open(tester);
+    await tapText(tester, 'Cover this from a goal');
+    expect(find.textContaining('5,432'), findsNothing);
+    expect(
+      tester.widget<TextFormField>(find.byType(TextFormField)).controller!.text,
+      isEmpty,
+    );
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+
+    await tapText(tester, 'Plan');
+    await reachAndTap(tester, link('Change limits'));
+    // What is changed here has to be seen, but not next to its share.
+    expect(find.text('30,000'), findsOneWidget);
+    expect(find.textContaining('%'), findsNothing);
+    expect(find.text('50/30/20'), findsNothing);
+  });
 }

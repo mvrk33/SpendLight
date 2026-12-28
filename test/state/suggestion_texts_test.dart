@@ -272,6 +272,7 @@ void main() {
         context,
         YearlyCard(
           YearlyCost(
+            id: 'id',
             about: 'lic premium',
             name: 'LIC premium',
             amount: 1240000,
@@ -442,6 +443,7 @@ void main() {
     }) => comingUpText(
       context,
       YearlyCost(
+        id: 'id',
         about: 'id',
         name: 'Car insurance',
         amount: 1420000,

@@ -87,7 +87,10 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   var _cameBack = 0;
 
   /// Everything the app may suggest something about.
-  late final ValueNotifier<Typing> _typing = ValueNotifier(_now);
+  ///
+  /// Made at the start: a page that closes before it was drawn still disposes
+  /// of it, and can no longer look anything up then.
+  late final ValueNotifier<Typing> _typing;
   final _nudge = ValueNotifier(0);
 
   /// While a tap is being dealt with, which can take a question or two.
@@ -186,7 +189,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         if (mounted && _hasDraft) _settings.setEntryDraft(null).ignore();
       }),
     );
-    _load();
+    _typing = ValueNotifier(_now);
+    _open();
   }
 
   late final SettingsStore _settings;
@@ -218,6 +222,23 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       'goal': _goalId,
       'category': _categoryId,
     }).ignore();
+  }
+
+  Future<void> _open() async {
+    try {
+      await _load();
+    } on Object {
+      if (!mounted) return;
+      if (_hasDraft) {
+        // Only the draft is missing.
+        _change(() => _ready = true);
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(Texts.of(context).readFailedTitle)),
+      );
+      closeSheet(context);
+    }
   }
 
   Future<void> _load() async {
@@ -764,7 +785,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         eraseOnLeft: prefs.isLeftHanded,
         isLow: EntryLayout.hasLowKeys(context, hasButton),
       ),
-      message: hasSaveError ? saveError : null,
+      message: saveError,
       button: !hasButton
           ? null
           : MainButton(

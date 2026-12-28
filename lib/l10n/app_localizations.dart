@@ -216,6 +216,18 @@ abstract class Texts {
   /// **'Try again'**
   String get tryAgain;
 
+  /// No description provided for @readFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'That could not be opened'**
+  String get readFailedTitle;
+
+  /// No description provided for @readFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is still there. Try again, or close the app and open it once more.'**
+  String get readFailedBody;
+
   /// No description provided for @working.
   ///
   /// In en, this message translates to:
@@ -983,6 +995,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Already in {month}'**
   String billsAlready(String month);
+
+  /// Above the bills that were typed while a month is set up.
+  ///
+  /// In en, this message translates to:
+  /// **'New in {month}'**
+  String billsNew(String month);
 
   /// No description provided for @endedNote.
   ///

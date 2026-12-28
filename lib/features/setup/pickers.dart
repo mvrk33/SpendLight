@@ -34,11 +34,12 @@ Future<void> pickDay(
 Future<void> pickCurrency(
   BuildContext context, {
   required String title,
+  required String hint,
   required String chosen,
   required ValueChanged<String> onChosen,
 }) => _open(
   context,
-  _CurrencySheet(title: title, chosen: chosen, onChosen: onChosen),
+  _CurrencySheet(title: title, hint: hint, chosen: chosen, onChosen: onChosen),
 );
 
 Future<void> _open(BuildContext context, Widget sheet) {
@@ -73,31 +74,41 @@ class _DaySheet extends StatelessWidget {
     return SheetBody(
       title: title,
       children: [
-        if (hint case final hint?)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 6),
-            child: Balanced(
-              child: Text(
-                hint,
-                textAlign: TextAlign.center,
-                style: TextStyles.of(context).bodySoft,
-              ),
-            ),
-          ),
+        if (hint case final hint?) _Hint(hint),
         DayGrid(days: days, chosen: chosen, other: other, onChosen: take),
       ],
     );
   }
 }
 
+class _Hint extends StatelessWidget {
+  const _Hint(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(24, 0, 24, 6),
+    child: Balanced(
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyles.of(context).bodySoft,
+      ),
+    ),
+  );
+}
+
 class _CurrencySheet extends StatelessWidget {
   const _CurrencySheet({
     required this.title,
+    required this.hint,
     required this.chosen,
     required this.onChosen,
   });
 
   final String title;
+  final String hint;
   final String chosen;
   final ValueChanged<String> onChosen;
 
@@ -109,6 +120,7 @@ class _CurrencySheet extends StatelessWidget {
       title: title,
       spacing: 0,
       children: [
+        _Hint(hint),
         // The one that is chosen comes first, however long the list is.
         for (final code in {chosen, ...currencies})
           MergeSemantics(

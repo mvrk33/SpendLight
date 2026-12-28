@@ -245,6 +245,21 @@ final copySourcesProvider = FutureProvider.autoDispose
       (ref, from) => ref.watch(ledgerStoreProvider).copySources(from),
     );
 
+/// Bills that were typed while a month is being set up. Nothing is saved before
+/// the button of that page: a month with a bill of its own would no longer ask
+/// for the others, and look far too rich. They go when the page closes.
+final typedBillsProvider =
+    NotifierProvider.autoDispose<TypedBillsNotifier, List<NewBill>>(
+      TypedBillsNotifier.new,
+    );
+
+class TypedBillsNotifier extends Notifier<List<NewBill>> {
+  @override
+  List<NewBill> build() => const [];
+
+  void add(NewBill bill) => state = [...state, bill];
+}
+
 /// What was really paid, for `betterAmount`, by the series of the bill. Empty
 /// when these suggestions are off or amounts are hidden. Then only what was paid
 /// in the month being copied is offered.

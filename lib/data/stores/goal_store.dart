@@ -5,6 +5,7 @@ import '../../domain/calendar.dart';
 import '../../domain/goal_plan.dart';
 import '../../domain/models.dart';
 import '../db/app_database.dart';
+import '../db/reloading.dart';
 import '../db/tables.dart' show nowMillis;
 import 'ledger_store.dart';
 
@@ -87,7 +88,15 @@ class GoalStore {
   final AppDatabase _db;
 
   /// Every goal, most important first, with [period] as the current month.
-  Stream<List<GoalView>> watch(Period period) => _query(period).watch();
+  ///
+  /// Not with a stream of the database: after an error that one reads again
+  /// whenever a page looks, and a page looks again after every error.
+  Stream<List<GoalView>> watch(Period period) => reloading(_db, [
+    _db.goals,
+    _db.goalMoves,
+    _db.entries,
+    _db.fixedItems,
+  ], () => all(period));
 
   Future<List<GoalView>> all(Period period) => _query(period).get();
 
@@ -113,7 +122,6 @@ class GoalStore {
         'AND i.status = \'open\') AS reserved '
         'FROM goals g WHERE g.deleted_at IS NULL ORDER BY g.rank, g.rowid',
         variables: [Variable(period.id)],
-        readsFrom: {_db.goals, _db.goalMoves, _db.entries, _db.fixedItems},
       )
       .asyncMap(
         (row) async => GoalView(

@@ -1,11 +1,18 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart' show TableUpdate;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/features/bills/bills_screen.dart';
+import 'package:spendlight/features/entry/entry_sheet.dart';
+import 'package:spendlight/features/month/month_screen.dart';
 import 'package:spendlight/state/providers.dart';
 import 'package:spendlight/ui/buttons.dart';
 import 'package:spendlight/ui/list_row.dart';
@@ -291,5 +298,151 @@ void main() {
     await tester.pump();
     expect(container.read(todayProvider), Day(2027, 5, 1));
     container.dispose();
+  });
+
+  group('what is wrong is said in sight', () {
+    Future<void> openOn(WidgetTester tester, Size size) =>
+        pumpApp(tester, DatabaseOpened(db, isNew: false), size: size * 2.625);
+    Finder isOnTop(Finder finder) => finder.hitTestable();
+
+    testWidgets('in a balance check with many open bills', (tester) async {
+      await store.setSalary(6000000, period: april, onlyThisMonth: false);
+      for (var i = 0; i < 8; i++) {
+        await bill('Bill $i', 10000);
+      }
+      await openOn(tester, const Size(360, 800));
+      unawaited(
+        GoRouter.of(tester.element(find.byType(MonthScreen))).push('/balance'),
+      );
+      await tester.pumpAndSettle();
+      final wrong = find.textContaining('Enter an amount');
+      expect(isOnTop(find.text('Save')), findsOneWidget);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(isOnTop(wrong), findsOneWidget);
+    });
+
+    testWidgets('and by a sheet above a keyboard', (tester) async {
+      final id = await store.addEntry(
+        amount: 10000,
+        day: testToday,
+        calendar: calendar,
+        categoryId: 'builtin-fun',
+        note: 'Tickets',
+      );
+      await openOn(tester, const Size(360, 640));
+      unawaited(
+        GoRouter.of(tester.element(find.byType(MonthScreen)))
+            .push('/entry/$id/back'),
+      );
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 270 * 2.625);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '500');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final problem = find.textContaining('can come back');
+      expect(isOnTop(problem), findsOneWidget);
+      expect(
+        tester.getBottomLeft(problem).dy,
+        lessThan(tester.getTopLeft(find.text('Save')).dy),
+      );
+    });
+  });
+
+  group('a month that cannot be read', () {
+    /// Lets every load fail until the table has its name back.
+    Future<void> hide(WidgetTester tester, {required bool isHidden}) async {
+      await db.customStatement(
+        isHidden
+            ? 'ALTER TABLE entries RENAME TO gone'
+            : 'ALTER TABLE gone RENAME TO entries',
+      );
+    }
+
+    Future<void> touch(WidgetTester tester) async {
+      db.notifyUpdates({TableUpdate.onTable(db.entries)});
+      await tester.pumpAndSettle();
+    }
+
+    setUp(() async {
+      await store.setSalary(6000000, period: april, onlyThisMonth: false);
+      await bill('Rent', 1000000);
+    });
+
+    testWidgets('stays as it was, and another one says so', (tester) async {
+      await open(tester);
+      expect(findLeft('₹50,000'), findsOneWidget);
+      await hide(tester, isHidden: true);
+      await touch(tester);
+      expect(findLeft('₹50,000'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Previous month'));
+      await tester.pumpAndSettle();
+      expect(find.text('That could not be opened'), findsOneWidget);
+      await hide(tester, isHidden: false);
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('That could not be opened'), findsNothing);
+    });
+
+    testWidgets('leaves the bills where they are', (tester) async {
+      await open(tester);
+      unawaited(
+        GoRouter.of(tester.element(find.byType(MonthScreen))).push('/bills'),
+      );
+      await tester.pumpAndSettle();
+      Finder here(String text) => find.descendant(
+        of: find.byType(BillsScreen),
+        matching: find.text(text),
+      );
+      expect(here('Rent'), findsOneWidget);
+      await hide(tester, isHidden: true);
+      await touch(tester);
+      expect(here('Rent'), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BillsScreen),
+          matching: find.byTooltip('Previous month'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(here('That could not be opened'), findsOneWidget);
+    });
+
+    testWidgets('closes an expense that did not open', (tester) async {
+      final id = await store.addEntry(
+        amount: 10000,
+        day: testToday,
+        calendar: calendar,
+        categoryId: 'builtin-fun',
+      );
+      await open(tester);
+      await hide(tester, isHidden: true);
+      unawaited(
+        GoRouter.of(tester.element(find.byType(MonthScreen)))
+            .push('/entry/$id'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(EntrySheet), findsNothing);
+      expect(find.text('That could not be opened'), findsOneWidget);
+    });
+  });
+
+  testWidgets('nothing behind the page for an expense is drawn', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.byTooltip('Add expense'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EntrySheet), findsOneWidget);
+    expect(find.byType(MonthScreen), findsNothing);
+    await tester.tap(find.byTooltip('Close'));
+    // It is back as soon as the page begins to close.
+    await tester.pump();
+    expect(find.byType(MonthScreen), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(EntrySheet), findsNothing);
   });
 }

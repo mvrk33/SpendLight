@@ -76,7 +76,9 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final texts = Texts.of(context);
     final month = ref.watch(shownMonthProvider);
     if (month.value case final data?) _last = data;
-    if (month.hasError) _last = null;
+    final period = ref.watch(shownPeriodProvider);
+    // What was read before is still right enough. Another month is not.
+    if (month.hasError && _last?.period.id != period.id) _last = null;
     final data = _last;
     final format = ref.watch(moneyFormatProvider);
     final months = ref.read(monthOffsetProvider.notifier);
@@ -126,6 +128,12 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
           : null,
       slivers: [
         if (isBlocked) const SliverToBoxAdapter(child: _Blocked()),
+        if (month.hasError && data == null)
+          SliverToBoxAdapter(
+            child: ReadFailed(
+              onRetry: () => ref.invalidate(monthDataProvider(period)),
+            ),
+          ),
         if (data != null && !hasBills)
           SliverToBoxAdapter(child: _NoBills(data: data)),
         if (hasBills) ...[

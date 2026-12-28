@@ -80,8 +80,12 @@ void main() {
   ) async {
     await begin(tester);
     await tester.enterText(find.byType(TextFormField), '5000');
+    // Once there is an amount it stays, so it is said before.
+    const locked = 'Fixed once you have entered an amount';
+    expect(find.text(locked), findsOneWidget);
     await tester.tap(find.text('Currency'));
     await tester.pumpAndSettle();
+    expect(find.text(locked), findsNWidgets(2));
     await tester.ensureVisible(find.text('USD'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('USD'));

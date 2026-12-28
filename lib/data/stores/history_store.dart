@@ -33,13 +33,19 @@ class HistoryStore {
       reloading(_db, [_db.entries, _db.budgetMonths, _db.balanceChecks], load);
 
   Future<SpendingHistory> load() async {
+    // The months first, or every expense there ever was would be counted. A sum
+    // of the times, because the latest one can lie in the future after the clock
+    // of the phone was wrong, and would then hide every other change.
     final months = await _db
         .customSelect(
-          'SELECT e.month_id AS id, m.start_day AS start, '
+          'SELECT m.id AS id, m.start_day AS start, '
           "sum(e.deleted_at IS NULL AND e.kind = 'expense') AS live, "
-          'count(*) AS n, max(e.updated_at) AS changed '
-          'FROM entries e JOIN budget_months m ON m.id = e.month_id '
-          'GROUP BY e.month_id ORDER BY m.start_day DESC LIMIT $_months',
+          'count(*) AS n, sum(e.updated_at) AS changed '
+          'FROM (SELECT id, start_day FROM budget_months b '
+          'WHERE EXISTS (SELECT 1 FROM entries x WHERE x.month_id = b.id) '
+          'ORDER BY start_day DESC LIMIT $_months) m '
+          'CROSS JOIN entries e ON e.month_id = m.id '
+          'GROUP BY m.id ORDER BY m.start_day DESC',
         )
         .get();
     // Whole months only. Half of one would look like less spending.
@@ -102,39 +108,14 @@ class HistoryStore {
   Future<YearAgo> yearAgo({required Day today, required int? salary}) async {
     if (salary == null || salary <= 0) return const YearAgo();
     final window = yearAgoWindow(today);
-    final payments = await _db
-        .customSelect(
-          'WITH paid AS ('
-          'SELECT id, month_id, day, amount, note AS name, category_id '
-          "FROM entries e WHERE kind = 'expense' AND deleted_at IS NULL "
-          'AND from_goal = 0 AND NOT EXISTS (SELECT 1 FROM entries b '
-          'WHERE b.refers_to = e.id AND b.deleted_at IS NULL) '
-          'UNION ALL '
-          'SELECT i.id, i.month_id, $_billDay, coalesce(i.actual, i.planned), '
-          'i.name, i.category_id '
-          'FROM fixed_items i JOIN budget_months m ON m.id = i.month_id '
-          "WHERE i.status = 'paid' AND i.deleted_at IS NULL "
-          'AND i.from_goal = 0) '
-          'SELECT paid.*, c.built_in FROM paid '
-          'LEFT JOIN categories c ON c.id = paid.category_id '
-          'WHERE day >= ?1 AND day < ?2 AND amount >= ?3',
-          variables: [
-            Variable('${window.start}'),
-            Variable('${window.end}'),
-            Variable(leastYearlyAmount(salary)),
-          ],
-        )
-        .map(
-          (row) => PastPayment(
-            id: row.read<String>('id'),
-            monthId: row.read<String>('month_id'),
-            day: Day.parse(row.read<String>('day')),
-            amount: row.read<int>('amount'),
-            name: row.read<String>('name'),
-            builtIn: row.readNullable<String>('built_in'),
-          ),
-        )
-        .get();
+    final payments = await _payments(
+      'day >= ?1 AND day < ?2 AND amount >= ?3',
+      [
+        Variable('${window.start}'),
+        Variable('${window.end}'),
+        Variable(leastYearlyAmount(salary)),
+      ],
+    );
     final keys = {
       for (final payment in payments)
         if (payment.key.isNotEmpty) payment.key,
@@ -191,6 +172,43 @@ class HistoryStore {
       ],
     );
   }
+
+  /// One expense or paid bill, if it still counts as in [yearAgo].
+  Future<PastPayment?> payment(String id) async =>
+      (await _payments('paid.id = ?1', [Variable(id)])).firstOrNull;
+
+  Future<List<PastPayment>> _payments(
+    String where,
+    List<Variable> variables,
+  ) => _db
+      .customSelect(
+        'WITH paid AS ('
+        'SELECT id, month_id, day, amount, note AS name, category_id '
+        "FROM entries e WHERE kind = 'expense' AND deleted_at IS NULL "
+        'AND from_goal = 0 AND NOT EXISTS (SELECT 1 FROM entries b '
+        'WHERE b.refers_to = e.id AND b.deleted_at IS NULL) '
+        'UNION ALL '
+        'SELECT i.id, i.month_id, $_billDay, coalesce(i.actual, i.planned), '
+        'i.name, i.category_id '
+        'FROM fixed_items i JOIN budget_months m ON m.id = i.month_id '
+        "WHERE i.status = 'paid' AND i.deleted_at IS NULL "
+        'AND i.from_goal = 0) '
+        'SELECT paid.*, c.built_in FROM paid '
+        'LEFT JOIN categories c ON c.id = paid.category_id '
+        'WHERE $where',
+        variables: variables,
+      )
+      .map(
+        (row) => PastPayment(
+          id: row.read<String>('id'),
+          monthId: row.read<String>('month_id'),
+          day: Day.parse(row.read<String>('day')),
+          amount: row.read<int>('amount'),
+          name: row.read<String>('name'),
+          builtIn: row.readNullable<String>('built_in'),
+        ),
+      )
+      .get();
 
   /// The [names] that have one of [keys], with that key.
   static Map<String, String> _withKeys(List<String> names, Set<String> keys) =>

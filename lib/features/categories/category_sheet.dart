@@ -124,6 +124,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
                 builtIn: category.builtIn,
               ),
             ),
+            problem: saveError,
             button: FilledButton(
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
@@ -145,12 +146,13 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
             key: _form,
             child: SheetBody(
               title: category == null ? texts.addCategory : texts.editCategory,
+              problem: saveError,
               button: MainButton(
                 texts.save,
                 onPressed: isSaving
                     ? null
                     : () {
-                        if (_form.currentState!.validate()) saveOnce(_save);
+                        if (isComplete(_form)) saveOnce(_save);
                       },
               ),
               children: _editing(texts),
@@ -168,7 +170,6 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
         onChanged: isSaving ? null : (id) => setState(() => _moveTo = id),
       ),
     ],
-    saveError,
     Center(
       child: LinkButton(
         texts.cancel,
@@ -254,7 +255,6 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
               ),
           ],
         ),
-      saveError,
     ];
   }
 }

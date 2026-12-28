@@ -129,12 +129,13 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
       key: _form,
       child: SheetBody(
         title: texts.balanceTitle,
+        problem: saveError,
         button: MainButton(
           texts.save,
           onPressed: isSaving
               ? null
               : () {
-                  if (_form.currentState!.validate()) {
+                  if (isComplete(_form)) {
                     final typed = format.parse(_inHand.text)!;
                     saveOnce(
                       () => _save(_withGoals ? typed - forGoals : typed),
@@ -192,7 +193,6 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
             ),
           if (gap != null) _result(texts, styles, format, gap),
           if (data.check != null) _removeButton(texts),
-          saveError,
         ],
       ),
     );
@@ -278,7 +278,7 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
         style: styles.body,
       ),
       if (data.check != null) _removeButton(texts),
-      saveError,
+      ?saveError,
     ],
   );
 

@@ -21,6 +21,8 @@
   "recoveryNoRoom": "The phone did not let Spendlight save. Usually its storage is full. Your data is fine. Make some room and try again.",
   "recoveryNewer": "It was saved by a newer version of Spendlight. Update the app to open it.",
   "tryAgain": "Try again",
+  "readFailedTitle": "That could not be opened",
+  "readFailedBody": "Your data is still there. Try again, or close the app and open it once more.",
   "working": "Working",
   "startFresh": "Start fresh",
   "startFreshTitle": "Start with an empty app?",
@@ -443,6 +445,15 @@
   "billsAlready": "Already in {month}",
   "@billsAlready": {
     "description": "Above the bills that a month has before others are copied.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "billsNew": "New in {month}",
+  "@billsNew": {
+    "description": "Above the bills that were typed while a month is set up.",
     "placeholders": {
       "month": {
         "type": "String"

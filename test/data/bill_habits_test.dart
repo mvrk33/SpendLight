@@ -294,12 +294,13 @@ void main() {
   });
 
   group('a new bill in the list of a new month', () {
-    final NewBill gym = (
+    final gym = NewBill(
+      may,
+      calendar: calendar,
       name: 'Gym',
       categoryId: 'builtin-health',
       planned: 120000,
       dueDay: 5,
-      dueDates: [Day(2027, 5, 5)],
     );
 
     test('counts as it was shown before, and is undone with it', () async {
@@ -371,6 +372,43 @@ void main() {
       await store.markPaid((await month(may)).fixed.single.id);
       await store.undoStart(again);
       expect((await month(may)).fixed, hasLength(1));
+    });
+
+    test('that was typed is added as it is, beside one of that name', () async {
+      await store.addFixed(
+        period: april,
+        calendar: calendar,
+        name: 'Gym',
+        planned: 100000,
+        categoryId: 'builtin-health',
+      );
+      final typed = NewBill(
+        may,
+        calendar: calendar,
+        name: 'Gym',
+        categoryId: 'builtin-health',
+        planned: 90000,
+        dueDay: 12,
+        lastDay: Day(2027, 8, 31),
+        reminder: BillReminder.automatic,
+        isTyped: true,
+      );
+      final start = await store.startMonth(
+        period: may,
+        copy: [
+          for (final row in await rowsFor(may, from: april))
+            (row: row, planned: 100000),
+        ],
+        newBills: [typed, gym],
+      );
+      expect(start.added, 2);
+      final saved = (await month(may)).fixed
+          .singleWhere((item) => item.planned == 90000);
+      final series = await store.seriesOf(saved);
+      expect(
+        (saved.dueDate, series.lastDay, series.reminder),
+        (Day(2027, 5, 12), Day(2027, 8, 31), BillReminder.automatic),
+      );
     });
 
     test('is not added again by a second tap', () async {

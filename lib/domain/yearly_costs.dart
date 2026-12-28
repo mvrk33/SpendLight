@@ -9,12 +9,29 @@ import 'suggestions.dart';
 
 final class YearlyCost {
   const YearlyCost({
+    required this.id,
     required this.about,
     required this.name,
     required this.amount,
     required this.paidOn,
     required this.years,
   });
+
+  /// [payment] as something to save for again, whichever way it was found.
+  factory YearlyCost.of(PastPayment payment, {required Day today}) {
+    final isFresh = today.daysSince(payment.day) <= _freshFor;
+    return YearlyCost(
+      id: payment.id,
+      about: isFresh ? payment.key : payment.id,
+      name: payment.name.trim(),
+      amount: payment.amount,
+      paidOn: payment.day,
+      years: isFresh ? 0 : 1,
+    );
+  }
+
+  /// Of the expense or the bill it was paid as.
+  final String id;
 
   /// What a No to it is stored under, with [SuggestionKind.yearly].
   /// Store one as well when a goal was made of it, which can have another name.
@@ -149,6 +166,7 @@ YearlyCost? yearlyCostJustPaid(
     if (_isPlanned(expense.note, planned)) continue;
     if (_isMonthly(expense, history, calendar)) continue;
     return YearlyCost(
+      id: expense.id,
       about: expense.key,
       name: expense.note.trim(),
       amount: expense.amount,
@@ -223,6 +241,7 @@ List<YearlyCost> yearlyCostsComing(
     if (!isEnough && !_isYearlyWord(payment.key)) continue;
     found.add(
       YearlyCost(
+        id: payment.id,
         about: payment.id,
         name: payment.name.trim(),
         amount: payment.amount,

@@ -83,12 +83,13 @@ class _CategoryLimitSheetState extends ConsumerState<CategoryLimitSheet>
       key: _form,
       child: SheetBody(
         title: texts.budgetCategory,
+        problem: saveError,
         button: MainButton(
           texts.save,
           onPressed: isSaving
               ? null
               : () {
-                  if (_form.currentState!.validate()) {
+                  if (isComplete(_form)) {
                     saveOnce(() => _save(format.parse(_amount.text)));
                   }
                 },
@@ -150,7 +151,6 @@ class _CategoryLimitSheetState extends ConsumerState<CategoryLimitSheet>
                 onPressed: isSaving ? null : () => saveOnce(() => _save(null)),
               ),
             ),
-          saveError,
         ],
       ),
     );

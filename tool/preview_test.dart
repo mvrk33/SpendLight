@@ -567,6 +567,11 @@ void main() {
     await stage.shoot('amount');
     await stage.back();
     await stage.shootEnd('end');
+    await stage.tap('Add a bill');
+    await stage.write('Netflix', field: 0);
+    await stage.write('649', field: 1);
+    await stage.tap('Save');
+    await stage.shootEnd('typed');
 
     final before = Household();
     await before.liveBefore(hasMonthlyShop: true);

@@ -75,6 +75,16 @@
 - Pages of the bar live under `/tab/`. Only the bar opens those. Everything else
   links to the plain path, which has a back button.
 - A backup is rebuilt in full, in memory, before anything on the phone changes.
+- What a page of money needs is watched with `reloading`. When a read fails, it
+  waits for the next change or for "Try again", and what was read before stays on
+  the page.
+- The path of a page outlives the page while the app is locked, and is told to the
+  phone. So it holds IDs, never names or amounts.
+- A bill that is typed while a month is set up waits in `typedBillsProvider` and is
+  saved with the month. Saved at once, it would stop the app from asking for the
+  other bills.
+- Why a sheet could not save stands in the `problem` of `SheetBody`, right above
+  its button, and `isComplete` brings the first wrong field into sight.
 - Only `lib/data/backup/cloud` may use the internet. See [cloud.md](cloud.md).
 
 ## Changing the tables

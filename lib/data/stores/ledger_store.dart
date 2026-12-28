@@ -1065,9 +1065,13 @@ class LedgerStore {
     }
     for (final bill in newBills) {
       // It has no series yet, so only its name can tell.
-      if (names.contains(noteKey(bill.name))) continue;
+      if (!bill.isTyped && names.contains(noteKey(bill.name))) continue;
       await add(
-        await _addSeries(dueDay: bill.dueDay),
+        await _addSeries(
+          dueDay: bill.dueDay,
+          lastDay: bill.lastDay,
+          reminder: bill.reminder,
+        ),
         name: bill.name,
         categoryId: bill.categoryId,
         planned: bill.planned,

@@ -85,7 +85,8 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> with SavesOnce {
       _wants.text = text(data.limits['want']);
       _savings.text = text(data.goalAmount);
     }
-    final salary = data.salary ?? 0;
+    // A share of the salary next to its amount would give the salary away.
+    final salary = format.isHidden ? 0 : data.salary ?? 0;
     // Only a finished month says something about a whole month.
     final before = data.previous?.summary(today);
     final fixedNeeds = [
@@ -104,12 +105,13 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> with SavesOnce {
       key: _form,
       child: SheetBody(
         title: texts.budgetSet,
+        problem: saveError,
         button: MainButton(
           texts.save,
           onPressed: isSaving
               ? null
               : () {
-                  if (_form.currentState!.validate()) {
+                  if (isComplete(_form)) {
                     saveOnce(() => _save(data));
                   }
                 },
@@ -184,7 +186,6 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> with SavesOnce {
           Balanced(
             child: Text(texts.budgetSavingsNote, style: styles.rowDetail),
           ),
-          saveError,
         ],
       ),
     );

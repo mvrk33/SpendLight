@@ -372,10 +372,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             SettingRow(
               icon: AppIcon.cash,
               title: texts.currency,
+              // Said here too, for those who never open the list.
+              details: texts.currencyLocked,
               value: format.currency,
               onTap: () => pickCurrency(
                 context,
                 title: texts.currency,
+                hint: texts.currencyLocked,
                 chosen: format.currency,
                 onChosen: _useCurrency,
               ),

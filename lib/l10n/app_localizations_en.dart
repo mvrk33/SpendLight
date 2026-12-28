@@ -80,6 +80,13 @@ class TextsEn extends Texts {
   String get tryAgain => 'Try again';
 
   @override
+  String get readFailedTitle => 'That could not be opened';
+
+  @override
+  String get readFailedBody =>
+      'Your data is still there. Try again, or close the app and open it once more.';
+
+  @override
   String get working => 'Working';
 
   @override
@@ -566,6 +573,11 @@ class TextsEn extends Texts {
   @override
   String billsAlready(String month) {
     return 'Already in $month';
+  }
+
+  @override
+  String billsNew(String month) {
+    return 'New in $month';
   }
 
   @override

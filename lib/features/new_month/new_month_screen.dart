@@ -68,6 +68,9 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
   /// What was ticked under "You also paid".
   final _alsoPaid = <String, MonthlyExpense>{};
 
+  /// Unticked bills of those that were typed here.
+  final _skippedTyped = <NewBill>{};
+
   /// `carry`, `fresh` or the ID of a goal. Null until chosen. Leaving it open
   /// is allowed: nothing is carried then.
   String? _carry;
@@ -140,17 +143,18 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     }
   }
 
-  void _edit(CopyRow row, MoneyFormat format) => showAmountSheet(
+  void _edit(
+    String name,
+    int amount,
+    MoneyFormat format,
+    ValueChanged<int> onSave,
+  ) => showAmountSheet(
     context,
-    name: row.source.name,
-    amount: _amountOf(row),
+    name: name,
+    amount: amount,
     format: format,
     onSave: (amount) {
-      if (!mounted) return;
-      setState(() {
-        _amounts[row.source.seriesId] = amount;
-        _better.remove(row.source.seriesId);
-      });
+      if (mounted) setState(() => onSave(amount));
     },
   );
 
@@ -207,6 +211,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     final calendar = ref.watch(calendarProvider).value;
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
+    final typed = ref.watch(typedBillsProvider);
     final month = shortMonthName(context, _period);
     final title = texts.newMonthTitle(month);
     if (data == null || calendar == null) {
@@ -255,7 +260,13 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     ];
     final copying = (from: from, to: data.period);
     final payments = ref.watch(billPaymentsProvider(copying)).value;
+    final typedOn = [
+      for (final bill in typed)
+        if (!_skippedTyped.contains(bill)) bill,
+    ];
+    final typedNames = {for (final bill in typedOn) noteKey(bill.name)};
     final names = {
+      ...typedNames,
       for (final item in data.fixed) noteKey(item.name),
       for (final source in sources) noteKey(source.name),
     };
@@ -263,11 +274,12 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     // is a bill in one of the lists, or it would count twice.
     final alsoPaid = {
       for (final expense in ref.watch(alsoPaidProvider(copying)))
-        expense.key: expense,
+        if (!typedNames.contains(noteKey(expense.label))) expense.key: expense,
       for (final MapEntry(:key, value: expense) in _alsoPaid.entries)
         if (!names.contains(noteKey(expense.label))) key: expense,
     };
     final newBills = [
+      ...typedOn,
       for (final expense in alsoPaid.values)
         if (_alsoPaid.containsKey(expense.key))
           expense.billIn(data.period, calendar),
@@ -509,6 +521,33 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                   ),
                 ),
               ),
+            if (typed.isNotEmpty)
+              _section(
+                header: SectionHeader(title: texts.billsNew(month)),
+                rows: [
+                  for (final bill in typed)
+                    BillRow(
+                      key: ObjectKey(bill),
+                      name: bill.name,
+                      details: _dates(bill.dueDates),
+                      icon: _iconOf(data, bill.name, bill.categoryId),
+                      tint: _tintOf(data, bill.categoryId),
+                      amount: format(bill.planned),
+                      isOn: !_skippedTyped.contains(bill),
+                      onChanged: (isOn) => setState(
+                        () => isOn
+                            ? _skippedTyped.remove(bill)
+                            : _skippedTyped.add(bill),
+                      ),
+                      onEdit: () => _edit(
+                        bill.name,
+                        bill.planned,
+                        format,
+                        (amount) => bill.planned = amount,
+                      ),
+                    ),
+                ],
+              ),
             if (alsoPaid.isNotEmpty)
               _section(
                 header: SectionHeader(title: texts.alsoPaid),
@@ -539,7 +578,9 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                   LinkButton(
                     texts.addBill,
                     icon: AppIcon.plus,
-                    onPressed: () => context.push('/bills/new'),
+                    onPressed: () => context.push(
+                      data.needsSetup ? '/bills/new?later' : '/bills/new',
+                    ),
                   ),
                   if (hasOffers)
                     LinkButton(
@@ -610,20 +651,25 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     return BillRow(
       key: ValueKey(id),
       name: row.source.name,
-      details: [
-        for (final date in row.dueDates)
-          if (date != null) shortDate(context, date),
-      ].join(', '),
+      details: _dates(row.dueDates),
       icon: _iconOf(data, row.source.name, row.source.categoryId),
       tint: _tintOf(data, row.source.categoryId),
       amount: format(_amountOf(row)),
       isOn: isOn,
       onChanged: (isOn) =>
           setState(() => isOn ? _skipped.remove(id) : _skipped.add(id)),
-      onEdit: () => _edit(row, format),
+      onEdit: () => _edit(row.source.name, _amountOf(row), format, (amount) {
+        _amounts[id] = amount;
+        _better.remove(id);
+      }),
       offer: isOn ? offer : null,
     );
   }
+
+  String _dates(List<Day?> dates) => [
+    for (final date in dates)
+      if (date != null) shortDate(context, date),
+  ].join(', ');
 
   AppIcon _iconOf(MonthData data, String name, String categoryId) {
     final category = data.categories[categoryId];

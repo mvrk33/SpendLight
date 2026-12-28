@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
@@ -7,10 +10,12 @@ import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/features/insights/category_month_sheet.dart';
 import 'package:spendlight/features/insights/insights_screen.dart';
 import 'package:spendlight/ui/charts/day_by_day.dart';
 import 'package:spendlight/ui/charts/money_blocks.dart';
 import 'package:spendlight/ui/charts/six_months.dart';
+import 'package:spendlight/ui/list_row.dart';
 
 import 'pump_app.dart';
 
@@ -164,6 +169,28 @@ void main() {
     expect(find.text('Nothing entered for March 2027.'), findsOneWidget);
     expect(find.byType(MoneyBlocks), findsNothing);
     expect(find.byType(SixMonths), findsOneWidget);
+  });
+
+  testWidgets('a category with very many expenses shows the first ones', (
+    tester,
+  ) async {
+    for (var i = 0; i < 40; i++) {
+      await spend(100 + i, april.start.addDays(i % 12), 'other');
+    }
+    await open(tester);
+    unawaited(
+      GoRouter.of(tester.element(find.byType(InsightsScreen)))
+          .push('/insights/category/builtin-other'),
+    );
+    await tester.pumpAndSettle();
+    final rows = find.descendant(
+      of: find.byType(CategoryMonthSheet),
+      matching: find.byType(ListRow),
+    );
+    expect(rows, findsNWidgets(20));
+    await reachAndTap(tester, find.text('Show all 40'));
+    expect(rows, findsNWidgets(40));
+    expect(find.text('Show all 40'), findsNothing);
   });
 
   testWidgets('a category says when its bills are due', (tester) async {

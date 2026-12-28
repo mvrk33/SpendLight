@@ -15,6 +15,7 @@ import '../../state/providers.dart';
 import '../../state/suggestion_texts.dart';
 import '../../ui/buttons.dart';
 import '../../ui/dates.dart';
+import '../../ui/empty_state.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
 import '../../ui/lamp.dart';
@@ -55,7 +56,9 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
     final format = ref.watch(moneyFormatProvider);
 
     if (month.value case final data?) _last = data;
-    if (month.hasError) _last = null;
+    // What was read before is still right enough. Another month is not.
+    if (month.hasError && _last?.period.id != period.id) _last = null;
+    final hasFailed = month.hasError && _last == null;
     // Without the layout, parts would jump into place a moment later.
     final data = layout == null ? null : _last;
     final summary = data?.summary(today);
@@ -95,7 +98,9 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
         folded: hasAmounts
             ? FoldedLamp(summary: summary!, format: format)
             : null,
-        hero: data == null
+        hero: hasFailed
+            ? null
+            : data == null
             // As high as usual, so that nothing jumps.
             ? const SizedBox(height: 276)
             : IgnorePointer(
@@ -113,6 +118,12 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
               ),
         overlapping: suggestion,
         slivers: [
+          if (hasFailed)
+            SliverToBoxAdapter(
+              child: ReadFailed(
+                onRetry: () => ref.invalidate(monthDataProvider(period)),
+              ),
+            ),
           if (data != null)
             SliverIgnorePointer(
               ignoring: isOld,

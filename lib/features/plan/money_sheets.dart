@@ -95,7 +95,10 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
     final left = data.summary(_today).left;
     if (!_isFilled) {
       _isFilled = true;
-      final fill = widget.goalId == null
+      // Nobody typed this amount, so it stays as hidden as on the page behind.
+      final fill = format.isHidden
+          ? 0
+          : widget.goalId == null
           // Just enough to be back within the plan, if the goal has it.
           ? min(-left, view.balance)
           : _isTaking
@@ -118,6 +121,7 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
       key: _form,
       child: SheetBody(
         title: _isTaking ? texts.goalTakeOut : texts.goalSetAside,
+        problem: saveError,
         button: MainButton(
           switch ((_isTaking, amount > 0)) {
             (true, true) => texts.takeOutAmount(format(amount)),
@@ -129,7 +133,7 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
           onPressed: isSaving
               ? null
               : () {
-                  if (_form.currentState!.validate()) {
+                  if (isComplete(_form)) {
                     saveOnce(() => _save(view.goal.id));
                   }
                 },
@@ -167,7 +171,6 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
             onChanged: (_) => setState(() {}),
           ),
           if (data.salary != null) _LeftAfter(after, format: format),
-          saveError,
         ],
       ),
     );
@@ -310,13 +313,14 @@ class _SetAsideSheetState extends ConsumerState<SetAsideSheet> with SavesOnce {
       key: _form,
       child: SheetBody(
         title: texts.setAsideTitle,
+        problem: saveError,
         button: MainButton(
           texts.setAsideAmount(format(total)),
           kind: MainButtonKind.setAside,
           onPressed: isSaving || total <= 0
               ? null
               : () {
-                  if (_form.currentState!.validate()) saveOnce(_save);
+                  if (isComplete(_form)) saveOnce(_save);
                 },
         ),
         children: [
@@ -335,7 +339,6 @@ class _SetAsideSheetState extends ConsumerState<SetAsideSheet> with SavesOnce {
               style: TextStyles.of(context).rowDetail,
             ),
           ),
-          saveError,
         ],
       ),
     );
@@ -478,7 +481,7 @@ class _EndGoalSheetState extends ConsumerState<EndGoalSheet> with SavesOnce {
             ),
           ],
         ),
-        saveError,
+        ?saveError,
       ],
     );
   }

@@ -7,6 +7,7 @@ import 'dart:math';
 
 import 'calendar.dart';
 import 'copy_plan.dart';
+import 'models.dart';
 import 'note_key.dart';
 import 'spending_history.dart';
 
@@ -103,15 +104,44 @@ int? _yearBefore(List<BillPayment> paid, Period to) {
 typedef KnownBill = ({String name, String? categoryId, int amount});
 
 /// A fixed expense that is about to be added to one month.
-typedef NewBill = ({
-  String name,
-  String categoryId,
-  int planned,
-  int? dueDay,
+final class NewBill {
+  NewBill(
+    Period period, {
+    required MonthCalendar calendar,
+    required this.name,
+    required this.categoryId,
+    required this.planned,
+    this.dueDay,
+    this.lastDay,
+    this.reminder = BillReminder.toPay,
+    this.isTyped = false,
+  }) : dueDates = paymentsIn(
+         period,
+         calendar: calendar,
+         dueDay: dueDay,
+         lastDay: lastDay,
+       ) {
+    // A month cut short by a new start day can have no such date. What was
+    // chosen must be there all the same.
+    if (dueDates.isEmpty) dueDates.add(null);
+  }
+
+  final String name;
+  final String categoryId;
+
+  /// Can still be changed until the bill is added.
+  int planned;
+  final int? dueDay;
+  final Day? lastDay;
+  final BillReminder reminder;
+
+  /// Whether somebody wrote it down. It is then wanted beside another bill of
+  /// the same name too.
+  final bool isTyped;
 
   /// One payment for each, as in [CopyRow.dueDates].
-  List<Day?> dueDates,
-});
+  final List<Day?> dueDates;
+}
 
 /// Something the user adds by hand once every month.
 final class MonthlyExpense {
@@ -141,18 +171,14 @@ final class MonthlyExpense {
   final PastExpense latest;
 
   /// The bill it becomes in [period].
-  NewBill billIn(Period period, MonthCalendar calendar) {
-    final dates = paymentsIn(period, calendar: calendar, dueDay: dueDay);
-    return (
-      name: label,
-      categoryId: categoryId,
-      planned: amount,
-      dueDay: dueDay,
-      // A month cut short by a new start day can have no such date. What was
-      // ticked must be there all the same.
-      dueDates: dates.isEmpty ? const [null] : dates,
-    );
-  }
+  NewBill billIn(Period period, MonthCalendar calendar) => NewBill(
+    period,
+    calendar: calendar,
+    name: label,
+    categoryId: categoryId,
+    planned: amount,
+    dueDay: dueDay,
+  );
 }
 
 const _months = 3;

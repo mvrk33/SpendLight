@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
@@ -9,8 +10,10 @@ import 'package:spendlight/data/security/steady_clock.dart';
 import 'package:spendlight/data/security/device_auth.dart';
 import 'package:spendlight/data/security/key_vault.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
+import 'package:spendlight/features/plan/goal_sheet.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/lamp_page.dart';
 import 'package:spendlight/ui/nav_bar.dart';
@@ -572,5 +575,62 @@ void main() {
     returnToApp(tester);
     await tester.pumpAndSettle();
     expect(find.byType(NavBar), findsNothing);
+  });
+
+  testWidgets('a cost to save for is there again, and not kept meanwhile', (
+    tester,
+  ) async {
+    await LedgerStore(db).addEntry(
+      amount: 1420000,
+      day: Day(2026, 5, 31),
+      calendar: calendar,
+      categoryId: 'builtin-transport',
+      note: 'Car insurance',
+    );
+    await setLock(delay: Duration.zero);
+    await open(tester);
+    await typePin(tester, pin);
+    await tester.tap(find.text('Plan'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Save for it'));
+    final router = GoRouter.of(tester.element(find.byType(GoalSheet)));
+    void expectFilledIn() {
+      expect(find.text('Car insurance'), findsOneWidget);
+      expect(find.text('14,200'), findsOneWidget);
+      expect(find.text('Every year'), findsOneWidget);
+    }
+
+    expectFilledIn();
+    leaveApp(tester);
+    await tester.pump();
+    returnToApp(tester);
+    await tester.pumpAndSettle();
+    expectNothingShown();
+    final pages = router.routerDelegate.currentConfiguration;
+    expect(pages.matches.last, isA<ImperativeRouteMatch>());
+    expect((pages.matches.last as ImperativeRouteMatch).matches.extra, isNull);
+    expect(pages.matches.last.matchedLocation, isNot(contains('Car')));
+
+    await typePin(tester, pin);
+    expectFilledIn();
+    await reachAndTap(tester, find.text('Save'));
+    // Saving it has answered the question.
+    final choices = await SettingsStore(db).suggestions();
+    expect(choices.no, isNotEmpty);
+  });
+
+  testWidgets('a message that comes while it is locked is seen', (
+    tester,
+  ) async {
+    await setLock();
+    await open(tester);
+    expectNothingShown();
+    final messenger = ScaffoldMessenger.of(
+      tester.element(find.byType(LockScreen)),
+    );
+    final texts = Texts.of(tester.element(find.byType(LockScreen)));
+    messenger.showSnackBar(SnackBar(content: Text(texts.importBrokenOff)));
+    await tester.pumpAndSettle();
+    expect(find.text(texts.importBrokenOff).hitTestable(), findsOneWidget);
   });
 }

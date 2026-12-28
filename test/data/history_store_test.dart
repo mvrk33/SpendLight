@@ -117,6 +117,35 @@ void main() {
     expect(store.lastRead, isEmpty);
   });
 
+  test('a time in the future does not hide later changes', () async {
+    await addMonth(0, entries: 3);
+    // Entered while the clock of the phone was a day ahead.
+    await db.customStatement(
+      "UPDATE entries SET updated_at = 9000 WHERE id = '2027-04-0'",
+    );
+    await store.load();
+    await db.customStatement(
+      "UPDATE entries SET amount = 7, updated_at = 20 WHERE id = '2027-04-1'",
+    );
+    final history = await store.load();
+    expect(store.lastRead, {'2027-04'});
+    expect(history.newestFirst.where((e) => e.amount == 7), hasLength(1));
+  });
+
+  test('a single payment is found with its day, while it counts', () async {
+    await addMonth(0, entries: 2);
+    await db.customStatement(
+      "UPDATE entries SET deleted_at = 5 WHERE id = '2027-04-1'",
+    );
+    final payment = (await store.payment('2027-04-0'))!;
+    expect(
+      (payment.name, payment.amount, payment.day),
+      ('Note 0x', 5, Day(2027, 4, 1)),
+    );
+    expect(await store.payment('2027-04-1'), isNull);
+    expect(await store.payment('nothing'), isNull);
+  });
+
   group('a year ago', () {
     final today = Day(2027, 4, 12);
 

@@ -148,8 +148,14 @@ void main() {
   });
 
   test('comes again counted from the day it was paid', () {
-    YearlyCost paid(Day day) =>
-        YearlyCost(about: '', name: '', amount: 1, paidOn: day, years: 0);
+    YearlyCost paid(Day day) => YearlyCost(
+      id: '',
+      about: '',
+      name: '',
+      amount: 1,
+      paidOn: day,
+      years: 0,
+    );
     final august = paid(Day(2026, 8, 31));
     final then = Day(2026, 9, 2);
     expect(august.next(then), Day(2027, 8, 31));
@@ -337,6 +343,7 @@ void main() {
         final window = yearAgoWindow(now);
         for (final day in [window.start, window.lastDay]) {
           final cost = YearlyCost(
+            id: 'id',
             about: '',
             name: '',
             amount: 1,

@@ -359,13 +359,49 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(find.text('Netflix'), findsOneWidget);
-      expect(find.text('Already in April'), findsOneWidget);
+      expect(find.text('New in April'), findsOneWidget);
       expect(inLamp('₹40,500'), findsOneWidget);
+      // Its amount can be changed like the others, and it can be left out.
+      await reachAndTap(tester, find.text('₹500'));
+      await tester.enterText(find.byType(TextFormField), '700');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(inLamp('₹40,300'), findsOneWidget);
+      await reachAndTap(tester, find.text('Netflix'));
+      expect(inLamp('₹41,000'), findsOneWidget);
+      await reachAndTap(tester, find.text('Netflix'));
       await tester.tap(find.text('Start April'));
       await tester.pumpAndSettle();
       final data = await store.month(april, calendar);
       expect(data.isSetUp, isTrue);
       expect(data.fixed, hasLength(3));
+      expect(
+        data.fixed.singleWhere((item) => item.name == 'Netflix').planned,
+        70000,
+      );
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect((await store.month(april, calendar)).fixed, isEmpty);
+    });
+
+    testWidgets('going back after adding a bill still asks for the others', (
+      tester,
+    ) async {
+      await openSetUp(tester);
+      await reachAndTap(tester, find.text('Add a bill'));
+      await tester.enterText(find.byType(TextFormField).first, 'Gym');
+      await tester.enterText(find.byType(TextFormField).at(1), '1000');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Gym'), findsWidgets);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Set up April'), findsOneWidget);
+      expect((await store.month(april, calendar)).fixed, isEmpty);
+      // It was not kept for the next time either.
+      await tester.tap(find.text('Set up April'));
+      await tester.pumpAndSettle();
+      expect(find.text('New in April'), findsNothing);
     });
 
     testWidgets('a month with its own bills begins without copying any', (
