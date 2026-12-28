@@ -353,6 +353,17 @@ class Household {
     }, period: april);
   }
 
+  /// Everything at once: a loan, bills of every rhythm, friends who owe
+  /// something, and a festival that a goal pays for.
+  Future<String> liveWithEverything() async {
+    await liveBefore();
+    await live();
+    await addLoans();
+    await addSeldomBills();
+    await shareWithFriends();
+    return planDiwali();
+  }
+
   /// A festival in a week, half of it paid, with the one before it.
   Future<String> planDiwali() async {
     Future<String> plan(

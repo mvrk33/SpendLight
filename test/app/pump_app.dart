@@ -481,6 +481,11 @@ Future<void> reachAndTap(WidgetTester tester, Finder finder) async {
       await tester.pumpAndSettle();
     }
   }
+  // In a row that scrolls to the side.
+  if (!isInSight()) {
+    await tester.ensureVisible(finder.last);
+    await tester.pumpAndSettle();
+  }
   await tester.tap(finder.hitTestable().last);
   await tester.pumpAndSettle();
 }

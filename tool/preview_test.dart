@@ -286,6 +286,52 @@ void main() {
     await stage.shoot('activity');
   }, looks: Look.all);
 
+  // Everything that can be on a page at the same time.
+  scene('together', (stage) async {
+    final home = Household();
+    final diwali = await home.liveWithEverything();
+    await stage.open(home.db);
+    await stage.shoot('month');
+    for (final part in ['month-bills', 'month-more']) {
+      if (await stage.scroll(420)) await stage.shoot(part);
+    }
+    await stage.shootEnd('month-end');
+    await stage.go('/breakdown');
+    await stage.shoot('breakdown');
+    await stage.back();
+    await stage.go('/bills');
+    await stage.shoot('bills');
+    await stage.shootEnd('bills-end');
+    await stage.back();
+
+    final gifts = (await home.occasions.one(diwali))!.costs[2];
+    await stage.go('/entry/new?occasion=$diwali&cost=${gifts.id}');
+    await stage.typeAmount('1200');
+    await stage.shoot('add-goal');
+    await stage.tapIcon('Split a bill');
+    await stage.tap('Anu');
+    await stage.tap('Ravi');
+    await stage.closeKeyboard();
+    await stage.tap('Done');
+    await stage.shoot('add-all');
+    await stage.write('Dinner with');
+    await stage.shoot('add-note');
+    await stage.write('Dinner with friends');
+    await stage.closeKeyboard();
+    await stage.shoot('add-hint');
+    await stage.shootEnd('add-end');
+    await stage.back();
+    final dinner = (await home.ledger.month(
+      home.april,
+      home.calendar,
+    )).entries.firstWhere((entry) => entry.note == 'Dinner');
+    await home.occasions.place([dinner.id], (id: diwali, costId: gifts.id));
+    await SettingsStore(home.db).setEntryDraft(null);
+    await stage.go('/entry/${dinner.id}');
+    await stage.shoot('edit');
+    await stage.shootEnd('edit-end');
+  }, looks: Look.all);
+
   scene('month-usual', (stage) async {
     final home = Household();
     await home.liveBefore();

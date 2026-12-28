@@ -19,6 +19,7 @@ class OccasionChoice extends ConsumerWidget {
     required this.isNew,
     required this.onChanged,
     this.padding = EdgeInsets.zero,
+    this.isInRow = false,
     super.key,
   });
 
@@ -30,6 +31,9 @@ class OccasionChoice extends ConsumerWidget {
 
   /// Around the choice, and gone together with it.
   final EdgeInsets padding;
+
+  /// Whether it stands beside others, rather than on a line of its own.
+  final bool isInRow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,6 +69,7 @@ class OccasionChoice extends ConsumerWidget {
       padding: padding,
       child: Align(
         alignment: AlignmentDirectional.centerStart,
+        widthFactor: isInRow ? 1 : null,
         child: ChoiceChip(
           avatar: LineIcon(
             occasionIcon((view ?? only ?? offered.first).row.kind),

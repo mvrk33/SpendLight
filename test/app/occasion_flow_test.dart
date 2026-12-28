@@ -251,7 +251,7 @@ void main() {
     final before = await left();
     await tapText(tester, 'Add expense');
     await typeAmount(tester, '1500');
-    expect(find.text('Paid from Diwali'), findsOneWidget);
+    expect(find.text('Paid from Diwali: ₹1,000'), findsOneWidget);
     await tapText(tester, 'Shopping');
     expect((await view(id)).sum.spent, 150000);
     expect(await left(), before - 50000);

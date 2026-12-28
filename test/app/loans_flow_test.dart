@@ -8,8 +8,10 @@ import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/loan_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
+import 'package:spendlight/domain/bill_rhythm.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/copy_plan.dart';
+import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/features/loans/loan_sheet.dart';
 import 'package:spendlight/ui/big_amount.dart';
 import 'package:spendlight/ui/day_field.dart';
@@ -160,6 +162,59 @@ void main() {
     expect((await ledger.month(april, calendar)).fixed, hasLength(1));
     await reachAndTap(tester, find.text('Pays Car loan'));
     expect(find.text('Still owed, about'), findsOneWidget);
+  });
+
+  testWidgets('the bill of a loan comes every month, and nothing else', (
+    tester,
+  ) async {
+    final item = await bill();
+    await loan(item: item);
+    await open(tester, '/bills/item/$item');
+    const why = 'This bill pays a loan, so it comes every month.';
+    expect(find.text(why), findsOneWidget);
+    await reachAndTap(tester, find.text('How often'));
+    expect(find.text('Every week'), findsNothing);
+  });
+
+  testWidgets('a bill that is not monthly is offered no loan', (tester) async {
+    final fees = await ledger.addFixed(
+      period: april,
+      calendar: calendar,
+      name: 'Gold loan',
+      planned: 700000,
+      categoryId: 'builtin-loans',
+      rhythm: BillRhythm(BillRepeat.month, 3, Day(2027, 4, 15), dueDay: 15),
+    );
+    await open(tester, '/bills/item/$fees');
+    expect(find.text('See when this loan ends'), findsNothing);
+    expect(find.text('Every 3 months'), findsOneWidget);
+  });
+
+  testWidgets('keeping an EMI as spending says what it does to the loan', (
+    tester,
+  ) async {
+    final item = await bill();
+    await ledger.markPaid(item);
+    await open(tester, '/bills/item/$item');
+    await reachAndTap(tester, find.text('Delete'));
+    expect(find.textContaining('no longer counts for the loan'), findsNothing);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    final id = await loan(item: item);
+    await tester.pumpAndSettle();
+    expect((await loans.one(id))!.balance, 29600000);
+    await reachAndTap(tester, find.text('Delete'));
+    expect(
+      find.textContaining('no longer counts for the loan Car loan'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Keep as spending'));
+    await tester.pumpAndSettle();
+    expect((await loans.one(id))!.balance, 30000000);
+    final data = await ledger.month(april, calendar);
+    expect(data.fixed, isEmpty);
+    expect(data.entries.single.loanId, null);
   });
 
   testWidgets('does not make a bill in a month that is not set up', (
