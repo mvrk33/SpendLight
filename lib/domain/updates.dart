@@ -4,9 +4,6 @@ library;
 
 import 'about.dart';
 
-/// Only as long as Spendlight itself is published as a pre-release.
-const takesPreReleases = true;
-
 /// The name of the real app at Android. The copy for checks ends in `.check`.
 const appPackage = 'io.github.mvrk33.spendlight';
 
@@ -260,7 +257,7 @@ typedef NewestUpdate = ({UpdateRelease? release, AppVersion? passedOver});
 
 /// The highest version above [running] that this phone can use. [releases] is
 /// GitHub's answer, of which nothing is taken for granted. What is odd in it is
-/// left out. Throws a [FormatException] when it is no list at all.
+/// left out, and so is a pre-release: it is only for those who fetch it. Throws a [FormatException] when it is no list at all.
 NewestUpdate newestUpdate(
   Object? releases, {
   required AppVersion running,
@@ -272,7 +269,7 @@ NewestUpdate newestUpdate(
   AppVersion? passedOver;
   for (final release in releases) {
     if (release is! Map || release['draft'] == true) continue;
-    if (release['prerelease'] == true && !takesPreReleases) continue;
+    if (release['prerelease'] == true) continue;
     final tag = release['tag_name'];
     if (tag is! String || !tag.startsWith('v')) continue;
     final version = AppVersion.tryParse(tag.substring(1));

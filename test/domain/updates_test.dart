@@ -238,6 +238,16 @@ void main() {
       );
     });
 
+    test('is never a pre-release', () {
+      final trial = releaseJson(
+        '1.3.0',
+        change: (release) => release['prerelease'] = true,
+      );
+      expect(newest([trial]), (release: null, passedOver: null));
+      final result = newest([trial, releaseJson('1.2.0')]);
+      expect('${result.release!.version}', '1.2.0');
+    });
+
     test('says when there is none for this phone', () {
       final releases = [
         releaseJson('1.3.0', kinds: ['arm64']),

@@ -27,7 +27,7 @@ Map<String, Object?> releaseJson(
   final release = <String, Object?>{
     'tag_name': 'v$version',
     'draft': false,
-    'prerelease': true,
+    'prerelease': false,
     'body': '## New in $version\r\n- One thing',
     'assets': [
       for (final name in [

@@ -114,9 +114,9 @@ gh release create updates --prerelease --latest=false --target <commit of v1.0.0
 Apart from that list, never replace a file of a published release. Publish a higher version instead. To
 take a bad one back, turn it into a draft again and bring the list up to date.
 
-1.3.0 was the first full release. Apps up to that version take pre-releases as
-well, and full releases always. Set `takesPreReleases` in `lib/domain/updates.dart` to
-false in the next one, so that a pre-release reaches only those who fetch it.
+1.3.0 was the first full release. Apps up to that version offer pre-releases as
+well. Later ones offer only full releases, so there a pre-release reaches only
+those who fetch it.
 
 ## Google sign-in
 
