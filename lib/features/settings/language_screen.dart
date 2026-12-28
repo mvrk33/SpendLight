@@ -5,7 +5,6 @@ import '../../domain/about.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/device.dart';
 import '../../state/language.dart';
-import '../../state/providers.dart';
 import '../../ui/balanced_text.dart';
 import '../../ui/cards.dart';
 import '../../ui/hero_page.dart';
@@ -27,9 +26,9 @@ class LanguageScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
-    final chosen = ref.watch(chosenLanguageProvider).value;
+    final spoken = ref.watch(appLocaleProvider).languageCode;
 
-    Future<void> choose(String? language) async {
+    Future<void> choose(String language) async {
       final messenger = ScaffoldMessenger.of(context);
       try {
         await ref.read(chosenLanguageProvider.notifier).choose(language);
@@ -79,25 +78,11 @@ class LanguageScreen extends ConsumerWidget {
             GroupedList(
               lineStart: GroupedList.settingLine,
               children: [
-                ChoiceRow(
-                  name: texts.languageOfPhone,
-                  details:
-                      languageNames[appLocale(
-                        chosen: null,
-                        phone: withoutChosen(
-                          chosen,
-                          ref.watch(phoneLocalesProvider),
-                        ),
-                        country: null,
-                      ).languageCode],
-                  isChosen: chosen == null,
-                  onTap: () => choose(null),
-                ),
                 for (final language in spokenLanguages)
                   ChoiceRow(
                     name: languageNames[language]!,
                     language: language,
-                    isChosen: chosen == language,
+                    isChosen: language == spoken,
                     onTap: () => choose(language),
                   ),
               ],

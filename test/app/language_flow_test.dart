@@ -7,6 +7,7 @@ import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/reminder_plan.dart';
+import 'package:spendlight/features/settings/choice.dart';
 import 'package:spendlight/ui/languages.dart';
 import 'package:spendlight/ui/list_row.dart';
 import 'package:spendlight/ui/text_styles.dart';
@@ -91,35 +92,38 @@ void main() {
     await tester.tap(find.byTooltip('सेटिंग'));
     await tester.pumpAndSettle();
     await tapText(tester, 'भाषा');
-    await tapText(tester, 'फ़ोन की भाषा');
-    expect(language.chosen, isNull);
-    expect(find.text('Same as the phone'), findsOneWidget);
+    await tapText(tester, 'English');
+    expect(language.chosen, 'en');
+    expect(find.text('Language'), findsOneWidget);
   });
 
-  testWidgets('the app speaks the language of the phone', (tester) async {
-    await open(tester, locale: const Locale('hi', 'IN'));
-    expect(find.text('अप्रैल 2027'), findsOneWidget);
-    expect(find.text('योजना'), findsOneWidget);
-  });
-
-  testWidgets('English can be chosen on a phone in Hindi', (tester) async {
-    language.chosen = 'en';
-    await open(tester, locale: const Locale('hi', 'IN'));
-    expect(find.text('April 2027'), findsOneWidget);
-    expect(find.text('Plan'), findsOneWidget);
-  });
-
-  testWidgets('the page tells the language of the phone, not the chosen one', (
+  testWidgets('the app speaks English, also on a phone in Hindi', (
     tester,
   ) async {
-    language.chosen = 'hi';
-    // Android 13 puts the chosen one in front.
-    await open(tester, phoneLocales: const [Locale('hi'), Locale('en', 'IN')]);
-    await tester.tap(find.byTooltip('सेटिंग'));
+    await open(
+      tester,
+      locale: const Locale('hi', 'IN'),
+      phoneLocales: const [Locale('hi', 'IN'), Locale('en', 'IN')],
+    );
+    expect(find.text('April 2027'), findsOneWidget);
+    expect(find.text('Plan'), findsOneWidget);
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    await tapText(tester, 'भाषा');
-    expect(find.text('English'), findsNWidgets(2));
-    expect(find.text('हिन्दी'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Language'), 100);
+    final row = tester.widget<SettingRow>(
+      find.ancestor(
+        of: find.text('Language'),
+        matching: find.byType(SettingRow),
+      ),
+    );
+    expect(row.value, 'English');
+    await tapText(tester, 'Language');
+    // Nothing was chosen, and the page shows what that means.
+    final english = tester.widget<ChoiceRow>(
+      find.ancestor(of: find.text('English'), matching: find.byType(ChoiceRow)),
+    );
+    expect(english.isChosen, isTrue);
+    expect(language.chosen, isNull);
   });
 
   testWidgets('the lock speaks it before anything is open', (tester) async {

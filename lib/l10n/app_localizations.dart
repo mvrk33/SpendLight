@@ -5722,12 +5722,6 @@ abstract class Texts {
   /// **'Language'**
   String get language;
 
-  /// No description provided for @languageOfPhone.
-  ///
-  /// In en, this message translates to:
-  /// **'Same as the phone'**
-  String get languageOfPhone;
-
   /// No description provided for @languageIntro.
   ///
   /// In en, this message translates to:

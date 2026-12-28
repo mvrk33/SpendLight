@@ -11,7 +11,6 @@ import '../../domain/suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/cloud.dart';
 import '../../state/home_widget.dart';
-import '../../state/language.dart';
 import '../../state/layout.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
@@ -139,9 +138,7 @@ class SettingsScreen extends ConsumerWidget {
               SettingRow(
                 icon: AppIcon.globe,
                 title: texts.language,
-                value: ref.watch(chosenLanguageProvider).value == null
-                    ? texts.themeSystem
-                    : languageNames[texts.localeName],
+                value: languageNames[texts.localeName],
                 onTap: () => context.push('/settings/language'),
               ),
               SettingRow(

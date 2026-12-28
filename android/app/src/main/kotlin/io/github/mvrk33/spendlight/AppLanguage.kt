@@ -6,7 +6,7 @@ import android.os.Build
 import android.os.LocaleList
 
 /**
- * The language that was chosen for this app, or null for that of the phone.
+ * The language that was chosen for this app, or null when none was. The app then speaks English.
  *
  * Since version 13 Android has a setting for this itself, and that one counts.
  * Older versions get a small file. It has to be known while the database is

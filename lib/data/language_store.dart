@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-/// The language that was chosen for this app, or null for that of the phone.
+/// The language that was chosen for this app, or null when none was.
 ///
 /// The phone keeps it, outside the database, because the lock screen has to
 /// speak it too. Where Android or iOS has a setting for the language of each

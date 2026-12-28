@@ -170,42 +170,24 @@ void main() {
   });
 
   group('the language of the app', () {
-    Locale of(List<Locale> phone, {String? chosen, String? country = 'IN'}) =>
-        appLocale(chosen: chosen, phone: phone, country: country);
+    Locale of(String? chosen, {String? country = 'IN'}) =>
+        appLocale(chosen: chosen, country: country);
     const english = Locale('en', 'IN');
     const hindi = Locale('hi', 'IN');
 
-    test('is that of the phone', () {
-      expect(of(const [english]), english);
-      expect(of(const [hindi, english]), hindi);
-      expect(of(const [Locale('hi')]), hindi);
-      // Not spoken yet, so the next one the user reads.
-      expect(of(const [Locale('ta', 'IN'), hindi, english]), hindi);
-      expect(of(const [Locale('fr', 'FR')], country: 'FR'), english);
-      expect(of(const []), english);
+    test('is English until one is chosen', () {
+      expect(of(null), english);
+      expect(of(null, country: 'US'), const Locale('en', 'US'));
+      expect(of(null, country: null), english);
+      // From a newer version of the app.
+      expect(of('xx'), english);
     });
 
     test('is the chosen one, with the region of the phone', () {
-      expect(of(const [english], chosen: 'hi'), hindi);
-      expect(of(const [hindi], chosen: 'en'), english);
-      const states = Locale('en', 'US');
-      expect(of(const [states], chosen: 'en', country: 'US'), states);
-      expect(of(const [states], chosen: 'hi', country: 'US'), hindi);
-      // From a newer version of the app.
-      expect(of(const [hindi], chosen: 'xx'), hindi);
+      expect(of('hi'), hindi);
+      expect(of('en', country: 'US'), const Locale('en', 'US'));
+      expect(of('hi', country: 'US'), hindi);
     });
-  });
-
-  test('the language of the phone is not the one chosen for the app', () {
-    const english = Locale('en', 'IN');
-    const hindi = Locale('hi', 'IN');
-    // As Android 13 tells them.
-    expect(withoutChosen('hi', const [Locale('hi'), english]), [english]);
-    expect(withoutChosen('hi', const [Locale('hi'), hindi]), [hindi]);
-    // As older ones do.
-    expect(withoutChosen('hi', const [hindi, english]), [hindi, english]);
-    expect(withoutChosen(null, const [Locale('hi')]), [const Locale('hi')]);
-    expect(withoutChosen('hi', const []), isEmpty);
   });
 
   test('no language brings digits of its own', () async {

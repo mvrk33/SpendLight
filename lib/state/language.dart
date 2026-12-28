@@ -11,7 +11,7 @@ final languageStoreProvider = Provider<LanguageStore>(
   (ref) => const PlatformLanguageStore(),
 );
 
-/// Null for the language of the phone. Known before the database is open.
+/// Null until one was chosen, which means English. Known before the database is open.
 final chosenLanguageProvider = AsyncNotifierProvider<ChosenLanguage, String?>(
   ChosenLanguage.new,
 );
@@ -43,7 +43,6 @@ class ChosenLanguage extends AsyncNotifier<String?> {
 final appLocaleProvider = Provider<Locale>(
   (ref) => appLocale(
     chosen: ref.watch(chosenLanguageProvider).value,
-    phone: ref.watch(phoneLocalesProvider),
     country: ref.watch(deviceLocaleProvider).countryCode,
   ),
 );

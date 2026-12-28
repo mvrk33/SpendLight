@@ -3524,9 +3524,6 @@ class TextsHi extends Texts {
   String get language => 'भाषा';
 
   @override
-  String get languageOfPhone => 'फ़ोन की भाषा';
-
-  @override
   String get languageIntro =>
       'ऐप आपकी चुनी भाषा में चलेगा, लॉक स्क्रीन और रिमाइंडर में भी। आपने खुद जो लिखा है, वह वैसा ही रहेगा।';
 
