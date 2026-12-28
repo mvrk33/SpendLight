@@ -256,7 +256,7 @@ class UpdateDecision extends ConsumerWidget {
         text: texts.updatesFound('${release.version}'),
         details: texts.updatesStays,
         action: texts.updatesSee,
-        onAction: after(() => context.push('/settings/updates')),
+        onAction: after(() => context.push('/update')),
         other: texts.notNow,
         onOther: after(updates.notNow),
         last: texts.updatesSkip,

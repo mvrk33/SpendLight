@@ -22,6 +22,7 @@ import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/stores/loan_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
+import 'package:spendlight/domain/about.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/layout_prefs.dart';
 import 'package:spendlight/domain/models.dart';
@@ -47,9 +48,10 @@ const _password = 'seven quiet lamps';
 
 /// A newer version with notes like those of a real one.
 Map<String, Object?> _release({
+  String version = '1.3.0',
   void Function(Map<String, Object?> asset)? changeAsset,
 }) => releaseJson(
-  '1.3.0',
+  version,
   changeAsset: (asset) {
     asset['size'] = 24868490;
     changeAsset?.call(asset);
@@ -59,7 +61,10 @@ Map<String, Object?> _release({
 
 ## New
 
-- **Faster entry.** What you often buy is ready to tap, and a note you used before brings its category along.
+- **What is left, on your home screen.** Amounts stay hidden until you say otherwise.
+- **Add without opening the app.** Hold its icon, or use the quick settings.
+- **Loans and EMIs.** See when each one ends, and what paying extra saves.
+- **Lent and borrowed.** Who owes you, whom you owe, and bills split with friends.
 - **Search** through everything you logged.
 - [Insights](https://example.com) show the month day by day.
 
@@ -1162,7 +1167,7 @@ void main() {
     await settings.declineCheck(testToday);
     final phone = FakeInstaller(stage.folder.path);
     final feed = FakeUpdateFeed();
-    final download = FakeUpdateDownload();
+    var download = FakeUpdateDownload();
     Future<void> open() => stage.open(
       home.db,
       installer: phone,
@@ -1203,48 +1208,52 @@ void main() {
     await stage.shootEnd('found-end');
     await stage.scroll(-4000);
 
-    phone.canInstall = false;
-    await stage.tap('Download and install');
-    await stage.shoot('permission');
-    await stage.tap('Not now');
-    phone.canInstall = true;
-    download.gate = Completer();
-    await stage.tap('Download and install');
-    await stage.shoot('downloading');
-    download.gate!.complete();
-    download.gate = null;
-    final question = Completer<void>();
-    phone
-      ..checking = Completer()
-      ..whileInstalling = () => question.future;
-    await stage.tester.pump();
-    await stage.shoot('checking', isStill: false);
-    phone.checking!.complete();
-    phone.checking = null;
-    await stage.tester.pump();
-    await stage.shoot('installing', isStill: false);
-    question.complete();
-    phone.whileInstalling = null;
-    await stage.rest();
-    await stage.shoot('downloaded');
+    /// From the offer to the install, on the page or on the large card.
+    Future<void> shootSteps(String where) async {
+      phone
+        ..canInstall = false
+        ..installCode = 'cancelled';
+      await stage.tap('Update now');
+      await stage.shoot('$where-permission');
+      await stage.tap('Not now');
+      phone.canInstall = true;
+      download.gate = Completer();
+      await stage.tap('Update now');
+      await stage.shoot('$where-downloading');
+      download.gate!.complete();
+      download.gate = null;
+      final question = Completer<void>();
+      phone
+        ..checking = Completer()
+        ..whileInstalling = () => question.future;
+      await stage.tester.pump();
+      await stage.shoot('$where-checking', isStill: false);
+      phone.checking!.complete();
+      phone.checking = null;
+      await stage.tester.pump();
+      await stage.shoot('$where-installing', isStill: false);
+      question.complete();
+      phone.whileInstalling = null;
+      await stage.rest();
+      await stage.shoot('$where-downloaded');
 
-    for (final (code, name) in [
-      ('blocked', 'blocked'),
-      ('storage', 'no-room'),
-      ('conflict', 'conflict'),
-      ('busy', 'busy'),
-      ('failed', 'unexpected'),
-      ('incompatible', 'incompatible'),
-      ('wrongFile', 'wrong-file'),
-    ]) {
-      phone.installCode = code;
-      // The file is gone after some of these.
-      final install = find.text('Install');
-      await stage.tap(
-        install.evaluate().isEmpty ? 'Download and install' : 'Install',
-      );
-      await stage.shoot(name);
+      for (final (index, (code, name)) in [
+        ('blocked', 'blocked'),
+        ('storage', 'no-room'),
+        ('conflict', 'conflict'),
+        ('busy', 'busy'),
+        ('failed', 'unexpected'),
+        ('incompatible', 'incompatible'),
+        ('wrongFile', 'wrong-file'),
+      ].indexed) {
+        phone.installCode = code;
+        await stage.tap(index == 0 ? 'Install' : 'Try again');
+        await stage.shoot('$where-$name');
+      }
     }
+
+    await shootSteps('page');
+    await stage.tap('Check now');
     await stage.tap('Skip this version');
     await stage.shoot('skipped');
     await stage.back();
@@ -1260,6 +1269,26 @@ void main() {
     await stage.shoot('new-version');
     await stage.scroll(360);
     await stage.shoot('new-version-scrolled');
+    await stage.scroll(-360);
+
+    // It comes by itself when the app is opened the next time.
+    download = FakeUpdateDownload();
+    await open();
+    await stage.shoot('card');
+    await stage.scroll(90);
+    await stage.shoot('card-scrolled');
+    await stage.shootEnd('card-end');
+    await stage.scroll(-4000);
+    await shootSteps('card');
+
+    // After the update.
+    await settings.changeUpdateMemory(
+      (_) => UpdateMemory(found: _release(version: appVersion)),
+    );
+    await open();
+    await stage.shoot('just-updated');
+    await stage.shootEnd('just-updated-end');
+    await settings.changeUpdateMemory((_) => UpdateMemory(found: _release()));
 
     // The Google backup is on, but its last one is old.
     stage.vault.secrets[CloudBackup.keyName] = Uint8List(40);
@@ -1284,8 +1313,11 @@ void main() {
         webClientId: 'web',
       ),
     );
+    await stage.shoot('card-backup-first');
+    await stage.shootEnd('card-backup-first-end');
+    await stage.back();
     await stage.go('/settings/updates');
-    await stage.shoot('backup-first');
+    await stage.shoot('page-backup-first');
   }, looks: Look.all);
 
   scene('categories', (stage) async {

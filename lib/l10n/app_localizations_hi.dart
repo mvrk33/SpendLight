@@ -5527,6 +5527,29 @@ class TextsHi extends Texts {
   String get updates => 'अपडेट';
 
   @override
+  String get updatesNewSign => 'नया वर्शन';
+
+  @override
+  String get updatesJustNow => 'अभी अपडेट हुआ';
+
+  @override
+  String get updatesChanged => 'यह सब बदला है';
+
+  @override
+  String get updatesContinue => 'आगे बढ़ें';
+
+  @override
+  String updatesHave(String version, int megabytes) {
+    return 'आपके पास $version है · $megabytes MB';
+  }
+
+  @override
+  String get updatesNow => 'अभी अपडेट करें';
+
+  @override
+  String get updatesDone => 'इंस्टॉल के लिए तैयार';
+
+  @override
   String get updatesNew => 'नया वर्शन';
 
   @override
@@ -5566,18 +5589,6 @@ class TextsHi extends Texts {
       'आपने यह वर्शन छोड़ दिया था, इसलिए महीने की स्क्रीन पर इसका ज़िक्र नहीं है।';
 
   @override
-  String updatesSize(String version, int megabytes) {
-    return 'आपके पास $version है। डाउनलोड $megabytes MB का है।';
-  }
-
-  @override
-  String get updatesGet => 'डाउनलोड करके इंस्टॉल करें';
-
-  @override
-  String get updatesReady =>
-      'डाउनलोड हो गया है। अब सिर्फ़ इंस्टॉल करना बाकी है।';
-
-  @override
   String get updatesInstall => 'इंस्टॉल करें';
 
   @override
@@ -5605,11 +5616,6 @@ class TextsHi extends Texts {
 
   @override
   String get updatesLooking => 'नया वर्शन खोजा जा रहा है';
-
-  @override
-  String updatesDownloading(String version) {
-    return 'वर्शन $version डाउनलोड हो रहा है';
-  }
 
   @override
   String updatesReceived(int received, int megabytes) {
@@ -5647,11 +5653,6 @@ class TextsHi extends Texts {
   @override
   String get updatesInstallingBody =>
       'इंस्टॉल करने से पहले आपका फ़ोन आपसे पूछेगा। फिर Spendlight बंद होगा, और आपका डेटा बना रहेगा।';
-
-  @override
-  String updatesNews(String version) {
-    return '$version में नया';
-  }
 
   @override
   String get updatesOnGitHub => 'GitHub पर और देखें';

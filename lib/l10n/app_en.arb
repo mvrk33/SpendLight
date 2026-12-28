@@ -4516,6 +4516,23 @@
     }
   },
   "updates": "Updates",
+  "updatesNewSign": "NEW VERSION",
+  "updatesJustNow": "JUST UPDATED",
+  "updatesChanged": "Here is what changed",
+  "updatesContinue": "Continue",
+  "updatesHave": "You have {version} · {megabytes}\u00A0MB",
+  "@updatesHave": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "megabytes": {
+        "type": "int"
+      }
+    }
+  },
+  "updatesNow": "Update now",
+  "updatesDone": "Ready to install",
   "updatesNew": "New version",
   "updatesAsk": "May Spendlight look for updates?",
   "updatesAskBody": "About once a day it asks GitHub for the newest version. GitHub then sees the internet address of your phone, as with any visit. Nothing about you or your money is sent.",
@@ -4534,19 +4551,6 @@
   "updatesSee": "What is new",
   "updatesSkip": "Skip this version",
   "updatesSkipped": "You skipped this version, so the Month screen does not mention it.",
-  "updatesSize": "You have {version}. The download is {megabytes}\u00A0MB.",
-  "@updatesSize": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      },
-      "megabytes": {
-        "type": "int"
-      }
-    }
-  },
-  "updatesGet": "Download and install",
-  "updatesReady": "It is downloaded. Only installing is left.",
   "updatesInstall": "Install",
   "updatesNewest": "You have the newest version",
   "updatesNever": "Spendlight has not looked for a newer one yet.",
@@ -4569,14 +4573,6 @@
   "updatesNotForPhoneBody": "You can keep using the one you have.",
   "updatesCheck": "Check now",
   "updatesLooking": "Looking for a newer version",
-  "updatesDownloading": "Downloading version {version}",
-  "@updatesDownloading": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
   "updatesReceived": "{received} of {megabytes}\u00A0MB",
   "@updatesReceived": {
     "placeholders": {
@@ -4610,14 +4606,6 @@
     }
   },
   "updatesInstallingBody": "Your phone asks you before it installs. Spendlight then closes, and your data stays.",
-  "updatesNews": "New in {version}",
-  "@updatesNews": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
   "updatesOnGitHub": "More on GitHub",
   "updatesNoNotes": "There are no notes for this version.",
   "updatesTurnOn": "Look for updates",

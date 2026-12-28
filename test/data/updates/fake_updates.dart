@@ -17,13 +17,16 @@ class FakeUpdateFeed implements UpdateFeed {
   Completer<void>? gate;
   int asked = 0;
 
+  /// The answer is there just as the look is given up.
+  bool isDeaf = false;
+
   @override
   Future<Object?> read(UpdateSource source, {required Cancel cancel}) async {
     asked++;
     if (gate case final gate?) {
-      await Future.any([gate.future, cancel.whenCancelled]);
+      await Future.any([gate.future, if (!isDeaf) cancel.whenCancelled]);
     }
-    if (cancel.isCancelled) throw const UpdateCancelled();
+    if (cancel.isCancelled && !isDeaf) throw const UpdateCancelled();
     if (problem case final problem?) throw UpdateException(problem);
     return releases;
   }

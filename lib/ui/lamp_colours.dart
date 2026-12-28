@@ -69,6 +69,15 @@ abstract final class LampColours {
   /// days at 85.
   static const day = Color(0xFFB9C6E6);
 
+  /// The light around the sign of the app on the card about updates. Blue: gold
+  /// means money.
+  static const signLight = [
+    Color(0x8C5B7AF0),
+    Color(0x335B7AF0),
+    Color(0x005B7AF0),
+  ];
+  static const signLightStops = [0.0, 0.5, 1.0];
+
   /// The biggest category in Insights, with white text.
   static const firstBlock = [Color(0xFF5870DE), Color(0xFF3F54B4)];
 

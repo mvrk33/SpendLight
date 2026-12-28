@@ -34,6 +34,7 @@ import '../features/month/month_screen.dart';
 import '../features/month/range_sheet.dart';
 import '../features/month/salary_sheet.dart';
 import '../features/month/salary_status_sheet.dart';
+import '../features/month/update_moment.dart';
 import '../features/new_month/new_month_screen.dart';
 import '../features/occasions/cost_sheet.dart';
 import '../features/occasions/finish_sheet.dart';
@@ -62,11 +63,13 @@ import '../features/settings/reminders_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/suggestions_screen.dart';
 import '../features/settings/tabs_screen.dart';
+import '../features/settings/update_card.dart';
 import '../features/settings/updates_screen.dart';
 import '../features/year/year_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../state/layout.dart';
 import '../ui/app_page.dart';
+import '../ui/card_page.dart';
 import '../ui/icons.dart';
 import '../ui/nav_bar.dart';
 import '../ui/sheet.dart';
@@ -78,7 +81,7 @@ GoRouter createRouter() => GoRouter(
     StatefulShellRoute.indexedStack(
       pageBuilder: (context, state, shell) => AppPage(
         key: state.pageKey,
-        child: _TabShell(shell: shell),
+        child: UpdateMoment(child: _TabShell(shell: shell)),
       ),
       branches: [
         StatefulShellBranch(
@@ -120,6 +123,8 @@ GoRouter createRouter() => GoRouter(
     ),
     _page('/settings/suggestions', (_) => const SuggestionsScreen()),
     _page('/settings/updates', (_) => const UpdatesScreen()),
+    _card('/update', const UpdateCardScreen()),
+    _card('/updated', const UpdateCardScreen(isWelcome: true)),
     _page('/settings/about', (_) => const AboutScreen()),
     _page('/settings/language', (_) => const LanguageScreen()),
     _page('/settings/tabs', (_) => const TabsScreen()),
@@ -315,6 +320,11 @@ GoRoute _sheet(
   path: path,
   pageBuilder: (context, state) =>
       SheetPage(key: state.pageKey, isFull: isFull, child: build(state)),
+);
+
+GoRoute _card(String path, Widget card) => GoRoute(
+  path: path,
+  pageBuilder: (context, state) => CardPage(key: state.pageKey, child: card),
 );
 
 StatefulShellBranch _branch(String path, Widget screen) => StatefulShellBranch(

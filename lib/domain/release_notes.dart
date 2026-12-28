@@ -5,7 +5,8 @@ library;
 
 enum NoteKind { heading, point, text }
 
-typedef NoteLine = ({NoteKind kind, String text});
+/// The first [lead] letters of the text are what it is about, or 0.
+typedef NoteLine = ({NoteKind kind, String text, int lead});
 
 final class ReleaseNotes {
   const ReleaseNotes._(this.lines, {required this.isCut});
@@ -17,18 +18,20 @@ final class ReleaseNotes {
     final chosen = _whatIsNew(all) ?? all;
     final lines = <NoteLine>[];
     var letters = 0;
-    for (final (:kind, :text, level: _) in chosen) {
+    for (final (:kind, :text, :lead, level: _) in chosen) {
       letters += text.length;
       if (lines.length == _mostLines || letters > _mostLetters) {
         // Something has to be there, also of a single endless line.
-        if (lines.isEmpty) lines.add((kind: kind, text: _start(text)));
+        if (lines.isEmpty) {
+          lines.add((kind: kind, text: _start(text), lead: 0));
+        }
         // A heading says nothing without what is below it.
         while (lines.length > 1 && lines.last.kind == NoteKind.heading) {
           lines.removeLast();
         }
         return ReleaseNotes._(lines, isCut: true);
       }
-      lines.add((kind: kind, text: text));
+      lines.add((kind: kind, text: text, lead: lead));
     }
     return ReleaseNotes._(lines, isCut: false);
   }
@@ -49,7 +52,7 @@ final class ReleaseNotes {
 }
 
 /// With the level of a heading, or 0.
-typedef _Line = ({NoteKind kind, String text, int level});
+typedef _Line = ({NoteKind kind, String text, int lead, int level});
 
 /// "New", "New in 1.2.0" or "What's new".
 final _new = RegExp(
@@ -92,6 +95,9 @@ final _heading = RegExp(r'^(#{1,6})\s+(.+)$');
 final _point = RegExp(r'^(?:[-*+]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s+)?(.+)$');
 final _address = RegExp(r'^\[[^\]]+\]:');
 
+/// "**Faster entry.** What you often buy": the only way of writing that is kept.
+final _lead = RegExp(r'^\*\*([^*]+\.)\*\*(?=\s)');
+
 List<_Line> _read(String markdown) {
   final text = markdown
       .replaceAll('\r\n', '\n')
@@ -106,7 +112,17 @@ List<_Line> _read(String markdown) {
 
   void add(NoteKind kind, String words, {int level = 0}) {
     final plain = _plain(words);
-    if (plain.isNotEmpty) lines.add((kind: kind, text: plain, level: level));
+    if (plain.isEmpty) return;
+    final lead = kind == NoteKind.heading
+        ? null
+        : _lead.firstMatch(words.trimLeft())?[1];
+    final start = lead == null ? '' : _plain(lead);
+    lines.add((
+      kind: kind,
+      text: plain,
+      lead: plain.startsWith(start) ? start.length : 0,
+      level: level,
+    ));
   }
 
   void close() {

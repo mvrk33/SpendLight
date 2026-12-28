@@ -5518,6 +5518,29 @@ class TextsEn extends Texts {
   String get updates => 'Updates';
 
   @override
+  String get updatesNewSign => 'NEW VERSION';
+
+  @override
+  String get updatesJustNow => 'JUST UPDATED';
+
+  @override
+  String get updatesChanged => 'Here is what changed';
+
+  @override
+  String get updatesContinue => 'Continue';
+
+  @override
+  String updatesHave(String version, int megabytes) {
+    return 'You have $version · $megabytes MB';
+  }
+
+  @override
+  String get updatesNow => 'Update now';
+
+  @override
+  String get updatesDone => 'Ready to install';
+
+  @override
   String get updatesNew => 'New version';
 
   @override
@@ -5557,17 +5580,6 @@ class TextsEn extends Texts {
       'You skipped this version, so the Month screen does not mention it.';
 
   @override
-  String updatesSize(String version, int megabytes) {
-    return 'You have $version. The download is $megabytes MB.';
-  }
-
-  @override
-  String get updatesGet => 'Download and install';
-
-  @override
-  String get updatesReady => 'It is downloaded. Only installing is left.';
-
-  @override
   String get updatesInstall => 'Install';
 
   @override
@@ -5594,11 +5606,6 @@ class TextsEn extends Texts {
 
   @override
   String get updatesLooking => 'Looking for a newer version';
-
-  @override
-  String updatesDownloading(String version) {
-    return 'Downloading version $version';
-  }
 
   @override
   String updatesReceived(int received, int megabytes) {
@@ -5636,11 +5643,6 @@ class TextsEn extends Texts {
   @override
   String get updatesInstallingBody =>
       'Your phone asks you before it installs. Spendlight then closes, and your data stays.';
-
-  @override
-  String updatesNews(String version) {
-    return 'New in $version';
-  }
 
   @override
   String get updatesOnGitHub => 'More on GitHub';

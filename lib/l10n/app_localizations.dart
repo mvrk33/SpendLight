@@ -8649,6 +8649,48 @@ abstract class Texts {
   /// **'Updates'**
   String get updates;
 
+  /// No description provided for @updatesNewSign.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW VERSION'**
+  String get updatesNewSign;
+
+  /// No description provided for @updatesJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'JUST UPDATED'**
+  String get updatesJustNow;
+
+  /// No description provided for @updatesChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is what changed'**
+  String get updatesChanged;
+
+  /// No description provided for @updatesContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get updatesContinue;
+
+  /// No description provided for @updatesHave.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {version} · {megabytes} MB'**
+  String updatesHave(String version, int megabytes);
+
+  /// No description provided for @updatesNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updatesNow;
+
+  /// No description provided for @updatesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to install'**
+  String get updatesDone;
+
   /// No description provided for @updatesNew.
   ///
   /// In en, this message translates to:
@@ -8715,24 +8757,6 @@ abstract class Texts {
   /// **'You skipped this version, so the Month screen does not mention it.'**
   String get updatesSkipped;
 
-  /// No description provided for @updatesSize.
-  ///
-  /// In en, this message translates to:
-  /// **'You have {version}. The download is {megabytes} MB.'**
-  String updatesSize(String version, int megabytes);
-
-  /// No description provided for @updatesGet.
-  ///
-  /// In en, this message translates to:
-  /// **'Download and install'**
-  String get updatesGet;
-
-  /// No description provided for @updatesReady.
-  ///
-  /// In en, this message translates to:
-  /// **'It is downloaded. Only installing is left.'**
-  String get updatesReady;
-
   /// No description provided for @updatesInstall.
   ///
   /// In en, this message translates to:
@@ -8780,12 +8804,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Looking for a newer version'**
   String get updatesLooking;
-
-  /// No description provided for @updatesDownloading.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloading version {version}'**
-  String updatesDownloading(String version);
 
   /// No description provided for @updatesReceived.
   ///
@@ -8840,12 +8858,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Your phone asks you before it installs. Spendlight then closes, and your data stays.'**
   String get updatesInstallingBody;
-
-  /// No description provided for @updatesNews.
-  ///
-  /// In en, this message translates to:
-  /// **'New in {version}'**
-  String updatesNews(String version);
 
   /// No description provided for @updatesOnGitHub.
   ///

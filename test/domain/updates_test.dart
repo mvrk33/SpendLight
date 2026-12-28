@@ -342,13 +342,18 @@ void main() {
   group('what the phone remembers', () {
     final now = DateTime(2027, 4, 12, 9);
     const NewestUpdate nothing = (release: null, passedOver: null);
+    final running = version('1.1.0');
 
     test('lets the app look once a day, and sooner after a failure', () {
       bool due(UpdateMemory memory, Duration later) =>
           memory.isLookDue(now.add(later));
       expect(const UpdateMemory().isLookDue(now), isTrue);
 
-      final looked = const UpdateMemory().looked(now, nothing);
+      final looked = const UpdateMemory().looked(
+        now,
+        nothing,
+        running: running,
+      );
       expect(due(looked, const Duration(hours: 23, minutes: 59)), isFalse);
       expect(due(looked, const Duration(hours: 24)), isTrue);
 
@@ -358,7 +363,11 @@ void main() {
     });
 
     test('is not misled by a clock that was set back', () {
-      final looked = const UpdateMemory().looked(DateTime(2031), nothing);
+      final looked = const UpdateMemory().looked(
+        DateTime(2031),
+        nothing,
+        running: running,
+      );
       expect(looked.isLookDue(now), isTrue);
       final (v, later) = (version('1.2.0'), DateTime(2031));
       expect(const UpdateMemory().notNow(v, later).mayOffer(v, now), isTrue);
@@ -376,16 +385,60 @@ void main() {
       expect(skipped.mayOffer(next, now), isTrue);
     });
 
+    test('knows once what the version has brought that is running now', () {
+      final (v, next) = (version('1.2.0'), version('1.3.0'));
+      final found = const UpdateMemory().looked(
+        now,
+        newestUpdate(
+          [releaseJson('1.2.0')],
+          running: running,
+          abis: const ['arm64-v8a'],
+          source: github,
+        ),
+        running: running,
+      );
+      expect(found.notesOf(v), contains('One thing'));
+      expect(found.notesOf(running), isNull);
+      // Something else was installed by hand.
+      expect(found.mayWelcome(next), isFalse);
+      expect(const UpdateMemory().mayWelcome(v), isFalse);
+
+      expect(found.mayWelcome(v), isTrue);
+      // The first look after the update finds nothing newer.
+      final looked = found.looked(now, nothing, running: v);
+      expect(looked.mayWelcome(v), isTrue);
+      expect(looked.welcoming(v).mayWelcome(v), isFalse);
+      // It is still there for the card that is open.
+      expect(looked.welcoming(v).notesOf(v), isNotNull);
+      // A release that was taken back before is forgotten as ever.
+      expect(found.looked(now, nothing, running: running).found, isNull);
+
+      for (final odd in [
+        {'tag_name': 'v1.2.0'},
+        {'tag_name': 'v1.2.0', 'body': 5},
+        {'tag_name': 'v1.2.0', 'body': ' '},
+      ]) {
+        expect(UpdateMemory(found: odd).mayWelcome(v), isFalse);
+      }
+    });
+
     test('survives being stored, and anything odd in there', () {
       final memory = const UpdateMemory()
-          .looked(now, (release: null, passedOver: version('1.4.0')))
+          .looked(now, (
+            release: null,
+            passedOver: version('1.4.0'),
+          ), running: running)
           .skipping(version('1.2.0'))
-          .notNow(version('1.3.0'), now);
+          .notNow(version('1.3.0'), now)
+          .offering(version('1.3.0'))
+          .welcoming(version('1.1.0'));
       final again = UpdateMemory.fromStored(memory.toStored());
       expect(again.toStored(), memory.toStored());
       expect(again.lookedAt, now);
       expect(again.passedOver, version('1.4.0'));
-      expect(again.looked(now, nothing).passedOver, isNull);
+      expect(again.offered, version('1.3.0'));
+      expect(again.welcomed, version('1.1.0'));
+      expect(again.looked(now, nothing, running: running).passedOver, isNull);
       for (final odd in [
         null,
         5,

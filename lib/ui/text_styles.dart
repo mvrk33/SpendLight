@@ -139,6 +139,18 @@ class TextStyles extends ThemeExtension<TextStyles> {
   late final sheetTitle = _text(19, 23, 640, stretch: 104);
   late final section = _text(18.5, 23, 640, stretch: 106);
 
+  /// The version on the card about updates, and the small line above it. Wide
+  /// apart only in letters that stand alone: others hang together.
+  late final versionName = _text(34, 39, 660, stretch: 112, spacing: -0.5);
+  late final signLine = _text(
+    13,
+    17,
+    640,
+    stretch: 106,
+    spacing: isTall ? 0 : 2.4,
+    color: link,
+  );
+
   /// Next to the title of a section.
   late final sectionNote = _text(14.5, 18, 500, color: muted);
 

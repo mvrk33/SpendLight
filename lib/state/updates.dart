@@ -84,7 +84,7 @@ final class UpdatesIdle extends UpdatesState {
 }
 
 final class UpdatesLooking extends UpdatesState {
-  const UpdatesLooking({super.release});
+  const UpdatesLooking({super.release, super.isDownloaded});
 }
 
 final class UpdatesFound extends UpdatesState {
@@ -148,6 +148,9 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
   /// Of what is going on now.
   Cancel? _cancel;
 
+  /// The look that is going on, or the last one.
+  Future<void>? _looking;
+
   /// Whether the user waits for the look that is going on.
   var _isAsked = false;
   var _isAllowing = false;
@@ -198,6 +201,10 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
 
   /// What was found before the app was started again.
   Future<void> _recall() async {
+    // Right as the app is unlocked, what reads the settings still says that they
+    // are closed.
+    await Future<void>.value();
+    if (!ref.mounted) return;
     try {
       final memory = await _settings?.updateMemory();
       if (memory == null || !ref.mounted || state is! UpdatesIdle) return;
@@ -293,14 +300,14 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
       // The app was locked in between.
       return;
     }
-    if (ref.mounted && _isResting) await _look(isAsked: false);
+    if (ref.mounted && _isResting) await (_looking = _look(isAsked: false));
   }
 
   /// "Check now". Also when the switch is off, because this is asking for it.
   Future<void> checkNow() async {
     // One that goes on already then also says how it went.
     if (state is UpdatesLooking) _isAsked = true;
-    if (_isResting) await _look(isAsked: true);
+    if (_isResting) await (_looking = _look(isAsked: true));
   }
 
   /// Nothing is going on, and nothing waits for the user.
@@ -311,7 +318,10 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
     final before = state.release;
     final cancel = _cancel = Cancel();
     _isAsked = isAsked;
-    state = UpdatesLooking(release: before);
+    state = UpdatesLooking(
+      release: before,
+      isDownloaded: before != null && _isReady(before),
+    );
     // First, so that an app that is closed meanwhile does not ask at each start.
     await _remember((memory) => memory.trying(_now));
     if (!ref.mounted) return;
@@ -321,7 +331,13 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
           .read(_source!, cancel: cancel);
       if (!ref.mounted) return;
       final newest = _newest(answer);
-      await _remember((memory) => memory.looked(_now, newest));
+      await _remember(
+        (memory) => memory.looked(
+          _now,
+          newest,
+          running: ref.read(runningVersionProvider),
+        ),
+      );
       _show(switch (newest) {
         (:final release?, passedOver: _) => _resting(release),
         (release: _, :final passedOver) => UpdatesIdle(passedOver: passedOver),
@@ -356,17 +372,40 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
     await _remember((memory) => memory.skipping(version));
   }
 
+  /// The large card is open, so it does not come by itself any more.
+  Future<void> offered() async {
+    if (state.release?.version case final version?) {
+      await _remember((memory) => memory.offering(version));
+    }
+  }
+
+  /// The user knows now that this version has arrived.
+  Future<void> welcomed() async {
+    final running = ref.read(runningVersionProvider);
+    await _remember((memory) => memory.welcoming(running));
+  }
+
   // Installing
 
   /// Downloads the update, checks it and hands it to Android. Does only what is
   /// left to do.
   ///
-  /// [isOnPage] says whether the page about updates is still what the user sees.
+  /// [isOnPage] says whether the page or the card about updates is what the user
+  /// sees when the file is ready.
   /// Android's question would come up in the middle of anything else, and a yes
   /// ends the app with whatever was being typed.
   Future<void> update({bool Function() isOnPage = _always}) async {
     final release = state.release;
-    if (release != null && _isResting) await _install(release, isOnPage);
+    if (release == null) return;
+    if (state is UpdatesLooking) {
+      // It can take more than a minute where the connection is bad, and nobody
+      // has to wait for it.
+      _cancel?.cancel();
+      await _looking;
+      // It may just have brought another version, which nobody has said yes to.
+      if (!ref.mounted || state.release?.version != release.version) return;
+    }
+    if (_isResting) await _install(release, isOnPage);
   }
 
   static bool _always() => true;
@@ -508,7 +547,7 @@ final class AskAboutUpdates extends UpdateCard {
   String get id => 'ask';
 }
 
-/// There is a new version. The card leads to the page about updates.
+/// There is a new version. The card opens the large one.
 final class UpdateWaiting extends UpdateCard {
   const UpdateWaiting(this.release);
 
@@ -535,6 +574,54 @@ final updateCardProvider = Provider.autoDispose<UpdateCard?>((ref) {
   return wanted.value == null
       ? const AskAboutUpdates()
       : UpdateWaiting(release!);
+});
+
+/// True once something was done since the app was opened: a touch, or whatever a
+/// reminder, the widget or a shortcut opened it for. The large card then leaves
+/// the user alone.
+final hasBegunProvider = NotifierProvider<HasBegun, bool>(HasBegun.new);
+
+class HasBegun extends Notifier<bool> {
+  @override
+  bool build() {
+    final listener = AppLifecycleListener(onHide: ref.invalidateSelf);
+    ref.onDispose(listener.dispose);
+    return false;
+  }
+
+  void set() => state = true;
+}
+
+/// Why the large card would come by itself.
+enum UpdateGreeting {
+  /// There is a new version. Once for each.
+  offer,
+
+  /// The new version has arrived. Once, and only when it is known what is new.
+  welcome,
+}
+
+/// Null when the large card has nothing to say by itself, or when anything else
+/// is waiting for an answer.
+final updateGreetingProvider = Provider.autoDispose<UpdateGreeting?>((ref) {
+  if (ref.watch(hasBegunProvider)) return null;
+  final updates = ref.watch(updatesProvider);
+  if (updates is UpdatesOff || ref.watch(isFirstStartProvider)) return null;
+  final memory = ref.watch(updateMemoryProvider).value;
+  // The question whether to look at all comes first.
+  if (memory == null || ref.watch(updatesWantedProvider).value == null) {
+    return null;
+  }
+  if (memory.mayWelcome(ref.watch(runningVersionProvider))) {
+    return ref.watch(isMonthQuietProvider) ? UpdateGreeting.welcome : null;
+  }
+  // Not in the middle of an update that goes on already.
+  if (updates is! UpdatesFound || memory.offered == updates.release.version) {
+    return null;
+  }
+  return ref.watch(updateCardProvider) is UpdateWaiting
+      ? UpdateGreeting.offer
+      : null;
 });
 
 /// Whether to offer a backup before an update. Only when the Google backup is on
