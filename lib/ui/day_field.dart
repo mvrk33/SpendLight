@@ -18,6 +18,7 @@ class DayField extends StatelessWidget {
     required this.onChanged,
     this.from,
     this.problem,
+    this.helper,
     super.key,
   });
 
@@ -30,6 +31,9 @@ class DayField extends StatelessWidget {
 
   /// What is wrong with it, below the field.
   final String? problem;
+
+  /// Below the field, as long as nothing is wrong.
+  final String? helper;
 
   Future<void> _choose(BuildContext context) async {
     final picked = await pickDay(
@@ -53,6 +57,8 @@ class DayField extends StatelessWidget {
           decoration: InputDecoration(
             labelText: label,
             errorText: problem,
+            helperText: helper,
+            helperMaxLines: 8,
             suffixIcon: const LineIcon(AppIcon.calendar, size: 22),
           ),
           child: Text(switch (day) {

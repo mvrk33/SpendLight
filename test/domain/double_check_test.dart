@@ -19,6 +19,7 @@ PastExpense spent(
   int fromGoal = 0,
   bool hasMoneyBack = false,
   bool isForOccasion = false,
+  bool isForLoan = false,
   String monthId = '2027-04',
 }) => PastExpense(
   id: 'e${_count++}',
@@ -30,6 +31,7 @@ PastExpense spent(
   fromGoal: fromGoal,
   hasMoneyBack: hasMoneyBack,
   isForOccasion: isForOccasion,
+  isForLoan: isForLoan,
 );
 
 /// [due] is in days from today.
@@ -416,6 +418,7 @@ void main() {
         (spent(2500, fromGoal: 1), false),
         (spent(2500, hasMoneyBack: true), false),
         (spent(2500, isForOccasion: true), false),
+        (spent(2500, isForLoan: true), false),
         (spent(2500, monthId: '2027-03'), false),
       ]) {
         expect(

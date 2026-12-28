@@ -17,6 +17,7 @@ final class PastExpense {
     this.fromGoal = 0,
     this.hasMoneyBack = false,
     this.isForOccasion = false,
+    this.isForLoan = false,
     String? key,
   }) : key = key ?? noteKey(note);
 
@@ -37,6 +38,9 @@ final class PastExpense {
 
   /// Part of a festival, a wedding or the like, so it is no bill.
   final bool isForOccasion;
+
+  /// Paid on top of the EMI of a loan, so it is never the EMI itself.
+  final bool isForLoan;
 }
 
 final class SpendingHistory {

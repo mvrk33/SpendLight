@@ -19,6 +19,7 @@ PastExpense spent(
   int? at,
   int fromGoal = 0,
   bool hasMoneyBack = false,
+  bool isForLoan = false,
 }) => PastExpense(
   id: '${_count++}',
   monthId: '2027-04',
@@ -29,6 +30,7 @@ PastExpense spent(
   minuteOfDay: at,
   fromGoal: fromGoal,
   hasMoneyBack: hasMoneyBack,
+  isForLoan: isForLoan,
 );
 
 SpendingHistory history(List<PastExpense> expenses) => SpendingHistory(
@@ -53,6 +55,16 @@ void main() {
       for (final (i, amount) in newestFirst.indexed)
         spent('Chai', ago: i + 1, amount: amount),
     ];
+
+    test('leave out what is paid extra on a loan', () {
+      expect(
+        usual([
+          for (var ago = 1; ago <= 4; ago++)
+            spent('Car loan', ago: ago, isForLoan: true),
+        ]),
+        isEmpty,
+      );
+    });
 
     test('come after four different days', () {
       expect(usual(chai([2000, 2000, 2000])), isEmpty);

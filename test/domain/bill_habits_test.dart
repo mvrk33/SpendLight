@@ -187,6 +187,7 @@ void main() {
       int fromGoal = 0,
       bool hasMoneyBack = false,
       bool isForOccasion = false,
+      bool isForLoan = false,
       MonthCalendar? months,
     }) => PastExpense(
       id: '${count++}',
@@ -198,6 +199,7 @@ void main() {
       fromGoal: fromGoal,
       hasMoneyBack: hasMoneyBack,
       isForOccasion: isForOccasion,
+      isForLoan: isForLoan,
     );
 
     /// Once each in February, March and April.
@@ -234,6 +236,15 @@ void main() {
       offered: const {'health', 'family', 'transport', 'groceries'},
       bills: bills,
     );
+
+    test('leave out what is paid extra on a loan', () {
+      List<PastExpense> extra({required bool isForLoan}) => [
+        for (var month = 2; month <= 4; month++)
+          spent(Day(2027, month, 5), note: 'Car loan', isForLoan: isForLoan),
+      ];
+      expect(monthly(extra(isForLoan: false)), hasLength(1));
+      expect(monthly(extra(isForLoan: true)), isEmpty);
+    });
 
     test('come once in each of three months in a row', () {
       final gym = threeTimes(amounts: [115000, 125000, 120000], days: [3, 9, 5])

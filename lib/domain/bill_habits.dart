@@ -236,6 +236,8 @@ List<MonthlyExpense> monthlyExpenses(
           e.fromGoal > 0 ||
           e.hasMoneyBack ||
           e.isForOccasion ||
+          // As a bill it would no longer lower the loan.
+          e.isForLoan ||
           e.amount * 100 < salary,
     )) {
       continue;
