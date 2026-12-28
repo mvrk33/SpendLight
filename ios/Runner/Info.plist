@@ -17,7 +17,15 @@
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
+		<string>bn</string>
+		<string>gu</string>
 		<string>hi</string>
+		<string>kn</string>
+		<string>ml</string>
+		<string>mr</string>
+		<string>pa</string>
+		<string>ta</string>
+		<string>te</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>spendlight</string>

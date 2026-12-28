@@ -218,7 +218,7 @@ class TextsHi extends Texts {
   String get seeAll => 'सब देखें';
 
   @override
-  String get fixedNone => 'किराया, बिल और लोन, जो आप हर महीने चुकाते हैं।';
+  String get fixedNone => 'किराया, EMI, फ़ीस और बार-बार आने वाले दूसरे बिल।';
 
   @override
   String get fixedAllPaid => 'सब चुका दिया है।';
@@ -320,15 +320,16 @@ class TextsHi extends Texts {
   String get noDueDay => 'तारीख तय नहीं';
 
   @override
-  String get billRepeat => 'How often';
+  String get billRepeat => 'कब-कब चुकाना है';
 
   @override
   String repeatWeeks(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Every $count weeks',
-      one: 'Every week',
+      other: 'हर $count हफ़्ते में',
+      one: 'हर हफ़्ते',
+      zero: 'हर $count हफ़्ते में',
     );
     return '$_temp0';
   }
@@ -338,94 +339,95 @@ class TextsHi extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Every $count months',
-      one: 'Every month',
+      other: 'हर $count महीने में',
+      one: 'हर महीने',
+      zero: 'हर $count महीने में',
     );
     return '$_temp0';
   }
 
   @override
-  String get repeatYear => 'Every year';
+  String get repeatYear => 'हर साल';
 
   @override
-  String get nextPayment => 'Next payment';
+  String get nextPayment => 'अगला भुगतान';
 
   @override
-  String get amountEach => 'Amount each time';
+  String get amountEach => 'हर बार की रकम';
 
   @override
   String billTogether(int count, String month, String amount) {
-    return '$count payments in $month, $amount together';
+    return '$month में $count भुगतान, कुल $amount';
   }
 
   @override
   String billThen(String date) {
-    return 'After that on $date';
+    return 'उसके बाद $date को';
   }
 
   @override
   String billNotIn(String month) {
-    return 'Not due in $month. It shows up in the month it is due.';
+    return '$month में नहीं चुकाना है। जिस महीने चुकाना होगा, उसी में दिखेगा।';
   }
 
   @override
   String get billOver =>
-      'The last payment is before this day, so nothing more is due.';
+      'आखिरी भुगतान इस दिन से पहले है, इसलिए अब कुछ और नहीं चुकाना है।';
 
   @override
   String paymentOf(String date) {
-    return 'Payment of $date';
+    return '$date का भुगतान';
   }
 
   @override
-  String get deletePayment => 'Delete this payment';
+  String get deletePayment => 'यह भुगतान हटाएँ';
 
   @override
   String deletedPayment(String name, String date) {
-    return '$name of $date deleted';
+    return '$name: $date का भुगतान हटा दिया';
   }
 
   @override
-  String get endBill => 'End this bill';
+  String get endBill => 'यह बिल खत्म करें';
 
   @override
   String billEnded(String name) {
-    return '$name has ended';
+    return '$name: खत्म किया';
   }
 
   @override
   String billsLater(String month) {
-    return 'Not in $month';
+    return '$month में नहीं';
   }
 
   @override
   String billEach(String amount) {
-    return '$amount each';
+    return 'हर बार $amount';
   }
 
   @override
   String billPaidOf(int paid, int count) {
-    return '$paid of $count paid';
+    return '$count में से $paid चुकाए';
   }
 
   @override
   String billNext(String date) {
-    return 'next on $date';
+    return 'अगला $date को';
   }
 
   @override
   String billMore(String date, int count) {
-    return '$date, $count more';
+    return '$date, $count और';
   }
 
   @override
   String billCopies(int count, String amount) {
-    return '$count payments, $amount together';
+    return '$count भुगतान, कुल $amount';
   }
 
   @override
   String endedOthers(String names) {
-    return '$names ended.';
+    return '$names अब खत्म।';
   }
 
   @override
@@ -529,7 +531,7 @@ class TextsHi extends Texts {
 
   @override
   String saveAsPlanned(String cost) {
-    return 'Tap to save, as planned for $cost';
+    return 'टैप करके सेव करें, जैसा तय था: $cost';
   }
 
   @override
@@ -555,12 +557,12 @@ class TextsHi extends Texts {
 
   @override
   String deletePaidChecked(String amount) {
-    return 'You paid the $amount after a balance check, so it cannot be kept as spending. Remove the payment too?';
+    return 'आपने ये $amount बैलेंस मिलाने के बाद चुकाए थे, इसलिए इन्हें खर्च में नहीं रखा जा सकता। भुगतान भी हटा दें?';
   }
 
   @override
   String get deletePaidLoan =>
-      'Either way it no longer counts for your loan, so more is owed there again.';
+      'दोनों ही हाल में यह अब आपके लोन में नहीं गिना जाएगा, इसलिए लोन की बाकी रकम फिर बढ़ जाएगी।';
 
   @override
   String get keepAsSpending => 'खर्च में रखें';
@@ -572,7 +574,7 @@ class TextsHi extends Texts {
   String get breakdownTitle => 'हिसाब कैसे बना';
 
   @override
-  String get lineLent => 'Lent and borrowed';
+  String get lineLent => 'उधार दिया और लिया';
 
   @override
   String get lineSalary => 'सैलरी';
@@ -866,64 +868,64 @@ class TextsHi extends Texts {
   String get lastPayment => 'आखिरी भुगतान का महीना';
 
   @override
-  String get loansTitle => 'Loans';
+  String get loansTitle => 'लोन';
 
   @override
-  String get loanAdd => 'Add a loan';
+  String get loanAdd => 'लोन जोड़ें';
 
   @override
-  String get loanEdit => 'Edit loan';
+  String get loanEdit => 'लोन बदलें';
 
   @override
   String get loansHint =>
-      'See what you still owe, when it ends, and what paying extra would save.';
+      'देखें कि कितना लोन बाकी है, कब खत्म होगा और ज़्यादा चुकाने से कितनी बचत होगी।';
 
   @override
-  String get loanGone => 'This loan is no longer here.';
+  String get loanGone => 'यह लोन अब यहाँ नहीं है।';
 
   @override
   String get loanBankCounts =>
-      'Spendlight only estimates. Banks may count days or charge fees, so the statement of your bank is what counts.';
+      'Spendlight सिर्फ़ अंदाज़ा लगाता है। बैंक दिनों के हिसाब से ब्याज गिन सकते हैं या शुल्क ले सकते हैं, इसलिए आपके बैंक का स्टेटमेंट ही सही माना जाएगा।';
 
   @override
   String loanEndsAbout(String month) {
-    return 'Ends about $month';
+    return 'करीब $month में खत्म';
   }
 
   @override
-  String get loanNeverEnds => 'This EMI never pays it off';
+  String get loanNeverEnds => 'इस EMI से लोन कभी खत्म नहीं होगा';
 
   @override
   String loanNeverEndsBody(String amount) {
-    return 'The interest is about $amount a month. The EMI has to be more than that, or the loan never ends.';
+    return 'हर महीने का ब्याज करीब $amount है। EMI इससे ज़्यादा होनी चाहिए, नहीं तो लोन कभी खत्म नहीं होगा।';
   }
 
   @override
-  String get loanTooFar => 'Takes more than 100 years';
+  String get loanTooFar => '100 साल से ज़्यादा लगेंगे';
 
   @override
   String get loanTooFarBody =>
-      'With this EMI hardly anything comes off the loan. Check the EMI and the interest rate.';
+      'इस EMI से लोन लगभग नहीं घटता। EMI और ब्याज दर जाँचें।';
 
   @override
-  String get loanNothingLeft => 'Nothing left to pay';
+  String get loanNothingLeft => 'चुकाने को कुछ नहीं बचा';
 
   @override
   String loanPaidOffOn(String month) {
-    return 'Paid off in $month';
+    return '$month में पूरा चुकाया';
   }
 
   @override
-  String get loanOwed => 'Still owed, about';
+  String get loanOwed => 'अभी बाकी, करीब';
 
   @override
   String loanOwedUnpaid(String amount) {
-    return '$amount was still owed by this count.';
+    return 'इस हिसाब से $amount अभी चुकाने बाकी थे।';
   }
 
   @override
   String loanOfBorrowed(String amount) {
-    return 'of $amount borrowed';
+    return '$amount के लोन में से';
   }
 
   @override
@@ -931,317 +933,321 @@ class TextsHi extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more EMIs',
-      one: '1 more EMI',
+      other: '$count EMI बाकी',
+      one: '1 EMI बाकी',
+      zero: '$count EMI बाकी',
     );
     return '$_temp0';
   }
 
   @override
-  String get loanInterestLeft => 'Interest still to pay, about';
+  String get loanInterestLeft => 'बाकी ब्याज, करीब';
 
   @override
   String loanRateShown(String rate) {
-    return 'At $rate% a year';
+    return 'सालाना $rate%';
   }
 
   @override
-  String get loanNoInterest => 'Without interest';
+  String get loanNoInterest => 'बिना ब्याज';
 
   @override
   String get loanEmi => 'EMI';
 
   @override
   String loanNextEmi(String date) {
-    return 'Next one on $date';
+    return 'अगली $date को';
   }
 
   @override
   String loanNextEmiBill(String date, String amount) {
-    return 'Next one on $date. The bill says $amount.';
+    return 'अगली $date को। बिल में $amount लिखा है।';
   }
 
   @override
-  String get loanChart => 'What you still owe';
+  String get loanChart => 'कितना चुकाना बाकी है';
 
   @override
   String loanChartSpoken(String amount, String month) {
-    return '$amount now, and nothing after $month';
+    return 'अभी $amount बाकी, और $month के बाद कुछ नहीं';
   }
 
   @override
-  String get loanChartNow => 'As now';
+  String get loanChartNow => 'अभी की तरह';
 
   @override
-  String get loanChartExtra => 'With extra';
+  String get loanChartExtra => 'ज़्यादा चुकाने पर';
 
   @override
-  String get loanFinish => 'Paid off';
+  String get loanFinish => 'पूरा चुका दिया';
 
   @override
   String loanFinishTitle(String name) {
-    return 'Is $name paid off?';
+    return '$name: क्या पूरा चुका दिया?';
   }
 
   @override
   String get loanFinishBody =>
-      'It then moves to the end of your loans. Do this once your bank says that nothing is owed.';
+      'फिर यह आपके लोन की सूची में सबसे नीचे चला जाएगा। ऐसा तभी करें, जब आपका बैंक बता दे कि कुछ बाकी नहीं है।';
 
   @override
   String loanFinishBill(String name) {
-    return 'The bill $name is not copied to new months any more.';
+    return '“$name” बिल अब नए महीनों में कॉपी नहीं होगा।';
   }
 
   @override
-  String get loanFinishGo => 'It is paid off';
+  String get loanFinishGo => 'हाँ, पूरा चुका दिया';
 
   @override
   String loanFinished(String name) {
-    return '$name is paid off';
+    return '$name: पूरा चुका दिया';
   }
 
   @override
-  String get loanReopen => 'Not paid off yet';
+  String get loanReopen => 'अभी पूरा नहीं चुकाया';
 
   @override
   String get loanNothingLeftBody =>
-      'If your bank says the same, mark this loan as paid off.';
+      'अगर आपका बैंक भी यही बताता है, तो इस लोन को पूरा चुकाया हुआ मार्क करें।';
 
   @override
-  String get loanRemove => 'Remove loan';
+  String get loanRemove => 'लोन हटाएँ';
 
   @override
   String loanRemoved(String name) {
-    return '$name removed. Its bill and expenses stay.';
+    return '$name: हटा दिया। इसका बिल और खर्च बने रहेंगे।';
   }
 
   @override
-  String get loanBillEndTitle => 'End the bill with the loan?';
+  String get loanBillEndTitle => 'लोन के साथ बिल भी खत्म करें?';
 
   @override
   String loanBillEndNone(String name, String month) {
-    return 'The bill $name has no last payment yet. By this count it is in $month.';
+    return '“$name” बिल का आखिरी भुगतान अभी तय नहीं है। इस हिसाब से वह $month में होगा।';
   }
 
   @override
   String loanBillEndOther(String name, String now, String month) {
-    return 'The last payment of the bill $name is set to $now. By this count it is in $month.';
+    return '“$name” बिल का आखिरी भुगतान अभी $now पर सेट है। इस हिसाब से वह $month में होगा।';
   }
 
   @override
   String loanBillEndGo(String month) {
-    return 'Set to $month';
+    return '$month पर सेट करें';
   }
 
   @override
   String loanBillEndSet(String month) {
-    return 'Last payment set to $month';
+    return 'आखिरी भुगतान $month पर सेट हो गया';
   }
 
   @override
-  String get loanNoBillTitle => 'No bill pays this loan';
+  String get loanNoBillTitle => 'इस लोन के लिए कोई बिल नहीं है';
 
   @override
   String get loanNoBillBody =>
-      'So your EMIs do not lower it here. Only extra payments and corrections do.';
+      'इसलिए आपकी EMI से यहाँ लोन नहीं घटता। यह सिर्फ़ अतिरिक्त भुगतान और सुधार से बदलता है।';
 
   @override
-  String get loanChooseBill => 'Choose a bill';
+  String get loanChooseBill => 'बिल चुनें';
 
   @override
-  String get loanWhatIf => 'What if I pay extra?';
+  String get loanWhatIf => 'ज़्यादा चुकाऊँ, तो क्या होगा?';
 
   @override
-  String get loanOnce => 'Once, now';
+  String get loanOnce => 'अभी, एक बार';
 
   @override
-  String get loanMonthly => 'Every month';
+  String get loanMonthly => 'हर महीने';
 
   @override
-  String get loanExtraAmount => 'Extra amount';
+  String get loanExtraAmount => 'अतिरिक्त रकम';
 
   @override
-  String get loanSooner => 'Same EMI';
+  String get loanSooner => 'EMI वही रहे';
 
   @override
-  String get loanSmaller => 'Same end';
+  String get loanSmaller => 'अवधि वही रहे';
 
   @override
   String loanSavedMonths(int count, String month) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ends $count months earlier',
-      one: 'Ends 1 month earlier',
+      other: '$count महीने पहले खत्म',
+      one: '1 महीना पहले खत्म',
+      zero: '$count महीने पहले खत्म',
     );
-    return '$_temp0, about $month';
+    return '$_temp0, करीब $month में';
   }
 
   @override
   String loanSavedNoMonths(String month) {
-    return 'Still ends about $month';
+    return 'फिर भी करीब $month में खत्म';
   }
 
   @override
   String loanSavedInterest(String amount) {
-    return 'About $amount less interest';
+    return 'करीब $amount कम ब्याज';
   }
 
   @override
-  String get loanSavedNoInterest => 'No less interest';
+  String get loanSavedNoInterest => 'ब्याज में कोई कमी नहीं';
 
   @override
   String loanSmallerEmi(String amount) {
-    return 'The EMI goes down to about $amount';
+    return 'EMI घटकर करीब $amount हो जाएगी';
   }
 
   @override
   String loanSmallerEmis(String amount) {
-    return 'The EMI goes down a little each month, first to about $amount';
+    return 'EMI हर महीने थोड़ी घटेगी, पहली बार घटकर करीब $amount होगी';
   }
 
   @override
-  String get loanAllPaid => 'That pays off the whole loan';
+  String get loanAllPaid => 'इससे पूरा लोन चुक जाएगा';
 
   @override
-  String get loanWhatIfHint => 'Only to try out. Nothing is saved.';
+  String get loanWhatIfHint =>
+      'सिर्फ़ आज़माकर देखने के लिए। कुछ सेव नहीं होता।';
 
   @override
   String get loanWhatIfBank =>
-      'Ask your bank first: some charge a fee, and some choose for you whether the EMI or the end stays the same.';
+      'पहले अपने बैंक से पूछें: कुछ बैंक शुल्क लेते हैं, और कुछ खुद तय करते हैं कि EMI वही रहेगी या अवधि।';
 
   @override
-  String get loanExtra => 'Paid extra';
+  String get loanExtra => 'अतिरिक्त भुगतान';
 
   @override
   String get loanExtraBody =>
-      'It is saved once, as an expense in the category Loans, and lowers what you owe.';
+      'यह “लोन” कैटेगरी में एक बार के खर्च के रूप में सेव होता है और आपका बाकी लोन घटाता है।';
 
   @override
-  String get loanExtraSaved => 'Extra payment saved';
+  String get loanExtraSaved => 'अतिरिक्त भुगतान सेव हो गया';
 
   @override
   String loanOwedAfter(String amount) {
-    return 'Still owed after this: about $amount';
+    return 'इसके बाद बाकी: करीब $amount';
   }
 
   @override
   String loanExtraMore(String amount) {
-    return 'That is more than the $amount still owed by this count.';
+    return 'इस हिसाब से $amount ही बाकी हैं। यह रकम उससे ज़्यादा है।';
   }
 
   @override
-  String get loanCorrect => 'Correct the balance';
+  String get loanCorrect => 'बाकी रकम सुधारें';
 
   @override
   String get loanCorrectBody =>
-      'Take it from a statement or the app of your bank.';
+      'इसे अपने बैंक के स्टेटमेंट या ऐप में देखकर लिखें।';
 
   @override
-  String get loanCorrected => 'Balance corrected';
+  String get loanCorrected => 'बाकी रकम सुधार दी';
 
   @override
-  String get loanBalance => 'Still owed';
+  String get loanBalance => 'बाकी रकम';
 
   @override
-  String get loanAsOf => 'Owed on';
+  String get loanAsOf => 'किस तारीख को बाकी';
 
   @override
-  String get loanAsOfHint => 'With every EMI up to this day already paid.';
+  String get loanAsOfHint => 'इस दिन तक की हर EMI चुकाई हुई मानकर।';
 
   @override
   String get loanAsOfOld =>
-      'With every EMI up to this day already paid. Later ones count when their bills in Spendlight are ticked as paid.';
+      'इस दिन तक की हर EMI चुकाई हुई मानकर। बाद की EMI तब गिनी जाएँगी, जब Spendlight में उनके बिल चुकाए हुए मार्क होंगे।';
 
   @override
-  String get loanRate => 'Interest rate a year';
+  String get loanRate => 'सालाना ब्याज दर';
 
   @override
-  String get loanRateHint => '0 for a no-cost EMI';
+  String get loanRateHint => 'नो-कॉस्ट EMI के लिए 0';
 
   @override
   String loanRateInvalid(String example) {
-    return 'Enter a rate, for example $example';
+    return 'दर लिखें, जैसे $example';
   }
 
   @override
   String get loanRateChanged =>
-      'Has your bank changed the rate? Then enter what is owed now as well, so that the months before keep the old rate.';
+      'क्या आपके बैंक ने दर बदली है? तो अभी की बाकी रकम भी लिखें, ताकि पिछले महीनों में पुरानी दर ही रहे।';
 
   @override
-  String get loanOriginal => 'First borrowed';
+  String get loanOriginal => 'शुरू में लिया लोन';
 
   @override
-  String get notNeeded => 'Not needed';
+  String get notNeeded => 'ज़रूरी नहीं';
 
   @override
-  String get loanBill => 'Bill for the EMI';
+  String get loanBill => 'EMI का बिल';
 
   @override
-  String get loanBillNew => 'Make a new bill';
+  String get loanBillNew => 'नया बिल बनाएँ';
 
   @override
-  String get loanBillNone => 'No bill';
+  String get loanBillNone => 'कोई बिल नहीं';
 
   @override
   String get loanBillHint =>
-      'Tick it as paid each month, and the loan goes down by itself.';
+      'इसे हर महीने चुकाया हुआ मार्क करें, लोन अपने-आप घटता जाएगा।';
 
   @override
   String loanBillLater(String month) {
-    return 'To make a new bill for it, set up $month first.';
+    return 'इसके लिए नया बिल बनाना हो, तो पहले $month तैयार करें।';
   }
 
   @override
-  String get loanBillMissing => 'Choose which bill pays it.';
+  String get loanBillMissing => 'चुनें कि यह किस बिल से चुकाया जाता है।';
 
   @override
   String loanBillTwin(String name) {
-    return 'You already have the bill $name. If it pays this loan, choose it above, or the EMI counts twice.';
+    return 'आपके पास “$name” बिल पहले से है। अगर यह लोन उसी से चुकाते हैं, तो ऊपर उसे चुनें, नहीं तो EMI दो बार गिनी जाएगी।';
   }
 
   @override
   String get loanBillTaken =>
-      'This bill already pays another loan. Choose another one.';
+      'यह बिल पहले से किसी और लोन का है। दूसरा बिल चुनें।';
 
   @override
-  String get loanDueDay => 'EMI day of the month';
+  String get loanDueDay => 'महीने में EMI की तारीख';
 
   @override
   String loanEffect(String emis, String month, String amount) {
-    return '$emis, until about $month. About $amount of interest.';
+    return '$emis, करीब $month तक। ब्याज करीब $amount।';
   }
 
   @override
   String loanPaidSince(String date) {
-    return 'Paid since $date';
+    return '$date से अब तक चुकाया';
   }
 
   @override
   String loanStepEmi(String date, String amount, String interest) {
-    return '$date: $amount off the loan, $interest interest';
+    return '$date: लोन से $amount घटे, ब्याज $interest';
   }
 
   @override
   String loanStepGrew(String date, String interest) {
-    return '$date: less than the $interest of interest';
+    return '$date: $interest के ब्याज से भी कम';
   }
 
   @override
   String loanStepExtra(String date) {
-    return '$date: all of it off the loan';
+    return '$date: पूरी रकम लोन से घटी';
   }
 
   @override
   String loanOfBill(String name) {
-    return 'Pays $name';
+    return 'इस लोन की EMI: $name';
   }
 
   @override
-  String get loanForBill => 'See when this loan ends';
+  String get loanForBill => 'देखें कि यह लोन कब खत्म होगा';
 
   @override
-  String get billPaysLoan => 'This bill pays a loan, so it comes every month.';
+  String get billPaysLoan =>
+      'इस बिल से लोन चुकाया जाता है, इसलिए यह हर महीने आता है।';
 
   @override
   String get noLastPayment => 'कोई आखिरी तारीख नहीं';
@@ -1268,8 +1274,7 @@ class TextsHi extends Texts {
   }
 
   @override
-  String get extraPayments =>
-      'लंबे महीने में ये एक बार और आएँगे और जोड़े जाएँगे:';
+  String get extraPayments => 'ये भी लंबे महीने में आते हैं और जोड़े जाएँगे:';
 
   @override
   String monthStartWait(String date) {
@@ -1850,8 +1855,9 @@ class TextsHi extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count loans',
-      one: '1 loan',
+      other: '$count लोन',
+      one: '1 लोन',
+      zero: '$count लोन',
     );
     return '$_temp0';
   }
@@ -1861,8 +1867,9 @@ class TextsHi extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people in Lent and borrowed',
-      one: '1 person in Lent and borrowed',
+      other: '“उधार दिया और लिया” में $count लोग',
+      one: '“उधार दिया और लिया” में 1 व्यक्ति',
+      zero: '“उधार दिया और लिया” में $count लोग',
     );
     return '$_temp0';
   }
@@ -1872,8 +1879,9 @@ class TextsHi extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count events',
-      one: '1 event',
+      other: '$count इवेंट',
+      one: '1 इवेंट',
+      zero: '$count इवेंट',
     );
     return '$_temp0';
   }
@@ -1903,7 +1911,7 @@ class TextsHi extends Texts {
 
   @override
   String get csvBody =>
-      'दूसरे प्रोग्राम में इस्तेमाल के लिए। इसमें आपके महीने, बिल, खर्च और लक्ष्य होते हैं, पर लिमिट, थीम और इस्तेमाल न की गई कैटेगरी नहीं।';
+      'दूसरे प्रोग्राम में इस्तेमाल के लिए। इसमें आपके महीने, बिल, खर्च, लक्ष्य, लोन, इवेंट और उधार दिए या लिए पैसे होते हैं, पर लिमिट, थीम और इस्तेमाल न की गई कैटेगरी नहीं।';
 
   @override
   String get csvExport => 'CSV में एक्सपोर्ट करें';
@@ -2122,15 +2130,14 @@ class TextsHi extends Texts {
       'मिलान के समय कुछ पैसे कम थे। अगर यह खर्च उन्हीं में था, तो यह पहले ही गिना जा चुका है।';
 
   @override
-  String get gaveWhenTitle =>
-      'Did you give this money before your balance check?';
+  String get gaveWhenTitle => 'क्या आपने ये पैसे बैलेंस मिलाने से पहले दिए थे?';
 
   @override
-  String get cameWhenTitle => 'Did this money come before your balance check?';
+  String get cameWhenTitle => 'क्या ये पैसे बैलेंस मिलाने से पहले आए थे?';
 
   @override
   String get cameWhenBody =>
-      'You had more than expected when you checked. If this was part of it, it is already counted.';
+      'मिलान के समय पैसे उम्मीद से ज़्यादा थे। अगर ये पैसे उन्हीं में थे, तो ये पहले ही गिने जा चुके हैं।';
 
   @override
   String get spentBefore => 'हाँ, पहले का';
@@ -2319,235 +2326,238 @@ class TextsHi extends Texts {
   }
 
   @override
-  String get occasionsTitle => 'Festivals and events';
+  String get occasionsTitle => 'त्योहार और इवेंट';
 
   @override
-  String get occasionAdd => 'Add event';
+  String get occasionAdd => 'इवेंट जोड़ें';
 
   @override
-  String get occasionEdit => 'Edit event';
+  String get occasionEdit => 'इवेंट बदलें';
 
   @override
-  String get occasionsEmpty => 'Plan a festival or a wedding';
+  String get occasionsEmpty => 'त्योहार या शादी की योजना बनाएँ';
 
   @override
-  String get occasionsEmptyBody => 'One budget with its own list of costs.';
+  String get occasionsEmptyBody => 'एक बजट, खर्चों की अपनी सूची के साथ।';
 
   @override
   String occasionsFinished(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count finished events',
-      one: '1 finished event',
+      other: '$count पूरे हुए इवेंट',
+      one: '1 पूरा हुआ इवेंट',
+      zero: '$count पूरे हुए इवेंट',
     );
     return '$_temp0';
   }
 
   @override
-  String get occasionGone => 'This event is no longer here.';
+  String get occasionGone => 'यह इवेंट अब यहाँ नहीं है।';
 
   @override
-  String get occasionDiwali => 'Diwali';
+  String get occasionDiwali => 'दिवाली';
 
   @override
-  String get occasionEid => 'Eid';
+  String get occasionEid => 'ईद';
 
   @override
-  String get occasionChristmas => 'Christmas';
+  String get occasionChristmas => 'क्रिसमस';
 
   @override
-  String get occasionDurgaPuja => 'Durga Puja';
+  String get occasionDurgaPuja => 'दुर्गा पूजा';
 
   @override
-  String get occasionOnam => 'Onam';
+  String get occasionOnam => 'ओणम';
 
   @override
-  String get occasionPongal => 'Pongal';
+  String get occasionPongal => 'पोंगल';
 
   @override
-  String get occasionWedding => 'Wedding';
+  String get occasionWedding => 'शादी';
 
   @override
-  String get occasionHousewarming => 'Housewarming';
+  String get occasionHousewarming => 'गृह प्रवेश';
 
   @override
-  String get occasionBirthday => 'Birthday';
+  String get occasionBirthday => 'जन्मदिन';
 
   @override
-  String get occasionTrip => 'Trip';
+  String get occasionTrip => 'यात्रा';
 
   @override
-  String get occasionOther => 'Something else';
+  String get occasionOther => 'कुछ और';
 
   @override
-  String get occasionWhat => 'What is it?';
+  String get occasionWhat => 'कौन-सा इवेंट है?';
 
   @override
-  String get occasionBudget => 'Budget';
+  String get occasionBudget => 'बजट';
 
   @override
   String get occasionBudgetHidden =>
-      'While amounts are hidden, the budget of last time does not come along.';
+      'जब तक रकम छिपी है, पिछली बार का बजट साथ नहीं आता।';
 
   @override
-  String get occasionStart => 'First day';
+  String get occasionStart => 'पहला दिन';
 
   @override
-  String get occasionStartMissing => 'Choose the day it begins.';
+  String get occasionStartMissing => 'शुरू होने का दिन चुनें।';
 
   @override
-  String get occasionEnd => 'Last day';
+  String get occasionEnd => 'आखिरी दिन';
 
   @override
-  String get occasionCostsPick => 'Costs to begin with';
+  String get occasionCostsPick => 'शुरुआत के आइटम';
 
   @override
   String get occasionCostsPickHint =>
-      'Tap one to leave it out. You can add your own later, and amounts too.';
+      'जो नहीं चाहिए, उस पर टैप करके उसे छोड़ दें। अपने आइटम और रकम बाद में भी जोड़ सकते हैं।';
 
   @override
   String occasionCostsCopied(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count costs come along, as you planned them last time.',
-      one: '1 cost comes along, as you planned it last time.',
+      other: '$count आइटम साथ आएँगे, जैसे आपने पिछली बार योजना बनाई थी।',
+      one: '1 आइटम साथ आएगा, जैसे आपने पिछली बार योजना बनाई थी।',
+      zero: '$count आइटम साथ आएँगे, जैसे आपने पिछली बार योजना बनाई थी।',
     );
     return '$_temp0';
   }
 
   @override
   String get occasionCostsPaid =>
-      'Keep the name, and you see beside them what you really paid.';
+      'इवेंट का नाम वही रखें, तो इनके साथ यह भी दिखेगा कि आपने असल में कितना चुकाया था।';
 
   @override
   String get occasionDateMoves =>
-      'Many festivals fall on another day each year, so check the date.';
+      'कई त्योहार हर साल अलग तारीख पर आते हैं, इसलिए तारीख जाँच लें।';
 
   @override
   String get occasionOnlyGroups =>
-      'This only groups what you spend. It never changes what is left this month.';
+      'यह सिर्फ़ आपके खर्चों को एक जगह दिखाता है। इससे इस महीने के बचे पैसे कभी नहीं बदलते।';
 
   @override
-  String get costClothes => 'Clothes';
+  String get costClothes => 'कपड़े';
 
   @override
-  String get costSweets => 'Sweets and snacks';
+  String get costSweets => 'मिठाई और नमकीन';
 
   @override
-  String get costGifts => 'Gifts';
+  String get costGifts => 'उपहार';
 
   @override
-  String get costLights => 'Lights and decorations';
+  String get costLights => 'लाइट और सजावट';
 
   @override
-  String get costDecorations => 'Decorations';
+  String get costDecorations => 'सजावट';
 
   @override
-  String get costFlowers => 'Flowers';
+  String get costFlowers => 'फूल';
 
   @override
-  String get costPujaItems => 'Puja items';
+  String get costPujaItems => 'पूजा का सामान';
 
   @override
-  String get costCrackers => 'Crackers';
+  String get costCrackers => 'पटाखे';
 
   @override
-  String get costCleaning => 'Cleaning and painting';
+  String get costCleaning => 'सफ़ाई और पेंट';
 
   @override
-  String get costHelpers => 'Gifts for house help';
+  String get costHelpers => 'घरेलू मदद के लिए उपहार';
 
   @override
-  String get costTravel => 'Travel';
+  String get costTravel => 'यात्रा';
 
   @override
-  String get costFeast => 'Festive meal';
+  String get costFeast => 'त्योहार का खाना';
 
   @override
-  String get costEidi => 'Eidi';
+  String get costEidi => 'ईदी';
 
   @override
-  String get costCharity => 'Charity';
+  String get costCharity => 'दान';
 
   @override
-  String get costTree => 'Tree and decorations';
+  String get costTree => 'क्रिसमस ट्री और सजावट';
 
   @override
-  String get costCake => 'Cake';
+  String get costCake => 'केक';
 
   @override
-  String get costPandal => 'Puja contribution';
+  String get costPandal => 'पूजा का चंदा';
 
   @override
-  String get costEatingOut => 'Eating out';
+  String get costEatingOut => 'बाहर खाना';
 
   @override
-  String get costPotAndRice => 'Pot, rice and sugarcane';
+  String get costPotAndRice => 'बर्तन, चावल और गन्ना';
 
   @override
-  String get costHall => 'Hall';
+  String get costHall => 'हॉल';
 
   @override
-  String get costCatering => 'Food and catering';
+  String get costCatering => 'खाना और केटरिंग';
 
   @override
-  String get costJewellery => 'Jewellery';
+  String get costJewellery => 'गहने';
 
   @override
-  String get costPhotos => 'Photos and video';
+  String get costPhotos => 'फ़ोटो और वीडियो';
 
   @override
-  String get costInvitations => 'Invitations';
+  String get costInvitations => 'निमंत्रण कार्ड';
 
   @override
-  String get costPriest => 'Priest and ceremony';
+  String get costPriest => 'पंडित और रस्में';
 
   @override
-  String get costMusic => 'Music';
+  String get costMusic => 'म्यूज़िक';
 
   @override
-  String get costMakeUp => 'Make-up and mehndi';
+  String get costMakeUp => 'मेकअप और मेहंदी';
 
   @override
-  String get costGuestStay => 'Rooms and travel for guests';
+  String get costGuestStay => 'मेहमानों का ठहरना और आना-जाना';
 
   @override
-  String get costReturnGifts => 'Return gifts';
+  String get costReturnGifts => 'रिटर्न गिफ़्ट';
 
   @override
-  String get costFurniture => 'Things for the new home';
+  String get costFurniture => 'नए घर का सामान';
 
   @override
-  String get costTickets => 'Tickets';
+  String get costTickets => 'टिकट';
 
   @override
-  String get costStay => 'Hotel or stay';
+  String get costStay => 'होटल या ठहरना';
 
   @override
-  String get costLocalTravel => 'Getting around';
+  String get costLocalTravel => 'वहाँ आना-जाना';
 
   @override
-  String get costSights => 'Things to do';
+  String get costSights => 'घूमना-फिरना';
 
   @override
-  String get costSouvenirs => 'Shopping and souvenirs';
+  String get costSouvenirs => 'शॉपिंग और यादगार चीज़ें';
 
   @override
   String occasionDaysToGo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days to go',
-      one: 'Tomorrow',
+      other: '$count दिन बाकी',
+      one: '1 दिन बाकी',
+      zero: '$count दिन बाकी',
     );
     return '$_temp0';
   }
 
   @override
   String occasionDayOf(int day, int count) {
-    return 'Day $day of $count';
+    return '$count में से दिन $day';
   }
 
   @override
@@ -2555,211 +2565,211 @@ class TextsHi extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ended $count days ago',
-      one: 'Ended yesterday',
+      other: '$count दिन पहले खत्म हुआ',
+      one: 'कल खत्म हुआ',
+      zero: '$count दिन पहले खत्म हुआ',
     );
     return '$_temp0';
   }
 
   @override
-  String get occasionSpent => 'Spent so far';
+  String get occasionSpent => 'अब तक खर्च';
 
   @override
-  String get occasionSpentAll => 'Spent in all';
+  String get occasionSpentAll => 'कुल खर्च';
 
   @override
   String occasionOfBudget(String amount) {
-    return 'of $amount budget';
+    return '$amount के बजट में से';
   }
 
   @override
   String occasionOfPlanned(String amount) {
-    return 'of $amount planned';
+    return 'तय $amount में से';
   }
 
   @override
   String occasionSpentOf(String amount, String total) {
-    return '$amount spent of $total';
+    return '$total में से $amount खर्च';
   }
 
   @override
   String occasionSpentOnly(String amount) {
-    return '$amount spent';
+    return '$amount खर्च';
   }
 
   @override
   String occasionWillSpare(String amount) {
-    return 'If the rest costs what you planned, $amount of the budget will be free.';
+    return 'बाकी खर्च तय रकम जितना ही रहा, तो बजट में $amount बचेंगे।';
   }
 
   @override
   String get occasionWillFit =>
-      'If the rest costs what you planned, it fits the budget exactly.';
+      'बाकी खर्च तय रकम जितना ही रहा, तो कुल खर्च ठीक बजट जितना होगा।';
 
   @override
   String occasionWillOver(String amount) {
-    return 'If the rest costs what you planned, it will be $amount over the budget.';
+    return 'बाकी खर्च तय रकम जितना ही रहा, तो बजट से $amount ज़्यादा लगेंगे।';
   }
 
   @override
   String occasionSpare(String amount) {
-    return '$amount of the budget is still free';
+    return 'बजट में अभी $amount बचे हैं';
   }
 
   @override
   String occasionIsOver(String amount) {
-    return '$amount over the budget';
+    return 'बजट से $amount ज़्यादा';
   }
 
   @override
   String occasionUnder(String amount) {
-    return '$amount under the budget';
+    return 'बजट से $amount कम';
   }
 
   @override
-  String get occasionExact => 'Exactly the budget';
+  String get occasionExact => 'ठीक बजट जितना';
 
   @override
-  String get occasionPlanned => 'Planned in all';
+  String get occasionPlanned => 'कुल तय रकम';
 
   @override
-  String get occasionStillOpen => 'Still open';
+  String get occasionStillOpen => 'अभी बाकी';
 
   @override
-  String get occasionElsewhere => 'Other expenses';
+  String get occasionElsewhere => 'अन्य खर्च';
 
   @override
-  String get occasionElsewhereHint => 'Not for one of the costs above';
+  String get occasionElsewhereHint => 'ऊपर के किसी आइटम के लिए नहीं';
 
   @override
-  String get occasionCosts => 'Costs';
+  String get occasionCosts => 'खर्च के आइटम';
 
   @override
-  String get occasionCostAdd => 'Add cost';
+  String get occasionCostAdd => 'आइटम जोड़ें';
 
   @override
-  String get occasionCostNew => 'New cost';
+  String get occasionCostNew => 'नया आइटम';
 
   @override
-  String get occasionCostEdit => 'Edit cost';
+  String get occasionCostEdit => 'आइटम बदलें';
 
   @override
   String get occasionCostsNone =>
-      'List what you will need, such as clothes or food. Amounts can wait.';
+      'जो-जो चाहिए, उसकी सूची बनाएँ, जैसे कपड़े या खाना। रकम बाद में भी लिख सकते हैं।';
 
   @override
   String occasionCostSettle(String name) {
-    return '$name: nothing more to pay';
+    return '$name: अब कुछ नहीं चुकाना';
   }
 
   @override
   String occasionCostSpend(String name) {
-    return 'Add an expense for $name';
+    return 'खर्च जोड़ें: $name';
   }
 
   @override
-  String get occasionCostPlan => 'Planned';
+  String get occasionCostPlan => 'तय रकम';
 
   @override
-  String get occasionCostNoAmount => 'No amount yet';
+  String get occasionCostNoAmount => 'अभी रकम नहीं लिखी';
 
   @override
   String occasionCostOpen(String amount) {
-    return '$amount still open';
+    return '$amount अभी बाकी';
   }
 
   @override
   String occasionCostOver(String amount) {
-    return '$amount more than planned';
+    return 'तय रकम से $amount ज़्यादा';
   }
 
   @override
   String occasionCostUnder(String amount) {
-    return '$amount less than planned';
+    return 'तय रकम से $amount कम';
   }
 
   @override
-  String get occasionCostExact => 'As planned';
+  String get occasionCostExact => 'तय रकम जितना';
 
   @override
-  String get occasionCostPaid => 'Paid';
+  String get occasionCostPaid => 'चुकाया';
 
   @override
-  String get occasionCostNothing => 'Nothing paid';
+  String get occasionCostNothing => 'कुछ नहीं चुकाया';
 
   @override
   String occasionCostLast(String amount) {
-    return '$amount last time';
+    return 'पिछली बार $amount';
   }
 
   @override
   String occasionCostLastPaid(String amount) {
-    return 'Last time you paid $amount for it.';
+    return 'पिछली बार आपने इसके लिए $amount चुकाए थे।';
   }
 
   @override
-  String get occasionCostUseLast => 'Plan the same';
+  String get occasionCostUseLast => 'वही रकम रखें';
 
   @override
   String occasionCostSoFar(String amount) {
-    return 'Paid so far: $amount';
+    return 'अब तक चुकाया: $amount';
   }
 
   @override
   String occasionCostSettled(String name) {
-    return '$name: settled';
+    return '$name: हिसाब पूरा';
   }
 
   @override
   String occasionCostReopened(String name) {
-    return '$name: open again';
+    return '$name: फिर से बाकी';
   }
 
   @override
   String occasionCostDeleted(String name) {
-    return '$name removed. What you paid for it still counts here.';
+    return '$name: हटा दिया। इसके लिए जो चुकाया था, वह यहाँ अब भी गिना जाएगा।';
   }
 
   @override
   String occasionCostRemoved(String name) {
-    return '$name removed';
+    return '$name: हटा दिया';
   }
 
   @override
-  String get occasionExpenses => 'Expenses';
+  String get occasionExpenses => 'खर्च';
 
   @override
-  String get occasionExpensesNone => 'No expenses yet';
+  String get occasionExpensesNone => 'अभी कोई खर्च नहीं';
 
   @override
   String get occasionExpensesNoneBody =>
-      'What you add from here is listed here and counts for its cost.';
+      'यहाँ से जो खर्च जोड़ेंगे, वह यहीं दिखेगा और अपने आइटम में गिना जाएगा।';
 
   @override
-  String get occasionPick => 'Choose earlier ones';
+  String get occasionPick => 'पहले के खर्च चुनें';
 
   @override
-  String get occasionPickTitle => 'Choose expenses';
+  String get occasionPickTitle => 'खर्च चुनें';
 
   @override
-  String get occasionPickFor => 'What were they for?';
+  String get occasionPickFor => 'ये किसके लिए थे?';
 
   @override
-  String get occasionPickHint =>
-      'You can search for notes, categories and amounts.';
+  String get occasionPickHint => 'नोट, कैटेगरी और रकम से खोज सकते हैं।';
 
   @override
   String get occasionPickNone =>
-      'Every expense belongs to an event already, or there is none yet.';
+      'हर खर्च पहले से किसी इवेंट में है, या अभी कोई खर्च ही नहीं है।';
 
   @override
   String occasionPickAdd(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Add $count expenses',
-      one: 'Add 1 expense',
-      zero: 'Choose expenses',
+      other: '$count खर्च जोड़ें',
+      one: '1 खर्च जोड़ें',
+      zero: 'खर्च चुनें',
     );
     return '$_temp0';
   }
@@ -2769,133 +2779,136 @@ class TextsHi extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count expenses added',
-      one: '1 expense added',
+      other: '$count खर्च जोड़े',
+      one: '1 खर्च जोड़ा',
+      zero: '$count खर्च जोड़े',
     );
-    return '$_temp0 to $name';
+    return '$name: $_temp0';
   }
 
   @override
-  String get occasionWhole => 'The event as a whole';
+  String get occasionWhole => 'पूरा इवेंट';
 
   @override
-  String get occasionSaving => 'Saving up';
+  String get occasionSaving => 'बचत';
 
   @override
-  String get occasionSave => 'Save up for it';
+  String get occasionSave => 'इसके लिए बचत करें';
 
   @override
   String get occasionSaveBody =>
-      'A goal gets a little each month and can pay for these expenses.';
+      'लक्ष्य में हर महीने थोड़े पैसे जुड़ते हैं, और ये खर्च उन्हीं पैसों से चुका सकते हैं।';
 
   @override
-  String get occasionGoalNew => 'Make a new goal';
+  String get occasionGoalNew => 'नया लक्ष्य बनाएँ';
 
   @override
-  String get occasionGoalNone => 'No goal';
+  String get occasionGoalNone => 'कोई लक्ष्य नहीं';
 
   @override
-  String get occasionGoalChange => 'Choose another goal';
+  String get occasionGoalChange => 'दूसरा लक्ष्य चुनें';
 
   @override
   String occasionGoalSet(String goal, String name) {
-    return '$goal now saves for $name';
+    return '$name: अब “$goal” लक्ष्य में बचत होगी';
   }
 
   @override
   String occasionGoalUnset(String name) {
-    return 'No goal saves for $name any more';
+    return '$name: अब किसी लक्ष्य में बचत नहीं होगी';
   }
 
   @override
   String occasionGoalLeft(String amount, String name) {
-    return '$amount is still in the goal $name. You decide on its page what happens with it.';
+    return '“$name” लक्ष्य में अब भी $amount हैं। इनका क्या करना है, यह आप उसके पेज पर तय कर सकते हैं।';
   }
 
   @override
   String occasionOver(String name) {
-    return 'Is $name over?';
+    return '$name: क्या यह खत्म हो गया?';
   }
 
   @override
-  String get occasionOverBody => 'Finish it to see what it cost in the end.';
+  String get occasionOverBody =>
+      'इसे पूरा करें और देखें कि आखिर में कुल कितना खर्च हुआ।';
 
   @override
-  String get occasionFinish => 'Finish this event';
+  String get occasionFinish => 'यह इवेंट पूरा करें';
 
   @override
-  String get occasionFinishShort => 'Finish';
+  String get occasionFinishShort => 'पूरा करें';
 
   @override
   String occasionFinishTitle(String name) {
-    return 'Finish $name';
+    return 'पूरा करें: $name';
   }
 
   @override
   String get occasionFinishBody =>
-      'It stays here to look at, and helps you plan the next one.';
+      'यह देखने के लिए यहीं रहेगा और अगली बार की योजना बनाने में मदद करेगा।';
 
   @override
   String occasionFinishOpen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count costs are not settled yet.',
-      one: '1 cost is not settled yet.',
+      other: '$count आइटम का हिसाब अभी पूरा नहीं हुआ।',
+      one: '1 आइटम का हिसाब अभी पूरा नहीं हुआ।',
+      zero: '$count आइटम का हिसाब अभी पूरा नहीं हुआ।',
     );
     return '$_temp0';
   }
 
   @override
-  String get occasionMost => 'Most of it went to';
+  String get occasionMost => 'सबसे ज़्यादा यहाँ खर्च हुआ';
 
   @override
   String occasionDone(String name) {
-    return '$name: finished';
+    return '$name: पूरा हुआ';
   }
 
   @override
-  String get occasionReopen => 'Open again';
+  String get occasionReopen => 'फिर से खोलें';
 
   @override
   String occasionReopened(String name) {
-    return '$name: open again';
+    return '$name: फिर से खोला';
   }
 
   @override
-  String get occasionNext => 'Plan the next one';
+  String get occasionNext => 'अगली बार की योजना बनाएँ';
 
   @override
-  String get occasionDelete => 'Remove this event';
+  String get occasionDelete => 'यह इवेंट हटाएँ';
 
   @override
   String occasionDeleted(String name) {
-    return '$name removed. Its expenses are still there.';
+    return '$name: हटा दिया। इसके खर्च अब भी मौजूद हैं।';
   }
 
   @override
   String occasionForOne(String name) {
-    return 'For $name?';
+    return 'इवेंट: $name?';
   }
 
   @override
-  String get occasionForAny => 'For an event?';
+  String get occasionForAny => 'किसी इवेंट के लिए?';
 
   @override
   String occasionFor(String name) {
-    return 'For $name';
+    return 'इवेंट: $name';
   }
 
   @override
   String occasionForCost(String name, String cost) {
-    return 'For $name: $cost';
+    return 'इवेंट: $name, $cost';
   }
 
   @override
-  String get occasionAsk => 'What is it for?';
+  String get occasionAsk => 'यह किसके लिए है?';
 
   @override
-  String get occasionNotFor => 'Not for an event';
+  String get occasionNotFor => 'किसी इवेंट के लिए नहीं';
 
   @override
   String get goalCover => 'इसे लक्ष्य के पैसों से चुकाएँ';
@@ -3276,34 +3289,34 @@ class TextsHi extends Texts {
   }
 
   @override
-  String get debtLent => 'Lent';
+  String get debtLent => 'उधार दिया';
 
   @override
-  String get debtGotBack => 'Got back';
+  String get debtGotBack => 'वापस मिला';
 
   @override
-  String get debtBorrowed => 'Borrowed';
+  String get debtBorrowed => 'उधार लिया';
 
   @override
-  String get debtPaidBack => 'Paid back';
+  String get debtPaidBack => 'लौटाया';
 
   @override
-  String get debtFromBefore => 'from before';
+  String get debtFromBefore => 'पहले का';
 
   @override
-  String get debtToGetBack => 'You get back';
+  String get debtToGetBack => 'आपको वापस मिलने हैं';
 
   @override
-  String get debtToPayBack => 'You owe';
+  String get debtToPayBack => 'आपको लौटाने हैं';
 
   @override
   String debtGetBackAmount(String amount) {
-    return 'You get back $amount';
+    return 'आपको $amount वापस मिलने हैं';
   }
 
   @override
   String debtOweAmount(String amount) {
-    return 'You owe $amount';
+    return 'आपको $amount लौटाने हैं';
   }
 
   @override
@@ -3311,280 +3324,283 @@ class TextsHi extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other: '$count लोग',
+      one: '1 व्यक्ति',
+      zero: '$count लोग',
     );
     return '$_temp0';
   }
 
   @override
   String debtOwesYou(String name) {
-    return '$name owes you';
+    return '$name: आपको वापस मिलने हैं';
   }
 
   @override
   String debtYouOwe(String name) {
-    return 'You owe $name';
+    return '$name: आपको लौटाने हैं';
   }
 
   @override
-  String get debtAllSettled => 'Nothing is open';
+  String get debtAllSettled => 'कोई उधार बाकी नहीं';
 
   @override
-  String get debtSettled => 'Settled';
+  String get debtSettled => 'हिसाब बराबर';
 
   @override
-  String get debtEmptyTitle => 'Nothing lent, nothing borrowed';
+  String get debtEmptyTitle => 'न उधार दिया, न लिया';
 
   @override
   String get debtEmptyBody =>
-      'Write down what you lend to a friend, or borrow from one. You only type a name. Spendlight never looks at your contacts.';
+      'दोस्त को उधार दें या उससे लें, तो यहाँ लिख लें। सिर्फ़ नाम लिखना होता है। Spendlight आपके कॉन्टैक्ट कभी नहीं देखता।';
 
   @override
   String get debtRule =>
-      'Money you lend is taken from what is left to spend, but it is not spending. When you get it back, it is there again.';
+      'जो पैसे आप उधार देते हैं, वे खर्च के लिए बचे पैसों से घटते हैं, पर उन्हें खर्च नहीं गिना जाता। वापस मिलने पर वे फिर जुड़ जाते हैं।';
 
   @override
   String get debtRuleBorrowed =>
-      'Money you borrow is added to what is left to spend, but it is not income. When you pay it back, it leaves again.';
+      'जो पैसे आप उधार लेते हैं, वे खर्च के लिए बचे पैसों में जुड़ते हैं, पर उन्हें आय नहीं गिना जाता। लौटाने पर वे फिर घट जाते हैं।';
 
   @override
-  String get debtPersonGone => 'This person is no longer in your list.';
+  String get debtPersonGone => 'यह व्यक्ति अब आपकी सूची में नहीं है।';
 
   @override
   String debtAllBack(String amount) {
-    return 'Got back all $amount';
+    return 'पूरे $amount वापस मिल गए';
   }
 
   @override
   String debtAllPaid(String amount) {
-    return 'Paid back all $amount';
+    return 'पूरे $amount लौटा दिए';
   }
 
   @override
   String debtSettledWith(String name) {
-    return 'Settled with $name';
+    return '$name: हिसाब बराबर';
   }
 
   @override
-  String get debtCopy => 'Copy a message';
+  String get debtCopy => 'मैसेज कॉपी करें';
 
   @override
-  String get debtCopied => 'Copied. Paste it in any chat.';
+  String get debtCopied => 'कॉपी हो गया। किसी भी चैट में पेस्ट करें।';
 
   @override
   String debtMessage(String amount) {
-    return 'You owe me $amount';
+    return 'आपकी तरफ़ मेरे $amount बाकी हैं';
   }
 
   @override
   String debtMessageFor(String amount, String reason) {
-    return 'You owe me $amount for $reason';
+    return 'आपकी तरफ़ मेरे $amount बाकी हैं: $reason';
   }
 
   @override
-  String get debtRename => 'Change the name';
+  String get debtRename => 'नाम बदलें';
 
   @override
-  String get debtRemovePerson => 'Take out of the list';
+  String get debtRemovePerson => 'सूची से हटाएँ';
 
   @override
   String debtPersonRemoved(String name) {
-    return '$name is no longer in the list';
+    return '$name: सूची से हटा दिया';
   }
 
   @override
   String debtNotSettled(String name) {
-    return 'Something is open again, so $name stays in the list.';
+    return '$name: फिर से कुछ उधार बाकी है, इसलिए यह नाम सूची में रहेगा।';
   }
 
   @override
-  String get debtNameTaken => 'Somebody else has this name already';
+  String get debtNameTaken => 'यह नाम पहले से किसी और का है';
 
   @override
-  String get debtNameHelper => 'Just type it. Your contacts are never read.';
+  String get debtNameHelper =>
+      'बस नाम लिखें। आपके कॉन्टैक्ट कभी नहीं पढ़े जाते।';
 
   @override
-  String get debtNote => 'What for?';
+  String get debtNote => 'किसलिए?';
 
   @override
-  String get debtWhat => 'What happened';
+  String get debtWhat => 'क्या हुआ';
 
   @override
-  String get debtBefore => 'From before';
+  String get debtBefore => 'पहले का उधार';
 
   @override
   String get debtBeforeHint =>
-      'It was owed already, so what is left this month stays the same.';
+      'यह उधार पहले से बाकी था, इसलिए इस महीने के बचे पैसे उतने ही रहेंगे।';
 
   @override
   String debtLentHint(String amount) {
-    return '$amount less is left to spend until you get it back. It is not spending.';
+    return 'वापस मिलने तक खर्च के लिए $amount कम रहेंगे। इसे खर्च नहीं गिना जाता।';
   }
 
   @override
   String debtGotBackHint(String amount) {
-    return '$amount more is left to spend. It was yours before, so it is not income.';
+    return 'खर्च के लिए $amount और मिलेंगे। ये पहले से आपके थे, इसलिए इन्हें आय नहीं गिना जाता।';
   }
 
   @override
   String debtBorrowedHint(String amount) {
-    return '$amount more is left to spend until you pay it back. It is not income.';
+    return 'लौटाने तक खर्च के लिए $amount ज़्यादा रहेंगे। इसे आय नहीं गिना जाता।';
   }
 
   @override
   String debtPaidBackHint(String amount) {
-    return '$amount less is left to spend. You only had it for a while, so it is not spending.';
+    return 'खर्च के लिए $amount कम हो जाएँगे। ये कुछ समय के लिए ही आपके पास थे, इसलिए इन्हें खर्च नहीं गिना जाता।';
   }
 
   @override
   String debtThenOwesYou(String name, String amount) {
-    return '$name then owes you $amount.';
+    return '$name: इसके बाद आपको $amount वापस मिलने बाकी रहेंगे।';
   }
 
   @override
   String debtThenYouOwe(String name, String amount) {
-    return 'You then owe $name $amount.';
+    return '$name: इसके बाद आपको $amount लौटाने बाकी रहेंगे।';
   }
 
   @override
   String debtThenSettled(String name) {
-    return 'Nothing is open with $name then.';
+    return '$name: इसके बाद कोई उधार बाकी नहीं रहेगा।';
   }
 
   @override
   String debtSaved(String kind, String amount, String name) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'lent': '$amount lent to $name',
-      'gotBack': '$amount back from $name',
-      'borrowed': '$amount borrowed from $name',
-      'other': '$amount paid back to $name',
+      'lent': '$name: $amount उधार दिए',
+      'gotBack': '$name: $amount वापस मिले',
+      'borrowed': '$name: $amount उधार लिए',
+      'other': '$name: $amount लौटाए',
     });
     return '$_temp0';
   }
 
   @override
-  String get splitBill => 'Split a bill';
+  String get splitBill => 'बिल बाँटें';
 
   @override
-  String get splitYourShare => 'Your share';
+  String get splitYourShare => 'आपका हिस्सा';
 
   @override
-  String get splitWhole => 'The whole bill';
+  String get splitWhole => 'पूरा बिल';
 
   @override
-  String get splitIPaid => 'I paid';
+  String get splitIPaid => 'मैंने चुकाया';
 
   @override
-  String get splitSomeonePaid => 'A friend paid';
+  String get splitSomeonePaid => 'दोस्त ने चुकाया';
 
   @override
-  String get splitWhoPaid => 'Who paid?';
+  String get splitWhoPaid => 'किसने चुकाया?';
 
   @override
-  String get splitName => 'Name of a friend';
+  String get splitName => 'दोस्त का नाम';
 
   @override
-  String get splitAdd => 'Add this name';
+  String get splitAdd => 'यह नाम जोड़ें';
 
   @override
   String splitTakeOut(String name) {
-    return 'Take out $name';
+    return 'हटाएँ: $name';
   }
 
   @override
-  String get splitEqual => 'Equal parts';
+  String get splitEqual => 'बराबर हिस्से';
 
   @override
-  String get splitOwn => 'Own amounts';
+  String get splitOwn => 'अलग-अलग रकम';
 
   @override
   String splitPeople(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other: '$count लोग',
+      one: '1 व्यक्ति',
+      zero: '$count लोग',
     );
     return '$_temp0';
   }
 
   @override
-  String get splitPeopleNote => 'You are one of them';
+  String get splitPeopleNote => 'आप भी इनमें शामिल हैं';
 
   @override
-  String get splitFewer => 'One person less';
+  String get splitFewer => 'एक व्यक्ति कम करें';
 
   @override
-  String get splitMore => 'One person more';
+  String get splitMore => 'एक व्यक्ति बढ़ाएँ';
 
   @override
-  String get splitYourPart => 'Your part';
+  String get splitYourPart => 'आपका हिस्सा';
 
   @override
   String splitLentHint(String own, String lent) {
-    return 'Only your $own is spending. The other $lent is lent, and is there again when they pay you back.';
+    return 'सिर्फ़ आपका $own का हिस्सा खर्च गिना जाएगा। बाकी $lent उधार गिने जाएँगे और वापस मिलने पर फिर जुड़ जाएँगे।';
   }
 
   @override
   String splitOwedHint(String own, String name) {
-    return 'Your $own is spending, and you owe it to $name. What is left goes down when you pay it back.';
+    return 'आपका $own का हिस्सा खर्च गिना जाएगा, और यह रकम आपको इन्हें लौटानी है: $name। खर्च के लिए बचे पैसे लौटाने पर ही घटेंगे।';
   }
 
   @override
-  String get splitNeedsName => 'Add who shares the bill with you.';
+  String get splitNeedsName => 'जिनके साथ बिल बाँटना है, उनके नाम जोड़ें।';
 
   @override
-  String get splitNeedsPayer => 'Enter who paid.';
+  String get splitNeedsPayer => 'लिखें कि किसने चुकाया।';
 
   @override
   String get splitTooMuch =>
-      'The parts of the others are too large. Nothing of the bill is left for you.';
+      'दूसरों के हिस्से बहुत ज़्यादा हैं। बिल में आपके लिए कुछ नहीं बचता।';
 
   @override
-  String get splitTooSmall => 'This bill is too small to split.';
+  String get splitTooSmall => 'यह बिल इतना छोटा है कि बाँटा नहीं जा सकता।';
 
   @override
-  String get splitStop => 'Do not split';
+  String get splitStop => 'न बाँटें';
 
   @override
-  String get splitOnlyLend => 'Only lend or borrow';
+  String get splitOnlyLend => 'सिर्फ़ उधार दें या लें';
 
   @override
   String splitPaidFor(String names) {
-    return 'You paid for $names';
+    return 'आपने इनके लिए चुकाया: $names';
   }
 
   @override
   String splitPaidBy(String name) {
-    return '$name paid';
+    return 'इन्होंने चुकाया: $name';
   }
 
   @override
   String splitShares(String own, String lent) {
-    return 'Your share $own, lent $lent';
+    return 'आपका हिस्सा $own, उधार दिए $lent';
   }
 
   @override
   String splitSavedLent(String saved, String amount) {
-    return '$saved. $amount lent.';
+    return '$saved। $amount उधार दिए।';
   }
 
   @override
   String splitSavedOwed(String saved, String name, String amount) {
-    return '$saved. You owe $name $amount.';
+    return '$saved। आपको $amount लौटाने हैं: $name।';
   }
 
   @override
-  String get splitDeleted => 'Expense deleted, and what was owed for it';
+  String get splitDeleted => 'खर्च और उससे जुड़ा उधार हटा दिया';
 
   @override
   String get splitDeletedPaid =>
-      'Expense deleted. What was paid back for it is still under “Lent and borrowed”.';
+      'खर्च हटा दिया। उसके लिए जो पैसे लौटाए गए थे, वे अब भी “उधार दिया और लिया” में हैं।';
 
   @override
   String get splitMoneyBack =>
-      'For a refund of your own share. It lowers your spending. When a friend pays you back, tap their name under “Lent and borrowed” instead.';
+      'यह आपके अपने हिस्से के रिफ़ंड के लिए है। इससे आपका खर्च घटता है। जब कोई दोस्त पैसे लौटाए, तो इसकी जगह “उधार दिया और लिया” में उसके नाम पर टैप करें।';
 
   @override
   String incomeInGoal(String goal) {
@@ -3939,68 +3955,68 @@ class TextsHi extends Texts {
   }
 
   @override
-  String get yearReview => 'Year in review';
+  String get yearReview => 'पूरे साल का हिसाब';
 
   @override
   String get yearReviewHint =>
-      'A whole year on one page, which you can save as a PDF';
+      'पूरा साल एक पेज पर, जिसे PDF में सेव कर सकते हैं';
 
   @override
-  String get yearPrevious => 'Previous year';
+  String get yearPrevious => 'पिछला साल';
 
   @override
-  String get yearNext => 'Next year';
+  String get yearNext => 'अगला साल';
 
   @override
-  String get yearCost => 'Bills and spending';
+  String get yearCost => 'बिल और खर्च';
 
   @override
-  String get yearCostSoFar => 'Bills and spending so far';
+  String get yearCostSoFar => 'अब तक के बिल और खर्च';
 
   @override
   String yearEmptyTitle(String year) {
-    return 'Nothing to show for $year yet';
+    return '$year में दिखाने के लिए अभी कुछ नहीं है';
   }
 
   @override
   String get yearEmptyBody =>
-      'Once a month of this year has bills or spending, it is added up here.';
+      'इस साल के किसी महीने में बिल या खर्च जुड़ते ही उनका जोड़ यहाँ दिखेगा।';
 
   @override
-  String get yearMoneyIn => 'Money in';
+  String get yearMoneyIn => 'आए पैसे';
 
   @override
-  String get yearSetAside => 'Set aside';
+  String get yearSetAside => 'अलग रखे';
 
   @override
-  String get yearTakenOut => 'Taken back out of goals';
+  String get yearTakenOut => 'लक्ष्यों से वापस निकाले';
 
   @override
-  String get yearLeft => 'Left over';
+  String get yearLeft => 'बचे';
 
   @override
-  String get yearLeftSoFar => 'Left so far';
+  String get yearLeftSoFar => 'अब तक बचे';
 
   @override
-  String get yearShort => 'More than came in';
+  String get yearShort => 'आए पैसों से ज़्यादा';
 
   @override
   String get yearCarry =>
-      'What one month passed on to the next is counted only once.';
+      'एक महीने से अगले महीने में गए पैसे सिर्फ़ एक बार गिने जाते हैं।';
 
   @override
   String yearBroughtIn(String amount) {
-    return '$amount of the money in was left over from before.';
+    return 'आए पैसों में से $amount पहले के बचे हुए थे।';
   }
 
   @override
   String yearOverspentBefore(String amount) {
-    return 'The money in is $amount lower, because that was overspent before.';
+    return 'आए पैसे $amount कम हैं, क्योंकि इतने पैसे पहले ज़्यादा खर्च हो गए थे।';
   }
 
   @override
   String yearUntracked(String amount) {
-    return '$amount of the spending was not logged. Balance checks found it.';
+    return 'खर्च में से $amount आपने नहीं जोड़े थे। ये बैलेंस मिलान से पता चले।';
   }
 
   @override
@@ -4008,8 +4024,9 @@ class TextsHi extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$months are not counted, because their bills were not added.',
-      one: '$months is not counted, because its bills were not added.',
+      other: '$months नहीं गिने गए, क्योंकि उनके बिल नहीं जोड़े गए थे।',
+      one: '$months नहीं गिना गया, क्योंकि उसके बिल नहीं जोड़े गए थे।',
+      zero: '$months नहीं गिने गए, क्योंकि उनके बिल नहीं जोड़े गए थे।',
     );
     return '$_temp0';
   }
@@ -4019,78 +4036,80 @@ class TextsHi extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$months are not complete, because not all spending was logged.',
-      one: '$months is not complete, because not all spending was logged.',
+      other: '$months अधूरे हैं, क्योंकि उनका सारा खर्च नहीं जोड़ा गया था।',
+      one: '$months अधूरा है, क्योंकि उसका सारा खर्च नहीं जोड़ा गया था।',
+      zero: '$months अधूरे हैं, क्योंकि उनका सारा खर्च नहीं जोड़ा गया था।',
     );
     return '$_temp0';
   }
 
   @override
-  String get yearMonths => 'Month by month';
+  String get yearMonths => 'हर महीने का हिसाब';
 
   @override
   String yearMostExpensive(String month, String amount) {
-    return 'Most expensive month: $month with $amount.';
+    return 'सबसे खर्चीला महीना: $month, $amount।';
   }
 
   @override
-  String get yearCategories => 'Where it went';
+  String get yearCategories => 'पैसे कहाँ गए';
 
   @override
-  String get yearExpenses => 'Biggest single expenses';
+  String get yearExpenses => 'सबसे बड़े खर्च';
 
   @override
-  String get yearExpensesHint => 'Bills are not in this list.';
+  String get yearExpensesHint => 'इस सूची में बिल नहीं हैं।';
 
   @override
   String yearCompared(String year) {
-    return 'Compared with $year';
+    return '$year से तुलना';
   }
 
   @override
   String yearComparedMonths(String months) {
-    return 'Only the months that are complete in both years: $months.';
+    return 'सिर्फ़ वे महीने जो दोनों सालों में पूरे हैं: $months।';
   }
 
   @override
   String get yearNotCompared =>
-      'Not yet possible in a fair way. It needs three months that are complete in both years.';
+      'अभी सही तुलना नहीं हो सकती। इसके लिए ऐसे तीन महीने चाहिए जो दोनों सालों में पूरे हों।';
 
   @override
   String yearWas(String now, String before) {
-    return '$now, was $before';
+    return '$now, पहले $before';
   }
 
   @override
-  String get yearSame => 'No change';
+  String get yearSame => 'कोई बदलाव नहीं';
 
   @override
-  String get yearDearer => 'Bills that went up';
+  String get yearDearer => 'जो बिल बढ़ गए';
 
   @override
   String get yearDearerHint =>
-      'Only bills with a fixed price. Those that change every time are left out.';
+      'सिर्फ़ तय रकम वाले बिल। जिनकी रकम हर बार बदलती है, वे शामिल नहीं हैं।';
 
   @override
   String yearDearerLine(String now, String month, String before) {
-    return '$now since $month, was $before';
+    return '$month से $now, पहले $before';
   }
 
   @override
-  String get yearGoals => 'Goals that got all their money';
+  String get yearGoals => 'लक्ष्य, जिनके पूरे पैसे जमा हो गए';
 
   @override
-  String get yearTotal => 'Total';
+  String get yearTotal => 'कुल';
 
   @override
-  String get yearPdf => 'Save as PDF';
+  String get yearPdf => 'PDF में सेव करें';
 
   @override
-  String get yearPdfHint => 'To print or to keep, in light colours';
+  String get yearPdfHint =>
+      'प्रिंट करने या संभालकर रखने के लिए, हल्के रंगों में';
 
   @override
   String yearPdfPage(int page, int count) {
-    return 'Page $page of $count';
+    return '$count में से पेज $page';
   }
 
   @override
@@ -4156,73 +4175,73 @@ class TextsHi extends Texts {
   String get remindersOnBlocked => 'चालू, पर आपके फ़ोन ने रोका हुआ है';
 
   @override
-  String get homeWidget => 'Home screen widget';
+  String get homeWidget => 'होम स्क्रीन विजेट';
 
   @override
-  String get homeWidgetAmountsOn => 'Shows amounts';
+  String get homeWidgetAmountsOn => 'रकम दिखती है';
 
   @override
-  String get homeWidgetAmountsOff => 'Amounts hidden';
+  String get homeWidgetAmountsOff => 'रकम छिपी है';
 
   @override
-  String get homeWidgetLater => 'Open Spendlight';
+  String get homeWidgetLater => 'Spendlight खोलें';
 
   @override
-  String get homeWidgetHidden => 'Amounts are hidden';
+  String get homeWidgetHidden => 'रकम छिपी है';
 
   @override
-  String get homeWidgetAdd => 'Add to home screen';
+  String get homeWidgetAdd => 'होम स्क्रीन पर जोड़ें';
 
   @override
   String get homeWidgetIsThere =>
-      'It is on your home screen. Hold it there to change its size.';
+      'यह आपकी होम स्क्रीन पर है। साइज़ बदलने के लिए इसे वहाँ दबाकर रखें।';
 
   @override
   String get homeWidgetByHand =>
-      'To add it, hold an empty place on your home screen, choose Widgets, and then Spendlight.';
+      'इसे जोड़ने के लिए होम स्क्रीन पर खाली जगह को दबाकर रखें, \"विजेट\" चुनें और फिर Spendlight चुनें।';
 
   @override
-  String get homeWidgetShow => 'Show amounts';
+  String get homeWidgetShow => 'रकम दिखाएँ';
 
   @override
   String get homeWidgetShowHint =>
-      'What is left to spend, and how much that is a day';
+      'खर्च के लिए कितना बचा है, और रोज़ के हिसाब से कितना';
 
   @override
   String get homeWidgetHiddenNote =>
-      'Without amounts, the widget shows only the name and a plus to add an expense.';
+      'रकम न दिखाने पर विजेट में सिर्फ़ नाम और खर्च जोड़ने के लिए + दिखता है।';
 
   @override
   String get homeWidgetWarning =>
-      'With amounts on, anybody who sees your home screen sees them, also while Spendlight is locked. They are then kept outside your encrypted data.';
+      'रकम दिखाना चालू हो, तो आपकी होम स्क्रीन देखने वाला कोई भी इसे देख सकता है, Spendlight लॉक हो तब भी। तब यह रकम आपके एन्क्रिप्टेड डेटा के बाहर रखी जाती है।';
 
   @override
   String get homeWidgetAppHides =>
-      '\"Hide amounts\" is on in the settings, so the widget hides them as well.';
+      'सेटिंग में \"रकम छिपाएँ\" चालू है, इसलिए विजेट भी रकम छिपाता है।';
 
   @override
-  String get quickAddMore => 'More ways to add an expense';
+  String get quickAddMore => 'खर्च जोड़ने के और तरीके';
 
   @override
-  String get quickAddIcon => 'From the app icon';
+  String get quickAddIcon => 'ऐप के आइकन से';
 
   @override
   String get quickAddIconHint =>
-      'Hold the Spendlight icon and choose \"Add expense\".';
+      'Spendlight के आइकन को दबाकर रखें और \"खर्च जोड़ें\" चुनें।';
 
   @override
-  String get quickAddTile => 'From the quick settings';
+  String get quickAddTile => 'क्विक सेटिंग से';
 
   @override
   String get quickAddTileHint =>
-      'Pull down the quick settings of your phone, edit the tiles, and add \"Add expense\".';
+      'फ़ोन की क्विक सेटिंग नीचे खींचकर खोलें, टाइलें बदलने का विकल्प चुनें और \"खर्च जोड़ें\" वाली टाइल जोड़ें।';
 
   @override
-  String get quickAddLock => 'Your PIN still comes first';
+  String get quickAddLock => 'PIN फिर भी पहले डालना होगा';
 
   @override
   String get quickAddLockHint =>
-      'If Spendlight is locked, unlock it and the page for the expense opens.';
+      'Spendlight लॉक हो, तो उसे अनलॉक करें, फिर खर्च जोड़ने का पेज खुल जाएगा।';
 
   @override
   String insightsNoSpending(String month) {
@@ -4240,7 +4259,7 @@ class TextsHi extends Texts {
 
   @override
   String get activityEmptyBody =>
-      'सभी महीनों के खर्च, चुकाए बिल और लक्ष्यों के पैसे यहाँ दिखते हैं।';
+      'सभी महीनों के खर्च, चुकाए बिल, लक्ष्यों के पैसे और उधार दिए या लिए पैसे यहाँ दिखते हैं।';
 
   @override
   String get billPaid => 'चुकाया बिल';
@@ -4273,7 +4292,7 @@ class TextsHi extends Texts {
   String get tabsMonthHint => 'हमेशा सबसे पहले';
 
   @override
-  String get tabsBillsHint => 'जो आप हर महीने चुकाते हैं';
+  String get tabsBillsHint => 'किराया, EMI और बार-बार आने वाले दूसरे बिल';
 
   @override
   String tabsRemove(String name) {
@@ -4459,7 +4478,7 @@ class TextsHi extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'हर महीने $count',
+      other: 'इस महीने $count',
       zero: 'पहला बिल जोड़ें',
     );
     return '$_temp0';
@@ -4960,7 +4979,7 @@ class TextsHi extends Texts {
 
   @override
   String get languageIntro =>
-      'ऐप आपकी चुनी भाषा में चलेगा, लॉक स्क्रीन और रिमाइंडर में भी। आपने खुद जो लिखा है, वह वैसा ही रहेगा।';
+      'ऐप आपकी चुनी भाषा में चलेगा, लॉक स्क्रीन, रिमाइंडर और होम स्क्रीन पर भी। आपने खुद जो लिखा है, वह वैसा ही रहेगा।';
 
   @override
   String get languageIsNew =>
@@ -5119,7 +5138,7 @@ class TextsHi extends Texts {
   String get suggestRange => 'महीने के आखिर में कितना बचेगा';
 
   @override
-  String get suggestMonthly => 'हर महीने के खर्च';
+  String get suggestMonthly => 'बार-बार होने वाले खर्च';
 
   @override
   String get suggestAmounts => 'बिल की रकम';
@@ -5416,12 +5435,12 @@ class TextsHi extends Texts {
 
   @override
   String seldom(String name, String amount, int count) {
-    return '$name, about $amount every $count months. Make it a bill?';
+    return '$name, हर $count महीने में करीब $amount। इसे बिल बनाएँ?';
   }
 
   @override
   String seldomReason(int count) {
-    return 'Because you added this every $count months, 3 times in a row.';
+    return 'क्योंकि आपने इसे लगातार 3 बार, हर $count महीने में जोड़ा।';
   }
 
   @override
@@ -5530,13 +5549,13 @@ class TextsHi extends Texts {
   String get updatesNewSign => 'नया वर्शन';
 
   @override
-  String get updatesJustNow => 'अभी अपडेट हुआ';
+  String get updatesJustNow => 'अभी-अभी अपडेट हुआ';
 
   @override
-  String get updatesChanged => 'यह सब बदला है';
+  String get updatesChanged => 'ये बदलाव हुए हैं';
 
   @override
-  String get updatesContinue => 'आगे बढ़ें';
+  String get updatesContinue => 'जारी रखें';
 
   @override
   String updatesHave(String version, int megabytes) {
