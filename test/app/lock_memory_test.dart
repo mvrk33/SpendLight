@@ -11,6 +11,7 @@ import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
+import 'package:spendlight/state/home_widget.dart';
 import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/state/providers.dart';
 import 'package:spendlight/state/suggestions.dart';
@@ -53,6 +54,8 @@ void main() {
       final db = _Database(memoryDatabase().executor);
       addTearDown(db.reallyClose);
       await SettingsStore(db).markSetUp();
+      // The widget looks at the month as well.
+      await SettingsStore(db).setHomeAmounts(true);
       final store = LedgerStore(db);
       await store.setSalary(6000000, period: month, onlyThisMonth: false);
       await store.addEntry(
@@ -77,6 +80,9 @@ void main() {
             appLockProvider.overrideWithValue(quickLock(vault)),
             deviceAuthProvider.overrideWithValue(FakeDevice()),
             reminderSchedulerProvider.overrideWithValue(FakeReminders()),
+            homeWidgetProvider.overrideWithValue(
+              FakeHomeWidget()..isUsed = true,
+            ),
             todayProvider.overrideWith(FixedToday.new),
             deviceLocaleProvider.overrideWithValue(const Locale('en', 'IN')),
           ],

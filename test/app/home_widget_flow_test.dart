@@ -1,5 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/data/backup/backup_store.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/app_lock.dart';
@@ -10,6 +12,7 @@ import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
 import 'package:spendlight/features/month/month_screen.dart';
 import 'package:spendlight/features/setup/setup_screen.dart';
+import 'package:spendlight/state/providers.dart';
 import 'package:spendlight/ui/keypad.dart';
 
 import '../data/memory_key_vault.dart';
@@ -128,6 +131,11 @@ void main() {
     await openPage(tester);
     expect(find.textContaining('is on in the settings'), findsOneWidget);
     expect(find.text('Amounts are hidden'), findsOneWidget);
+    // The row that leads here does not say otherwise.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Amounts hidden'), findsOneWidget);
+    expect(find.text('Shows amounts'), findsNothing);
   });
 
   testWidgets('every change of the month is told, and nothing else', (
@@ -154,12 +162,101 @@ void main() {
     expect(first.isOver, isTrue);
   });
 
+  testWidgets('old amounts do not stay when new ones cannot be kept', (
+    tester,
+  ) async {
+    phone.isUsed = true;
+    await salary();
+    await settings.setHomeAmounts(true);
+    await open(tester);
+    expect(phone.notes!.first.amount, '₹60,000');
+    Future<void> spend() async {
+      await store.addEntry(
+        amount: 1000000,
+        day: testToday,
+        calendar: calendar,
+        categoryId: 'builtin-fun',
+      );
+      await tester.pumpAndSettle();
+    }
+
+    phone.isFull = true;
+    await spend();
+    expect(phone.notes, isNull);
+    // The next change tries again.
+    phone.isFull = false;
+    await spend();
+    expect(phone.notes!.first.amount, '₹40,000');
+  });
+
+  testWidgets('another first day of the month is planned anew', (tester) async {
+    phone.isUsed = true;
+    await salary();
+    await settings.setHomeAmounts(true);
+    await open(tester);
+    expect(phone.notes!.last.day, '2027-04-30');
+    await store.changeStartDay(
+      const StartDay(25),
+      calendar: calendar,
+      today: testToday,
+    );
+    await tester.pumpAndSettle();
+    // The month in progress runs on until the first new one begins.
+    expect(phone.notes!.last.day, '2027-05-24');
+    expect(phone.notes!.length, 43);
+    expect(phone.notes!.last.line, 'Today is the last day of this month');
+  });
+
+  testWidgets('a restored backup replaces what the widget says', (
+    tester,
+  ) async {
+    phone.isUsed = true;
+    await salary();
+    final backup = await tester.runAsync(BackupStore(db).read);
+    await store.addEntry(
+      amount: 1000000,
+      day: testToday,
+      calendar: calendar,
+      categoryId: 'builtin-fun',
+    );
+    await settings.setHomeAmounts(true);
+    await open(tester);
+    expect(phone.notes!.first.amount, '₹50,000');
+    await tester.runAsync(() => BackupStore(db).replaceWith(backup!));
+    await settings.markSetUp();
+    await tester.pumpAndSettle();
+    expect(phone.notes!.first.amount, '₹60,000');
+  });
+
+  testWidgets('nothing that was erased comes back', (tester) async {
+    phone.isUsed = true;
+    await salary();
+    await settings.setHomeAmounts(true);
+    // Not the usual one, which stands in as soon as the chosen one is gone.
+    await settings.setCurrency('USD');
+    await open(tester);
+    final before = phone.replaced;
+    expect(phone.notes, isNotNull);
+    await phone.clear();
+    await ProviderScope.containerOf(tester.element(find.byType(MonthScreen)))
+        .read(openResultProvider.notifier)
+        .eraseEverything();
+    await tester.pumpAndSettle();
+    expect(find.byType(SetupScreen), findsOneWidget);
+    expect(phone.replaced, before);
+    expect(phone.notes, isNull);
+  });
+
   testWidgets('a month without a salary has no amount to show', (tester) async {
     phone.isUsed = true;
     await settings.setHomeAmounts(true);
     await open(tester);
     expect(phone.notes, isEmpty);
     expect(phone.later, 'Open Spendlight');
+    // That is all the widget says then, and the page draws it the same way.
+    await openPage(tester);
+    expect(find.text('Open Spendlight'), findsOneWidget);
+    expect(find.text('Spendlight'), findsNothing);
   });
 
   testWidgets('locking leaves the widget alone, and the PIN comes first', (

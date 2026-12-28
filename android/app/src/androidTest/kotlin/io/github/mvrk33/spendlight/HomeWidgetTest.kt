@@ -1,5 +1,7 @@
 package io.github.mvrk33.spendlight
 
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -129,6 +131,26 @@ class HomeWidgetTest {
         }
         assertFalse(file.exists())
         assertEquals(1, told)
+    }
+
+    @Test
+    fun whatWasHalfWrittenGoesAsWell() {
+        val half = File(file.path + ".tmp")
+        half.writeText(plan(day(0, "₹900")))
+        widget.forget()
+        assertFalse(half.exists())
+    }
+
+    @Test
+    fun staysOffTheLockScreenAndIsLookedAtAFewTimesADay() {
+        val info = AppWidgetManager.getInstance(context).installedProviders
+            .single { it.provider == ComponentName(context, HomeWidgetProvider::class.java) }
+        val category = info.widgetCategory
+        assertTrue(category and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0)
+        assertEquals(0, category and AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD)
+        // Named since Android 16.
+        assertTrue(category and 8 != 0)
+        assertTrue(info.updatePeriodMillis > 0)
     }
 
     @Test

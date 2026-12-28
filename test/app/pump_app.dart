@@ -241,6 +241,9 @@ class FakeHomeWidget implements HomeWidget {
   int replaced = 0;
   int cleared = 0;
   int added = 0;
+
+  /// As on a full phone. What the home screen shows then stays as it was.
+  bool isFull = false;
   void Function()? _onAsked;
   void Function()? _onChanged;
 
@@ -276,6 +279,7 @@ class FakeHomeWidget implements HomeWidget {
   }) async {
     replaced++;
     if (!isUsed) return;
+    if (isFull) throw StateError('The phone is full');
     this.notes = notes;
     this.later = later;
   }

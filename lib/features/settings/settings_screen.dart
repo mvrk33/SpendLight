@@ -176,9 +176,11 @@ class SettingsScreen extends ConsumerWidget {
                   value: switch ((
                     ref.watch(homeWidgetStatusProvider).value?.isUsed,
                     ref.watch(homeAmountsProvider).value,
+                    ref.watch(hideAmountsProvider).value,
                   )) {
-                    (true, true) => texts.homeWidgetAmountsOn,
-                    (true, false) => texts.homeWidgetAmountsOff,
+                    (true, true, false) => texts.homeWidgetAmountsOn,
+                    (true, false, _) ||
+                    (true, _, true) => texts.homeWidgetAmountsOff,
                     _ => null,
                   },
                   onTap: () => context.push('/settings/widget'),

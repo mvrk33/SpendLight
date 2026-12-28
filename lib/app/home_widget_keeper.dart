@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/db/database_home.dart';
+import '../data/home_widget/home_widget.dart';
 import '../domain/home_widget_plan.dart';
 import '../l10n/app_localizations.dart';
 import '../state/home_widget.dart';
@@ -132,8 +133,20 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
         await phone.replace(notes, later: texts.homeWidgetLater);
       }
     } on Object {
+      // Something newer may have been told since.
+      if (_told != all) return;
       // Tried again with the next change, or when the app starts.
-      if (_told == all) _told = null;
+      _told = null;
+      // Until then the home screen would go on showing the old amounts.
+      if (notes != null) await _takeBack(phone);
+    }
+  }
+
+  Future<void> _takeBack(HomeWidget phone) async {
+    try {
+      await phone.clear();
+    } on Object {
+      // Nothing more can be done from here.
     }
   }
 

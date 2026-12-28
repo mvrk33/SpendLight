@@ -42,6 +42,9 @@ class HomeWidget(private val context: Context) {
     )
 
     private val file = File(context.noBackupFilesDir, "home_widget.json")
+
+    /** Left behind when the phone stops the app in the middle of writing. */
+    private val temporary = File(file.path + ".tmp")
     private val manager: AppWidgetManager? = AppWidgetManager.getInstance(context)
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val provider = ComponentName(context, HomeWidgetProvider::class.java)
@@ -82,7 +85,8 @@ class HomeWidget(private val context: Context) {
     /** Takes the file and the alarm away and leaves the home screen alone. */
     fun forget() = synchronized(lock) {
         alarms.cancel(alarm())
-        if (file.exists() && !file.delete()) throw IllegalStateException("Could not delete")
+        val kept = listOf(file, temporary).filter { it.exists() && !it.delete() }
+        if (kept.isNotEmpty()) throw IllegalStateException("Could not delete")
     }
 
     /** Shows what is right at [now], and comes again when the next day begins. */
@@ -96,7 +100,6 @@ class HomeWidget(private val context: Context) {
     }
 
     internal fun store(plan: String) {
-        val temporary = File(file.path + ".tmp")
         try {
             FileOutputStream(temporary).use { out ->
                 out.write(JSONObject(plan).toString().toByteArray())

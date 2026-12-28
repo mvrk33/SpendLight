@@ -50,10 +50,8 @@ class HomeWidgetScreen extends ConsumerWidget {
           children: [
             _Picture(
               note: note,
-              // The widget says the same when the month has to be set up first.
-              line: isWanted && !isHidden && (days?.isEmpty ?? false)
-                  ? texts.homeWidgetLater
-                  : texts.homeWidgetHidden,
+              // The month has to be set up first.
+              isLater: isWanted && !isHidden && (days?.isEmpty ?? false),
             ),
             const SizedBox(height: 16),
             if (status != null) _Place(status),
@@ -147,13 +145,13 @@ class _Place extends ConsumerWidget {
 /// The widget in its wide form, drawn like `widget_wide.xml` on Android. Its
 /// colours stay the same whatever the user has chosen for the app.
 class _Picture extends StatelessWidget {
-  const _Picture({required this.note, required this.line});
+  const _Picture({required this.note, required this.isLater});
 
   /// Null when it shows no amounts.
   final HomeWidgetNote? note;
 
-  /// What stands below the name then.
-  final String line;
+  /// Nothing can be said about today, so it only offers to open the app.
+  final bool isLater;
 
   @override
   Widget build(BuildContext context) {
@@ -182,10 +180,10 @@ class _Picture extends StatelessWidget {
               children: [
                 if (note == null) ...[
                   Text(
-                    texts.appName,
+                    isLater ? texts.homeWidgetLater : texts.appName,
                     style: styles.section.copyWith(color: palette.ink),
                   ),
-                  Text(line, style: quiet),
+                  if (!isLater) Text(texts.homeWidgetHidden, style: quiet),
                 ] else ...[
                   Text(note.label, style: quiet),
                   // Smaller rather than cut off, as on the phone.
