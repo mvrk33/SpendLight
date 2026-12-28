@@ -212,7 +212,7 @@ class OccasionStore {
                 CostView(
                   row: item,
                   sum: sums[row.id]!.costs[index],
-                  lastTime: before[noteKey(item.name)],
+                  lastTime: before[nameKey(item.name)],
                 ),
             ],
             sum: sums[row.id]!,
@@ -447,7 +447,7 @@ class OccasionStore {
 
   /// The latest [limit] expenses that belong to no occasion that is still there,
   /// from any month, newest first.
-  Stream<List<OccasionExpense>> watchFree({int limit = 500}) => reloading(
+  Stream<List<OccasionExpense>> watchFree({int limit = 5000}) => reloading(
     _db,
     [_db.entries, _db.categories, _db.occasions],
     () => _expenses(

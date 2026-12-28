@@ -123,7 +123,7 @@ typedef PastOccasion = ({
   List<({String name, int paid})> costs,
 });
 
-/// What the costs of an occasion came to the last time, by [noteKey] of their
+/// What the costs of an occasion came to the last time, by [nameKey] of their
 /// names. It is always looked up and never stored, so that a later correction
 /// counts here too. The last time is the latest earlier occasion of the same
 /// name, whatever year is in it. Empty when there is none.
@@ -143,12 +143,14 @@ Map<String, int> paidLastTime({
   }
   final paid = <String, int>{};
   for (final cost in last?.costs ?? const <({String name, int paid})>[]) {
-    final cleaned = noteKey(cost.name);
+    final cleaned = nameKey(cost.name);
     if (cost.paid <= 0 || cleaned.isEmpty) continue;
     paid[cleaned] = (paid[cleaned] ?? 0) + cost.paid;
   }
   return paid;
 }
+
+final _year = RegExp(r'(?<!\d)[12]\d{3}(?!\d)');
 
 /// The next occasion after one that started on [start]: a year later, and then
 /// as many more as it takes to be ahead again. Festivals move, so this is only
@@ -164,12 +166,17 @@ Map<String, int> paidLastTime({
     years++;
   }
   final next = Day.clamped(start.year + years, start.month, start.day);
+  // "New Year 2027" begins in 2026, and a trip can end in the next year.
+  final named = {start.year, start.year + 1};
   return (
     start: next,
     // As many days as before, also across a leap day.
     end: end == null ? null : next.addDays(end.daysSince(start)),
     // "Diwali 2026" becomes "Diwali 2027".
-    name: name.replaceAll('${start.year}', '${next.year}'),
+    name: name.replaceAllMapped(_year, (match) {
+      final year = int.parse(match[0]!);
+      return '${named.contains(year) ? year + years : year}';
+    }),
   );
 }
 

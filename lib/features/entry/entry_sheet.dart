@@ -113,6 +113,9 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   /// The goal that was chosen because it saves for [_occasion].
   String? _goalOfOccasion;
 
+  /// Whether somebody chose who pays. No goal pays by itself after that.
+  var _isPayerChosen = false;
+
   static OccasionPlace _placeOf(EntryRow entry) =>
       (id: entry.occasionId, costId: entry.occasionItemId);
 
@@ -125,11 +128,15 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       _goalOfOccasion = null;
     });
     final id = view?.goalId;
-    if (id == null || _entry != null || _goalId != null) return;
+    if (id == null || _entry != null || _goalId != null || _isPayerChosen) {
+      return;
+    }
     final goal = await ref
         .read(goalStoreProvider)
         .one(id, ref.read(currentPeriodProvider));
-    if (!mounted || _occasion != place || _goalId != null) return;
+    if (!mounted || _occasion != place || _goalId != null || _isPayerChosen) {
+      return;
+    }
     if (goal == null || goal.balance <= 0) return;
     _change(() {
       _goalId = _goalOfOccasion = id;
@@ -261,9 +268,12 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       'day': '$_day',
       'note': _note.text,
       'goal': _goalId,
+      'isPayerChosen': _isPayerChosen,
       'category': _categoryId,
       'occasion': _occasion.id,
       'cost': _occasion.costId,
+      'openedFor': widget.occasion.id,
+      'openedForCost': widget.occasion.costId,
     }).ignore();
   }
 
@@ -323,11 +333,22 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         _note.text = draft['note']! as String;
         _goalId = draft['goal'] as String?;
         _categoryId = draft['category'] as String?;
-        if (draft['occasion'] case final String id) {
-          _occasion = (id: id, costId: draft['cost'] as String?);
+        _isPayerChosen = draft['isPayerChosen'] == true;
+        // A page that was opened for something else since then is for that.
+        final openedFor = (
+          id: draft['openedFor'] as String?,
+          costId: draft['openedForCost'] as String?,
+        );
+        if (widget.occasion == nowhere || widget.occasion == openedFor) {
+          _occasion = (
+            id: draft['occasion'] as String?,
+            costId: draft['cost'] as String?,
+          );
         }
       }
       if (_occasion.id case final id?) {
+        // One that was to pay by itself is looked up again.
+        if (!_isPayerChosen) _goalOfOccasion = _goalId;
         final view = await ref.read(occasionStoreProvider).one(id);
         if (!mounted) return;
         // Gone meanwhile.
@@ -406,6 +427,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     _change(() {
       _goalId = payer.id;
       _isGoalNew = true;
+      _isPayerChosen = true;
+      _goalOfOccasion = null;
     });
   }
 
@@ -737,6 +760,21 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final isCompact = EntryLayout.isCompact(context, hasButton: hasButton);
     final isBeside = EntryLayout.isBeside(context);
     final goal = choices.where((g) => g.id == _goalId).firstOrNull;
+    // On a small phone the words below the amount are enough for a goal that
+    // pays by itself. They are missing while amounts are hidden, for example.
+    final isPayerSaid =
+        isCompact &&
+        goal != null &&
+        goal.id == _goalOfOccasion &&
+        ref.watch(
+              whatItLeavesProvider((
+                amount: max(_amount, 1),
+                day: _day,
+                fromGoal: _fromGoal(max(_amount, 1)),
+                categoryId: hasButton ? _categoryId : null,
+              )),
+            ) !=
+            null;
 
     return EntryLayout(
       title: title,
@@ -796,8 +834,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
                   ? null
                   : NoteField(controller: _note, focus: _noteFocus),
             ),
-          // On a small phone the lamp and the flag say it, when it pays by itself.
-          if (goal != null && !(isCompact && goal.id == _goalOfOccasion))
+          if (goal != null && !isPayerSaid)
             _GoalRow(
               icon: _goalIcons[goal.id] ?? AppIcon.flag,
               title: texts.paidFrom(goal.name),

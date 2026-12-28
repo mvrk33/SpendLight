@@ -1665,8 +1665,9 @@ class LedgerStore {
   /// Makes a paid fixed expense out of an expense, the reverse of
   /// [moveFixedToSpending]. What is left stays the same.
   ///
-  /// Checks the expense again. When it is gone, or goal money or money back
-  /// belongs to it, nothing changes and the result is null.
+  /// Checks the expense again. When it is gone, goal money or money back
+  /// belongs to it, or it is for an occasion, which has no bills, nothing
+  /// changes and the result is null.
   ///
   /// Only for the month in progress. In an older one, a balance check of the
   /// month after it could change.
@@ -1682,6 +1683,7 @@ class LedgerStore {
         expense.kind != EntryKind.expense ||
         categoryId == null ||
         expense.fromGoal > 0 ||
+        expense.occasionId != null ||
         await cameBackFor(entryId) > 0) {
       return null;
     }
@@ -1759,6 +1761,7 @@ class LedgerStore {
         expense.kind != EntryKind.expense ||
         bill.fromGoal > 0 ||
         expense.fromGoal > 0 ||
+        expense.occasionId != null ||
         await cameBackFor(entryId) > 0) {
       return null;
     }
@@ -1949,6 +1952,7 @@ class LedgerStore {
     note: row.note,
     categoryId: row.categoryId,
     fromGoal: row.fromGoal,
+    isForOccasion: row.occasionId != null,
   );
 
   /// Moves expenses to another category, and money that came back for them with

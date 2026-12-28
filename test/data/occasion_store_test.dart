@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/stores/category_store.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
+import 'package:spendlight/data/stores/history_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/occasion_store.dart';
 import 'package:spendlight/domain/calendar.dart';
@@ -292,6 +293,108 @@ void main() {
       expect((cost.id, cost.row.categoryId), (id, null));
     },
   );
+
+  test('several at once never share a sum, also across a year end and once '
+      'one is finished', () async {
+    final trip = await store.add(
+      name: 'Goa',
+      kind: OccasionKind.trip,
+      start: Day(2026, 12, 30),
+      end: Day(2027, 1, 2),
+      costs: [(name: 'Hotel', categoryId: null, planned: 90000)],
+    );
+    final hotel = (await view(trip)).costs.single.id;
+    final goals = GoalStore(db);
+    final goal = await goals.add(
+      name: 'Goa',
+      type: GoalType.trip,
+      target: 100000,
+      opening: 60000,
+    );
+    await spend(30000, day: Day(2026, 12, 31), place: (id: trip, costId: null));
+    final stay = await spend(
+      80000,
+      day: Day(2027, 1, 1),
+      place: (id: trip, costId: hotel),
+      goalId: goal,
+      fromGoal: 60000,
+    );
+    await spend(5000, place: (id: wedding, costId: food));
+    await store.setDone(trip, isDone: true);
+    expect((await view(trip)).sum.spent, 110000);
+
+    // The goal gets its money first, and the occasion counts all of it.
+    final before = await left(april);
+    await ledger.saveMoneyBack(
+      expenseId: stay,
+      amount: 70000,
+      day: today,
+      calendar: calendar,
+    );
+    expect((await goals.one(goal, april))!.balance, 60000);
+    expect(await left(april), before + 10000);
+    expect((await view(trip)).costs.single.sum.spent, 10000);
+    expect((await view(trip)).sum.spent, 40000);
+
+    await store.place([stay], (id: wedding, costId: food));
+    expect((await view(trip)).sum.spent, 30000);
+    expect((await view()).costs.last.sum.spent, 15000);
+    expect(await left(april), before + 10000);
+    // It went to the other one, so removing this one does not take it along.
+    final ids = await ledger.deleteEntry(stay);
+    expect((await view()).sum.spent, 5000);
+    await store.delete(trip);
+    await ledger.restoreEntries(ids);
+    expect((await view()).sum.spent, 15000);
+    expect(await left(april), before + 10000);
+  });
+
+  test('what was paid for it never turns into a bill', () async {
+    final id = await spend(200000, place: (id: wedding, costId: hall));
+    final other = await spend(200000);
+    final bill = await ledger.addFixed(
+      period: april,
+      calendar: calendar,
+      name: 'Hall',
+      planned: 200000,
+      categoryId: 'builtin-other',
+    );
+    expect(await ledger.payWithEntry(billId: bill, entryId: id), isNull);
+    expect(
+      await ledger.moveSpendingToFixed(
+        id,
+        name: 'Hall',
+        dueDay: 5,
+        calendar: calendar,
+      ),
+      isNull,
+    );
+    expect((await view()).sum.spent, 200000);
+    expect(
+      {
+        for (final expense in (await HistoryStore(db).load()).newestFirst)
+          expense.id: expense.isForOccasion,
+      },
+      {id: true, other: false},
+    );
+  });
+
+  test('an advance of long ago can still be picked', () async {
+    final advance = await spend(200000, day: Day(2026, 5, 2));
+    await db.batch(
+      (batch) => batch.insertAll(db.entries, [
+        for (var i = 0; i < 1500; i++)
+          EntriesCompanion.insert(
+            id: 'chai-$i',
+            monthId: april.id,
+            kind: EntryKind.expense,
+            amount: 2000,
+            day: today,
+          ),
+      ]),
+    );
+    expect((await store.watchFree().first).last.entry.id, advance);
+  });
 
   test('one day is saved without an end', () async {
     await store.update(

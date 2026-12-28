@@ -12,9 +12,11 @@ import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/balanced_text.dart';
 import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
 import '../../ui/day_field.dart';
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
+import '../../ui/list_row.dart';
 import '../../ui/occasion_look.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
@@ -114,6 +116,9 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
       _leftOut.clear();
     });
   }
+
+  void _want(StarterCost cost, bool isWanted) =>
+      setState(() => isWanted ? _leftOut.remove(cost) : _leftOut.add(cost));
 
   /// The one that was made, to be opened next.
   String? _added;
@@ -272,24 +277,49 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
           if (costs.isNotEmpty) ...[
             title(texts.occasionCostsPick),
             note(texts.occasionCostsPickHint),
-            Wrap(
-              spacing: 8,
-              runSpacing: runSpacing,
-              children: [
-                for (final cost in costs)
-                  FilterChip(
-                    label: Text(starterCostName(texts, cost)),
-                    selected: !_leftOut.contains(cost),
-                    onSelected: (isWanted) => setState(
-                      () =>
-                          isWanted ? _leftOut.remove(cost) : _leftOut.add(cost),
+            // A chip has only one line, which large words would not fit on.
+            if (hasLargeText(context))
+              GroupedList(
+                margin: EdgeInsets.zero,
+                lineStart: 65,
+                children: [
+                  for (final cost in costs)
+                    ListRow(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: 5,
+                        end: 17,
+                      ),
+                      leading: CheckCircle(
+                        isOn: !_leftOut.contains(cost),
+                        label: starterCostName(texts, cost),
+                        onChanged: (isWanted) => _want(cost, isWanted),
+                      ),
+                      title: starterCostName(texts, cost),
+                      onTap: () => _want(cost, _leftOut.contains(cost)),
                     ),
-                  ),
-              ],
-            ),
+                ],
+              )
+            else
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final cost in costs)
+                    FilterChip(
+                      label: Text(starterCostName(texts, cost)),
+                      selected: !_leftOut.contains(cost),
+                      onSelected: (isWanted) => _want(cost, isWanted),
+                    ),
+                ],
+              ),
           ],
           if (_like case final like? when like.costs.isNotEmpty)
-            note(texts.occasionCostsCopied(like.costs.length)),
+            note(
+              [
+                texts.occasionCostsCopied(like.costs.length),
+                if (like.costs.any((cost) => cost.sum.spent > 0))
+                  texts.occasionCostsPaid,
+              ].join(' '),
+            ),
           note(texts.occasionOnlyGroups),
         ],
       ),

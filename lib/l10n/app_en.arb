@@ -1284,7 +1284,7 @@
   "occasionEnd": "Last day",
   "occasionCostsPick": "Costs to begin with",
   "occasionCostsPickHint": "Tap one to leave it out. You can add your own later, and amounts too.",
-  "occasionCostsCopied": "{count, plural, =1{1 cost comes along, as you planned it last time.} other{{count} costs come along, as you planned them last time.}} You see beside each one what you really paid.",
+  "occasionCostsCopied": "{count, plural, =1{1 cost comes along, as you planned it last time.} other{{count} costs come along, as you planned them last time.}}",
   "@occasionCostsCopied": {
     "placeholders": {
       "count": {
@@ -1292,6 +1292,7 @@
       }
     }
   },
+  "occasionCostsPaid": "Keep the name, and you see beside them what you really paid.",
   "occasionDateMoves": "Many festivals fall on another day each year, so check the date.",
   "occasionOnlyGroups": "This only groups what you spend. It never changes what is left this month.",
   "costClothes": "Clothes",
@@ -1548,7 +1549,7 @@
   },
   "occasionExpenses": "Expenses",
   "occasionExpensesNone": "No expenses yet",
-  "occasionExpensesNoneBody": "What you add from here is found again below its cost.",
+  "occasionExpensesNoneBody": "What you add from here is listed here and counts for its cost.",
   "occasionPick": "Choose earlier ones",
   "occasionPickTitle": "Choose expenses",
   "occasionPickFor": "What were they for?",

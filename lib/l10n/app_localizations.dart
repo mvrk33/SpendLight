@@ -3081,8 +3081,14 @@ abstract class Texts {
   /// No description provided for @occasionCostsCopied.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 cost comes along, as you planned it last time.} other{{count} costs come along, as you planned them last time.}} You see beside each one what you really paid.'**
+  /// **'{count, plural, =1{1 cost comes along, as you planned it last time.} other{{count} costs come along, as you planned them last time.}}'**
   String occasionCostsCopied(int count);
+
+  /// No description provided for @occasionCostsPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the name, and you see beside them what you really paid.'**
+  String get occasionCostsPaid;
 
   /// No description provided for @occasionDateMoves.
   ///
@@ -3579,7 +3585,7 @@ abstract class Texts {
   /// No description provided for @occasionExpensesNoneBody.
   ///
   /// In en, this message translates to:
-  /// **'What you add from here is found again below its cost.'**
+  /// **'What you add from here is listed here and counts for its cost.'**
   String get occasionExpensesNoneBody;
 
   /// No description provided for @occasionPick.

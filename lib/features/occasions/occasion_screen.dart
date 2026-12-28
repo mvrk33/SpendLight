@@ -320,9 +320,18 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
   );
 
   List<Widget> _expenses(Texts texts, OccasionView view, MoneyFormat format) {
-    final expenses =
-        ref.watch(occasionExpensesProvider(view.id)).value ??
-        const <OccasionExpense>[];
+    final read = ref.watch(occasionExpensesProvider(view.id));
+    final expenses = read.value;
+    if (expenses == null) {
+      return [
+        if (read.hasError)
+          SliverToBoxAdapter(
+            child: ReadFailed(
+              onRetry: () => ref.invalidate(occasionExpensesProvider(view.id)),
+            ),
+          ),
+      ];
+    }
     if (expenses.isEmpty && view.isDone) return const [];
     final isCut = !_showsAll && expenses.length > _few;
     return [

@@ -127,6 +127,15 @@ void main() {
       );
     });
 
+    test('keeps costs apart that only differ in a number', () {
+      expect(
+        before('Diwali', [
+          past('Diwali', 2026, [('Hotel 1', 100), ('Hotel 2', 50)]),
+        ]),
+        {'hotel 1': 100, 'hotel 2': 50},
+      );
+    });
+
     test('says nothing for a name without letters', () {
       expect(
         before('2027', [
@@ -148,6 +157,18 @@ void main() {
         ),
         (start: Day(2027, 11, 8), end: Day(2027, 11, 11), name: 'Diwali 2027'),
       );
+    });
+
+    test('takes a year in its name along that comes after its start', () {
+      String next(String name) => nextOccasion(
+        name: name,
+        start: Day(2026, 12, 31),
+        end: Day(2027, 1, 1),
+        today: Day(2027, 4, 12),
+      ).name;
+      expect(next('New Year 2027'), 'New Year 2028');
+      expect(next('Goa 2026/2027'), 'Goa 2027/2028');
+      expect(next('School of 1998, room 20261'), 'School of 1998, room 20261');
     });
 
     test('is never in the past', () {

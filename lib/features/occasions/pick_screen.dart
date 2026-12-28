@@ -73,14 +73,15 @@ class _PickExpensesScreenState extends ConsumerState<PickExpensesScreen> {
   /// Every word has to be in the note, the category or the amount.
   bool _fits(OccasionExpense expense, List<String> words, MoneyFormat format) {
     if (words.isEmpty) return true;
-    final about = [
-      expense.entry.note,
-      _categoryOf(expense),
-      format.plain(expense.entry.amount),
-      // Typed without the marks between thousands as well.
-      format.plain(expense.entry.amount).replaceAll(format.groupSeparator, ''),
-    ].join(' ').toLowerCase();
-    return words.every(about.contains);
+    final about = '${expense.entry.note} ${_categoryOf(expense)}'.toLowerCase();
+    final rest = words.where((word) => !about.contains(word)).toList();
+    if (rest.isEmpty) return true;
+    // Finding a hidden amount would tell it.
+    if (format.isHidden) return false;
+    final amount = format.plain(expense.entry.amount);
+    // Typed without the marks between thousands as well.
+    final bare = amount.replaceAll(format.groupSeparator, '');
+    return rest.every((word) => amount.contains(word) || bare.contains(word));
   }
 
   String _categoryOf(OccasionExpense expense) => categoryName(

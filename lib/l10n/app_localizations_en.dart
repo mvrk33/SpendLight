@@ -1856,8 +1856,12 @@ class TextsEn extends Texts {
       other: '$count costs come along, as you planned them last time.',
       one: '1 cost comes along, as you planned it last time.',
     );
-    return '$_temp0 You see beside each one what you really paid.';
+    return '$_temp0';
   }
+
+  @override
+  String get occasionCostsPaid =>
+      'Keep the name, and you see beside them what you really paid.';
 
   @override
   String get occasionDateMoves =>
@@ -2171,7 +2175,7 @@ class TextsEn extends Texts {
 
   @override
   String get occasionExpensesNoneBody =>
-      'What you add from here is found again below its cost.';
+      'What you add from here is listed here and counts for its cost.';
 
   @override
   String get occasionPick => 'Choose earlier ones';

@@ -51,7 +51,8 @@ class OccasionChoice extends ConsumerWidget {
       final chosen = await askOccasion(
         context,
         choices: offered,
-        chosen: place,
+        // Without one that was removed since then.
+        chosen: (id: view?.id, costId: cost?.id),
       );
       if (chosen == null || !context.mounted) return;
       onChanged?.call(
