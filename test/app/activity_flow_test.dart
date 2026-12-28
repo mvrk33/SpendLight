@@ -315,6 +315,22 @@ void main() {
     });
   }
 
+  testWidgets('no name is wrong while the categories are read', (tester) async {
+    final id = await spend(10000, '');
+    // Neither page has them yet when it opens.
+    for (final path in ['/activity', '/entry/$id/back']) {
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(tester, DatabaseOpened(db, isNew: false));
+      GoRouter.of(tester.element(find.byType(Scaffold).last)).push<void>(path);
+      for (var frame = 0; frame < 40; frame++) {
+        await tester.pump(const Duration(milliseconds: 10));
+        expect(find.text('No category'), findsNothing, reason: path);
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Transport'), findsWidgets, reason: path);
+    }
+  });
+
   testWidgets('a keyboard learns nothing from what is searched', (
     tester,
   ) async {

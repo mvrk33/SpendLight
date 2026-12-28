@@ -150,7 +150,12 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     }
     final answer = _answer;
     final calendar = ref.watch(calendarProvider).value;
-    final rows = calendar == null ? null : answer?.found.rows ?? log;
+    // Without the categories every expense would say for a moment that it has
+    // none.
+    final categories = ref.watch(allCategoriesProvider);
+    final isReady =
+        calendar != null && (categories.hasValue || categories.hasError);
+    final rows = isReady ? answer?.found.rows ?? log : null;
     final hasNothing = answer == null && (rows?.isEmpty ?? false);
     final isEmptyAnswer = answer?.found.count == 0;
 

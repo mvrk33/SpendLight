@@ -147,7 +147,11 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    if (_expense == null) return const SizedBox(height: 200);
+    final categories = ref.watch(allCategoriesProvider);
+    // Its category would be missing for a moment.
+    if (_expense == null || !categories.hasValue && !categories.hasError) {
+      return const SizedBox(height: 200);
+    }
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
     final entry = _entry;
@@ -172,9 +176,7 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
         ?.where((g) => g.goal.id == expense.goalId)
         .firstOrNull;
 
-    final category = ref
-        .watch(allCategoriesProvider)
-        .value
+    final category = categories.value
         ?.where((c) => c.id == expense.categoryId)
         .firstOrNull;
     final name = categoryName(
