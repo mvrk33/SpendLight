@@ -31,6 +31,7 @@ import 'package:spendlight/state/providers.dart';
 import 'package:spendlight/ui/lamp.dart';
 
 import '../data/memory_key_vault.dart';
+import 'readable_text.dart';
 
 /// Day 12 of a 30-day month, as in the plan's example.
 final testToday = Day(2027, 4, 12);
@@ -319,7 +320,7 @@ Future<void> tapTile(WidgetTester tester, Finder button) async {
 Future<void> expectAccessible(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-  await expectLater(tester, meetsGuideline(textContrastGuideline));
+  await expectLater(tester, meetsGuideline(const ReadableText()));
 }
 
 /// Sends the app to the background.
