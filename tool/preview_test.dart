@@ -30,8 +30,8 @@ const _inReadme = {
   '3-add': 'add',
   '7-new-month': 'new-month',
   '11-plan': 'plan',
+  '14-goal': 'goal',
   '16-insights': 'insights',
-  '17-insights-pace': 'six-months',
 };
 const _isForReadme = bool.fromEnvironment('README');
 
@@ -64,6 +64,8 @@ void main() {
 
   for (final brightness in Brightness.values) {
     testWidgets('previews in ${brightness.name}', (tester) async {
+      // Tests draw every shadow as a hard shape otherwise.
+      debugDisableShadows = false;
       final db = memoryDatabase();
       final store = LedgerStore(db);
       final calendar = MonthCalendar(const StartDay(1));
@@ -87,6 +89,13 @@ void main() {
             await file.writeAsBytes(png!.buffer.asUint8List());
           }
         });
+      }
+
+      /// An offer to undo would cover part of the page.
+      Future<void> clearMessages() async {
+        ScaffoldMessenger.of(tester.element(find.byType(Scaffold).last))
+            .clearSnackBars();
+        await tester.pumpAndSettle();
       }
 
       final vault = MemoryKeyVault();
@@ -234,6 +243,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Goa trip'));
       await tester.pumpAndSettle();
+      await clearMessages();
       await shoot('14-goal');
       await tester.tap(find.byTooltip('More'));
       await tester.pumpAndSettle();
@@ -271,10 +281,7 @@ void main() {
       }
       await tester.tap(find.text('Insights'));
       await tester.pumpAndSettle();
-      // The offer to undo would cover part of the page.
-      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).last))
-          .clearSnackBars();
-      await tester.pumpAndSettle();
+      await clearMessages();
       await shoot('16-insights');
       await tester.drag(
         find.byType(CustomScrollView).last,
@@ -350,6 +357,7 @@ void main() {
       await reachAndTap(tester, find.text('Categories'));
       await tester.pumpAndSettle();
       await shoot('9-categories');
+      debugDisableShadows = true;
     });
   }
 }

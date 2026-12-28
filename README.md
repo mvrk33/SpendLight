@@ -67,16 +67,16 @@ It is new, so keep a backup of anything you cannot lose.
     <td align="center" width="33%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/insights-dark.png">
-        <img src="docs/images/screens/insights-light.png" alt="Where the money went, by category" width="240">
+        <img src="docs/images/screens/insights-light.png" alt="Where the money went, by category and over six months" width="240">
       </picture>
       <br>See where it went
     </td>
     <td align="center" width="33%">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/six-months-dark.png">
-        <img src="docs/images/screens/six-months-light.png" alt="Needs, wants and savings over six months" width="240">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/goal-dark.png">
+        <img src="docs/images/screens/goal-light.png" alt="A goal for a trip, with how much is saved and when it is ready" width="240">
       </picture>
-      <br>Follow needs, wants, savings
+      <br>Watch a goal grow
     </td>
   </tr>
 </table>
