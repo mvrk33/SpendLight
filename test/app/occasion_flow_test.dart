@@ -11,6 +11,7 @@ import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/features/entry/category_grid.dart';
+import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/features/entry/hint_row.dart';
 import 'package:spendlight/features/entry/occasion_choice.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
@@ -23,6 +24,21 @@ import 'pump_app.dart';
 
 final calendar = MonthCalendar(const StartDay(1));
 final april = calendar.containing(testToday);
+
+/// Chooses a category on the page for an expense, and saves.
+Future<void> _saveAs(WidgetTester tester, String category) async {
+  await reachAndTap(
+    tester,
+    find.descendant(
+      of: find.byType(CategoryGrid),
+      matching: find.text(category),
+    ),
+  );
+  await tester.tap(
+    find.descendant(of: find.byType(EntrySheet), matching: find.text('Save')),
+  );
+  await tester.pumpAndSettle();
+}
 
 void main() {
   late AppDatabase db;
@@ -132,7 +148,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('For Diwali: Clothes'), findsOneWidget);
     await typeAmount(tester, '3000');
-    await tapText(tester, 'Shopping');
+    await _saveAs(tester, 'Shopping');
 
     expect(find.widgetWithText(BigAmount, '₹3,000'), findsOneWidget);
     expect(find.text('₹2,000 still open'), findsOneWidget);
@@ -148,6 +164,8 @@ void main() {
   });
 
   testWidgets('the category of a cost is one tap away', (tester) async {
+    await SettingsStore(db)
+        .changeQuickEntry((now) => now.change(hasSaveButton: false));
     final id = await store.add(
       name: 'Diwali',
       kind: OccasionKind.festival,
@@ -266,7 +284,7 @@ void main() {
     await tapText(tester, 'For Diwali?');
     await tapText(tester, 'Sweets');
     expect(find.text('For Diwali: Sweets'), findsOneWidget);
-    await tapText(tester, 'Groceries');
+    await _saveAs(tester, 'Groceries');
     expect((await view(id)).costs.last.sum.spent, 25000);
   });
 
@@ -346,7 +364,7 @@ void main() {
     await tapText(tester, 'Add expense');
     await typeAmount(tester, '1500');
     expect(find.text('Paid from Diwali: ₹1,000'), findsOneWidget);
-    await tapText(tester, 'Shopping');
+    await _saveAs(tester, 'Shopping');
     expect((await view(id)).sum.spent, 150000);
     expect(await left(), before - 50000);
   });
@@ -383,7 +401,7 @@ void main() {
     await tapText(tester, 'Sweets');
     expect(find.text('For Diwali: Sweets'), findsOneWidget);
     expect(find.text('Paid from Lamp money'), findsNothing);
-    await tapText(tester, 'Shopping');
+    await _saveAs(tester, 'Shopping');
     expect((await view(id)).costs.last.sum.spent, 100000);
     expect(await inGoal(goalId), 500000);
     expect(await left(), 5900000);
@@ -403,7 +421,7 @@ void main() {
     await tapText(tester, 'For an event?');
     await tapText(tester, 'Goa');
     expect(find.text('For Goa'), findsOneWidget);
-    await tapText(tester, 'Shopping');
+    await _saveAs(tester, 'Shopping');
     expect((await view(goa)).sum.other, 100000);
     expect((await view(id)).sum.spent, 0);
   });
@@ -456,7 +474,7 @@ void main() {
       await lockAndReturn(tester);
       expect(find.text('For Diwali: Clothes'), findsOneWidget);
       expect(find.text('Paid from Lamp money'), findsNothing);
-      await tapText(tester, 'Shopping');
+      await _saveAs(tester, 'Shopping');
       expect((await view(id)).costs.first.sum.spent, 100000);
       expect(await inGoal(goalId), 500000);
     });
@@ -477,7 +495,7 @@ void main() {
       expect(find.text('Paid from Lamp money'), findsNothing);
       await lockAndReturn(tester);
       expect(find.text('For Diwali?'), findsOneWidget);
-      await tapText(tester, 'Shopping');
+      await _saveAs(tester, 'Shopping');
       expect((await view(id)).sum.spent, 0);
       expect(await inGoal(goalId), 500000);
     });

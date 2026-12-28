@@ -206,7 +206,7 @@ void main() {
     await bill('Rent', 800000);
     await bill('Loan', 700000);
     await open(tester);
-    final place = tester.getCenter(find.text('Mark paid').first);
+    final place = tester.getCenter(find.byType(TickButton).first);
     await tester.tapAt(place);
     await tester.pumpAndSettle(const Duration(milliseconds: 10));
     await tester.tapAt(place);
@@ -219,7 +219,7 @@ void main() {
     await store.setSalary(6000000, period: april, onlyThisMonth: false);
     await bill('Rent', 800000);
     await open(tester);
-    await tapTile(tester, find.text('Mark paid'));
+    await tapTile(tester, find.byType(TickButton).last);
     // First the check, then the message.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));

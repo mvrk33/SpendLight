@@ -85,8 +85,7 @@ void main() {
       vault: vault,
     );
     if (vault != null) return;
-    await tester.tap(find.text('Insights'));
-    await tester.pumpAndSettle();
+    await openInsights(tester);
     await reachAndTap(tester, find.text('Year in review'));
   }
 
@@ -236,8 +235,7 @@ void main() {
 
   testWidgets('with nothing saved it says so', (tester) async {
     await pumpApp(tester, DatabaseOpened(db, isNew: false));
-    await tester.tap(find.text('Insights'));
-    await tester.pumpAndSettle();
+    await openInsights(tester);
     expect(find.text('Year in review'), findsNothing);
   });
 
@@ -305,8 +303,7 @@ void main() {
     );
     await open(tester, vault: vault);
     await typePin(tester, '135790');
-    await tester.tap(find.text('Insights'));
-    await tester.pumpAndSettle();
+    await openInsights(tester);
     await reachAndTap(tester, find.text('Year in review'));
     await reachAndTap(tester, find.text('Save as PDF'));
     await tester.tap(find.text('Save as PDF').last);

@@ -11,7 +11,6 @@ import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/ui/coming_up.dart';
 import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/lamp.dart';
-import 'package:spendlight/ui/ledger.dart';
 import 'package:spendlight/ui/suggestion_card.dart';
 
 import 'pump_app.dart';
@@ -98,13 +97,13 @@ void main() {
       (await store.month(april, calendar)).fixed;
 
   group('the outlook', () {
-    testWidgets('stands in the ledger, explains itself and can be stopped', (
+    testWidgets('stands below the cards, explains itself and can be stopped', (
       tester,
     ) async {
       await fillPast();
       await open(tester);
       expect(find.byType(SuggestionCard), findsNothing);
-      expect(find.text('If it goes like your last 4 months:'), findsOneWidget);
+      expect(find.text('If it goes like your last 4 months'), findsOneWidget);
       await tester.tap(find.textContaining('left at the end'));
       await tester.pumpAndSettle();
       expect(find.text('How the month may end'), findsOneWidget);
@@ -203,7 +202,7 @@ void main() {
       await bill('Internet', 100000, day: 12);
       await open(tester);
       final finger = await tester.startGesture(
-        tester.getCenter(find.text('Spending')),
+        tester.getCenter(find.text('Coming up')),
       );
       await spend(100000, testToday, note: 'Internet');
       // Time enough for past expenses to be read again.
@@ -235,7 +234,7 @@ void main() {
       await open(tester);
       Future<SalaryState> state() async =>
           (await store.month(april, calendar)).salaryState;
-      await tester.tap(find.text("It's in"));
+      await tester.tap(find.bySemanticsLabel('My salary has arrived'));
       await tester.pumpAndSettle();
       expect(await state(), SalaryState.received);
       expect(find.text('Not in yet'), findsNothing);
@@ -255,17 +254,18 @@ void main() {
       await bill('Power', 200000, day: 18);
       await open(tester);
       final first = tester.getTopLeft(find.text('Internet'));
-      await tester.tap(find.text('Mark paid').first);
+      await tester.tap(find.bySemanticsLabel('Mark Internet as paid'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.text('Internet'), findsOneWidget);
       await tester.pumpAndSettle();
       expect(find.text('Internet'), findsNothing);
       expect(tester.getTopLeft(find.text('Power')), first);
-      expect(find.text('₹2,000 to pay'), findsOneWidget);
+      // On the card of the bills, and above the list.
+      expect(find.text('₹2,000 to pay'), findsNWidgets(2));
 
       await tester.pump(const Duration(milliseconds: 600));
-      await reachAndTap(tester, find.text('Mark paid'));
+      await reachAndTap(tester, find.bySemanticsLabel('Mark Power as paid'));
       expect(find.byType(ComingUpTile), findsNothing);
       expect(find.text('Everything is paid.'), findsOneWidget);
       await tester.tap(find.text('Undo'));
@@ -281,7 +281,7 @@ void main() {
         find.descendant(
           of: find.widgetWithText(ComingUpTile, 'Internet'),
           matching: find.byWidgetPredicate(
-            (w) => w is LineIcon && w.icon == AppIcon.wifi,
+            (w) => w is IconTile && w.icon == AppIcon.wifi,
           ),
         ),
         findsOneWidget,
@@ -296,10 +296,10 @@ void main() {
         'CREATE TRIGGER full BEFORE UPDATE ON fixed_items '
         "BEGIN SELECT RAISE(ABORT, 'disk full'); END",
       );
-      await tapTile(tester, find.text('Mark paid'));
+      await tapTile(tester, find.bySemanticsLabel('Mark Internet as paid'));
       await tester.pumpAndSettle();
       expect(find.textContaining('could not be saved'), findsOneWidget);
-      expect(find.text('Mark paid'), findsOneWidget);
+      expect(find.bySemanticsLabel('Mark Internet as paid'), findsOneWidget);
     });
 
     testWidgets('large text shows three bills and how many more there are', (
@@ -331,7 +331,9 @@ void main() {
     expect(find.textContaining('a day for'), findsNothing);
   });
 
-  testWidgets('the ledger offers goals until they are hidden', (tester) async {
+  testWidgets('the goals card leads to setting aside until they are hidden', (
+    tester,
+  ) async {
     await store.setSalary(6000000, period: april, onlyThisMonth: false);
     final goals = GoalStore(db);
     final trip = await goals.add(
@@ -342,11 +344,18 @@ void main() {
     );
     await goals.setMonthlyAmount(1000000, period: april);
     await open(tester);
-    expect(find.text('Set aside'), findsOneWidget);
+    Future<void> expectCardOpens(String title) async {
+      await tester.tap(find.text('Goals').first);
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsWidgets);
+      Navigator.of(tester.element(find.text(title).last)).pop();
+      await tester.pumpAndSettle();
+    }
+
+    await expectCardOpens('Set aside for goals');
     // Once a part is set aside, the rest has a card of its own.
     await goals.setAside({trip: 400000}, period: april, day: testToday);
     await tester.pumpAndSettle();
-    expect(find.text('Set aside'), findsNothing);
     expect(find.text('Set aside ₹6,000 for goals'), findsOneWidget);
 
     await SettingsStore(db).changeMonthLayout(
@@ -354,6 +363,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Set aside ₹6,000 for goals'), findsNothing);
+    await goals.setAside({trip: 0}, period: april, day: testToday);
+    await tester.pumpAndSettle();
+    await expectCardOpens('Plan');
   });
 
   /// Something to decide, a long name and an amount of ten lakh and more.
@@ -417,14 +429,17 @@ void main() {
     Rect place(String text) => tester.getRect(find.text(text).last);
     expect(place('₹1,000').height, greaterThan(17));
     for (final (above, button) in [
-      ('Not in yet', "It's in"),
-      ('15 Apr', 'Mark paid'),
+      ('Not in yet', 'My salary has arrived'),
+      ('15 Apr', 'Mark Internet as paid'),
     ]) {
-      expect(place(above).right, lessThan(place(button).left));
+      expect(
+        place(above).right,
+        lessThan(tester.getRect(find.bySemanticsLabel(button)).left),
+      );
     }
   });
 
-  testWidgets('a phone on its side shows what is left and where it went', (
+  testWidgets('a phone on its side shows what is left and the cards behind', (
     tester,
   ) async {
     await store.setSalary(6000000, period: april, onlyThisMonth: false);
@@ -435,15 +450,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     final amount = tester.getRect(findLeft('₹59,000'));
-    final ledger = tester.getRect(find.byType(Ledger));
-    expect(ledger.top - amount.bottom, greaterThan(8));
+    final behind = tester.getRect(find.text('Bills').first);
+    expect(amount.top - behind.bottom, greaterThan(8));
     expect(
-      tester.getBottomLeft(find.text('Fixed')).dy,
+      amount.bottom,
       lessThan(tester.getTopLeft(find.byTooltip('Add expense')).dy),
     );
     final left = tester.getTopLeft(findLeft('₹59,000')).dx;
     expect(left, greaterThan(40));
-    expect(tester.getTopLeft(find.text('April 2027')).dx, closeTo(left, 1));
+    expect(
+      tester.getTopLeft(find.byTooltip('Previous month')).dx,
+      greaterThanOrEqualTo(40),
+    );
   });
 
   testWidgets('a row added further down is simply there', (tester) async {

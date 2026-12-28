@@ -1,18 +1,16 @@
-import 'dart:io';
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/semantics.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/nav_bar.dart';
-import 'package:spendlight/ui/text_styles.dart';
 
+import '../../tool/preview/stage.dart' show loadFonts;
 import 'show.dart';
 
 void main() {
-  const icons = [AppIcon.gauge, AppIcon.flag, AppIcon.bars, AppIcon.history];
+  const icons = [AppIcon.wallet, AppIcon.plane, AppIcon.calendar, AppIcon.grid];
   final add = find.byTooltip('Add expense');
 
   Widget page(
@@ -22,13 +20,14 @@ void main() {
     ValueChanged<int>? onSelected,
     VoidCallback? onAdd,
     VoidCallback? onRow,
+    int rows = 30,
   }) => Scaffold(
     extendBody: true,
     body: Builder(
       builder: (context) => ListView(
         padding: EdgeInsets.only(bottom: roomBelow(context)),
         children: [
-          for (var i = 0; i < 30; i++)
+          for (var i = 0; i < rows; i++)
             InkWell(
               onTap: onRow,
               child: SizedBox(height: 60, child: Text('Row $i')),
@@ -48,8 +47,8 @@ void main() {
     ),
   );
 
-  const three = ['Month', 'Plan', 'Insights'];
-  const four = [...three, 'Activity'];
+  const three = ['Month', 'Plan', 'More'];
+  const four = ['Month', 'Plan', 'Insights', 'More'];
 
   // Before the font is there: thin letters are too faint in the small picture
   // that contrast is measured on.
@@ -58,11 +57,11 @@ void main() {
       for (final (names, width, scale) in [
         (three, 390.0, 1.0),
         (four, 320.0, 2.0),
-        (['Month'], 320.0, 2.0),
       ]) {
         await show(
           tester,
-          page(names),
+          // Not beneath the bar, where only half of a letter may be seen.
+          page(names, rows: 5),
           width: width,
           textScale: scale,
           isDark: isDark,
@@ -74,29 +73,25 @@ void main() {
 
   group('with the real font', () {
     // How wide the names are decides how the bar is laid out.
-    setUpAll(
-      () =>
-          (FontLoader(fontName)..addFont(
-                File('assets/fonts/AnekLatin.ttf')
-                    .readAsBytes()
-                    .then(ByteData.sublistView),
-              ))
-              .load(),
-    );
+    setUpAll(loadFonts);
 
     testWidgets('lies where the design has it', (tester) async {
-      await show(tester, page(three));
+      await show(tester, page(four));
+      // Above the lower edge, with Add in the middle.
       expect(
         tester.getRect(add),
-        const Rect.fromLTWH(390 - 18 - 58, 844 - 60 - 16 - 58, 58, 58),
+        const Rect.fromLTWH(195 - 29, 844 - 12 - 67, 58, 58),
       );
       final first = tester.getRect(find.widgetWithText(InkWell, 'Month'));
-      expect(first, const Rect.fromLTWH(0, 844 - 60, 130, 60));
+      final last = tester.getRect(find.widgetWithText(InkWell, 'More'));
+      expect(first.left, 390 - last.right);
+      expect(first.height, greaterThanOrEqualTo(48));
+      expect(last.bottom, lessThan(844 - 12));
     });
 
     testWidgets('keeps clear of the buttons of the phone', (tester) async {
       await show(tester, page(three), bottom: 48);
-      expect(tester.getRect(add).bottom, 844 - 48 - 60 - 16);
+      expect(tester.getRect(add).bottom, 844 - 48 - 9);
     });
 
     testWidgets('says what was tapped, and nothing below it is', (
@@ -114,11 +109,11 @@ void main() {
           onRow: () => rows++,
         ),
       );
-      await tester.tap(find.text('Insights'));
+      await tester.tap(find.text('More'));
       await tester.tap(add);
       expect((chosen.single, added, rows), (2, 1, 0));
-      // Beside Add the page can still be pressed.
-      await tester.tapAt(const Offset(200, 844 - 90));
+      // Above the bar the page can still be pressed.
+      await tester.tapAt(const Offset(200, 844 - 110));
       expect(rows, 1);
     });
 
@@ -132,19 +127,13 @@ void main() {
       );
     });
 
-    testWidgets('changes sides for the left hand, also from right to left', (
-      tester,
-    ) async {
+    testWidgets('Add moves under the left thumb', (tester) async {
       for (final direction in TextDirection.values) {
-        await show(tester, page(three), direction: direction);
-        expect(tester.getCenter(add).dx, greaterThan(300));
-        await show(
-          tester,
-          page(three, isLeftHanded: true),
-          direction: direction,
-        );
-        expect(tester.getCenter(add).dx, lessThan(90));
+        await show(tester, page(four), direction: direction);
+        expect(tester.getCenter(add).dx, 195);
       }
+      await show(tester, page(four, isLeftHanded: true));
+      expect(tester.getCenter(add).dx, lessThan(90));
     });
 
     testWidgets('the first tab comes first in right to left text', (
@@ -155,14 +144,6 @@ void main() {
         tester.getCenter(find.text('Month')).dx,
         greaterThan(tester.getCenter(find.text('Plan')).dx),
       );
-    });
-
-    testWidgets('Month alone needs no tabs', (tester) async {
-      var added = 0;
-      await show(tester, page(['Month'], onAdd: () => added++));
-      expect(find.text('Month'), findsNothing);
-      await tester.tap(add);
-      expect(added, 1);
     });
 
     testWidgets('tells screen readers which tab is open', (tester) async {

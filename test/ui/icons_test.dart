@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,18 +100,37 @@ void main() {
     }
   });
 
-  test('icons stand out from their tiles', () {
+  test('icons without a picture stand out from their tiles', () {
     for (final palette in [..._palettes.values, Palette.header]) {
       for (final tint in MoneyTint.values) {
-        for (final icon in AppIcon.values) {
+        for (final tile in [
+          palette.card,
+          for (final below in [palette.card, palette.surface])
+            Color.alphaBlend(palette.field, below),
+        ]) {
           expect(
-            contrast(iconInk(icon, tint, palette), palette.card),
+            contrast(tint.ink(palette), tile),
             greaterThan(4.5),
-            reason: '${icon.name} $tint',
+            reason: '$tint',
           );
         }
       }
     }
+  });
+
+  testWidgets('every picture that an icon asks for is there', (tester) async {
+    final there = {
+      for (final file in Directory('assets/icons3d').listSync())
+        file.uri.pathSegments.last,
+    };
+    final asked = <String>{};
+    for (final icon in AppIcon.values) {
+      await show(tester, IconPicture(icon));
+      for (final image in tester.widgetList<Image>(find.byType(Image))) {
+        asked.add((image.image as AssetImage).assetName.split('/').last);
+      }
+    }
+    expect(asked, there);
   });
 
   testWidgets('size and colour come from what is around', (tester) async {
@@ -233,10 +254,10 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       // Fixed, so that a list of names keeps its room.
-      expect(tester.getSize(find.byType(IconTile).first).width, 40);
-      expect(tester.getSize(find.byType(IconTile).at(1)).width, 48);
+      expect(tester.getSize(find.byType(IconTile).first).width, 44);
+      expect(tester.getSize(find.byType(IconTile).at(1)).width, 56);
       expect(tester.getSize(find.byType(IconTile).last).width, 42);
-      expect(tester.getSize(find.byType(NewTile)).width, 48);
+      expect(tester.getSize(find.byType(NewTile)).width, 56);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));

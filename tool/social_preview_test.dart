@@ -13,12 +13,13 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/ui/text_styles.dart';
 
 import 'preview_test.dart' show loadFonts;
 
 const _size = Size(1280, 640);
 const _white = Color(0xFFFFFFFF);
-const _soft = Color(0xFFD6E7F2);
+const _soft = Color(0xFFE3E7FF);
 
 Future<ui.Image> _read(String path) async {
   final codec = await ui.instantiateImageCodec(await File(path).readAsBytes());
@@ -47,7 +48,7 @@ Widget _point(Color colour, String text) => Row(
     ),
     Text(
       text,
-      style: const TextStyle(fontFamily: 'Anek', fontSize: 27, color: _soft),
+      style: const TextStyle(fontFamily: fontName, fontSize: 24, color: _soft),
     ),
   ],
 );
@@ -74,7 +75,7 @@ void main() {
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: DecoratedBox(
-            decoration: const BoxDecoration(color: Color(0xFF0A5C8F)),
+            decoration: const BoxDecoration(color: Color(0xFF4455D6)),
             child: Stack(
               children: [
                 Positioned(
@@ -107,19 +108,19 @@ void main() {
                       const Text(
                         'Spendlight',
                         style: TextStyle(
-                          fontFamily: 'Anek',
-                          fontSize: 82,
+                          fontFamily: fontName,
+                          fontSize: 74,
                           height: 1.05,
                           color: _white,
-                          fontVariations: [FontVariation('wght', 700)],
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 6),
                       const Text(
                         'See what is left to spend.',
                         style: TextStyle(
-                          fontFamily: 'Anek',
-                          fontSize: 38,
+                          fontFamily: fontName,
+                          fontSize: 34,
                           height: 1.2,
                           color: _white,
                         ),

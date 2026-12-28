@@ -15,7 +15,7 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Locale, TextFormField;
+import 'package:material_ui/material_ui.dart' show FilledButton, Locale, TextFormField;
 import 'package:spendlight/data/backup/cloud/cloud_backup.dart';
 import 'package:spendlight/data/backup/cloud/cloud_config.dart';
 import 'package:spendlight/data/db/database_home.dart';
@@ -492,6 +492,11 @@ void main() {
     await stage.shoot('usual');
     await stage.typeAmount('180');
     await stage.shoot('typed');
+    await stage.tester.tap(
+      find.widgetWithText(FilledButton, 'Choose a category'),
+    );
+    await stage.rest();
+    await stage.shoot('categories');
     await stage.write('Petr');
     await stage.shoot('note');
     await stage.write('Petrol');
@@ -788,7 +793,7 @@ void main() {
     }
     await home.live();
     await stage.open(home.db);
-    await stage.tap('Insights');
+    await stage.go('/insights');
     await stage.shoot('charts', readme: 'insights');
     await stage.shootEnd('end');
     await stage.scroll(-9000);

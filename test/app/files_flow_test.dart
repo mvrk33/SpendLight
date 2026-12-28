@@ -60,8 +60,7 @@ void main() {
   }
 
   Future<void> openFiles(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await tapText(tester, 'Backup and files');
   }
 
@@ -562,8 +561,7 @@ void main() {
   testWidgets('erasing says what stays and wants the word', (tester) async {
     final handle = tester.ensureSemantics();
     final app = await pumpApp(tester, await openedDatabase());
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await tapText(tester, 'Delete everything');
     expect(find.textContaining('cannot be undone'), findsOneWidget);
     expect(find.textContaining('stay where they are'), findsOneWidget);

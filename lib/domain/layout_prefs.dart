@@ -4,8 +4,8 @@ library;
 
 import 'dart:math';
 
-/// Pages that can stand beside Month at the bottom. Month always does, so it
-/// is not in here.
+/// Pages that can stand between Month and More at the bottom. Those two always
+/// do, so they are not in here.
 enum AppTab { plan, insights, bills, activity }
 
 /// Parts of the Month screen below what is left to spend, which always comes
@@ -26,9 +26,7 @@ bool _isSame<T>(List<T> a, List<T> b) {
 }
 
 final class TabLayout {
-  const TabLayout([
-    this.tabs = const [AppTab.plan, AppTab.insights, AppTab.bills],
-  ]);
+  const TabLayout([this.tabs = const [AppTab.plan, AppTab.bills]]);
 
   factory TabLayout.fromStored(Object? stored) {
     if (stored is! List) return const TabLayout();
@@ -41,7 +39,7 @@ final class TabLayout {
   }
 
   /// More would leave too little room for each.
-  static const most = 3;
+  static const most = 2;
 
   final List<AppTab> tabs;
 

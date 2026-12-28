@@ -48,8 +48,7 @@ void main() {
       reachAndTap(tester, find.byTooltip(tip));
 
   Future<void> openSettings(WidgetTester tester, String page) async {
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await tapText(tester, page);
   }
 
@@ -80,32 +79,28 @@ void main() {
     ) async {
       await open(tester);
       await openSettings(tester, 'Tabs');
-      await tapTip(tester, 'Take Insights out');
-      await tapTip(tester, 'Add Bills');
+      await tapTip(tester, 'Take Bills out');
       await tapTip(tester, 'Add Activity');
-      expect(find.textContaining('Three fit beside Month.'), findsOneWidget);
+      expect(
+        find.textContaining('Two fit between Month and More.'),
+        findsOneWidget,
+      );
       // Moving without dragging, and saying where it went.
       await tapTip(tester, 'Move Activity');
       await tapText(tester, 'Move to the top');
-      expect(find.text('Activity: now 1 of 3'), findsOneWidget);
+      expect(find.text('Activity: now 1 of 2'), findsOneWidget);
       // It goes as soon as it is no longer true.
       await tapTip(tester, 'Take Plan out');
-      expect(find.text('Activity: now 1 of 3'), findsNothing);
-      await tapTip(tester, 'Add Plan');
-      await tapTip(tester, 'Move Plan');
-      await tapText(tester, 'Move up');
+      expect(find.text('Activity: now 1 of 2'), findsNothing);
+      await tapTip(tester, 'Add Bills');
       await back(tester);
-      expect(find.text('Month, Activity, Plan, Bills'), findsOneWidget);
+      expect(find.text('Month, Activity, Bills'), findsOneWidget);
       await reachAndTap(tester, find.text('Insights'));
       expect(find.text('Nothing to compare yet'), findsOneWidget);
-      // Opened from elsewhere it has a way back and no second gear.
-      expect(find.byTooltip('Settings'), findsNothing);
-      await back(tester);
       await back(tester);
       await tester.tap(tab('Bills'));
       await tester.pumpAndSettle();
       expect(find.text('Add a bill'), findsOneWidget);
-      expect(find.byTooltip('Settings'), findsOneWidget);
     });
 
     testWidgets('taking out the open one leads back to Month', (tester) async {
@@ -117,15 +112,16 @@ void main() {
       // The settings stay open meanwhile.
       expect(find.text('At the bottom'), findsOneWidget);
       await back(tester);
-      await back(tester);
+      await openMonth(tester);
       expect(find.text('Left to spend'), findsOneWidget);
       expect(tab('Plan'), findsNothing);
     });
 
-    testWidgets('Month alone keeps Add', (tester) async {
+    testWidgets('Month and More are always there', (tester) async {
       await settings.changeTabs((_) => const TabLayout([]));
       await open(tester);
-      expect(tab('Month'), findsNothing);
+      expect(tab('Month'), findsOneWidget);
+      expect(tab('More'), findsOneWidget);
       await tester.tap(find.byTooltip('Add expense'));
       await tester.pumpAndSettle();
       expect(find.byType(Keypad), findsOneWidget);
@@ -145,12 +141,11 @@ void main() {
       testWidgets('four of them fit at text size $scale', (tester) async {
         final handle = tester.ensureSemantics();
         await settings.changeTabs(
-          (_) =>
-              const TabLayout([AppTab.plan, AppTab.insights, AppTab.activity]),
+          (_) => const TabLayout([AppTab.insights, AppTab.activity]),
         );
         await open(tester, textScale: scale);
         await expectAccessible(tester);
-        for (final name in ['Plan', 'Insights', 'Activity', 'Month']) {
+        for (final name in ['Insights', 'Activity', 'More', 'Month']) {
           await tester.tap(tab(name));
           await tester.pumpAndSettle();
         }
@@ -177,7 +172,12 @@ void main() {
       expect(find.text('Not in yet'), findsOneWidget);
       expect(find.text('₹70 of ₹50'), findsOneWidget);
       final spending = tester.getTopLeft(find.text('Spending')).dy;
-      expect(spending, lessThan(tester.getTopLeft(find.text('Limits')).dy));
+      // The first one is the shortcut.
+      expect(find.text('Limits'), findsNWidgets(2));
+      expect(
+        spending,
+        lessThan(tester.getTopLeft(find.text('Limits').last).dy),
+      );
     });
 
     testWidgets('going over is never hidden with the goals', (tester) async {
@@ -263,7 +263,7 @@ void main() {
       await openSettings(tester, 'Adding expenses');
       await reachAndTap(tester, find.text('3'));
       await back(tester);
-      await back(tester);
+      await openMonth(tester);
       await add(tester);
       double top(String name) => tester.getTopLeft(find.text(name)).dy;
       expect(top('Transport'), top('Groceries'));
@@ -363,11 +363,12 @@ void main() {
     testWidgets('the left hand gets Add and the erase key', (tester) async {
       await open(tester);
       double x(Finder finder) => tester.getCenter(finder).dx;
-      expect(x(find.byTooltip('Add expense')), greaterThan(300));
+      final middle = tester.view.physicalSize.width / 2.625 / 2;
+      expect(x(find.byTooltip('Add expense')), closeTo(middle, 1));
       await openSettings(tester, 'Adding expenses');
       await tapText(tester, 'For the left hand');
       await back(tester);
-      await back(tester);
+      await openMonth(tester);
       expect(x(find.byTooltip('Add expense')), lessThan(100));
       await add(tester);
       expect(x(findIcon(AppIcon.backspace)), lessThan(150));
@@ -545,7 +546,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await settings.changeLook((_) => const Look(accent: Tint(40, 35)));
       await open(tester, textScale: scale);
-      await tester.tap(find.byTooltip('Settings'));
+      await openMore(tester);
       // Every row at once, and none half below the title.
       tester.view.physicalSize = const Size(1080, 9000);
       await tester.pumpAndSettle();
@@ -592,8 +593,7 @@ void main() {
         null,
       ),
     );
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await reachAndTap(tester, find.text('About Spendlight'));
     await expectAccessible(tester);
     await tester.tap(find.text('Privacy policy'));

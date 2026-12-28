@@ -50,21 +50,19 @@ void main() {
     slivers: [rows(30)],
   );
 
-  testWidgets('the hero is blue in both themes, and the page is not', (
-    tester,
-  ) async {
+  testWidgets('only the hero is blue, in both themes', (tester) async {
     for (final palette in [Palette.day, Palette.night]) {
       await pump(tester, page(), palette: palette);
       // The colours of a theme cross over to those of the next.
       await tester.pumpAndSettle();
       Palette at(String text) => Palette.of(tester.element(find.text(text)));
-      expect(at('April'), palette.hero);
+      expect(at('April'), palette);
       expect(at('In the hero'), palette.hero);
       expect(at('Row 0'), palette);
-      // The clock stands on blue, so it is light.
+      // The clock stands on the page, so it is dark on a light one.
       expect(
         SystemChrome.latestStyle!.statusBarIconBrightness,
-        Brightness.light,
+        palette.isDark ? Brightness.light : Brightness.dark,
       );
     }
   });
@@ -103,10 +101,11 @@ void main() {
     final scroll = tester.state<ScrollableState>(
       find.descendant(of: list, matching: find.byType(Scrollable)),
     );
-    // Only the title row and the short form are left after 300 - 50.
+    // Around the hero its card has 4 + 14 above and 16 below. Only the title row
+    // and the short form are left after 334 - 50.
     for (final (offset, expected) in [
-      (125.0, 0.5),
-      (250.0, 1.0),
+      (142.0, 0.5),
+      (284.0, 1.0),
       (600.0, 1.0),
       (0.0, 0.0),
     ]) {
@@ -124,8 +123,8 @@ void main() {
     expect(find.text('S'), findsNothing);
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pumpAndSettle();
-    // The status bar and the title row are 40 and 52 high.
-    expect(tester.getTopLeft(find.text('S')).dy, 92);
+    // The status bar and the title row are 40 and 60 high.
+    expect(tester.getTopLeft(find.text('S')).dy, 100);
   });
 
   testWidgets('the short form is never left half hidden', (tester) async {
@@ -144,7 +143,7 @@ void main() {
       await tester.pumpAndSettle();
       // Not there at all, or all the way out below the title row.
       if (find.text('S').evaluate().isNotEmpty) {
-        expect(tester.getTopLeft(find.text('S')).dy, 92);
+        expect(tester.getTopLeft(find.text('S')).dy, 100);
       }
     }
   });
@@ -254,12 +253,14 @@ void main() {
   testWidgets('can be pulled down', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     await pump(tester, page());
+    final title = tester.getTopLeft(find.text('April'));
     final finger = await tester.startGesture(const Offset(160, 300));
     await finger.moveBy(const Offset(0, 40));
     await finger.moveBy(const Offset(0, 200));
     await tester.pump();
     // The row with the title is held, so the clock keeps its ground.
-    expect(tester.getTopLeft(find.byType(HeroColours).first).dy, 0);
+    expect(tester.getTopLeft(find.text('April')), title);
+    expect(tester.getTopLeft(find.text('In the hero')).dy, greaterThan(200));
     await finger.up();
     await tester.pumpAndSettle();
     debugDefaultTargetPlatformOverride = null;

@@ -11,7 +11,6 @@ import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/debts.dart';
 import 'package:spendlight/domain/models.dart';
-import 'package:spendlight/features/entry/category_grid.dart';
 import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/ui/amount_field.dart';
 import 'package:spendlight/ui/beam.dart';
@@ -84,6 +83,7 @@ void main() {
   }
 
   Future<void> type(WidgetTester tester, String keys) async {
+    await showKeys(tester);
     for (final key in keys.split('')) {
       await tester.tap(
         find.descendant(of: find.byType(Keypad), matching: find.text(key)),
@@ -100,8 +100,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder category(String name) =>
-      find.descendant(of: find.byType(CategoryGrid), matching: find.text(name));
   Finder here(String text) =>
       find.descendant(of: find.byType(EntrySheet), matching: find.text(text));
 
@@ -349,8 +347,7 @@ void main() {
       expect((beam.typed, beam.summary.lent), (30000, 90000));
       expect(await db.select(db.entries).get(), isEmpty);
 
-      await tester.tap(category('Eating out'));
-      await tester.pumpAndSettle();
+      await saveAs(tester, 'Eating out');
       expect(
         find.text('₹300 for Eating out saved. ₹900 lent.'),
         findsOneWidget,
@@ -393,8 +390,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Delete last digit'));
       await tester.pumpAndSettle();
       expect(here('Your share ₹300, lent ₹700'), findsNothing);
-      await tester.tap(category('Eating out'));
-      await tester.pumpAndSettle();
+      await saveAs(tester, 'Eating out');
       expect(find.text('Own amounts'), findsOneWidget);
       expect(await db.select(db.entries).get(), isEmpty);
     });
@@ -421,8 +417,7 @@ void main() {
       expect(here('₹300'), findsOneWidget);
       expect(here('Ravi paid'), findsOneWidget);
       expect(here('You owe ₹300'), findsOneWidget);
-      await tester.tap(category('Eating out'));
-      await tester.pumpAndSettle();
+      await saveAs(tester, 'Eating out');
       expect(
         find.text('₹300 for Eating out saved. You owe Ravi ₹300.'),
         findsOneWidget,
@@ -619,8 +614,7 @@ void main() {
       await tester.enterText(find.byType(PersonField), 'Ravi');
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
-      await tester.tap(category('Eating out'));
-      await tester.pumpAndSettle();
+      await saveAs(tester, 'Eating out');
       expect(find.textContaining('before your balance check'), findsNothing);
       expect(await balances(), {'Ravi': -15000});
       expect(await left(), 5000000);

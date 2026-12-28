@@ -35,6 +35,11 @@ class SettingsStore {
   static const _suggestions = 'suggestions';
   static const _updates = 'updates';
 
+  /// Left out of backups. The day from which the reminder of a missing backup
+  /// counts, or [_answered].
+  static const _backupReminder = 'backupReminder';
+  static const _answered = 'answered';
+
   /// Left out of backups.
   static const _updateMemory = 'updateMemory';
 
@@ -236,6 +241,21 @@ class SettingsStore {
           .map((value) => value is String ? Day.tryParse(value) : null);
 
   Future<void> declineCheck(Day day) => _write(_checkDeclined, '$day');
+
+  /// The day from which the one reminder of a missing backup counts. Null before
+  /// that, and for good once it was answered.
+  Stream<Day?> watchBackupReminder() =>
+      _watch(_backupReminder)
+          .map((value) => value is String ? Day.tryParse(value) : null);
+
+  /// Does nothing when it counts already, or was answered.
+  Future<void> beginBackupReminder(Day day) => _db.transaction(() async {
+    if (await _read(_backupReminder) == null) {
+      await _write(_backupReminder, '$day');
+    }
+  });
+
+  Future<void> endBackupReminder() => _write(_backupReminder, _answered);
 
   Future<Object?> _read(String key) async {
     final row = await (_db.select(

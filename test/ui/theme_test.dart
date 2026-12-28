@@ -33,8 +33,8 @@ void main() {
     // Given as a variation it would win over the weight, also over the one that
     // the bold text setting of the phone asks for.
     final style = TextStyles(Palette.day).rowTitle;
-    expect(style.fontVariations!.map((v) => v.axis), ['wdth']);
-    expect(style.stretched(110).fontVariations!.single.value, 110);
+    expect(style.fontVariations, isNull);
+    expect(style.fontWeight, FontWeight.w600);
   });
 
   testWidgets('a hero wears the colours of the header', (tester) async {

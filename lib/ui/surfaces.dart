@@ -68,16 +68,15 @@ extension Surfaces on Palette {
   /// The bar with the tabs, over the full width.
   BoxDecoration get barBox => BoxDecoration(
     color: bar,
-    border: isDark ? Border(top: BorderSide(color: edge)) : null,
-    boxShadow: isDark
-        ? null
-        : const [
-            BoxShadow(
-              offset: Offset(0, -4),
-              blurRadius: 20,
-              color: Color(0x14202A5C),
-            ),
-          ],
+    borderRadius: BorderRadius.circular(28),
+    border: isDark ? Border.all(color: edge) : null,
+    boxShadow: [
+      BoxShadow(
+        offset: const Offset(0, 10),
+        blurRadius: 26,
+        color: isDark ? const Color(0x73000000) : const Color(0x331E225A),
+      ),
+    ],
   );
 
   /// The outline of a sheet from the bottom.

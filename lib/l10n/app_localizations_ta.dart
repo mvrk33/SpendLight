@@ -804,6 +804,12 @@ class TextsTa extends Texts {
   String get lineCarryOver => 'போன மாதம் அதிகம் செலவானது';
 
   @override
+  String get salaryIsComing => 'இன்னும் இல்லை';
+
+  @override
+  String get salaryIsLate => 'தாமதம்';
+
+  @override
   String get salaryStatus => 'உங்கள் சம்பளம் வந்துவிட்டதா?';
 
   @override
@@ -4302,6 +4308,15 @@ class TextsTa extends Texts {
   String get haveBackupFile => 'என்னிடம் பேக்கப் ஃபைல் உள்ளது';
 
   @override
+  String get safeNone => 'இன்னும் பேக்கப் இல்லை';
+
+  @override
+  String get safeLater => 'ஒரு வாரத்தில் ஒருமுறை நினைவூட்டப்படும்.';
+
+  @override
+  String get goalGiveMore => 'அதிகம் கொடு';
+
+  @override
   String get safeTitle => 'உங்கள் தரவைப் பாதுகாப்பாக வைத்திருங்கள்';
 
   @override
@@ -4368,7 +4383,10 @@ class TextsTa extends Texts {
   String get tabsShown => 'கீழே தெரிபவை';
 
   @override
-  String get tabsRoom => '“மாதம்” மற்றும் மேலும் மூன்று வரை';
+  String get tabMore => 'மேலும்';
+
+  @override
+  String get tabsRoom => 'மாதம், மேலும், இடையில் இரண்டு வரை';
 
   @override
   String get tabsMonthHint => 'எப்போதும் முதலில் வரும்';
@@ -4391,11 +4409,11 @@ class TextsTa extends Texts {
 
   @override
   String get tabsOthersHint =>
-      'இவற்றை அமைப்புகளிலிருந்து எப்போதும் திறக்கலாம்.';
+      'இவற்றை “மேலும்” பகுதியிலிருந்து எப்போதும் திறக்கலாம்.';
 
   @override
   String get tabsFull =>
-      '“மாதம்” தவிர மூன்றுக்கு மட்டுமே இடம் உள்ளது. வேறொன்றைச் சேர்க்க, ஒன்றை அகற்றுங்கள். இவற்றை அமைப்புகளிலிருந்து எப்போதும் திறக்கலாம்.';
+      '“மாதம்”, “மேலும்” இடையே இரண்டுக்கு மட்டுமே இடம் உள்ளது. வேறொன்றைச் சேர்க்க, ஒன்றை அகற்றுங்கள். இவற்றை “மேலும்” பகுதியிலிருந்து எப்போதும் திறக்கலாம்.';
 
   @override
   String get layoutUsual => 'வழக்கமான லேஅவுட்டுக்குத் திரும்பு';
@@ -4557,27 +4575,6 @@ class TextsTa extends Texts {
 
   @override
   String get settingsPrivacy => 'பிரைவசி மற்றும் டேட்டா';
-
-  @override
-  String settingsBills(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'இந்த மாதம் $count',
-      one: 'இந்த மாதம் 1',
-      zero: 'முதல் பில்லைச் சேருங்கள்',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get settingsActivity => 'எதையும் தேடிக் கண்டுபிடி';
-
-  @override
-  String get settingsPlan => 'இலக்குகளும் வரம்புகளும்';
-
-  @override
-  String get settingsInsights => 'பணம் எங்கே போனது';
 
   @override
   String get look => 'தீம் மற்றும் நிறங்கள்';

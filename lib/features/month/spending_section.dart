@@ -61,11 +61,6 @@ class _SpendingSectionState extends ConsumerState<SpendingSection> {
         SliverToBoxAdapter(
           child: SectionHeader(
             title: texts.spending,
-            action: IconButton(
-              onPressed: () => context.push('/activity?search=1'),
-              icon: const LineIcon(AppIcon.search),
-              tooltip: texts.search,
-            ),
             link: texts.seeAll,
             linkLabel: texts.seeAllActivity,
             onLink: () => context.push('/activity'),

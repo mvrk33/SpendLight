@@ -14,6 +14,7 @@ import 'package:spendlight/ui/buttons.dart';
 import 'package:spendlight/ui/lamp.dart';
 
 import 'pump_app.dart';
+import 'readable_text.dart';
 
 final calendar = MonthCalendar(const StartDay(1));
 final april = calendar.containing(testToday);
@@ -462,8 +463,13 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
-          await expectAccessible(tester);
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(const ReadableText()));
         }
+        // All of it at once. What is half behind the title counts as too small.
+        tester.view.physicalSize = const Size(840, 6000);
+        await tester.pumpAndSettle();
+        await expectAccessible(tester);
         handle.dispose();
       });
     }
@@ -579,8 +585,7 @@ void main() {
   testWidgets('the month can start on payday', (tester) async {
     await store.setSalary(6000000, period: april, onlyThisMonth: false);
     await open(tester);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await tester.tap(find.text('Month starts on'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Day 25'));
@@ -591,8 +596,7 @@ void main() {
     );
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await openMonth(tester);
     expect(find.text('1 Apr to 24 May'), findsOneWidget);
     await tester.tap(find.byTooltip('Next month'));
     await tester.pumpAndSettle();
@@ -604,6 +608,9 @@ void main() {
       final handle = tester.ensureSemantics();
       await fillMarch();
       await open(tester, textScale: scale);
+      // High enough that no line is half beneath the bar.
+      tester.view.physicalSize = const Size(1080, 6000);
+      await tester.pumpAndSettle();
       await expectAccessible(tester);
       await tester.tap(find.text('Set up April'));
       await tester.pumpAndSettle();

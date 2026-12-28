@@ -5,6 +5,8 @@ import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/features/month/breakdown_sheet.dart';
+import 'package:spendlight/ui/amount_field.dart';
 
 import 'pump_app.dart';
 
@@ -38,6 +40,17 @@ void main() {
 
   Future<void> openBreakdown(WidgetTester tester) =>
       tapText(tester, 'Left to spend');
+
+  Future<void> closeSheetOnTop(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Close').hitTestable());
+    await tester.pumpAndSettle();
+  }
+
+  /// In "How this is worked out", and not on the page behind it.
+  Finder inSum(String text) => find.descendant(
+    of: find.byType(BreakdownSheet),
+    matching: find.text(text),
+  );
 
   testWidgets('a friend pays a share back', (tester) async {
     await spend(240000);
@@ -82,7 +95,7 @@ void main() {
       await tester.tap(find.widgetWithText(InkWell, key).last);
       await tester.pump();
     }
-    await tapText(tester, category);
+    await saveAs(tester, category);
   }
 
   testWidgets('a card bill adds only what was not logged', (tester) async {
@@ -156,7 +169,7 @@ void main() {
         );
     await open(tester);
     expect(findLeft('₹55,000'), findsOneWidget);
-    expect(find.text('Lent and borrowed'), findsOneWidget);
+    expect(find.text('You get back ₹5,000'), findsOneWidget);
     await openBreakdown(tester);
     expect(find.text('Lent and borrowed'), findsWidgets);
     expect(find.text('\u2212₹5,000'), findsOneWidget);
@@ -183,7 +196,7 @@ void main() {
     await store.checkBalance(period: april, day: testToday, inHand: 4000000);
     await open(tester);
     expect(find.text('₹20,000'), findsWidgets);
-    await tapTile(tester, find.text('Mark paid'));
+    await tapTile(tester, find.bySemanticsLabel('Mark Rent as paid'));
     await tester.pumpAndSettle();
     expect(find.text('When did you pay Rent?'), findsOneWidget);
     await tapText(tester, 'Before the check');
@@ -200,7 +213,7 @@ void main() {
       dueDay: 5,
     );
     await open(tester);
-    await tapTile(tester, find.text('Mark paid'));
+    await tapTile(tester, find.bySemanticsLabel('Mark Rent as paid'));
     await tester.pumpAndSettle();
     expect(find.textContaining('When did you pay'), findsNothing);
     expect(find.text('Rent: Paid'), findsOneWidget);
@@ -225,8 +238,9 @@ void main() {
       await expectAccessible(tester);
       await tapText(tester, 'Check against what you have');
       await expectAccessible(tester);
-      await tester.tap(find.byTooltip('Close'));
-      await tester.pumpAndSettle();
+      // The question, and then the sum below it.
+      await closeSheetOnTop(tester);
+      await closeSheetOnTop(tester);
       await tapText(tester, 'Dinner');
       await tapText(tester, 'Money back');
       await expectAccessible(tester);
@@ -246,15 +260,55 @@ void main() {
     await open(tester);
     expect(findLeft('₹59,500'), findsOneWidget);
     await openBreakdown(tester);
-    await tapText(tester, 'Has your salary arrived?');
-    await tapText(tester, 'Yes, it has arrived');
+    await tapText(tester, "It's in");
+    expect(find.text('Undo'), findsNothing);
     expect(findLeft('₹59,500'), findsOneWidget);
 
-    await openBreakdown(tester);
-    await tapText(tester, 'Has your salary arrived?');
-    await tapText(tester, 'It is late');
+    await tapText(tester, 'Late');
+    await closeSheetOnTop(tester);
     await tapText(tester, 'Undo');
     expect(findLeft('₹59,500'), findsOneWidget);
+  });
+
+  testWidgets('the sum is there again after adding extra income', (
+    tester,
+  ) async {
+    await open(tester);
+    await openBreakdown(tester);
+    expect(inSum('Extra income'), findsNothing);
+    await tapText(tester, 'Add extra income');
+    await tester.enterText(find.byType(AmountField), '5000');
+    await tapText(tester, 'Save');
+    expect(find.byType(AmountField), findsNothing);
+    expect(inSum('How this is worked out'), findsOneWidget);
+    expect(inSum('Extra income'), findsOneWidget);
+    expect(inSum('₹65,000'), findsOneWidget);
+    // One step back leads to the month.
+    await closeSheetOnTop(tester);
+    expect(find.byType(BreakdownSheet), findsNothing);
+    expect(findLeft('₹65,000'), findsOneWidget);
+  });
+
+  testWidgets('the salary is answered inside the sum, which follows', (
+    tester,
+  ) async {
+    await spend(100000);
+    await open(tester);
+    await openBreakdown(tester);
+    Future<SalaryState> state() async =>
+        (await store.month(april, calendar)).salaryState;
+    for (final (answer, kept, total, left) in [
+      ('Late', SalaryState.late, 'Over your plan', '₹1,000'),
+      ('Not yet', SalaryState.expected, 'Left to spend', '₹59,000'),
+      ("It's in", SalaryState.received, 'Left to spend', '₹59,000'),
+    ]) {
+      await tapText(tester, answer);
+      expect(await state(), kept);
+      expect(inSum('How this is worked out'), findsOneWidget);
+      expect(inSum(total), findsOneWidget, reason: answer);
+      expect(inSum(left), findsOneWidget, reason: answer);
+    }
+    expect(inSum('Salary, not received yet'), findsNothing);
   });
 
   testWidgets('a salary that was already there is not counted twice', (
@@ -306,7 +360,11 @@ void main() {
     await tapText(tester, 'Check against what you have');
     await tester.enterText(find.byType(TextFormField), '-200');
     await tapText(tester, 'Save');
-    expect(find.text('₹200'), findsOneWidget);
+    // In the sum, which is there again, and on the page behind it.
+    expect(inSum('₹200'), findsOneWidget);
+    expect(inSum('Over your plan'), findsOneWidget);
+    await closeSheetOnTop(tester);
+    expect(findLeft('₹200'), findsOneWidget);
     expect(find.text('Over your plan'), findsOneWidget);
   });
 

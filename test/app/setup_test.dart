@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/data/backup/cloud/cloud_config.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/app_lock.dart';
@@ -9,6 +10,7 @@ import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/features/files/cloud_screen.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
 import 'package:spendlight/ui/nav_bar.dart';
 
@@ -30,12 +32,14 @@ void main() {
     WidgetTester tester, {
     bool isSetUp = false,
     double textScale = 1,
+    CloudConfig? cloud,
   }) => pumpApp(
     tester,
     DatabaseOpened(db, isNew: true),
     vault: vault,
     isSetUp: isSetUp,
     textScale: textScale,
+    cloud: cloud,
   );
 
   Future<void> begin(WidgetTester tester) async {
@@ -218,6 +222,64 @@ void main() {
     expect(find.text('Step 2 of 3'), findsOneWidget);
   });
 
+  group('in a build with a cloud', () {
+    // Nothing here gets as far as asking it anything.
+    const cloud = CloudConfig(projectId: 'demo', apiKey: 'a', webClientId: 'b');
+
+    /// Goes through the first three steps, up to the one about a backup.
+    Future<void> toBackup(WidgetTester tester, {double textScale = 1}) async {
+      await open(tester, cloud: cloud, textScale: textScale);
+      expect(find.text('Continue with Google'), findsOneWidget);
+      expect(find.text('I have a backup file'), findsOneWidget);
+      await reachAndTap(tester, find.text('Start'));
+      for (final (step, button) in [(1, 'Skip'), (2, 'Skip'), (3, 'Not now')]) {
+        expect(find.text('Step $step of 4'), findsOneWidget);
+        await reachAndTap(tester, find.text(button));
+      }
+      expect(find.text('Step 4 of 4'), findsOneWidget);
+      expect(find.text('Keep your data safe'), findsOneWidget);
+      // Nothing is saved before the end.
+      expect(await SettingsStore(db).currency(), isNull);
+    }
+
+    testWidgets('a backup can wait', (tester) async {
+      await toBackup(tester);
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NavBar), findsOneWidget);
+      expect(find.byType(CloudScreen), findsNothing);
+      expect(await SettingsStore(db).currency(), 'INR');
+    });
+
+    testWidgets('a backup is made as soon as the app is ready', (tester) async {
+      await toBackup(tester);
+      await tester.tap(find.text('Back up with Google'));
+      await tester.pumpAndSettle();
+      expect(await SettingsStore(db).currency(), 'INR');
+      expect(find.byType(CloudScreen), findsOneWidget);
+      // The app itself is behind it.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(NavBar), findsOneWidget);
+    });
+
+    testWidgets('back leads to the step before', (tester) async {
+      await toBackup(tester);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Step 3 of 4'), findsOneWidget);
+    });
+
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('everybody can use it at ${scale}x text', (tester) async {
+        final handle = tester.ensureSemantics();
+        await toBackup(tester, textScale: scale);
+        await expectAccessible(tester);
+        handle.dispose();
+      });
+    }
+  });
+
   testWidgets('no lock is left behind by a try that could not be saved', (
     tester,
   ) async {
@@ -252,9 +314,8 @@ void main() {
   group('categories', () {
     Future<void> openCategories(WidgetTester tester) async {
       await open(tester, isSetUp: true);
-      await tester.tap(find.byTooltip('Settings'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Categories'));
+      await openMore(tester);
+      await reachAndTap(tester, find.text('Categories'));
       await tester.pumpAndSettle();
     }
 
@@ -395,13 +456,10 @@ void main() {
       await expectAccessible(tester);
       await tester.tap(find.text('Not now'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Settings'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Categories'));
-      await tester.pumpAndSettle();
+      await openMore(tester);
+      await reachAndTap(tester, find.text('Categories'));
       await expectAccessible(tester);
-      await tester.tap(find.text('Groceries'));
-      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('Groceries'));
       await expectAccessible(tester);
       handle.dispose();
     });

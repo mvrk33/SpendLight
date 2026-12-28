@@ -4,8 +4,9 @@ import '../../data/stores/goal_store.dart';
 import '../../domain/goal_plan.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
-import '../../ui/dates.dart';
 import '../../ui/balanced_text.dart';
+import '../../ui/buttons.dart';
+import '../../ui/dates.dart';
 import '../../ui/goal_art.dart';
 import '../../ui/goal_picture.dart';
 import '../../ui/icons.dart';
@@ -56,6 +57,7 @@ class GoalRow extends StatelessWidget {
     required this.onTap,
     required this.colour,
     this.hasAmount = true,
+    this.onGiveMore,
     this.handle,
     super.key,
   });
@@ -69,6 +71,9 @@ class GoalRow extends StatelessWidget {
   final MoneyFormat format;
   final VoidCallback onTap;
   final Color colour;
+
+  /// Offered when it gets less than it needs.
+  final VoidCallback? onGiveMore;
 
   /// Moves it to another place.
   final Widget? handle;
@@ -109,66 +114,83 @@ class GoalRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: MergeSemantics(
-                child: Semantics(
-                  button: true,
-                  onTap: onTap,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        spacing: 10,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  MergeSemantics(
+                    child: Semantics(
+                      button: true,
+                      onTap: onTap,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  goal.name,
-                                  style: styles.section,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                if (sentence.isNotEmpty)
-                                  Balanced(
-                                    child: MoneyText(
-                                      sentence,
-                                      style: styles.rowDetail,
+                          Row(
+                            spacing: 10,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      goal.name,
+                                      style: styles.section,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                  ),
-                              ],
-                            ),
+                                    if (sentence.isNotEmpty)
+                                      Balanced(
+                                        child: MoneyText(
+                                          sentence,
+                                          style: styles.rowDetail,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              IconPicture(
+                                goalArt(goal.type, goal.name).icon,
+                                size: isLarge ? 40 : 52,
+                              ),
+                            ],
                           ),
-                          IconPicture(
-                            goalArt(goal.type, goal.name).icon,
-                            size: isLarge ? 40 : 52,
+                          const SizedBox(height: 10),
+                          _GoalBar(part: part),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            spacing: 12,
+                            runSpacing: 2,
+                            children: [
+                              MoneyText(
+                                texts.ofAmount(
+                                  format(view.saved),
+                                  format(goal.target),
+                                ),
+                                style: styles.rowDetail.copyWith(
+                                  color: styles.ink,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              ?month,
+                            ],
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
-                      _GoalBar(part: part),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        spacing: 12,
-                        runSpacing: 2,
-                        children: [
-                          MoneyText(
-                            texts.ofAmount(
-                              format(view.saved),
-                              format(goal.target),
-                            ),
-                            style: styles.rowDetail.copyWith(
-                              color: styles.ink,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          ?month,
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                  if (hasAmount &&
+                      (share?.isShort ?? false) &&
+                      onGiveMore != null)
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: LinkButton(
+                        texts.goalGiveMore,
+                        label: '${goal.name}: ${texts.goalGiveMore}',
+                        hasArrow: true,
+                        onPressed: onGiveMore,
+                      ),
+                    ),
+                ],
               ),
             ),
             handle ?? const SizedBox(width: 10),

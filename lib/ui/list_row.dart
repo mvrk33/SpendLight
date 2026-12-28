@@ -212,7 +212,18 @@ class _SettingIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: LineIcon(icon, size: 24, color: color ?? Palette.of(context).link),
+    child: hasPicture(icon)
+        ? IconPicture(icon, size: 26)
+        : SizedBox.square(
+            dimension: 26,
+            child: Center(
+              child: LineIcon(
+                icon,
+                size: 24,
+                color: color ?? Palette.of(context).link,
+              ),
+            ),
+          ),
   );
 }
 

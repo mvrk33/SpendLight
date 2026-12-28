@@ -802,6 +802,12 @@ class TextsTe extends Texts {
   String get lineCarryOver => 'గత నెల ఎక్కువ ఖర్చయినవి';
 
   @override
+  String get salaryIsComing => 'ఇంకా లేదు';
+
+  @override
+  String get salaryIsLate => 'ఆలస్యం';
+
+  @override
   String get salaryStatus => 'మీ జీతం వచ్చిందా?';
 
   @override
@@ -4278,6 +4284,15 @@ class TextsTe extends Texts {
   String get haveBackupFile => 'నా దగ్గర బ్యాకప్ ఫైల్ ఉంది';
 
   @override
+  String get safeNone => 'ఇంకా బ్యాకప్ లేదు';
+
+  @override
+  String get safeLater => 'ఒక వారంలో ఒకసారి గుర్తు చేస్తాం.';
+
+  @override
+  String get goalGiveMore => 'ఎక్కువ ఇవ్వండి';
+
+  @override
   String get safeTitle => 'మీ డేటాను సురక్షితంగా ఉంచుకోండి';
 
   @override
@@ -4343,7 +4358,10 @@ class TextsTe extends Texts {
   String get tabsShown => 'కింద కనిపించేవి';
 
   @override
-  String get tabsRoom => 'నెలతో పాటు మరో మూడు వరకు';
+  String get tabMore => 'మరిన్ని';
+
+  @override
+  String get tabsRoom => 'నెల, మరిన్ని, మధ్యలో రెండు వరకు';
 
   @override
   String get tabsMonthHint => 'ఎప్పుడూ మొదట వస్తుంది';
@@ -4365,11 +4383,11 @@ class TextsTe extends Texts {
   String get tabsOthers => 'కింద కనిపించనివి';
 
   @override
-  String get tabsOthersHint => 'వీటిని సెట్టింగ్స్ నుండి ఎప్పుడైనా తెరవవచ్చు.';
+  String get tabsOthersHint => 'వీటిని “మరిన్ని” నుండి ఎప్పుడైనా తెరవవచ్చు.';
 
   @override
   String get tabsFull =>
-      'నెల పక్కన మూడు మాత్రమే పడతాయి. ఇంకొకటి జోడించాలంటే ఒకటి తీసేయండి. వీటిని సెట్టింగ్స్ నుండి ఎప్పుడైనా తెరవవచ్చు.';
+      '“నెల”, “మరిన్ని” మధ్య రెండు మాత్రమే పడతాయి. ఇంకొకటి జోడించాలంటే ఒకటి తీసేయండి. వీటిని “మరిన్ని” నుండి ఎప్పుడైనా తెరవవచ్చు.';
 
   @override
   String get layoutUsual => 'మామూలు లేఅవుట్‌కు మార్చండి';
@@ -4529,26 +4547,6 @@ class TextsTe extends Texts {
 
   @override
   String get settingsPrivacy => 'ప్రైవసీ, డేటా';
-
-  @override
-  String settingsBills(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'ఈ నెల $count',
-      zero: 'మొదటి బిల్లు జోడించండి',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get settingsActivity => 'ఏదైనా వెతకండి';
-
-  @override
-  String get settingsPlan => 'లక్ష్యాలు, లిమిట్‌లు';
-
-  @override
-  String get settingsInsights => 'డబ్బు ఎక్కడికి వెళ్లింది';
 
   @override
   String get look => 'థీమ్, రంగులు';

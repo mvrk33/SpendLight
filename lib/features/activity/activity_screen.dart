@@ -25,7 +25,6 @@ import '../../ui/log_row.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
 import '../../ui/section_header.dart';
-import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
 import 'search_field.dart';
 
@@ -166,10 +165,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
       child: HeroPage(
         title: texts.tabActivity,
         controller: _scroll,
-        actions: [
-          if (!hasNothing) _SearchAgain(onPressed: _backToField),
-          const SettingsButton(),
-        ],
+        actions: [if (!hasNothing) _SearchAgain(onPressed: _backToField)],
         space: 18,
         hero: hasNothing
             ? null

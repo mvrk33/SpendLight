@@ -802,6 +802,12 @@ class TextsMr extends Texts {
   String get lineCarryOver => 'मागच्या महिन्यात जास्त खर्च झालेले';
 
   @override
+  String get salaryIsComing => 'अजून नाही';
+
+  @override
+  String get salaryIsLate => 'उशीर';
+
+  @override
   String get salaryStatus => 'तुमचा पगार आला का?';
 
   @override
@@ -4270,6 +4276,15 @@ class TextsMr extends Texts {
   String get haveBackupFile => 'माझ्याकडे बॅकअप फाइल आहे';
 
   @override
+  String get safeNone => 'अजून बॅकअप नाही';
+
+  @override
+  String get safeLater => 'एका आठवड्याने एकदा आठवण करून दिली जाईल.';
+
+  @override
+  String get goalGiveMore => 'जास्त द्या';
+
+  @override
   String get safeTitle => 'तुमचा डेटा सुरक्षित ठेवा';
 
   @override
@@ -4335,7 +4350,10 @@ class TextsMr extends Texts {
   String get tabsShown => 'सर्वात खाली';
 
   @override
-  String get tabsRoom => 'महिना आणि आणखी तीनपर्यंत';
+  String get tabMore => 'आणखी';
+
+  @override
+  String get tabsRoom => 'महिना, आणखी आणि त्यांच्यामध्ये दोनपर्यंत';
 
   @override
   String get tabsMonthHint => 'नेहमी पहिला असतो';
@@ -4357,11 +4375,11 @@ class TextsMr extends Texts {
   String get tabsOthers => 'खाली नसलेले';
 
   @override
-  String get tabsOthersHint => 'हे तुम्ही सेटिंग्जमधून कधीही उघडू शकता.';
+  String get tabsOthersHint => 'हे तुम्ही “आणखी” मधून कधीही उघडू शकता.';
 
   @override
   String get tabsFull =>
-      '“महिना” शिवाय तीनच टॅब मावतात. दुसरा जोडण्यासाठी एक काढा. हे सर्व तुम्ही सेटिंग्जमधून कधीही उघडू शकता.';
+      '“महिना” आणि “आणखी” यांच्यामध्ये दोनच मावतात. दुसरा जोडण्यासाठी एक काढा. हे सर्व “आणखी” मधून कधीही उघडू शकता.';
 
   @override
   String get layoutUsual => 'नेहमीच्या लेआउटवर परत जा';
@@ -4520,26 +4538,6 @@ class TextsMr extends Texts {
 
   @override
   String get settingsPrivacy => 'प्रायव्हसी आणि डेटा';
-
-  @override
-  String settingsBills(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'या महिन्यात $count',
-      zero: 'पहिले बिल जोडा',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get settingsActivity => 'काहीही शोधा';
-
-  @override
-  String get settingsPlan => 'ध्येये आणि लिमिट';
-
-  @override
-  String get settingsInsights => 'पैसे कुठे गेले';
 
   @override
   String get look => 'थीम आणि रंग';

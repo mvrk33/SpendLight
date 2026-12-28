@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// Lets what scrolls fade away at its top and its end for as long as there is
 /// more on that side. For any ground, also one that changes its colour.
 class SoftEdges extends StatefulWidget {
-  const SoftEdges({required this.child, this.length = 26, super.key});
+  const SoftEdges({required this.child, this.length = 14, super.key});
 
   /// Scrolls up and down.
   final Widget child;

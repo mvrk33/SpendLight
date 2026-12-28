@@ -14,6 +14,7 @@ import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
+import 'salary_question.dart';
 import 'sheet_parts.dart';
 
 /// The whole sum in words, so the main number can be checked: what came in,
@@ -30,7 +31,11 @@ class BreakdownSheet extends ConsumerWidget {
     final format = ref.watch(moneyFormatProvider);
     final s = data.summary(ref.watch(todayProvider));
     String minus(int amount) => format(-amount);
-    void open(String path) => context.pushReplacement(path);
+    // On top of this sheet, which is there again afterwards with the new sum. A
+    // second tap must not open it twice.
+    void open(String path) {
+      if (ModalRoute.of(context)?.isCurrent ?? false) context.push(path);
+    }
 
     return SheetBody(
       title: texts.breakdownTitle,
@@ -101,12 +106,7 @@ class BreakdownSheet extends ConsumerWidget {
         const SizedBox(height: 12),
         SheetGroup(
           children: [
-            if (s.hasSalary)
-              AnswerRow(
-                icon: AppIcon.wallet,
-                text: texts.salaryStatus,
-                onTap: () => open('/salary/status'),
-              ),
+            if (s.hasSalary) SalaryQuestion(data: data),
             AnswerRow(
               icon: AppIcon.incoming,
               text: texts.addIncome,

@@ -9,7 +9,6 @@ import '../ui/balanced_text.dart';
 import '../ui/buttons.dart';
 import '../ui/cards.dart';
 import '../ui/lamp_page.dart';
-import '../ui/palette.dart';
 import '../ui/text_styles.dart';
 
 /// Shown when the data exists but cannot be opened. Nothing is changed unless
@@ -33,18 +32,14 @@ class RecoveryScreen extends ConsumerWidget {
             child: SizedBox(
               width: double.infinity,
               child: Balanced(
-                child: Text(
-                  switch (reason) {
-                    UnreadableReason.keyUnavailable =>
-                      texts.recoveryKeyUnavailable,
-                    UnreadableReason.keyMissing => texts.recoveryKeyMissing,
-                    UnreadableReason.damaged => texts.recoveryDamaged,
-                    UnreadableReason.newerVersion => texts.recoveryNewer,
-                    UnreadableReason.noRoom => texts.recoveryNoRoom,
-                  },
-                  style: TextStyles.of(context).body
-                      .copyWith(color: Palette.of(context).hero.ink),
-                ),
+                child: Text(switch (reason) {
+                  UnreadableReason.keyUnavailable =>
+                    texts.recoveryKeyUnavailable,
+                  UnreadableReason.keyMissing => texts.recoveryKeyMissing,
+                  UnreadableReason.damaged => texts.recoveryDamaged,
+                  UnreadableReason.newerVersion => texts.recoveryNewer,
+                  UnreadableReason.noRoom => texts.recoveryNoRoom,
+                }, style: TextStyles.of(context).body),
               ),
             ),
           ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'icons.dart';
 import 'large_text.dart';
+import 'money_card.dart';
 import 'palette.dart';
 import 'text_styles.dart';
 import 'theme.dart';
@@ -278,6 +279,62 @@ class LinkButton extends StatelessWidget {
             LineIcon(AppIcon.next, size: iconSizeBeside(context, 18)),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Ticks something off with one touch. It turns green, and what it stands beside
+/// then goes away. The words of [label] are for a screen reader, and show after a
+/// long press.
+class TickButton extends StatelessWidget {
+  const TickButton({
+    required this.label,
+    required this.onPressed,
+    this.isDone = false,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool isDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Palette.of(context);
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: Semantics(
+        container: true,
+        button: true,
+        enabled: !isDone && onPressed != null,
+        label: label,
+        child: InkResponse(
+          onTap: isDone ? null : onPressed,
+          radius: 24,
+          child: SizedBox.square(
+            dimension: 48,
+            child: Center(
+              child: AnimatedContainer(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 150),
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isDone ? CardColours.goals : palette.tonal,
+                ),
+                child: LineIcon(
+                  AppIcon.check,
+                  size: 21,
+                  color: isDone ? const Color(0xFFFFFFFF) : palette.link,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

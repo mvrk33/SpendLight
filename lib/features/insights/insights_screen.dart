@@ -21,7 +21,6 @@ import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
 import '../../ui/money_format.dart';
-import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
 
 /// Where the money went. Amounts side by side, without praise or blame.
@@ -39,7 +38,6 @@ class InsightsScreen extends ConsumerWidget {
     if (shown == null || oldest == null) {
       return HeroPage(
         title: texts.tabInsights,
-        actions: const [SettingsButton()],
         slivers: [
           if (shown != null)
             SliverToBoxAdapter(
@@ -83,7 +81,6 @@ class InsightsScreen extends ConsumerWidget {
             icon: LineIcon(asTables ? AppIcon.bars : AppIcon.table),
             tooltip: asTables ? texts.insightsAsCharts : texts.insightsAsTables,
           ),
-        const SettingsButton(),
       ],
       space: 24,
       hero: _Total(
@@ -231,19 +228,36 @@ class _Total extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(22, 2, 22, 0),
+          padding: const EdgeInsets.symmetric(horizontal: 22),
           child: Semantics(
             liveRegion: true,
-            child: Text(
-              month.isEmpty
-                  ? texts.insightsNothing(name)
-                  : !hasAmount
-                  ? texts.insightsNoSpending(shortName)
-                  : isGoingOn
-                  ? texts.insightsSoFar(shortName)
-                  : texts.insightsWhole(name),
-              // Without a number below it, the sentence is the main thing.
-              style: hasAmount ? styles.label : styles.section,
+            button: true,
+            child: InkWell(
+              onTap: () => context.push('/insights/months'),
+              borderRadius: BorderRadius.circular(12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        month.isEmpty
+                            ? texts.insightsNothing(name)
+                            : !hasAmount
+                            ? texts.insightsNoSpending(shortName)
+                            : isGoingOn
+                            ? texts.insightsSoFar(shortName)
+                            : texts.insightsWhole(name),
+                        // Without a number below it, the sentence is the main
+                        // thing.
+                        style: hasAmount ? styles.label : styles.section,
+                      ),
+                    ),
+                    LineIcon(AppIcon.down, size: 18, color: styles.ink),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

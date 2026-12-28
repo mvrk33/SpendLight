@@ -15,6 +15,7 @@ import '../../state/layout.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
 import '../../state/reminders.dart';
+import '../../state/shortcuts.dart';
 import '../../state/suggestions.dart';
 import '../../state/updates.dart';
 import '../../ui/cards.dart';
@@ -25,7 +26,6 @@ import '../../ui/icons.dart';
 import '../../ui/languages.dart';
 import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
-import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/palette_for.dart';
 import '../../ui/section_header.dart';
@@ -62,14 +62,18 @@ class SettingsScreen extends ConsumerWidget {
         GroupedList(lineStart: GroupedList.settingLine, children: rows);
 
     return HeroPage(
-      title: texts.settings,
+      title: texts.tabMore,
       hasOwnCard: true,
       hero: const _BackupCard(),
       slivers: [
         SliverList.list(
           children: [
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             _Pages(tabs.others),
+            Padding(
+              padding: const EdgeInsets.only(top: 18),
+              child: SectionHeader(title: texts.settings),
+            ),
             GroupTitle(texts.settingsMonths),
             group([
               SettingRow(
@@ -87,11 +91,6 @@ class SettingsScreen extends ConsumerWidget {
                 title: texts.categories,
                 value: categories == null ? null : '${categories.length}',
                 onTap: () => context.push('/categories'),
-              ),
-              SettingRow(
-                icon: AppIcon.people,
-                title: texts.lineLent,
-                onTap: () => context.push('/people'),
               ),
               SettingRow(
                 icon: AppIcon.bell,
@@ -177,7 +176,7 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => context.push('/settings/month'),
               ),
               SettingRow(
-                icon: AppIcon.plus,
+                icon: AppIcon.pencil,
                 title: texts.quickEntry,
                 value: entry.hasSaveButton
                     ? texts.quickEntryButton
@@ -277,38 +276,64 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// The pages that have no place in the bar, as tiles in pairs.
-class _Pages extends StatelessWidget {
+/// The pages that have no place in the bar, and what else there is to open.
+class _Pages extends ConsumerWidget {
   const _Pages(this.pages);
 
   final List<AppTab> pages;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-    child: LayoutBuilder(
-      builder: (context, size) {
-        final isNarrow = hasLargeText(context) || size.maxWidth < 300;
-        final inRow = isNarrow ? 1 : 2;
-        return Column(
-          spacing: 10,
-          children: [
-            for (var i = 0; i < pages.length; i += inRow)
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 10,
-                  children: [
-                    for (final page in pages.skip(i).take(inRow))
-                      Expanded(child: _PageTile(page)),
-                  ],
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final loans = ref.watch(loansPathProvider);
+    final events = ref.watch(eventsPathProvider);
+    final tiles = [
+      for (final page in pages)
+        _PageTile(tabIcon(page), tabName(texts, page), tabPath(page)),
+      _PageTile(
+        AppIcon.split,
+        texts.shortcutSplit,
+        '/people',
+        label: texts.lineLent,
+      ),
+      _PageTile(AppIcon.bank, texts.loansTitle, loans),
+      _PageTile(
+        AppIcon.fireworks,
+        texts.shortcutEvents,
+        events,
+        label: texts.occasionsTitle,
+      ),
+      _PageTile(AppIcon.flag, texts.sectionLimits, '/budget'),
+    ];
+    return Padding(
+      padding: cardMargin,
+      child: LayoutBuilder(
+        builder: (context, size) {
+          final inRow = hasLargeText(context) ? 2 : 3;
+          return Column(
+            spacing: 10,
+            children: [
+              for (var i = 0; i < tiles.length; i += inRow)
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 10,
+                    children: [
+                      for (var k = i; k < i + inRow; k++)
+                        Expanded(
+                          child: k < tiles.length
+                              ? tiles[k]
+                              : const SizedBox.shrink(),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-          ],
-        );
-      },
-    ),
-  );
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
 /// Whether everything would be safe if the phone was lost. The first thing on the
@@ -388,55 +413,34 @@ class _BackupCard extends ConsumerWidget {
   }
 }
 
-class _PageTile extends ConsumerWidget {
-  const _PageTile(this.page);
+class _PageTile extends StatelessWidget {
+  const _PageTile(this.icon, this.name, this.path, {this.label});
 
-  final AppTab page;
+  final AppIcon icon;
+  final String name;
+  final String path;
+
+  /// For a screen reader, where one short word says too little.
+  final String? label;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final texts = Texts.of(context);
-    final styles = TextStyles.of(context);
-    final (icon, details) = switch (page) {
-      AppTab.plan => (AppIcon.flag, texts.settingsPlan),
-      AppTab.insights => (AppIcon.bars, texts.settingsInsights),
-      AppTab.activity => (AppIcon.search, texts.settingsActivity),
-      AppTab.bills => (AppIcon.list, _bills(context, texts, ref)),
-    };
-    return SurfaceCard(
-      radius: Radii.tile,
-      margin: EdgeInsets.zero,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      onTap: () => context.push(tabPath(page)),
-      child: Row(
-        spacing: 11,
-        children: [
-          IconTile(icon, tint: MoneyTint.need),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(tabName(texts, page), style: styles.rowTitle),
-                Text(details, style: styles.rowDetail),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// How many there are this month, once that is known.
-  String _bills(BuildContext context, Texts texts, WidgetRef ref) {
-    final calendar = ref.watch(calendarProvider).value;
-    if (calendar == null) return '';
-    final now = calendar.containing(ref.watch(todayProvider));
-    final month = ref.watch(monthDataProvider(now)).value;
-    if (month == null) return '';
-    // Those that come later are bills as well.
-    return month.bills.isEmpty && month.rhythms.isNotEmpty
-        ? texts.billsNone(shortMonthName(context, now))
-        : texts.settingsBills(month.bills.length);
-  }
+  Widget build(BuildContext context) => SurfaceCard(
+    radius: Radii.tile,
+    margin: EdgeInsets.zero,
+    padding: const EdgeInsets.fromLTRB(6, 14, 6, 11),
+    onTap: () => context.push(path),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: 7,
+      children: [
+        IconPicture(icon, size: 42),
+        Text(
+          name,
+          semanticsLabel: label,
+          textAlign: TextAlign.center,
+          style: TextStyles.of(context).categoryName,
+        ),
+      ],
+    ),
+  );
 }

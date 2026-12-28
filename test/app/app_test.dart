@@ -19,16 +19,14 @@ void main() {
       find.text('Choose how much goes to goals each month.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Insights'));
-    await tester.pumpAndSettle();
+    await openInsights(tester);
     expect(find.text('Nothing to compare yet'), findsOneWidget);
   });
 
   testWidgets('a chosen theme is applied and saved', (tester) async {
     final result = opened() as DatabaseOpened;
     await pumpApp(tester, result);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await reachAndTap(tester, find.text('Theme and colours'));
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
@@ -90,8 +88,7 @@ void main() {
           brightness: brightness,
         );
         await expectAccessible(tester);
-        await tester.tap(find.byTooltip('Settings'));
-        await tester.pumpAndSettle();
+        await openMore(tester);
         await expectAccessible(tester);
         handle.dispose();
       });

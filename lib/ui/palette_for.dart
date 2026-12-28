@@ -68,7 +68,7 @@ Color accentFor(Tint accent, PaletteBase base) =>
 Meaning? clashOf(Tint accent) {
   for (final base in PaletteBase.pages) {
     final color = accentFor(accent, base);
-    if (colourDistance(color, base.palette.light) < 0.10) {
+    if (colourDistance(color, base.palette.light) < 0.11) {
       return Meaning.available;
     }
     if (colourDistance(color, base.palette.over) < 0.08) return Meaning.over;
@@ -195,12 +195,22 @@ Palette paletteFor(Look look, PaletteBase base) {
   // It is well above 7 already, so stronger is measured from there.
   final soft = isStrong ? contrast(original.muted, original.card) * 1.1 : text;
 
-  final accent = look.accent == null || isHeader
+  // Strong text also has to be read on a button, and the page has to show the
+  // button. In the dark only a light one with dark text can do both.
+  final accent = isHeader
       ? null
-      : _accent(nearestFree(look.accent!), base, room, strong: isStrong);
+      : look.accent != null
+      ? _accent(nearestFree(look.accent!), base, room, strong: isStrong)
+      : isStrong
+      ? kept(base.isDark ? original.link : original.accent, text)
+      : null;
   // On white buttons it has to be as dark as the header itself.
   final onAccent = isHeader
       ? paper(original.onAccent)
+      : accent != null && contrast(accent, original.onAccent) < text
+      ? base.palette.isDark
+            ? Palette.night.background
+            : original.ink
       : tinted(original.onAccent);
 
   return room.copyWith(
@@ -218,7 +228,7 @@ Palette paletteFor(Look look, PaletteBase base) {
     wantInk: kept(original.wantInk, text),
     savingInk: kept(original.savingInk, text),
     // A button, so only its text has to be read.
-    setAside: isStrong ? kept(original.setAside, text) : null,
+    setAside: isStrong && !isHeader ? const Color(0xFF0A6043) : null,
     over: kept(original.over, text),
     link: accent ?? kept(original.link, text, also: others),
     accent: accent ?? tinted(original.accent),

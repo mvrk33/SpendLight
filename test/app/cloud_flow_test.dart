@@ -12,8 +12,11 @@ import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/cloud_rules.dart';
+import 'package:spendlight/features/files/cloud_screen.dart';
+import 'package:spendlight/features/month/decisions.dart';
 import 'package:spendlight/ui/page_start.dart';
 import 'package:spendlight/state/cloud.dart';
 
@@ -76,8 +79,7 @@ void main() {
   }
 
   Future<void> openCloud(WidgetTester tester, String row) async {
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await reachAndTap(tester, find.text('Backup and files'));
     await tester.ensureVisible(find.textContaining(row));
     await tester.pumpAndSettle();
@@ -138,8 +140,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, await openedDatabase());
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await reachAndTap(tester, find.text('Backup and files'));
     await tester.tap(find.text('Not set up in this build of the app'));
     await tester.pumpAndSettle();
@@ -184,7 +185,7 @@ void main() {
     expect(find.textContaining('Last backup'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.textContaining('Last backup'), findsOneWidget);
+    expect(find.textContaining('Last backup'), findsWidgets);
   });
 
   testWidgets('a new phone gets everything back during setup', (tester) async {
@@ -195,9 +196,8 @@ void main() {
     final db = memoryDatabase();
     final vault = MemoryKeyVault();
     await open(tester, db, vault, isSetUp: false);
-    await reachAndTap(tester, find.text('I have a backup'));
-    await tester.tap(find.text('Get it from Google'));
-    await tester.pumpAndSettle();
+    // The first page leads to Google at once.
+    await reachAndTap(tester, find.text('Continue with Google'));
     await tapFor(tester, 'Continue with Google', 'Enter your backup password');
     await tester.enterText(find.byType(TextFormField), 'seven quiet lamp');
     await tapFor(tester, 'Continue', 'not the right backup password');
@@ -211,7 +211,7 @@ void main() {
     expect(await db.select(db.entries).get(), isEmpty);
     await tester.tap(find.text('Restore'));
     await tester.pump();
-    await settleForReal(tester, () => shows('April 2027'));
+    await settleForReal(tester, () => shows('Backup restored'));
     expect(find.text('Backup restored'), findsOneWidget);
     expect(await whilePumping(tester, totals(db)), expected);
 
@@ -227,7 +227,7 @@ void main() {
     tester,
   ) async {
     await open(tester, memoryDatabase(), MemoryKeyVault(), isSetUp: false);
-    await reachAndTap(tester, find.text('I have a backup'));
+    await reachAndTap(tester, find.text('I have a backup file'));
     await tester.tap(find.text('Get it from Google'));
     await tester.pumpAndSettle();
     await tapFor(
@@ -410,8 +410,7 @@ void main() {
     final (db, vault) = await backedUp(tester);
     await tester.pumpWidget(const SizedBox());
     await open(tester, db, vault);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await reachAndTap(tester, find.text('Backup and files'));
     google.isStuck = true;
     await tester.tap(find.textContaining('Last backup'));
@@ -514,13 +513,80 @@ void main() {
     };
     await open(tester, db, vault, account: account);
     await typePin(tester, '246813');
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await reachAndTap(tester, find.text('Backup and files'));
     await typePin(tester, '246813');
     await tester.tap(find.text('Turn on backup'));
     await tester.pumpAndSettle();
     await tapFor(tester, 'Continue with Google', 'Choose a backup password');
+  });
+
+  group('without a backup, the Month screen', () {
+    /// A phone that has been in use since [days] ago.
+    Future<AppDatabase> usedFor(int days) async {
+      final db = memoryDatabase();
+      final april = MonthCalendar(const StartDay(1)).containing(testToday);
+      await LedgerStore(db)
+          .setSalary(6000000, period: april, onlyThisMonth: false);
+      // The first bills come before any other question.
+      await LedgerStore(db).startMonth(period: april, copy: const []);
+      // After a week without an expense it would ask for the balance.
+      await LedgerStore(db).addEntry(
+        amount: 5000,
+        day: testToday,
+        calendar: MonthCalendar(const StartDay(1)),
+        categoryId: 'builtin-fun',
+      );
+      await SettingsStore(db).beginBackupReminder(testToday.addDays(-days));
+      return db;
+    }
+
+    final card = find.byType(NoBackupDecision);
+
+    testWidgets('says so after a week, and only once', (tester) async {
+      await open(tester, await usedFor(6), MemoryKeyVault());
+      expect(card, findsNothing);
+      await tester.pumpWidget(const SizedBox());
+
+      final db = await usedFor(7);
+      await open(tester, db, MemoryKeyVault());
+      expect(card, findsOneWidget);
+      expect(find.text('No backup yet'), findsOneWidget);
+      await reachAndTap(
+        tester,
+        find.descendant(of: card, matching: find.text('Not now')),
+      );
+      expect(card, findsNothing);
+      await tester.pumpWidget(const SizedBox());
+
+      await open(tester, db, MemoryKeyVault());
+      expect(card, findsNothing);
+    });
+
+    testWidgets('leads to it', (tester) async {
+      await open(tester, await usedFor(7), MemoryKeyVault());
+      await reachAndTap(tester, find.text('Back up with Google'));
+      expect(find.byType(CloudScreen), findsOneWidget);
+    });
+
+    testWidgets('is quiet once there is one', (tester) async {
+      final db = await usedFor(30);
+      final vault = MemoryKeyVault();
+      await open(tester, db, vault);
+      expect(card, findsOneWidget);
+      await turnOn(tester);
+      await tester.pumpWidget(const SizedBox());
+
+      await open(tester, db, vault);
+      expect(find.text('Left to spend'), findsOneWidget);
+      expect(card, findsNothing);
+    });
+
+    testWidgets('is quiet in a build that cannot make one', (tester) async {
+      final db = await usedFor(30);
+      await pumpApp(tester, DatabaseOpened(db, isNew: false));
+      expect(card, findsNothing);
+    });
   });
 
   testWidgets('everything fits with very large text', (tester) async {

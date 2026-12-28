@@ -149,8 +149,7 @@ void main() {
     await turnOn(ReminderDetail.names);
     await open(tester);
     expect(phone.notes, isNull);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await tapText(tester, 'Bill reminders');
     expect(find.textContaining('does not let Spendlight'), findsOneWidget);
     // Allowed in the phone's settings meanwhile.
@@ -242,8 +241,7 @@ void main() {
       await turnOn();
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Settings'));
-      await tester.pumpAndSettle();
+      await openMore(tester);
       await tapText(tester, 'Bill reminders');
       // Every row at once, and none half below the title.
       tester.view.physicalSize = const Size(1080, 7000);
@@ -297,8 +295,7 @@ void main() {
     expect(find.textContaining('does not let Spendlight'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     expect(find.text('On, but blocked by your phone'), findsOneWidget);
   });
 }

@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/month_rules.dart';
+import 'package:spendlight/ui/card_stack.dart';
 import 'package:spendlight/ui/coming_up.dart';
 import 'package:spendlight/ui/hero_page.dart';
 import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/lamp.dart';
-import 'package:spendlight/ui/ledger.dart';
+import 'package:spendlight/ui/money_card.dart';
 import 'package:spendlight/ui/money_format.dart';
 import 'package:spendlight/ui/section_header.dart';
 
@@ -31,19 +33,33 @@ void main() {
       summary: summary ?? sampleMonth(),
       format: format ?? rupees,
     ),
-    hero: Ledger(
-      summary: summary ?? sampleMonth(),
-      format: format ?? rupees,
-      onFixed: () => taps.add('fixed'),
-      onGoals: () => taps.add('goals'),
-      onSpent: () => taps.add('spent'),
-      onSetAside: () => taps.add('set aside'),
-      outlook: (
-        lead: 'If it goes like your last 4 months:',
-        text: '₹3,000 to ₹9,500 left at the end',
-        amounts: '₹3,000 to ₹9,500',
-        onTap: () => taps.add('outlook'),
+    hasOwnCard: true,
+    hero: CardStack(
+      onSwipe: (step) => taps.add('swipe $step'),
+      front: Lamp(
+        summary: summary ?? sampleMonth(),
+        format: format ?? rupees,
+        period: sampleApril,
+        today: Day(2027, 4, 12),
+        onTap: () => taps.add('left'),
+        onHide: () => taps.add('hide'),
       ),
+      behind: [
+        (
+          icon: AppIcon.plane,
+          name: 'Goals',
+          amount: (format ?? rupees)((summary ?? sampleMonth()).goals),
+          colour: CardColours.goals,
+          onTap: () => taps.add('goals'),
+        ),
+        (
+          icon: AppIcon.calendar,
+          name: 'Bills',
+          amount: (format ?? rupees)((summary ?? sampleMonth()).fixed),
+          colour: CardColours.bills,
+          onTap: () => taps.add('bills'),
+        ),
+      ],
     ),
     slivers: [
       SliverToBoxAdapter(
@@ -96,42 +112,35 @@ void main() {
     }
   }
 
-  testWidgets('every part of the ledger opens something', (tester) async {
-    await show(tester, page());
-    for (final text in ['₹32,000', 'Set aside', '₹4,589.50']) {
-      await tester.tap(find.text(text));
+  testWidgets('every card opens something', (tester) async {
+    for (final scale in [1.0, 2.0]) {
+      taps.clear();
+      await show(
+        tester,
+        page(summary: sampleMonth(goals: 1000000)),
+        height: 1400,
+        textScale: scale,
+      );
+      for (final text in ['₹10,000', '₹32,000', 'Left to spend']) {
+        await tester.tap(find.text(text));
+      }
+      await tester.tap(find.byTooltip('Hide amounts'));
+      expect(taps, ['goals', 'bills', 'left', 'hide']);
     }
-    await tester.tap(find.textContaining('left at the end'));
-    expect(taps, ['fixed', 'set aside', 'spent', 'outlook']);
-
-    taps.clear();
-    await show(tester, page(summary: sampleMonth(goals: 1000000)));
-    expect(find.text('Set aside'), findsNothing);
-    await tester.tap(find.text('₹10,000'));
-    expect(taps, ['goals']);
   });
 
-  testWidgets('money that was lent has a line only when there is any', (
-    tester,
-  ) async {
-    await show(tester, page());
-    expect(find.text('Lent and borrowed'), findsNothing);
-    for (final scale in [1.0, 2.0]) {
-      for (final (lent, amount) in [
-        (500000, '\u20b95,000'),
-        (-1234567850, '\u2212\u20b91,23,45,678.50'),
-      ]) {
-        await show(
-          tester,
-          page(summary: sampleMonth(lent: lent)),
-          width: 320,
-          height: 1400,
-          textScale: scale,
-        );
-        expect(tester.takeException(), isNull);
-        expect(find.text('Lent and borrowed'), findsOneWidget);
-        expect(find.text(amount), findsOneWidget);
+  testWidgets('the cards are swiped to another month', (tester) async {
+    for (final (direction, next) in [
+      (TextDirection.ltr, -300.0),
+      (TextDirection.rtl, 300.0),
+    ]) {
+      taps.clear();
+      await show(tester, page(), direction: direction);
+      for (final way in [next, -next]) {
+        await tester.fling(find.byType(CardStack), Offset(way, 0), 1000);
+        await tester.pumpAndSettle();
       }
+      expect(taps, ['swipe 1', 'swipe -1']);
     }
   });
 
@@ -146,7 +155,7 @@ void main() {
   ) async {
     await show(tester, page());
     await tester.tap(find.text('Internet'));
-    await tester.tap(find.text('Mark paid').first);
+    await tester.tap(find.bySemanticsLabel('Mark Internet as paid'));
     expect(taps, ['open Internet', 'paid Internet']);
 
     taps.clear();

@@ -129,6 +129,37 @@ class BackupDecision extends ConsumerWidget {
   }
 }
 
+/// Comes once, a week after the start, when nothing would bring the money back.
+class NoBackupDecision extends ConsumerWidget {
+  const NoBackupDecision({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    Future<void> end() async {
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        await ref.read(settingsStoreProvider).endBackupReminder();
+      } on Object {
+        messenger.showSnackBar(SnackBar(content: Text(texts.saveFailed)));
+      }
+    }
+
+    return _Decision(
+      icon: AppIcon.cloud,
+      text: texts.safeNone,
+      details: texts.safeBody,
+      action: texts.safeGoogle,
+      onAction: () {
+        end().ignore();
+        openAfterConfirming(context, ref, '/files/cloud');
+      },
+      other: texts.notNow,
+      onOther: end,
+    );
+  }
+}
+
 /// Offered after a week without entries. It never says how many were missed.
 class CheckDecision extends ConsumerWidget {
   const CheckDecision({required this.today, super.key});

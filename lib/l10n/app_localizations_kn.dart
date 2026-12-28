@@ -801,6 +801,12 @@ class TextsKn extends Texts {
   String get lineCarryOver => 'ಕಳೆದ ತಿಂಗಳು ಹೆಚ್ಚಾದ ಖರ್ಚು';
 
   @override
+  String get salaryIsComing => 'ಇನ್ನೂ ಇಲ್ಲ';
+
+  @override
+  String get salaryIsLate => 'ತಡ';
+
+  @override
   String get salaryStatus => 'ನಿಮ್ಮ ಸಂಬಳ ಬಂದಿದೆಯೇ?';
 
   @override
@@ -4270,6 +4276,15 @@ class TextsKn extends Texts {
   String get haveBackupFile => 'ನನ್ನ ಬಳಿ ಬ್ಯಾಕಪ್ ಫೈಲ್ ಇದೆ';
 
   @override
+  String get safeNone => 'ಇನ್ನೂ ಬ್ಯಾಕಪ್ ಇಲ್ಲ';
+
+  @override
+  String get safeLater => 'ಒಂದು ವಾರದಲ್ಲಿ ಒಮ್ಮೆ ನೆನಪಿಸಲಾಗುತ್ತದೆ.';
+
+  @override
+  String get goalGiveMore => 'ಹೆಚ್ಚು ಕೊಡಿ';
+
+  @override
   String get safeTitle => 'ನಿಮ್ಮ ಡೇಟಾ ಸುರಕ್ಷಿತವಾಗಿಡಿ';
 
   @override
@@ -4335,7 +4350,10 @@ class TextsKn extends Texts {
   String get tabsShown => 'ಕೆಳಗಿನ ಪಟ್ಟಿಯಲ್ಲಿ';
 
   @override
-  String get tabsRoom => '“ತಿಂಗಳು” ಮತ್ತು ಇನ್ನೂ 3 ಟ್ಯಾಬ್‌ಗಳವರೆಗೆ';
+  String get tabMore => 'ಇನ್ನಷ್ಟು';
+
+  @override
+  String get tabsRoom => 'ತಿಂಗಳು, ಇನ್ನಷ್ಟು ಮತ್ತು ನಡುವೆ ಎರಡರವರೆಗೆ';
 
   @override
   String get tabsMonthHint => 'ಯಾವಾಗಲೂ ಮೊದಲು ಬರುತ್ತದೆ';
@@ -4358,11 +4376,11 @@ class TextsKn extends Texts {
 
   @override
   String get tabsOthersHint =>
-      'ಇವುಗಳನ್ನು ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಂದ ಯಾವಾಗ ಬೇಕಾದರೂ ತೆರೆಯಬಹುದು.';
+      'ಇವುಗಳನ್ನು “ಇನ್ನಷ್ಟು” ಇಂದ ಯಾವಾಗ ಬೇಕಾದರೂ ತೆರೆಯಬಹುದು.';
 
   @override
   String get tabsFull =>
-      '“ತಿಂಗಳು” ಜೊತೆಗೆ ಮೂರಕ್ಕೆ ಮಾತ್ರ ಜಾಗ ಇದೆ. ಇನ್ನೊಂದು ಸೇರಿಸಲು ಒಂದನ್ನು ತೆಗೆದುಹಾಕಿ. ಇವುಗಳನ್ನು ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಂದ ಯಾವಾಗ ಬೇಕಾದರೂ ತೆರೆಯಬಹುದು.';
+      '“ತಿಂಗಳು” ಮತ್ತು “ಇನ್ನಷ್ಟು” ನಡುವೆ ಎರಡಕ್ಕೆ ಮಾತ್ರ ಜಾಗ ಇದೆ. ಇನ್ನೊಂದು ಸೇರಿಸಲು ಒಂದನ್ನು ತೆಗೆದುಹಾಕಿ. ಇವುಗಳನ್ನು “ಇನ್ನಷ್ಟು” ಇಂದ ಯಾವಾಗ ಬೇಕಾದರೂ ತೆರೆಯಬಹುದು.';
 
   @override
   String get layoutUsual => 'ಸಾಮಾನ್ಯ ಜೋಡಣೆಗೆ ಹಿಂತಿರುಗಿ';
@@ -4521,26 +4539,6 @@ class TextsKn extends Texts {
 
   @override
   String get settingsPrivacy => 'ಗೌಪ್ಯತೆ ಮತ್ತು ಡೇಟಾ';
-
-  @override
-  String settingsBills(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'ಈ ತಿಂಗಳು $count',
-      zero: 'ಮೊದಲ ಬಿಲ್ ಸೇರಿಸಿ',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get settingsActivity => 'ಏನು ಬೇಕಾದರೂ ಹುಡುಕಿ';
-
-  @override
-  String get settingsPlan => 'ಗುರಿಗಳು ಮತ್ತು ಮಿತಿಗಳು';
-
-  @override
-  String get settingsInsights => 'ಹಣ ಎಲ್ಲಿಗೆ ಹೋಯಿತು';
 
   @override
   String get look => 'ಥೀಮ್ ಮತ್ತು ಬಣ್ಣಗಳು';

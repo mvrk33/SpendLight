@@ -90,8 +90,7 @@ void main() {
   }
 
   Future<void> openPage(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await reachAndTap(tester, find.text('Home screen widget'));
   }
 
@@ -138,8 +137,7 @@ void main() {
     );
     expect(phone.words, (add: 'Add expense', hidden: 'Amounts are hidden'));
     expect(phone.notes!.first.label, 'Left to spend');
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await reachAndTap(tester, find.text('Language'));
     await reachAndTap(tester, find.text('हिन्दी'));
     final hindi = lookupTexts(const Locale('hi'));
@@ -489,8 +487,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, DatabaseOpened(db, isNew: false));
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     tester.view.physicalSize = const Size(1080, 7000);
     await tester.pumpAndSettle();
     expect(find.text('Adding expenses'), findsOneWidget);

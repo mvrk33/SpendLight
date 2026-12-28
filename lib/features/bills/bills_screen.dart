@@ -122,7 +122,6 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
           icon: const LineIcon(AppIcon.next),
           tooltip: texts.nextMonth,
         ),
-        const SettingsButton(),
       ],
       hero: hasBills
           ? _Hero(data: data, summary: data.summary(today), format: format)

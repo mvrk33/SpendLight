@@ -3,17 +3,20 @@ import 'package:spendlight/domain/layout_prefs.dart';
 
 void main() {
   group('tabs', () {
-    test('three at most, in the chosen order', () {
-      var tabs = const TabLayout();
-      expect(tabs.tabs, [AppTab.plan, AppTab.insights]);
-      tabs = tabs.withTab(AppTab.bills);
+    test('only as many as have room, in the chosen order', () {
+      const all = AppTab.values;
+      const most = TabLayout.most;
+      var tabs = TabLayout(all.take(most - 1).toList());
+      expect(tabs.isFull, isFalse);
+      tabs = tabs.withTab(all[most - 1]);
+      expect(tabs.tabs, all.take(most));
       expect(tabs.isFull, isTrue);
-      expect(tabs.withTab(AppTab.activity), tabs);
-      expect(tabs.others, [AppTab.activity]);
-      expect(tabs.moved(AppTab.bills, 0).tabs.first, AppTab.bills);
-      expect(tabs.moved(AppTab.plan, 99).tabs.last, AppTab.plan);
-      expect(tabs.moved(AppTab.activity, 0), tabs);
-      expect(tabs.without(AppTab.plan).tabs, [AppTab.insights, AppTab.bills]);
+      expect(tabs.withTab(all[most]), tabs);
+      expect(tabs.others, all.skip(most));
+      expect(tabs.moved(all[most - 1], 0).tabs.first, all[most - 1]);
+      expect(tabs.moved(all.first, 99).tabs.last, all.first);
+      expect(tabs.moved(all[most], 0), tabs);
+      expect(tabs.without(all.first).tabs, all.take(most).skip(1));
     });
 
     test('are read back, whatever a newer version wrote', () {
@@ -26,7 +29,7 @@ void main() {
       expect(TabLayout.fromStored(['trips']), const TabLayout());
       expect(
         TabLayout.fromStored(['plan', 'insights', 'bills', 'activity']).tabs,
-        hasLength(3),
+        hasLength(TabLayout.most),
       );
       for (final odd in [null, 'plan', 3, <String, Object>{}]) {
         expect(TabLayout.fromStored(odd), const TabLayout());

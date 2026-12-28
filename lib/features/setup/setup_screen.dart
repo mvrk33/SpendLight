@@ -362,6 +362,16 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           ),
         ],
       ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(36, 18, 36, 12),
+        child: Balanced(
+          child: Text(
+            texts.safeLater,
+            textAlign: TextAlign.center,
+            style: TextStyles.of(context).rowDetail,
+          ),
+        ),
+      ),
     ],
   );
 

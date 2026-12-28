@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/domain/calendar.dart';
@@ -14,14 +11,12 @@ import 'package:spendlight/ui/money_format.dart';
 import 'package:spendlight/ui/palette.dart';
 import 'package:spendlight/ui/theme.dart';
 
+import '../../tool/preview/stage.dart' show loadFonts;
 import 'sample_month.dart';
 
 void main() {
   // The letters of the test font are much wider than the real ones.
-  setUpAll(() async {
-    final font = File('assets/fonts/AnekLatin.ttf').readAsBytes();
-    await (FontLoader('Anek')..addFont(font.then(ByteData.sublistView))).load();
-  });
+  setUpAll(loadFonts);
 
   final rupees = MoneyFormat('INR', const Locale('en', 'IN'));
   final hidden = MoneyFormat('INR', const Locale('en', 'IN'), isHidden: true);
@@ -245,14 +240,16 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('only a plan has a bar', (tester) async {
-    await show(tester, month(sampleMonth()));
-    expect(find.byType(Beam), findsNothing);
-    await show(tester, states['a plan']!);
-    expect(find.byType(Beam), findsOneWidget);
+  testWidgets('has a bar as soon as there is a salary', (tester) async {
+    for (final name in ['the usual month', 'a plan']) {
+      await show(tester, states[name]!);
+      expect(find.byType(Beam), findsOneWidget, reason: name);
+    }
     // An empty one would say nothing.
-    await show(tester, states['a plan without salary']!);
-    expect(find.byType(Beam), findsNothing);
+    for (final name in ['no salary', 'a plan without salary']) {
+      await show(tester, states[name]!);
+      expect(find.byType(Beam), findsNothing, reason: name);
+    }
   });
 
   testWidgets('moves when an expense is added, and reads from the right', (

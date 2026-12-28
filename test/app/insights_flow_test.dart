@@ -12,6 +12,7 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/features/insights/category_month_sheet.dart';
 import 'package:spendlight/features/insights/insights_screen.dart';
+import 'package:spendlight/features/month/months_sheet.dart';
 import 'package:spendlight/ui/charts/day_by_day.dart';
 import 'package:spendlight/ui/charts/money_blocks.dart';
 import 'package:spendlight/ui/charts/six_months.dart';
@@ -59,8 +60,7 @@ void main() {
       textScale: textScale,
       size: size,
     );
-    await tester.tap(find.text('Insights'));
-    await tester.pumpAndSettle();
+    await openInsights(tester);
   }
 
   Future<void> tapText(WidgetTester tester, String text) =>
@@ -140,9 +140,10 @@ void main() {
     expect(find.text('Bills and spending, March 2027'), findsOneWidget);
     expect(find.text('₹12,800'), findsOneWidget);
     // The Month screen stays where it was.
-    await tester.tap(find.text('Month'));
+    await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('April 2027'), findsOneWidget);
+    await openMonth(tester);
+    expect(find.text('April'), findsOneWidget);
   });
 
   testWidgets('a category opens what it is made of', (tester) async {
@@ -156,7 +157,7 @@ void main() {
     expect(find.text('On 2027-03-08'), findsOneWidget);
     await tapText(tester, 'Open March');
     expect(find.text('Left at the end'), findsNothing);
-    expect(find.text('March 2027'), findsOneWidget);
+    expect(find.text('March'), findsOneWidget);
     expect(find.text('Still open'), findsOneWidget);
   });
 
@@ -348,6 +349,38 @@ void main() {
     await scroll(tester, 2000);
     expect(find.text('Bills and spending, April so far'), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('the sentence above the number opens all months', (tester) async {
+    await fill();
+    await open(tester);
+    final sheet = find.byType(MonthsSheet);
+    Finder cell(String month) => find.descendant(
+      of: sheet,
+      matching: find.ancestor(
+        of: find.text(month),
+        matching: find.byType(InkWell),
+      ),
+    );
+    bool canChoose(String month) =>
+        tester.widget<InkWell>(cell(month)).onTap != null;
+
+    await tester.tap(find.text('Bills and spending, April so far'));
+    await tester.pumpAndSettle();
+    expect(sheet, findsOneWidget);
+    expect((canChoose('Mar'), canChoose('Apr')), (true, true));
+    // Nothing was entered before March, and May is still to come.
+    expect((canChoose('Feb'), canChoose('May')), (false, false));
+    expect((isOff(tester, '2026'), isOff(tester, '2028')), (true, true));
+    await tester.tap(cell('Feb'));
+    await tester.pumpAndSettle();
+    expect(sheet, findsOneWidget);
+
+    await tester.tap(cell('Mar'));
+    await tester.pumpAndSettle();
+    expect(sheet, findsNothing);
+    expect(find.text('Bills and spending, March 2027'), findsOneWidget);
+    expect(find.text('₹12,800'), findsOneWidget);
   });
 
   testWidgets('a deleted expense can be brought back', (tester) async {

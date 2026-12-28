@@ -802,6 +802,12 @@ class TextsPa extends Texts {
   String get lineCarryOver => 'ਪਿਛਲੇ ਮਹੀਨੇ ਵੱਧ ਖਰਚ ਹੋਏ';
 
   @override
+  String get salaryIsComing => 'ਅਜੇ ਨਹੀਂ';
+
+  @override
+  String get salaryIsLate => 'ਦੇਰ';
+
+  @override
   String get salaryStatus => 'ਕੀ ਤੁਹਾਡੀ ਤਨਖਾਹ ਆ ਗਈ?';
 
   @override
@@ -4270,6 +4276,15 @@ class TextsPa extends Texts {
   String get haveBackupFile => 'ਮੇਰੇ ਕੋਲ ਬੈਕਅੱਪ ਫ਼ਾਈਲ ਹੈ';
 
   @override
+  String get safeNone => 'ਅਜੇ ਕੋਈ ਬੈਕਅੱਪ ਨਹੀਂ';
+
+  @override
+  String get safeLater => 'ਇੱਕ ਹਫ਼ਤੇ ਵਿੱਚ ਇੱਕ ਵਾਰ ਯਾਦ ਕਰਾਇਆ ਜਾਵੇਗਾ।';
+
+  @override
+  String get goalGiveMore => 'ਵੱਧ ਦਿਓ';
+
+  @override
   String get safeTitle => 'ਆਪਣਾ ਡਾਟਾ ਸੁਰੱਖਿਅਤ ਰੱਖੋ';
 
   @override
@@ -4335,7 +4350,10 @@ class TextsPa extends Texts {
   String get tabsShown => 'ਸਭ ਤੋਂ ਹੇਠਾਂ';
 
   @override
-  String get tabsRoom => 'ਮਹੀਨਾ ਅਤੇ ਉਸ ਦੇ ਨਾਲ ਤਿੰਨ ਤੱਕ';
+  String get tabMore => 'ਹੋਰ';
+
+  @override
+  String get tabsRoom => 'ਮਹੀਨਾ, ਹੋਰ, ਅਤੇ ਵਿਚਕਾਰ ਦੋ ਤੱਕ';
 
   @override
   String get tabsMonthHint => 'ਹਮੇਸ਼ਾ ਸਭ ਤੋਂ ਪਹਿਲਾਂ';
@@ -4357,11 +4375,11 @@ class TextsPa extends Texts {
   String get tabsOthers => 'ਹੇਠਾਂ ਨਹੀਂ ਹਨ';
 
   @override
-  String get tabsOthersHint => 'ਇਹਨਾਂ ਨੂੰ ਤੁਸੀਂ ਸੈਟਿੰਗਾਂ ਤੋਂ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ।';
+  String get tabsOthersHint => 'ਇਹਨਾਂ ਨੂੰ ਤੁਸੀਂ “ਹੋਰ” ਤੋਂ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ।';
 
   @override
   String get tabsFull =>
-      'ਮਹੀਨੇ ਦੇ ਨਾਲ ਤਿੰਨ ਹੀ ਆਉਂਦੇ ਹਨ। ਹੋਰ ਜੋੜਨ ਲਈ ਇੱਕ ਹਟਾਓ। ਇਹਨਾਂ ਨੂੰ ਤੁਸੀਂ ਸੈਟਿੰਗਾਂ ਤੋਂ ਕਦੇ ਵੀ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ।';
+      '“ਮਹੀਨਾ” ਅਤੇ “ਹੋਰ” ਦੇ ਵਿਚਕਾਰ ਦੋ ਹੀ ਆਉਂਦੇ ਹਨ। ਹੋਰ ਜੋੜਨ ਲਈ ਇੱਕ ਹਟਾਓ। ਇਹਨਾਂ ਨੂੰ ਤੁਸੀਂ “ਹੋਰ” ਤੋਂ ਕਦੇ ਵੀ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ।';
 
   @override
   String get layoutUsual => 'ਆਮ ਲੇਆਊਟ ’ਤੇ ਵਾਪਸ ਜਾਓ';
@@ -4521,27 +4539,6 @@ class TextsPa extends Texts {
 
   @override
   String get settingsPrivacy => 'ਪ੍ਰਾਈਵੇਸੀ ਅਤੇ ਡਾਟਾ';
-
-  @override
-  String settingsBills(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'ਇਸ ਮਹੀਨੇ $count',
-      one: 'ਇਸ ਮਹੀਨੇ 1',
-      zero: 'ਪਹਿਲਾ ਬਿੱਲ ਜੋੜੋ',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get settingsActivity => 'ਕੁਝ ਵੀ ਖੋਜੋ';
-
-  @override
-  String get settingsPlan => 'ਟੀਚੇ ਅਤੇ ਲਿਮਿਟਾਂ';
-
-  @override
-  String get settingsInsights => 'ਪੈਸੇ ਕਿੱਥੇ ਗਏ';
 
   @override
   String get look => 'ਥੀਮ ਅਤੇ ਰੰਗ';

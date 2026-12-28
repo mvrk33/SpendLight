@@ -116,6 +116,10 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   late final ValueNotifier<Typing> _typing;
   final _nudge = ValueNotifier(0);
 
+  /// The keys make room for the categories. A tap on the amount brings them back.
+  /// An expense that exists has its amount already.
+  late var _isFolded = widget.entryId != null;
+
   /// While a tap is being dealt with, which can take a question or two.
   var _isBusy = false;
 
@@ -507,6 +511,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     } else if (_amount == 0) {
       HapticFeedback.lightImpact();
       _nudge.value++;
+      if (_isFolded) setState(() => _isFolded = false);
     } else {
       _add(category);
     }
@@ -944,8 +949,11 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       ],
       head: GestureDetector(
         // Back to the keypad.
-        onTap: _noteFocus.unfocus,
-        excludeFromSemantics: true,
+        onTap: () {
+          _noteFocus.unfocus();
+          if (_isFolded) setState(() => _isFolded = false);
+        },
+        excludeFromSemantics: !_isFolded,
         child: AmountHead(
           typed: _typed,
           amountOf: _amountOf,
@@ -1062,8 +1070,21 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         isLow: EntryLayout.hasLowKeys(context, hasButton),
       ),
       message: saveError,
+      isKeypadFolded: _isFolded,
+      onScroll: canSave && hasButton && !_isFolded
+          ? () => setState(() => _isFolded = true)
+          : null,
       button: !hasButton
           ? null
+          : canSave &&
+                entry == null &&
+                chosen == null &&
+                !isBeside &&
+                !_isFolded
+          ? MainButton(
+              texts.pickCategory,
+              onPressed: () => setState(() => _isFolded = true),
+            )
           : MainButton(
               texts.save,
               onPressed: !canSave

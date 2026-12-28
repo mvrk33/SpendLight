@@ -25,13 +25,10 @@ void main() {
       fontName,
       for (final script in Script.values) ...script.fonts,
     }) {
-      final file = font == fontName ? 'AnekLatin' : font;
-      final loader = FontLoader(font)
-        ..addFont(
-          File('assets/fonts/$file.ttf')
-              .readAsBytes()
-              .then(ByteData.sublistView),
-        );
+      final loader = FontLoader(font);
+      for (final file in fontFiles(font)) {
+        loader.addFont(File(file).readAsBytes().then(ByteData.sublistView));
+      }
       await loader.load();
     }
   });

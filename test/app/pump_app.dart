@@ -28,6 +28,9 @@ import 'package:spendlight/data/updates/installer.dart';
 import 'package:spendlight/data/updates/update_download.dart';
 import 'package:spendlight/data/updates/update_feed.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/features/entry/category_grid.dart';
+import 'package:spendlight/features/entry/amount_head.dart';
+import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/state/cloud.dart';
 import 'package:spendlight/state/files.dart';
 import 'package:spendlight/state/home_widget.dart';
@@ -36,7 +39,10 @@ import 'package:spendlight/state/language.dart';
 import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/state/providers.dart';
 import 'package:spendlight/state/updates.dart';
+import 'package:spendlight/ui/icons.dart';
+import 'package:spendlight/ui/keypad.dart';
 import 'package:spendlight/ui/lamp.dart';
+import 'package:spendlight/ui/nav_bar.dart';
 
 import '../data/memory_key_vault.dart';
 import '../data/updates/fake_github.dart';
@@ -456,6 +462,59 @@ Future<void> tapTile(WidgetTester tester, Finder button) async {
   await tester.tap(button);
 }
 
+/// Saves what was typed on the page for an expense as the app does by default:
+/// a tap chooses the [category], and the button saves.
+Future<void> saveAs(WidgetTester tester, String category) async {
+  final choice = find.descendant(
+    of: find.byType(CategoryGrid),
+    matching: find.text(category),
+  );
+  await tester.ensureVisible(choice);
+  await tester.pumpAndSettle();
+  await tester.tap(choice);
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(of: find.byType(EntrySheet), matching: find.text('Save')),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Turns the button off, so that a tap on a category saves.
+Future<void> saveWithOneTap(AppDatabase db) =>
+    SettingsStore(db)
+        .changeQuickEntry((now) => now.change(hasSaveButton: false));
+
+/// Brings the keys back on the page for an expense, by a tap on the amount.
+Future<void> showKeys(WidgetTester tester) async {
+  if (find.byType(Keypad).hitTestable().evaluate().isNotEmpty) return;
+  await tester.tap(find.byType(AmountHead));
+  await tester.pumpAndSettle();
+}
+
+/// Opens the last page of the bar, in any language. The settings are there, and
+/// what has no place in the bar.
+Future<void> openMore(WidgetTester tester) async {
+  await tester.tap(_barPictures.last);
+  await tester.pumpAndSettle();
+}
+
+/// Back to the first page of the bar.
+Future<void> openMonth(WidgetTester tester) async {
+  await tester.tap(_barPictures.first);
+  await tester.pumpAndSettle();
+}
+
+Finder get _barPictures => find.descendant(
+  of: find.byType(NavBar),
+  matching: find.byType(IconPicture),
+);
+
+/// Insights has no place in the usual bar.
+Future<void> openInsights(WidgetTester tester) async {
+  await openMore(tester);
+  await reachAndTap(tester, find.text('Insights'));
+}
+
 Future<void> expectAccessible(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -503,8 +562,8 @@ Future<void> reachAndTap(WidgetTester tester, Finder finder) async {
     }
   }
 
-  for (final step in [-300.0, 300.0]) {
-    for (var i = 0; i < 20 && !isInSight(); i++) {
+  for (final step in [-200.0, 200.0]) {
+    for (var i = 0; i < 30 && !isInSight(); i++) {
       await tester.drag(list, Offset(0, step), warnIfMissed: false);
       await tester.pumpAndSettle();
     }

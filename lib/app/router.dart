@@ -71,7 +71,6 @@ import '../l10n/app_localizations.dart';
 import '../state/layout.dart';
 import '../ui/app_page.dart';
 import '../ui/card_page.dart';
-import '../ui/icons.dart';
 import '../ui/nav_bar.dart';
 import '../ui/sheet.dart';
 import '../ui/tab_look.dart';
@@ -100,6 +99,7 @@ GoRouter createRouter() => GoRouter(
         _branch('/tab/insights', const InsightsScreen()),
         _branch('/tab/bills', const BillsScreen()),
         _branch('/tab/activity', const ActivityScreen()),
+        _branch('/tab/more', const SettingsScreen()),
       ],
     ),
     _page('/settings', (_) => const SettingsScreen()),
@@ -238,6 +238,7 @@ GoRouter createRouter() => GoRouter(
     ),
     _sheet('/people/move/:id', (state) => MoveSheet(moveId: state.id)),
     _sheet('/months', (_) => const MonthsSheet()),
+    _sheet('/insights/months', (_) => const MonthsSheet(isForInsights: true)),
     _sheet('/budget', (_) => const BudgetSheet()),
     _sheet('/budget/new-category', (_) => const CategoryLimitSheet()),
     _sheet(
@@ -341,8 +342,12 @@ class _TabShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
-    final tabs = (ref.watch(tabLayoutProvider).value ?? const TabLayout()).tabs;
-    final branches = [0, for (final tab in tabs) 1 + tab.index];
+    final layout = ref.watch(tabLayoutProvider).value ?? const TabLayout();
+    final branches = [
+      0,
+      for (final tab in layout.tabs) 1 + tab.index,
+      1 + AppTab.values.length,
+    ];
     final selected = branches.indexOf(shell.currentIndex);
     if (selected < 0 && (ModalRoute.isCurrentOf(context) ?? true)) {
       // The page that was open has left the bar. Not while a page such as the
@@ -364,11 +369,7 @@ class _TabShell extends ConsumerWidget {
         onSelected: (index) =>
             shell.goBranch(branches[index], initialLocation: index == selected),
         onAdd: () => context.push('/entry/new'),
-        tabs: [
-          (icon: AppIcon.gauge, name: texts.tabMonth),
-          for (final tab in tabs)
-            (icon: tabIcon(tab), name: tabName(texts, tab)),
-        ],
+        tabs: navTabs(texts, layout),
       ),
     );
   }

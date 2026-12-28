@@ -206,7 +206,7 @@ class ComingUpTile extends StatelessWidget {
   /// Written by a `MoneyFormat`.
   final String amount;
 
-  /// On the button, such as "Mark paid".
+  /// On the button with large text, such as "Mark paid".
   final String action;
 
   /// The button for a screen reader, with the [name] in it.
@@ -223,13 +223,19 @@ class ComingUpTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final styles = TextStyles.of(context);
     final isLarge = hasLargeText(context);
-    final button = PillButton(
-      action,
-      label: actionLabel,
-      isNarrow: !isLarge,
-      isDone: isDone,
-      onPressed: onAction,
-    );
+    // Words where there is a whole line for them, and else a tick.
+    final button = isLarge
+        ? PillButton(
+            action,
+            label: actionLabel,
+            isDone: isDone,
+            onPressed: onAction,
+          )
+        : TickButton(
+            label: actionLabel ?? action,
+            isDone: isDone,
+            onPressed: onAction,
+          );
     final words = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,7 +287,7 @@ class ComingUpTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(Radii.card),
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(13, 5, 11, 5),
+          padding: const EdgeInsetsDirectional.fromSTEB(13, 5, 8, 5),
           child: Row(
             children: [
               IconTile(icon, tint: tint),
@@ -290,17 +296,12 @@ class ComingUpTile extends StatelessWidget {
               const SizedBox(width: 8),
               ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: MediaQuery.widthOf(context) * 0.26,
+                  maxWidth: MediaQuery.widthOf(context) * 0.36,
                 ),
                 child: FittedBox(fit: BoxFit.scaleDown, child: money),
               ),
-              const SizedBox(width: 10),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.widthOf(context) * 0.27,
-                ),
-                child: button,
-              ),
+              const SizedBox(width: 6),
+              button,
             ],
           ),
         ),

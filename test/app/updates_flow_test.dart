@@ -481,10 +481,9 @@ void main() {
       phone.installCode = 'blocked';
       await tap(tester, 'Update now');
       await tap(tester, 'Try again');
-      expect(
-        find.textContaining('did not install it').hitTestable(),
-        findsOneWidget,
-      );
+      // As large as this it does not fit on the screen, but it begins there.
+      final problem = find.textContaining('did not install it');
+      expect(tester.getTopLeft(problem).dy, inInclusiveRange(60, 480));
     });
 
     testWidgets('offers a backup first when the last one is old', (
@@ -545,8 +544,7 @@ void main() {
   group('the settings', () {
     Future<void> openSettings(WidgetTester tester) async {
       await open(tester);
-      await tester.tap(find.byTooltip('Settings'));
-      await tester.pumpAndSettle();
+      await openMore(tester);
     }
 
     testWidgets('show the version or that there is a new one', (tester) async {

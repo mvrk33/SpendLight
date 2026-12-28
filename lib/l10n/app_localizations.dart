@@ -1280,6 +1280,18 @@ abstract class Texts {
   /// **'Overspent last month'**
   String get lineCarryOver;
 
+  /// No description provided for @salaryIsComing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get salaryIsComing;
+
+  /// No description provided for @salaryIsLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get salaryIsLate;
+
   /// No description provided for @salaryStatus.
   ///
   /// In en, this message translates to:
@@ -6608,6 +6620,24 @@ abstract class Texts {
   /// **'I have a backup file'**
   String get haveBackupFile;
 
+  /// No description provided for @safeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get safeNone;
+
+  /// No description provided for @safeLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be reminded once, in a week.'**
+  String get safeLater;
+
+  /// No description provided for @goalGiveMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Give more'**
+  String get goalGiveMore;
+
   /// No description provided for @safeTitle.
   ///
   /// In en, this message translates to:
@@ -6722,10 +6752,16 @@ abstract class Texts {
   /// **'At the bottom'**
   String get tabsShown;
 
+  /// No description provided for @tabMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tabMore;
+
   /// No description provided for @tabsRoom.
   ///
   /// In en, this message translates to:
-  /// **'Month and up to three more'**
+  /// **'Month, More, and up to two between them'**
   String get tabsRoom;
 
   /// No description provided for @tabsMonthHint.
@@ -6761,13 +6797,13 @@ abstract class Texts {
   /// No description provided for @tabsOthersHint.
   ///
   /// In en, this message translates to:
-  /// **'You can still open these from Settings.'**
+  /// **'You can still open these from More.'**
   String get tabsOthersHint;
 
   /// No description provided for @tabsFull.
   ///
   /// In en, this message translates to:
-  /// **'Three fit beside Month. Take one out to add another. You can always open these from Settings.'**
+  /// **'Two fit between Month and More. Take one out to add another. You can always open these from More.'**
   String get tabsFull;
 
   /// No description provided for @layoutUsual.
@@ -7039,30 +7075,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Privacy and data'**
   String get settingsPrivacy;
-
-  /// No description provided for @settingsBills.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Add your first} other{{count} this month}}'**
-  String settingsBills(int count);
-
-  /// No description provided for @settingsActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'Find anything'**
-  String get settingsActivity;
-
-  /// No description provided for @settingsPlan.
-  ///
-  /// In en, this message translates to:
-  /// **'Goals and limits'**
-  String get settingsPlan;
-
-  /// No description provided for @settingsInsights.
-  ///
-  /// In en, this message translates to:
-  /// **'Where it went'**
-  String get settingsInsights;
 
   /// No description provided for @look.
   ///

@@ -1,8 +1,6 @@
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/domain/calendar.dart';
@@ -20,6 +18,8 @@ import 'package:spendlight/ui/money_text.dart';
 import 'package:spendlight/ui/palette.dart';
 import 'package:spendlight/ui/text_styles.dart';
 import 'package:spendlight/ui/theme.dart';
+
+import '../../tool/preview/stage.dart' show loadFonts;
 
 final _calendar = MonthCalendar(const StartDay(1));
 final _april = _calendar.withId('2027-04');
@@ -145,12 +145,7 @@ Future<void> _expectAccessible(WidgetTester tester) async {
 
 void main() {
   // How many bars fit depends on how wide the real figures are.
-  setUpAll(() async {
-    final font = File('assets/fonts/AnekLatin.ttf').readAsBytes();
-    await (FontLoader(
-      fontName,
-    )..addFont(font.then(ByteData.sublistView))).load();
-  });
+  setUpAll(loadFonts);
 
   group('the picture of a goal', () {
     test('follows its type', () {

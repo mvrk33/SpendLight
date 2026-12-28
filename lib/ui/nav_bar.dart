@@ -17,11 +17,11 @@ typedef NavTab = ({AppIcon icon, String name});
 double roomBelow(BuildContext context) =>
     math.max(24, MediaQuery.paddingOf(context).bottom);
 
-/// The tabs over the full width, with Add standing out in their middle. Add is an
-/// action, not a place, so it is not a tab.
+/// The tabs on a card of their own above the lower edge, each with a picture,
+/// and Add in their middle. Add is an action, not a place, so it is not a tab.
 ///
-/// Belongs in a [Scaffold] with `extendBody`, because the pages scroll beneath
-/// Add.
+/// Belongs in a [Scaffold] with `extendBody`, because the pages scroll on beneath
+/// it.
 class NavBar extends StatelessWidget {
   const NavBar({
     required this.tabs,
@@ -32,119 +32,78 @@ class NavBar extends StatelessWidget {
     super.key,
   });
 
-  /// One to four. A single one needs no bar, so only Add is shown then.
+  /// Two to four.
   final List<NavTab> tabs;
   final int selected;
   final ValueChanged<int> onSelected;
   final VoidCallback onAdd;
   final bool isLeftHanded;
 
-  static const _height = 66.0;
-  static const _add = 60.0;
+  static const _height = 76.0;
+  static const _add = 58.0;
 
-  /// How far Add stands out above the bar.
-  static const _rise = 22.0;
+  /// A phone on its side has little height to give away.
+  static bool _isLow(BuildContext context) =>
+      MediaQuery.sizeOf(context).height < 480;
 
   /// On a tablet the tabs would otherwise lie far apart.
-  static const _widest = 480.0;
+  static const _widest = 460.0;
 
   @override
   Widget build(BuildContext context) {
+    final palette = Palette.of(context);
     final edge = MediaQuery.paddingOf(context).bottom;
-    final add = _AddButton(onPressed: onAdd);
-    if (tabs.length < 2) {
-      return SafeArea(
-        top: false,
-        child: Align(
-          alignment: isLeftHanded
-              ? Alignment.bottomLeft
-              : Alignment.bottomRight,
-          heightFactor: 1,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
-            child: add,
-          ),
-        ),
-      );
-    }
+    final isLow = _isLow(context);
     // In the middle, or under the left thumb.
     final before = isLeftHanded ? 0 : (tabs.length + 1) ~/ 2;
     return Stack(
       children: [
+        // What scrolls beneath the bar fades out, and is not cut off.
         Positioned.fill(
-          top: _rise,
-          child: DecoratedBox(decoration: Palette.of(context).barBox),
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  // Only below the upper edge of the bar, or half a line above
+                  // it would be too faint to read.
+                  stops: const [0.3, 0.8],
+                  colors: [
+                    palette.background.withValues(alpha: 0),
+                    palette.background,
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
         SafeArea(
           top: false,
           bottom: false,
           child: Padding(
-            padding: EdgeInsets.only(bottom: edge),
+            padding: EdgeInsets.fromLTRB(
+              14,
+              isLow ? 4 : 10,
+              14,
+              math.max(edge, isLow ? 6 : 12),
+            ),
             child: Center(
               heightFactor: 1,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: _widest),
-                child: LayoutBuilder(
-                  builder: (context, size) {
-                    final scale = _nameScale(
-                      context,
-                      size.maxWidth - _add - 16,
-                    );
-                    Widget part(int from, int to) => Expanded(
-                      flex: to - from,
-                      child: Row(
-                        children: [
-                          for (var i = from; i < to; i++)
-                            Expanded(
-                              child: _Tab(
-                                tab: tabs[i],
-                                place: MaterialLocalizations.of(context)
-                                    .tabLabel(
-                                      tabIndex: i + 1,
-                                      tabCount: tabs.length,
-                                    ),
-                                isSelected: i == selected,
-                                nameScale: scale,
-                                onTap: () => onSelected(i),
-                              ),
-                            ),
-                        ],
+                child: DecoratedBox(
+                  decoration: palette.barBox,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: SizedBox(
+                      height: isLow ? 58 : _height,
+                      child: LayoutBuilder(
+                        builder: (context, size) =>
+                            _content(context, size.maxWidth, before),
                       ),
-                    );
-                    const gap = _add + 16;
-                    return SizedBox(
-                      height: _height + _rise,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Material(
-                            type: MaterialType.transparency,
-                            child: Semantics(
-                              role: SemanticsRole.tabBar,
-                              explicitChildNodes: true,
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (before > 0) part(0, before),
-                                  const SizedBox(width: gap),
-                                  if (before < tabs.length)
-                                    part(before, tabs.length),
-                                ],
-                              ),
-                            ),
-                          ),
-                          // Not one of the tabs, also for a screen reader.
-                          PositionedDirectional(
-                            top: 0,
-                            start:
-                                (size.maxWidth - gap) * before / tabs.length +
-                                8,
-                            child: add,
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -154,15 +113,60 @@ class NavBar extends StatelessWidget {
     );
   }
 
+  Widget _content(BuildContext context, double width, int before) {
+    final isLow = _isLow(context);
+    final size = isLow ? 48.0 : _add;
+    final gap = size + 12;
+    final scale = _nameScale(context, width - gap);
+    final places = MaterialLocalizations.of(context);
+    Widget tab(int i) => Expanded(
+      child: _Tab(
+        tab: tabs[i],
+        place: places.tabLabel(tabIndex: i + 1, tabCount: tabs.length),
+        isSelected: i == selected,
+        nameScale: scale,
+        onTap: () => onSelected(i),
+      ),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Material(
+          type: MaterialType.transparency,
+          child: Semantics(
+            role: SemanticsRole.tabBar,
+            explicitChildNodes: true,
+            child: Row(
+              children: [
+                for (var i = 0; i < before; i++) tab(i),
+                SizedBox(width: gap),
+                for (var i = before; i < tabs.length; i++) tab(i),
+              ],
+            ),
+          ),
+        ),
+        // Not one of the tabs, also for a screen reader.
+        PositionedDirectional(
+          top: ((isLow ? 58 : _height) - size) / 2,
+          start: (width - gap) * before / tabs.length + (gap - size) / 2,
+          child: _AddButton(size: size, onPressed: onAdd),
+        ),
+      ],
+    );
+  }
+
   /// The bar keeps its height, so names grow to about one and a half times at
   /// most.
   double _wantedScale(BuildContext context) =>
-      (MediaQuery.textScalerOf(context).scale(13) / 13).clamp(0.8, 1.46);
+      (MediaQuery.textScalerOf(context).scale(13) / 13).clamp(
+        0.8,
+        _isLow(context) ? 1.2 : 1.46,
+      );
 
   /// How large the names can be so that the longest one fits its tab. All get
   /// the same size.
   double _nameScale(BuildContext context, double width) {
-    final room = width / tabs.length - 10;
+    final room = width / tabs.length - 6;
     final style = TextStyles.of(context).tabChosen.merge(
       MediaQuery.boldTextOf(context)
           ? const TextStyle(fontWeight: FontWeight.bold)
@@ -207,21 +211,23 @@ class _Tab extends StatelessWidget {
         role: SemanticsRole.tab,
         selected: isSelected,
         child: Padding(
-          padding: const EdgeInsets.only(top: NavBar._rise),
-          child: SizedBox(
-            height: NavBar._height,
+          padding: EdgeInsets.symmetric(
+            horizontal: 1,
+            vertical: NavBar._isLow(context) ? 3 : 6,
+          ),
+          child: Material(
+            color: isSelected
+                ? Palette.of(context).tonal
+                : Palette.of(context).tonal.withValues(alpha: 0),
+            borderRadius: BorderRadius.circular(22),
+            clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: onTap,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 1,
                 children: [
-                  LineIcon(
-                    tab.icon,
-                    size: 24,
-                    color: style.color,
-                    isSolid: isSelected,
-                  ),
+                  IconPicture(tab.icon, size: NavBar._isLow(context) ? 24 : 30),
                   Text(
                     tab.name,
                     semanticsLabel: '${tab.name}\n$place',
@@ -243,21 +249,22 @@ class _Tab extends StatelessWidget {
 }
 
 class _AddButton extends StatelessWidget {
-  const _AddButton({required this.onPressed});
+  const _AddButton({required this.size, required this.onPressed});
 
+  final double size;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) => IconButton.filled(
     onPressed: onPressed,
     style: ButtonStyle(
-      fixedSize: const WidgetStatePropertyAll(Size.square(NavBar._add)),
+      fixedSize: WidgetStatePropertyAll(Size.square(size)),
       padding: const WidgetStatePropertyAll(EdgeInsets.zero),
       shadowColor: WidgetStatePropertyAll(Palette.of(context).accent),
       elevation: const WidgetStatePropertyAll(8),
       shape: const WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(22)),
+          borderRadius: BorderRadius.all(Radius.circular(21)),
         ),
       ),
       // Otherwise the colour of icons on a page wins over that of the button.

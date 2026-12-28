@@ -14,6 +14,7 @@ import 'package:spendlight/features/entry/category_grid.dart';
 import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/features/entry/hint_row.dart';
 import 'package:spendlight/ui/beam.dart';
+import 'package:spendlight/ui/buttons.dart';
 import 'package:spendlight/ui/keypad.dart';
 import 'package:spendlight/ui/nav_bar.dart';
 
@@ -101,6 +102,7 @@ void main() {
   }
 
   Future<void> type(WidgetTester tester, String keys) async {
+    await showKeys(tester);
     for (final key in keys.split('')) {
       await tester.tap(
         find.descendant(of: find.byType(Keypad), matching: find.text(key)),
@@ -118,6 +120,9 @@ void main() {
 
   Finder category(String name) =>
       find.descendant(of: find.byType(CategoryGrid), matching: find.text(name));
+
+  /// In place of Save, as long as an amount has no category.
+  final chooseButton = find.widgetWithText(MainButton, 'Choose a category');
 
   group('the amount', () {
     testWidgets('says at once what it leaves, and saves nothing', (
@@ -254,14 +259,14 @@ void main() {
         findsNothing,
       );
       await type(tester, '180');
-      await tester.tap(category('Transport'));
-      await tester.pumpAndSettle();
+      await saveAs(tester, 'Transport');
       expect((await entries()).single.amount, 180);
     });
   });
 
   group('usual expenses', () {
     testWidgets('are saved with one tap, once', (tester) async {
+      await saveWithOneTap(db);
       await chai();
       await open(tester);
       await add(tester);
@@ -282,6 +287,7 @@ void main() {
     });
 
     testWidgets('ignore a tap right after opening', (tester) async {
+      await saveWithOneTap(db);
       await chai();
       await open(tester);
       await tester.tap(find.byTooltip('Add expense'));
@@ -295,7 +301,6 @@ void main() {
     });
 
     testWidgets('only fill in where a button saves', (tester) async {
-      await settings.changeQuickEntry((now) => now.change(hasSaveButton: true));
       await chai();
       await open(tester);
       await add(tester);
@@ -323,7 +328,7 @@ void main() {
       await tester.tap(find.text('Hide this one'));
       await rest(tester);
       expect(chip('Chai ₹20'), findsNothing);
-      expect(find.text('Type an amount, then tap a category'), findsOneWidget);
+      expect(chip('Choose a category'), findsOneWidget);
     });
 
     testWidgets('are turned off in the row, which has the Undo', (
@@ -379,6 +384,8 @@ void main() {
       expect(find.text('Petrol was Transport the last 2 times'), findsOne);
       await tester.tap(chip('Transport'));
       await tester.pumpAndSettle();
+      await tester.tap(here('Save'));
+      await tester.pumpAndSettle();
       final added = (await entries()).where((e) => e.day == testToday).single;
       expect((added.amount, added.note), (18000, 'Petrol'));
       expect(added.categoryId, 'builtin-transport');
@@ -387,6 +394,8 @@ void main() {
     testWidgets('a suggestion that has just come ignores the tap', (
       tester,
     ) async {
+      // Where such a tap would save.
+      await saveWithOneTap(db);
       await petrol();
       await open(tester);
       await add(tester);
@@ -458,8 +467,7 @@ void main() {
     await open(tester);
     await add(tester);
     await type(tester, '450');
-    await tester.tap(category('Groceries'));
-    await tester.pumpAndSettle();
+    await saveAs(tester, 'Groceries');
     expect(await entries(), hasLength(2));
     expect(find.textContaining('₹450 for Groceries saved. '), findsOneWidget);
     // Both answers can be reached.
@@ -541,8 +549,7 @@ void main() {
     await tester.pumpAndSettle();
     await reachAndTap(tester, find.text('Save'));
     expect(here('₹50'), findsOneWidget);
-    await tester.tap(category('Tuition'));
-    await tester.pumpAndSettle();
+    await saveAs(tester, 'Tuition');
     expect((await entries()).single.amount, 5000);
   });
 
@@ -550,8 +557,7 @@ void main() {
     await open(tester);
     await add(tester);
     await type(tester, '9000');
-    await tester.tap(category('Card bill'));
-    await tester.pumpAndSettle();
+    await saveAs(tester, 'Card bill');
     expect(find.text('Adds ₹9,000'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), '7,500');
     await tester.pumpAndSettle();
@@ -648,11 +654,11 @@ void main() {
       await open(tester, size: size * 2.625, textScale: textScale);
     }
 
-    void expectAllInSight(WidgetTester tester) {
-      final keys = tester.getRect(find.byType(Keypad));
+    void expectAllInSight(WidgetTester tester, {Finder? above}) {
+      final end = tester.getRect(above ?? find.byType(Keypad));
       for (final name in ['Groceries', 'Gifts', 'Loans', 'Card bill', 'New']) {
         expect(category(name).hitTestable(), findsOneWidget, reason: name);
-        expect(tester.getRect(category(name)).bottom, lessThan(keys.top));
+        expect(tester.getRect(category(name)).bottom, lessThan(end.top));
       }
       final page = tester.state<ScrollableState>(
         find.descendant(
@@ -666,25 +672,40 @@ void main() {
     }
 
     for (final size in const [Size(360, 800), Size(390, 844), Size(412, 915)]) {
-      testWidgets('on ${size.width} x ${size.height}', (tester) async {
-        final id = await spend(9000, note: 'Coffee', category: 'loans');
+      final name = 'on ${size.width} x ${size.height}';
+
+      testWidgets('$name, five side by side and one tap saves', (tester) async {
+        await saveWithOneTap(db);
+        await SettingsStore(db)
+            .changeQuickEntry((now) => now.change(columns: 5));
         await openOn(tester, size);
         await add(tester);
         expectAllInSight(tester);
-        await tester.tap(find.byTooltip('Close'));
-        await tester.pumpAndSettle();
-        // Also above a button, or the chosen one could be out of sight.
-        await settings.changeQuickEntry(
-          (now) => now.change(hasSaveButton: true),
-        );
+      });
+
+      testWidgets('$name, once the keys make room', (tester) async {
+        await openOn(tester, size);
         await add(tester);
-        expectAllInSight(tester);
-        await tester.tap(find.byTooltip('Close'));
+        await type(tester, '50');
+        await tester.tap(chooseButton);
         await tester.pumpAndSettle();
+        expectAllInSight(
+          tester,
+          above: find.widgetWithText(MainButton, 'Save'),
+        );
+      });
+
+      testWidgets('$name, for an expense that exists', (tester) async {
+        final id = await spend(9000, note: 'Coffee', category: 'loans');
+        await openOn(tester, size);
         GoRouter.of(tester.element(find.byType(NavBar))).go('/entry/$id');
         await tester.pumpAndSettle();
         expect(find.text('Edit expense'), findsOneWidget);
-        expectAllInSight(tester);
+        // Or the chosen one could be out of sight.
+        expectAllInSight(
+          tester,
+          above: find.widgetWithText(MainButton, 'Save'),
+        );
       });
     }
 
@@ -693,10 +714,29 @@ void main() {
       await add(tester);
       await type(tester, '50');
       await rest(tester);
-      await tester.tap(category('Groceries'));
-      await tester.pumpAndSettle();
+      await saveAs(tester, 'Groceries');
       expect((await entries()).single.amount, 5000);
     });
+  });
+
+  testWidgets('the keys go for the categories, and come back', (tester) async {
+    await open(tester);
+    await add(tester);
+    expect(chooseButton, findsNothing);
+    await type(tester, '180');
+    await tester.tap(chooseButton);
+    await tester.pumpAndSettle();
+    expect(find.byType(Keypad).hitTestable(), findsNothing);
+    expect(await entries(), isEmpty);
+    // A tap on the amount goes on with it.
+    await tester.tap(here('₹180'));
+    await tester.pumpAndSettle();
+    await type(tester, '5');
+    expect(here('₹1,805'), findsOneWidget);
+    await tester.tap(chooseButton);
+    await tester.pumpAndSettle();
+    await saveAs(tester, 'Gifts');
+    expect((await entries()).single.amount, 180500);
   });
 
   testWidgets('a thumb that slips on a key closes nothing', (tester) async {
@@ -768,7 +808,6 @@ void main() {
 
   testWidgets('a screen reader hears what can be chosen', (tester) async {
     final handle = tester.ensureSemantics();
-    await settings.changeQuickEntry((now) => now.change(hasSaveButton: true));
     await open(tester);
     await add(tester);
     await tester.tap(category('Fun'));

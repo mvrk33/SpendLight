@@ -29,6 +29,8 @@ class EntryLayout extends StatelessWidget {
     this.actions = const [],
     this.message,
     this.button,
+    this.isKeypadFolded = false,
+    this.onScroll,
     super.key,
   });
 
@@ -50,6 +52,13 @@ class EntryLayout extends StatelessWidget {
   final Widget? message;
   final Widget? button;
 
+  /// Makes room for all categories once the amount is there. Never where the
+  /// keypad stands beside them.
+  final bool isKeypadFolded;
+
+  /// Somebody looks for what is further down.
+  final VoidCallback? onScroll;
+
   /// Whether the smaller parts of the design are needed for all categories to
   /// show above the keypad.
   static bool isCompact(BuildContext context, {required bool hasButton}) =>
@@ -59,15 +68,14 @@ class EntryLayout extends StatelessWidget {
   static bool hasSmallAmount(BuildContext context, {required bool hasButton}) =>
       isBeside(context) ||
       // The keys are lower above a button.
-      _room(context, hasButton: hasButton) < (hasButton ? 720 : 752);
+      _room(context, hasButton: hasButton) < (hasButton ? 860 : 820);
 
   /// What is there for the usual parts. Large text needs more for the same.
   static double _room(BuildContext context, {required bool hasButton}) =>
       _height(context) - (hasButton ? 64 : 0) - 120 * (_scale(context) - 1);
 
   /// A button takes the room of a row of keys.
-  static bool hasLowKeys(BuildContext context, bool hasButton) =>
-      hasButton && isCompact(context, hasButton: true);
+  static bool hasLowKeys(BuildContext context, bool hasButton) => hasButton;
 
   /// Whether one line below the bar has to do, so that the names of the first
   /// categories are in sight.
@@ -119,10 +127,12 @@ class EntryLayout extends StatelessWidget {
     builder: (context, size) {
       final scale = _scale(context);
       final isSmall = hasSmallAmount(context, hasButton: button != null);
-      final keys = math.max(
-        _keypadHeight(context) - MediaQuery.viewInsetsOf(context).bottom,
-        0,
-      );
+      final keys = isKeypadFolded
+          ? 0.0
+          : math.max(
+              _keypadHeight(context) - MediaQuery.viewInsetsOf(context).bottom,
+              0.0,
+            );
       final below = keys + (button == null ? 0 : 52 + 12);
       final top =
           48 * scale.clamp(1, 1.5) +
@@ -144,11 +154,18 @@ class EntryLayout extends StatelessWidget {
               child: Material(
                 type: MaterialType.transparency,
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                  // Without the keys all stays up at the amount.
+                  mainAxisSize: isKeypadFolded
+                      ? MainAxisSize.max
+                      : MainAxisSize.min,
                   children: [
                     Flexible(
-                      child: FadingEnd(
-                        child: SingleChildScrollView(child: _narrow(fields)),
+                      fit: isKeypadFolded ? FlexFit.tight : FlexFit.loose,
+                      child: _Scrolled(
+                        onScroll: onScroll,
+                        child: FadingEnd(
+                          child: SingleChildScrollView(child: _narrow(fields)),
+                        ),
                       ),
                     ),
                     _footer(context),
@@ -167,22 +184,25 @@ class EntryLayout extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: Alignment.bottomCenter,
-              child: FadingEnd(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      _head,
-                      const SizedBox(height: 8),
-                      Material(
-                        type: MaterialType.transparency,
-                        child: Column(
-                          children: [
-                            _narrow(fields),
-                            if (isTiny) _footer(context),
-                          ],
+              child: _Scrolled(
+                onScroll: onScroll,
+                child: FadingEnd(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        _head,
+                        const SizedBox(height: 8),
+                        Material(
+                          type: MaterialType.transparency,
+                          child: Column(
+                            children: [
+                              _narrow(fields),
+                              if (isTiny) _footer(context),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -306,7 +326,19 @@ class EntryLayout extends StatelessWidget {
     Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _keypad(context, MediaQuery.viewInsetsOf(context).bottom),
+        TweenAnimationBuilder(
+          tween: Tween<double>(
+            end: isKeypadFolded ? _keypadHeight(context) : 0,
+          ),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          builder: (context, folded, _) => _keypad(
+            context,
+            math.max(folded, MediaQuery.viewInsetsOf(context).bottom),
+          ),
+        ),
         _message(context),
         SizedBox(
           height: _end(
@@ -358,6 +390,27 @@ class EntryLayout extends StatelessWidget {
       Keypad.heightIn(context, isLow: hasLowKeys(context, button != null)) +
       _above(context) +
       21;
+}
+
+/// Tells when somebody looks for what is further down.
+class _Scrolled extends StatelessWidget {
+  const _Scrolled({required this.onScroll, required this.child});
+
+  final VoidCallback? onScroll;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<UserScrollNotification>(
+        onNotification: (moved) {
+          if (moved.metrics.axis == Axis.vertical &&
+              moved.direction == ScrollDirection.reverse) {
+            onScroll?.call();
+          }
+          return false;
+        },
+        child: child,
+      );
 }
 
 enum _Part { title, head, sheet }

@@ -796,6 +796,12 @@ class TextsEn extends Texts {
   String get lineCarryOver => 'Overspent last month';
 
   @override
+  String get salaryIsComing => 'Not yet';
+
+  @override
+  String get salaryIsLate => 'Late';
+
+  @override
   String get salaryStatus => 'Has your salary arrived?';
 
   @override
@@ -4233,6 +4239,15 @@ class TextsEn extends Texts {
   String get haveBackupFile => 'I have a backup file';
 
   @override
+  String get safeNone => 'No backup yet';
+
+  @override
+  String get safeLater => 'You will be reminded once, in a week.';
+
+  @override
+  String get goalGiveMore => 'Give more';
+
+  @override
   String get safeTitle => 'Keep your data safe';
 
   @override
@@ -4298,7 +4313,10 @@ class TextsEn extends Texts {
   String get tabsShown => 'At the bottom';
 
   @override
-  String get tabsRoom => 'Month and up to three more';
+  String get tabMore => 'More';
+
+  @override
+  String get tabsRoom => 'Month, More, and up to two between them';
 
   @override
   String get tabsMonthHint => 'Always comes first';
@@ -4320,11 +4338,11 @@ class TextsEn extends Texts {
   String get tabsOthers => 'Not at the bottom';
 
   @override
-  String get tabsOthersHint => 'You can still open these from Settings.';
+  String get tabsOthersHint => 'You can still open these from More.';
 
   @override
   String get tabsFull =>
-      'Three fit beside Month. Take one out to add another. You can always open these from Settings.';
+      'Two fit between Month and More. Take one out to add another. You can always open these from More.';
 
   @override
   String get layoutUsual => 'Back to the usual layout';
@@ -4483,26 +4501,6 @@ class TextsEn extends Texts {
 
   @override
   String get settingsPrivacy => 'Privacy and data';
-
-  @override
-  String settingsBills(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count this month',
-      zero: 'Add your first',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get settingsActivity => 'Find anything';
-
-  @override
-  String get settingsPlan => 'Goals and limits';
-
-  @override
-  String get settingsInsights => 'Where it went';
 
   @override
   String get look => 'Theme and colours';

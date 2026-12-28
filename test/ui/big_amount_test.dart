@@ -42,7 +42,7 @@ void main() {
     tester,
   ) async {
     await show(tester, BigAmount(2341050, format: rupees));
-    expect(pieces(tester), [('₹', 33.6), ('23,410', 42), ('.50', 22.7)]);
+    expect(pieces(tester), [('₹', 30.9), ('23,410', 38.6), ('.50', 20.9)]);
     expect(find.bySemanticsLabel('₹23,410.50'), findsOneWidget);
 
     await show(tester, BigAmount(-50000, format: rupees));

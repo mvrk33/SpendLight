@@ -184,13 +184,13 @@ void main() {
       );
     }
 
-    SheetPage usual() => SheetPage(
+    SheetPage usual({int lines = 20}) => SheetPage(
       child: SheetBody(
         title: 'Money for goals each month',
         button: FilledButton(onPressed: () {}, child: const Text('Save')),
         children: [
           const TextField(decoration: InputDecoration(labelText: 'Amount')),
-          for (var i = 0; i < 20; i++) Text('Line $i'),
+          for (var i = 0; i < lines; i++) Text('Line $i'),
         ],
       ),
     );
@@ -298,7 +298,9 @@ void main() {
         for (final (width, scale) in [(390.0, 1.0), (320.0, 2.0)]) {
           await show(
             tester,
-            withSheet(usual()),
+            // With more, one ends right above the button, whose colours would
+            // then be taken for those of the text.
+            withSheet(usual(lines: 3)),
             width: width,
             textScale: scale,
             isDark: isDark,

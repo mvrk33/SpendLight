@@ -879,6 +879,16 @@ const _pictures = {
   AppIcon.contrast,
   AppIcon.file,
   AppIcon.cloud,
+  AppIcon.bars,
+  AppIcon.globe,
+  AppIcon.sliders,
+  AppIcon.info,
+  AppIcon.trash,
+  AppIcon.download,
+  AppIcon.eyeOff,
+  AppIcon.pencil,
+  AppIcon.table,
+  AppIcon.eye,
 };
 
 /// A picture of what [icon] stands for, or the icon where there is none.
@@ -902,6 +912,9 @@ class IconPicture extends StatelessWidget {
           child: LineIcon(icon, size: size * 0.78),
         );
 }
+
+/// Whether [IconPicture] has one for [icon].
+bool hasPicture(AppIcon icon) => _pictures.contains(icon);
 
 /// A picture on a soft tile, for the start of a row.
 class IconTile extends StatelessWidget {

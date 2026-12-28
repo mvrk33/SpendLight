@@ -794,6 +794,12 @@ class TextsBn extends Texts {
   String get lineCarryOver => 'গত মাসে বেশি খরচ';
 
   @override
+  String get salaryIsComing => 'এখনও না';
+
+  @override
+  String get salaryIsLate => 'দেরি';
+
+  @override
   String get salaryStatus => 'আপনার মাইনে এসেছে?';
 
   @override
@@ -4228,6 +4234,15 @@ class TextsBn extends Texts {
   String get haveBackupFile => 'আমার ব্যাকআপ ফাইল আছে';
 
   @override
+  String get safeNone => 'এখনও কোনো ব্যাকআপ নেই';
+
+  @override
+  String get safeLater => 'এক সপ্তাহ পরে একবার মনে করানো হবে।';
+
+  @override
+  String get goalGiveMore => 'আরও দিন';
+
+  @override
   String get safeTitle => 'আপনার ডেটা নিরাপদে রাখুন';
 
   @override
@@ -4293,7 +4308,10 @@ class TextsBn extends Texts {
   String get tabsShown => 'নিচে দেখা যাবে';
 
   @override
-  String get tabsRoom => 'মাস, আর সঙ্গে আরও তিনটি পর্যন্ত';
+  String get tabMore => 'আরও';
+
+  @override
+  String get tabsRoom => 'মাস, আরও, আর মাঝে দুটি পর্যন্ত';
 
   @override
   String get tabsMonthHint => 'সব সময় প্রথমে থাকে';
@@ -4315,11 +4333,11 @@ class TextsBn extends Texts {
   String get tabsOthers => 'নিচে নেই';
 
   @override
-  String get tabsOthersHint => 'এগুলো তবু সেটিংস থেকে খুলতে পারবেন।';
+  String get tabsOthersHint => 'এগুলো তবু “আরও” থেকে খুলতে পারবেন।';
 
   @override
   String get tabsFull =>
-      '“মাস”-এর পাশে তিনটি ধরে। আরেকটি যোগ করতে একটি বাদ দিন। সেটিংস থেকে সব সময়ই এগুলো খুলতে পারবেন।';
+      '“মাস” আর “আরও”-এর মাঝে দুটি ধরে। আরেকটি যোগ করতে একটি বাদ দিন। “আরও” থেকে সব সময়ই এগুলো খুলতে পারবেন।';
 
   @override
   String get layoutUsual => 'সাধারণ লেআউটে ফিরুন';
@@ -4477,26 +4495,6 @@ class TextsBn extends Texts {
 
   @override
   String get settingsPrivacy => 'প্রাইভেসি ও ডেটা';
-
-  @override
-  String settingsBills(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'এই মাসে $countটি',
-      zero: 'প্রথম বিলটি যোগ করুন',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get settingsActivity => 'যেকোনো কিছু খুঁজুন';
-
-  @override
-  String get settingsPlan => 'লক্ষ্য ও লিমিট';
-
-  @override
-  String get settingsInsights => 'টাকা কোথায় গেল';
 
   @override
   String get look => 'থিম ও রং';

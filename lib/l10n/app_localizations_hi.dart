@@ -802,6 +802,12 @@ class TextsHi extends Texts {
   String get lineCarryOver => 'पिछले महीने ज़्यादा खर्च हुए';
 
   @override
+  String get salaryIsComing => 'अभी नहीं';
+
+  @override
+  String get salaryIsLate => 'देर है';
+
+  @override
   String get salaryStatus => 'क्या आपकी सैलरी आ गई?';
 
   @override
@@ -4265,6 +4271,15 @@ class TextsHi extends Texts {
   String get haveBackupFile => 'मेरे पास बैकअप फ़ाइल है';
 
   @override
+  String get safeNone => 'अभी कोई बैकअप नहीं है';
+
+  @override
+  String get safeLater => 'एक हफ़्ते में एक बार याद दिलाया जाएगा।';
+
+  @override
+  String get goalGiveMore => 'ज़्यादा दें';
+
+  @override
   String get safeTitle => 'अपना डेटा सुरक्षित रखें';
 
   @override
@@ -4330,7 +4345,10 @@ class TextsHi extends Texts {
   String get tabsShown => 'सबसे नीचे';
 
   @override
-  String get tabsRoom => 'महीना और उसके साथ तीन तक';
+  String get tabMore => 'और';
+
+  @override
+  String get tabsRoom => 'महीना, और, और उनके बीच दो तक';
 
   @override
   String get tabsMonthHint => 'हमेशा सबसे पहले';
@@ -4352,11 +4370,11 @@ class TextsHi extends Texts {
   String get tabsOthers => 'बाकी पेज';
 
   @override
-  String get tabsOthersHint => 'इन्हें आप सेटिंग से कभी भी खोल सकते हैं।';
+  String get tabsOthersHint => 'इन्हें आप “और” से कभी भी खोल सकते हैं।';
 
   @override
   String get tabsFull =>
-      'महीने के साथ तीन ही आते हैं। दूसरा जोड़ने के लिए एक हटाएँ। इन्हें आप सेटिंग से कभी भी खोल सकते हैं।';
+      'महीना और “और” के बीच दो ही आते हैं। दूसरा जोड़ने के लिए एक हटाएँ। इन्हें आप “और” से कभी भी खोल सकते हैं।';
 
   @override
   String get layoutUsual => 'सामान्य लेआउट पर लौटें';
@@ -4516,26 +4534,6 @@ class TextsHi extends Texts {
 
   @override
   String get settingsPrivacy => 'प्राइवेसी और डेटा';
-
-  @override
-  String settingsBills(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'इस महीने $count',
-      zero: 'पहला बिल जोड़ें',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get settingsActivity => 'कुछ भी खोजें';
-
-  @override
-  String get settingsPlan => 'लक्ष्य और लिमिट';
-
-  @override
-  String get settingsInsights => 'पैसे कहाँ गए';
 
   @override
   String get look => 'थीम और रंग';

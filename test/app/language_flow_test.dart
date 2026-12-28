@@ -64,8 +64,7 @@ void main() {
     await LedgerStore(db)
         .setSalary(6000000, period: april, onlyThisMonth: false);
     await open(tester);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await tapText(tester, 'Language');
     // In its own letters, whatever the page speaks.
     await tapText(tester, 'हिन्दी');
@@ -84,15 +83,13 @@ void main() {
       find.ancestor(of: find.text('भाषा'), matching: find.byType(SettingRow)),
     );
     expect(row.value, 'हिन्दी');
-    await tester.tap(find.byTooltip('पीछे'));
-    await tester.pumpAndSettle();
-    expect(find.text('अप्रैल 2027'), findsOneWidget);
+    await openMonth(tester);
+    expect(find.text('अप्रैल'), findsOneWidget);
     // The money is written as before.
     expect(findLeft('₹60,000'), findsOneWidget);
 
     // And the way back.
-    await tester.tap(find.byTooltip('सेटिंग'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await tapText(tester, 'भाषा');
     await tapText(tester, 'English');
     expect(language.chosen, 'en');
@@ -107,10 +104,9 @@ void main() {
       locale: const Locale('hi', 'IN'),
       phoneLocales: const [Locale('hi', 'IN'), Locale('en', 'IN')],
     );
-    expect(find.text('April 2027'), findsOneWidget);
+    expect(find.text('April'), findsOneWidget);
     expect(find.text('Plan'), findsOneWidget);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await tester.scrollUntilVisible(find.text('Language'), 100);
     final row = tester.widget<SettingRow>(
       find.ancestor(
@@ -153,7 +149,7 @@ void main() {
     await typePin(tester, '111111');
     expect(find.textContaining('PIN गलत है। 4 कोशिशें बाकी'), findsOneWidget);
     await typePin(tester, '135790');
-    expect(find.text('अप्रैल 2027'), findsOneWidget);
+    expect(find.text('अप्रैल'), findsOneWidget);
   });
 
   testWidgets('a phone that cannot keep it says so and nothing changes', (
@@ -161,8 +157,7 @@ void main() {
   ) async {
     language = _FullLanguage();
     await open(tester);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await tapText(tester, 'Language');
     await tapText(tester, 'हिन्दी');
     expect(find.textContaining('could not be saved'), findsOneWidget);
@@ -184,8 +179,7 @@ void main() {
     final reminders = FakeReminders();
     await open(tester, reminders: reminders);
     expect(reminders.notes!.first.title, '1 bill due 20 Apr');
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await tapText(tester, 'Language');
     await tapText(tester, 'हिन्दी');
     expect(reminders.notes!.first.title, '20 अप्रैल तक 1 बिल चुकाना है');
@@ -207,8 +201,7 @@ void main() {
       );
     }
     await open(tester);
-    await tester.tap(find.byTooltip('सेटिंग'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await tapText(tester, 'लेन-देन');
     for (final (typed, milk, shoes) in [
       ('राशन', true, false),
@@ -240,8 +233,7 @@ void main() {
         // High enough for all of them: at the edge of the page they fade.
         await open(tester, textScale: scale, size: const Size(1080, 5200));
         final texts = lookupTexts(Locale(chosen));
-        await tester.tap(find.byTooltip(texts.settings));
-        await tester.pumpAndSettle();
+        await openMore(tester);
         await tapText(tester, texts.language);
         for (final language in spokenLanguages) {
           expect(find.text(languageNames[language]!), findsOneWidget);

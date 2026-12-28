@@ -233,13 +233,13 @@ void main() {
     expect((left.name, left.status), ('Cook', FixedStatus.paid));
   });
 
-  testWidgets('Settings does not ask for a first bill when one comes later', (
+  testWidgets('the bills do not ask for a first one when one comes later', (
     tester,
   ) async {
     await bill('Insurance', 900, BillRepeat.month, 12, Day(2027, 5, 20));
-    await open(tester, '/settings');
-    expect(find.text('Add your first'), findsNothing);
-    expect(find.text('No bills in April'), findsOneWidget);
+    await open(tester, '/bills');
+    expect(find.text('Not in April'), findsOneWidget);
+    expect(find.text('Insurance'), findsOneWidget);
   });
 
   testWidgets('Month shows the next payment only', (tester) async {
@@ -249,7 +249,7 @@ void main() {
     await open(tester, '/');
     expect(find.byType(ComingUpTile), findsOneWidget);
     expect(find.text('2 Apr, 4 more'), findsOneWidget);
-    await tester.tap(find.text('Mark paid'));
+    await tester.tap(find.bySemanticsLabel('Mark Maid as paid'));
     await tester.pumpAndSettle();
     expect(find.text('9 Apr, 3 more'), findsOneWidget);
   });

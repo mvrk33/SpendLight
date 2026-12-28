@@ -152,7 +152,7 @@ class Lamp extends StatelessWidget {
       children: [
         page,
         PositionedDirectional(
-          top: -4,
+          top: 0,
           end: 14,
           child: Row(
             children: [

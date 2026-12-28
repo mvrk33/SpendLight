@@ -803,6 +803,12 @@ class TextsMl extends Texts {
   String get lineCarryOver => 'കഴിഞ്ഞ മാസം കൂടുതൽ ചെലവായത്';
 
   @override
+  String get salaryIsComing => 'ഇതുവരെ ഇല്ല';
+
+  @override
+  String get salaryIsLate => 'വൈകി';
+
+  @override
   String get salaryStatus => 'ശമ്പളം വന്നോ?';
 
   @override
@@ -4293,6 +4299,15 @@ class TextsMl extends Texts {
   String get haveBackupFile => 'എന്റെ കൈയിൽ ബാക്കപ്പ് ഫയൽ ഉണ്ട്';
 
   @override
+  String get safeNone => 'ഇതുവരെ ബാക്കപ്പ് ഇല്ല';
+
+  @override
+  String get safeLater => 'ഒരാഴ്ചയ്ക്കുള്ളിൽ ഒരിക്കൽ ഓർമ്മിപ്പിക്കും.';
+
+  @override
+  String get goalGiveMore => 'കൂടുതൽ നൽകുക';
+
+  @override
   String get safeTitle => 'നിങ്ങളുടെ ഡാറ്റ സുരക്ഷിതമാക്കൂ';
 
   @override
@@ -4358,7 +4373,10 @@ class TextsMl extends Texts {
   String get tabsShown => 'താഴെ കാണുന്നവ';
 
   @override
-  String get tabsRoom => '“മാസം”, കൂടെ പരമാവധി മൂന്നെണ്ണം';
+  String get tabMore => 'കൂടുതൽ';
+
+  @override
+  String get tabsRoom => 'മാസം, കൂടുതൽ, ഇടയിൽ രണ്ടെണ്ണം വരെ';
 
   @override
   String get tabsMonthHint => 'എപ്പോഴും ആദ്യം വരും';
@@ -4380,11 +4398,11 @@ class TextsMl extends Texts {
   String get tabsOthers => 'താഴെ ഇല്ലാത്തവ';
 
   @override
-  String get tabsOthersHint => 'ഇവ സെറ്റിംഗ്‌സിൽ നിന്ന് എപ്പോഴും തുറക്കാം.';
+  String get tabsOthersHint => 'ഇവ “കൂടുതൽ” എന്നതിൽ നിന്ന് എപ്പോഴും തുറക്കാം.';
 
   @override
   String get tabsFull =>
-      '“മാസം” കൂടാതെ മൂന്നെണ്ണത്തിനേ സ്ഥലമുള്ളൂ. മറ്റൊന്ന് ചേർക്കാൻ ഒരെണ്ണം ഒഴിവാക്കൂ. ഇവ സെറ്റിംഗ്‌സിൽ നിന്ന് എപ്പോഴും തുറക്കാം.';
+      '“മാസം”, “കൂടുതൽ” എന്നിവയ്ക്കിടയിൽ രണ്ടെണ്ണത്തിനേ സ്ഥലമുള്ളൂ. മറ്റൊന്ന് ചേർക്കാൻ ഒരെണ്ണം ഒഴിവാക്കൂ. ഇവ “കൂടുതൽ” എന്നതിൽ നിന്ന് എപ്പോഴും തുറക്കാം.';
 
   @override
   String get layoutUsual => 'സാധാരണ ലേഔട്ടിലേക്ക് മടങ്ങുക';
@@ -4545,26 +4563,6 @@ class TextsMl extends Texts {
 
   @override
   String get settingsPrivacy => 'സ്വകാര്യതയും ഡാറ്റയും';
-
-  @override
-  String settingsBills(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'ഈ മാസം $count',
-      zero: 'ആദ്യത്തേത് ചേർക്കൂ',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get settingsActivity => 'എന്തും കണ്ടെത്താം';
-
-  @override
-  String get settingsPlan => 'ലക്ഷ്യങ്ങളും ലിമിറ്റുകളും';
-
-  @override
-  String get settingsInsights => 'പണം എവിടെ പോയി';
 
   @override
   String get look => 'തീമും നിറങ്ങളും';

@@ -23,7 +23,6 @@ import '../../ui/icons.dart';
 import '../../ui/lamp.dart';
 import '../../ui/list_row.dart';
 import '../../ui/money_card.dart';
-import '../../ui/sheet.dart';
 import '../../ui/theme.dart';
 import 'bills_section.dart';
 import 'debts_row.dart';
@@ -50,6 +49,12 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(cloudConfigProvider) != null) {
+        ref
+            .read(settingsStoreProvider)
+            .beginBackupReminder(ref.read(todayProvider))
+            .ignore();
+      }
       if (mounted && ref.read(backupWishProvider.notifier).take()) {
         context.push('/files/cloud');
       }
@@ -105,7 +110,13 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
           tooltip: texts.nextMonth,
         ),
         onTitle: () => context.push('/months'),
-        actions: const [SettingsButton()],
+        actions: [
+          IconButton(
+            onPressed: () => context.push('/activity?search=1'),
+            icon: const LineIcon(AppIcon.search),
+            tooltip: texts.search,
+          ),
+        ],
         hasOwnCard: true,
         folded: hasAmounts
             ? FoldedLamp(summary: summary!, format: format)
@@ -339,7 +350,11 @@ class _MonthBody extends ConsumerWidget {
       else if (offersCheck)
         CheckDecision(today: today)
       else if (canCover)
-        const CoverDecision(),
+        const CoverDecision()
+      else if (isNow &&
+          !data.needsSetup &&
+          (ref.watch(backupReminderProvider) ?? false))
+        const NoBackupDecision(),
       ?update,
     ];
 

@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
@@ -501,19 +500,4 @@ void showOffer(
         ),
       ),
     );
-}
-
-/// On the pages of the bar. The same page opened from elsewhere has a back
-/// button instead.
-class SettingsButton extends StatelessWidget {
-  const SettingsButton({super.key});
-
-  @override
-  Widget build(BuildContext context) => ModalRoute.canPopOf(context) ?? false
-      ? const SizedBox.shrink()
-      : IconButton(
-          onPressed: () => context.push('/settings'),
-          icon: const LineIcon(AppIcon.gear),
-          tooltip: Texts.of(context).settings,
-        );
 }

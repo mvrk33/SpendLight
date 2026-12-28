@@ -85,7 +85,7 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
           top: ArrangeRow(
             name: texts.tabMonth,
             hint: texts.tabsMonthHint,
-            icon: AppIcon.gauge,
+            icon: AppIcon.wallet,
           ),
           itemBuilder: (context, index) {
             final tab = layout.tabs[index];
@@ -246,14 +246,7 @@ class _Bar extends StatelessWidget {
                           child: SizedBox(
                             width: math.max(box.maxWidth, screen),
                             child: NavBar(
-                              tabs: [
-                                (icon: AppIcon.gauge, name: texts.tabMonth),
-                                for (final tab in layout.tabs)
-                                  (
-                                    icon: tabIcon(tab),
-                                    name: tabName(texts, tab),
-                                  ),
-                              ],
+                              tabs: navTabs(texts, layout),
                               selected: 0,
                               onSelected: (_) {},
                               onAdd: () {},

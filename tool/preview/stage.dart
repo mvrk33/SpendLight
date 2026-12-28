@@ -381,13 +381,13 @@ class Stage {
           ? const Color(0xF2FFFFFF)
           : const Color(0xFF15171C);
     final time = TextPainter(
-      text: const TextSpan(
+      text: TextSpan(
         text: '9:41',
         style: TextStyle(
           fontFamily: fontName,
           fontSize: 15,
           fontWeight: FontWeight.w600,
-          color: Color(0xF2FFFFFF),
+          color: white.color,
         ),
       ),
       textDirection: TextDirection.ltr,

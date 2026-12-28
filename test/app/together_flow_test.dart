@@ -17,6 +17,8 @@ import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
 import 'package:spendlight/features/month/debts_row.dart';
 import 'package:spendlight/features/month/decisions.dart';
+import 'package:spendlight/features/month/shortcuts.dart';
+import 'package:spendlight/ui/buttons.dart';
 import 'package:spendlight/ui/keypad.dart';
 import 'package:spendlight/ui/person_field.dart';
 
@@ -125,6 +127,7 @@ void main() {
       final before = await left();
       await typeAll(tester, id);
       await tap(tester, category('Eating out'));
+      await tap(tester, here('Save'));
 
       final entry = (await ledger.month(april, calendar)).entries.single;
       expect(
@@ -152,6 +155,7 @@ void main() {
       final before = await left();
       await typeAll(tester, id);
       await tap(tester, category('Eating out'));
+      await tap(tester, here('Save'));
       final entry = (await ledger.month(april, calendar)).entries.single;
       await go(tester, '/entry/${entry.id}');
       expect(here('Your share ₹300, lent ₹600'), findsOneWidget);
@@ -164,6 +168,7 @@ void main() {
         day: testToday,
       );
       await tester.pumpAndSettle();
+      await showKeys(tester);
       await tester.tap(
         find.descendant(of: find.byType(Keypad), matching: find.text('0')),
       );
@@ -212,6 +217,7 @@ void main() {
       expect(here('Paid from Lamp money'), findsOneWidget);
       expect(here('Your share ₹300, lent ₹600'), findsOneWidget);
       await tap(tester, category('Eating out'));
+      await tap(tester, here('Save'));
       final entry = (await ledger.month(april, calendar)).entries.single;
       expect(
         (entry.amount, entry.note, entry.day, entry.fromGoal, entry.occasionId),
@@ -246,12 +252,15 @@ void main() {
             ]) {
               await expectLater(tester, meetsGuideline(guideline));
             }
-            // They begin above the keypad without scrolling, unless not even the
-            // day and the note leave room for them.
+            // The keys make room as soon as somebody scrolls. The categories are
+            // then there, unless not even the day and the note leave any room.
+            await tester.drag(here('For Diwali: Food'), const Offset(0, -60));
+            await tester.pumpAndSettle();
             if (scale == 1 || size.width > 320) {
-              final keypad = tester.getTopLeft(find.byType(Keypad)).dy;
+              expect(find.byType(Keypad).hitTestable(), findsNothing);
+              final save = find.widgetWithText(MainButton, 'Save');
               final grid = tester.getTopLeft(find.byType(CategoryGrid)).dy;
-              expect(grid, lessThan(keypad));
+              expect(grid, lessThan(tester.getTopLeft(save).dy));
             }
             // What does not fit is reached to the side, and still opens.
             await tap(tester, here('Paid from Lamp money'));
@@ -259,6 +268,7 @@ void main() {
             await tester.tap(find.text("This month's money"));
             await tester.pumpAndSettle();
             await tap(tester, category('Card bill'));
+            await tap(tester, here('Save'));
             expect(
               (await ledger.month(april, calendar)).entries.single.categoryId,
               'builtin-cardBill',
@@ -331,8 +341,8 @@ void main() {
       expect(find.byType(CoverDecision), findsNothing);
       double at(Finder finder) => tester.getTopLeft(finder.first).dy;
       final order = [
-        at(find.text('Lent and borrowed')),
         at(find.byType(CarryDecision)),
+        at(find.byType(MonthShortcuts)),
         at(find.byType(DebtsRow)),
         at(find.text('Coming up')),
         at(find.text('Maid')),

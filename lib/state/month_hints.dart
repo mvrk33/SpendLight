@@ -75,6 +75,23 @@ final billsWithRhythmProvider = StreamProvider.autoDispose<List<CopySource>>(
   (ref) => ref.watch(ledgerStoreProvider).watchBillsWithRhythm(),
 );
 
+/// Whether to remind of a missing backup, a week after the start. It comes once,
+/// and any answer ends it. Null while loading.
+final backupReminderProvider = Provider.autoDispose<bool?>((ref) {
+  if (ref.watch(cloudConfigProvider) == null) return false;
+  final since = ref.watch(_reminderSinceProvider);
+  final cloud = ref.watch(cloudProvider);
+  if (!since.hasValue || !cloud.hasValue) return null;
+  final from = since.value;
+  return from != null &&
+      !cloud.requireValue.isOn &&
+      ref.watch(todayProvider).daysSince(from) >= 7;
+});
+
+final _reminderSinceProvider = StreamProvider.autoDispose<Day?>(
+  (ref) => ref.watch(settingsStoreProvider).watchBackupReminder(),
+);
+
 /// Whether the Month screen asks for something else already: a backup that
 /// stopped, a balance check, last month's money, or covering what was
 /// overspent. True as long as that is not known, or a card would show and
@@ -83,6 +100,7 @@ final _hasOtherRowProvider = Provider.autoDispose<bool>((ref) {
   final cloud = ref.watch(cloudProvider);
   if (cloud.isLoading && !cloud.hasValue) return true;
   if (cloud.value?.needsUser ?? false) return true;
+  if (ref.watch(backupReminderProvider) ?? true) return true;
 
   final period = ref.watch(currentPeriodProvider);
   final data = ref.watch(monthDataProvider(period)).value;

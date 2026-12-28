@@ -289,8 +289,7 @@ void main() {
     await setLock();
     await open(tester);
     await typePin(tester, pin);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await tester.tap(find.text('App lock'));
     await tester.pumpAndSettle();
     expect(find.text('Turn off app lock'), findsNothing);
@@ -305,8 +304,7 @@ void main() {
     await setLock();
     final app = await open(tester);
     await typePin(tester, pin);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await reachAndTap(tester, find.text('Delete everything'));
     expect(find.text('Enter your PIN to\u00a0continue'), findsOneWidget);
     await tester.pageBack();
@@ -321,8 +319,7 @@ void main() {
     await setLock(biometrics: true);
     await open(tester);
     await typePin(tester, pin);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await reachAndTap(tester, find.text('App lock'));
     phone.asked.clear();
     // The phone asks once, however often the key is pressed.
@@ -470,12 +467,9 @@ void main() {
 
   testWidgets('hidden amounts are hidden everywhere on Month', (tester) async {
     await open(tester);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
     await reachAndTap(tester, find.text('Hide amounts'));
-    await tester.pumpAndSettle();
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await openMonth(tester);
     expect(find.textContaining('₹'), findsNothing);
     expect(find.textContaining('60,000'), findsNothing);
     expect(find.text('••••'), findsWidgets);
@@ -497,8 +491,7 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel('Use fingerprint or face'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Settings'));
-      await tester.pumpAndSettle();
+      await openMore(tester);
       await expectAccessible(tester);
       await tester.scrollUntilVisible(find.text('App lock'), 200);
       await tester.tap(find.text('App lock'));
@@ -518,8 +511,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(InkWell, '7').last);
     await tester.pump();
-    await tester.tap(find.text('Groceries'));
-    await tester.pumpAndSettle();
+    await saveAs(tester, 'Groceries');
     expect(find.textContaining('for Groceries saved'), findsOneWidget);
     leaveApp(tester);
     await tester.pump();

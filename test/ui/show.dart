@@ -44,9 +44,16 @@ Future<void> show(
   await tester.pumpAndSettle();
 }
 
-/// Finds an icon of the app, the way `find.byIcon` finds those of Material.
-Finder findIcon(AppIcon icon) =>
-    find.byWidgetPredicate((w) => w is LineIcon && w.icon == icon);
+/// Finds an icon of the app, the way `find.byIcon` finds those of Material. Many
+/// are shown as a picture.
+Finder findIcon(AppIcon icon) => find.byWidgetPredicate(
+  (w) => switch (w) {
+    LineIcon() => w.icon == icon,
+    Image(image: AssetImage(:final assetName)) =>
+      assetName == 'assets/icons3d/${icon.name}.webp',
+    _ => false,
+  },
+);
 
 Future<void> expectAccessible(WidgetTester tester) async {
   expect(tester.takeException(), isNull);

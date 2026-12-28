@@ -52,11 +52,7 @@ class PlanScreen extends ConsumerWidget {
     final plan = ref.watch(goalPlanProvider(period));
     final format = ref.watch(moneyFormatProvider);
     if (goals == null || data == null || plan == null) {
-      return HeroPage(
-        title: texts.tabPlan,
-        actions: const [SettingsButton()],
-        slivers: const [],
-      );
+      return HeroPage(title: texts.tabPlan, slivers: const []);
     }
 
     final open = [
@@ -71,7 +67,6 @@ class PlanScreen extends ConsumerWidget {
 
     return HeroPage(
       title: texts.tabPlan,
-      actions: const [SettingsButton()],
       space: 18,
       hero: _Amount(
         data: data,
@@ -336,6 +331,7 @@ class _Goals extends ConsumerWidget {
                   colour:
                       CardColours.several[index % CardColours.several.length],
                   onTap: () => context.push('/goals/item/${view.goal.id}'),
+                  onGiveMore: () => context.push('/goals/amount'),
                   handle: open.length < 2
                       ? null
                       : MoveHandle(

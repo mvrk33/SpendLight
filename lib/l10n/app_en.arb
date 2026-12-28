@@ -742,6 +742,8 @@
   "decide": "Decide",
   "lineCarryLeft": "Brought over from last month",
   "lineCarryOver": "Overspent last month",
+  "salaryIsComing": "Not yet",
+  "salaryIsLate": "Late",
   "salaryStatus": "Has your salary arrived?",
   "salaryArrived": "Yes, it has arrived",
   "salaryWaiting": "Not yet, but expected",
@@ -3491,6 +3493,9 @@
   },
   "welcomeGoogle": "Google keeps a locked copy for a new phone. No account is needed to use the app.",
   "haveBackupFile": "I have a backup file",
+  "safeNone": "No backup yet",
+  "safeLater": "You will be reminded once, in a week.",
+  "goalGiveMore": "Give more",
   "safeTitle": "Keep your data safe",
   "safeBody": "If this phone is lost, everything on it is gone. A backup brings it back.",
   "safeGoogle": "Back up with Google",
@@ -3537,7 +3542,8 @@
   },
   "tabs": "Tabs",
   "tabsShown": "At the bottom",
-  "tabsRoom": "Month and up to three more",
+  "tabMore": "More",
+  "tabsRoom": "Month, More, and up to two between them",
   "tabsMonthHint": "Always comes first",
   "tabsBillsHint": "Rent, EMIs and other bills that come again",
   "tabsRemove": "Take {name} out",
@@ -3557,8 +3563,8 @@
     }
   },
   "tabsOthers": "Not at the bottom",
-  "tabsOthersHint": "You can still open these from Settings.",
-  "tabsFull": "Three fit beside Month. Take one out to add another. You can always open these from Settings.",
+  "tabsOthersHint": "You can still open these from More.",
+  "tabsFull": "Two fit between Month and More. Take one out to add another. You can always open these from More.",
   "layoutUsual": "Back to the usual layout",
   "layoutReset": "Back to the usual layout",
   "layoutIsUsual": "The usual layout",
@@ -3657,17 +3663,6 @@
   "settingsMonths": "Your months",
   "settingsLook": "Look and layout",
   "settingsPrivacy": "Privacy and data",
-  "settingsBills": "{count, plural, =0{Add your first} other{{count} this month}}",
-  "@settingsBills": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "settingsActivity": "Find anything",
-  "settingsPlan": "Goals and limits",
-  "settingsInsights": "Where it went",
   "look": "Theme and colours",
   "themeBlackHint": "In the dark, the page is fully black. This saves battery on some screens.",
   "strongText": "Stronger text",

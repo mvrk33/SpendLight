@@ -20,6 +20,7 @@ import 'package:spendlight/ui/beam.dart';
 import 'package:spendlight/ui/big_amount.dart';
 import 'package:spendlight/ui/buttons.dart';
 import 'package:spendlight/ui/cards.dart';
+import 'package:spendlight/ui/card_stack.dart';
 import 'package:spendlight/ui/category_look.dart';
 import 'package:spendlight/ui/charts/plan_blocks.dart';
 import 'package:spendlight/ui/coming_up.dart';
@@ -35,9 +36,9 @@ import 'package:spendlight/ui/hero_page.dart';
 import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/keypad.dart';
 import 'package:spendlight/ui/lamp.dart';
-import 'package:spendlight/ui/ledger.dart';
 import 'package:spendlight/ui/limit_bar.dart';
 import 'package:spendlight/ui/list_row.dart';
+import 'package:spendlight/ui/money_card.dart';
 import 'package:spendlight/ui/money_format.dart';
 import 'package:spendlight/ui/money_text.dart';
 import 'package:spendlight/ui/money_tint.dart';
@@ -97,31 +98,32 @@ Widget _month({
         _icon(AppIcon.gear, 'Settings'),
       ],
       folded: FoldedLamp(summary: month, format: _money),
-      hero: Column(
-        children: [
-          Lamp(
-            summary: month,
-            format: _money,
-            period: sampleApril,
-            today: _today,
+      hasOwnCard: true,
+      hero: CardStack(
+        colour: month.isOver ? CardColours.over : null,
+        front: Lamp(
+          summary: month,
+          format: _money,
+          period: sampleApril,
+          today: _today,
+          onTap: _nothing,
+          onAddSalary: _nothing,
+          onHide: _nothing,
+        ),
+        behind: [
+          (
+            icon: AppIcon.plane,
+            name: 'Goals',
+            amount: _money(month.goals),
+            colour: CardColours.goals,
             onTap: _nothing,
-            onAddSalary: _nothing,
           ),
-          if (isLarge) const SizedBox(height: 22),
-          Ledger(
-            summary: month,
-            format: _money,
-            onFixed: _nothing,
-            onSpent: _nothing,
-            onSetAside: _nothing,
-            outlook: hasSuggestion || isLarge
-                ? null
-                : (
-                    lead: 'If it goes like your last 4 months:',
-                    text: '₹3,000 to ₹9,500 left at the end',
-                    amounts: '₹3,000 to ₹9,500',
-                    onTap: _nothing,
-                  ),
+          (
+            icon: AppIcon.calendar,
+            name: 'Bills',
+            amount: '₹7,000 to pay',
+            colour: CardColours.bills,
+            onTap: _nothing,
           ),
         ],
       ),
@@ -338,10 +340,11 @@ Widget _add() => Builder(
                               spacing: 3,
                               children: [
                                 key == 'new'
-                                    ? const NewTile()
+                                    ? const NewTile(size: 46)
                                     : IconTile.category(
                                         categoryIcon(builtIn: key),
                                         tint: tint,
+                                        size: 46,
                                       ),
                                 Builder(
                                   builder: (context) => Text(

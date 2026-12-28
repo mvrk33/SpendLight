@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
+import '../../state/insights.dart';
 import '../../state/providers.dart';
 import '../../ui/dates.dart';
 import '../../ui/icons.dart';
@@ -16,17 +17,27 @@ import '../../ui/theme.dart';
 /// All months of a year, to go to one of them at once. Those that are over say
 /// what was left.
 class MonthsSheet extends ConsumerStatefulWidget {
-  const MonthsSheet({super.key});
+  const MonthsSheet({this.isForInsights = false, super.key});
+
+  /// Insights looks back by itself, and never ahead.
+  final bool isForInsights;
 
   @override
   ConsumerState<MonthsSheet> createState() => _MonthsSheetState();
 }
 
 class _MonthsSheetState extends ConsumerState<MonthsSheet> {
-  late var _year = ref.read(shownPeriodProvider).label.year;
+  late var _year = widget.isForInsights
+      ? ref.read(shownInsightsProvider)?.month.period.label.year ??
+            ref.read(currentPeriodProvider).label.year
+      : ref.read(shownPeriodProvider).label.year;
 
   void _go(int offset) {
-    ref.read(monthOffsetProvider.notifier).show(offset);
+    if (widget.isForInsights) {
+      ref.read(insightsOffsetProvider.notifier).show(offset);
+    } else {
+      ref.read(monthOffsetProvider.notifier).show(offset);
+    }
     closeSheet(context);
   }
 
@@ -34,16 +45,32 @@ class _MonthsSheetState extends ConsumerState<MonthsSheet> {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final now = ref.watch(currentPeriodProvider).label;
-    final shown = ref.watch(monthOffsetProvider);
+    final insights = widget.isForInsights
+        ? ref.watch(shownInsightsProvider)
+        : null;
+    final shown = widget.isForInsights
+        ? insights?.offset ?? 0
+        : ref.watch(monthOffsetProvider);
     int offsetOf(int month) => (_year - now.year) * 12 + month - now.month;
-    const last = MonthOffsetNotifier.furthestAhead;
+    final last = widget.isForInsights ? 0 : MonthOffsetNotifier.furthestAhead;
+    // Insights begins with the first month that has anything in it.
+    final oldest = insights?.data.oldest?.label;
+    final first = !widget.isForInsights
+        ? null
+        : oldest == null
+        ? 0
+        : (oldest.year - now.year) * 12 + oldest.month - now.month;
+    bool canShow(int offset) =>
+        offset <= last && (first == null || offset >= first);
     return SheetBody(
       title: texts.tabMonth,
       children: [
         Row(
           children: [
             IconButton(
-              onPressed: () => setState(() => _year--),
+              onPressed: first != null && offsetOf(1) <= first
+                  ? null
+                  : () => setState(() => _year--),
               icon: const LineIcon(AppIcon.previous),
               tooltip: '${_year - 1}',
             ),
@@ -77,9 +104,10 @@ class _MonthsSheetState extends ConsumerState<MonthsSheet> {
                 key: ValueKey((_year, month)),
                 offset: offsetOf(month),
                 isShown: offsetOf(month) == shown,
-                onTap: offsetOf(month) > last
-                    ? null
-                    : () => _go(offsetOf(month)),
+                isSpent: widget.isForInsights,
+                onTap: canShow(offsetOf(month))
+                    ? () => _go(offsetOf(month))
+                    : null,
               ),
           ],
         ),
@@ -102,12 +130,16 @@ class _Month extends ConsumerWidget {
   const _Month({
     required this.offset,
     required this.isShown,
+    required this.isSpent,
     required this.onTap,
     super.key,
   });
 
   final int offset;
   final bool isShown;
+
+  /// Says what it cost, and not what was left.
+  final bool isSpent;
   final VoidCallback? onTap;
 
   @override
@@ -118,15 +150,22 @@ class _Month extends ConsumerWidget {
     if (calendar == null) return const SizedBox.shrink();
     final period = calendar.step(ref.watch(currentPeriodProvider), offset);
     // Nothing is left yet of one that is still to come.
-    final summary = offset >= 0
+    final summary = offset >= 0 || onTap == null
         ? null
         : ref
               .watch(monthDataProvider(period))
               .value
               ?.summary(ref.watch(todayProvider));
-    final left = summary == null || !summary.hasSalary
+    final amount = summary == null
         ? null
-        : ref.watch(moneyFormatProvider).roughly(summary.left);
+        : isSpent
+        ? summary.billsAndSpending
+        : summary.hasSalary
+        ? summary.left
+        : null;
+    final left = amount == null
+        ? null
+        : ref.watch(moneyFormatProvider).roughly(amount);
     final ink = isShown
         ? palette.onChosen
         : onTap == null

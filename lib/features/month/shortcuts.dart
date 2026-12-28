@@ -3,8 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../../state/loans.dart';
-import '../../state/occasions.dart';
+import '../../state/shortcuts.dart';
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/money_tint.dart';
@@ -18,11 +17,8 @@ class MonthShortcuts extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
-    final loans = ref.watch(loansProvider).value ?? const [];
-    final events = [
-      for (final event in ref.watch(occasionsProvider).value ?? const [])
-        if (!event.isDone) event,
-    ];
+    final loans = ref.watch(loansPathProvider);
+    final events = ref.watch(eventsPathProvider);
     final all = [
       _Shortcut(
         icon: AppIcon.split,
@@ -35,24 +31,14 @@ class MonthShortcuts extends ConsumerWidget {
         icon: AppIcon.bank,
         tint: MoneyTint.need,
         name: texts.loansTitle,
-        // The bills have a list of them.
-        onTap: () => context.push(switch (loans) {
-          [] => '/loans/new',
-          [final loan] => '/loans/item/${loan.loan.id}',
-          _ => '/bills',
-        }),
+        onTap: () => context.push(loans),
       ),
       _Shortcut(
         icon: AppIcon.fireworks,
         tint: MoneyTint.want,
         name: texts.shortcutEvents,
         label: texts.occasionsTitle,
-        // The plan has a list of them.
-        onTap: () => context.push(switch (events) {
-          [] => '/occasions/new',
-          [final event] => '/occasions/item/${event.id}',
-          _ => '/plan',
-        }),
+        onTap: () => context.push(events),
       ),
       _Shortcut(
         icon: AppIcon.flag,

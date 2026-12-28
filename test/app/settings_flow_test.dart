@@ -55,8 +55,7 @@ void main() {
       reminders: reminders,
       clock: clock,
     );
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openMore(tester);
   }
 
   Future<void> tapText(WidgetTester tester, String text) =>
@@ -65,32 +64,20 @@ void main() {
   Future<SuggestionChoices> choices(WidgetTester tester) =>
       whilePumping(tester, settings.suggestions());
 
-  testWidgets('pages that are not in the bar are tiles at the top', (
-    tester,
-  ) async {
-    for (final name in ['Rent', 'Internet']) {
-      await LedgerStore(db).addFixed(
-        period: april,
-        calendar: calendar,
-        name: name,
-        planned: 100000,
-        categoryId: 'builtin-home',
-      );
-    }
+  testWidgets('what is not in the bar stands on tiles', (tester) async {
     await openSettings(tester);
-    expect(find.text('2 this month'), findsOneWidget);
-    expect(find.text('Find anything'), findsOneWidget);
-    expect(find.text('Goals and limits'), findsNothing);
-    await tapText(tester, 'Bills');
-    expect(find.text('Internet'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    Finder tile(String name) => find.widgetWithText(SurfaceCard, name);
+    for (final name in ['Insights', 'Activity', 'Split', 'Loans', 'Limits']) {
+      expect(tile(name), findsOneWidget, reason: name);
+    }
+    expect(tile('Bills'), findsNothing);
 
     await settings.changeTabs((_) => const TabLayout([]));
     await tester.pumpAndSettle();
-    expect(find.text('Goals and limits'), findsOneWidget);
-    await tapText(tester, 'Insights');
+    expect(tile('Plan'), findsOneWidget);
+    await tapText(tester, 'Bills');
     expect(find.byTooltip('Back'), findsOneWidget);
+    expect(find.text('Add a bill'), findsOneWidget);
   });
 
   group('suggestions', () {
@@ -182,12 +169,12 @@ void main() {
     await tapText(tester, 'Tabs');
     Finder shown(String name) =>
         find.descendant(of: find.byType(NavBar), matching: find.text(name));
-    expect(shown('Insights'), findsOneWidget);
-    await tester.tap(find.byTooltip('Take Insights out'));
-    await tester.pumpAndSettle();
-    expect(shown('Insights'), findsNothing);
-    await reachAndTap(tester, find.byTooltip('Add Bills'));
     expect(shown('Bills'), findsOneWidget);
+    await tester.tap(find.byTooltip('Take Bills out'));
+    await tester.pumpAndSettle();
+    expect(shown('Bills'), findsNothing);
+    await reachAndTap(tester, find.byTooltip('Add Insights'));
+    expect(shown('Insights'), findsOneWidget);
   });
 
   testWidgets('rows can be dragged into another order', (tester) async {

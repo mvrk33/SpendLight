@@ -7,6 +7,8 @@ import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/features/entry/category_grid.dart';
+import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/ui/amount_stepper.dart';
 import 'package:spendlight/ui/big_amount.dart';
 import 'package:spendlight/ui/buttons.dart';
@@ -17,6 +19,21 @@ import 'pump_app.dart';
 final calendar = MonthCalendar(const StartDay(1));
 final april = calendar.containing(testToday);
 final march = calendar.before(april);
+
+/// Chooses a category on the page for an expense, and saves.
+Future<void> _saveAs(WidgetTester tester, String category) async {
+  await reachAndTap(
+    tester,
+    find.descendant(
+      of: find.byType(CategoryGrid),
+      matching: find.text(category),
+    ),
+  );
+  await tester.tap(
+    find.descendant(of: find.byType(EntrySheet), matching: find.text('Save')),
+  );
+  await tester.pumpAndSettle();
+}
 
 void main() {
   late AppDatabase db;
@@ -161,13 +178,32 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a goal that gets too little leads to the monthly amount', (
+    tester,
+  ) async {
+    await trip();
+    await phone();
+    await goals.setMonthlyAmount(1200000, period: april);
+    await open(tester);
+    await tapText(tester, 'Plan');
+    // Only Phone is short, not Goa.
+    expect(link('Phone: Give more'), findsOneWidget);
+    expect(find.text('Give more'), findsOneWidget);
+    await reachAndTap(tester, link('Phone: Give more'));
+    await type(tester, 'Amount a month', '15,000');
+    await tapText(tester, 'Save');
+    expect(bigAmount('₹15,000'), findsOneWidget);
+    expect(find.text('Give more', skipOffstage: false), findsNothing);
+  });
+
   testWidgets('the Month screen offers to set aside, and to take back', (
     tester,
   ) async {
     final id = await trip();
     await goals.setMonthlyAmount(1000000, period: april);
     await open(tester);
-    await tapText(tester, 'Set aside');
+    // The card behind the lamp leads there.
+    await tapText(tester, 'Goals');
     await tapText(tester, 'Set aside ₹10,000');
     expect(findLeft('₹50,000'), findsOneWidget);
 
@@ -205,7 +241,7 @@ void main() {
     await tapText(tester, 'Goa');
     expect(find.text('Paid from Goa'), findsOneWidget);
     expect(find.text('₹300, and ₹200 from this month'), findsOneWidget);
-    await tapText(tester, 'Fun');
+    await _saveAs(tester, 'Fun');
     expect(await left(), 5980000);
     expect((await view(id)).balance, 0);
     expect(find.text('Today, ₹300 from a goal'), findsOneWidget);
@@ -544,6 +580,7 @@ void main() {
     expect(find.textContaining('₹5,000 into a goal'), findsOneWidget);
     await reachAndTap(tester, find.textContaining('₹7,000 from a goal'));
     // 10,000 becomes 10,001.
+    await showKeys(tester);
     await reachAndTap(
       tester,
       find
@@ -706,6 +743,7 @@ void main() {
     await open(tester);
     await tapText(tester, 'Bag');
     // 100 becomes 1,001.
+    await showKeys(tester);
     await tester.tap(find.widgetWithText(InkWell, '1').last);
     await tester.pumpAndSettle();
     await tapText(tester, 'Save');
@@ -1071,7 +1109,8 @@ void main() {
     await goals.setMonthlyAmount(1000000, period: april);
     await SettingsStore(db).setHideAmounts(true);
     await open(tester);
-    await tapText(tester, 'Set aside');
+    // The card behind the lamp leads there.
+    await tapText(tester, 'Goals');
     expect(find.text('Set aside for goals'), findsOneWidget);
     expect(
       tester.widget<TextFormField>(find.byType(TextFormField)).controller!.text,

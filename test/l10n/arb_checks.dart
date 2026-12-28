@@ -196,14 +196,23 @@ List<String> otherLetters(ArbTexts texts, Script script) {
   ];
 }
 
-/// The characters that one of [fonts] can draw, by the names of `pubspec.yaml`.
+/// The characters that one of [fonts] can draw, by the names of `pubspec.yaml`,
+/// in each of its weights.
 Set<int> charactersOf(Iterable<String> fonts) => {
   for (final font in fonts)
-    ..._charactersIn(
-      File('assets/fonts/${font == fontName ? 'AnekLatin' : font}.ttf')
-          .readAsBytesSync(),
-    ),
+    ...fontFiles(font)
+        .map((file) => _charactersIn(File(file).readAsBytesSync()))
+        .reduce((a, b) => a.intersection(b)),
 };
+
+/// The files of [font]. Some have one for each weight, the others one for all.
+List<String> fontFiles(String font) => [
+  if (font.startsWith(fontName))
+    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold'])
+      'assets/fonts/$font-$weight.ttf'
+  else
+    'assets/fonts/$font.ttf',
+];
 
 /// Reads the table of a font that says which shape a character has.
 Set<int> _charactersIn(Uint8List bytes) {
