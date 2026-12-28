@@ -6,10 +6,12 @@ import 'package:uuid/uuid.dart';
 import '../../domain/calendar.dart';
 import '../../domain/csv_codec.dart';
 import '../../domain/csv_import.dart';
+import '../../domain/debts.dart' show nameKey;
 import '../../domain/models.dart';
 import '../../domain/money.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show nowMillis;
+import '../stores/debt_store.dart';
 import '../stores/goal_store.dart';
 import '../stores/ledger_store.dart';
 import '../stores/settings_store.dart';
@@ -274,10 +276,17 @@ class CsvStore {
             'payment': l.payment,
             'series': link(l.seriesId),
             'original': l.original,
+            'balanceAt': l.balanceAt,
             'closedAt': l.closedAt,
           },
         ),
-      for (final p in people) row('person', id: p.id, name: p.name),
+      for (final p in people)
+        row(
+          'person',
+          id: p.id,
+          name: p.name,
+          details: {'removedAt': p.deletedAt},
+        ),
       for (final m in debts)
         row(
           _debtTypes[m.kind]!,
@@ -416,6 +425,25 @@ class CsvStore {
       // An expense that is here already keeps its own shares, or a part of it
       // could be owed and spent as well.
       final keepsShares = {...live};
+      // The same for what a bill was like in a month.
+      final hadBills = {
+        for (final row
+            in await _db
+                .customSelect(
+                  'SELECT DISTINCT month_id, series_id FROM fixed_items '
+                  'WHERE deleted_at IS NULL',
+                )
+                .get())
+          (row.read<String>('month_id'), row.read<String>('series_id')),
+      };
+      // Who has the same name here is the same person.
+      final people = [
+        for (final person in await (_db.select(
+          _db.people,
+        )..where((p) => p.deletedAt.isNull())).get())
+          (id: person.id, name: nameKey(person.name)),
+      ];
+      final personIds = <String, String>{};
       final entries = <EntriesCompanion>[];
       final replaced = <String>[];
       final categories = <(Object?, String, String), String?>{};
@@ -496,6 +524,10 @@ class CsvStore {
               createdAt: Value(row.details['savedAt'] as int? ?? nowMillis()),
             ),
           ),
+          'fixed'
+              when row.details['occurrence'] == 0 &&
+                  hadBills.contains((row.month, row.details['series'])) =>
+            false,
           'fixed' => await _addFixed(row, amount, optional),
           'expense' || 'money_back' || 'income' => await () async {
             // What the table would refuse, while the line is still known.
@@ -543,16 +575,37 @@ class CsvStore {
               asOf: Day.parse(row.date),
               rate: row.details['rate']! as int,
               payment: row.details['payment']! as int,
-              seriesId: Value(row.details['series'] as String?),
+              seriesId: Value(await _billOfLoan(row)),
               original: Value(row.details['original'] as int?),
+              balanceAt: Value(row.details['balanceAt'] as int? ?? nowMillis()),
               closedAt: Value(row.details['closedAt'] as int?),
             ),
           ),
-          'person' => await _addNew(
-            _db.people,
-            _db.people.id.equals(row.id),
-            PeopleCompanion.insert(id: row.id, name: row.name),
-          ),
+          'person' => await () async {
+            if (!people.any((person) => person.id == row.id)) {
+              final name = nameKey(row.name);
+              final same = people.where((p) => p.name == name).firstOrNull;
+              if (same != null) {
+                personIds[row.id] = same.id;
+                return false;
+              }
+            }
+            final removedAt = row.details['removedAt'] as int?;
+            // Out of the list there, which changes nothing here.
+            if (removedAt != null &&
+                await DebtStore(_db).person(row.id) != null) {
+              return false;
+            }
+            return _addNew(
+              _db.people,
+              _db.people.id.equals(row.id),
+              PeopleCompanion.insert(
+                id: row.id,
+                name: row.name,
+                deletedAt: Value(removedAt),
+              ),
+            );
+          }(),
           'lent' ||
           'got_back' ||
           'borrowed' ||
@@ -562,7 +615,7 @@ class CsvStore {
             _db.debtMoves.id.equals(row.id),
             DebtMovesCompanion.insert(
               id: row.id,
-              personId: row.refersTo,
+              personId: personIds[row.refersTo] ?? row.refersTo,
               monthId: row.month,
               kind: _debtTypes.entries
                   .firstWhere((type) => type.value == row.type)
@@ -625,14 +678,9 @@ class CsvStore {
         }
         batch.insertAll(_db.entries, entries);
       });
-      // Somebody whose shares were all left out would only block their name.
-      await _db.customUpdate(
-        'UPDATE people SET deleted_at = ?1 WHERE deleted_at IS NULL '
-        'AND id NOT IN '
-        '(SELECT person_id FROM debt_moves WHERE deleted_at IS NULL)',
-        variables: [Variable(nowMillis())],
-        updates: {_db.people},
-      );
+      // Somebody whose shares were all left out would only block their name, and
+      // who owes something by now is no longer out of the list.
+      await DebtStore(_db).tidyAll();
       final broken = await _db.customSelect('PRAGMA foreign_key_check').get();
       if (broken.isNotEmpty) throw const FormatException();
       // Together with what is here already, a goal could have paid too much.
@@ -665,7 +713,8 @@ class CsvStore {
           .customSelect(
             'SELECT EXISTS(SELECT 1 FROM entries WHERE month_id = ?1 '
             'AND deleted_at IS NULL) OR EXISTS(SELECT 1 FROM fixed_items '
-            'WHERE month_id = ?1 AND deleted_at IS NULL) '
+            // What is only kept of a bill has no day.
+            'WHERE month_id = ?1 AND occurrence > 0 AND deleted_at IS NULL) '
             'OR EXISTS(SELECT 1 FROM balance_checks WHERE month_id = ?1 '
             'AND deleted_at IS NULL) OR EXISTS(SELECT 1 FROM goal_moves '
             'WHERE month_id = ?1 AND deleted_at IS NULL) '
@@ -807,6 +856,26 @@ class CsvStore {
         fromGoal: Value(row.details['fromGoal'] as int? ?? 0),
       ),
     );
+  }
+
+  /// The bill that pays a loan. One that already pays another loan here, or no
+  /// longer comes every month, cannot.
+  Future<String?> _billOfLoan(_Row row) async {
+    final id = row.details['series'] as String?;
+    if (id == null || row.details['closedAt'] != null) return id;
+    final series = await (_db.select(
+      _db.fixedSeries,
+    )..where((s) => s.id.equals(id))).getSingle();
+    final others =
+        await (_db.select(_db.loans)..where(
+              (l) =>
+                  l.seriesId.equals(id) &
+                  l.id.equals(row.id).not() &
+                  l.closedAt.isNull() &
+                  l.deletedAt.isNull(),
+            ))
+            .get();
+    return series.rhythm.isMonthly && others.isEmpty ? id : null;
   }
 
   /// Adds a row unless a live one is there. A removed one is replaced.

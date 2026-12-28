@@ -216,7 +216,7 @@ class TextsEn extends Texts {
   String get seeAll => 'See all';
 
   @override
-  String get fixedNone => 'Rent, bills and loans you pay every month.';
+  String get fixedNone => 'Rent, EMIs, fees and other bills that come again.';
 
   @override
   String get fixedAllPaid => 'Everything is paid.';
@@ -1849,7 +1849,7 @@ class TextsEn extends Texts {
 
   @override
   String get csvBody =>
-      'For use in other programs. It holds your months, bills, entries, goals, loans, occasions, and money lent or borrowed, but not limits, themes or categories you have not used.';
+      'For use in other programs. It holds your months, bills, entries, goals, loans, events, and money lent or borrowed, but not limits, themes or categories you have not used.';
 
   @override
   String get csvExport => 'Export as CSV';
@@ -4154,7 +4154,7 @@ class TextsEn extends Texts {
 
   @override
   String get activityEmptyBody =>
-      'Expenses, paid bills and money for goals from all months appear here.';
+      'Expenses, paid bills, money for goals, and money lent or borrowed appear here, from all months.';
 
   @override
   String get billPaid => 'Paid bill';
@@ -4187,7 +4187,7 @@ class TextsEn extends Texts {
   String get tabsMonthHint => 'Always comes first';
 
   @override
-  String get tabsBillsHint => 'What you pay every month';
+  String get tabsBillsHint => 'Rent, EMIs and other bills that come again';
 
   @override
   String tabsRemove(String name) {
@@ -5033,7 +5033,7 @@ class TextsEn extends Texts {
   String get suggestRange => 'How the month may end';
 
   @override
-  String get suggestMonthly => 'Monthly expenses';
+  String get suggestMonthly => 'Expenses that come again';
 
   @override
   String get suggestAmounts => 'Bill amounts';
@@ -5331,6 +5331,16 @@ class TextsEn extends Texts {
 
   @override
   String get monthlyReason => 'Because you added this 3 months in a row.';
+
+  @override
+  String seldom(String name, String amount, int count) {
+    return '$name, about $amount every $count months. Make it a bill?';
+  }
+
+  @override
+  String seldomReason(int count) {
+    return 'Because you added this every $count months, 3 times in a row.';
+  }
 
   @override
   String get monthlyYes => 'Make it a bill';

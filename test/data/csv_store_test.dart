@@ -3,9 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/files/csv_store.dart';
 import 'package:spendlight/data/stores/category_store.dart';
+import 'package:spendlight/data/stores/debt_store.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/loan_store.dart';
+import 'package:spendlight/data/stores/occasion_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
+import 'package:spendlight/domain/bill_rhythm.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/csv_codec.dart';
 import 'package:spendlight/domain/csv_import.dart';
@@ -75,7 +79,7 @@ void main() {
         (
           'loans',
           'id, name, balance, as_of, rate, payment, series_id, original, '
-              'closed_at, deleted_at',
+              'balance_at, closed_at, deleted_at',
         ),
         ('people', 'id, name, deleted_at'),
         (
@@ -159,6 +163,187 @@ void main() {
         );
       }
       expect(await other.select(other.loans).get(), isEmpty);
+    });
+  });
+
+  group('a household that has everything', () {
+    late AppDatabase home;
+
+    setUp(() async {
+      home = AppDatabase(NativeDatabase.memory());
+      await fillHousehold(home);
+    });
+    tearDown(() => home.close());
+
+    Future<List<CsvRow>> file() async => readCsv(
+      await CsvStore(home)
+          .export(currency: 'INR', categoryName: (c) => c.name ?? c.builtIn!),
+    );
+
+    /// Every live row, without what the file leaves out on purpose.
+    Future<Map<String, List<String>>> rowsOf(AppDatabase db) async {
+      const isTimed = {'entries', 'debt_moves', 'goal_moves'};
+      bool isInFile(String table, String column) => switch (column) {
+        'updated_at' => false,
+        // Only where it says on which side of a balance something is.
+        'created_at' => isTimed.contains(table),
+        // Only to undo the setup of a month.
+        'batch_id' => table != 'fixed_items',
+        _ => true,
+      };
+      final rows = <String, List<String>>{};
+      for (final table in db.allTables.map((t) => t.actualTableName)) {
+        if (const {'settings', 'categories', 'limits'}.contains(table)) {
+          continue;
+        }
+        final live = table == 'fixed_series'
+            ? 'id IN (SELECT series_id FROM fixed_items '
+                  'WHERE deleted_at IS NULL)'
+            : 'deleted_at IS NULL';
+        rows[table] = [
+          for (final row
+              in await db
+                  .customSelect('SELECT * FROM $table WHERE $live')
+                  .get())
+            '${{for (final MapEntry(:key, :value) in row.data.entries)
+              if (isInFile(table, key)) key: value}}',
+        ]..sort();
+      }
+      return rows;
+    }
+
+    /// What the pages say about it.
+    Future<List<Object?>> shown(AppDatabase db) async => [
+      await totals(db),
+      for (final view in await LoanStore(db).all())
+        (
+          view.loan.name,
+          view.balance,
+          view.lastPaid,
+          view.bill?.name,
+          view.steps.length,
+        ),
+      for (final person in await DebtStore(db).all())
+        (person.person.name, person.balance),
+      for (final view in await OccasionStore(db).all())
+        (
+          view.name,
+          view.goalId,
+          view.sum.spent,
+          [for (final cost in view.costs) (cost.name, cost.sum.spent)].join(),
+        ),
+      for (final bill in await LedgerStore(db).billsWithRhythm())
+        (bill.name, bill.planned, bill.rhythm, bill.lastDay, bill.reminder),
+    ];
+
+    /// The order of rows that were added together may differ.
+    void expectSame(List<Object?> a, List<Object?> b) => expect(
+      [for (final part in a) '$part']..sort(),
+      [for (final part in b) '$part']..sort(),
+    );
+
+    test('comes back with everything and every link', () async {
+      final rows = await file();
+      final result = await CsvStore(other).importOwn(rows);
+      expect(result.skipped, 0);
+      expect(await rowsOf(other), await rowsOf(home));
+      expectSame(await shown(other), await shown(home));
+      expect(await other.select(other.loans).get(), hasLength(2));
+      // Who was taken out of the list is not back in it.
+      expect([
+        for (final p in await other.select(other.people).get()) p.name,
+      ], contains('Meera'));
+      expect([
+        for (final p in await DebtStore(other).all()) p.person.name,
+      ], isNot(contains('Meera')));
+
+      // A second time adds nothing, and what was exported is the same.
+      expect(await CsvStore(other).importOwn(rows), (
+        added: 0,
+        skipped: result.added,
+      ));
+      expect(await rowsOf(other), await rowsOf(home));
+    });
+
+    test('brings back what was removed, and only that', () async {
+      final rows = await file();
+      final before = await shown(home);
+      final ledger = LedgerStore(home);
+      final entries = await home.select(home.entries).get();
+      await ledger.deleteEntry(
+        entries.firstWhere((e) => e.note == 'Dinner at home').id,
+      );
+      await LoanStore(home).remove(
+        (await LoanStore(
+          home,
+        ).all()).firstWhere((view) => view.loan.name == '-Car loan').loan.id,
+      );
+      expect('${await shown(home)}', isNot('$before'));
+      await CsvStore(home).importOwn(rows);
+      expectSame(await shown(home), before);
+    });
+
+    test('keeps what a bill is like by now', () async {
+      final rows = await file();
+      final ledger = LedgerStore(home);
+      final may = sampleCalendar.containing(sampleToday);
+      final insurance = (await ledger.billsWithRhythm()).firstWhere(
+        (bill) => bill.name == 'Insurance',
+      );
+      // Now it is due in this month, and costs more.
+      await ledger.updateBillWithRhythm(
+        insurance.seriesId,
+        period: may,
+        calendar: sampleCalendar,
+        name: insurance.name,
+        planned: 990000,
+        categoryId: insurance.categoryId,
+        rhythm: BillRhythm(BillRepeat.month, 12, Day(2027, 5, 20), dueDay: 20),
+        lastDay: null,
+        reminder: insurance.reminder,
+      );
+      await CsvStore(home).importOwn(rows);
+      final now = (await ledger.billWithRhythm(insurance.seriesId))!;
+      expect((now.planned, now.rhythm.firstDue), (990000, Day(2027, 5, 20)));
+    });
+
+    test('a friend who is here already stays one person', () async {
+      final debts = DebtStore(other);
+      await SettingsStore(other).setCurrency('INR');
+      await SettingsStore(other).setCalendar(sampleCalendar);
+      await debts.add(
+        name: 'anu',
+        kind: DebtMoveKind.borrowed,
+        amount: 100000,
+        day: sampleToday,
+        calendar: sampleCalendar,
+      );
+      await CsvStore(other).importOwn(await file());
+      final all = {
+        for (final person in await debts.all())
+          person.person.name: person.balance,
+      };
+      expect(all, {'anu': 430000, '=Ravi': 30000, 'Sam': -9000});
+    });
+
+    test('a bill never pays two loans', () async {
+      final rows = await file();
+      final loans = LoanStore(home);
+      final car = (await loans.all()).firstWhere((v) => v.bill != null);
+      await loans.remove(car.loan.id);
+      await loans.add(
+        name: 'Again',
+        figure: 31000000,
+        asOf: sampleToday,
+        rate: 925,
+        payment: 700000,
+        seriesId: car.bill!.seriesId,
+      );
+      await CsvStore(home).importOwn(rows);
+      expect(
+        {for (final view in await loans.all()) view.loan.name: view.bill?.name},
+        {'Again': '-Loan', '-Car loan': null, 'Phone': null},
+      );
     });
   });
 

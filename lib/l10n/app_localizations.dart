@@ -439,7 +439,7 @@ abstract class Texts {
   /// No description provided for @fixedNone.
   ///
   /// In en, this message translates to:
-  /// **'Rent, bills and loans you pay every month.'**
+  /// **'Rent, EMIs, fees and other bills that come again.'**
   String get fixedNone;
 
   /// No description provided for @fixedAllPaid.
@@ -3025,7 +3025,7 @@ abstract class Texts {
   /// No description provided for @csvBody.
   ///
   /// In en, this message translates to:
-  /// **'For use in other programs. It holds your months, bills, entries, goals, loans, occasions, and money lent or borrowed, but not limits, themes or categories you have not used.'**
+  /// **'For use in other programs. It holds your months, bills, entries, goals, loans, events, and money lent or borrowed, but not limits, themes or categories you have not used.'**
   String get csvBody;
 
   /// No description provided for @csvExport.
@@ -6511,7 +6511,7 @@ abstract class Texts {
   /// No description provided for @activityEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Expenses, paid bills and money for goals from all months appear here.'**
+  /// **'Expenses, paid bills, money for goals, and money lent or borrowed appear here, from all months.'**
   String get activityEmptyBody;
 
   /// No description provided for @billPaid.
@@ -6565,7 +6565,7 @@ abstract class Texts {
   /// No description provided for @tabsBillsHint.
   ///
   /// In en, this message translates to:
-  /// **'What you pay every month'**
+  /// **'Rent, EMIs and other bills that come again'**
   String get tabsBillsHint;
 
   /// No description provided for @tabsRemove.
@@ -8047,7 +8047,7 @@ abstract class Texts {
   /// No description provided for @suggestMonthly.
   ///
   /// In en, this message translates to:
-  /// **'Monthly expenses'**
+  /// **'Expenses that come again'**
   String get suggestMonthly;
 
   /// No description provided for @suggestAmounts.
@@ -8420,6 +8420,18 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Because you added this 3 months in a row.'**
   String get monthlyReason;
+
+  /// No description provided for @seldom.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, about {amount} every {count} months. Make it a bill?'**
+  String seldom(String name, String amount, int count);
+
+  /// No description provided for @seldomReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Because you added this every {count} months, 3 times in a row.'**
+  String seldomReason(int count);
 
   /// No description provided for @monthlyYes.
   ///

@@ -25,8 +25,9 @@ final class LoanBill {
 
   final String seriesId;
 
-  /// Its latest month.
-  final String itemId;
+  /// Its payment in the latest month it is in. Null when that only keeps it for
+  /// the month in which it is due next.
+  final String? itemId;
   final String name;
   final int planned;
   final String categoryId;
@@ -164,7 +165,7 @@ class LoanStore {
       for (final row in await (_db.select(
         _db.fixedSeries,
       )..where((s) => s.id.isIn(series))).get())
-        if (items[row.id]?.last case final item?) row.id: _billOf(row, item),
+        if (items[row.id] case final items?) row.id: _billOf(row, items),
     };
     final extras = await _extras({for (final loan in loans) loan.id});
     return [
@@ -178,16 +179,24 @@ class LoanStore {
     ];
   });
 
-  static LoanBill _billOf(FixedSeriesRow series, FixedItemRow latest) =>
-      LoanBill(
-        seriesId: series.id,
-        itemId: latest.id,
-        name: latest.name,
-        planned: latest.planned,
-        categoryId: latest.categoryId,
-        dueDay: series.dueDay,
-        lastDay: series.lastDay,
-      );
+  /// [items] are in order, with what is kept of a month before its payments.
+  static LoanBill _billOf(FixedSeriesRow series, List<FixedItemRow> items) {
+    final latest = items.last;
+    // It has every change, also one that came after the last payment.
+    final now = items.firstWhere(
+      (i) => i.monthId == latest.monthId && i.occurrence == 0,
+      orElse: () => latest,
+    );
+    return LoanBill(
+      seriesId: series.id,
+      itemId: latest.occurrence == 0 ? null : latest.id,
+      name: now.name,
+      planned: now.planned,
+      categoryId: now.categoryId,
+      dueDay: series.dueDay,
+      lastDay: series.lastDay,
+    );
+  }
 
   /// An EMI counts from the day it is due, not from when it was ticked. Banks
   /// take it on that day, and many people tick it later, when the balance they
@@ -315,7 +324,7 @@ class LoanStore {
               ]))
             .get();
     final taken = await _taken(except: loanId);
-    final bills = <String, LoanBill>{};
+    final items = <FixedSeriesRow, List<FixedItemRow>>{};
     for (final row in rows) {
       final series = row.readTable(_db.fixedSeries);
       final isOver = series.lastDay != null && series.lastDay! < today;
@@ -323,10 +332,14 @@ class LoanStore {
           (taken.contains(series.id) || !series.rhythm.isMonthly || isOver)) {
         continue;
       }
-      bills[series.id] = _billOf(series, row.readTable(_db.fixedItems));
+      (items[series] ??= []).add(row.readTable(_db.fixedItems));
     }
+    final bills = [
+      for (final MapEntry(key: series, :value) in items.entries)
+        _billOf(series, value),
+    ];
     int rank(LoanBill bill) => bill.categoryId == loanCategory ? 0 : 1;
-    return bills.values.toList()..sort((a, b) {
+    return bills..sort((a, b) {
       final byRank = rank(a) - rank(b);
       return byRank != 0 ? byRank : a.name.compareTo(b.name);
     });

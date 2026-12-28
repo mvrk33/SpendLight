@@ -310,6 +310,13 @@ class DebtStore {
     }
   }
 
+  /// The same as after every change, for everybody.
+  Future<void> tidyAll() => _db.transaction(() async {
+    await _tidy({
+      for (final person in await _db.select(_db.people).get()) person.id,
+    });
+  });
+
   /// Forgets who has nothing in the list any more, and brings back who has
   /// something open again.
   Future<void> _tidy(Set<String> personIds) async {

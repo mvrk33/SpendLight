@@ -5342,6 +5342,16 @@ class TextsHi extends Texts {
   String get monthlyReason => 'क्योंकि आपने इसे लगातार 3 महीने जोड़ा।';
 
   @override
+  String seldom(String name, String amount, int count) {
+    return '$name, about $amount every $count months. Make it a bill?';
+  }
+
+  @override
+  String seldomReason(int count) {
+    return 'Because you added this every $count months, 3 times in a row.';
+  }
+
+  @override
   String get monthlyYes => 'बिल बनाएँ';
 
   @override

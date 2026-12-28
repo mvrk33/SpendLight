@@ -179,6 +179,7 @@ YearlyCost? yearlyCostJustPaid(
     if (choices.saidNo(SuggestionKind.yearly, expense.key)) continue;
     if (_isPlanned(expense.note, planned)) continue;
     if (_isMonthly(expense, history, calendar)) continue;
+    if (_comesSooner(expense, history, calendar)) continue;
     return YearlyCost(
       id: expense.id,
       about: expense.key,
@@ -205,6 +206,26 @@ bool _isMonthly(
             calendar.containing(other.day),
       }.length >=
       2;
+}
+
+/// Whether it was there two to ten months before as well. School fees every three
+/// months are nothing to save for until next year. One month before it can be
+/// the insurance of another car.
+bool _comesSooner(
+  PastExpense expense,
+  SpendingHistory history,
+  MonthCalendar calendar,
+) {
+  int monthOf(Day day) {
+    final (:year, :month) = calendar.containing(day).label;
+    return year * 12 + month;
+  }
+
+  final now = monthOf(expense.day);
+  return history.withKey(expense.key).any((other) {
+    final ago = now - monthOf(other.day);
+    return ago >= 2 && ago <= 10;
+  });
 }
 
 /// Costs of a year ago that may come again soon, the nearest first. One year

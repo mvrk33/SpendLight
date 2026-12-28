@@ -476,7 +476,10 @@ class _Outlook extends StatelessWidget {
           amount: format(loan.payment),
           onTap: bill == null
               ? null
-              : () => context.push('/bills/item/${bill.itemId}'),
+              : () => context.push(switch (bill.itemId) {
+                  final id? => '/bills/item/$id',
+                  null => '/bills/series/${bill.seriesId}',
+                }),
         ),
       ],
     );

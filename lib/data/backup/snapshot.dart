@@ -35,7 +35,10 @@ final class Snapshot {
           .length;
 
   int get months => _count('budget_months');
-  int get entries => _count('entries') + _count('fixed_items');
+  int get entries =>
+      _count('entries') +
+      // Not what is only kept of a bill for the month in which it comes again.
+      _count('fixed_items', (row) => row['occurrence'] != 0);
 
   // Years of entries take long enough to make a page freeze.
   Future<Uint8List> packed() => _apart(this, (it) => it.toBytes());

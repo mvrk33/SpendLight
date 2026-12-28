@@ -262,6 +262,7 @@ class SuggestionActions {
         expense.latest.id,
         name: expense.label,
         dueDay: expense.dueDay,
+        every: expense.every,
         calendar: await settings.calendar(),
       );
       if (move != null) {

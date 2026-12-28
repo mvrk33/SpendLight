@@ -82,7 +82,7 @@ void main() {
         'Expenses added twice',
         'What an expense leaves',
         'How the month may end',
-        'Monthly expenses',
+        'Expenses that come again',
         'Bill amounts',
         'Yearly costs',
       ],

@@ -2597,7 +2597,8 @@ class LedgerStore {
       });
 
   /// Makes a paid fixed expense out of an expense, the reverse of
-  /// [moveFixedToSpending]. What is left stays the same.
+  /// [moveFixedToSpending]. What is left stays the same. It comes again every
+  /// [every] months.
   ///
   /// Checks the expense again. When it is gone, goal money, money back or the
   /// shares of others belong to it, or it is for an occasion, which has no
@@ -2610,6 +2611,7 @@ class LedgerStore {
     required String name,
     required int dueDay,
     required MonthCalendar calendar,
+    int every = 1,
   }) => _db.transaction(() async {
     final expense = await entry(entryId);
     final categoryId = expense?.categoryId;
@@ -2638,7 +2640,16 @@ class LedgerStore {
       FixedItemsCompanion.insert(
         id: itemId,
         monthId: expense.monthId,
-        seriesId: await _addSeries(rhythm: BillRhythm.monthly(dueDay)),
+        seriesId: await _addSeries(
+          rhythm: every == 1
+              ? BillRhythm.monthly(dueDay)
+              : BillRhythm(
+                  BillRepeat.month,
+                  every,
+                  dates.isEmpty ? expense.day : dates[nearest],
+                  dueDay: dueDay,
+                ),
+        ),
         occurrence: Value(nearest + 1),
         name: name,
         categoryId: categoryId,
@@ -2654,7 +2665,8 @@ class LedgerStore {
   });
 
   Future<void> undoMoveToFixed(FixedMove move) => _db.transaction(() async {
-    await deleteFixed(move.itemId);
+    // Not with [deleteFixed], which would keep the bill for its next time.
+    await _remove([move.itemId]);
     await restoreEntries([move._entryId]);
   });
 

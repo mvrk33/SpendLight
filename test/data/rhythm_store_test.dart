@@ -2,7 +2,11 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/backup/backup_store.dart';
 import 'package:spendlight/data/files/csv_store.dart';
+import 'package:spendlight/data/stores/activity_store.dart';
+import 'package:spendlight/data/stores/category_store.dart';
+import 'package:spendlight/data/stores/history_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/bill_habits.dart';
@@ -794,6 +798,53 @@ void main() {
       expect(arrived.lastDay, here.lastDay);
       expect(arrived.planned, here.planned);
     }
+  });
+
+  test('what is only kept of a bill counts nowhere', () async {
+    await bill('Insurance', 1200000, rhythm: months(12, Day(2027, 9, 10)));
+    final kept = await db.select(db.fixedItems).getSingle();
+    expect((kept.occurrence, kept.status), (0, FixedStatus.skipped));
+    Future<int> count() async => (await BackupStore(db).read()).entries;
+    expect(await count(), 0);
+    expect(await ActivityStore(db).latest(9), isEmpty);
+    expect(await store.oldest(calendar), isNull);
+    // But its category is in use, once.
+    expect(await CategoryStore(db).uses('builtin-home'), 1);
+    await bill('Rent', 1500000, dueDay: 5);
+    expect(await count(), 1);
+    expect(await CategoryStore(db).uses('builtin-home'), 2);
+    // It is no payment of a year ago either.
+    await store.markPaid(
+      (await month(april)).fixed.single.id,
+      paidAt: DateTime(2027, 4, 5).millisecondsSinceEpoch,
+    );
+    final ago = await HistoryStore(db)
+        .yearAgo(today: Day(2028, 2, 20), salary: 6000000);
+    expect([for (final payment in ago.payments) payment.name], ['Rent']);
+  });
+
+  test('another start of the months in a file is no problem for it', () async {
+    await bill('Insurance', 1200000, rhythm: months(12, Day(2027, 9, 10)));
+    final other = AppDatabase(NativeDatabase.memory());
+    addTearDown(other.close);
+    final by25 = MonthCalendar(const StartDay(25));
+    await SettingsStore(other).setCurrency('INR');
+    await SettingsStore(other).setCalendar(by25);
+    await LedgerStore(other).addEntry(
+      amount: 5,
+      day: Day(2027, 6, 2),
+      calendar: by25,
+      categoryId: 'builtin-fun',
+    );
+    final rows = readCsv(
+      await CsvStore(other)
+          .export(currency: 'INR', categoryName: (c) => c.name ?? c.builtIn!),
+    );
+    await SettingsStore(db).setCurrency('INR');
+    await SettingsStore(db).setCalendar(calendar);
+    await CsvStore(db).importOwn(rows);
+    expect((await db.select(db.entries).get()).single.day, Day(2027, 6, 2));
+    expect(await store.billsWithRhythm(), hasLength(1));
   });
 
   test('removed rows that are forgotten do not lose a bill', () async {

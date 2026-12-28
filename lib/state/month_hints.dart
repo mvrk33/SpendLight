@@ -148,14 +148,26 @@ final monthCardProvider = Provider.autoDispose<MonthCard?>((ref) {
   MonthCard? monthlyCard() {
     final seldom = ref.watch(billsWithRhythmProvider).value;
     if (seldom == null) return null;
-    for (final expense in monthlyExpenses(
-      history,
-      last: period,
-      calendar: calendar,
-      salary: data.salary,
-      offered: {...ref.watch(suggestedCategoriesProvider).keys},
-      bills: [..._knownBills(data), ..._asKnown(seldom)],
-    )) {
+    final offered = {...ref.watch(suggestedCategoriesProvider).keys};
+    final bills = [..._knownBills(data), ..._asKnown(seldom)];
+    for (final expense in [
+      ...monthlyExpenses(
+        history,
+        last: period,
+        calendar: calendar,
+        salary: data.salary,
+        offered: offered,
+        bills: bills,
+      ),
+      ...seldomExpenses(
+        history,
+        now: period,
+        calendar: calendar,
+        salary: data.salary,
+        offered: offered,
+        bills: bills,
+      ),
+    ]) {
       if (!choices.saidNo(SuggestionKind.monthly, expense.key)) {
         return MonthlyCard(expense);
       }

@@ -133,7 +133,7 @@
   },
   "seeBreakdown": "See how this is worked out",
   "seeAll": "See all",
-  "fixedNone": "Rent, bills and loans you pay every month.",
+  "fixedNone": "Rent, EMIs, fees and other bills that come again.",
   "fixedAllPaid": "Everything is paid.",
   "toPay": "{amount} to pay",
   "@toPay": {
@@ -1458,7 +1458,7 @@
   "restoreUndone": "Restore undone",
   "haveBackup": "I have a backup",
   "csv": "Spreadsheet file (CSV)",
-  "csvBody": "For use in other programs. It holds your months, bills, entries, goals, loans, occasions, and money lent or borrowed, but not limits, themes or categories you have not used.",
+  "csvBody": "For use in other programs. It holds your months, bills, entries, goals, loans, events, and money lent or borrowed, but not limits, themes or categories you have not used.",
   "csvExport": "Export as CSV",
   "csvImport": "Import a CSV file",
   "csvWarning": "This file is not encrypted. Anyone who gets it can read it.",
@@ -3428,7 +3428,7 @@
   "tabBills": "Bills",
   "tabActivity": "Activity",
   "activityEmptyTitle": "Nothing here yet",
-  "activityEmptyBody": "Expenses, paid bills and money for goals from all months appear here.",
+  "activityEmptyBody": "Expenses, paid bills, money for goals, and money lent or borrowed appear here, from all months.",
   "billPaid": "Paid bill",
   "billFor": "Bill for {month}",
   "@billFor": {
@@ -3464,7 +3464,7 @@
   "tabsShown": "At the bottom",
   "tabsRoom": "Month and up to three more",
   "tabsMonthHint": "Always comes first",
-  "tabsBillsHint": "What you pay every month",
+  "tabsBillsHint": "Rent, EMIs and other bills that come again",
   "tabsRemove": "Take {name} out",
   "@tabsRemove": {
     "placeholders": {
@@ -3881,7 +3881,7 @@
   "suggestTwice": "Expenses added twice",
   "suggestLeaves": "What an expense leaves",
   "suggestRange": "How the month may end",
-  "suggestMonthly": "Monthly expenses",
+  "suggestMonthly": "Expenses that come again",
   "suggestAmounts": "Bill amounts",
   "suggestYearly": "Yearly costs",
   "suggestionsStop": "Stop these",
@@ -4273,6 +4273,28 @@
     }
   },
   "monthlyReason": "Because you added this 3 months in a row.",
+  "seldom": "{name}, about {amount} every {count} months. Make it a bill?",
+  "@seldom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seldomReason": "Because you added this every {count} months, 3 times in a row.",
+  "@seldomReason": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "monthlyYes": "Make it a bill",
   "monthlyDone": "{name} is now a bill. What is left stays the same.",
   "@monthlyDone": {

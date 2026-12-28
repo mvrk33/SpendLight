@@ -190,6 +190,17 @@ CardWords cardWords(BuildContext context, MonthCard card, MoneyFormat format) {
         yes: texts.countedTwiceYes,
         done: texts.countedTwiceDone(bill.name),
       );
+    case MonthlyCard(:final expense) when expense.every > 1:
+      return (
+        title: texts.seldom(
+          expense.label,
+          format(expense.amount),
+          expense.every,
+        ),
+        reason: texts.seldomReason(expense.every),
+        yes: texts.monthlyYes,
+        done: texts.monthlyDone(expense.label),
+      );
     case MonthlyCard(:final expense):
       return (
         title: texts.monthly(

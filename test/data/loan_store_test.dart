@@ -486,6 +486,34 @@ void main() {
       expect((await view(loan)).bill, null);
     });
 
+    test('may begin next month, with what it costs then', () async {
+      final item = await ledger.addFixed(
+        period: april,
+        calendar: calendar,
+        name: 'Car loan',
+        planned: 700000,
+        categoryId: 'builtin-loans',
+        rhythm: BillRhythm(BillRepeat.month, 1, Day(2027, 5, 3), dueDay: 3),
+      );
+      final series = await seriesOf(item);
+      expect(
+        [
+          for (final bill in await loans.freeBills(since: april, today: today))
+            (bill.name, bill.itemId),
+        ],
+        [('Car loan', null)],
+      );
+      final loan = await add(series: series);
+      expect((await view(loan)).bill!.itemId, null);
+      expect((await view(loan)).nextPayment(today), Day(2027, 5, 3));
+      // Nothing is due in April, so that is no reason to end it later.
+      await loans.close(loan, period: april);
+      expect(
+        (await ledger.seriesOf((await ledger.fixedItem(item))!)).lastDay,
+        april.start.addDays(-1),
+      );
+    });
+
     test('may change once the loan is paid off', () async {
       final item = await bill();
       final loan = await add(series: await seriesOf(item));

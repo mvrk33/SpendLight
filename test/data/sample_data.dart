@@ -1,9 +1,13 @@
 import 'package:drift/drift.dart' show BooleanExpressionOperators, Value;
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/stores/category_store.dart';
+import 'package:spendlight/data/stores/debt_store.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/loan_store.dart';
+import 'package:spendlight/data/stores/occasion_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
+import 'package:spendlight/domain/bill_rhythm.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/look.dart';
 import 'package:spendlight/domain/copy_plan.dart';
@@ -223,6 +227,137 @@ Future<void> fillSampleWithNewTables(AppDatabase db) async {
     seriesId: (await db.select(db.fixedSeries).get()).first.id,
     entryId: entry,
   );
+}
+
+/// What a household has that uses everything together, on top of [fillSample]:
+/// a loan with its bill and extra payments, bills of every rhythm, a festival
+/// with a goal, and dinners that were split.
+Future<void> fillHousehold(AppDatabase db) async {
+  await fillSample(db);
+  final calendar = sampleCalendar;
+  final may = calendar.containing(sampleToday);
+  final april = calendar.before(may);
+  final ledger = LedgerStore(db);
+  final loans = LoanStore(db);
+  final debts = DebtStore(db);
+  final occasions = OccasionStore(db);
+  final goals = GoalStore(db);
+
+  // Bills: every week, every three months, and once a year but not now.
+  for (final (name, repeat, every, first) in [
+    ('Maid', BillRepeat.week, 1, Day(2027, 4, 27)),
+    ('School fees', BillRepeat.month, 3, Day(2027, 5, 14)),
+    ('Insurance', BillRepeat.month, 12, Day(2028, 1, 31)),
+    ('Water tax', BillRepeat.month, 6, Day(2027, 4, 3)),
+  ]) {
+    await ledger.addFixed(
+      period: first < may.start ? april : may,
+      calendar: calendar,
+      name: name,
+      planned: 60000 * every,
+      categoryId: 'builtin-home',
+      rhythm: BillRhythm(repeat, every, first, dueDay: first.day),
+      reminder: BillReminder.automatic,
+      lastDay: name == 'Maid' ? Day(2027, 12, 31) : null,
+    );
+  }
+  final bills = (await ledger.month(may, calendar)).fixed;
+  final maid = bills.where((bill) => bill.name == 'Maid').toList();
+  await ledger.markPaid(maid.first.id, actual: 65000);
+  await ledger.markSkipped(maid[1].id);
+
+  // A loan with something extra from before its balance and after it.
+  final emi = bills.firstWhere((bill) => bill.name == '-Loan');
+  final loan = await loans.add(
+    name: '-Car loan',
+    figure: 32500000,
+    asOf: Day(2027, 5, 1),
+    rate: 925,
+    payment: 700000,
+    original: 60000000,
+    seriesId: emi.seriesId,
+  );
+  Future<void> extra(int amount) => loans.payExtra(
+    loan,
+    amount: amount,
+    day: sampleToday,
+    calendar: calendar,
+  );
+  await extra(1000000);
+  await loans.correct(loan, figure: 31000000, asOf: sampleToday);
+  await extra(500000);
+  final old = await loans.add(
+    name: 'Phone',
+    figure: 0,
+    asOf: april.start,
+    rate: 0,
+    payment: 250000,
+  );
+  await loans.close(old, period: april);
+
+  // A festival that a goal pays for, with a dinner that was split.
+  final goal = await goals.add(
+    name: 'Diwali',
+    type: GoalType.want,
+    target: 2000000,
+    opening: 500000,
+  );
+  final diwali = await occasions.add(
+    name: 'Diwali; "2027"',
+    kind: OccasionKind.festival,
+    start: Day(2027, 5, 20),
+    end: Day(2027, 5, 22),
+    budget: 2500000,
+    costs: [
+      (name: 'Food', categoryId: 'builtin-eatingOut', planned: 400000),
+      (name: 'Puja items', categoryId: null, planned: 0),
+    ],
+  );
+  await occasions.setGoal(diwali, goal);
+  final [food, puja] = (await occasions.one(diwali))!.costs;
+  await occasions.setSettled(puja.id, isSettled: true);
+  await ledger.addEntry(
+    amount: 30000,
+    day: sampleToday,
+    calendar: calendar,
+    categoryId: 'builtin-eatingOut',
+    note: 'Dinner at home',
+    goalId: goal,
+    fromGoal: 20000,
+    occasion: (id: diwali, costId: food.id),
+    owed: const [
+      (name: 'Anu', kind: DebtMoveKind.lent, amount: 30000),
+      (name: '=Ravi', kind: DebtMoveKind.lent, amount: 30000),
+    ],
+  );
+  await ledger.addEntry(
+    amount: 9000,
+    day: sampleToday,
+    calendar: calendar,
+    categoryId: 'builtin-transport',
+    note: 'Taxi',
+    owed: const [(name: 'Sam', kind: DebtMoveKind.borrowed, amount: 9000)],
+  );
+  await debts.add(
+    name: 'Anu',
+    kind: DebtMoveKind.lent,
+    amount: 500000,
+    day: Day(2027, 4, 2),
+    calendar: calendar,
+    note: 'Deposit',
+    countsInMonth: false,
+  );
+  // Settled, and out of the list.
+  await debts.add(
+    name: 'Meera',
+    kind: DebtMoveKind.lent,
+    amount: 70000,
+    day: Day(2027, 4, 28),
+    calendar: calendar,
+  );
+  final meera = (await debts.all()).firstWhere((p) => p.person.name == 'Meera');
+  await debts.settle(meera.person.id, day: sampleToday, calendar: calendar);
+  await debts.removePerson(meera.person.id);
 }
 
 /// Every total of both months.

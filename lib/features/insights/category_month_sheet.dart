@@ -91,7 +91,11 @@ class _CategoryMonthSheetState extends ConsumerState<CategoryMonthSheet> {
         details: [
           switch (bill.status) {
             FixedStatus.paid => texts.paid,
-            FixedStatus.skipped => texts.skipped,
+            // There can be several of a weekly bill.
+            FixedStatus.skipped =>
+              month.rhythms.containsKey(bill.seriesId)
+                  ? texts.statusSkipped
+                  : texts.skipped,
             FixedStatus.open => switch (bill.dueDate) {
               null => texts.statusOpen,
               final due when due < today => texts.wasDue(
