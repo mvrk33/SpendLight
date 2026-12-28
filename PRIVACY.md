@@ -8,9 +8,11 @@ no tracking and no crash reporting. You do not need an account.
 
 ## What stays on your phone
 
-Everything you enter: amounts, names, notes, dates, goals, limits and settings.
+Everything you enter: amounts, names, notes, dates, goals, limits, loans, events,
+who owes you or whom you owe, and settings.
 What you delete is hidden at once, and removed for good about 30 days later. Until
-then it is part of backups.
+then it is part of backups. The name of a person stays as long as money lent to
+them or borrowed from them is still recorded.
 It is kept in an encrypted database. Its key is protected by the security of your
 phone (Android Keystore or iOS Keychain).
 
@@ -22,6 +24,19 @@ Nobody else gets this data, including the people who make Spendlight.
 - **Reminders:** their text is kept outside the encrypted database, because it
   has to appear while the app is closed. It holds only how many bills are due and
   when, unless you choose to show names or amounts.
+- **People:** you type the names of those you lend to or borrow from. Spendlight
+  never reads your contacts. A message about what somebody owes you is copied only
+  when you tap for it. It has the amount in it, and other apps can read what was
+  copied.
+- **Home screen widget (Android):** it shows no amounts unless you turn them on.
+  Then what is left for each day until the month ends is kept in a small file
+  outside the encrypted database. Anybody who sees your home screen sees the
+  amount, also while Spendlight is locked, and so does the app that draws your home
+  screen. The widget asks Android to keep it off the lock screen. The file is
+  deleted when you turn amounts off, hide amounts in the app, remove the last
+  widget or delete everything.
+- **Language:** the one you choose is kept outside the encrypted database, so that
+  the lock screen and the widget can use it. It is not part of a backup.
 - **Suggestions:** the app works them out on your phone, from what you entered.
   Nothing is sent anywhere for them. Each kind can be turned off in Settings,
   Suggestions. If you say No to one, the app keeps a note of that without the
@@ -88,9 +103,12 @@ gets its updates there and has no such page.
 
 ## Files you make
 
-Backup files are encrypted with your password. CSV files are not, and anyone who
-gets one can read it. Where you keep either is up to you and the app or service
-you save it to.
+Backup files are encrypted with your password. CSV files and the PDF of a year are
+not, and anyone who gets one can read it. The app says so before it saves one. A
+CSV file also holds the names of people, your loans and your events. The PDF has
+the notes of your biggest expenses and the names of bills and goals. Both are made
+on your phone. Where you keep a file is up to you and the app or service you save
+it to.
 
 ## Deleting what is on the phone
 
@@ -101,7 +119,7 @@ Settings, *Delete everything*, or remove the app.
 | Permission | Why |
 |---|---|
 | Notifications | Bill reminders, if you turn them on |
-| Run after a restart | So that reminders still come |
+| Run after a restart | So that reminders still come and the widget is right |
 | Fingerprint or face | Opening the app, if you turn it on |
 | Internet | Google backup and updates, each only if you use it |
 | Install apps | Updates of Spendlight itself. You allow this in the settings of your phone, and it asks you again before each update. A copy from Google Play does not have this permission |

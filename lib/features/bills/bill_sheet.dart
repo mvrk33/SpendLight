@@ -431,7 +431,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
           [
             texts.deletePaidBody(amount),
             // As an expense it is no EMI any more.
-            if (isInLoan) texts.deletePaidLoan(loan.loan.name),
+            if (isInLoan) texts.deletePaidLoan,
           ].join('\n\n'),
         ),
         actions: [

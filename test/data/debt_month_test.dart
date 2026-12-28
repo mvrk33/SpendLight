@@ -311,6 +311,17 @@ void main() {
     );
   });
 
+  test('lending something is a sign that nothing is forgotten', () async {
+    await store.setSalary(6000000, period: april, onlyThisMonth: false);
+    Future<bool> offers() async =>
+        (await store.month(april, calendar)).offersCheck(today);
+    expect(await offers(), isTrue);
+    await move('a', DebtMoveKind.lent, 5, Day(2027, 4, 6));
+    expect(await offers(), isFalse);
+    await remove('a');
+    expect(await offers(), isTrue);
+  });
+
   test('every amount locks the currency', () async {
     expect(await store.hasAmounts(), isFalse);
     await move('a', DebtMoveKind.lent, 5, today);

@@ -360,11 +360,14 @@ class _Months extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 8),
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
-              // Long ones shrink rather than break.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(amount, style: style ?? styles.blockMoney),
-              ),
+              // Long amounts shrink rather than break. The names above them may
+              // take two lines.
+              child: hasLine
+                  ? FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(amount, style: style ?? styles.blockMoney),
+                    )
+                  : Text(amount, style: style, textAlign: TextAlign.end),
             ),
           ),
       ],

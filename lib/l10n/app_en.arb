@@ -487,14 +487,7 @@
       }
     }
   },
-  "deletePaidLoan": "Either way it no longer counts for the loan {name}, and more is owed there again.",
-  "@deletePaidLoan": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "deletePaidLoan": "Either way it no longer counts for your loan, so more is owed there again.",
   "keepAsSpending": "Keep as spending",
   "removePayment": "Remove payment too",
   "breakdownTitle": "How this is worked out",

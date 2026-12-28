@@ -145,12 +145,16 @@ final class MonthData {
     if (salary == null || needsSetup || !period.contains(today)) return false;
     if (declinedOn != null && today.daysSince(declinedOn) < 7) return false;
     var last = check?.day ?? period.start;
-    for (final entry in entries) {
-      for (final day in [
-        entry.day,
-        Day.of(DateTime.fromMillisecondsSinceEpoch(entry.createdAt)),
+    for (final (day, at) in [
+      for (final entry in entries) (entry.day, entry.createdAt),
+      // Somebody who writes down what was lent does not forget the rest.
+      for (final move in debtMoves) (move.day, move.createdAt),
+    ]) {
+      for (final logged in [
+        day,
+        Day.of(DateTime.fromMillisecondsSinceEpoch(at)),
       ]) {
-        if (day > last && day <= today) last = day;
+        if (logged > last && logged <= today) last = logged;
       }
     }
     return today.daysSince(last) >= 7;

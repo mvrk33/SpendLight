@@ -197,7 +197,7 @@ void main() {
     await ledger.markPaid(item);
     await open(tester, '/bills/item/$item');
     await reachAndTap(tester, find.text('Delete'));
-    expect(find.textContaining('no longer counts for the loan'), findsNothing);
+    expect(find.textContaining('no longer counts for your loan'), findsNothing);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
@@ -206,7 +206,7 @@ void main() {
     expect((await loans.one(id))!.balance, 29600000);
     await reachAndTap(tester, find.text('Delete'));
     expect(
-      find.textContaining('no longer counts for the loan Car loan'),
+      find.textContaining('no longer counts for your loan'),
       findsOneWidget,
     );
     await tester.tap(find.text('Keep as spending'));

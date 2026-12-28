@@ -330,6 +330,33 @@ void main() {
     await stage.go('/entry/${dinner.id}');
     await stage.shoot('edit');
     await stage.shootEnd('edit-end');
+    await stage.back();
+
+    await stage.go('/year');
+    await stage.shoot('year');
+    await stage.shootEnd('year-end');
+    await stage.tap('Save as PDF');
+    await stage.start('Save as PDF', until: 'File saved');
+    File('build/previews/together/2027-${stage.look.name}.pdf')
+        .writeAsBytesSync(stage.files.saved['spendlight-2027.pdf']!);
+    await stage.scroll(-9000);
+    if (stage.look.textScale == 1) {
+      await stage.tapIcon('Show as tables');
+      await stage.scroll(300);
+      await stage.shoot('year-table');
+    }
+    await stage.back();
+
+    // The bill of the loan, once it is paid.
+    final car = (await home.ledger.month(
+      home.april,
+      home.calendar,
+    )).fixed.firstWhere((bill) => bill.name == 'Car loan');
+    await stage.go('/bills/item/${car.id}');
+    await stage.shoot('emi');
+    await stage.shootEnd('emi-end');
+    await stage.tap('Delete');
+    await stage.shoot('emi-delete');
   }, looks: Look.all);
 
   scene('month-usual', (stage) async {

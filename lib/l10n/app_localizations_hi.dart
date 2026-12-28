@@ -549,9 +549,8 @@ class TextsHi extends Texts {
   }
 
   @override
-  String deletePaidLoan(String name) {
-    return 'Either way it no longer counts for the loan $name, and more is owed there again.';
-  }
+  String get deletePaidLoan =>
+      'Either way it no longer counts for your loan, so more is owed there again.';
 
   @override
   String get keepAsSpending => 'खर्च में रखें';

@@ -617,15 +617,7 @@ void main() {
       await expectAccessible(tester);
       await tester.tap(find.text('Start fresh'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Not in yet'),
-        -200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(find.text('Not in yet'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Not in yet'));
-      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('Not in yet'));
       expect(find.text('Has your salary arrived?'), findsOneWidget);
       await expectAccessible(tester);
       handle.dispose();

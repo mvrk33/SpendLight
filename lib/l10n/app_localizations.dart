@@ -907,8 +907,8 @@ abstract class Texts {
   /// No description provided for @deletePaidLoan.
   ///
   /// In en, this message translates to:
-  /// **'Either way it no longer counts for the loan {name}, and more is owed there again.'**
-  String deletePaidLoan(String name);
+  /// **'Either way it no longer counts for your loan, so more is owed there again.'**
+  String get deletePaidLoan;
 
   /// No description provided for @keepAsSpending.
   ///

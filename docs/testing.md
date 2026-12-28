@@ -7,7 +7,7 @@
 | Draw every page to `build/previews`, no phone needed | `flutter test tool/preview_test.dart` |
 | Draw the shared parts to `build/gallery` | `flutter test tool/gallery_test.dart` |
 | Renew the pictures in the README | `flutter test --dart-define=README=true tool/preview_test.dart` |
-| Android key storage, reminders and updates, on a device | `cd android` then `./gradlew app:connectedDebugAndroidTest -PcheckApp=true` |
+| Android key storage, reminders, the widget and updates, on a device | `cd android` then `./gradlew app:connectedDebugAndroidTest -PcheckApp=true` |
 | Rules of the cloud database, needs Java and the Firebase tools | `cd firebase` then `firebase emulators:exec --only firestore --project demo-spendlight "cd .. && flutter test tool/cloud_rules_test.dart"` |
 | Release build on a device | See below |
 
@@ -28,6 +28,31 @@ person can say, so look at the pictures after changing a page. A new page or sta
 gets its own picture: add it to the `scene` of its part. The phone and what it can
 do are in `tool/preview/stage.dart`, and the household in `household.dart` beside
 it. The clock, battery and keyboard are drawn by the tool.
+
+The scene `together` has everything at once: a loan, bills of every rhythm, money
+between friends, and an expense for an event that a goal pays and friends share.
+Draw it after adding a row to a page that it shows. The scene `year` also writes
+the PDFs of both years to `build/previews/year`, such as `2027-light.pdf`. Open
+them after a change to the page of a year.
+
+## Languages
+
+`test/l10n` compares every language with English: no text is missing, zero has a
+form of its own, and typed names stand where they can. Look at the pages in Hindi
+with `--plain-name "hindi"`. `tool/cut_devanagari.py` renews the font for it, and
+needs fonttools and uharfbuzz.
+
+## The home screen
+
+No test can put a widget on a real home screen, so look at these by hand:
+
+- All three sizes and resizing, large text of the phone, and the first picture
+  after adding it. Amounts on, off, and *Hide amounts* in the app.
+- Each way to add an expense: the plus, the app icon and the quick settings. Try
+  each with the app closed, in the background, locked, and with a file picker open.
+- With Hindi chosen in the app: the widget, the menu of the icon, the tile, and
+  what TalkBack says on the plus. On a phone in Hindi without that choice, all of
+  them stay English.
 
 ## Release build check
 
