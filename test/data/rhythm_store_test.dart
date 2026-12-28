@@ -434,6 +434,277 @@ void main() {
     });
   });
 
+  test('a longer month never has the 30th twice', () async {
+    // Months that start on their last day: 30 February is the 28th, because
+    // the 29th belongs to March already.
+    final last = MonthCalendar(StartDay.last);
+    final today = Day(2028, 2, 3);
+    final february = last.containing(today);
+    await store.addFixed(
+      period: february,
+      calendar: last,
+      name: 'Water',
+      planned: 700,
+      categoryId: 'builtin-home',
+      rhythm: months(2, Day(2027, 12, 30)),
+    );
+    final plan = await store.changeStartDay(
+      const StartDay(10),
+      calendar: last,
+      today: today,
+    );
+    expect((plan as StartDayAllowed).month.end, Day(2028, 3, 10));
+    expect(await dates(february), ['02-28']);
+  });
+
+  test(
+    'counted from its next day it skips no month and doubles none',
+    () async {
+      final last = MonthCalendar(StartDay.last);
+      final inApril = last.containing(Day(2027, 4, 10));
+      Future<List<FixedItemRow>> here() async =>
+          (await month(inApril, last)).fixed;
+      await store.addFixed(
+        period: inApril,
+        calendar: last,
+        name: 'Maid',
+        planned: 500,
+        categoryId: 'builtin-home',
+        rhythm: weekly(Day(2027, 4, 2)),
+      );
+      for (final item in await here()) {
+        await store.markPaid(item.id);
+      }
+      await store.updateFixed(
+        (await here()).first,
+        calendar: last,
+        name: 'Maid',
+        planned: 2000,
+        categoryId: 'builtin-home',
+        dueDay: 30,
+        rhythm: const BillRhythm.monthly(30),
+        lastDay: null,
+      );
+      // 30 April is the first day of May here, and was April's payment.
+      final row = (await planFor(last.after(inApril), by: last)).ready.single;
+      expect(
+        (row.source.planned, row.dueDates.single),
+        (2000, Day(2027, 5, 30)),
+      );
+    },
+  );
+
+  group('nothing is lost', () {
+    final maidFrom = Day(2027, 4, 2);
+    Future<List<FixedItemRow>> weeklyMaid() async {
+      await bill('Maid', 500, rhythm: weekly(maidFrom));
+      return (await month(april)).fixed;
+    }
+
+    test('the new amount, while an earlier payment is still owed', () async {
+      final all = await weeklyMaid();
+      await edit(all[1], planned: 2000, rhythm: const BillRhythm.monthly(1));
+      expect(await dates(april), ['04-02']);
+      final row = (await planFor(may)).ready.single;
+      expect(
+        (row.source.planned, row.dueDates.single),
+        (2000, Day(2027, 5, 1)),
+      );
+    });
+
+    test('nor when it was paid until the end of the next month', () async {
+      final all = await weeklyMaid();
+      await start(may);
+      for (final item in [...all, ...(await month(may)).fixed]) {
+        await store.markPaid(item.id);
+      }
+      await edit(all[1], planned: 2000, rhythm: const BillRhythm.monthly(5));
+      final row = (await planFor(june)).ready.single;
+      expect(
+        (row.source.planned, row.dueDates.single),
+        (2000, Day(2027, 6, 5)),
+      );
+      expect(await dates(may), hasLength(4));
+    });
+
+    test('a new rhythm takes its new amount to later months', () async {
+      final all = await weeklyMaid();
+      await start(may);
+      await edit(all[0], planned: 2000, rhythm: const BillRhythm.monthly(20));
+      final inMay = (await month(may)).fixed.single;
+      expect((inMay.planned, inMay.dueDate), (2000, Day(2027, 5, 20)));
+    });
+
+    test('the new amount, when the last payment was settled before', () async {
+      final all = await weeklyMaid();
+      await store.markSkipped(all[4].id);
+      await edit(all[2], planned: 600);
+      final row = (await planFor(may)).ready.single;
+      expect(row.source.planned, 600);
+      // What is changed after that still counts.
+      await edit((await store.fixedItem(all[3].id))!, planned: 650);
+      expect((await planFor(may)).ready.single.source.planned, 650);
+      expect((await month(april)).fixed, hasLength(5));
+    });
+
+    test('nor is one paid twice that was made on the new day', () async {
+      final all = await weeklyMaid();
+      await store.markPaid(all[3].id);
+      await edit(all[1], planned: 2000, rhythm: const BillRhythm.monthly(23));
+      expect(await dates(april), ['04-02', '04-23']);
+      final row = (await planFor(may)).ready.single;
+      expect(
+        (row.source.planned, row.dueDates.single),
+        (2000, Day(2027, 5, 23)),
+      );
+    });
+
+    test('an amount that only a later month has stays there', () async {
+      final all = await weeklyMaid();
+      await start(may);
+      await edit((await month(may)).fixed.first, planned: 600);
+      await edit(all[0], rhythm: weekly(maidFrom, every: 2));
+      expect(
+        [for (final item in (await month(may)).fixed) item.planned],
+        [600, 600],
+      );
+    });
+
+    test('a later month from which it was left out stays without it', () async {
+      final all = await weeklyMaid();
+      await store.startMonth(period: may, copy: const []);
+      await edit(all[0], rhythm: weekly(maidFrom, every: 2));
+      expect((await month(may)).fixed, isEmpty);
+    });
+
+    test('changes to a bill that became monthly in between', () async {
+      final id = await bill('Fees', 9000, rhythm: months(3, Day(2027, 5, 10)));
+      final series = (await store.fixedItem(id))!.seriesId;
+      Future<void> next(Day day) => store.updateBillWithRhythm(
+        series,
+        period: april,
+        calendar: calendar,
+        name: 'Fees',
+        planned: 9000,
+        categoryId: 'builtin-home',
+        rhythm: months(3, day),
+        lastDay: null,
+        reminder: BillReminder.toPay,
+      );
+      await store.startMonth(period: april, copy: const []);
+      await next(Day(2027, 4, 10));
+      await edit(
+        (await month(april)).fixed.single,
+        rhythm: const BillRhythm.monthly(10),
+      );
+      await edit((await month(april)).fixed.single, planned: 700, dueDay: 10);
+      await edit(
+        (await month(april)).fixed.single,
+        rhythm: months(2, Day(2027, 4, 10)),
+      );
+      expect((await planFor(june)).ready.single.source.planned, 700);
+    });
+
+    test('an amount that was chosen while the month was set up', () async {
+      final id = await bill('Fees', 9000, rhythm: months(1, Day(2027, 5, 10)));
+      final series = (await store.fixedItem(id))!.seriesId;
+      await store.updateBillWithRhythm(
+        series,
+        period: april,
+        calendar: calendar,
+        name: 'Fees',
+        planned: 9000,
+        categoryId: 'builtin-home',
+        rhythm: months(1, Day(2027, 4, 10)),
+        lastDay: null,
+        reminder: BillReminder.toPay,
+      );
+      final row = CopyPlan.of(
+        from: await store.copySources(april),
+        to: april,
+        calendar: calendar,
+        existing: const {},
+      ).ready.single;
+      final started = await store.startMonth(
+        period: april,
+        copy: [(row: row, planned: 9500)],
+      );
+      expect((await planFor(may)).ready.single.source.planned, 9500);
+      await store.undoStart(started);
+      expect((await month(april)).fixed, isEmpty);
+      expect((await planFor(may)).ready.single.source.planned, 9000);
+    });
+
+    test('a change reaches the payment it is about in a later month', () async {
+      final id = await bill('Fees', 9000, rhythm: months(3, Day(2027, 6, 10)));
+      await store.startMonth(period: may, copy: const []);
+      await start(june);
+      final series = (await store.fixedItem(id))!.seriesId;
+      await store.updateBillWithRhythm(
+        series,
+        period: may,
+        calendar: calendar,
+        name: 'Fees',
+        planned: 9500,
+        categoryId: 'builtin-home',
+        rhythm: months(3, Day(2027, 6, 10)),
+        lastDay: null,
+        reminder: BillReminder.toPay,
+      );
+      expect((await month(june)).fixed.single.planned, 9500);
+    });
+
+    test('an end that is taken away brings the payments back', () async {
+      final all = await weeklyMaid();
+      await start(may);
+      await store.deleteFixed(all[1].id);
+      await store.endBill(all[0].seriesId, from: all[3].dueDate!);
+      expect(await dates(april), ['04-02', '04-16']);
+      await start(june);
+      await edit((await store.fixedItem(all[0].id))!);
+      // What was deleted by itself stays away, and June never had it.
+      expect(await dates(april), ['04-02', '04-16', '04-23', '04-30']);
+      expect(await dates(may), hasLength(4));
+      expect(await dates(june), isEmpty);
+    });
+
+    test('an end is told also when the bill was changed before', () async {
+      final id = await bill('Course', 900, rhythm: weekly(Day(2027, 5, 1)));
+      final series = (await store.fixedItem(id))!.seriesId;
+      await store.startMonth(period: april, copy: const []);
+      await store.updateBillWithRhythm(
+        series,
+        period: april,
+        calendar: calendar,
+        name: 'Course',
+        planned: 900,
+        categoryId: 'builtin-home',
+        rhythm: weekly(Day(2027, 4, 9)),
+        lastDay: Day(2027, 4, 20),
+        reminder: BillReminder.toPay,
+      );
+      expect(await dates(april), ['04-09', '04-16']);
+      expect((await planFor(may)).ended, hasLength(1));
+    });
+
+    test('a bill for later does not stop another start day', () async {
+      await bill(
+        'Insurance',
+        5000,
+        rhythm: months(12, Day(2027, 9, 10)),
+        period: june,
+      );
+      final plan = await store.changeStartDay(
+        const StartDay(25),
+        calendar: calendar,
+        today: Day(2027, 4, 6),
+      );
+      expect(plan, isA<StartDayAllowed>());
+      final kept = await store.watchBillsWithRhythm().first;
+      expect(kept.single.planned, 5000);
+    });
+  });
+
   test('reminders know the weeks and the months between', () async {
     await bill('Rent', 8000, dueDay: 5);
     await bill('Maid', 500, rhythm: weekly(Day(2027, 4, 2), every: 2));

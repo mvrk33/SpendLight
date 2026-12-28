@@ -119,7 +119,7 @@ void main() {
       GoRouter.of(tester.element(find.byType(Scaffold).last)).push('/bills'),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Not due in April'), findsOneWidget);
+    expect(find.text('Not in April'), findsOneWidget);
     expect(find.text('Every year, next on 20 May'), findsOneWidget);
     await reachAndTap(tester, find.text('Insurance'));
     expect(find.text('Edit bill'), findsOneWidget);
@@ -132,9 +132,9 @@ void main() {
     await reachAndTap(tester, find.text('Insurance'));
     await reachAndTap(tester, find.text('End this bill'));
     expect(find.text('Insurance has ended'), findsOneWidget);
-    expect(find.text('Not due in April'), findsNothing);
+    expect(find.text('Not in April'), findsNothing);
     await undo(tester);
-    expect(find.text('Not due in April'), findsOneWidget);
+    expect(find.text('Not in April'), findsOneWidget);
   });
 
   testWidgets('an ordinary bill keeps its sheet, with one row more', (
@@ -157,7 +157,9 @@ void main() {
     final items = (await store.month(april, calendar)).fixed;
     await open(tester, '/bills/item/${items[2].id}');
     expect(find.text('Payment of 16 Apr'), findsOneWidget);
-    expect(find.text('5 payments in April, ₹2,500 together'), findsOneWidget);
+    // Not what all five would make: some may be paid, skipped or deleted.
+    expect(find.textContaining('together'), findsNothing);
+    expect(find.text('After that on 23 Apr 2027'), findsOneWidget);
     await reachAndTap(tester, find.text('Delete this payment'));
     expect(find.text('Maid of 16 Apr deleted'), findsOneWidget);
     expect((await store.month(april, calendar)).fixed, hasLength(4));
@@ -195,6 +197,49 @@ void main() {
       ],
       [2, 9, 16, 23, 30],
     );
+  });
+
+  testWidgets('a bill never ends before it began without a word', (
+    tester,
+  ) async {
+    const over = 'The last payment is before this day, so nothing more is due.';
+    final series = (await store.fixedItem(
+      await bill('Insurance', 900, BillRepeat.month, 12, Day(2027, 5, 20)),
+    ))!.seriesId;
+    await open(tester, '/bills/series/$series');
+    await reachAndTap(tester, find.text('No end date'));
+    await tester.tap(find.text('April 2027').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text(over), findsOneWidget);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text(over), findsNWidgets(2));
+    expect((await store.billWithRhythm(series))!.lastDay, isNull);
+  });
+
+  testWidgets('a bill that was paid for the last time can be saved', (
+    tester,
+  ) async {
+    await maid();
+    final items = (await store.month(april, calendar)).fixed;
+    await store.markPaid(items[0].id);
+    await store.endBill(items[0].seriesId, from: items[1].dueDate!);
+    await open(tester, '/bills/item/${items[0].id}');
+    expect(find.textContaining('nothing more is due'), findsOneWidget);
+    await tester.enterText(find.byType(EditableText).at(1), 'Cook');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final left = (await store.month(april, calendar)).fixed.single;
+    expect((left.name, left.status), ('Cook', FixedStatus.paid));
+  });
+
+  testWidgets('Settings does not ask for a first bill when one comes later', (
+    tester,
+  ) async {
+    await bill('Insurance', 900, BillRepeat.month, 12, Day(2027, 5, 20));
+    await open(tester, '/settings');
+    expect(find.text('Add your first'), findsNothing);
+    expect(find.text('No bills in April'), findsOneWidget);
   });
 
   testWidgets('Month shows the next payment only', (tester) async {

@@ -618,6 +618,12 @@ abstract class Texts {
   /// **'Not due in {month}. It shows up in the month it is due.'**
   String billNotIn(String month);
 
+  /// No description provided for @billOver.
+  ///
+  /// In en, this message translates to:
+  /// **'The last payment is before this day, so nothing more is due.'**
+  String get billOver;
+
   /// No description provided for @paymentOf.
   ///
   /// In en, this message translates to:
@@ -651,7 +657,7 @@ abstract class Texts {
   /// No description provided for @billsLater.
   ///
   /// In en, this message translates to:
-  /// **'Not due in {month}'**
+  /// **'Not in {month}'**
   String billsLater(String month);
 
   /// No description provided for @billEach.
@@ -4623,7 +4629,7 @@ abstract class Texts {
   /// No description provided for @settingsBills.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Add your first} other{{count} each month}}'**
+  /// **'{count, plural, =0{Add your first} other{{count} this month}}'**
   String settingsBills(int count);
 
   /// No description provided for @settingsActivity.

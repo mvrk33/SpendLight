@@ -55,6 +55,11 @@ class BillSheet extends ConsumerStatefulWidget {
 
 enum _PaidChoice { keep, remove }
 
+/// The bill would end before it is due even once.
+final class _NeverDueException implements Exception {
+  const _NeverDueException();
+}
+
 class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
   // The month this was opened for, also if midnight passes meanwhile. A bill
   // that exists brings its own, wherever it was opened from.
@@ -153,6 +158,16 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     rhythm: _rhythm,
     lastDay: _lastDay,
   );
+
+  /// Whether the last payment comes before the next one.
+  bool get _isOver => switch (_lastDay) {
+    final last? when !_hasDueDay => _next > last,
+    _ => false,
+  };
+
+  /// Whether nothing would be left of the bill. That is right for one that was
+  /// paid for the last time, and a slip for any other.
+  bool get _wouldVanish => _isOver && _status == FixedStatus.open;
 
   /// Nothing has to be paid in this month, so no goal can pay it.
   bool get _isLater =>
@@ -302,7 +317,12 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     await saveOnce(() => _save(paidAt));
   }
 
+  @override
+  String? describeError(Object error) =>
+      error is _NeverDueException ? Texts.of(context).billOver : null;
+
   Future<void> _save(int? paidAt) async {
+    if (_wouldVanish) throw const _NeverDueException();
     final format = ref.read(moneyFormatProvider);
     final store = ref.read(ledgerStoreProvider);
     final calendar = await ref.read(settingsStoreProvider).calendar();
@@ -485,11 +505,13 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
   /// a bill comes after the next time.
   String? _meaning(BuildContext context) {
     final texts = Texts.of(context);
+    if (_isOver) return texts.billOver;
     final month = shortMonthName(context, _period);
     final payments = _payments;
     final rhythm = _rhythm;
-    // Of a bill that is changed, some payments keep their old days.
-    if ((_item == null || rhythm == _before) && payments.length > 1) {
+    // One that is there may have been paid, skipped or deleted in part. The page
+    // with the bills says what it makes.
+    if (_item == null && payments.length > 1) {
       final format = ref.read(moneyFormatProvider);
       final amount = format.parse(_planned.text) ?? 0;
       return texts.billTogether(

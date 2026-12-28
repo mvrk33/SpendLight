@@ -159,6 +159,18 @@ void main() {
       expect(done.removed, hasLength(4));
     });
 
+    test('that payment is not due once more when it was made already', () {
+      final result = change(
+        [payment(9), payment(23, isOpen: false)],
+        on([23]),
+        from: 9,
+        isMonthly: true,
+      );
+      expect(result.moved, isEmpty);
+      expect(result.added, isEmpty);
+      expect(result.removed, ['9']);
+    });
+
     test('a bill without a day gets one', () {
       final result = change([(id: 'x', dueDate: null, isOpen: true)], on([10]));
       expect(result.moved, {'x': Day(2027, 4, 10)});

@@ -286,6 +286,7 @@
       }
     }
   },
+  "billOver": "The last payment is before this day, so nothing more is due.",
   "paymentOf": "Payment of {date}",
   "@paymentOf": {
     "placeholders": {
@@ -315,7 +316,7 @@
       }
     }
   },
-  "billsLater": "Not due in {month}",
+  "billsLater": "Not in {month}",
   "@billsLater": {
     "placeholders": {
       "month": {
@@ -2288,7 +2289,7 @@
   "settingsMonths": "Your months",
   "settingsLook": "Look and layout",
   "settingsPrivacy": "Privacy and data",
-  "settingsBills": "{count, plural, =0{Add your first} other{{count} each month}}",
+  "settingsBills": "{count, plural, =0{Add your first} other{{count} this month}}",
   "@settingsBills": {
     "placeholders": {
       "count": {

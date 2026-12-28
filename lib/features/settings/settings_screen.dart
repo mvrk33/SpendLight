@@ -292,7 +292,7 @@ class _PageTile extends ConsumerWidget {
       AppTab.plan => (AppIcon.flag, texts.settingsPlan),
       AppTab.insights => (AppIcon.bars, texts.settingsInsights),
       AppTab.activity => (AppIcon.search, texts.settingsActivity),
-      AppTab.bills => (AppIcon.list, _bills(texts, ref)),
+      AppTab.bills => (AppIcon.list, _bills(context, texts, ref)),
     };
     return SurfaceCard(
       radius: Radii.tile,
@@ -319,11 +319,15 @@ class _PageTile extends ConsumerWidget {
   }
 
   /// How many there are this month, once that is known.
-  String _bills(Texts texts, WidgetRef ref) {
+  String _bills(BuildContext context, Texts texts, WidgetRef ref) {
     final calendar = ref.watch(calendarProvider).value;
     if (calendar == null) return '';
     final now = calendar.containing(ref.watch(todayProvider));
     final month = ref.watch(monthDataProvider(now)).value;
-    return month == null ? '' : texts.settingsBills(month.bills.length);
+    if (month == null) return '';
+    // Those that come later are bills as well.
+    return month.bills.isEmpty && month.rhythms.isNotEmpty
+        ? texts.billsNone(shortMonthName(context, now))
+        : texts.settingsBills(month.bills.length);
   }
 }

@@ -223,7 +223,11 @@ final class RhythmChange {
         ? dates.skip(kept.length).toList()
         : [
             for (final date in dates)
-              if (date == null || from == null || kept.isEmpty || date >= from)
+              if (!keptDays.contains(date) &&
+                  (date == null ||
+                      from == null ||
+                      kept.isEmpty ||
+                      date >= from))
                 date,
           ];
     return RhythmChange._(

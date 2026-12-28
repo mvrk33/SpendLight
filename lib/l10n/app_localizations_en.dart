@@ -365,6 +365,10 @@ class TextsEn extends Texts {
   }
 
   @override
+  String get billOver =>
+      'The last payment is before this day, so nothing more is due.';
+
+  @override
   String paymentOf(String date) {
     return 'Payment of $date';
   }
@@ -387,7 +391,7 @@ class TextsEn extends Texts {
 
   @override
   String billsLater(String month) {
-    return 'Not due in $month';
+    return 'Not in $month';
   }
 
   @override
@@ -2891,7 +2895,7 @@ class TextsEn extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count each month',
+      other: '$count this month',
       zero: 'Add your first',
     );
     return '$_temp0';
