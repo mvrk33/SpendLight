@@ -17,8 +17,8 @@ import 'package:material_ui/material_ui.dart';
 import 'preview_test.dart' show loadFonts;
 
 const _size = Size(1280, 640);
-const _white = Color(0xFFF4F6FB);
-const _soft = Color(0xFFB9C4DB);
+const _white = Color(0xFFFFFFFF);
+const _soft = Color(0xFFD6E7F2);
 
 Future<ui.Image> _read(String path) async {
   final codec = await ui.instantiateImageCodec(await File(path).readAsBytes());
@@ -29,17 +29,10 @@ Widget _phone(ui.Image screen, {required double width}) => Container(
   width: width,
   decoration: BoxDecoration(
     borderRadius: BorderRadius.circular(34),
-    border: Border.all(color: const Color(0xFF3A4C86), width: 3),
-    boxShadow: const [
-      BoxShadow(
-        color: Color(0x99050914),
-        blurRadius: 40,
-        offset: Offset(0, 18),
-      ),
-    ],
+    border: Border.all(color: const Color(0xFF17191D), width: 5),
   ),
   child: ClipRRect(
-    borderRadius: BorderRadius.circular(31),
+    borderRadius: BorderRadius.circular(29),
     child: RawImage(image: screen, fit: BoxFit.fitWidth),
   ),
 );
@@ -71,7 +64,7 @@ void main() {
     await tester.runAsync(() async {
       icon = await _read('docs/images/icon-512.png');
       for (final name in ['year', 'month', 'event']) {
-        screens.add(await _read('docs/images/screens/$name-dark.png'));
+        screens.add(await _read('docs/images/screens/$name-light.png'));
       }
     });
     final key = GlobalKey();
@@ -81,18 +74,7 @@ void main() {
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(0.55, -0.7),
-                radius: 1.7,
-                colors: [
-                  Color(0xFF2B4192),
-                  Color(0xFF141E47),
-                  Color(0xFF0A0F24),
-                ],
-                stops: [0, 0.5, 1],
-              ),
-            ),
+            decoration: const BoxDecoration(color: Color(0xFF0A5C8F)),
             child: Stack(
               children: [
                 Positioned(
@@ -129,10 +111,7 @@ void main() {
                           fontSize: 82,
                           height: 1.05,
                           color: _white,
-                          fontVariations: [
-                            FontVariation('wght', 700),
-                            FontVariation('wdth', 112),
-                          ],
+                          fontVariations: [FontVariation('wght', 700)],
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -147,7 +126,7 @@ void main() {
                       ),
                       const SizedBox(height: 30),
                       _point(
-                        const Color(0xFFFFB51F),
+                        const Color(0xFFFFB20F),
                         'Plan the month, bills and goals',
                       ),
                       const SizedBox(height: 12),

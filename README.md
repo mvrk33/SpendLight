@@ -7,9 +7,9 @@ It starts in rupees and follows where your phone is, and other currencies work
 too. Plan the month from your salary and bills, log what you spend, and
 see what is left.
 
-Version 1.3.0 brings a home screen widget, nine Indian languages, loans, money
-between friends, bills that are not monthly, festivals and weddings, and a whole
-year on one page.
+Version 1.4.0 has a new, simpler look, with bills, splitting, loans and events one
+tap away. It speaks English and nine Indian languages, and has a home screen
+widget, bills that are not monthly, and a whole year on one page.
 Since version 1.2.0 it can update itself: if you say yes, it looks at GitHub once
 a day, shows what is new, and installs it once you agree.
 
