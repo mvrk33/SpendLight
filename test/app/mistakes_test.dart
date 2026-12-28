@@ -98,7 +98,7 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.textContaining('could not be saved'), findsOneWidget);
-    expect(find.text('5000'), findsOneWidget);
+    expect(find.text('5,000'), findsOneWidget);
 
     await db.customStatement('DROP TRIGGER full');
     await tester.tap(find.text('Save'));

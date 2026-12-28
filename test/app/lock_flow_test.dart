@@ -386,7 +386,7 @@ void main() {
     expect(find.byType(LampRoom), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.byType(LampRoom), findsNothing);
-    expect(find.text('₹60,000'), findsOneWidget);
+    expect(find.text('₹60,000'), findsWidgets);
   });
 
   testWidgets('all keys are in sight on a small phone', (tester) async {

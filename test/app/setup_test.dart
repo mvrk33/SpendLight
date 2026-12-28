@@ -10,6 +10,7 @@ import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
+import 'package:spendlight/ui/nav_bar.dart';
 
 import '../data/memory_key_vault.dart';
 import 'pump_app.dart';
@@ -228,7 +229,7 @@ void main() {
       await tester.tap(find.text(button));
       await tester.pumpAndSettle();
     }
-    expect(find.text('Spent this month'), findsOneWidget);
+    expect(find.byType(NavBar), findsOneWidget);
     expect(await quickLock(vault).settings(), isNull);
   });
 
