@@ -82,7 +82,8 @@
   phone. So it holds IDs, never names or amounts.
 - A bill that is typed while a month is set up waits in `typedBillsProvider` and is
   saved with the month. Saved at once, it would stop the app from asking for the
-  other bills.
+  other bills. When the app goes away the page keeps these bills in the settings,
+  encrypted, because a lock closes it.
 - Why a sheet could not save stands in the `problem` of `SheetBody`, right above
   its button, and `isComplete` brings the first wrong field into sight.
 - Only `lib/data/backup/cloud` may use the internet. See [cloud.md](cloud.md).

@@ -350,17 +350,13 @@ class _NoBills extends StatelessWidget {
               body: texts.setUpHint(
                 shortMonthName(context, data.copySources.first),
               ),
-              action: Column(
-                spacing: 4,
-                children: [
-                  FilledButton(
-                    onPressed: () => context.push('/new-month'),
-                    child: Text(
-                      texts.setUpMonth(shortMonthName(context, data.period)),
-                    ),
-                  ),
-                  LinkButton(texts.addBill, icon: AppIcon.plus, onPressed: add),
-                ],
+              // A bill can be added on that page. Added from here, it would stop
+              // the app from asking for the others.
+              action: FilledButton(
+                onPressed: () => context.push('/new-month'),
+                child: Text(
+                  texts.setUpMonth(shortMonthName(context, data.period)),
+                ),
               ),
             )
           : EmptyState(

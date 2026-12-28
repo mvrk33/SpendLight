@@ -14,7 +14,7 @@ class BackupStore {
   const BackupStore(this._db);
 
   /// Only make sense on the phone they were saved on.
-  static const _leftOut = {'entryDraft', 'checkDeclined'};
+  static const _leftOut = {'entryDraft', 'typedBills', 'checkDeclined'};
 
   final AppDatabase _db;
 

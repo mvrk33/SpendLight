@@ -11,7 +11,7 @@ Version 1.1.0 has a completely new look, built around one light that shows what
 is left. It also suggests bills, categories and better amounts, all worked out on
 the phone, and changes nothing until you tap.
 
-**[Download the first pre-release for Android](https://github.com/mvrk33/spendlight/releases/tag/v1.0.0).**
+**[Download the newest pre-release for Android](https://github.com/mvrk33/spendlight/releases).**
 It is new, so keep a backup of anything you cannot lose.
 
 | Platform | Status |

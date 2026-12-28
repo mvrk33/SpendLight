@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/ledger_store.dart';
+import '../../data/stores/settings_store.dart';
 import '../../domain/bill_habits.dart';
 import '../../domain/calendar.dart';
 import '../../domain/copy_plan.dart';
@@ -77,6 +78,79 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
 
   /// Whether this month's part for goals is set aside as well.
   var _setAside = true;
+
+  late final SettingsStore _settings;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _settings = ref.read(settingsStoreProvider);
+    _lifecycle = AppLifecycleListener(
+      onHide: _keepTyped,
+      onShow: () => WidgetsBinding.instance.addPostFrameCallback((_) {
+        // Gone when the app locked meanwhile. They are then still needed.
+        if (mounted) _settings.setTypedBills(null).ignore();
+      }),
+    );
+    _takeTyped();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Locking removes this page. Bills somebody saved on it come back afterwards.
+  void _keepTyped() {
+    final typed = ref.read(typedBillsProvider);
+    if (typed.isEmpty || _saving) return;
+    // Nobody is there any more to be told if it fails.
+    _settings.setTypedBills({
+      'month': _period.id,
+      'bills': [
+        for (final bill in typed)
+          {
+            'name': bill.name,
+            'category': bill.categoryId,
+            'planned': bill.planned,
+            'dueDay': bill.dueDay,
+            'lastDay': bill.lastDay?.toString(),
+            'reminder': bill.reminder.name,
+            'isOn': !_skippedTyped.contains(bill),
+          },
+      ],
+    }).ignore();
+  }
+
+  Future<void> _takeTyped() async {
+    try {
+      final kept = await _settings.takeTypedBills(_period.id);
+      if (kept.isEmpty) return;
+      final calendar = await _settings.calendar();
+      if (!mounted) return;
+      final typed = ref.read(typedBillsProvider.notifier);
+      for (final stored in kept) {
+        final lastDay = stored['lastDay'] as String?;
+        final bill = NewBill(
+          _period,
+          calendar: calendar,
+          name: stored['name']! as String,
+          categoryId: stored['category']! as String,
+          planned: stored['planned']! as int,
+          dueDay: stored['dueDay'] as int?,
+          lastDay: lastDay == null ? null : Day.parse(lastDay),
+          reminder: BillReminder.values.byName(stored['reminder']! as String),
+          isTyped: true,
+        );
+        if (stored['isOn'] != true) _skippedTyped.add(bill);
+        typed.add(bill);
+      }
+    } on Object {
+      // The page works without them.
+    }
+  }
 
   int _amountOf(CopyRow row) =>
       _amounts[row.source.seriesId] ?? row.source.planned;

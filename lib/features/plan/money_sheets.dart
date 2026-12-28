@@ -303,7 +303,10 @@ class _SetAsideSheetState extends ConsumerState<SetAsideSheet> with SavesOnce {
       _amounts.putIfAbsent(view.goal.id, () {
         final suggested = shares[view.goal.id]?.suggested ?? 0;
         return TextEditingController(
-          text: suggested == 0 ? '' : format.plain(suggested),
+          // As hidden as on the page behind, for nobody typed it.
+          text: suggested == 0 || format.isHidden
+              ? ''
+              : format.plain(suggested),
         );
       });
     }

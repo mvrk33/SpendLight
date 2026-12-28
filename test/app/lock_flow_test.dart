@@ -155,6 +155,50 @@ void main() {
     expect(find.text('₹75'), findsOneWidget);
   });
 
+  testWidgets('bills typed for a new month survive locking', (tester) async {
+    final april = calendar.containing(testToday);
+    final march = calendar.before(april);
+    final store = LedgerStore(db);
+    await store.addFixed(
+      period: march,
+      calendar: calendar,
+      name: 'Rent',
+      planned: 1800000,
+      categoryId: 'builtin-home',
+    );
+    await setLock(delay: Duration.zero);
+    await open(tester);
+    await typePin(tester, pin);
+    await tester.tap(find.text('Set up April'));
+    await tester.pumpAndSettle();
+    for (final (name, amount) in [('Gym', '1000'), ('Netflix', '500')]) {
+      await reachAndTap(tester, find.text('Add a bill'));
+      await tester.enterText(find.byType(TextFormField).first, name);
+      await tester.enterText(find.byType(TextFormField).at(1), amount);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+    }
+    await reachAndTap(tester, find.text('Netflix'));
+
+    leaveApp(tester);
+    await tester.pump();
+    returnToApp(tester);
+    await tester.pumpAndSettle();
+    expectNothingShown();
+    await typePin(tester, pin);
+    expect(find.text('New in April'), findsOneWidget);
+    expect(find.text('Gym'), findsOneWidget);
+    expect(find.text('Netflix'), findsOneWidget);
+    await tester.tap(find.text('Start April'));
+    await tester.pumpAndSettle();
+    final data = await store.month(april, calendar);
+    expect(
+      {for (final item in data.fixed) item.name: item.planned},
+      {'Rent': 1800000, 'Gym': 100000},
+    );
+    expect(await SettingsStore(db).takeTypedBills(april.id), isEmpty);
+  });
+
   testWidgets('a fingerprint opens it, and cancelling leaves the PIN', (
     tester,
   ) async {

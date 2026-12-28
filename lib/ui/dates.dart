@@ -82,7 +82,8 @@ String timeName(BuildContext context, {required int hour, int minute = 0}) {
   final locale = _locale(context);
   final format = MediaQuery.alwaysUse24HourFormatOf(context)
       ? DateFormat.Hm(locale)
-      : DateFormat.jm(locale);
+      // Not `jm`: that is 24 hours in the United Kingdom, whatever is chosen.
+      : DateFormat('h:mm\u00A0a', locale);
   return format
       .format(DateTime(2000, 1, 1, hour, minute))
       .replaceAll('\u202F', '\u00A0');

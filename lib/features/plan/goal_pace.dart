@@ -70,8 +70,8 @@ class GoalPace extends ConsumerWidget {
         ),
         details: switch (goal.state) {
           GoalState.paused => texts.goalPausedBody,
-          GoalState.active => texts.goalReachedHow,
-          GoalState.done => null,
+          GoalState.active when view.balance > 0 => texts.goalReachedHow,
+          GoalState.active || GoalState.done => null,
         },
         action: goal.state != GoalState.paused
             ? null

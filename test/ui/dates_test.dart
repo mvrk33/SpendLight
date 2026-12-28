@@ -72,6 +72,11 @@ void main() {
     });
   }
 
+  testWidgets('12 hours can be chosen where 24 are usual', (tester) async {
+    final context = await open(tester, const Locale('en', 'GB'));
+    expect(timeName(context, hour: 18, minute: 5), '6:05\u00A0pm');
+  });
+
   testWidgets('moments of today and yesterday are named so', (tester) async {
     final context = await open(tester, const Locale('en', 'IN'));
     final today = Day(2027, 5, 1);

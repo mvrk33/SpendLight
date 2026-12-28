@@ -25,6 +25,7 @@ class SettingsStore {
   static const _setUp = 'setUp';
   static const _checkDeclined = 'checkDeclined';
   static const _entryDraft = 'entryDraft';
+  static const _typedBills = 'typedBills';
   static const _reminders = 'reminders';
   static const _insightTables = 'insightTables';
   static const _suggestions = 'suggestions';
@@ -175,6 +176,21 @@ class SettingsStore {
     if (draft == null) return null;
     await setEntryDraft(null);
     return draft as Map<String, Object?>;
+  }
+
+  /// Bills that were typed for a month being set up when the app went away. Null
+  /// clears them.
+  Future<void> setTypedBills(Map<String, Object?>? draft) =>
+      _write(_typedBills, draft);
+
+  /// Reads them and forgets them, if they are for [month].
+  Future<List<Map<String, Object?>>> takeTypedBills(String month) async {
+    final draft = await _read(_typedBills);
+    if (draft is! Map<String, Object?> || draft['month'] != month) {
+      return const [];
+    }
+    await setTypedBills(null);
+    return (draft['bills']! as List).cast<Map<String, Object?>>();
   }
 
   /// The day the offer to check the balance was last turned down.

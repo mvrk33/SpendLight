@@ -247,7 +247,8 @@ final copySourcesProvider = FutureProvider.autoDispose
 
 /// Bills that were typed while a month is being set up. Nothing is saved before
 /// the button of that page: a month with a bill of its own would no longer ask
-/// for the others, and look far too rich. They go when the page closes.
+/// for the others, and look far too rich. They go when the page closes. Only when
+/// the app goes away does the page keep them, as locking closes it as well.
 final typedBillsProvider =
     NotifierProvider.autoDispose<TypedBillsNotifier, List<NewBill>>(
       TypedBillsNotifier.new,

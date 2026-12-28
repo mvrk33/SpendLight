@@ -209,7 +209,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No bills in May 2027'), findsOneWidget);
     expect(find.text('Set up May'), findsOneWidget);
-    expect(find.text('Add a bill'), findsOneWidget);
+    // It would end the question about the others.
+    expect(find.text('Add a bill'), findsNothing);
   });
 
   testWidgets('a bill is edited, paid and deleted in its sheet', (

@@ -1064,6 +1064,45 @@ void main() {
     });
   }
 
+  testWidgets('hidden amounts are not filled in to be set aside', (
+    tester,
+  ) async {
+    await trip();
+    await goals.setMonthlyAmount(1000000, period: april);
+    await SettingsStore(db).setHideAmounts(true);
+    await open(tester);
+    await tapText(tester, 'Set aside');
+    expect(find.text('Set aside for goals'), findsOneWidget);
+    expect(
+      tester.widget<TextFormField>(find.byType(TextFormField)).controller!.text,
+      isEmpty,
+    );
+  });
+
+  testWidgets('a goal says how to spend it only while it holds money', (
+    tester,
+  ) async {
+    const how = 'Choose "Pay from a goal" when you spend it.';
+    final id = await trip();
+    final target = (await view(id)).goal.target;
+    await goals.setAside({id: target}, period: april, day: testToday);
+    await open(tester);
+    await tapText(tester, 'Plan');
+    await tapText(tester, 'Goa');
+    expect(find.text(how, skipOffstage: false), findsOneWidget);
+    await ledger.addEntry(
+      amount: target,
+      day: testToday,
+      calendar: calendar,
+      categoryId: 'builtin-fun',
+      goalId: id,
+      fromGoal: target,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Saved in full', skipOffstage: false), findsWidgets);
+    expect(find.text(how, skipOffstage: false), findsNothing);
+  });
+
   testWidgets('hidden amounts give away neither an overspend nor the salary', (
     tester,
   ) async {

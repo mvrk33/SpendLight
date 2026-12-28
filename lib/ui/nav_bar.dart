@@ -49,8 +49,16 @@ class NavBar extends StatelessWidget {
 
   /// From the end of the screen up to where a page begins to fade. Add can stand
   /// higher, with the page in sight beside it.
-  static double heightOf(BuildContext context) =>
-      _edge(MediaQuery.viewPaddingOf(context).bottom) + _height + fade;
+  ///
+  /// Asks the view itself: a [Scaffold] with a bar tells its page nothing about
+  /// the edge of the phone below it.
+  static double heightOf(BuildContext context) {
+    // The view does not say when it changes. The height of the bar does, which is
+    // the padding that the page gets.
+    MediaQuery.paddingOf(context);
+    final view = View.of(context);
+    return _edge(view.padding.bottom / view.devicePixelRatio) + _height + fade;
+  }
 
   /// On a tablet the tabs would otherwise lie far apart.
   static const _widest = 480.0;

@@ -223,6 +223,39 @@ void main() {
     );
   });
 
+  testWidgets('a page fades out above the bar, also above phone buttons', (
+    tester,
+  ) async {
+    late double height;
+    await pump(
+      tester,
+      Scaffold(
+        extendBody: true,
+        body: Builder(
+          builder: (context) {
+            height = NavBar.heightOf(context);
+            return const SizedBox();
+          },
+        ),
+        bottomNavigationBar: NavBar(
+          tabs: const [
+            (icon: AppIcon.gauge, name: 'Month'),
+            (icon: AppIcon.flag, name: 'Plan'),
+          ],
+          selected: 0,
+          onSelected: (_) {},
+          onAdd: () {},
+        ),
+      ),
+    );
+    final before = height;
+    tester.view
+      ..padding = const FakeViewPadding(top: 40, bottom: 48)
+      ..viewPadding = const FakeViewPadding(top: 40, bottom: 48);
+    await tester.pumpAndSettle();
+    expect(height, before + 48 - 18);
+  });
+
   for (final hasBar in [false, true]) {
     final where = hasBar ? 'behind the bar' : 'at the end';
     testWidgets('no light lies like fog on a tall hero $where', (tester) async {

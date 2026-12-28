@@ -2311,7 +2311,7 @@
   "cloudRefused": "Google does not accept this version of the app for backups. Everything on this phone is safe.",
   "cloudTemporary": "Google has a problem right now. Try again later.",
   "cloudTooLarge": "This is too large for the cloud backup. Save a backup file instead.",
-  "cloudHasOlder": "This Google account already has backups. Open one below to restore it here, or keep what is on this phone and back that up. They cannot be combined.",
+  "cloudHasOlder": "This Google account already has backups. Open one to restore it here, or keep what is on this phone and back that up. They cannot be combined.",
   "cloudNoSignIn": "Google could not sign you in. Check the internet and that this phone has a Google account, then try again.",
   "cloudUnsurePassword": "The connection broke at a bad moment. The old or the new password may count now. Change it once more, and only then write it down.",
   "cloudWrongAccount": "That is another Google account. To change it, turn off the backup on this phone first.",
