@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -510,6 +510,32 @@ void main() {
       expect(here('Your share ₹450, lent ₹450'), findsOneWidget);
     });
 
+    testWidgets('says so when a deleted one was paid back already', (
+      tester,
+    ) async {
+      final id = await dinner(120000, const IPaid(['Anu', 'Ravi']));
+      final anu = (await debts.all())
+          .firstWhere((p) => p.person.name == 'Anu')
+          .person
+          .id;
+      await debts.settle(anu, day: testToday, calendar: calendar);
+      await open(tester);
+      await go(tester, '/entry/$id');
+      await tester.tap(here('Delete'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Expense deleted. What was paid back for it is still under '
+          '“Lent and borrowed”.',
+        ),
+        findsOneWidget,
+      );
+      expect(await balances(), {'Anu': -40000});
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(await balances(), {'Anu': 0, 'Ravi': 40000});
+    });
+
     testWidgets('leads to lending without a bill', (tester) async {
       await open(tester);
       await go(tester, '/entry/new');
@@ -518,7 +544,18 @@ void main() {
       await tap(tester, find.text('Only lend or borrow'));
       expect(find.byType(EntrySheet), findsNothing);
       expect(find.text('From before'), findsOneWidget);
-      await tester.tap(find.byTooltip('Close'));
+      // Borrowing is offered as well, as the button said.
+      await tester.tap(find.text('What happened'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Borrowed').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(PersonField), 'Ravi');
+      await tester.enterText(find.byType(AmountField), '500');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(await balances(), {'Ravi': -50000});
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
       await tester.pumpAndSettle();
       expect(findLeft('₹60,000'), findsOneWidget);
     });
@@ -536,6 +573,81 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  group('after a check that found money missing', () {
+    setUp(() async {
+      await ledger.setSalaryState(
+        SalaryState.received,
+        period: april,
+        receivedAt: DateTime(2027, 4).millisecondsSinceEpoch,
+      );
+      await ledger.checkBalance(period: april, day: testToday, inHand: 5000000);
+      await db
+          .update(db.balanceChecks)
+          .write(
+            BalanceChecksCompanion(
+              checkedAt: Value(DateTime(2027, 4, 12, 8).millisecondsSinceEpoch),
+            ),
+          );
+    });
+    const question = 'Did you spend this before your balance check?';
+
+    testWidgets('lending asks once, also for two quick taps', (tester) async {
+      await open(tester);
+      await go(tester, '/people/move/new?kind=lent');
+      await tester.enterText(find.byType(PersonField), 'Ravi');
+      await tester.enterText(find.byType(AmountField), '500');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text(question), findsOneWidget);
+      await tester.tap(find.text('Yes, before'));
+      await tester.pumpAndSettle();
+      expect(find.text(question), findsNothing);
+      expect(await balances(), {'Ravi': 50000});
+      // It was missing, and is explained now.
+      expect(await left(), 5000000);
+    });
+
+    testWidgets('what a friend paid cannot have been missing', (tester) async {
+      await open(tester);
+      await go(tester, '/entry/new');
+      await type(tester, '300');
+      await tester.tap(find.byTooltip('Split a bill'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('A friend paid'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(PersonField), 'Ravi');
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      await tester.tap(category('Eating out'));
+      await tester.pumpAndSettle();
+      expect(find.text(question), findsNothing);
+      expect(await balances(), {'Ravi': -15000});
+      expect(await left(), 5000000);
+    });
+  });
+
+  testWidgets('another month is named before something is lent in it', (
+    tester,
+  ) async {
+    final id = await debts.add(
+      name: 'Ravi',
+      kind: DebtMoveKind.lent,
+      amount: 50000,
+      day: calendar.before(april).lastDay,
+      calendar: calendar,
+    );
+    await open(tester);
+    await go(tester, '/people/move/$id');
+    expect(find.text('This will be saved in March 2027'), findsOneWidget);
+    expect(find.textContaining('is left to spend until'), findsNothing);
+    expect(
+      find.text('Ravi then owes you ₹500.', findRichText: true),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Activity shows and finds both, and opens the right page', (

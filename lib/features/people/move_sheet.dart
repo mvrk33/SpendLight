@@ -8,6 +8,7 @@ import '../../domain/calendar.dart';
 import '../../domain/debts.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/goals.dart';
 import '../../state/pay_bill.dart';
 import '../../state/people.dart';
 import '../../state/providers.dart';
@@ -15,6 +16,7 @@ import '../../ui/amount_field.dart';
 import '../../ui/balanced_text.dart';
 import '../../ui/buttons.dart';
 import '../../ui/choice_field.dart';
+import '../../ui/dates.dart';
 import '../../ui/day_choice.dart';
 import '../../ui/debt_words.dart';
 import '../../ui/list_row.dart';
@@ -28,7 +30,7 @@ import '../../ui/text_styles.dart';
 class MoveSheet extends ConsumerStatefulWidget {
   const MoveSheet({this.kind, this.personId, this.moveId, super.key});
 
-  /// What a new one is. Null when changing one.
+  /// What a new one is. Null when changing one, and to ask.
   final DebtMoveKind? kind;
 
   /// Null to ask for the name.
@@ -52,6 +54,9 @@ class _MoveSheetState extends ConsumerState<MoveSheet> with SavesOnce {
   PersonRow? _person;
   var _countsInMonth = true;
   var _isReady = false;
+
+  /// While a tap on Save is being dealt with, which can take a question.
+  var _isBusy = false;
 
   @override
   void initState() {
@@ -105,7 +110,16 @@ class _MoveSheetState extends ConsumerState<MoveSheet> with SavesOnce {
   }
 
   Future<void> _submit() async {
-    if (isSaving || !isComplete(_form)) return;
+    if (_isBusy || isSaving || !isComplete(_form)) return;
+    _isBusy = true;
+    try {
+      await _askAndSave();
+    } finally {
+      _isBusy = false;
+    }
+  }
+
+  Future<void> _askAndSave() async {
     int? recordedAt;
     // Money that came in is never what was missing.
     if (_move == null && _countsInMonth && !isIncoming(_kind)) {
@@ -182,6 +196,7 @@ class _MoveSheetState extends ConsumerState<MoveSheet> with SavesOnce {
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
     final people = ref.watch(peopleProvider).value ?? const <PersonView>[];
+    final period = ref.watch(calendarProvider).value?.containing(_day);
     final move = _move;
     final person = _person;
     return Form(
@@ -203,7 +218,7 @@ class _MoveSheetState extends ConsumerState<MoveSheet> with SavesOnce {
               validator: (text) =>
                   (text ?? '').trim().isEmpty ? texts.nameMissing : null,
             ),
-          if (move != null)
+          if (widget.kind == null)
             ChoiceField(
               label: texts.debtWhat,
               chosen: _kind,
@@ -259,6 +274,9 @@ class _MoveSheetState extends ConsumerState<MoveSheet> with SavesOnce {
             kind: _kind,
             amount: format.parse(_amount.text) ?? 0,
             countsInMonth: _countsInMonth,
+            goesTo: period == null || period == ref.watch(currentPeriodProvider)
+                ? null
+                : texts.goesToMonth(monthName(context, period)),
             name: person?.name ?? tidyName(_name.text),
             before: _balanceBefore(people),
             format: format,
@@ -302,6 +320,7 @@ class _Meaning extends StatelessWidget {
     required this.kind,
     required this.amount,
     required this.countsInMonth,
+    required this.goesTo,
     required this.name,
     required this.before,
     required this.format,
@@ -310,6 +329,9 @@ class _Meaning extends StatelessWidget {
   final DebtMoveKind kind;
   final int amount;
   final bool countsInMonth;
+
+  /// Said when it is not the money of this month that changes.
+  final String? goesTo;
   final String name;
   final int before;
   final MoneyFormat format;
@@ -329,7 +351,9 @@ class _Meaning extends StatelessWidget {
       spacing: 6,
       children: [
         // Otherwise the switch above says it.
-        if (countsInMonth)
+        if (countsInMonth && goesTo != null)
+          Balanced(child: Text(goesTo!, style: style))
+        else if (countsInMonth)
           Balanced(
             child: MoneyText(
               switch (kind) {

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/files/csv_store.dart';
 import 'package:spendlight/data/stores/activity_store.dart';
 import 'package:spendlight/data/stores/debt_store.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
@@ -10,6 +11,7 @@ import 'package:spendlight/data/stores/history_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/activity_search.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/csv_codec.dart';
 import 'package:spendlight/domain/debts.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/domain/month_rules.dart';
@@ -417,6 +419,71 @@ void main() {
         throwsStateError,
       );
       expect(await balances(), {'Sam': 300, 'Ravi': 300, 'Anu': 300});
+    });
+
+    test('an older file does not owe again what is spent by now', () async {
+      final id = await spend(1200, const IPaid(['Anu']));
+      final file = readCsv(
+        await CsvStore(db)
+            .export(currency: 'INR', categoryName: (c) => c.name ?? '-'),
+      );
+      await change(id, 1200, null);
+      await CsvStore(db).importOwn(file);
+      final s = await month();
+      expect((s.spent, s.lent, s.left), (1200, 0, 58800));
+      expect(await store.all(), isEmpty);
+      // Nor does it keep a name that nobody can see.
+      await add(DebtMoveKind.lent, 5);
+      await store.rename((await store.all()).single.person.id, 'Anu');
+
+      // What is gone with its expense comes back with it.
+      await ledger.deleteEntry(id);
+      await CsvStore(db).importOwn(file);
+      final again = await month();
+      expect((again.spent, again.lent), (600, 605));
+    });
+
+    test('counts in the month it is from, whatever day months start', () async {
+      for (final start in [
+        const StartDay(25),
+        const StartDay(28),
+        StartDay.last,
+      ]) {
+        final months = MonthCalendar(start);
+        final feb = months.containing(Day(2028, 2, 10));
+        final next = months.after(feb);
+        Future<MonthSummary> of(Period period) async =>
+            (await ledger.month(period, months)).summary(today);
+        final before = (await of(feb)).left + (await of(next)).left;
+        final parts = const IPaid(['Anu', 'Ravi']).of(1001)!;
+        final id = await ledger.addEntry(
+          amount: parts.own,
+          day: feb.lastDay,
+          calendar: months,
+          categoryId: 'builtin-eatingOut',
+          owed: parts.owed,
+        );
+        final people = await store.all();
+        for (final view in people) {
+          await store.settle(view.person.id, day: next.start, calendar: months);
+        }
+        final (own, back) = (await of(feb), await of(next));
+        final reason = 'months on ${start.day}';
+        expect((own.spent, own.lent), (334, 667), reason: reason);
+        expect((back.spent, back.lent), (0, -667), reason: reason);
+        expect(back.extraIncome, 0);
+        expect(own.left + back.left, before - 334, reason: reason);
+
+        // Paid back already, so what is gone with the expense is owed to them.
+        final removed = await ledger.deleteEntry(id);
+        expect((await of(feb)).lent, 0);
+        expect((await balances()).values, unorderedEquals([-334, -333]));
+        await ledger.restoreEntries(removed);
+        expect((await balances()).values, [0, 0]);
+        await db.customStatement('DELETE FROM debt_moves');
+        await db.customStatement('DELETE FROM entries');
+        await db.customStatement('DELETE FROM budget_months');
+      }
     });
 
     test('a long row of changes always adds up', () async {

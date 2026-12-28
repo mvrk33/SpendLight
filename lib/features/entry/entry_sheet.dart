@@ -376,7 +376,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
           ? null
           : () {
               Navigator.pop(context);
-              context.pushReplacement('/people/move/new?kind=lent');
+              context.pushReplacement('/people/move/new');
             },
     );
     if (answer == null || !mounted) return;
@@ -433,7 +433,10 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
           .read(ledgerStoreProvider)
           .month(calendar.containing(_day), calendar);
       if (!mounted) return;
-      final when = await whenSpent(context, data, _day);
+      // No money of the user was missing for what a friend paid.
+      final when = _split is SomeonePaid
+          ? (go: true, at: null)
+          : await whenSpent(context, data, _day);
       if (!when.go || !mounted) return;
       return saveOnce(() => _saveNew(category, amount, data, when.at));
     }
@@ -623,12 +626,26 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(ledgerStoreProvider);
-    final wasSplit = await ref.read(debtStoreProvider).isSplit(entry.id);
+    final debts = ref.read(debtStoreProvider);
+    final wasSplit = await debts.isSplit(entry.id);
+    final before = {
+      if (wasSplit)
+        for (final p in await debts.all()) p.person.id: p.balance,
+    };
     final ids = await store.deleteEntry(entry.id);
+    // What was paid back for it is another move, and is open now by itself.
+    final wasPaidBack =
+        wasSplit &&
+        (await debts.all()).any((p) {
+          final old = before[p.person.id] ?? 0;
+          return p.balance != 0 && p.balance != old && p.balance * old <= 0;
+        });
     showUndo(
       messenger,
       texts,
-      wasSplit
+      wasPaidBack
+          ? texts.splitDeletedPaid
+          : wasSplit
           ? texts.splitDeleted
           : ids.length > 1
           ? texts.deletedWithBack

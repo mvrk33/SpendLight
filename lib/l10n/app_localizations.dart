@@ -3972,6 +3972,12 @@ abstract class Texts {
   /// **'Expense deleted, and what was owed for it'**
   String get splitDeleted;
 
+  /// No description provided for @splitDeletedPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense deleted. What was paid back for it is still under “Lent and borrowed”.'**
+  String get splitDeletedPaid;
+
   /// No description provided for @splitMoneyBack.
   ///
   /// In en, this message translates to:

@@ -187,6 +187,9 @@ void main() {
     await stage.go('/people/move/new?kind=lent');
     await stage.shoot('first');
     await stage.back();
+    await stage.go('/people/move/new');
+    await stage.shoot('either');
+    await stage.back();
 
     final home = Household();
     await home.live();

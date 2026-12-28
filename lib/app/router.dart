@@ -165,14 +165,13 @@ GoRouter createRouter() => GoRouter(
     _page('/people', (_) => const PeopleScreen()),
     _page('/people/:id', (state) => PersonScreen(personId: state.id!)),
     _sheet('/people/:id/name', (state) => NameSheet(personId: state.id!)),
-    // With `?kind` for what happened, and `?person` with the ID of a known one.
+    // With `?kind` for what happened, or it asks, and `?person` with the ID of a
+    // known one.
     _sheet(
       '/people/move/new',
       (state) => MoveSheet(
-        kind:
-            DebtMoveKind.values
-                .asNameMap()[state.uri.queryParameters['kind']] ??
-            DebtMoveKind.lent,
+        kind: DebtMoveKind.values
+            .asNameMap()[state.uri.queryParameters['kind']],
         personId: state.uri.queryParameters['person'],
       ),
     ),

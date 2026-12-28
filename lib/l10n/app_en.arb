@@ -1956,6 +1956,7 @@
     }
   },
   "splitDeleted": "Expense deleted, and what was owed for it",
+  "splitDeletedPaid": "Expense deleted. What was paid back for it is still under “Lent and borrowed”.",
   "splitMoneyBack": "For a refund of your own share. It lowers your spending. When a friend pays you back, tap their name under “Lent and borrowed” instead.",
   "incomeInGoal": "This was set aside for {goal}. If you change or delete it, the goal changes too.",
   "@incomeInGoal": {

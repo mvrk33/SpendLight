@@ -2445,6 +2445,10 @@ class TextsEn extends Texts {
   String get splitDeleted => 'Expense deleted, and what was owed for it';
 
   @override
+  String get splitDeletedPaid =>
+      'Expense deleted. What was paid back for it is still under “Lent and borrowed”.';
+
+  @override
   String get splitMoneyBack =>
       'For a refund of your own share. It lowers your spending. When a friend pays you back, tap their name under “Lent and borrowed” instead.';
 
