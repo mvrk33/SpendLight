@@ -152,6 +152,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: '$days दिन',
       one: '1 दिन',
+      zero: '$days दिन',
     );
     return '$_temp0 तक रोज़ $amount';
   }
@@ -272,6 +273,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: '$count बिल',
       one: '1 बिल',
+      zero: '$count बिल',
     );
     return '$_temp0';
   }
@@ -288,13 +290,14 @@ class TextsHi extends Texts {
       locale: localeName,
       other: '$count और चुकाने हैं',
       one: '1 और चुकाना है',
+      zero: '$count और चुकाने हैं',
     );
     return '$_temp0';
   }
 
   @override
   String markPaid(String name) {
-    return '$name को चुकाया हुआ मार्क करें';
+    return 'चुकाया हुआ मार्क करें: $name';
   }
 
   @override
@@ -409,7 +412,7 @@ class TextsHi extends Texts {
 
   @override
   String deletedFixed(String name) {
-    return '$name हटा दिया';
+    return '$name: हटा दिया';
   }
 
   @override
@@ -428,7 +431,7 @@ class TextsHi extends Texts {
 
   @override
   String deletePaidTitle(String name) {
-    return '$name पहले ही चुका दिया है';
+    return '$name: पहले ही चुका दिया है';
   }
 
   @override
@@ -593,7 +596,7 @@ class TextsHi extends Texts {
 
   @override
   String editAmountOf(String name) {
-    return '$name की रकम बदलें';
+    return 'रकम बदलें: $name';
   }
 
   @override
@@ -655,7 +658,7 @@ class TextsHi extends Texts {
 
   @override
   String carryOver(String month) {
-    return '$month कम से शुरू करें';
+    return 'इन्हें $month से घटाएँ';
   }
 
   @override
@@ -766,7 +769,7 @@ class TextsHi extends Texts {
 
   @override
   String monthStartWait(String date) {
-    return 'पहले के बदलाव की वजह से यह महीना पहले से लंबा है। शुरू का दिन आप $date से फिर बदल सकते हैं।';
+    return 'पिछले बदलाव की वजह से यह महीना पहले ही लंबा हो चुका है। शुरू का दिन आप $date से फिर बदल सकते हैं।';
   }
 
   @override
@@ -811,13 +814,13 @@ class TextsHi extends Texts {
 
   @override
   String get lockBroken =>
-      'फ़ोन आपका PIN नहीं पढ़ पाया। नया PIN रखने के लिए फ़ोन के अपने स्क्रीन लॉक का इस्तेमाल करें। आपका डेटा सुरक्षित है।';
+      'फ़ोन आपका PIN नहीं पढ़ पाया। नया PIN सेट करने के लिए फ़ोन के अपने स्क्रीन लॉक का इस्तेमाल करें। आपका डेटा सुरक्षित है।';
 
   @override
   String get useScreenLock => 'फ़ोन का स्क्रीन लॉक इस्तेमाल करें';
 
   @override
-  String get resetReason => 'दिखाएँ कि यह फ़ोन आपका है, फिर नया PIN चुनें';
+  String get resetReason => 'पुष्टि करें कि यह फ़ोन आपका है, फिर नया PIN चुनें';
 
   @override
   String get noScreenLockTitle => 'PIN रीसेट नहीं हो सकता';
@@ -858,7 +861,7 @@ class TextsHi extends Texts {
       'आपके पैसे दिखाने से पहले PIN माँगा जाएगा। आपका डेटा हमेशा एन्क्रिप्टेड रहता है, लॉक हो या न हो।';
 
   @override
-  String get setPin => 'PIN रखें';
+  String get setPin => 'PIN सेट करें';
 
   @override
   String get changePin => 'PIN बदलें';
@@ -956,11 +959,11 @@ class TextsHi extends Texts {
   String get erase => 'सब कुछ मिटाएँ';
 
   @override
-  String get eraseHint => 'इस फ़ोन से सारा डेटा हट जाएगा';
+  String get eraseHint => 'इस फ़ोन का सारा डेटा मिट जाएगा';
 
   @override
   String get eraseBody =>
-      'इससे हर रकम, खर्च, सेटिंग और आपका PIN इस फ़ोन से हट जाएगा। इसे वापस नहीं लाया जा सकता।';
+      'इस फ़ोन से हर रकम, हर खर्च, सारी सेटिंग और आपका PIN मिट जाएगा। मिटने के बाद इसे वापस नहीं लाया जा सकता।';
 
   @override
   String get eraseWord => 'DELETE';
@@ -1048,6 +1051,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: '$count कोशिशें बाकी, फिर रुकना होगा',
       one: '1 कोशिश बाकी, फिर रुकना होगा',
+      zero: '$count कोशिशें बाकी, फिर रुकना होगा',
     );
     return '$_temp0';
   }
@@ -1069,6 +1073,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: '$count खर्च इसमें हैं। उन्हें यहाँ ले जाएँ:',
       one: '1 खर्च इसमें है। उसे यहाँ ले जाएँ:',
+      zero: '$count खर्च इसमें हैं। उन्हें यहाँ ले जाएँ:',
     );
     return '$_temp0';
   }
@@ -1080,7 +1085,7 @@ class TextsHi extends Texts {
 
   @override
   String setupStep(int step, int total) {
-    return 'चरण $step / $total';
+    return '$total में से चरण $step';
   }
 
   @override
@@ -1096,7 +1101,7 @@ class TextsHi extends Texts {
 
   @override
   String setupBillAmount(String name) {
-    return '$name की रकम';
+    return 'रकम: $name';
   }
 
   @override
@@ -1213,7 +1218,7 @@ class TextsHi extends Texts {
 
   @override
   String paidWhenTitle(String name) {
-    return '$name कब चुकाया?';
+    return '$name: कब चुकाया?';
   }
 
   @override
@@ -1261,7 +1266,7 @@ class TextsHi extends Texts {
 
   @override
   String get backupPasswordBody =>
-      'इस फ़ाइल के लिए पासवर्ड चुनें। इसे कोई वापस नहीं ला सकता, इसलिए पासवर्ड खोया तो बैकअप भी गया।';
+      'इस फ़ाइल के लिए पासवर्ड चुनें। भूला हुआ पासवर्ड कोई वापस नहीं ला सकता। पासवर्ड खो गया, तो बैकअप भी खो जाएगा।';
 
   @override
   String get password => 'पासवर्ड';
@@ -1348,7 +1353,7 @@ class TextsHi extends Texts {
 
   @override
   String get restoreUndoBody =>
-      'इससे वह डेटा लौट आएगा जो पहले इस फ़ोन पर था। रीस्टोर के बाद जो भी जोड़ा, वह चला जाएगा।';
+      'इससे वह डेटा लौट आएगा जो पहले इस फ़ोन पर था। रीस्टोर के बाद जो भी जोड़ा है, वह मिट जाएगा।';
 
   @override
   String get restoreUndone => 'रीस्टोर वापस ले लिया';
@@ -1473,12 +1478,14 @@ class TextsHi extends Texts {
       locale: localeName,
       other: '$months महीने',
       one: '1 महीना',
+      zero: '$months महीने',
     );
     String _temp1 = intl.Intl.pluralLogic(
       entries,
       locale: localeName,
       other: '$entries खर्च',
       one: '1 खर्च',
+      zero: '$entries खर्च',
     );
     return '$_temp0, $_temp1';
   }
@@ -1527,6 +1534,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: '$count लेन-देन इंपोर्ट हुए',
       one: '1 लेन-देन इंपोर्ट हुआ',
+      zero: '$count लेन-देन इंपोर्ट हुए',
     );
     return '$_temp0';
   }
@@ -1679,6 +1687,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: '$count पूरे हुए लक्ष्य',
       one: '1 पूरा हुआ लक्ष्य',
+      zero: '$count पूरे हुए लक्ष्य',
     );
     return '$_temp0';
   }
@@ -1731,7 +1740,7 @@ class TextsHi extends Texts {
 
   @override
   String get goalsAmountBody =>
-      'यह सिर्फ़ योजना है। पैसे अलग रखे तभी गिने जाएँगे, जब आप कहेंगे।';
+      'यह सिर्फ़ योजना है। पैसे तभी अलग रखे माने जाएँगे, जब आप बताएँगे।';
 
   @override
   String get goalsAmountLabel => 'हर महीने की रकम';
@@ -1774,7 +1783,7 @@ class TextsHi extends Texts {
   String get goalPace => 'बचत कैसे करना चाहते हैं?';
 
   @override
-  String get goalByDate => 'एक तारीख तक';
+  String get goalByDate => 'किसी तारीख तक';
 
   @override
   String get goalDate => 'कब तक चाहिए';
@@ -1978,10 +1987,10 @@ class TextsHi extends Texts {
   String get budgetChange => 'लिमिट बदलें';
 
   @override
-  String get budgetSet => 'लिमिट रखें';
+  String get budgetSet => 'लिमिट सेट करें';
 
   @override
-  String get budgetCategory => 'कैटेगरी की लिमिट रखें';
+  String get budgetCategory => 'कैटेगरी की लिमिट सेट करें';
 
   @override
   String get budgetBody =>
@@ -1995,7 +2004,7 @@ class TextsHi extends Texts {
 
   @override
   String budgetNeedsLow(String amount) {
-    return 'सिर्फ़ ज़रूरत के बिल ही $amount के हैं, जो इससे ज़्यादा है।';
+    return 'सिर्फ़ ज़रूरत के बिल $amount के हैं, जो इससे ज़्यादा है।';
   }
 
   @override
@@ -2040,7 +2049,7 @@ class TextsHi extends Texts {
 
   @override
   String leftToGoal(String name) {
-    return 'इन्हें $name में डालें';
+    return 'लक्ष्य में डालें: $name';
   }
 
   @override
@@ -2126,12 +2135,12 @@ class TextsHi extends Texts {
 
   @override
   String moneyBackGoal(String amount, String goal) {
-    return '$amount वापस $goal में जाएँगे, क्योंकि पैसे वहीं से गए थे। खर्च के लिए बचे पैसे उतने ही रहेंगे।';
+    return '$amount वापस लक्ष्य “$goal” में जाएँगे, क्योंकि पैसे वहीं से गए थे। खर्च के लिए बचे पैसे उतने ही रहेंगे।';
   }
 
   @override
   String moneyBackPart(String amount, String goal) {
-    return '$amount वापस $goal में जाएँगे, क्योंकि पहले पैसे वहीं से गए थे। सिर्फ़ बाकी रकम से इस महीने का खर्च घटेगा।';
+    return '$amount वापस लक्ष्य “$goal” में जाएँगे, क्योंकि पहले पैसे वहीं से गए थे। सिर्फ़ बाकी रकम से इस महीने का खर्च घटेगा।';
   }
 
   @override
@@ -2141,7 +2150,7 @@ class TextsHi extends Texts {
 
   @override
   String incomeInGoal(String goal) {
-    return 'यह रकम $goal के लिए अलग रखी थी। इसे बदलने या हटाने पर लक्ष्य भी बदलेगा।';
+    return 'यह रकम इस लक्ष्य के लिए अलग रखी थी: $goal। इसे बदलने या हटाने पर लक्ष्य भी बदलेगा।';
   }
 
   @override
@@ -2194,6 +2203,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: '$count बिलों की तारीख तय नहीं है, इसलिए उनके रिमाइंडर नहीं आएँगे',
       one: '1 बिल की तारीख तय नहीं है, इसलिए उसका रिमाइंडर नहीं आएगा',
+      zero: '$count बिलों की तारीख तय नहीं है, इसलिए उनके रिमाइंडर नहीं आएँगे',
     );
     return '$_temp0';
   }
@@ -2211,6 +2221,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: '$count दिन',
       one: '1 दिन',
+      zero: '$count दिन',
     );
     return '$_temp0';
   }
@@ -2222,6 +2233,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: '$count दिन पहले',
       one: '1 दिन पहले',
+      zero: '$count दिन पहले',
     );
     return '$_temp0';
   }
@@ -2288,6 +2300,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: '$count बिल चुकाने हैं',
       one: '1 बिल चुकाना है',
+      zero: '$count बिल चुकाने हैं',
     );
     return '$date तक $_temp0';
   }
@@ -2310,8 +2323,9 @@ class TextsHi extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count अपने-आप चुकेंगे। खाते में पैसे रखें।',
-      one: '1 अपने-आप चुकेगा। खाते में पैसे रखें।',
+      other: '$count अपने-आप चुकेंगे। खाते में काफ़ी पैसे रखें।',
+      one: '1 अपने-आप चुकेगा। खाते में काफ़ी पैसे रखें।',
+      zero: '$count अपने-आप चुकेंगे। खाते में काफ़ी पैसे रखें।',
     );
     return '$_temp0';
   }
@@ -2427,6 +2441,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: '$month के पहले $count दिन',
       one: '$month का पहला दिन',
+      zero: '$month के पहले $count दिन',
     );
     return '$_temp0';
   }
@@ -2511,6 +2526,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: 'पहले $count दिन',
       one: 'पहला दिन',
+      zero: 'पहले $count दिन',
     );
     return '$_temp0: $amount।';
   }
@@ -2522,12 +2538,12 @@ class TextsHi extends Texts {
 
   @override
   String chartMonthHad(String month, String amount) {
-    return '$month में $amount थे।';
+    return '$month में $amount खर्च हुए थे।';
   }
 
   @override
   String chartMonthHadIn(String month, String amount, int count) {
-    return '$month में $count दिनों में $amount थे।';
+    return '$month में $count दिनों में $amount खर्च हुए थे।';
   }
 
   @override
@@ -2574,7 +2590,7 @@ class TextsHi extends Texts {
 
   @override
   String moveItem(String name) {
-    return '$name की जगह बदलें';
+    return 'जगह बदलें: $name';
   }
 
   @override
@@ -2589,7 +2605,7 @@ class TextsHi extends Texts {
   String get tabsShown => 'सबसे नीचे';
 
   @override
-  String get tabsRoom => 'महीना और तीन तक और';
+  String get tabsRoom => 'महीना और उसके साथ तीन तक';
 
   @override
   String get tabsMonthHint => 'हमेशा सबसे पहले';
@@ -2618,10 +2634,10 @@ class TextsHi extends Texts {
       'महीने के साथ तीन ही आते हैं। दूसरा जोड़ने के लिए एक हटाएँ। इन्हें आप सेटिंग से कभी भी खोल सकते हैं।';
 
   @override
-  String get layoutUsual => 'पहले जैसा लेआउट रखें';
+  String get layoutUsual => 'सामान्य लेआउट पर लौटें';
 
   @override
-  String get layoutReset => 'पहले जैसा लेआउट रखें';
+  String get layoutReset => 'सामान्य लेआउट पर लौटें';
 
   @override
   String get layoutIsUsual => 'सामान्य लेआउट';
@@ -2739,7 +2755,7 @@ class TextsHi extends Texts {
 
   @override
   String paidFrom(String goal) {
-    return '$goal से चुकाया';
+    return 'लक्ष्य से चुकाया: $goal';
   }
 
   @override
@@ -2762,6 +2778,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: 'एक लाइन में $count',
       one: 'एक लाइन में 1',
+      zero: 'एक लाइन में $count',
     );
     return '$_temp0';
   }
@@ -3045,7 +3062,7 @@ class TextsHi extends Texts {
 
   @override
   String get cloudForgotBody =>
-      'क्लाउड का बैकअप पासवर्ड के बिना नहीं खुल सकता। आप उसे हटाकर नया शुरू कर सकते हैं। अगर किसी दूसरे फ़ोन पर बैकअप अब भी चालू है, तो वहाँ नया पासवर्ड चुनें।';
+      'क्लाउड का बैकअप पासवर्ड के बिना नहीं खुल सकता। आप उसे हटाकर नया शुरू कर सकते हैं। अगर किसी दूसरे फ़ोन पर बैकअप अब भी चालू है, तो उसे हटाने के बजाय वहाँ नया पासवर्ड चुनें।';
 
   @override
   String get cloudNow => 'अभी बैकअप लें';
@@ -3526,7 +3543,7 @@ class TextsHi extends Texts {
 
   @override
   String savedBillPaid(String saved, String name, String amount) {
-    return '$saved। $name का $amount का बिल चुकाया हुआ मार्क है।';
+    return '$saved। $name: $amount का बिल चुकाया हुआ मार्क है।';
   }
 
   @override
@@ -3536,7 +3553,7 @@ class TextsHi extends Texts {
     String date,
     String bill,
   ) {
-    return '$date को आपने $amount जोड़े, कैटेगरी $category। क्या वह $bill का बिल था?';
+    return '$date को आपने $amount जोड़े, कैटेगरी $category। क्या वह इसी बिल का भुगतान था: $bill?';
   }
 
   @override
@@ -3546,7 +3563,7 @@ class TextsHi extends Texts {
     String date,
     String bill,
   ) {
-    return '$date को आपने $amount जोड़े, कैटेगरी $category। क्या वह $bill था?';
+    return '$date को आपने $amount जोड़े, कैटेगरी $category। क्या वह इसी का भुगतान था: $bill?';
   }
 
   @override
@@ -3579,7 +3596,7 @@ class TextsHi extends Texts {
 
   @override
   String noteNotFor(String note) {
-    return '$note के लिए नहीं';
+    return 'इसके लिए नहीं: $note';
   }
 
   @override
@@ -3587,8 +3604,9 @@ class TextsHi extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'इस महीने $note के $count और खर्च कैटेगरी $from में हैं',
-      one: 'इस महीने $note का 1 और खर्च कैटेगरी $from में है',
+      other: 'इस महीने “$note” के $count और खर्च कैटेगरी $from में हैं',
+      one: 'इस महीने “$note” का 1 और खर्च कैटेगरी $from में है',
+      zero: 'इस महीने “$note” के $count और खर्च कैटेगरी $from में हैं',
     );
     return 'कैटेगरी अब $to है। $_temp0।';
   }
@@ -3604,8 +3622,9 @@ class TextsHi extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$month में $note के $count और खर्च कैटेगरी $from में हैं',
-      one: '$month में $note का 1 और खर्च कैटेगरी $from में है',
+      other: '$month में “$note” के $count और खर्च कैटेगरी $from में हैं',
+      one: '$month में “$note” का 1 और खर्च कैटेगरी $from में है',
+      zero: '$month में “$note” के $count और खर्च कैटेगरी $from में हैं',
     );
     return 'कैटेगरी अब $to है। $_temp0।';
   }
@@ -3617,6 +3636,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: 'उन्हें भी बदलें',
       one: 'उसे भी बदलें',
+      zero: 'उन्हें भी बदलें',
     );
     return '$_temp0';
   }
@@ -3643,7 +3663,7 @@ class TextsHi extends Texts {
 
   @override
   String leavesGoalPays(String goal) {
-    return 'पैसे $goal से जाएँगे। इस महीने से कुछ नहीं घटेगा।';
+    return 'पैसे इस लक्ष्य से जाएँगे: $goal। इस महीने से कुछ नहीं घटेगा।';
   }
 
   @override
@@ -3662,6 +3682,7 @@ class TextsHi extends Texts {
       locale: localeName,
       other: '$count मिले',
       one: '1 मिला',
+      zero: '$count मिले',
     );
     return '$_temp0';
   }
@@ -3797,12 +3818,12 @@ class TextsHi extends Texts {
 
   @override
   String coming(String name, String date, String amount) {
-    return '$name $date के आसपास आ सकता है। पिछले साल $amount लगे थे।';
+    return '$name: $date के आसपास फिर चुकाना पड़ सकता है। पिछले साल $amount लगे थे।';
   }
 
   @override
   String comingThisYear(String name, String date, String amount) {
-    return '$name $date के आसपास आ सकता है। पिछली बार $amount लगे थे।';
+    return '$name: $date के आसपास फिर चुकाना पड़ सकता है। पिछली बार $amount लगे थे।';
   }
 
   @override
@@ -3830,7 +3851,7 @@ class TextsHi extends Texts {
 
   @override
   String comingSaveFor(String name) {
-    return '$name के लिए बचत करें';
+    return 'इसके लिए बचत करें: $name';
   }
 
   @override

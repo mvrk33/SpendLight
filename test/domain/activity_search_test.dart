@@ -204,6 +204,15 @@ void main() {
       expect(mixed.under, 500);
       expect(mixed.words.single.text, '2026');
       expect(read('500 से').words, hasLength(2));
+      // "At least" and "at most" are made of the same two words.
+      for (final text in ['कम से कम 500', 'kam se kam 500']) {
+        expect(read(text).over, 500, reason: text);
+        expect(read(text).under, isNull, reason: text);
+        expect(read(text).words, isEmpty, reason: text);
+      }
+      final most = read('चाय ज़्यादा से ज़्यादा 500');
+      expect((most.over, most.under), (null, 500));
+      expect(most.words.single.text, 'चाय');
     });
 
     test('follow the currency and the region', () {

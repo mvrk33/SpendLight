@@ -38,6 +38,7 @@ void main() {
     Locale locale = const Locale('en', 'IN'),
     MemoryKeyVault? vault,
     FakeReminders? reminders,
+    List<Locale>? phoneLocales,
     Size size = const Size(1080, 2400),
   }) => pumpApp(
     tester,
@@ -47,6 +48,7 @@ void main() {
     locale: locale,
     vault: vault,
     reminders: reminders,
+    phoneLocales: phoneLocales,
     size: size,
   );
 
@@ -105,6 +107,19 @@ void main() {
     await open(tester, locale: const Locale('hi', 'IN'));
     expect(find.text('April 2027'), findsOneWidget);
     expect(find.text('Plan'), findsOneWidget);
+  });
+
+  testWidgets('the page tells the language of the phone, not the chosen one', (
+    tester,
+  ) async {
+    language.chosen = 'hi';
+    // Android 13 puts the chosen one in front.
+    await open(tester, phoneLocales: const [Locale('hi'), Locale('en', 'IN')]);
+    await tester.tap(find.byTooltip('सेटिंग'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'भाषा');
+    expect(find.text('English'), findsNWidgets(2));
+    expect(find.text('हिन्दी'), findsOneWidget);
   });
 
   testWidgets('the lock speaks it before anything is open', (tester) async {

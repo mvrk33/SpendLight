@@ -47,6 +47,13 @@ Locale appLocale({
   );
 }
 
+/// What is left of [phone] without the language that was [chosen] for this app.
+/// Android puts it in front of the phone's own ones, without a region.
+List<Locale> withoutChosen(String? chosen, List<Locale> phone) =>
+    chosen != null && phone.firstOrNull == Locale(chosen)
+    ? phone.sublist(1)
+    : phone;
+
 /// Marathi and Bengali have digits of their own, also in the calendar of
 /// Flutter. People in India read amounts and dates with 0 to 9, so the app
 /// writes nothing else in any of its languages.

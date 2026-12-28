@@ -133,6 +133,17 @@ ActivitySearch parseSearch(
   ({int value, bool isOver, int end})? limitAt(int index) {
     final isBefore = amount(typed[index]) == null;
     var other = index + 1;
+    // "कम से कम 500" is "at least", so it asks for the opposite of its word.
+    if (index + 3 < typed.length &&
+        _than.contains(_plain(typed[other])) &&
+        _plain(typed[index + 2]) == _plain(typed[index])) {
+      final word = _plain(typed[index]);
+      final value = amount(typed[index + 3]);
+      final isOver = underWords.contains(word);
+      if (value != null && (isOver || overWords.contains(word))) {
+        return (value: value, isOver: isOver, end: index + 3);
+      }
+    }
     final hasThan =
         !isBefore &&
         other < typed.length &&

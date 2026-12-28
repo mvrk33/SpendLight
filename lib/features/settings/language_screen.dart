@@ -84,7 +84,10 @@ class LanguageScreen extends ConsumerWidget {
                   details:
                       languageNames[appLocale(
                         chosen: null,
-                        phone: ref.watch(phoneLocalesProvider),
+                        phone: withoutChosen(
+                          chosen,
+                          ref.watch(phoneLocalesProvider),
+                        ),
                         country: null,
                       ).languageCode],
                   isChosen: chosen == null,

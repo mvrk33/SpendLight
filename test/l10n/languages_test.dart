@@ -88,10 +88,17 @@ void main() {
         }
       });
 
-      test('has the same forms for one and for many', () {
+      // Hindi and most languages of India count nothing like one thing, so
+      // without a form for it an empty phone would hold "1 month".
+      test('has the forms for none, for one and for many', () {
         for (final MapEntry(:key, :value) in texts.entries) {
           if (english[key] case final original?) {
-            expect(_plurals(value), _plurals(original), reason: key);
+            expect(_plurals(value), [
+              for (final plural in _plurals(original))
+                plural.contains('=0')
+                    ? plural
+                    : plural.replaceFirst(': ', ': =0 '),
+            ], reason: key);
           }
         }
       });
@@ -118,6 +125,18 @@ void main() {
                 .replaceAll(names, '')
                 .contains(RegExp('[A-Za-z]')))
           '$key: $value',
+    ], isEmpty);
+  });
+
+  // "किराया" becomes "किराये" before "का" and the like, which no text can do
+  // with a name that somebody typed. After a colon or in quotes it can stay.
+  test('Hindi never bends a name', () {
+    final bent = RegExp(
+      r'\{(name|goal|bill|note|category)\} (का|के|की|को|में|से) ',
+    );
+    expect([
+      for (final MapEntry(:key, :value) in _textsOf('hi').entries)
+        if (bent.hasMatch('$value ')) key,
     ], isEmpty);
   });
 
@@ -177,6 +196,18 @@ void main() {
     });
   });
 
+  test('the language of the phone is not the one chosen for the app', () {
+    const english = Locale('en', 'IN');
+    const hindi = Locale('hi', 'IN');
+    // As Android 13 tells them.
+    expect(withoutChosen('hi', const [Locale('hi'), english]), [english]);
+    expect(withoutChosen('hi', const [Locale('hi'), hindi]), [hindi]);
+    // As older ones do.
+    expect(withoutChosen('hi', const [hindi, english]), [hindi, english]);
+    expect(withoutChosen(null, const [Locale('hi')]), [const Locale('hi')]);
+    expect(withoutChosen('hi', const []), isEmpty);
+  });
+
   test('no language brings digits of its own', () async {
     await initializeDateFormatting();
     writePlainDigits();
@@ -198,6 +229,9 @@ void main() {
 
   test('Hindi puts names and numbers in their place', () {
     final texts = lookupTexts(const Locale('hi'));
+    expect(texts.restoreHereSummary(0, 0), '0 महीने, 0 खर्च');
+    expect(texts.restoreHereSummary(1, 2), '1 महीना, 2 खर्च');
+    expect(texts.billsCount(0), '0 बिल');
     expect(texts.perDay('₹1,236', 19), '19 दिन तक रोज़ ₹1,236');
     expect(texts.reminderDue(1, '15 अप्रैल'), '15 अप्रैल तक 1 बिल चुकाना है');
     expect(texts.reminderDue(3, '15 अप्रैल'), '15 अप्रैल तक 3 बिल चुकाने हैं');
