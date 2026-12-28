@@ -273,7 +273,7 @@ Widget _add() => Builder(
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 22),
                         child: Beam(
-                          summary: sampleMonth(),
+                          summary: sampleMonth(spent: 476950),
                           format: _money,
                           typed: 18000,
                           hasLegend: false,

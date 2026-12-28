@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/ui/amount_field.dart';
@@ -201,5 +202,105 @@ void main() {
       type('1250', currency: 'EGP', locale: const Locale('ar', 'EG')),
       '١٬٢٥٠|',
     );
+  });
+
+  const german = Locale('de', 'DE');
+  const indian = Locale('en', 'IN');
+
+  int? read(String typed, String currency, Locale locale) =>
+      MoneyFormat(currency, locale).parse(typed.replaceFirst('|', ''));
+
+  test('decimals can be typed with the other mark once there are marks', () {
+    expect(type('1250.5', currency: 'EUR', locale: german), '1.250,5|');
+    final dot = type('1250.50', currency: 'EUR', locale: german);
+    expect(read(dot, 'EUR', german), 125050);
+    expect(read(type('1250,50'), 'INR', indian), 125050);
+    expect(read(type('1250.50'), 'INR', indian), 125050);
+    // In a region that uses neither of them between thousands.
+    const egypt = Locale('ar', 'EG');
+    final arabic = type('1250.50', currency: 'EGP', locale: egypt);
+    expect(read(arabic, 'EGP', egypt), 125050);
+    // Taken back, and typed again.
+    expect(type('1250.<7', currency: 'EUR', locale: german), '12.507|');
+  });
+
+  test('marks somebody types between thousands stay that', () {
+    expect(
+      type('1.250.000', currency: 'IDR', locale: const Locale('id')),
+      '1.250.000|',
+    );
+    expect(
+      type('1,250,000', currency: 'USD', locale: const Locale('en', 'US')),
+      '1,250,000|',
+    );
+    // Written with the decimal sign, one digit too many stays unclear.
+    final tooMany = type('1250,500', currency: 'EUR', locale: german);
+    expect(tooMany, '1.250,500|');
+    expect(read(tooMany, 'EUR', german), isNull);
+    // Three decimals are possible here, so the mark stays what was typed.
+    expect(type('1250.500', currency: 'KWD', locale: german), '1.250.500|');
+  });
+
+  testWidgets('what is pasted over an amount is read on its own', (
+    tester,
+  ) async {
+    Future<void> paste(String text) async {
+      amount.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: amount.text.length,
+      );
+      await tester.pump();
+      await Clipboard.setData(ClipboardData(text: text));
+      await tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .pasteText(SelectionChangedCause.toolbar);
+      await tester.pump();
+    }
+
+    String? clipboard;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          clipboard = (call.arguments as Map)['text'] as String;
+        }
+        return call.method == 'Clipboard.getData' ? {'text': clipboard} : null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    for (final (currency, locale, before, pasted, minor) in [
+      ('EUR', german, '1.250', '499.90', 49990),
+      ('EUR', german, '1.250', '1.50', 150),
+      ('EUR', german, '1.250', '2.400', 240000),
+      ('INR', indian, '1,250', '499,90', 49990),
+      ('INR', indian, '1,250', '499', 49900),
+    ]) {
+      final format = await pump(
+        tester,
+        currency: currency,
+        locale: locale,
+        text: before,
+      );
+      await paste(pasted);
+      expect(format.parse(amount.text), minor, reason: '$before $pasted');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a mark is still understood after the field is drawn again', (
+    tester,
+  ) async {
+    const jakarta = Locale('id');
+    final format = await pump(tester, currency: 'IDR', locale: jakarta);
+    await press(tester, '1.250.00');
+    tester.element(find.byType(AmountField)).markNeedsBuild();
+    await press(tester, '0');
+    expect(amount.text, '1.250.000');
+    expect(format.parse(amount.text), 125000000);
   });
 }

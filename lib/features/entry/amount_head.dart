@@ -156,6 +156,24 @@ class _AmountHeadState extends ConsumerState<AmountHead>
     final fromGoal = widget.fromGoalOf(amount);
     final isHere = data.period.contains(widget.day);
     final summary = data.summary(today, without: entry?.id);
+    // The bar shows the month with the expense in it. Taking the amount off what
+    // is left would be wrong when it only explains money that was missing.
+    final after = isHere && amount > 0
+        ? data.summary(
+            today,
+            without: entry?.id,
+            trying: Entry(
+              id: entry?.id ?? '',
+              kind: EntryKind.expense,
+              amount: amount,
+              day: widget.day,
+              fromGoal: fromGoal,
+              recordedAt:
+                  entry?.createdAt ??
+                  ref.read(clockProvider)().millisecondsSinceEpoch,
+            ),
+          )
+        : summary;
     ({MonthSummary? summary, int typed, _Line? first, _Line? second}) say(
       _Line? first, [
       _Line? second,
@@ -163,7 +181,7 @@ class _AmountHeadState extends ConsumerState<AmountHead>
       // The wrong month matters more than what is left of this one.
       final hasOne = first == null || (widget.isShort && goesTo != null);
       return (
-        summary: summary,
+        summary: after,
         typed: isHere ? amount - fromGoal : 0,
         first: hasOne ? goesTo : first,
         second: hasOne ? null : goesTo ?? second,
@@ -195,18 +213,6 @@ class _AmountHeadState extends ConsumerState<AmountHead>
           entry.categoryId != widget.categoryId) {
         return say(null);
       }
-      final after = data.summary(
-        today,
-        without: entry.id,
-        trying: Entry(
-          id: entry.id,
-          kind: entry.kind,
-          amount: amount,
-          day: widget.day,
-          fromGoal: fromGoal,
-          recordedAt: entry.createdAt,
-        ),
-      );
       return after.isOver
           ? say(line(texts.beamOver, -after.left))
           : say(line(texts.amountLeft, after.left), perDay(after));

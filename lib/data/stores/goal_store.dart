@@ -193,6 +193,19 @@ class GoalStore {
     await expectEnoughIn({id});
   });
 
+  /// Changes only what the goal gets each month.
+  Future<void> setMonthly(String id, int? monthly) =>
+      _write(id, GoalsCompanion(monthly: Value(monthly)));
+
+  /// Takes [setMonthly] back, unless the goal has got another amount since.
+  Future<void> undoMonthly(String id, {required int? from, required int? to}) =>
+      _db.transaction(() async {
+        final goal = await (_db.select(
+          _db.goals,
+        )..where((g) => g.id.equals(id))).getSingle();
+        if (goal.monthly == from) await setMonthly(id, to);
+      });
+
   Future<void> setState(String id, GoalState state) =>
       _write(id, GoalsCompanion(state: Value(state)));
 

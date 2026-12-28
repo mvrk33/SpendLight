@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -198,6 +198,51 @@ void main() {
       expect(here('₹59,000 left'), findsOneWidget);
       await type(tester, '0');
       expect(here('₹50,000 left'), findsOneWidget);
+    });
+
+    testWidgets('is not taken off twice when it explains missing money', (
+      tester,
+    ) async {
+      final day = testToday.addDays(-4);
+      await spend(50000, note: 'Dinner', day: day);
+      await store.setSalaryState(
+        SalaryState.received,
+        period: april,
+        receivedAt: DateTime(2027, 4).millisecondsSinceEpoch,
+      );
+      // Of 59,500 there are only 8,000 in hand.
+      await store.checkBalance(period: april, day: testToday, inHand: 800000);
+      await db
+          .update(db.balanceChecks)
+          .write(
+            BalanceChecksCompanion(
+              checkedAt: Value(DateTime(2027, 4, 12, 8).millisecondsSinceEpoch),
+            ),
+          );
+      await open(tester);
+
+      void expectBar({required int typed}) {
+        final beam = tester.widget<Beam>(find.byType(Beam).last);
+        expect((beam.typed, beam.summary.left), (typed, 800000));
+        final gold = MoneyParts.of(
+          beam.summary,
+          typed: beam.typed,
+        ).sizes(6000000, smallest: 0).last;
+        expect(gold, closeTo(800000, 1));
+      }
+
+      await reachAndTap(tester, find.text('Dinner'));
+      expect(here('₹8,000 left'), findsOneWidget);
+      expectBar(typed: 50000);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      // A new one for a day before the check only explains more of it.
+      await add(tester);
+      await type(tester, '300');
+      await tester.tap(here('Yesterday'));
+      await tester.pumpAndSettle();
+      expectBar(typed: 30000);
     });
 
     testWidgets('works in a currency without decimals', (tester) async {

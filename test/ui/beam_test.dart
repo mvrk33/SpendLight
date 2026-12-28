@@ -30,24 +30,28 @@ void main() {
 
     test('are never too small to see, and still fill the bar', () {
       final sizes = MoneyParts.of(
-        sampleMonth(goals: 100, spent: 100),
+        sampleMonth(goals: 100, spent: 200),
         typed: 100,
       ).sizes(300, smallest: 7);
       expect(sizes.sublist(1, 4), [7, 7, 7]);
       expect(total(sizes), closeTo(300, 0.01));
     });
 
-    test('what is typed comes out of what is left', () {
+    test('what is typed stands apart from what else was spent', () {
       final before = MoneyParts.of(sampleMonth()).sizes(600, smallest: 7);
       final typed = MoneyParts.of(
-        sampleMonth(),
+        sampleMonth(spent: 958950),
         typed: 500000,
       ).sizes(600, smallest: 7);
       expect(typed[BeamPart.typed.index], closeTo(50, 0.01));
+      expect(typed[BeamPart.spent.index], closeTo(before[2], 0.01));
       expect(typed[BeamPart.left.index], closeTo(before.last - 50, 0.01));
       expect(typed.first, closeTo(before.first, 0.01));
 
-      final tooMuch = MoneyParts.of(sampleMonth(), typed: 5000000);
+      final tooMuch = MoneyParts.of(
+        sampleMonth(spent: 5458950),
+        typed: 5000000,
+      );
       expect(tooMuch.presenceOf(BeamPart.left), 0);
     });
 

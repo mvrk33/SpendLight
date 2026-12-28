@@ -187,6 +187,31 @@ void main() {
     expect((await summary()).left, 60000);
   });
 
+  test('taking the monthly amount back leaves later changes alone', () async {
+    await goals.setMonthly(trip, 3800);
+    await goals.update(
+      trip,
+      name: 'Goa and Hampi',
+      type: GoalType.trip,
+      target: 80000,
+      opening: 4000,
+      date: null,
+      monthly: 3800,
+      repeatMonths: null,
+    );
+    await goals.undoMonthly(trip, from: 3800, to: null);
+    var goal = (await view()).goal;
+    expect(
+      (goal.name, goal.target, goal.monthly),
+      ('Goa and Hampi', 80000, null),
+    );
+    // Another amount since then is not touched.
+    await goals.setMonthly(trip, 5000);
+    await goals.undoMonthly(trip, from: 3800, to: null);
+    goal = (await view()).goal;
+    expect(goal.monthly, 5000);
+  });
+
   test('a used goal is kept, an unused one can go', () async {
     await move(GoalMoveKind.setAside, 100);
     expect(await goals.deleteIfUnused(trip), isFalse);

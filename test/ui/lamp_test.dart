@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/domain/month_rules.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/beam.dart';
@@ -104,6 +105,39 @@ void main() {
     read(tester.getSemantics(find.byType(Lamp)));
     return '$all';
   }
+
+  testWidgets('never says that more is left than there was to use', (
+    tester,
+  ) async {
+    MonthSummary after({List<GoalMove> moves = const [], int back = 0}) =>
+        MonthSummary.of(
+          MonthInput(
+            period: sampleApril,
+            salary: 6000000,
+            goalMoves: moves,
+            entries: [
+              if (back > 0)
+                Entry(
+                  id: 'back',
+                  kind: EntryKind.moneyBack,
+                  amount: back,
+                  day: today,
+                ),
+            ],
+          ),
+          today: today,
+        );
+    const taken = GoalMove(kind: GoalMoveKind.takeOut, amount: 1000000);
+    for (final (summary, left, whole) in [
+      (after(moves: [taken]), '₹70,000', 'of ₹70,000 this month'),
+      (after(back: 50000), '₹60,500', 'of ₹60,500 this month'),
+      (after(), '₹60,000', 'of ₹60,000 salary'),
+    ]) {
+      await show(tester, month(summary));
+      expect(find.text(left), findsOneWidget);
+      expect(find.text(whole), findsOneWidget);
+    }
+  });
 
   testWidgets('shows what is left, for each day and of which salary', (
     tester,

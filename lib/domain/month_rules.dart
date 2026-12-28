@@ -271,6 +271,11 @@ final class MonthSummary {
 
   int get moneyIn => salaryCounted + extraIncome + carryIn + balanceAdjustment;
 
+  /// What the parts of the month are parts of. Money that was taken out of
+  /// goals, or that came back for earlier months, can be spent as well.
+  int get moneyToUse =>
+      moneyIn + (goals < 0 ? -goals : 0) + (spent < 0 ? -spent : 0);
+
   int get spent => everyday + untracked;
 
   int get left => moneyIn - fixed - goals - spent;

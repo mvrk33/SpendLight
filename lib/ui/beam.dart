@@ -24,7 +24,8 @@ class MoneyParts {
   /// Empty while there is no salary, because nothing is known to be left, and
   /// while amounts are hidden, because the drawing would give them away.
   ///
-  /// [typed] is taken from what is left. Beyond that it makes the whole larger.
+  /// [typed] is a part of what [summary] says was spent, and is shown apart
+  /// from it.
   factory MoneyParts.of(
     MonthSummary summary, {
     int typed = 0,
@@ -34,9 +35,9 @@ class MoneyParts {
     final amounts = [
       summary.fixed,
       summary.goals,
-      summary.spent,
+      summary.spent - typed,
       typed,
-      summary.left - typed,
+      summary.left,
     ].map((amount) => math.max(amount, 0)).toList();
     final total = amounts.fold(0, (sum, amount) => sum + amount);
     if (total == 0) return none;
@@ -121,7 +122,8 @@ class Beam extends StatelessWidget {
   final MonthSummary summary;
   final MoneyFormat format;
 
-  /// The expense that is being typed, as a white slice before the gold.
+  /// The expense that is being typed, as a white slice before the gold. The
+  /// [summary] has it already.
   final int typed;
 
   /// The four amounts in words below the bar.

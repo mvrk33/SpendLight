@@ -1655,8 +1655,9 @@ class LedgerStore {
     await restoreEntries([move._entryId]);
   });
 
-  /// When a bill counts as paid that was logged as [expense]. It stays on the
-  /// same side of a balance check, or the missing amount would change.
+  /// When a bill counts as paid that was logged as [expense]: on the day of the
+  /// expense, also when that was entered later. It stays on the same side of a
+  /// balance check, or the missing amount would change.
   Future<int> _paidAtOf(EntryRow expense) async {
     final check =
         await (_db.select(_db.balanceChecks)
@@ -1666,11 +1667,15 @@ class LedgerStore {
               ..orderBy([(c) => OrderingTerm.desc(c.checkedAt)])
               ..limit(1))
             .getSingleOrNull();
-    final at = expense.createdAt;
+    final Day(:year, :month, :day) = expense.day;
+    final entered = DateTime.fromMillisecondsSinceEpoch(expense.createdAt);
+    final at = Day.of(entered) == expense.day
+        ? expense.createdAt
+        : DateTime(year, month, day, 12).millisecondsSinceEpoch;
     if (check == null) return at;
     final isBefore =
         expense.day < check.day ||
-        (expense.day == check.day && at <= check.checkedAt);
+        (expense.day == check.day && expense.createdAt <= check.checkedAt);
     return isBefore ? min(at, check.checkedAt) : max(at, check.checkedAt + 1);
   }
 

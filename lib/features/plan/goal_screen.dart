@@ -66,23 +66,13 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(goalStoreProvider);
     final amount = ref.read(moneyFormatProvider)(pace.amount);
-    Future<void> write(int? monthly) => store.update(
-      goal.id,
-      name: goal.name,
-      type: goal.type,
-      target: goal.target,
-      opening: goal.opening,
-      date: goal.date,
-      monthly: monthly,
-      repeatMonths: goal.repeatMonths,
-    );
-    await write(pace.monthly);
+    await store.setMonthly(goal.id, pace.monthly);
     if (mounted) setState(() => _tried = null);
     showUndo(
       messenger,
       texts,
       texts.goalPaceSaved(amount),
-      () => write(goal.monthly),
+      () => store.undoMonthly(goal.id, from: pace.monthly, to: goal.monthly),
     );
   }
 

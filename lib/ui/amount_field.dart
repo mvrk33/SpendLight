@@ -13,7 +13,7 @@ import 'text_styles.dart';
 ///
 /// The currency sign stands beside the amount, and the marks between thousands
 /// follow what is typed. Fill it in with [MoneyFormat.plain].
-class AmountField extends StatelessWidget {
+class AmountField extends StatefulWidget {
   const AmountField({
     required this.controller,
     required this.format,
@@ -63,7 +63,30 @@ class AmountField extends StatelessWidget {
   final EdgeInsets scrollPadding;
 
   @override
+  State<AmountField> createState() => _AmountFieldState();
+}
+
+class _AmountFieldState extends State<AmountField> {
+  // Kept, because it remembers how the last mark was understood.
+  late var _grouping = AmountGrouping(widget.format);
+
+  @override
+  void didUpdateWidget(AmountField old) {
+    super.didUpdateWidget(old);
+    if (old.format != widget.format) _grouping = AmountGrouping(widget.format);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final AmountField(
+      :controller,
+      :format,
+      :isLarge,
+      :isMain,
+      :isOptional,
+      :allowNegative,
+      :allowZero,
+    ) = widget;
     _placeCursor(context);
     final styles = TextStyles.of(context);
     final style = isLarge
@@ -73,18 +96,15 @@ class AmountField extends StatelessWidget {
         : styles.fieldMoney;
     return TextFormField(
       controller: controller,
-      autofocus: autofocus,
-      scrollPadding: scrollPadding,
+      autofocus: widget.autofocus,
+      scrollPadding: widget.scrollPadding,
       style: style,
-      onChanged: onChanged,
+      onChanged: widget.onChanged,
       keyboardType: TextInputType.numberWithOptions(
         decimal: format.exponent > 0,
         signed: allowNegative,
       ),
-      inputFormatters: [
-        LengthLimitingTextInputFormatter(20),
-        AmountGrouping(format),
-      ],
+      inputFormatters: [LengthLimitingTextInputFormatter(20), _grouping],
       decoration: _decoration(context, style),
       autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       validator: (text) {
@@ -104,6 +124,7 @@ class AmountField extends StatelessWidget {
   /// to do that itself, it also shows the handle for moving it, which hangs over
   /// whatever stands below.
   void _placeCursor(BuildContext context) {
+    final controller = widget.controller;
     bool isNeeded() =>
         !controller.selection.isValid && controller.text.isNotEmpty;
     if (!isNeeded()) return;
@@ -123,6 +144,7 @@ class AmountField extends StatelessWidget {
   }
 
   InputDecoration _decoration(BuildContext context, TextStyle style) {
+    final AmountField(:format, :isLarge, :icon) = widget;
     final palette = Palette.of(context);
     final quiet = style.copyWith(
       color: isLarge ? palette.quiet : palette.muted,
@@ -131,13 +153,13 @@ class AmountField extends StatelessWidget {
     final around = format.signAround;
     final decoration = InputDecoration(
       label: Text(
-        label,
-        semanticsLabel: spokenLabel,
+        widget.label,
+        semanticsLabel: widget.spokenLabel,
         overflow: TextOverflow.ellipsis,
       ),
       errorMaxLines: 3,
-      helperText: helper,
-      prefixIcon: icon == null ? null : LineIcon(icon!),
+      helperText: widget.helper,
+      prefixIcon: icon == null ? null : LineIcon(icon),
       prefixText: around.before.isEmpty ? null : around.before,
       prefixStyle: sign,
       suffixText: around.after.isEmpty ? null : around.after,
@@ -165,10 +187,17 @@ class AmountField extends StatelessWidget {
 /// Writes 60000 as 60,000 while it is typed. Whoever types a mark of their own
 /// is left alone: it may stand for decimals, and must not become another amount.
 /// The field then says what is unclear.
+///
+/// Many keyboards only offer `.`, whatever the region uses. So a `.` or `,`
+/// after an amount that has its marks already begins the decimals.
 class AmountGrouping extends TextInputFormatter {
-  const AmountGrouping(this.format);
+  AmountGrouping(this.format);
 
   final MoneyFormat format;
+
+  /// The text up to the decimal sign that was written for the mark somebody
+  /// typed, when that mark could also have been one between thousands.
+  String? _unsure;
 
   static final _digit = RegExp(r'\p{Nd}', unicode: true);
 
@@ -179,6 +208,13 @@ class AmountGrouping extends TextInputFormatter {
     TextEditingValue old,
     TextEditingValue next,
   ) {
+    if (_bringsMarks(old, next)) return next;
+    if (_withDecimals(old.text, next.text) case final text?) {
+      return TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+    }
     final before = _marksIn(old.text);
     if (_marksIn(next.text) > before) return next;
     if (before > 0 && format.withMarks(old.text) != old.text) return next;
@@ -199,5 +235,46 @@ class AmountGrouping extends TextInputFormatter {
       text: text,
       selection: TextSelection.collapsed(offset: at),
     );
+  }
+
+  /// Whether text with a mark of its own was pasted, or typed in place of
+  /// something. It is read as it is, and has nothing to do with the old marks.
+  bool _bringsMarks(TextEditingValue old, TextEditingValue next) {
+    final at = old.selection;
+    final end = next.selection.extentOffset;
+    if (!at.isValid || end <= at.start || end > next.text.length) return false;
+    final added = next.text.substring(at.start, end);
+    return (added.length > 1 || !at.isCollapsed) &&
+        (added.contains('.') || added.contains(','));
+  }
+
+  /// The text with a decimal sign in place of the `.` or `,` that was just
+  /// typed after an amount with marks, or null when nothing of that happened.
+  String? _withDecimals(String old, String next) {
+    final MoneyFormat(:decimalSeparator, :groupSeparator, :exponent) = format;
+    final unsure = _unsure;
+    if (unsure != null && !next.startsWith(unsure)) _unsure = null;
+    if (next.length != old.length + 1 || !next.startsWith(old)) return null;
+
+    final typed = next[old.length];
+    if (_unsure != null &&
+        old.length == _unsure!.length + exponent &&
+        _digit.hasMatch(typed)) {
+      // One digit too many for decimals: it was a mark between thousands.
+      return format.withMarks(next.replaceFirst(decimalSeparator, ''));
+    }
+    if ((typed != '.' && typed != ',') ||
+        typed == decimalSeparator ||
+        exponent == 0 ||
+        // Three digits after it could be either.
+        (typed == groupSeparator && exponent > 2) ||
+        !old.contains(groupSeparator) ||
+        old.contains(decimalSeparator) ||
+        format.withMarks(old) != old) {
+      return null;
+    }
+    final text = '$old$decimalSeparator';
+    _unsure = typed == groupSeparator ? text : null;
+    return text;
   }
 }

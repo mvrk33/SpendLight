@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/stores/activity_store.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
@@ -353,6 +354,32 @@ void main() {
         expect(await totals(), before, reason: name);
         await store.deleteEntry(expense);
       }
+    });
+
+    test('keeps the day it was paid when it was entered later', () async {
+      final paid = Day(2027, 4, 5);
+      final expense = await pay(at: noon, day: paid);
+      await store.payWithEntry(billId: bill, entryId: expense);
+      Future<List<(LogKind, Day)>> log() async => [
+        for (final row in await ActivityStore(db).watch(100).first)
+          (row.kind, row.day),
+      ];
+      expect(await log(), [(LogKind.bill, paid)]);
+
+      // Kept as spending again, as the sheet of a bill does it.
+      final item = (await month()).fixed.single;
+      final at = DateTime.fromMillisecondsSinceEpoch(item.paidAt!);
+      await store.moveFixedToSpending(item, Day.of(at));
+      expect(await log(), [(LogKind.expense, paid)]);
+
+      final id = (await month()).entries.single.id;
+      await store.moveSpendingToFixed(
+        id,
+        name: 'Rent',
+        dueDay: 5,
+        calendar: calendar,
+      );
+      expect(await log(), [(LogKind.bill, paid)]);
     });
 
     test('stays when something has changed meanwhile', () async {

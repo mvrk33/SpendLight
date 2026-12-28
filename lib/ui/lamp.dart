@@ -269,7 +269,7 @@ extension on Lamp {
 
   /// What the whole arc stands for.
   Widget? wholeIn(BuildContext context) {
-    final whole = summary.moneyIn;
+    final whole = summary.moneyToUse;
     if (label != null || whole <= 0) return null;
     final texts = Texts.of(context);
     return MoneyText(
