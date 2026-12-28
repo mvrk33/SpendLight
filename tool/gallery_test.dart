@@ -23,6 +23,7 @@ import 'package:spendlight/ui/cards.dart';
 import 'package:spendlight/ui/category_look.dart';
 import 'package:spendlight/ui/charts/plan_blocks.dart';
 import 'package:spendlight/ui/coming_up.dart';
+import 'package:spendlight/ui/dates.dart';
 import 'package:spendlight/ui/day_choice.dart';
 import 'package:spendlight/ui/empty_state.dart';
 import 'package:spendlight/ui/goal_art.dart';
@@ -220,7 +221,7 @@ const _suggestion = SuggestionCard(
       'Monthly groceries, about ₹2,450 around the 3rd. Make it a fixed '
       'expense?',
   reason: 'Because you added this 3 months in a row.',
-  accept: 'Make it fixed',
+  accept: 'Make it a bill',
   onAccept: _nothing,
   onDecline: _nothing,
   onStop: _nothing,
@@ -1039,7 +1040,8 @@ void main() {
           debugShowCheckedModeBanner: false,
           theme: themeFor(palette),
           localizationsDelegates: Texts.localizationsDelegates,
-          supportedLocales: Texts.supportedLocales,
+          locale: dateRegions.first,
+          supportedLocales: dateRegions,
           // Below another page, so that it has a way back, or on its own.
           initialRoute: hasBack ? '/page' : '/',
           routes: {

@@ -7,6 +7,7 @@ import 'package:spendlight/domain/month_rules.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/category_look.dart';
 import 'package:spendlight/ui/charts/day_by_day.dart';
+import 'package:spendlight/ui/dates.dart';
 import 'package:spendlight/ui/limit_bar.dart';
 import 'package:spendlight/ui/charts/money_blocks.dart';
 import 'package:spendlight/ui/charts/plan_blocks.dart';
@@ -177,7 +178,8 @@ Widget chartPage(
   debugShowCheckedModeBanner: false,
   theme: themeFor(palette),
   localizationsDelegates: Texts.localizationsDelegates,
-  supportedLocales: Texts.supportedLocales,
+  locale: dateRegions.first,
+  supportedLocales: dateRegions,
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context)
         .copyWith(textScaler: TextScaler.linear(textSize), boldText: isBold),

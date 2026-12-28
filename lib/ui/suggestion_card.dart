@@ -30,7 +30,7 @@ class SuggestionCard extends StatelessWidget {
   final String text;
   final String reason;
 
-  /// The words on the button, such as "Make it fixed".
+  /// The words on the button, such as "Make it a bill".
   final String accept;
   final VoidCallback? onAccept;
   final VoidCallback? onDecline;

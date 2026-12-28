@@ -151,7 +151,7 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
                             texts.restoreUndoBody,
                             (texts) => _undoRestore(texts, copy.id),
                           ),
-                          details: recentMomentName(
+                          details: momentName(
                             context,
                             copy.madeAt,
                             ref.watch(todayProvider),
@@ -241,11 +241,7 @@ class _CloudCard extends ConsumerWidget {
                     : lastAt == null
                     ? texts.cloudNever
                     : texts.cloudLastWhen(
-                        recentMomentName(
-                          context,
-                          lastAt,
-                          ref.watch(todayProvider),
-                        ),
+                        momentName(context, lastAt, ref.watch(todayProvider)),
                       ),
                 style: styles.bodySoft.copyWith(
                   color: cloud.needsUser ? styles.ink : null,

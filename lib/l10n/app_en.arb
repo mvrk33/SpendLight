@@ -130,10 +130,8 @@
     }
   },
   "seeBreakdown": "See how this is worked out",
-  "fixedExpenses": "Fixed expenses",
   "seeAll": "See all",
   "fixedNone": "Rent, bills and loans you pay every month.",
-  "addFixed": "Add fixed expense",
   "fixedAllPaid": "Everything is paid.",
   "toPay": "{amount} to pay",
   "@toPay": {
@@ -348,8 +346,8 @@
   "lineSalary": "Salary",
   "lineSalaryExpected": "Salary, not received yet",
   "lineExtra": "Extra income",
-  "lineFixedPaid": "Fixed expenses, paid",
-  "lineFixedOpen": "Fixed expenses, still to pay",
+  "lineFixedPaid": "Bills, paid",
+  "lineFixedOpen": "Bills, still to pay",
   "lineGoals": "Set aside for goals",
   "lineSpent": "Spending",
   "change": "Change",
@@ -385,7 +383,7 @@
       }
     }
   },
-  "setUpHint": "Copy your fixed expenses from {month} to see what is left.",
+  "setUpHint": "Copy your bills from {month} to see what is left.",
   "@setUpHint": {
     "placeholders": {
       "month": {
@@ -848,7 +846,7 @@
     }
   },
   "balanceTitle": "What do you have now?",
-  "balanceBody": "Count your bank account and cash, without savings. Leave out cash logged under Cash. Take away what you owe on cards, unless that bill is a fixed expense.",
+  "balanceBody": "Count your bank account and cash, without savings. Leave out cash logged under Cash. Take away what you owe on cards, unless the card bill is one of your bills here.",
   "balanceSalary": "My salary has arrived",
   "balanceBills": "Have any of these been paid?",
   "balanceInHand": "Money you have",
@@ -1222,7 +1220,7 @@
   "paceGentle": "Gentle",
   "paceSteady": "Steady",
   "paceStrong": "Strong",
-  "paceNote": "10%, 20% or 35% of what fixed expenses leave.",
+  "paceNote": "10%, 20% or 35% of what your bills leave.",
   "setAsideAmount": "Set aside {amount}",
   "@setAsideAmount": {
     "placeholders": {
@@ -1430,7 +1428,7 @@
   "budgetBody": "Limits are a guide. They are shown in Plan and never change what is left to spend.",
   "budgetFromMine": "From last month",
   "budgetNoLimits": "No limits",
-  "budgetNeedsLow": "Your fixed needs alone are {amount}, which is more than this.",
+  "budgetNeedsLow": "Your bills for needs alone are {amount}, which is more than this.",
   "@budgetNeedsLow": {
     "placeholders": {
       "amount": {
@@ -1552,8 +1550,8 @@
     }
   },
   "goalsNoSalary": "Goals wait for this month's salary. It is missing or marked as late.",
-  "goalsNothingLeft": "Fixed expenses take everything this month, so nothing is left for goals.",
-  "goalsLittleLeft": "After fixed expenses, only {amount} is left for goals this month.",
+  "goalsNothingLeft": "Bills take everything this month, so nothing is left for goals.",
+  "goalsLittleLeft": "After bills, only {amount} is left for goals this month.",
   "@goalsLittleLeft": {
     "placeholders": {
       "amount": {
@@ -2014,7 +2012,7 @@
   "tabsShown": "At the bottom",
   "tabsRoom": "Month and up to three more",
   "tabsMonthHint": "Always comes first",
-  "tabsBillsHint": "Your fixed expenses",
+  "tabsBillsHint": "What you pay every month",
   "tabsRemove": "Take {name} out",
   "@tabsRemove": {
     "placeholders": {
@@ -2287,7 +2285,6 @@
   "cloudDeleted": "Cloud backup deleted",
   "cloudNeedsYou": "Your backup needs your attention",
   "cloudLastToday": "Last backup today",
-  "cloudLook": "Look",
   "cloudShrunk": "This phone has far fewer records than your last backup, so it was not backed up. If something is missing, open a backup below. If this is right, back up as it is.",
   "cloudShrunkGo": "Back up as it is",
   "cloudOtherPhone": "The latest backup is not from this phone. Open it below to restore it here, or keep what is on this phone and back that up. They cannot be combined.",
@@ -2402,7 +2399,7 @@
   "suggestTwiceHint": "Tells you when the same one is already there",
   "suggestLeavesHint": "Shows it before you save",
   "suggestRangeHint": "A likely range, from your last months",
-  "suggestMonthlyHint": "Offers to make them fixed expenses",
+  "suggestMonthlyHint": "Offers to make them bills",
   "suggestAmountsHint": "Offers what you really paid when you copy bills",
   "suggestYearlyHint": "Reminds you to save for them",
   "suggestUsual": "Your usual expenses",
@@ -2787,7 +2784,7 @@
     }
   },
   "alsoPaidHint": "Added by hand 3 months in a row",
-  "monthly": "{name}, about {amount} around the {day, select, 1{1st} 2{2nd} 3{3rd} 21{21st} 22{22nd} 23{23rd} 31{31st} other{{day}th}}. Make it a fixed expense?",
+  "monthly": "{name}, about {amount} around the {day, select, 1{1st} 2{2nd} 3{3rd} 21{21st} 22{22nd} 23{23rd} 31{31st} other{{day}th}}. Make it a bill?",
   "@monthly": {
     "placeholders": {
       "name": {
@@ -2802,8 +2799,8 @@
     }
   },
   "monthlyReason": "Because you added this 3 months in a row.",
-  "monthlyYes": "Make it fixed",
-  "monthlyDone": "{name} is now a fixed expense. What is left stays the same.",
+  "monthlyYes": "Make it a bill",
+  "monthlyDone": "{name} is now a bill. What is left stays the same.",
   "@monthlyDone": {
     "placeholders": {
       "name": {

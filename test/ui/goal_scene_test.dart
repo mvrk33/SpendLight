@@ -11,6 +11,7 @@ import 'package:spendlight/domain/goal_plan.dart';
 import 'package:spendlight/domain/goal_steps.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
+import 'package:spendlight/ui/dates.dart';
 import 'package:spendlight/ui/goal_art.dart';
 import 'package:spendlight/ui/goal_chart.dart';
 import 'package:spendlight/ui/goal_picture.dart';
@@ -50,7 +51,8 @@ Future<void> _pump(
     MaterialApp(
       theme: _themes[palette],
       localizationsDelegates: Texts.localizationsDelegates,
-      supportedLocales: Texts.supportedLocales,
+      locale: dateRegions.first,
+      supportedLocales: dateRegions,
       builder: (context, page) => MediaQuery(
         data: MediaQuery.of(context).copyWith(
           textScaler: TextScaler.linear(textSize),

@@ -124,26 +124,6 @@ ThemeData themeFor(Palette palette) {
         overlayColor: WidgetStatePropertyAll(pressed(palette.ink)),
       ),
     ),
-    segmentedButtonTheme: SegmentedButtonThemeData(
-      style: ButtonStyle(
-        minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
-        shape: const WidgetStatePropertyAll(pill),
-        side: const WidgetStatePropertyAll(BorderSide.none),
-        textStyle: WidgetStatePropertyAll(styles.smallButton),
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? palette.chosen
-              : palette.field,
-        ),
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? palette.onChosen
-              : states.contains(WidgetState.disabled)
-              ? palette.quiet
-              : palette.muted,
-        ),
-      ),
-    ),
 
     // Chips and switches.
     chipTheme: ChipThemeData(

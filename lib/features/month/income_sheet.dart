@@ -149,6 +149,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
             controller: _amount,
             format: format,
             label: texts.amount,
+            isMain: true,
             allowZero: false,
             autofocus: entry == null,
           ),
@@ -165,16 +166,14 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: DayChoice(
-              day: _day,
-              today: today,
-              onChanged: (day) => setState(() => _day = day),
-              onOther: () => _pickDay(
-                today,
-                last: linked == null
-                    ? DateTime(today.year + 1, 12, 31)
-                    // What was set aside has already come.
-                    : DateTime(today.year, today.month, today.day),
+            child: OnOneRow(
+              DayChoice(
+                day: _day,
+                today: today,
+                onChanged: (day) => setState(() => _day = day),
+                // What was set aside has already come.
+                onOther: () =>
+                    _pickDay(today, last: linked == null ? null : today),
               ),
             ),
           ),
@@ -204,13 +203,8 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
     );
   }
 
-  Future<void> _pickDay(Day today, {required DateTime last}) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(_day.year, _day.month, _day.day),
-      firstDate: DateTime(today.year - 10),
-      lastDate: last,
-    );
-    if (picked != null && mounted) setState(() => _day = Day.of(picked));
+  Future<void> _pickDay(Day today, {required Day? last}) async {
+    final picked = await pickDayAround(context, today, from: _day, last: last);
+    if (picked != null && mounted) setState(() => _day = picked);
   }
 }

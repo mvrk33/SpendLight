@@ -215,9 +215,6 @@ final class MonthCalendar {
 
   int _indexAt(Day day) => _changes.lastIndexWhere((c) => c.from <= day);
 
-  StartDay startDayOf(Period period) =>
-      _changes[_indexAt(period.start)].startDay;
-
   Period containing(Day day) {
     final index = _indexAt(day);
     final change = _changes[index];

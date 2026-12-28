@@ -7,23 +7,23 @@ import '../../data/db/app_database.dart';
 import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/category_look_of.dart';
 import '../../state/goals.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
-import '../../ui/category_look.dart';
+import '../../ui/category_name.dart';
 import '../../ui/choice_field.dart';
 import '../../ui/dates.dart';
 import '../../ui/goal_field.dart';
-import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 
-/// Adds a fixed expense, or edits one in the month being shown.
+/// Adds a bill, or edits one in the month being shown.
 class BillSheet extends ConsumerStatefulWidget {
   const BillSheet({this.itemId, super.key});
 
@@ -378,7 +378,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
             chosen: categories.any((c) => c.id == _categoryId)
                 ? _categoryId
                 : null,
-            choices: [for (final c in categories) (c.id, _CategoryName(c))],
+            choices: [for (final c in categories) (c.id, CategoryName(c.look))],
             onChanged: (id) => setState(() => _categoryId = id!),
           ),
           if (_categoryId == 'builtin-cardBill')
@@ -527,36 +527,4 @@ class _StatusChoice extends StatelessWidget {
           : Row(children: [for (final part in parts) Expanded(child: part)]),
     );
   }
-}
-
-/// A category in the list, with its icon.
-class _CategoryName extends StatelessWidget {
-  const _CategoryName(this.category);
-
-  final CategoryRow category;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    spacing: 12,
-    children: [
-      LineIcon(
-        categoryIcon(icon: category.icon, builtIn: category.builtIn),
-        size: 22,
-        color: categoryTint(
-          bucket: category.bucket,
-          builtIn: category.builtIn,
-        ).ink(Palette.of(context)),
-      ),
-      Expanded(
-        child: Text(
-          categoryName(
-            Texts.of(context),
-            name: category.name,
-            builtIn: category.builtIn,
-          ),
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-    ],
-  );
 }

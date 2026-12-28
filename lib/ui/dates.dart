@@ -4,6 +4,21 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/calendar.dart';
 import '../l10n/app_localizations.dart';
 
+/// How dates are written follows the region of the phone, while the words of the
+/// app are English. The first one, with the day before the month, is for every
+/// region that is not here.
+const dateRegions = [
+  Locale('en', 'IN'),
+  Locale('en', 'US'),
+  Locale('en', 'CA'),
+  Locale('en', 'GB'),
+  Locale('en', 'IE'),
+  Locale('en', 'ZA'),
+  Locale('en', 'SG'),
+  Locale('en', 'AU'),
+  Locale('en', 'NZ'),
+];
+
 String _locale(BuildContext context) =>
     Localizations.localeOf(context).toString();
 
@@ -62,17 +77,26 @@ String dayName(BuildContext context, Day day, Day today) {
   };
 }
 
-/// A date with its year and the time, for backups.
-String momentName(BuildContext context, DateTime moment) =>
-    DateFormat.yMMMd(_locale(context)).add_jm().format(moment);
+/// The time as the phone shows it, with 12 or 24 hours. It stays on one line.
+String timeName(BuildContext context, {required int hour, int minute = 0}) {
+  final locale = _locale(context);
+  final format = MediaQuery.alwaysUse24HourFormatOf(context)
+      ? DateFormat.Hm(locale)
+      : DateFormat.jm(locale);
+  return format
+      .format(DateTime(2000, 1, 1, hour, minute))
+      .replaceAll('\u202F', '\u00A0');
+}
 
-/// The same in fewer words for today and yesterday, where most backups are from.
-String recentMomentName(BuildContext context, DateTime moment, Day today) {
+/// A date with its year and the time, for backups. In fewer words for today and
+/// yesterday, where most of them are from.
+String momentName(BuildContext context, DateTime moment, Day today) {
   final texts = Texts.of(context);
-  final time = DateFormat.jm(_locale(context)).format(moment);
-  return switch (today.daysSince(Day.of(moment))) {
+  final day = Day.of(moment);
+  final time = timeName(context, hour: moment.hour, minute: moment.minute);
+  return switch (today.daysSince(day)) {
     0 => texts.momentToday(time),
     1 => texts.momentYesterday(time),
-    _ => momentName(context, moment),
+    _ => '${fullDate(context, day)}, $time',
   };
 }

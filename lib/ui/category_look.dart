@@ -4,6 +4,14 @@ import '../l10n/app_localizations.dart';
 import 'icons.dart';
 import 'money_tint.dart';
 
+/// What a category is known by.
+typedef CategoryLook = ({
+  String? name,
+  String? icon,
+  String? builtIn,
+  Bucket? bucket,
+});
+
 String categoryName(Texts texts, {String? name, String? builtIn}) =>
     name ??
     switch (builtIn) {

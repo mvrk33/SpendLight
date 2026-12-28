@@ -45,7 +45,7 @@ abstract final class LampColours {
   static const pillEdge = Color(0x66FFC966);
   static const pillText = Color(0xFFFFFBF2);
 
-  /// Fixed expenses, along the arc and along the straight bar.
+  /// Bills, along the arc and along the straight bar.
   static const fixedArc = [Color(0xFF5F73A3), Color(0xFF8FA2CC)];
   static const fixedBeam = [Color(0xFF5F73A3), Color(0xFF8C9FC8)];
 

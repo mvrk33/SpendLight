@@ -455,7 +455,7 @@ void main() {
     await open(tester, isSetUp: true);
     await CategoryStore(db).delete('builtin-home', moveTo: 'builtin-utilities');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add fixed expense'));
+    await tester.tap(find.text('Add a bill'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'Rent');
     await tester.enterText(find.byType(TextFormField).at(1), '8000');

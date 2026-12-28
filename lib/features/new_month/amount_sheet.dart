@@ -89,6 +89,7 @@ class _AmountSheetState extends State<_AmountSheet> {
             controller: _text,
             format: widget.format,
             label: texts.amount,
+            isMain: true,
             autofocus: true,
           ),
         ],

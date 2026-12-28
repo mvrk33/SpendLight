@@ -12,7 +12,7 @@ import '../../ui/money_text.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
 
-/// Stands in the lamp until the fixed expenses of the month are known.
+/// Stands in the lamp until the bills of the month are known.
 class SetupPrompt extends ConsumerStatefulWidget {
   const SetupPrompt({required this.data, required this.spent, super.key});
 

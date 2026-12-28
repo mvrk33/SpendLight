@@ -9,7 +9,7 @@ import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
 import '../../ui/text_styles.dart';
 
-/// How the number in the lamp comes about: salary, less fixed expenses, and
+/// How the number in the lamp comes about: salary, less bills, and
 /// whatever else counts. For the inside of a hero.
 class PlanSum extends StatelessWidget {
   const PlanSum({

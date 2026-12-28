@@ -414,12 +414,6 @@ abstract class Texts {
   /// **'See how this is worked out'**
   String get seeBreakdown;
 
-  /// No description provided for @fixedExpenses.
-  ///
-  /// In en, this message translates to:
-  /// **'Fixed expenses'**
-  String get fixedExpenses;
-
   /// No description provided for @seeAll.
   ///
   /// In en, this message translates to:
@@ -431,12 +425,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Rent, bills and loans you pay every month.'**
   String get fixedNone;
-
-  /// No description provided for @addFixed.
-  ///
-  /// In en, this message translates to:
-  /// **'Add fixed expense'**
-  String get addFixed;
 
   /// No description provided for @fixedAllPaid.
   ///
@@ -807,13 +795,13 @@ abstract class Texts {
   /// No description provided for @lineFixedPaid.
   ///
   /// In en, this message translates to:
-  /// **'Fixed expenses, paid'**
+  /// **'Bills, paid'**
   String get lineFixedPaid;
 
   /// No description provided for @lineFixedOpen.
   ///
   /// In en, this message translates to:
-  /// **'Fixed expenses, still to pay'**
+  /// **'Bills, still to pay'**
   String get lineFixedOpen;
 
   /// No description provided for @lineGoals.
@@ -927,7 +915,7 @@ abstract class Texts {
   /// No description provided for @setUpHint.
   ///
   /// In en, this message translates to:
-  /// **'Copy your fixed expenses from {month} to see what is left.'**
+  /// **'Copy your bills from {month} to see what is left.'**
   String setUpHint(String month);
 
   /// No description provided for @startEmpty.
@@ -1941,7 +1929,7 @@ abstract class Texts {
   /// No description provided for @balanceBody.
   ///
   /// In en, this message translates to:
-  /// **'Count your bank account and cash, without savings. Leave out cash logged under Cash. Take away what you owe on cards, unless that bill is a fixed expense.'**
+  /// **'Count your bank account and cash, without savings. Leave out cash logged under Cash. Take away what you owe on cards, unless the card bill is one of your bills here.'**
   String get balanceBody;
 
   /// No description provided for @balanceSalary.
@@ -2883,7 +2871,7 @@ abstract class Texts {
   /// No description provided for @paceNote.
   ///
   /// In en, this message translates to:
-  /// **'10%, 20% or 35% of what fixed expenses leave.'**
+  /// **'10%, 20% or 35% of what your bills leave.'**
   String get paceNote;
 
   /// No description provided for @setAsideAmount.
@@ -3297,7 +3285,7 @@ abstract class Texts {
   /// No description provided for @budgetNeedsLow.
   ///
   /// In en, this message translates to:
-  /// **'Your fixed needs alone are {amount}, which is more than this.'**
+  /// **'Your bills for needs alone are {amount}, which is more than this.'**
   String budgetNeedsLow(String amount);
 
   /// No description provided for @budgetSavingsNote.
@@ -3429,13 +3417,13 @@ abstract class Texts {
   /// No description provided for @goalsNothingLeft.
   ///
   /// In en, this message translates to:
-  /// **'Fixed expenses take everything this month, so nothing is left for goals.'**
+  /// **'Bills take everything this month, so nothing is left for goals.'**
   String get goalsNothingLeft;
 
   /// No description provided for @goalsLittleLeft.
   ///
   /// In en, this message translates to:
-  /// **'After fixed expenses, only {amount} is left for goals this month.'**
+  /// **'After bills, only {amount} is left for goals this month.'**
   String goalsLittleLeft(String amount);
 
   /// No description provided for @goalStillToPay.
@@ -4167,7 +4155,7 @@ abstract class Texts {
   /// No description provided for @tabsBillsHint.
   ///
   /// In en, this message translates to:
-  /// **'Your fixed expenses'**
+  /// **'What you pay every month'**
   String get tabsBillsHint;
 
   /// No description provided for @tabsRemove.
@@ -5112,12 +5100,6 @@ abstract class Texts {
   /// **'Last backup today'**
   String get cloudLastToday;
 
-  /// No description provided for @cloudLook.
-  ///
-  /// In en, this message translates to:
-  /// **'Look'**
-  String get cloudLook;
-
   /// No description provided for @cloudShrunk.
   ///
   /// In en, this message translates to:
@@ -5553,7 +5535,7 @@ abstract class Texts {
   /// No description provided for @suggestMonthlyHint.
   ///
   /// In en, this message translates to:
-  /// **'Offers to make them fixed expenses'**
+  /// **'Offers to make them bills'**
   String get suggestMonthlyHint;
 
   /// No description provided for @suggestAmountsHint.
@@ -5966,7 +5948,7 @@ abstract class Texts {
   /// No description provided for @monthly.
   ///
   /// In en, this message translates to:
-  /// **'{name}, about {amount} around the {day, select, 1{1st} 2{2nd} 3{3rd} 21{21st} 22{22nd} 23{23rd} 31{31st} other{{day}th}}. Make it a fixed expense?'**
+  /// **'{name}, about {amount} around the {day, select, 1{1st} 2{2nd} 3{3rd} 21{21st} 22{22nd} 23{23rd} 31{31st} other{{day}th}}. Make it a bill?'**
   String monthly(String name, String amount, String day);
 
   /// No description provided for @monthlyReason.
@@ -5978,13 +5960,13 @@ abstract class Texts {
   /// No description provided for @monthlyYes.
   ///
   /// In en, this message translates to:
-  /// **'Make it fixed'**
+  /// **'Make it a bill'**
   String get monthlyYes;
 
   /// No description provided for @monthlyDone.
   ///
   /// In en, this message translates to:
-  /// **'{name} is now a fixed expense. What is left stays the same.'**
+  /// **'{name} is now a bill. What is left stays the same.'**
   String monthlyDone(String name);
 
   /// No description provided for @rangeLatest.

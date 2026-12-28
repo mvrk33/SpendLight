@@ -422,11 +422,11 @@ void main() {
       await open(tester);
       await openSettings(tester, 'Activity');
       await tester.scrollUntilVisible(
-        find.text('Thu, Apr 1'),
+        find.text('Thu, 1 Apr'),
         500,
         scrollable: find.byType(Scrollable).hitTestable().first,
       );
-      expect(find.text('Thu, Apr 1'), findsOneWidget);
+      expect(find.text('Thu, 1 Apr'), findsOneWidget);
     });
   });
 

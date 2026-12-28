@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/cards.dart';
+import 'package:spendlight/ui/dates.dart';
 import 'package:spendlight/ui/hero_page.dart';
 import 'package:spendlight/ui/palette.dart';
 import 'package:spendlight/ui/theme.dart';
@@ -25,7 +26,8 @@ void main() {
       MaterialApp(
         theme: themeFor(palette),
         localizationsDelegates: Texts.localizationsDelegates,
-        supportedLocales: Texts.supportedLocales,
+        locale: dateRegions.first,
+        supportedLocales: dateRegions,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: isStill),
           child: child!,

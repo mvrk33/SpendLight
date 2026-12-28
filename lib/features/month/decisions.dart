@@ -113,7 +113,7 @@ class BackupDecision extends ConsumerWidget {
     return _Decision(
       icon: AppIcon.cloud,
       text: texts.cloudNeedsYou,
-      action: texts.cloudLook,
+      action: texts.cloudSeeWhat,
       onAction: () => openAfterConfirming(context, ref, '/files/cloud'),
     );
   }

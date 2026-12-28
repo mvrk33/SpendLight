@@ -9,6 +9,7 @@ import '../state/providers.dart';
 import '../domain/look.dart';
 import '../l10n/app_localizations.dart';
 import '../state/layout.dart';
+import '../ui/dates.dart';
 import '../ui/palette_for.dart';
 import '../ui/theme.dart';
 import '../features/erase/erase_screen.dart';
@@ -105,7 +106,9 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
       onGenerateTitle: (context) => Texts.of(context).appName,
       debugShowCheckedModeBanner: false,
       localizationsDelegates: Texts.localizationsDelegates,
-      supportedLocales: Texts.supportedLocales,
+      // Also for the calendar, which comes from Flutter.
+      locale: ref.watch(deviceLocaleProvider),
+      supportedLocales: dateRegions,
       theme: _light,
       darkTheme: _dark,
       themeMode: switch (_look.mode) {

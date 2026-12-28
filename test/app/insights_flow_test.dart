@@ -186,9 +186,9 @@ void main() {
     );
     await open(tester);
     await tapText(tester, 'Utilities');
-    expect(find.text('Was due Apr 10'), findsOneWidget);
-    expect(find.text('Due Apr 15'), findsOneWidget);
-    expect(find.text('Apr 9'), findsOneWidget);
+    expect(find.text('Was due 10 Apr'), findsOneWidget);
+    expect(find.text('Due 15 Apr'), findsOneWidget);
+    expect(find.text('9 Apr'), findsOneWidget);
   });
 
   testWidgets('one month alone is no trend and no comparison', (tester) async {
@@ -307,7 +307,7 @@ void main() {
     expect(find.text('Bills and spending, September 2026'), findsOneWidget);
     expect(isOff(tester, 'Previous month'), isTrue);
     await scroll(tester);
-    expect(find.text('Sep'), findsOneWidget);
+    expect(find.text('Sept'), findsOneWidget);
     expect(find.textContaining('This becomes a chart'), findsNothing);
   });
 

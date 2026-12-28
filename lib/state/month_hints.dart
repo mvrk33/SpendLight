@@ -239,7 +239,7 @@ final monthRangeProvider = Provider.autoDispose<MonthRange?>((ref) {
 /// A month that is being planned by copying another one.
 typedef Copying = ({Period from, Period to});
 
-/// The fixed expenses of a month, to copy.
+/// The bills of a month, to copy.
 final copySourcesProvider = FutureProvider.autoDispose
     .family<List<CopySource>, Period>(
       (ref, from) => ref.watch(ledgerStoreProvider).copySources(from),

@@ -9,19 +9,19 @@ import '../../data/stores/activity_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/category_look_of.dart';
 import '../../state/layout.dart';
 import '../../state/providers.dart';
 import '../../state/search.dart';
 import '../../state/suggestion_texts.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
-import '../../ui/category_look.dart';
 import '../../ui/charts/chart_parts.dart' show Lettering;
 import '../../ui/dates.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
-import '../../ui/log_tile.dart';
+import '../../ui/log_row.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
 import '../../ui/section_header.dart';
@@ -434,22 +434,15 @@ class _Log extends ConsumerWidget {
     MoneyFormat format,
     Map<String, CategoryRow> categories,
   ) {
-    final category = categories[row.categoryId];
     final month = calendar.containing(row.day);
-    return LogTile(
+    return LogRow(
       key: ValueKey(row.id),
       day: isFound ? shortDate(context, row.day) : null,
       kind: row.kind,
       text: row.text,
       amount: row.amount,
       format: format,
-      category: categoryName(
-        Texts.of(context),
-        name: category?.name,
-        builtIn: category?.builtIn,
-      ),
-      icon: categoryIcon(icon: category?.icon, builtIn: category?.builtIn),
-      tint: categoryTint(bucket: category?.bucket, builtIn: category?.builtIn),
+      category: categories[row.categoryId]?.look,
       fromGoal: row.fromGoal,
       cameBack: row.cameBack,
       billMonth: row.kind == LogKind.bill && month.id != row.monthId

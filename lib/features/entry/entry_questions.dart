@@ -201,6 +201,7 @@ class _CardSheetState extends State<_CardSheet> {
             controller: _logged,
             format: format,
             label: texts.cardLogged,
+            isMain: true,
             autofocus: true,
             onChanged: (_) => setState(() {}),
           ),

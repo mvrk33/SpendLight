@@ -41,10 +41,11 @@ class RemindersScreen extends ConsumerWidget {
     final input = ref.watch(reminderInputProvider).value;
     final store = ref.read(settingsStoreProvider);
     final scheduler = ref.read(reminderSchedulerProvider);
-    final time = TimeOfDay(
+    final time = timeName(
+      context,
       hour: settings.minuteOfDay ~/ 60,
       minute: settings.minuteOfDay % 60,
-    ).format(context);
+    );
 
     Future<void> turn(bool on) async {
       // The page may be gone before the phone has been answered.

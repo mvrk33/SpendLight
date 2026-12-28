@@ -4,14 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db/app_database.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/category_look_of.dart';
 import '../../state/providers.dart';
 import '../../ui/buttons.dart';
 import '../../ui/category_look.dart';
+import '../../ui/category_name.dart';
 import '../../ui/choice_field.dart';
 import '../../ui/icons.dart';
 import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
-import '../../ui/segments.dart';
+import '../../ui/pill_choice.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
@@ -161,30 +163,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
       ChoiceField<String>(
         label: texts.category,
         chosen: _moveTo ?? _others.first.id,
-        choices: [
-          for (final c in _others)
-            (
-              c.id,
-              Row(
-                spacing: 12,
-                children: [
-                  LineIcon(
-                    categoryIcon(icon: c.icon, builtIn: c.builtIn),
-                    size: 22,
-                    color: categoryTint(
-                      bucket: c.bucket,
-                      builtIn: c.builtIn,
-                    ).ink(Palette.of(context)),
-                  ),
-                  Expanded(
-                    child: Text(
-                      categoryName(texts, name: c.name, builtIn: c.builtIn),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
+        choices: [for (final c in _others) (c.id, CategoryName(c.look))],
         onChanged: isSaving ? null : (id) => setState(() => _moveTo = id),
       ),
     ],
@@ -232,8 +211,8 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
         ],
       ),
       if (!unsortedCategories.contains(category?.builtIn))
-        Segments(
-          values: {Bucket.need: texts.need, Bucket.want: texts.want},
+        PillChoice(
+          choices: [(Bucket.need, texts.need), (Bucket.want, texts.want)],
           chosen: _bucket,
           tintOf: (bucket) => categoryTint(bucket: bucket),
           onChanged: (bucket) => setState(() => _bucket = bucket),

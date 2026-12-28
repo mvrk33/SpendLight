@@ -96,7 +96,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Chai'), findsNothing);
     expect(find.text('Petrol'), findsNWidgets(2));
-    expect(find.text('2 found. Last time: Apr\u00A09, ₹1,500'), findsOneWidget);
+    expect(find.text('2 found. Last time: 9\u00A0Apr, ₹1,500'), findsOneWidget);
     expect(find.text('March 2027'), findsOneWidget);
 
     await type(tester, 'petorl');
@@ -139,7 +139,7 @@ void main() {
     );
     await open(tester);
     await type(tester, 'inter');
-    expect(find.text('1 found. Last time: Apr\u00A05, ₹1,000'), findsOneWidget);
+    expect(find.text('1 found. Last time: 5\u00A0Apr, ₹1,000'), findsOneWidget);
     expect(find.text('Add again today'), findsNothing);
   });
 
@@ -228,7 +228,7 @@ void main() {
     await type(tester, 'bus');
     expect(find.textContaining('250 found'), findsOneWidget);
     expect(find.byTooltip('Search'), findsNothing);
-    final first = find.textContaining('Apr 1,');
+    final first = find.textContaining('1 Apr,');
     for (var i = 0; i < 60 && first.evaluate().isEmpty; i++) {
       await tester.drag(
         find.byType(CustomScrollView).hitTestable(),
@@ -250,7 +250,7 @@ void main() {
     await SettingsStore(db).setHideAmounts(true);
     await open(tester);
     await type(tester, 'petrol');
-    expect(find.text('1 found. Last time: Apr\u00A09'), findsOneWidget);
+    expect(find.text('1 found. Last time: 9\u00A0Apr'), findsOneWidget);
     expect(find.textContaining('₹'), findsNothing);
   });
 

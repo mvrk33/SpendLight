@@ -403,9 +403,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     final before = _format;
     _currency = code;
     for (final amount in [_salary, ..._bills.values]) {
-      if (before.withMarks(amount.text) != amount.text) continue;
-      final plain = amount.text.replaceAll(before.groupSeparator, '');
-      amount.text = _format.withMarks(plain) ?? plain;
+      amount.text = _format.retyped(amount.text, before);
     }
   });
 

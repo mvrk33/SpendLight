@@ -124,7 +124,7 @@ class _FoundBackupState extends ConsumerState<FoundBackup> {
               label: texts.restoreFound,
               title: texts.restoreHereSummary(found.months, found.entries),
               text: texts.restoreSaved(
-                recentMomentName(
+                momentName(
                   context,
                   found.createdAt.toLocal(),
                   ref.watch(todayProvider),

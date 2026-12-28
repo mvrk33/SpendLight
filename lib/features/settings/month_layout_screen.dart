@@ -33,7 +33,7 @@ class _MonthLayoutScreenState extends ConsumerState<MonthLayoutScreen> {
     final store = ref.read(settingsStoreProvider);
     (String, String) words(MonthSection section) => switch (section) {
       MonthSection.goals => (texts.sectionGoals, texts.sectionGoalsHint),
-      MonthSection.bills => (texts.fixedExpenses, texts.sectionBillsHint),
+      MonthSection.bills => (texts.comingUp, texts.sectionBillsHint),
       MonthSection.limits => (texts.sectionLimits, texts.sectionLimitsHint),
       MonthSection.spending => (texts.spending, texts.sectionSpendingHint),
     };

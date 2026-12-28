@@ -88,9 +88,19 @@ class _SuggestionPlaceState extends ConsumerState<SuggestionPlace> {
     };
     return SuggestionCard(
       key: ValueKey(card.id),
-      icon: card is YearlyCard
-          ? AppIcon.calendar
-          : categoryIcon(icon: category?.icon, builtIn: category?.builtIn),
+      icon: switch (card) {
+        CountedTwiceCard() => categoryIcon(
+          icon: category?.icon,
+          builtIn: category?.builtIn,
+        ),
+        // As it looks once it is a bill.
+        MonthlyCard(:final expense) => billIcon(
+          expense.label,
+          icon: category?.icon,
+          builtIn: category?.builtIn,
+        ),
+        YearlyCard() => AppIcon.calendar,
+      },
       tint: card is YearlyCard
           ? MoneyTint.saving
           : categoryTint(bucket: category?.bucket, builtIn: category?.builtIn),

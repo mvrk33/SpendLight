@@ -14,7 +14,9 @@ import '../../state/providers.dart';
 import '../../state/suggestions.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
+import '../../ui/choice_field.dart';
 import '../../ui/dates.dart';
+import '../../ui/day_choice.dart';
 import '../../ui/goal_art.dart';
 import '../../ui/goal_look.dart';
 import '../../ui/goal_picture.dart';
@@ -291,17 +293,14 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
             onChanged: (_) => setState(() {}),
           ),
           if (_type == GoalType.yearly)
-            DropdownButtonFormField<int>(
-              initialValue: _repeat,
-              isExpanded: true,
-              style: styles.body,
-              icon: const LineIcon(AppIcon.down, size: 20),
-              decoration: InputDecoration(labelText: texts.goalRepeat),
-              items: [
+            ChoiceField<int>(
+              label: texts.goalRepeat,
+              chosen: _repeat,
+              choices: [
                 for (final months in {3, 6, 12, 24, _repeat}.toList()..sort())
-                  DropdownMenuItem(
-                    value: months,
-                    child: Text(switch (months) {
+                  (
+                    months,
+                    Text(switch (months) {
                       12 => texts.everyYear,
                       24 => texts.everyTwoYears,
                       _ => texts.everyMonths(months),
@@ -309,7 +308,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
                   ),
               ],
               onChanged: (months) => setState(() {
-                _repeat = months!;
+                _repeat = months;
                 if (!_isDateChosen) {
                   _date = widget.cost!.next(_today, months: months);
                 }
@@ -335,8 +334,8 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
             _DateField(
               label: texts.goalDate,
               day: _date,
-              firstYear: min(_today.year - 1, _date.year),
-              lastYear: _today.year + 50,
+              first: Day(_today.year - 1, 1, 1),
+              last: Day(_today.year + 50, 1, 1),
               onChanged: (day) => setState(() {
                 _date = day;
                 _isDateChosen = true;
@@ -392,25 +391,20 @@ class _DateField extends StatelessWidget {
   const _DateField({
     required this.label,
     required this.day,
-    required this.firstYear,
-    required this.lastYear,
+    required this.first,
+    required this.last,
     required this.onChanged,
   });
 
   final String label;
   final Day day;
-  final int firstYear;
-  final int lastYear;
+  final Day first;
+  final Day last;
   final ValueChanged<Day> onChanged;
 
   Future<void> _choose(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(day.year, day.month, day.day),
-      firstDate: DateTime(firstYear),
-      lastDate: DateTime(lastYear),
-    );
-    if (picked != null && context.mounted) onChanged(Day.of(picked));
+    final picked = await pickDay(context, from: day, first: first, last: last);
+    if (picked != null && context.mounted) onChanged(picked);
   }
 
   @override

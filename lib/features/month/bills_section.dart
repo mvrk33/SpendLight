@@ -168,7 +168,11 @@ class _BillsSectionState extends ConsumerState<BillsSection> {
     final category = widget.data.categories[item.categoryId];
     return ComingUpTile(
       key: ValueKey(item.id),
-      icon: categoryIcon(icon: category?.icon, builtIn: category?.builtIn),
+      icon: billIcon(
+        item.name,
+        icon: category?.icon,
+        builtIn: category?.builtIn,
+      ),
       tint: categoryTint(bucket: category?.bucket, builtIn: category?.builtIn),
       name: item.name,
       details: switch (item.dueDate) {
@@ -192,7 +196,7 @@ class _BillsSectionState extends ConsumerState<BillsSection> {
         data.fixed.isEmpty
             ? ListRow(
                 leading: const IconTile(AppIcon.plus, tint: MoneyTint.need),
-                title: texts.addFixed,
+                title: texts.addBill,
                 details: texts.fixedNone,
                 onTap: () => context.push(
                   // The list also offers to copy from another month.
@@ -235,7 +239,7 @@ class _BillsSectionState extends ConsumerState<BillsSection> {
               ? texts.comingUp
               : hasSalary || open.isNotEmpty
               ? texts.stillOpen
-              : texts.fixedExpenses,
+              : texts.tabBills,
           note: widget.hasBills && toPay > 0 && hasRoom
               ? texts.toPay(format(toPay))
               : null,

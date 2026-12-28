@@ -224,7 +224,7 @@ void main() {
     await settings.setReminders(const ReminderSettings(isOn: true));
     await openSettings(tester);
     await tapText(tester, 'Bill reminders');
-    expect(find.text('1 bill due Apr 20'), findsOneWidget);
+    expect(find.text('1 bill due 20 Apr'), findsOneWidget);
     expect(find.textContaining('Rent'), findsNothing);
     await settings.setReminders(
       const ReminderSettings(isOn: true, detail: ReminderDetail.amounts),
@@ -253,12 +253,12 @@ void main() {
     var now = DateTime(2027, 4, 12, 8);
     await openSettings(tester, clock: () => now);
     await tapText(tester, 'Bill reminders');
-    expect(find.textContaining('Next reminder: Apr 12'), findsOneWidget);
+    expect(find.textContaining('Next reminder: 12 Apr'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     now = DateTime(2027, 4, 12, 10);
     await tapText(tester, 'Bill reminders');
-    expect(find.textContaining('Next reminder: Apr 12'), findsNothing);
+    expect(find.textContaining('Next reminder: 12 Apr'), findsNothing);
   });
 
   testWidgets('the phone is asked again even if the page was left meanwhile', (

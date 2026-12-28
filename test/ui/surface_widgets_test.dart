@@ -8,6 +8,7 @@ import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/amount_stepper.dart';
 import 'package:spendlight/ui/buttons.dart';
 import 'package:spendlight/ui/cards.dart';
+import 'package:spendlight/ui/dates.dart';
 import 'package:spendlight/ui/day_choice.dart';
 import 'package:spendlight/ui/empty_state.dart';
 import 'package:spendlight/ui/hero_page.dart';
@@ -35,7 +36,7 @@ void _change(bool _) {}
 /// Every widget of this part on one page.
 Widget _everything(MoneyFormat money) => HeroPage(
   title: 'September 2027',
-  note: 'Sep 25 to Oct 24',
+  note: '25 Sep to 24 Oct',
   actions: [
     IconButton(
       onPressed: _nothing,
@@ -57,9 +58,9 @@ Widget _everything(MoneyFormat money) => HeroPage(
   overlapping: SuggestionCard(
     icon: AppIcon.basket,
     tint: MoneyTint.need,
-    text: 'Groceries, about ${money(245000)}. Make it a fixed expense?',
+    text: 'Groceries, about ${money(245000)}. Make it a bill?',
     reason: 'Because you added this 3 months in a row.',
-    accept: 'Make it fixed',
+    accept: 'Make it a bill',
     onAccept: _nothing,
     onDecline: _nothing,
     onStop: _nothing,
@@ -195,7 +196,8 @@ void main() {
       MaterialApp(
         theme: themeFor(palette),
         localizationsDelegates: Texts.localizationsDelegates,
-        supportedLocales: Texts.supportedLocales,
+        locale: dateRegions.first,
+        supportedLocales: dateRegions,
         builder: (context, child) =>
             Directionality(textDirection: direction, child: child!),
         home: page,
@@ -361,7 +363,7 @@ void main() {
     expect(opened, 1);
 
     await pump(tester, choice(Day(2027, 4, 3)));
-    expect(tester.getSemantics(find.text('Apr 3')).label, 'Choose date\nApr 3');
+    expect(tester.getSemantics(find.text('3 Apr')).label, 'Choose date\n3 Apr');
     semantics.dispose();
   });
 
@@ -394,7 +396,7 @@ void main() {
       only(
         SuggestionCard(
           icon: AppIcon.home,
-          text: 'Make it fixed?',
+          text: 'Make it a bill?',
           reason: 'Three months in a row.',
           accept: 'Yes',
           onAccept: () => answers.add('yes'),

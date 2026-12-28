@@ -72,7 +72,7 @@ void main() {
     await doubleTap(tester, find.text('Save'));
     expect(find.text('Left to spend'), findsOneWidget);
 
-    await tester.tap(find.text('Add fixed expense'));
+    await tester.tap(find.text('Add a bill'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Rent');
     await tester.enterText(find.byType(TextFormField).at(1), '8000');
@@ -116,6 +116,31 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect((await db.select(db.salaryRates).getSingle()).amount, 1250);
+  });
+
+  testWidgets('the salary is marked again for another currency', (
+    tester,
+  ) async {
+    await open(tester, locale: const Locale('en', 'US'));
+    await tester.tap(find.text('Add salary'));
+    await tester.pumpAndSettle();
+    Future<void> choose(String from, String to) async {
+      await tester.tap(find.text(from));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(to));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(to));
+      await tester.pumpAndSettle();
+    }
+
+    await choose('USD', 'INR');
+    await tester.enterText(find.byType(TextFormField), '100000');
+    expect(find.text('1,00,000'), findsOneWidget);
+    await choose('INR', 'JPY');
+    expect(find.text('100,000'), findsOneWidget);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect((await db.select(db.salaryRates).getSingle()).amount, 100000);
   });
 
   testWidgets('correcting a one-month salary keeps it to that month', (

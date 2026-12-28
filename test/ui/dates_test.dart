@@ -5,12 +5,24 @@ import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/dates.dart';
 
 void main() {
-  testWidgets('moments of today and yesterday are named so', (tester) async {
+  /// A place in an app on a phone of [region].
+  Future<BuildContext> open(
+    WidgetTester tester,
+    Locale region, {
+    bool has24Hours = false,
+  }) async {
     late BuildContext context;
     await tester.pumpWidget(
       MaterialApp(
+        key: UniqueKey(),
         localizationsDelegates: Texts.localizationsDelegates,
-        supportedLocales: Texts.supportedLocales,
+        locale: region,
+        supportedLocales: dateRegions,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(alwaysUse24HourFormat: has24Hours),
+          child: child!,
+        ),
         home: Builder(
           builder: (inner) {
             context = inner;
@@ -19,13 +31,56 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    return context;
+  }
+
+  testWidgets('dates are written the way of the region', (tester) async {
+    for (final (region, dates) in [
+      (const Locale('en', 'IN'), ['15 Apr', '15 Apr 2027', 'Thu, 15 Apr']),
+      // An app in English, whatever the phone speaks.
+      (const Locale('hi', 'IN'), ['15 Apr', '15 Apr 2027', 'Thu, 15 Apr']),
+      (const Locale('de', 'DE'), ['15 Apr', '15 Apr 2027', 'Thu, 15 Apr']),
+      (const Locale('en'), ['15 Apr', '15 Apr 2027', 'Thu, 15 Apr']),
+      (const Locale('en', 'GB'), ['15 Apr', '15 Apr 2027', 'Thu 15 Apr']),
+      (const Locale('en', 'US'), ['Apr 15', 'Apr 15, 2027', 'Thu, Apr 15']),
+      (const Locale('es', 'US'), ['Apr 15', 'Apr 15, 2027', 'Thu, Apr 15']),
+    ]) {
+      final context = await open(tester, region);
+      final day = Day(2027, 4, 15);
+      expect(
+        [
+          shortDate(context, day),
+          fullDate(context, day),
+          dayName(context, day, Day(2027, 4, 30)),
+        ],
+        dates,
+        reason: '$region',
+      );
+      expect(monthOfYear(context, 2027, 4), 'April 2027', reason: '$region');
+    }
+  });
+
+  for (final (is24, time) in [(false, '6:05\u00A0pm'), (true, '18:05')]) {
+    testWidgets('a time follows the clock of the phone: $time', (tester) async {
+      final context = await open(
+        tester,
+        const Locale('en', 'IN'),
+        has24Hours: is24,
+      );
+      expect(timeName(context, hour: 18, minute: 5), time);
+    });
+  }
+
+  testWidgets('moments of today and yesterday are named so', (tester) async {
+    final context = await open(tester, const Locale('en', 'IN'));
     final today = Day(2027, 5, 1);
     String name(DateTime moment) =>
-        recentMomentName(context, moment, today).replaceAll('\u202f', ' ');
-    expect(name(DateTime(2027, 5, 1, 0, 5)), 'Today, 12:05 AM');
-    expect(name(DateTime(2027, 4, 30, 23, 59)), 'Yesterday, 11:59 PM');
-    expect(name(DateTime(2027, 4, 29, 21, 41)), 'Apr 29, 2027 9:41 PM');
+        momentName(context, moment, today).replaceAll('\u00A0', ' ');
+    expect(name(DateTime(2027, 5, 1, 0, 5)), 'Today, 12:05 am');
+    expect(name(DateTime(2027, 4, 30, 23, 59)), 'Yesterday, 11:59 pm');
+    expect(name(DateTime(2027, 4, 29, 21, 41)), '29 Apr 2027, 9:41 pm');
     // The clock of another phone may be ahead.
-    expect(name(DateTime(2027, 5, 2, 8)), 'May 2, 2027 8:00 AM');
+    expect(name(DateTime(2027, 5, 2, 8)), '2 May 2027, 8:00 am');
   });
 }

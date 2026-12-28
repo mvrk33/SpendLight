@@ -19,6 +19,7 @@ import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/state/entry_hints.dart';
 import 'package:spendlight/state/month_hints.dart';
 import 'package:spendlight/state/suggestion_texts.dart';
+import 'package:spendlight/ui/dates.dart';
 import 'package:spendlight/ui/money_format.dart';
 
 import '../app/pump_app.dart' show testToday;
@@ -57,7 +58,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: Texts.localizationsDelegates,
-        supportedLocales: Texts.supportedLocales,
+        locale: dateRegions.first,
+        supportedLocales: dateRegions,
         home: Builder(
           builder: (inner) {
             context = inner;
@@ -184,7 +186,7 @@ void main() {
       // Newer versions put a narrow space before PM.
       said(AlreadyAdded(expense('', 45000, testToday, minute: 785)))
           .replaceAll('\u202F', ' '),
-      '₹450 for Groceries saved. You also added this at 1:05 PM.',
+      '₹450 for Groceries saved. You also added this at 1:05\u00A0pm.',
     );
     expect(
       said(AlreadyAdded(expense('', 45000, testToday))),
@@ -221,7 +223,7 @@ void main() {
     );
     expect(twice('Electricity'), (
       title:
-          'You added ₹2,480 for Utilities on Apr 18. '
+          'You added ₹2,480 for Utilities on 18 Apr. '
           'Was that the Electricity bill?',
       reason: 'Because the bill of ₹2,500 is still open, so both are counted.',
       yes: 'Yes, same payment',
@@ -244,10 +246,10 @@ void main() {
       rupees,
     );
     expect(gym(5), (
-      title: 'Gym, about ₹1,200 around the 5th. Make it a fixed expense?',
+      title: 'Gym, about ₹1,200 around the 5th. Make it a bill?',
       reason: 'Because you added this 3 months in a row.',
-      yes: 'Make it fixed',
-      done: 'Gym is now a fixed expense. What is left stays the same.',
+      yes: 'Make it a bill',
+      done: 'Gym is now a bill. What is left stays the same.',
     ));
     for (final (day, said) in [
       (1, '1st'),
@@ -450,7 +452,7 @@ void main() {
       today: today ?? testToday,
     );
     expect(said(Day(2026, 6, 12)), (
-      title: 'Car insurance may come around Jun 12. It was ₹14,200 last year.',
+      title: 'Car insurance may come around 12 Jun. It was ₹14,200 last year.',
       reason: 'Because you paid this in June last year.',
     ));
     expect(
@@ -458,7 +460,7 @@ void main() {
       'Because you paid this in June in the last 2 years.',
     );
     expect(said(Day(2027, 1, 20), today: Day(2027, 11, 20)), (
-      title: 'Car insurance may come around Jan 20. It was ₹14,200 last time.',
+      title: 'Car insurance may come around 20 Jan. It was ₹14,200 last time.',
       reason: 'Because you paid this in January this year.',
     ));
   });
@@ -493,15 +495,15 @@ void main() {
     expect(said(1), '1 found');
     expect(
       said(14, last: Day(2027, 4, 12)),
-      '14 found. Last time: Apr\u00A012, ₹1,500',
+      '14 found. Last time: 12\u00A0Apr, ₹1,500',
     );
     expect(
       said(14, last: Day(2026, 4, 12)),
-      '14 found. Last time: Apr\u00A012,\u00A02026, ₹1,500',
+      '14 found. Last time: 12\u00A0Apr\u00A02026, ₹1,500',
     );
     expect(
       said(14, last: Day(2027, 4, 12), format: hidden),
-      '14 found. Last time: Apr\u00A012',
+      '14 found. Last time: 12\u00A0Apr',
     );
   });
 }

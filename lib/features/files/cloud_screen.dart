@@ -636,11 +636,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
         for (final copy in copies)
           ListRow(
             leading: const IconTile(AppIcon.history, tint: MoneyTint.need),
-            title: recentMomentName(
-              context,
-              copy.madeAt,
-              ref.watch(todayProvider),
-            ),
+            title: momentName(context, copy.madeAt, ref.watch(todayProvider)),
             details: texts.restoreHereSummary(copy.months, copy.entries),
             trailing: const RowArrow(),
             onTap: isWorking ? null : () => _open(copy),
@@ -706,7 +702,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                 ? _Moment(title: texts.cloudNever)
                 : _Moment(
                     label: texts.cloudLastTitle,
-                    title: recentMomentName(
+                    title: momentName(
                       context,
                       lastAt,
                       ref.watch(todayProvider),

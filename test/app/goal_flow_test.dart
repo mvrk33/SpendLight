@@ -222,7 +222,7 @@ void main() {
   testWidgets('a bill can be paid from a goal', (tester) async {
     final id = await trip(opening: 1000000);
     await open(tester);
-    await tapText(tester, 'Add fixed expense');
+    await tapText(tester, 'Add a bill');
     await type(tester, 'Name', 'Flight');
     await type(tester, 'Amount', '8,000');
     await tapText(tester, "This month's money");
@@ -665,7 +665,7 @@ void main() {
     await tapText(tester, 'Plan');
     expect(find.textContaining('missing or marked as late'), findsNothing);
     expect(
-      find.textContaining('After fixed expenses, only ₹6,000 is left'),
+      find.textContaining('After bills, only ₹6,000 is left'),
       findsOneWidget,
     );
     expect(find.text('Set aside ₹6,000'), findsOneWidget);
@@ -949,7 +949,7 @@ void main() {
       await reachAndTap(tester, find.text('Every year'));
       await tapText(tester, 'Every 6 months');
       // Half a year after it was paid has gone by, so it is a whole one.
-      expect(find.text('May 31, 2027'), findsOneWidget);
+      expect(find.text('31 May 2027'), findsOneWidget);
       await tapText(tester, 'Save');
       final goal = (await goals.all(april)).single.goal;
       expect(
@@ -960,13 +960,38 @@ void main() {
       expect(find.text('Save for it'), findsNothing);
     });
 
+    testWidgets('is asked about on Month until it is a goal', (tester) async {
+      await ledger.addEntry(
+        amount: 1420000,
+        day: Day(2027, 4, 10),
+        calendar: calendar,
+        categoryId: 'builtin-transport',
+        note: 'Bike insurance',
+      );
+      await open(tester);
+      // A question that has just appeared ignores taps at first.
+      await tester.pump(const Duration(milliseconds: 300));
+      await tapText(tester, 'Save for it');
+      expect(find.text('10 Apr 2028'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text('Save for it'), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 300));
+      await tapText(tester, 'Save for it');
+      await tapText(tester, 'Save');
+      final goal = (await goals.all(april)).single.goal;
+      expect((goal.name, goal.target), ('Bike insurance', 1420000));
+      expect(find.text('Save for it'), findsNothing);
+    });
+
     testWidgets('moves its date with how often it comes', (tester) async {
       await open(tester);
       await tapText(tester, 'Plan');
       await tapText(tester, 'Save for it');
       await reachAndTap(tester, find.text('Every year'));
       await tapText(tester, 'Every 2 years');
-      expect(find.text('May 31, 2028'), findsOneWidget);
+      expect(find.text('31 May 2028'), findsOneWidget);
     });
 
     testWidgets('is not asked about again after a No, or at all', (

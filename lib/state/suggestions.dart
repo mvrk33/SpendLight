@@ -250,7 +250,7 @@ class SuggestionActions {
     return _sayNo(SuggestionKind.bills, pair.bill.id);
   }
 
-  /// "Make it fixed". Null when something changed meanwhile and nothing was
+  /// "Make it a bill". Null when something changed meanwhile and nothing was
   /// done.
   Future<Undo?> makeFixed(MonthlyExpense expense) async {
     final ledger = _ledger;

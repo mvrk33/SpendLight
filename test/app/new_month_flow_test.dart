@@ -440,7 +440,7 @@ void main() {
       expect(
         tester.getSemantics(find.text('Rent')),
         matchesSemantics(
-          label: 'Rent\nApr 5',
+          label: 'Rent\n5 Apr',
           hasCheckedState: true,
           isChecked: true,
           isFocusable: true,
@@ -550,17 +550,17 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Day 25'));
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('will run from Apr 1 to May 24'),
+      find.textContaining('will run from 1 Apr to 24 May'),
       findsOneWidget,
     );
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Apr 1 to May 24'), findsOneWidget);
+    expect(find.text('1 Apr to 24 May'), findsOneWidget);
     await tester.tap(find.byTooltip('Next month'));
     await tester.pumpAndSettle();
-    expect(find.text('May 25 to Jun 24'), findsOneWidget);
+    expect(find.text('25 May to 24 Jun'), findsOneWidget);
   });
 
   for (final scale in [1.0, 2.0]) {

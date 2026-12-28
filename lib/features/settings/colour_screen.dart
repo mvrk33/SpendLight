@@ -15,7 +15,7 @@ import '../../ui/lamp_colours.dart';
 import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/palette_for.dart';
-import '../../ui/segments.dart';
+import '../../ui/pill_choice.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
@@ -120,8 +120,8 @@ class _ColourScreenState extends ConsumerState<ColourScreen> {
           spacing: 12,
           children: [
             _Preview(palette: preview),
-            Segments(
-              values: {false: texts.themeLight, true: texts.themeDark},
+            PillChoice(
+              choices: [(false, texts.themeLight), (true, texts.themeDark)],
               chosen: isDark,
               onChanged: (isDark) => setState(() => _isDark = isDark),
             ),

@@ -4,7 +4,7 @@
 
 A private, open-source monthly money planner for Android and iOS, made in India.
 It starts in rupees and follows where your phone is, and other currencies work
-too. Plan the month from your salary and fixed expenses, log what you spend, and
+too. Plan the month from your salary and bills, log what you spend, and
 see what is left.
 
 **[Download the first pre-release for Android](https://github.com/mvrk33/spendlight/releases/tag/v1.0.0).**
@@ -15,7 +15,7 @@ It is new, so keep a backup of anything you cannot lose.
 | Android 7 or later | Pre-release, tested on an emulator |
 | iOS | Compiles, but not tested on a device. No download |
 
-- Copy fixed expenses into the next month in one go.
+- Copy bills into the next month in one go.
 - Rank goals such as trips, gifts and yearly costs, and see when each is ready.
 - Optional limits for needs, wants and single categories.
 - See where money went, without scores or advice.
@@ -37,7 +37,7 @@ It is new, so keep a backup of anything you cannot lose.
     <td align="center" width="33%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/month-dark.png">
-        <img src="docs/images/screens/month-light.png" alt="The month: ₹23,410.50 left to spend, fixed expenses and spending" width="240">
+        <img src="docs/images/screens/month-light.png" alt="The month: ₹23,410.50 left to spend, bills and spending" width="240">
       </picture>
       <br>See what is left
     </td>
@@ -51,7 +51,7 @@ It is new, so keep a backup of anything you cannot lose.
     <td align="center" width="33%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/new-month-dark.png">
-        <img src="docs/images/screens/new-month-light.png" alt="Setting up May with the fixed expenses of April" width="240">
+        <img src="docs/images/screens/new-month-light.png" alt="Setting up May with the bills of April" width="240">
       </picture>
       <br>Copy the bills to a new month
     </td>

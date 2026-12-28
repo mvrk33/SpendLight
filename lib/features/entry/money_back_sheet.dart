@@ -189,6 +189,7 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
             controller: _amount,
             format: format,
             label: texts.amount,
+            isMain: true,
             allowZero: false,
             autofocus: true,
             onChanged: (_) => setState(() {}),
@@ -201,10 +202,10 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
                 today: today,
                 onChanged: (day) => setState(() => _day = day),
                 onOther: () async {
-                  final picked = await pickDay(
+                  final picked = await pickDayAround(
                     context,
+                    today,
                     from: _day,
-                    today: today,
                   );
                   if (picked != null && mounted) setState(() => _day = picked);
                 },

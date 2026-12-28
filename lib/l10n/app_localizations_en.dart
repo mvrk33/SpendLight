@@ -206,16 +206,10 @@ class TextsEn extends Texts {
   String get seeBreakdown => 'See how this is worked out';
 
   @override
-  String get fixedExpenses => 'Fixed expenses';
-
-  @override
   String get seeAll => 'See all';
 
   @override
   String get fixedNone => 'Rent, bills and loans you pay every month.';
-
-  @override
-  String get addFixed => 'Add fixed expense';
 
   @override
   String get fixedAllPaid => 'Everything is paid.';
@@ -453,10 +447,10 @@ class TextsEn extends Texts {
   String get lineExtra => 'Extra income';
 
   @override
-  String get lineFixedPaid => 'Fixed expenses, paid';
+  String get lineFixedPaid => 'Bills, paid';
 
   @override
-  String get lineFixedOpen => 'Fixed expenses, still to pay';
+  String get lineFixedOpen => 'Bills, still to pay';
 
   @override
   String get lineGoals => 'Set aside for goals';
@@ -519,7 +513,7 @@ class TextsEn extends Texts {
 
   @override
   String setUpHint(String month) {
-    return 'Copy your fixed expenses from $month to see what is left.';
+    return 'Copy your bills from $month to see what is left.';
   }
 
   @override
@@ -1149,7 +1143,7 @@ class TextsEn extends Texts {
 
   @override
   String get balanceBody =>
-      'Count your bank account and cash, without savings. Leave out cash logged under Cash. Take away what you owe on cards, unless that bill is a fixed expense.';
+      'Count your bank account and cash, without savings. Leave out cash logged under Cash. Take away what you owe on cards, unless the card bill is one of your bills here.';
 
   @override
   String get balanceSalary => 'My salary has arrived';
@@ -1735,7 +1729,7 @@ class TextsEn extends Texts {
   String get paceStrong => 'Strong';
 
   @override
-  String get paceNote => '10%, 20% or 35% of what fixed expenses leave.';
+  String get paceNote => '10%, 20% or 35% of what your bills leave.';
 
   @override
   String setAsideAmount(String amount) {
@@ -1984,7 +1978,7 @@ class TextsEn extends Texts {
 
   @override
   String budgetNeedsLow(String amount) {
-    return 'Your fixed needs alone are $amount, which is more than this.';
+    return 'Your bills for needs alone are $amount, which is more than this.';
   }
 
   @override
@@ -2075,11 +2069,11 @@ class TextsEn extends Texts {
 
   @override
   String get goalsNothingLeft =>
-      'Fixed expenses take everything this month, so nothing is left for goals.';
+      'Bills take everything this month, so nothing is left for goals.';
 
   @override
   String goalsLittleLeft(String amount) {
-    return 'After fixed expenses, only $amount is left for goals this month.';
+    return 'After bills, only $amount is left for goals this month.';
   }
 
   @override
@@ -2588,7 +2582,7 @@ class TextsEn extends Texts {
   String get tabsMonthHint => 'Always comes first';
 
   @override
-  String get tabsBillsHint => 'Your fixed expenses';
+  String get tabsBillsHint => 'What you pay every month';
 
   @override
   String tabsRemove(String name) {
@@ -3130,9 +3124,6 @@ class TextsEn extends Texts {
   String get cloudLastToday => 'Last backup today';
 
   @override
-  String get cloudLook => 'Look';
-
-  @override
   String get cloudShrunk =>
       'This phone has far fewer records than your last backup, so it was not backed up. If something is missing, open a backup below. If this is right, back up as it is.';
 
@@ -3381,7 +3372,7 @@ class TextsEn extends Texts {
   String get suggestRangeHint => 'A likely range, from your last months';
 
   @override
-  String get suggestMonthlyHint => 'Offers to make them fixed expenses';
+  String get suggestMonthlyHint => 'Offers to make them bills';
 
   @override
   String get suggestAmountsHint =>
@@ -3699,18 +3690,18 @@ class TextsEn extends Texts {
       '31': '31st',
       'other': '${day}th',
     });
-    return '$name, about $amount around the $_temp0. Make it a fixed expense?';
+    return '$name, about $amount around the $_temp0. Make it a bill?';
   }
 
   @override
   String get monthlyReason => 'Because you added this 3 months in a row.';
 
   @override
-  String get monthlyYes => 'Make it fixed';
+  String get monthlyYes => 'Make it a bill';
 
   @override
   String monthlyDone(String name) {
-    return '$name is now a fixed expense. What is left stays the same.';
+    return '$name is now a bill. What is left stays the same.';
   }
 
   @override

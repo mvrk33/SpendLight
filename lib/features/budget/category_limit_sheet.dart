@@ -4,15 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db/app_database.dart';
 import '../../domain/calendar.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/category_look_of.dart';
 import '../../state/goals.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
 import '../../ui/category_look.dart';
+import '../../ui/category_name.dart';
+import '../../ui/choice_field.dart';
 import '../../ui/icons.dart';
 import '../../ui/limit_bar.dart';
 import '../../ui/money_tint.dart';
-import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
 
@@ -93,38 +95,10 @@ class _CategoryLimitSheetState extends ConsumerState<CategoryLimitSheet>
         children: [
           Text(texts.budgetBody, style: styles.bodySoft),
           if (widget.categoryId == null)
-            DropdownButtonFormField<String>(
-              initialValue: _categoryId,
-              isExpanded: true,
-              style: styles.body,
-              icon: const LineIcon(AppIcon.down, size: 20),
-              decoration: InputDecoration(labelText: texts.category),
-              items: [
-                for (final c in choices)
-                  DropdownMenuItem(
-                    value: c.id,
-                    child: Row(
-                      children: [
-                        LineIcon(
-                          categoryIcon(icon: c.icon, builtIn: c.builtIn),
-                          size: 22,
-                          color: _tintOf(c).ink(Palette.of(context)),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            categoryName(
-                              texts,
-                              name: c.name,
-                              builtIn: c.builtIn,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
+            ChoiceField<String?>(
+              label: texts.category,
+              chosen: _categoryId,
+              choices: [for (final c in choices) (c.id, CategoryName(c.look))],
               onChanged: (id) => setState(() => _categoryId = id),
             ),
           // What was spent so far, against the limit as it is typed.

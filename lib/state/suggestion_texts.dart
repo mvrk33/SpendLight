@@ -130,8 +130,10 @@ String repeatedText(
     case AlreadyAdded(:final expense):
       final minute = expense.minuteOfDay;
       if (minute == null) return texts.savedAlreadyThere(saved);
-      final time = TimeOfDay(hour: minute ~/ 60, minute: minute % 60);
-      return texts.savedAlsoAt(saved, time.format(context));
+      return texts.savedAlsoAt(
+        saved,
+        timeName(context, hour: minute ~/ 60, minute: minute % 60),
+      );
     case AlreadyPaid(:final bill):
       return texts.savedBillPaid(saved, bill.name, format(bill.cost));
   }
@@ -323,7 +325,7 @@ String foundText(
   final count = texts.searchFound(found.count);
   final last = found.lastTime;
   if (last == null) return count;
-  // Without a line break between month and day.
+  // Without a line break within the date.
   final date =
       (last.day.year == today.year
               ? shortDate(context, last.day)

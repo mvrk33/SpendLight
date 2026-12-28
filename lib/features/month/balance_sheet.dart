@@ -175,6 +175,7 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
             controller: _inHand,
             format: format,
             label: texts.balanceInHand,
+            isMain: true,
             allowNegative: true,
             onChanged: (_) => setState(() {}),
           ),

@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +13,6 @@ import 'package:spendlight/domain/suggestions.dart';
 import 'package:spendlight/features/entry/category_grid.dart';
 import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/features/entry/hint_row.dart';
-import 'package:spendlight/state/suggestions.dart';
 import 'package:spendlight/ui/beam.dart';
 import 'package:spendlight/ui/keypad.dart';
 import 'package:spendlight/ui/nav_bar.dart';
@@ -88,10 +86,6 @@ void main() {
       size: size,
       clock: () => DateTime(2027, 4, 12, 9, 10),
     );
-    // As the Month screen does for its own suggestions.
-    ProviderScope.containerOf(tester.element(find.byType(NavBar)))
-        .listen(historyProvider, (_, _) {});
-    await tester.pumpAndSettle();
   }
 
   /// Longer than any time in which taps on a suggestion are ignored.

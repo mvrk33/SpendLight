@@ -64,8 +64,8 @@ void main() {
     await openBills(tester);
     expect(find.text('Still to pay in April 2027'), findsOneWidget);
     expect(shown(tester), '1900000');
-    expect(find.text('Was due Apr 5'), findsOneWidget);
-    expect(find.text('Due Apr 15'), findsOneWidget);
+    expect(find.text('Was due 5 Apr'), findsOneWidget);
+    expect(find.text('Due 15 Apr'), findsOneWidget);
 
     await tester.tap(find.byType(CheckCircle).first);
     await tester.pumpAndSettle();

@@ -120,17 +120,34 @@ class OnOneRow extends StatelessWidget {
   );
 }
 
-/// Asks for any day around [today], in a calendar that opens at [from].
+/// Asks for any day around [today], up to [last] if there is one.
+Future<Day?> pickDayAround(
+  BuildContext context,
+  Day today, {
+  required Day from,
+  Day? last,
+}) => pickDay(
+  context,
+  from: from,
+  first: Day(today.year - 10, 1, 1),
+  last: last ?? Day(today.year + 1, 12, 31),
+);
+
+/// Asks for a day in a calendar that opens at [from], which can always be
+/// chosen again.
 Future<Day?> pickDay(
   BuildContext context, {
   required Day from,
-  required Day today,
+  required Day first,
+  required Day last,
 }) async {
+  // The calendar of Flutter counts in the time of the phone.
+  DateTime local(Day day) => DateTime(day.year, day.month, day.day);
   final picked = await showDatePicker(
     context: context,
-    initialDate: DateTime(from.year, from.month, from.day),
-    firstDate: DateTime(math.min(from.year, today.year - 10)),
-    lastDate: DateTime(math.max(from.year, today.year + 1), 12, 31),
+    initialDate: local(from),
+    firstDate: local(from < first ? from : first),
+    lastDate: local(from > last ? from : last),
     builder: (context, calendar) => MediaQuery.withClampedTextScaling(
       // Seven days beside each other. Larger ones lose their second digit.
       maxScaleFactor: (MediaQuery.widthOf(context) / 200).clamp(1, 2),

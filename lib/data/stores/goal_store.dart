@@ -75,9 +75,6 @@ final class GoalEvent {
   /// What was bought. Empty for money set aside or taken out.
   final String name;
 
-  bool get isMove =>
-      kind == GoalEventKind.setAside || kind == GoalEventKind.takeOut;
-
   bool get isIn =>
       kind == GoalEventKind.setAside || kind == GoalEventKind.moneyBack;
 }

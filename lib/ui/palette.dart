@@ -310,7 +310,7 @@ class Palette extends ThemeExtension<Palette> {
   final Color setAside;
   final Color onSetAside;
 
-  /// The key of the fixed expenses.
+  /// The key of the bills.
   final Color fixed;
 
   /// The blocks of the categories in Insights after the biggest one, which is

@@ -34,7 +34,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'bills_bar.dart';
 
-/// Every fixed expense of the month being shown.
+/// Every bill of the month being shown.
 class BillsScreen extends ConsumerStatefulWidget {
   const BillsScreen({super.key});
 

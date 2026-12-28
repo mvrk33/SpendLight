@@ -10,6 +10,7 @@ import 'package:spendlight/domain/layout_prefs.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/ui/beam.dart';
 import 'package:spendlight/ui/coming_up.dart';
+import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/lamp.dart';
 import 'package:spendlight/ui/ledger.dart';
 import 'package:spendlight/ui/suggestion_card.dart';
@@ -128,11 +129,11 @@ void main() {
   });
 
   group('the question', () {
-    testWidgets('makes a fixed expense, with Undo', (tester) async {
+    testWidgets('makes a bill, with Undo', (tester) async {
       await fillPast(hasGroceries: true);
       await open(tester);
       expect(find.textContaining('Monthly shop, about ₹2,450'), findsOneWidget);
-      await tester.tap(find.text('Make it fixed'));
+      await tester.tap(find.text('Make it a bill'));
       await tester.pumpAndSettle();
       expect(find.byType(SuggestionCard), findsNothing);
       expect((await bills()).map((b) => b.name), contains('Monthly shop'));
@@ -273,6 +274,21 @@ void main() {
       expect(find.text('Power'), findsOneWidget);
     });
 
+    testWidgets('a bill has the icon of its name, as on Bills', (tester) async {
+      await fillPast();
+      await bill('Internet', 100000, day: 15);
+      await open(tester);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(ComingUpTile, 'Internet'),
+          matching: find.byWidgetPredicate(
+            (w) => w is LineIcon && w.icon == AppIcon.wifi,
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a bill that could not be saved stays', (tester) async {
       await store.setSalary(6000000, period: april, onlyThisMonth: false);
       await bill('Internet', 100000, day: 15);
@@ -388,7 +404,7 @@ void main() {
       await tester.tap(find.byTooltip('Previous month'));
       await tester.pumpAndSettle();
     }
-    expect(find.text('Sep 2026'), findsOneWidget);
+    expect(find.text('Sept 2026'), findsOneWidget);
     // It is still read out in full.
     expect(find.bySemanticsLabel('September 2026'), findsOneWidget);
     expect(tester.getTopLeft(find.byType(Lamp)).dy, top);
@@ -403,7 +419,7 @@ void main() {
     expect(place('₹1,000').height, greaterThan(17));
     for (final (above, button) in [
       ('Not in yet', "It's in"),
-      ('Apr 15', 'Mark paid'),
+      ('15 Apr', 'Mark paid'),
     ]) {
       expect(place(above).bottom, lessThan(place(button).top));
     }

@@ -66,7 +66,7 @@ void main() {
     expect((await month(may)).salary, 50000);
   });
 
-  test('paying, correcting and skipping a fixed expense', () async {
+  test('paying, correcting and skipping a bill', () async {
     await salary(60000, april);
     final id = await rent();
     expect((await summary()).left, 52000);

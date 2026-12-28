@@ -123,6 +123,14 @@ class MoneyFormat {
     return isPlain ? '$sign${whileTyping(parts.join('.'))}' : null;
   }
 
+  /// What was typed with the marks of [before], such as those of another
+  /// currency, with the marks of this one. Unclear text stays as it is.
+  String retyped(String typed, MoneyFormat before) {
+    if (before.withMarks(typed) != typed) return typed;
+    final plain = typed.replaceAll(before.groupSeparator, '');
+    return withMarks(plain) ?? plain;
+  }
+
   int get _zero => _symbols.ZERO_DIGIT.codeUnitAt(0);
 
   String _localDigits(String digits) => _zero == 0x30

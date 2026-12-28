@@ -115,7 +115,7 @@ void main() {
     });
   });
 
-  group('fixed expenses', () {
+  group('bills', () {
     test('paying the planned amount changes nothing', () {
       final before = summary(fixed: [fixed(8000)]);
       final after = summary(

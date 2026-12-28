@@ -71,9 +71,9 @@ void main() {
     expect(phone.minuteOfDay, 540);
     final note = phone.notes!.first;
     expect((note.day, note.until), ('2027-04-19', '2027-04-20'));
-    expect(note.title, '1 bill due Apr 20');
+    expect(note.title, '1 bill due 20 Apr');
     expect(note.open, 'bills/2027-04');
-    expect(find.textContaining('Next reminder: Apr 19'), findsOneWidget);
+    expect(find.textContaining('Next reminder: 19 Apr'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Choose reminders'), findsNothing);
@@ -98,7 +98,7 @@ void main() {
     String all() => phone.notes!.map((n) => '${n.title} ${n.text}').join('|');
     expect(all(), isNot(contains('Rent')));
     expect(all(), isNot(contains('18,000')));
-    expect(phone.notes!.first.title, '2 bills due Apr 20');
+    expect(phone.notes!.first.title, '2 bills due 20 Apr');
     expect(phone.notes!.first.text, contains('1 is paid automatically.'));
 
     await turnOn(ReminderDetail.names);

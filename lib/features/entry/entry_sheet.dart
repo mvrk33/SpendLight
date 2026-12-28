@@ -309,7 +309,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   }
 
   Future<void> _pickDay(Day today) async {
-    final picked = await pickDay(context, from: _day, today: today);
+    final picked = await pickDayAround(context, today, from: _day);
     if (picked != null && mounted) _change(() => _day = picked);
   }
 

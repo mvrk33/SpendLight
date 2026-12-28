@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
+import '../../ui/choice_field.dart';
 import '../../ui/dates.dart';
 import '../../ui/money_format.dart';
 import '../../ui/sheet.dart';
@@ -60,6 +61,12 @@ class _SalarySheetState extends ConsumerState<SalarySheet> with SavesOnce {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
     final format = ref.watch(moneyFormatProvider);
+    // What was typed stays, with the marks that belong to the new currency.
+    ref.listen(moneyFormatProvider, (before, now) {
+      if (before == null) return;
+      final typed = now.retyped(_amount.text, before);
+      if (typed != _amount.text) _amount.text = typed;
+    });
     final locked = ref.watch(hasAmountsProvider).value ?? true;
     final month = monthName(context, _period);
 
@@ -80,24 +87,19 @@ class _SalarySheetState extends ConsumerState<SalarySheet> with SavesOnce {
             controller: _amount,
             format: format,
             label: texts.salaryLabel,
+            isMain: true,
             autofocus: true,
           ),
           if (!locked)
-            DropdownButtonFormField<String>(
-              initialValue: format.currency,
-              isExpanded: true,
-              style: styles.settingTitle,
-              decoration: InputDecoration(
-                labelText: texts.currency,
-                helperText: texts.currencyLocked,
-                helperMaxLines: 3,
-              ),
-              items: [
+            ChoiceField<String>(
+              label: texts.currency,
+              helper: texts.currencyLocked,
+              chosen: format.currency,
+              choices: [
                 for (final code in {...currencies, format.currency})
-                  DropdownMenuItem(value: code, child: Text(code)),
+                  (code, Text(code)),
               ],
-              onChanged: (code) =>
-                  ref.read(settingsStoreProvider).setCurrency(code!),
+              onChanged: ref.read(settingsStoreProvider).setCurrency,
             ),
           if (_before != null)
             RadioGroup<bool>(

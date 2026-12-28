@@ -12,6 +12,7 @@ import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
+import '../../ui/choice_field.dart';
 import '../../ui/goal_art.dart';
 import '../../ui/goal_picture.dart';
 import '../../ui/icons.dart';
@@ -74,7 +75,6 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final styles = TextStyles.of(context);
     final format = ref.watch(moneyFormatProvider);
     final goals = ref.watch(goalsProvider(_period)).value;
     final data = ref.watch(monthDataProvider(_period)).value;
@@ -135,17 +135,14 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
         ),
         children: [
           if (widget.goalId == null)
-            DropdownButtonFormField<String>(
-              initialValue: goalId,
-              isExpanded: true,
-              style: styles.body,
-              icon: const LineIcon(AppIcon.down, size: 20),
-              decoration: InputDecoration(labelText: texts.goalFrom),
-              items: [
+            ChoiceField<String>(
+              label: texts.goalFrom,
+              chosen: goalId!,
+              choices: [
                 for (final g in choices)
-                  DropdownMenuItem(
-                    value: g.goal.id,
-                    child: Text(
+                  (
+                    g.goal.id,
+                    Text(
                       texts.goalWithAmount(g.goal.name, format(g.balance)),
                       overflow: TextOverflow.ellipsis,
                     ),
