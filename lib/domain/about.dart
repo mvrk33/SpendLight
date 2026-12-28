@@ -1,5 +1,5 @@
 /// The same as in pubspec.yaml, which a test makes sure of.
-const appVersion = '1.0.0';
+const appVersion = '1.1.0';
 
 /// Pages about the app. They open in the browser: the app itself only talks to
 /// the internet for a cloud backup.

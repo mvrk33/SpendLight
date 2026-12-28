@@ -3,7 +3,7 @@
 Spendlight keeps track of your money on your phone. It has no ads, no analytics,
 no tracking and no crash reporting. You do not need an account.
 
-*Last changed: 27 December 2026. Applies to the Spendlight app
+*Last changed: 28 December 2026. Applies to the Spendlight app
 (`io.github.mvrk33.spendlight`), published by mvrk33 on GitHub.*
 
 ## What stays on your phone
