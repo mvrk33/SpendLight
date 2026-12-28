@@ -89,10 +89,11 @@ void main() {
     test('is GitHub for the real app, whatever was given', () {
       for (final given in ['', 'https://example.com/feed']) {
         final found = source(given: given)!;
-        expect(
-          '${found.url}',
+        expect(found.lists.map((list) => '$list'), [
+          'https://github.com/mvrk33/spendlight/releases/download/updates/updates.json',
           'https://api.github.com/repos/mvrk33/spendlight/releases?per_page=10',
-        );
+        ]);
+        expect(found.lists.every(found.allows), isTrue);
         expect(found.isTest, isFalse);
       }
       expect(source(installer: 'com.android.packageinstaller'), isNotNull);
@@ -115,7 +116,9 @@ void main() {
       UpdateSource? check(String given) =>
           source(package: '$appPackage.check', given: given);
       expect(check(''), isNull);
-      expect(check('http://10.0.2.2:8000/feed')!.isTest, isTrue);
+      final found = check('http://10.0.2.2:8000/feed')!;
+      expect(found.isTest, isTrue);
+      expect('${found.lists.single}', 'http://10.0.2.2:8000/feed');
       expect(check('https://example.com/feed'), isNotNull);
       for (final odd in ['http://example.com/feed', 'file:///x', 'x', '::']) {
         expect(check(odd), isNull, reason: odd);

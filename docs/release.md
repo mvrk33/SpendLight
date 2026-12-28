@@ -90,8 +90,29 @@ Compare the digests with `SHA256SUMS.txt`, then publish:
 gh release edit v1.2.0 --draft=false
 ```
 
-Never replace a file of a published release. Publish a higher version instead. To
-take a bad one back, turn it into a draft again.
+Then tell the apps about it, **every time**, also after taking a release back:
+
+```
+python tool/update_list.py build/updates.json
+gh release upload updates build/updates.json --clobber
+python tool/update_list.py --check
+```
+
+From 1.2.1 on, apps read this list first and ask GitHub's own list, as 1.2.0
+does, only when they cannot get it. That one answers 60 questions an hour from
+one internet address, and a whole mobile network can have the same. Without this
+step they do not learn of the release, and say that they are up to date.
+
+The list lies in a release of its own, with the tag `updates`: never delete it,
+rename it or turn it into a draft. It is a pre-release at an old commit, so that
+it never counts as the newest version. This is how it was made:
+
+```
+gh release create updates --prerelease --latest=false --target <commit of v1.0.0> --title "List of versions (not the app)" --notes "Installed apps read this list to find updates. The app itself is in the other releases." build/updates.json
+```
+
+Apart from that list, never replace a file of a published release. Publish a higher version instead. To
+take a bad one back, turn it into a draft again and bring the list up to date.
 
 Apps take pre-releases for now, and full releases always. When Spendlight leaves
 that stage, set `takesPreReleases` in `lib/domain/updates.dart` to false in its

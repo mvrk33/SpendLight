@@ -89,6 +89,9 @@
 - Only `lib/data/backup/cloud` and `lib/data/updates` may use the internet. See
   [cloud.md](cloud.md) for the first.
 - Nothing is asked about updates before the user said yes or tapped "Check now".
+  `UpdateFeed` first reads `updates.json`, which lies beside the updates, and only
+  without it GitHub's own list. That one answers 60 times an hour for one internet
+  address, which is too little where a mobile network shares it among many phones.
   Every address is checked by `UpdateSource` before it is connected to, also
   after a redirect. `UpdatesNotifier` outlives a lock, so it holds only what
   everybody can read at GitHub. A file is offered to Android only when its size

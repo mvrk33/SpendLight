@@ -24,7 +24,7 @@ You should get an answer within a week. Only the latest version gets fixes.
   the cloud can see.
 - **Updates:** off until the user agrees. They come only from this project's
   releases on GitHub, over HTTPS, and every address on the way is checked. A file
-  counts only with the size and SHA-256 checksum that GitHub gives for it. Before
+  counts only with the size and SHA-256 checksum in the list of versions there. Before
   Android gets it, the app checks that it is Spendlight, newer, and signed with
   the same key as the copy that is installed, and hashes once more exactly what it
   hands over. Android then asks the user, and refuses another key by itself.

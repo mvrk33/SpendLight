@@ -217,7 +217,7 @@ void main() {
       expect((await settings.updateMemory()).lookedAt, isNull);
       now = now.add(const Duration(hours: 3));
       await updates(container).lookIfDue();
-      expect(github.connected, hasLength(1));
+      expect(github.connected, hasLength(2));
       now = now.add(const Duration(hours: 1));
       github.isUnreachable = false;
       await updates(container).lookIfDue();
@@ -252,7 +252,7 @@ void main() {
     });
 
     test('stops when it is turned off meanwhile', () async {
-      github.answers[FakeGitHub.api] = (_) => Completer<void>().future;
+      github.answers[FakeGitHub.list] = (_) => Completer<void>().future;
       final container = await start();
       final looking = updates(container).lookIfDue();
       while (github.seen.isEmpty) {
@@ -265,7 +265,8 @@ void main() {
 
     test('tells how it went when the user asks meanwhile', () async {
       final gate = Completer<void>();
-      github.answers[FakeGitHub.api] = (request) async {
+      github.says(FakeGitHub.api, '', status: 500);
+      github.answers[FakeGitHub.list] = (request) async {
         await gate.future;
         request.response.statusCode = 500;
         await request.response.close();
@@ -279,7 +280,7 @@ void main() {
       gate.complete();
       await looking;
       expect(stateOf(container), isA<UpdatesFailed>());
-      expect(github.seen, hasLength(1));
+      expect(github.seen, hasLength(2));
     });
   });
 
@@ -292,6 +293,7 @@ void main() {
           () {
             github
               ..isUnreachable = false
+              ..says(FakeGitHub.list, '', status: 404)
               ..says(FakeGitHub.api, '{}', status: 403);
           },
           UpdateProblem.tooOften,
@@ -340,7 +342,8 @@ void main() {
         github.isUnreachable = true;
         final container = await start();
         await updates(container).lookIfDue();
-        expect(github.connected, hasLength(2));
+        // Once before, and now at both addresses.
+        expect(github.connected, hasLength(3));
         expect(passedOver(container), '1.2.0');
 
         // Also when the user was told of a failure before.
@@ -352,7 +355,7 @@ void main() {
       });
 
       test('when a look is stopped', () async {
-        github.answers[FakeGitHub.api] = (_) => Completer<void>().future;
+        github.answers[FakeGitHub.list] = (_) => Completer<void>().future;
         final container = await start();
         final looking = updates(container).lookIfDue();
         while (github.seen.length < 2) {

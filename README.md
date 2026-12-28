@@ -7,8 +7,8 @@ It starts in rupees and follows where your phone is, and other currencies work
 too. Plan the month from your salary and bills, log what you spend, and
 see what is left.
 
-Version 1.2.0 can update itself: if you say yes, it looks at GitHub once a day,
-shows what is new, and installs it once you agree. Version 1.1.0 brought a
+Since version 1.2.0 it can update itself: if you say yes, it looks at GitHub
+once a day, shows what is new, and installs it once you agree. Version 1.1.0 brought a
 completely new look, built around one light that shows what is left, and
 suggestions that are all worked out on the phone.
 

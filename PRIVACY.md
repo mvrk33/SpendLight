@@ -80,7 +80,7 @@ As with any visit, GitHub sees the internet address of your phone, and that it i
 Spendlight that asks. See the
 [privacy statement of GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 The people who make Spendlight do not learn who looked. GitHub only shows them how
-often each file was downloaded.
+often the list and each file were downloaded, by everybody together.
 
 You can turn this off at any time in Settings, Updates. Your answer on this phone
 stays when you restore a backup. A copy from Google Play

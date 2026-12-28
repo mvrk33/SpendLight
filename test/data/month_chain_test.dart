@@ -5,9 +5,9 @@ import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 
-import 'settle.dart';
-
 import 'package:spendlight/domain/reminder_plan.dart';
+
+import 'settle.dart';
 
 final calendar = MonthCalendar(const StartDay(1));
 final february = calendar.containing(Day(2027, 2, 1));

@@ -70,7 +70,8 @@ class FakeGitHub {
           name: request.headers.value(name)!,
       });
       try {
-        await (answers[host] ?? _notFound)(request);
+        final from = '$host${request.uri}' == list ? list : host;
+        await (answers[from] ?? _notFound)(request);
       } on Object catch (_) {
         // The app has hung up.
       }
@@ -89,12 +90,15 @@ class FakeGitHub {
   final seen = <String>[];
   final headers = <Map<String, String>>[];
 
-  /// By host.
+  /// By host, and one for [list].
   final answers = <String, FutureOr<void> Function(HttpRequest request)>{};
 
   /// Never connects at all.
   var isUnreachable = false;
 
+  /// Asked first. Nobody has it unless a test says so.
+  static const list =
+      'github.com/mvrk33/spendlight/releases/download/updates/updates.json';
   static const api = 'api.github.com';
   static const site = 'github.com';
   static const files = 'release-assets.githubusercontent.com';
@@ -112,7 +116,10 @@ class FakeGitHub {
       return Socket.startConnect(InternetAddress.loopbackIPv4, _server.port);
     };
 
-  void lists(List<Object?> releases) => says(api, jsonEncode(releases));
+  void lists(List<Object?> releases) {
+    says(list, jsonEncode(releases));
+    says(api, jsonEncode(releases));
+  }
 
   void says(String host, String text, {int status = 200}) =>
       answers[host] = (request) async {

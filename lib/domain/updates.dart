@@ -10,6 +10,14 @@ const takesPreReleases = true;
 /// The name of the real app at Android. The copy for checks ends in `.check`.
 const appPackage = 'io.github.mvrk33.spendlight';
 
+/// The list that every release brings up to date, see docs/release.md. It lies
+/// where the updates themselves do: a phone that cannot reach it could not
+/// download one either.
+const _list = '$sourceUrl/releases/download/updates/updates.json';
+
+/// The same from GitHub itself, for when the list cannot be had. It answers only
+/// 60 questions an hour from one internet address, which many phones in a mobile
+/// network can share.
 const _releases =
     'https://api.github.com/repos/mvrk33/spendlight/releases?per_page=10';
 
@@ -143,7 +151,7 @@ final class AppVersion implements Comparable<AppVersion> {
 
 /// Where updates come from, and which addresses may be asked on the way.
 final class UpdateSource {
-  const UpdateSource._(this.url, {required this.isTest});
+  const UpdateSource._(this.lists, {required this.isTest});
 
   /// Null when this copy of the app does not look for updates: Google Play
   /// brings its own, and a copy that somebody else built is not ours to replace.
@@ -158,16 +166,21 @@ final class UpdateSource {
   }) {
     if (isForPlay || installer == _googlePlay) return null;
     if (package == appPackage) {
-      return UpdateSource._(Uri.parse(_releases), isTest: false);
+      return UpdateSource._([
+        Uri.parse(_list),
+        Uri.parse(_releases),
+      ], isTest: false);
     }
     if (package != '$appPackage.check') return null;
     final url = Uri.tryParse(given);
     if (url == null) return null;
-    final source = UpdateSource._(url, isTest: true);
+    final source = UpdateSource._([url], isTest: true);
     return source.allows(url) ? source : null;
   }
 
-  final Uri url;
+  /// Where the versions are listed, all in the shape of GitHub's answer. The next
+  /// one is asked only when the one before gave no list.
+  final List<Uri> lists;
 
   /// Whether updates are only being tried out.
   final bool isTest;

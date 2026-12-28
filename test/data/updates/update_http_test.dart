@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -44,13 +45,71 @@ void main() {
             .read(source, cancel: cancel ?? Cancel());
 
     test('is asked for without a word about the phone or the app', () async {
-      github.lists([releaseJson('1.2.0')]);
+      github
+        ..sends(FakeGitHub.list, 'https://${FakeGitHub.files}/list?signature=x')
+        ..says(FakeGitHub.files, jsonEncode([releaseJson('1.2.0')]));
       expect(await read(), hasLength(1));
+      // Not the address that answers only 60 times an hour.
       expect(github.seen, [
-        'api.github.com/repos/mvrk33/spendlight/releases?per_page=10',
+        'github.com/mvrk33/spendlight/releases/download/updates/updates.json',
+        '${FakeGitHub.files}/list?signature=x',
       ]);
-      expect(github.connected.single.scheme, 'https');
-      expect(github.headers.single, {
+      expect(github.connected.map((uri) => uri.scheme), ['https', 'https']);
+      expect(github.headers, [
+        {'host': 'github.com', 'user-agent': 'Spendlight'},
+        {'host': FakeGitHub.files, 'user-agent': 'Spendlight'},
+      ]);
+    });
+
+    test('comes from GitHub itself when there is no sound list', () async {
+      Future<void> hangs(HttpRequest request) => Completer<void>().future;
+      final oddities = <String, void Function()>{
+        'missing': () => github.answers.remove(FakeGitHub.list),
+        'too often': () => github.says(FakeGitHub.list, '', status: 429),
+        'a page': () => github.says(FakeGitHub.list, '<html>'),
+        'no list': () => github.says(FakeGitHub.list, '{}'),
+        'empty': () => github.says(FakeGitHub.list, ''),
+        'elsewhere': () => github.sends(FakeGitHub.list, 'https://example.com'),
+        'silent': () => github.answers[FakeGitHub.list] = hangs,
+      };
+      for (final MapEntry(key: reason, value: happens) in oddities.entries) {
+        github.lists([releaseJson('1.2.0')]);
+        happens();
+        github.seen.clear();
+        expect(await read(), hasLength(1), reason: reason);
+        expect(github.seen, hasLength(2), reason: reason);
+        expect(github.seen.last, startsWith('api.github.com/'), reason: reason);
+      }
+      expect(github.connected.map((uri) => uri.host).toSet(), {
+        'github.com',
+        'api.github.com',
+      });
+    });
+
+    test('says how it went at the last address', () async {
+      github
+        ..says(FakeGitHub.list, '', status: 500)
+        ..says(FakeGitHub.api, '{}', status: 403);
+      await expectLater(read(), problem(UpdateProblem.tooOften));
+    });
+
+    test('is asked of no other address once it was stopped', () async {
+      github.answers[FakeGitHub.list] = (_) => Completer<void>().future;
+      final cancel = Cancel();
+      final reading = read(cancel: cancel);
+      Timer(const Duration(milliseconds: 50), cancel.cancel);
+      await expectLater(reading, throwsA(isA<UpdateCancelled>()));
+      expect(github.connected, hasLength(1));
+    });
+
+    test('asks GitHub itself in the words it wants', () async {
+      github.says(FakeGitHub.api, '[]');
+      expect(await read(), isEmpty);
+      expect(
+        github.seen.last,
+        'api.github.com/repos/mvrk33/spendlight/releases?per_page=10',
+      );
+      expect(github.headers.last, {
         'host': 'api.github.com',
         'accept': 'application/vnd.github+json',
         'x-github-api-version': '2022-11-28',
@@ -83,7 +142,7 @@ void main() {
         await request.response.close();
       };
       expect(await read(), isEmpty);
-      expect(github.seen, hasLength(2));
+      expect(github.seen.skip(1), hasLength(2));
     });
 
     test('is not followed anywhere else', () async {
@@ -103,18 +162,21 @@ void main() {
           problem(UpdateProblem.unexpected),
           reason: target,
         );
-        expect(github.connected, hasLength(1), reason: target);
+        expect(github.connected.map((uri) => uri.host), [
+          'github.com',
+          'api.github.com',
+        ], reason: target);
       }
     });
 
     test('is given up when it leads in circles', () async {
       github.sends(FakeGitHub.api, 'https://api.github.com/again');
       await expectLater(read(), problem(UpdateProblem.unexpected));
-      expect(github.seen, hasLength(6));
+      expect(github.seen.skip(1), hasLength(6));
     });
 
     test('is refused when it is no JSON, or no text', () async {
-      for (final text in ['', '<html>', '[{"a":', '{} {}']) {
+      for (final text in ['', '<html>', '[{"a":', '{} {}', '{}']) {
         github.says(FakeGitHub.api, text);
         await expectLater(read(), problem(UpdateProblem.unexpected));
       }
