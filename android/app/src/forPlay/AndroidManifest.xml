@@ -1,0 +1,8 @@
+<!-- Added with -PforPlay=true. Google Play updates the app itself there, and
+     allows this permission only for apps that are about installing others. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission
+        android:name="android.permission.REQUEST_INSTALL_PACKAGES"
+        tools:node="remove"/>
+</manifest>

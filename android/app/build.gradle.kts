@@ -14,6 +14,10 @@ val releaseKey = Properties().apply {
 }
 val isCheckApp = project.hasProperty("checkApp")
 
+// Google Play updates the app itself and does not allow it to install anything.
+// -PforPlay=true leaves that permission out, and the app then offers no updates.
+val isForPlay = project.hasProperty("forPlay") && project.property("forPlay") != "false"
+
 android {
     namespace = "io.github.mvrk33.spendlight"
     compileSdk = 37
@@ -73,6 +77,14 @@ android {
             signingConfig = signingConfigs.getByName(
                 if (releaseKey.isEmpty || isCheckApp) "debug" else "release",
             )
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        if (isForPlay) {
+            variant.sources.manifests.addStaticManifestFile("src/forPlay/AndroidManifest.xml")
         }
     }
 }

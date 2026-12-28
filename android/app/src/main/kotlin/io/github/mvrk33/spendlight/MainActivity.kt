@@ -31,6 +31,7 @@ class MainActivity : FlutterFragmentActivity() {
             asked?.success(null)
             asked = null
         }
+    private val updates = UpdatesChannel(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // An activity keeps the intent it was started with. Coming back from the
@@ -124,6 +125,7 @@ class MainActivity : FlutterFragmentActivity() {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         KeyVault(applicationContext).attach(messenger)
         attachReminders(messenger)
+        updates.attach(messenger)
         device = MethodChannel(messenger, "spendlight/device").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
