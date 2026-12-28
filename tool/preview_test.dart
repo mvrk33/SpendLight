@@ -15,7 +15,8 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show FilledButton, Locale, TextFormField;
+import 'package:material_ui/material_ui.dart'
+    show FilledButton, Locale, TextFormField;
 import 'package:spendlight/data/backup/cloud/cloud_backup.dart';
 import 'package:spendlight/data/backup/cloud/cloud_config.dart';
 import 'package:spendlight/data/db/database_home.dart';
@@ -268,6 +269,7 @@ void main() {
     await stage.tap('Done');
     await stage.shoot('chosen');
     await stage.tap('Eating out');
+    await stage.tap('Save');
     await stage.shoot('saved');
     await stage.clearMessages();
     await stage.go('/entry/new');
@@ -457,7 +459,7 @@ void main() {
     await home.spend(100000, testToday, 'utilities', note: 'Internet');
     await stage.open(home.db);
     await stage.shoot('counted-twice');
-    await stage.tap("It's in");
+    await reachAndTap(stage.tester, find.byTooltip('My salary has arrived'));
     await stage.shoot('undo');
   });
 
@@ -532,6 +534,7 @@ void main() {
     await stage.go('/entry/new');
     await stage.typeAmount('9000');
     await stage.tap('Card bill');
+    await stage.tap('Save');
     await stage.shoot('card-bill');
     await stage.write('7,500');
     await stage.shoot('card-bill-typed');
@@ -1483,9 +1486,7 @@ void main() {
       // A new phone finds it.
       stage.vault = MemoryKeyVault();
       await stage.open(Household().db, isSetUp: false, cloud: google.config);
-      await stage.tap('I have a backup');
       await stage.shoot('new-phone');
-      await stage.tap('Get it from Google');
       await press('Continue with Google', 'Enter your backup password');
       await stage.shoot('new-phone-password');
       await stage.write(_password);

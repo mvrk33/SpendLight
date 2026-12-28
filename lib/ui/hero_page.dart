@@ -631,7 +631,7 @@ class _Footer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: Palette.of(context).barBox,
+    decoration: Palette.of(context).footBox,
     child: SafeArea(
       left: false,
       right: false,

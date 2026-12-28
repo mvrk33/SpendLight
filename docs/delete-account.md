@@ -5,7 +5,7 @@ Without that backup there is no account, and everything is only on your phone.
 
 ## In the app, at once
 
-1. Open **Settings**, then **Backup and files**.
+1. Open **More**, then **Backup and files**.
 2. Open the Google backup.
 3. Choose **Delete the cloud backup** and sign in once more when Google asks.
 
@@ -26,4 +26,4 @@ Every backup, the locked key, and the account entry with your Google name,
 picture and email address. Nothing is kept back. Google removes it from its
 own systems within 180 days.
 
-What is on your phone stays. Delete that in **Settings**, **Delete everything**.
+What is on your phone stays. Delete that in **More**, **Delete everything**.

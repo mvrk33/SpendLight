@@ -10,14 +10,14 @@
 
     <!-- The header of the app, which is blue by day and by night. The same as in
          Palette.header. -->
-    <color name="widget_ground">#0A5C8F</color>
+    <color name="widget_ground">#4455D6</color>
     <color name="widget_ink">#FFFFFF</color>
     <color name="widget_amount">#FFFFFF</color>
-    <color name="widget_muted">#D6E7F2</color>
-    <color name="widget_over">#FFD2CB</color>
+    <color name="widget_muted">#E3E7FF</color>
+    <color name="widget_over">#FFD6DC</color>
     <color name="widget_track">#38FFFFFF</color>
     <color name="widget_plus">#FFFFFF</color>
-    <color name="widget_on_plus">#0A4C78</color>
+    <color name="widget_on_plus">#2F3EB4</color>
 
     <dimen name="widget_corner">16dp</dimen>
 </resources>

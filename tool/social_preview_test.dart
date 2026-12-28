@@ -127,7 +127,7 @@ void main() {
                       ),
                       const SizedBox(height: 30),
                       _point(
-                        const Color(0xFFFFB20F),
+                        const Color(0xFFFFCB45),
                         'Plan the month, bills and goals',
                       ),
                       const SizedBox(height: 12),

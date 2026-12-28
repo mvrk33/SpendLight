@@ -1,6 +1,6 @@
 <!-- 40 to look at and 48 for a finger. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#330A5C8F">
+    android:color="#334455D6">
     <item
         android:bottom="4dp"
         android:left="4dp"

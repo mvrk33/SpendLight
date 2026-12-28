@@ -54,6 +54,10 @@ class NavBar extends StatelessWidget {
     final palette = Palette.of(context);
     final edge = MediaQuery.paddingOf(context).bottom;
     final isLow = _isLow(context);
+    final height = isLow ? 58.0 : _height;
+    final above = isLow ? 4.0 : 10.0;
+    final below = math.max(edge, isLow ? 6.0 : 12.0);
+    final whole = above + height + below;
     // In the middle, or under the left thumb.
     final before = isLeftHanded ? 0 : (tabs.length + 1) ~/ 2;
     return Stack(
@@ -66,9 +70,12 @@ class NavBar extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  // Only below the upper edge of the bar, or half a line above
-                  // it would be too faint to read.
-                  stops: const [0.3, 0.8],
+                  // Behind the bar itself. Half a line above it would be too
+                  // faint to read, and nothing shows below it.
+                  stops: [
+                    (above + height * 0.3) / whole,
+                    (above + height * 0.9) / whole,
+                  ],
                   colors: [
                     palette.background.withValues(alpha: 0),
                     palette.background,
@@ -82,12 +89,7 @@ class NavBar extends StatelessWidget {
           top: false,
           bottom: false,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              14,
-              isLow ? 4 : 10,
-              14,
-              math.max(edge, isLow ? 6 : 12),
-            ),
+            padding: EdgeInsets.fromLTRB(14, above, 14, below),
             child: Center(
               heightFactor: 1,
               child: ConstrainedBox(
@@ -97,7 +99,7 @@ class NavBar extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: SizedBox(
-                      height: isLow ? 58 : _height,
+                      height: height,
                       child: LayoutBuilder(
                         builder: (context, size) =>
                             _content(context, size.maxWidth, before),

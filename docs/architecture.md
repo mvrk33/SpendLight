@@ -106,12 +106,25 @@
   each other only while there is one of them. Two or three stand in one row that
   scrolls to the side, or the categories would be pushed out of sight.
 - About money the Month screen asks one thing at a time: what the last month left,
-  then a balance check, then covering what was overspent.
-- The look is flat: no gradients, glows or shadows. Icons come from one set, Phosphor,
-  as the outlines in `lib/ui/icons.dart`. Never draw one by hand.
-- Every page starts with a header that is blue in both themes. Whatever is inside
-  stands in `HeroColours` and takes its colours from there, never from the page.
-  `HeroPage` does this for every page, and `GoalPage` for a goal.
+  then a balance check, then covering what was overspent, then a missing backup.
+- The look is that of a wallet: coloured cards with fine lines (`MoneyCard`), white
+  cards with a soft shadow, and Poppins as the font. Icons for things people know, such
+  as a category or a bill, are pictures from Fluent Emoji in `assets/icons3d`, shown by
+  `IconPicture` and `IconTile`. Arrows and other signs are outlines from Phosphor in
+  `lib/ui/icons.dart`. Never draw one by hand.
+- Whatever stands on a coloured card is in `HeroColours` and takes its colours from
+  there, never from the page. `MoneyCard` does that by itself, and `HeroPage` puts the
+  first card of every page into one. The accent is only ever the ground of a button.
+  Words in its colour take `Palette.link`.
+- The bar has Month first and More last, and up to two pages between them. What has no
+  place there stands on a tile on More, above the settings.
+- What is opened from the sum behind "Left to spend" lies on top of it, so that it is
+  there again afterwards. A question with a few short answers is answered where it
+  stands, without a sheet of its own.
+- On the page for an expense the keys fold away once somebody looks for a category, and
+  a tap on the amount brings them back.
+- The reminder of a missing Google backup comes once, a week after the start, and any
+  answer ends it for good. It is only there in a build that has the backup.
 - `MonthScreen` keeps the last month on the page while the next one is read, but
   nothing on it can be pressed meanwhile. A suggestion never appears under a
   finger, and ignores taps for a moment after it came.
@@ -129,8 +142,8 @@
 - Digits are always 0 to 9. Lines are higher in languages other than English
   (`TextStyles.isTall`), so sizes are changed with `TextStyles.sized`.
 - What stands before the app itself is a `LampPage`: the welcome, the lock, and
-  data that cannot be opened. It is blue in both themes, like the first picture
-  Android and iOS show, so nothing flashes at the start. `OpeningLight` keeps
+  data that cannot be opened. It has the colour of the pages, with the sign of the app
+  on a tile. `OpeningLight` keeps
   that room in front until a page is ready, and `PrivacyCover` shows it while
   something else is in front of the app. The bar of its sign is the only yellow
   that is not money.

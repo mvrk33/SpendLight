@@ -264,7 +264,12 @@ class _Total extends StatelessWidget {
         if (hasAmount)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22),
-            child: BigAmount(month.summary.billsAndSpending, format: format),
+            // The words above it say so to a screen reader.
+            child: GestureDetector(
+              onTap: () => context.push('/insights/months'),
+              excludeFromSemantics: true,
+              child: BigAmount(month.summary.billsAndSpending, format: format),
+            ),
           ),
         if (arrows case final arrows?)
           Padding(

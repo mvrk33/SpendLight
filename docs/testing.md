@@ -85,7 +85,7 @@ adb install -r build/app/outputs/flutter-apk/app-x86_64-release.apk
 python tool/update_feed.py 9.0.0 build/newer.apk
 ```
 
-Then open Settings, Updates, *Check now*. Try all of these:
+Then open More, Updates, *Check now*. Try all of these:
 
 - Say no in Android's question, and yes the next time. The data is still there.
 - Do not allow the app to install, then allow it.

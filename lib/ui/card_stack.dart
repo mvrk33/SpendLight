@@ -126,7 +126,11 @@ class _Row extends StatelessWidget {
                   spacing: 10,
                   children: [
                     IconPicture(card.icon, size: 27),
-                    Expanded(
+                    // The amount gets smaller before the name is cut off.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: MediaQuery.widthOf(context) * 0.4,
+                      ),
                       child: Text(
                         card.name,
                         maxLines: 1,
@@ -135,7 +139,6 @@ class _Row extends StatelessWidget {
                       ),
                     ),
                     Expanded(
-                      flex: 2,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerEnd,

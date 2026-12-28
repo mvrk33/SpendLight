@@ -166,7 +166,9 @@ class Lamp extends StatelessWidget {
                     ? texts.showAmounts
                     : texts.hideAmounts,
               ),
-              const IconPicture(AppIcon.wallet, size: 44),
+              // Large words need its place on a small phone.
+              if (!hasLargeText(context) || MediaQuery.widthOf(context) >= 350)
+                const IconPicture(AppIcon.wallet, size: 44),
             ],
           ),
         ),

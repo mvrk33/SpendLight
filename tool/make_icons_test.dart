@@ -12,9 +12,9 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 
-const _blue = Color(0xFF0A5C8F);
+const _blue = Color(0xFF4455D6);
 const _pale = Color(0xFFFFFFFF);
-const _lit = Color(0xFFFFB20F);
+const _lit = Color(0xFFFFCB45);
 
 /// A rupee sign with one yellow bar: what is left of the month. Drawn on 108
 /// units, of which a phone shows the middle 72.

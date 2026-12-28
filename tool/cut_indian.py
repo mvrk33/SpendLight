@@ -4,7 +4,7 @@
     python tool/cut_indian.py folder-with-the-originals
     python tool/cut_indian.py folder-with-the-originals --compare lib/l10n/app_*.arb
 
-The originals are the sisters of the Latin one, such as
+Hindi and Marathi are done by `cut_font.py`. The originals are such as
 https://fonts.google.com/specimen/Anek+Tamil, under the SIL Open Font License:
 `AnekTamil[wdth,wght].ttf` or just `AnekTamil.ttf`. Together they have ten
 megabytes, with a shape for every way in which letters can join. Where those are
