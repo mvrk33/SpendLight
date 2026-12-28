@@ -39,7 +39,7 @@ them after a change to the page of a year.
 
 `test/l10n` compares every language with English: no text is missing, zero has a
 form of its own, and typed names stand where they can. Look at the pages in Hindi
-with `--plain-name "hindi"`. `tool/cut_devanagari.py` renews the font for it, and
+with `--plain-name "hindi"`, and in the others with `"language-"`. `tool/cut_indian.py` renews the fonts, and
 needs fonttools and uharfbuzz.
 
 ## The home screen
