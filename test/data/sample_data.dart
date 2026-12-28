@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show BooleanExpressionOperators, Value;
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/stores/category_store.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
@@ -128,6 +129,102 @@ Future<void> fillSample(AppDatabase db) async {
   );
 }
 
+/// One row in every table that came with version 10, tied to a month, a bill
+/// and an expense that are there already.
+Future<void> fillNewTables(
+  AppDatabase db, {
+  required String month,
+  required Day day,
+  required String seriesId,
+  required String entryId,
+}) async {
+  await db
+      .into(db.loans)
+      .insert(
+        LoansCompanion.insert(
+          id: 'loan',
+          name: 'Bike loan',
+          balance: 4500000,
+          asOf: day,
+          rate: 1050,
+          payment: 350000,
+          seriesId: Value(seriesId),
+          original: const Value(9000000),
+        ),
+      );
+  await db
+      .into(db.occasions)
+      .insert(
+        OccasionsCompanion.insert(
+          id: 'occasion',
+          name: 'Diwali',
+          kind: OccasionKind.festival,
+          budget: const Value(2000000),
+          startDay: day,
+        ),
+      );
+  await db
+      .into(db.occasionItems)
+      .insert(
+        OccasionItemsCompanion.insert(
+          id: 'item',
+          occasionId: 'occasion',
+          name: 'Sweets',
+          planned: 300000,
+          categoryId: const Value('builtin-fun'),
+          rank: 0,
+        ),
+      );
+  await db
+      .into(db.people)
+      .insert(PeopleCompanion.insert(id: 'person', name: 'Ravi'));
+  for (final (id, kind, amount, counts) in [
+    ('lent', DebtMoveKind.lent, 120000, true),
+    ('before', DebtMoveKind.borrowed, 700000, false),
+  ]) {
+    await db
+        .into(db.debtMoves)
+        .insert(
+          DebtMovesCompanion.insert(
+            id: id,
+            personId: 'person',
+            monthId: month,
+            kind: kind,
+            amount: amount,
+            day: day,
+            countsInMonth: Value(counts),
+            entryId: Value(counts ? entryId : null),
+          ),
+        );
+  }
+  await (db.update(db.entries)..where((e) => e.id.equals(entryId))).write(
+    const EntriesCompanion(
+      loanId: Value('loan'),
+      occasionId: Value('occasion'),
+      occasionItemId: Value('item'),
+    ),
+  );
+}
+
+/// [fillNewTables] on top of [fillSample].
+Future<void> fillSampleWithNewTables(AppDatabase db) async {
+  await fillSample(db);
+  final may = sampleCalendar.containing(sampleToday);
+  final entry =
+      (await (db.select(db.entries)..where(
+                (e) => e.monthId.equals(may.id) & e.note.equals("'quoted"),
+              ))
+              .getSingle())
+          .id;
+  await fillNewTables(
+    db,
+    month: may.id,
+    day: sampleToday,
+    seriesId: (await db.select(db.fixedSeries).get()).first.id,
+    entryId: entry,
+  );
+}
+
 /// Every total of both months.
 Future<List<Object?>> totals(AppDatabase db) async {
   final calendar = await SettingsStore(db).watchCalendar().first;
@@ -148,6 +245,7 @@ Future<List<Object?>> totals(AppDatabase db) async {
           s.balanceAdjustment,
           s.left,
           s.goals,
+          s.lent,
           s.paidFromGoals,
           '${s.needs}/${s.wants}/${s.unsorted}',
           data.entries.length,

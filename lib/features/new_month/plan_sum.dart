@@ -61,6 +61,7 @@ class PlanSum extends StatelessWidget {
                     (texts.lineAdjustment, summary.balanceAdjustment, null),
                     (texts.partFixed, -summary.fixed, BeamPart.fixed),
                     (texts.goalsTitle, -summary.goals, BeamPart.goals),
+                    (texts.lineLent, -summary.lent, BeamPart.lent),
                     (texts.partSpent, -summary.spent, BeamPart.spent),
                   ])
                     // Only bills are always there, even when there are none.

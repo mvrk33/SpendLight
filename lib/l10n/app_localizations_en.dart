@@ -445,6 +445,9 @@ class TextsEn extends Texts {
   String get breakdownTitle => 'How this is worked out';
 
   @override
+  String get lineLent => 'Lent and borrowed';
+
+  @override
   String get lineSalary => 'Salary';
 
   @override

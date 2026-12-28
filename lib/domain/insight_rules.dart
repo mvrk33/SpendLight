@@ -19,8 +19,8 @@ final class InsightMonth {
   final Period period;
   final MonthSummary summary;
 
-  /// No bills, spending, goal money or balance check. Income alone says nothing
-  /// about where money went.
+  /// No bills, spending, goal money, money lent or borrowed, or balance check.
+  /// Income alone says nothing about where money went.
   final bool isEmpty;
 
   /// Its bills are not known yet, so its totals are far too low.

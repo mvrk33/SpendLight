@@ -10,6 +10,7 @@ import 'package:spendlight/data/db/encrypted_database.dart';
 import 'package:spendlight/data/security/key_vault.dart';
 
 import 'memory_key_vault.dart';
+import 'sample_data.dart';
 
 const secret = 'rent-to-a-very-private-landlord';
 
@@ -187,6 +188,23 @@ void main() {
     expect(vault.secrets, isEmpty);
     expect(await home.hasDatabase(), isFalse);
     expect(await readSecret(await home.open()), isNull);
+  });
+
+  test('erasing takes every table with it', () async {
+    final opened = await home.open() as DatabaseOpened;
+    await fillSampleWithNewTables(opened.database);
+    await opened.database.close();
+    await home.eraseEverything();
+    final fresh = (await home.open() as DatabaseOpened).database;
+    for (final table in fresh.allTables) {
+      if (table == fresh.categories) continue;
+      expect(
+        await fresh.select(table).get(),
+        isEmpty,
+        reason: table.actualTableName,
+      );
+    }
+    await fresh.close();
   });
 
   test('a full phone is not taken for damaged data', () async {

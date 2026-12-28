@@ -20,6 +20,7 @@ final class MonthInput {
     this.fixed = const [],
     this.entries = const [],
     this.goalMoves = const [],
+    this.debtMoves = const [],
   });
 
   final Period period;
@@ -43,6 +44,9 @@ final class MonthInput {
   final List<FixedItem> fixed;
   final List<Entry> entries;
   final List<GoalMove> goalMoves;
+
+  /// Only those that touch the money of this month.
+  final List<DebtMove> debtMoves;
 
   /// What the user should have had at [moment], going by what is recorded.
   ///
@@ -90,6 +94,12 @@ final class MonthInput {
         expected -= move.charge;
       }
     }
+    for (final move in debtMoves) {
+      if (move.day < moment.day ||
+          (move.day == moment.day && move.recordedAt <= moment.at)) {
+        expected -= move.charge;
+      }
+    }
     return expected;
   }
 }
@@ -123,6 +133,7 @@ final class MonthSummary {
     required this.fixedPaid,
     required this.fixedOpen,
     required this.goals,
+    required this.lent,
     required this.everyday,
     required this.untracked,
     required this.spentToday,
@@ -202,6 +213,7 @@ final class MonthSummary {
       fixedPaid: fixedPaid,
       fixedOpen: fixedOpen,
       goals: input.goalMoves.fold(0, (sum, move) => sum + move.charge),
+      lent: input.debtMoves.fold(0, (sum, move) => sum + move.charge),
       everyday: everyday,
       untracked: untracked,
       spentToday: spentToday,
@@ -230,6 +242,10 @@ final class MonthSummary {
   final int fixedOpen;
   final int goals;
 
+  /// Lent and given back, less what came back or was borrowed. Below zero when
+  /// that brought in more than it took.
+  final int lent;
+
   /// Everyday spending that was logged, after money back.
   final int everyday;
   final int untracked;
@@ -255,7 +271,7 @@ final class MonthSummary {
   /// Everyday spending by the day it happened.
   final Map<Day, int> everydayByDay;
 
-  /// Everything but goals. The same as needs, wants and unsorted together.
+  /// Everything but goals and what was lent. The same as needs, wants and unsorted together.
   int get billsAndSpending => fixed + spent;
 
   int inCategories(Iterable<String?> ids) =>
@@ -272,13 +288,17 @@ final class MonthSummary {
   int get moneyIn => salaryCounted + extraIncome + carryIn + balanceAdjustment;
 
   /// What the parts of the month are parts of. Money that was taken out of
-  /// goals, or that came back for earlier months, can be spent as well.
+  /// goals, that was borrowed, or that came back for earlier months, can be
+  /// spent as well.
   int get moneyToUse =>
-      moneyIn + (goals < 0 ? -goals : 0) + (spent < 0 ? -spent : 0);
+      moneyIn +
+      (goals < 0 ? -goals : 0) +
+      (lent < 0 ? -lent : 0) +
+      (spent < 0 ? -spent : 0);
 
   int get spent => everyday + untracked;
 
-  int get left => moneyIn - fixed - goals - spent;
+  int get left => moneyIn - fixed - goals - spent - lent;
 
   bool get isOver => left < 0;
 

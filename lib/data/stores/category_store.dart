@@ -105,6 +105,11 @@ class CategoryStore {
         )..where((i) => i.categoryId.equals(id))).write(
           FixedItemsCompanion(categoryId: Value(moveTo), updatedAt: now),
         );
+        await (_db.update(
+          _db.occasionItems,
+        )..where((i) => i.categoryId.equals(id))).write(
+          OccasionItemsCompanion(categoryId: Value(moveTo), updatedAt: now),
+        );
         await _write(id, CategoriesCompanion(deletedAt: now));
       });
 

@@ -26,7 +26,7 @@ void main() {
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
-    await fillSample(db);
+    await fillSampleWithNewTables(db);
   });
   tearDown(() => db.close());
 
@@ -46,6 +46,13 @@ void main() {
       await BackupStore(other).replaceWith(await open(file));
       expect(await totals(other), await totals(db));
       expect((await SettingsStore(other).look()).trueBlack, isTrue);
+      final (before, after) = (
+        (await BackupStore(db).read()).tables,
+        (await BackupStore(other).read()).tables,
+      );
+      expect(after, before);
+      // Nothing can be lost here without a test noticing.
+      expect(before.values.every((rows) => rows.isNotEmpty), isTrue);
       await other.close();
     });
 
@@ -203,6 +210,34 @@ void main() {
             good,
             tables: {
               'entries': [entry(change)],
+            },
+          ),
+          notOurs,
+        );
+      }
+      for (final (table, change) in <(String, Map<String, Object?>)>[
+        ('fixed_series', {'repeat': 'daily'}),
+        ('fixed_series', {'every': 0}),
+        ('fixed_series', {'first_due': 'soon'}),
+        ('loans', {'rate': 10001}),
+        ('loans', {'payment': 0}),
+        ('loans', {'series_id': 'nowhere'}),
+        ('people', {'name': null}),
+        ('debt_moves', {'amount': 0}),
+        ('debt_moves', {'kind': 'stolen'}),
+        ('debt_moves', {'person_id': 'nobody'}),
+        ('occasions', {'budget': 0}),
+        ('occasion_items', {'occasion_id': 'nowhere'}),
+      ]) {
+        final [first, ...others] = good.tables[table]!;
+        await refusesAndKeeps(
+          changed(
+            good,
+            tables: {
+              table: [
+                {...first, ...change},
+                ...others,
+              ],
             },
           ),
           notOurs,

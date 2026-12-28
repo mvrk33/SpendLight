@@ -345,6 +345,7 @@
   "keepAsSpending": "Keep as spending",
   "removePayment": "Remove payment too",
   "breakdownTitle": "How this is worked out",
+  "lineLent": "Lent and borrowed",
   "lineSalary": "Salary",
   "lineSalaryExpected": "Salary, not received yet",
   "lineExtra": "Extra income",

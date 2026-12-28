@@ -170,6 +170,16 @@ void main() {
     await stage.shootEnd('end');
   }, looks: Look.all);
 
+  scene('month-lent', (stage) async {
+    final home = Household();
+    await home.live();
+    await home.lend();
+    await stage.open(home.db);
+    await stage.shoot('month');
+    await stage.go('/breakdown');
+    await stage.shoot('breakdown');
+  }, looks: Look.all);
+
   scene('month-usual', (stage) async {
     final home = Household();
     await home.liveBefore();

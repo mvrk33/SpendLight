@@ -80,6 +80,26 @@ class Household {
     );
   }
 
+  /// Money lent to a friend this month.
+  Future<void> lend() async {
+    await ledger.ensureMonth(april);
+    await db
+        .into(db.people)
+        .insert(PeopleCompanion.insert(id: 'ravi', name: 'Ravi'));
+    await db
+        .into(db.debtMoves)
+        .insert(
+          DebtMovesCompanion.insert(
+            id: 'lent',
+            personId: 'ravi',
+            monthId: april.id,
+            kind: DebtMoveKind.lent,
+            amount: 500000,
+            day: testToday,
+          ),
+        );
+  }
+
   /// Without a decision about what March left.
   Future<void> copyToApril() => _copyBills(april);
 

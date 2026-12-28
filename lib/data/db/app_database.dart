@@ -23,6 +23,11 @@ part 'app_database.g.dart';
     GoalMoves,
     GoalAmounts,
     Limits,
+    Loans,
+    People,
+    DebtMoves,
+    Occasions,
+    OccasionItems,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -39,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
     await executor.close();
   }
 
-  static const currentVersion = 9;
+  static const currentVersion = 10;
 
   @override
   int get schemaVersion => currentVersion;
@@ -112,12 +117,35 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(entries, entries.fromGoal);
           }
           if (from < 8) await m.addColumn(fixedSeries, fixedSeries.reminder);
+          if (from < 10) {
+            await m.addColumn(fixedSeries, fixedSeries.repeat);
+            await m.addColumn(fixedSeries, fixedSeries.every);
+            await m.addColumn(fixedSeries, fixedSeries.firstDue);
+            await m.addColumn(entries, entries.loanId);
+            await m.addColumn(entries, entries.occasionId);
+            await m.addColumn(entries, entries.occasionItemId);
+          }
         }
         if (from < 9) {
           await m.createIndex(entriesByGoal);
           await m.createIndex(entriesByExpense);
           await m.createIndex(goalMovesByGoal);
           await m.createIndex(fixedItemsByGoal);
+        }
+        if (from < 10) {
+          for (final table in <TableInfo<Table, Object?>>[
+            loans,
+            people,
+            debtMoves,
+            occasions,
+            occasionItems,
+          ]) {
+            await m.createTable(table);
+          }
+          await m.createIndex(entriesByLoan);
+          await m.createIndex(entriesByOccasion);
+          await m.createIndex(debtMovesByPerson);
+          await m.createIndex(debtMovesByEntry);
         }
         await customStatement('PRAGMA user_version = $to');
       });
@@ -133,37 +161,76 @@ class AppDatabase extends _$AppDatabase {
       'refers_to IN (SELECT id FROM entries WHERE deleted_at < ?1)',
       [until],
     );
-    await customStatement(
-      'DELETE FROM entries WHERE deleted_at < ?1 AND id NOT IN '
-      '(SELECT refers_to FROM entries WHERE refers_to IS NOT NULL)',
-      [until],
-    );
-    for (final table in ['fixed_items', 'goal_moves', 'balance_checks']) {
+    for (final table in [
+      'fixed_items',
+      'goal_moves',
+      'balance_checks',
+      'debt_moves',
+    ]) {
       await customStatement('DELETE FROM $table WHERE deleted_at < ?1', [
         until,
       ]);
     }
+    const oldEntries =
+        'FROM entries WHERE deleted_at < ?1 AND id NOT IN '
+        '(SELECT refers_to FROM entries WHERE refers_to IS NOT NULL)';
+    // What friends owe stays when the user's own share is gone for good.
     await customStatement(
-      'DELETE FROM goals WHERE deleted_at < ?1 '
-      'AND id NOT IN (SELECT goal_id FROM goal_moves) '
-      'AND id NOT IN (SELECT goal_id FROM entries WHERE goal_id IS NOT NULL) '
-      'AND id NOT IN '
-      '(SELECT goal_id FROM fixed_items WHERE goal_id IS NOT NULL)',
+      'UPDATE debt_moves SET entry_id = NULL '
+      'WHERE entry_id IN (SELECT id $oldEntries)',
       [until],
     );
+    await customStatement('DELETE $oldEntries', [until]);
+    await customStatement(
+      'DELETE FROM people WHERE deleted_at < ?1 '
+      'AND id NOT IN (SELECT person_id FROM debt_moves)',
+      [until],
+    );
+    // An expense stays what it is without its loan or occasion.
+    const oldItems =
+        'FROM occasion_items WHERE deleted_at < ?1 OR occasion_id IN '
+        '(SELECT id FROM occasions WHERE deleted_at < ?1)';
+    for (final (column, old) in [
+      ('loan_id', 'FROM loans WHERE deleted_at < ?1'),
+      ('occasion_item_id', oldItems),
+      ('occasion_id', 'FROM occasions WHERE deleted_at < ?1'),
+    ]) {
+      await customStatement(
+        'UPDATE entries SET $column = NULL '
+        'WHERE $column IN (SELECT id $old)',
+        [until],
+      );
+      await customStatement('DELETE $old', [until]);
+    }
+    const oldGoals =
+        'FROM goals WHERE deleted_at < ?1 '
+        'AND id NOT IN (SELECT goal_id FROM goal_moves) '
+        'AND id NOT IN (SELECT goal_id FROM entries WHERE goal_id IS NOT NULL) '
+        'AND id NOT IN '
+        '(SELECT goal_id FROM fixed_items WHERE goal_id IS NOT NULL)';
+    await customStatement(
+      'UPDATE occasions SET goal_id = NULL '
+      'WHERE goal_id IN (SELECT id $oldGoals)',
+      [until],
+    );
+    await customStatement('DELETE $oldGoals', [until]);
     // A built-in one has to stay known as removed, but not under a private name.
     await customStatement(
       'UPDATE categories SET name = NULL '
       'WHERE deleted_at < ?1 AND built_in IS NOT NULL',
       [until],
     );
+    const oldCategories =
+        'FROM categories WHERE deleted_at < ?1 AND built_in IS NULL '
+        'AND id NOT IN '
+        '(SELECT category_id FROM entries WHERE category_id IS NOT NULL) '
+        'AND id NOT IN (SELECT category_id FROM fixed_items)';
     await customStatement(
-      'DELETE FROM categories WHERE deleted_at < ?1 AND built_in IS NULL '
-      'AND id NOT IN '
-      '(SELECT category_id FROM entries WHERE category_id IS NOT NULL) '
-      'AND id NOT IN (SELECT category_id FROM fixed_items)',
+      'UPDATE occasion_items SET category_id = NULL '
+      'WHERE category_id IN (SELECT id $oldCategories)',
       [until],
     );
+    await customStatement('DELETE $oldCategories', [until]);
   });
 
   /// Version 3 kept the last payment as the ID of a month.

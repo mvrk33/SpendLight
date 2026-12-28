@@ -55,6 +55,9 @@ abstract final class LampColours {
 
   static const goalsPart = Color(0xFF1FA585);
 
+  /// Money lent to others, or given back to them.
+  static const lentPart = Color(0xFF9A7BC8);
+
   /// The expense that is being typed.
   static const thisExpense = Color(0xFFFFFFFF);
 

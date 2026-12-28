@@ -93,6 +93,7 @@ InsightMonth insightMonth(MonthData month, Day today) {
         month.fixed.isEmpty &&
         expenses.isEmpty &&
         month.goalMoves.isEmpty &&
+        month.debtMoves.isEmpty &&
         month.check == null,
     needsSetup: month.needsSetup,
     hasSpending: expenses.any((e) => e.amount > e.fromGoal),

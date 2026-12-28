@@ -786,6 +786,12 @@ abstract class Texts {
   /// **'How this is worked out'**
   String get breakdownTitle;
 
+  /// No description provided for @lineLent.
+  ///
+  /// In en, this message translates to:
+  /// **'Lent and borrowed'**
+  String get lineLent;
+
   /// No description provided for @lineSalary.
   ///
   /// In en, this message translates to:

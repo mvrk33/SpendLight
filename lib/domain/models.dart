@@ -18,6 +18,9 @@ enum BillReminder {
   off,
 }
 
+/// What a bill is counted in. See `BillRhythm`.
+enum BillRepeat { month, week }
+
 enum FixedStatus { open, paid, skipped }
 
 /// What a line in a list of everything that happened is about.
@@ -30,6 +33,11 @@ enum GoalMoveKind { setAside, takeOut }
 enum GoalType { need, want, gift, trip, emergency, yearly }
 
 enum GoalState { active, paused, done }
+
+/// [gotBack] is money that was lent, [paidBack] money that was borrowed.
+enum DebtMoveKind { lent, gotBack, borrowed, paidBack }
+
+enum OccasionKind { festival, wedding, party, trip, other }
 
 /// One fixed expense in one month.
 final class FixedItem {
@@ -157,6 +165,30 @@ final class GoalMove {
   final int recordedAt;
 
   int get charge => kind == GoalMoveKind.setAside ? amount : -amount;
+}
+
+/// Money lent to someone or borrowed from them, or its return. It is neither
+/// spending nor income, because it comes back or has to be given back.
+final class DebtMove {
+  const DebtMove({
+    required this.kind,
+    required this.amount,
+    required this.day,
+    this.recordedAt = 0,
+  }) : assert(amount > 0);
+
+  final DebtMoveKind kind;
+  final int amount;
+  final Day day;
+
+  /// When it was first saved, in UTC milliseconds.
+  final int recordedAt;
+
+  /// What it takes out of the month. Below zero when it brings money in.
+  int get charge => switch (kind) {
+    DebtMoveKind.lent || DebtMoveKind.paidBack => amount,
+    DebtMoveKind.gotBack || DebtMoveKind.borrowed => -amount,
+  };
 }
 
 /// More would be taken out of a goal than is in it.

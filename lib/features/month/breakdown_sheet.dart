@@ -73,6 +73,8 @@ class BreakdownSheet extends ConsumerWidget {
               style: styles.rowDetail,
             ),
           ),
+        if (s.lent != 0)
+          _Line(texts.lineLent, minus(s.lent), part: BeamPart.lent),
         _Line(texts.lineSpent, minus(s.everyday), part: BeamPart.spent),
         if (s.untracked != 0)
           _Line(

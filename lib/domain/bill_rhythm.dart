@@ -1,0 +1,119 @@
+/// On which days a bill comes: every month, every few months, or every few
+/// weeks.
+library;
+
+import 'calendar.dart';
+import 'models.dart';
+
+/// How often a bill comes, counted from the day it is first due.
+///
+/// Every date is worked out from [firstDue] and never from the date before, so
+/// the 31st returns after a short month.
+final class BillRhythm {
+  const BillRhythm(this.repeat, this.every, this.firstDue, {this.dueDay})
+    : assert(every >= 1 && every <= 12),
+      assert(dueDay == null || (dueDay >= 1 && dueDay <= 31));
+
+  final BillRepeat repeat;
+
+  /// Every so many months or weeks.
+  final int every;
+
+  /// Null for an ordinary monthly bill, which has always been there. Nothing
+  /// else can be counted without a first day.
+  final Day? firstDue;
+
+  /// The day of the month as it was chosen. A bill for the 31st that is first
+  /// due on 30 June looks like one for the 30th without it.
+  final int? dueDay;
+
+  /// The day of the month to aim for. [firstDue] decides, unless it is only
+  /// earlier because its month is short.
+  int _dueDayFrom(Day first) {
+    final chosen = dueDay;
+    return chosen != null &&
+            chosen > first.day &&
+            first.day == daysInMonth(first.year, first.month)
+        ? chosen
+        : first.day;
+  }
+
+  static int _monthOf(Day day) => day.year * 12 + day.month;
+
+  /// Every date in [period], in order. There can be none, or several.
+  ///
+  /// A date in months follows [MonthCalendar.dueDatesIn], so it is in the same
+  /// month as that of an ordinary bill, and each one is in exactly one period.
+  List<Day> datesIn(Period period, MonthCalendar calendar) {
+    final first = firstDue;
+    if (first == null) {
+      return switch (dueDay) {
+        final dueDay? => calendar.dueDatesIn(period, dueDay),
+        null => const [],
+      };
+    }
+    switch (repeat) {
+      case BillRepeat.month:
+        return [
+          for (final date in calendar.dueDatesIn(period, _dueDayFrom(first)))
+            if (_monthOf(date) - _monthOf(first) case final months
+                when months >= 0 && months % every == 0)
+              date,
+        ];
+      case BillRepeat.week:
+        final dates = <Day>[];
+        for (
+          var date = _weekly(first, period.start);
+          date < period.end;
+          date = date.addDays(7 * every)
+        ) {
+          dates.add(date);
+        }
+        return dates;
+    }
+  }
+
+  /// The first date on [day] or after it. Null when no day was ever chosen.
+  ///
+  /// This is the plain calendar day. Where months start on their last day,
+  /// [datesIn] can have a bill for the 30th one day earlier.
+  Day? nextFrom(Day day) {
+    final first = firstDue;
+    if (first == null) {
+      final dueDay = this.dueDay;
+      if (dueDay == null) return null;
+      final date = Day.clamped(day.year, day.month, dueDay);
+      return date >= day ? date : Day.clamped(day.year, day.month + 1, dueDay);
+    }
+    if (day <= first) return first;
+    switch (repeat) {
+      case BillRepeat.week:
+        return _weekly(first, day);
+      case BillRepeat.month:
+        final dueDay = _dueDayFrom(first);
+        final rounds = (_monthOf(day) - _monthOf(first)) ~/ every;
+        Day after(int rounds) =>
+            Day.clamped(first.year, first.month + rounds * every, dueDay);
+        final date = after(rounds);
+        return date >= day ? date : after(rounds + 1);
+    }
+  }
+
+  /// The first date on [day] or after it, in steps of weeks.
+  Day _weekly(Day first, Day day) {
+    if (day <= first) return first;
+    final step = 7 * every;
+    return first.addDays((day.daysSince(first) + step - 1) ~/ step * step);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is BillRhythm &&
+      other.repeat == repeat &&
+      other.every == every &&
+      other.firstDue == firstDue &&
+      other.dueDay == dueDay;
+
+  @override
+  int get hashCode => Object.hash(repeat, every, firstDue, dueDay);
+}

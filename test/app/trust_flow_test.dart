@@ -137,6 +137,31 @@ void main() {
     expect(findLeft('₹40,000'), findsOneWidget);
   });
 
+  testWidgets('the sum adds up with money that was lent', (tester) async {
+    await db
+        .into(db.people)
+        .insert(PeopleCompanion.insert(id: 'ravi', name: 'Ravi'));
+    await store.ensureMonth(april);
+    await db
+        .into(db.debtMoves)
+        .insert(
+          DebtMovesCompanion.insert(
+            id: 'a',
+            personId: 'ravi',
+            monthId: april.id,
+            kind: DebtMoveKind.lent,
+            amount: 500000,
+            day: testToday,
+          ),
+        );
+    await open(tester);
+    expect(findLeft('₹55,000'), findsOneWidget);
+    expect(find.text('Lent and borrowed'), findsOneWidget);
+    await openBreakdown(tester);
+    expect(find.text('Lent and borrowed'), findsWidgets);
+    expect(find.text('\u2212₹5,000'), findsOneWidget);
+  });
+
   testWidgets('the offer can be turned down', (tester) async {
     await open(tester);
     expect(find.text('Missed a few entries?'), findsOneWidget);

@@ -14,7 +14,7 @@ import 'text_styles.dart';
 
 /// What the money of a month is used for, always in this order. [typed] is the
 /// expense that is being added right now.
-enum BeamPart { fixed, goals, spent, typed, left }
+enum BeamPart { fixed, goals, lent, spent, typed, left }
 
 /// How the money of a month is divided, for the arc and the straight bar.
 @immutable
@@ -35,6 +35,7 @@ class MoneyParts {
     final amounts = [
       summary.fixed,
       summary.goals,
+      summary.lent,
       summary.spent - typed,
       typed,
       summary.left,
@@ -47,7 +48,7 @@ class MoneyParts {
     );
   }
 
-  static const none = MoneyParts._([0, 0, 0, 0, 0], [0, 0, 0, 0, 0]);
+  static const none = MoneyParts._([0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]);
 
   final List<double> _shares;
 
@@ -102,8 +103,8 @@ class MoneyPartsTween extends Tween<MoneyParts> {
   }
 }
 
-/// The money of the month as a straight bar: fixed, goals, spent, and what is
-/// still lit. The arc in `lamp.dart` shows the same.
+/// The money of the month as a straight bar: fixed, goals, lent, spent, and what
+/// is still lit. The arc in `lamp.dart` shows the same.
 ///
 /// It says nothing to a screen reader. The amounts stand in the legend, or in
 /// the texts that a page has around the bar.
@@ -126,7 +127,7 @@ class Beam extends StatelessWidget {
   /// [summary] has it already.
   final int typed;
 
-  /// The four amounts in words below the bar.
+  /// The amounts in words below the bar.
   final bool hasLegend;
 
   /// The warm haze behind the gold, for the one bar of a hero that has no arc.
@@ -189,6 +190,11 @@ class _Legend extends StatelessWidget {
           // An unused part would only add noise.
           if (summary.goals != 0)
             (BeamPart.goals, texts.beamGoals(format(summary.goals))),
+          if (summary.lent != 0)
+            (
+              BeamPart.lent,
+              texts.nameWithAmount(texts.lineLent, format(summary.lent)),
+            ),
           (BeamPart.spent, texts.beamSpent(format(summary.spent))),
           if (summary.isOver)
             (null, texts.beamOver(format(-summary.left)))
@@ -312,6 +318,7 @@ class _BeamPainter extends CustomPainter {
       canvas.drawRRect(shape, switch (part) {
         BeamPart.fixed => Paint()..shader = sideways(LampColours.fixedBeam),
         BeamPart.goals => Paint()..color = LampColours.goalsPart,
+        BeamPart.lent => Paint()..color = LampColours.lentPart,
         BeamPart.spent =>
           Paint()
             ..shader = stripes(
@@ -363,6 +370,7 @@ class _KeyPainter extends CustomPainter {
             on: 2,
             off: 2,
           ),
+      BeamPart.lent => Paint()..color = LampColours.lentPart,
       BeamPart.typed => Paint()..color = LampColours.thisExpense,
       BeamPart.left => Paint()..color = palette.light,
       _ => Paint()..color = palette.fixed,

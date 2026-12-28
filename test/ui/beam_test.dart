@@ -22,6 +22,7 @@ void main() {
       expect(sizes, [
         closeTo(320, 0.01),
         0,
+        0,
         closeTo(45.9, 0.01),
         0,
         closeTo(234.1, 0.01),
@@ -30,11 +31,22 @@ void main() {
 
     test('are never too small to see, and still fill the bar', () {
       final sizes = MoneyParts.of(
-        sampleMonth(goals: 100, spent: 200),
+        sampleMonth(goals: 100, spent: 200, lent: 100),
         typed: 100,
       ).sizes(300, smallest: 7);
-      expect(sizes.sublist(1, 4), [7, 7, 7]);
+      expect(sizes.sublist(1, 5), [7, 7, 7, 7]);
       expect(total(sizes), closeTo(300, 0.01));
+    });
+
+    test('what was lent has its place, and borrowed money adds room', () {
+      final lent = MoneyParts.of(sampleMonth(lent: 600000))
+          .sizes(600, smallest: 7);
+      expect(lent[BeamPart.lent.index], closeTo(60, 0.01));
+      expect(lent[BeamPart.left.index], closeTo(174.1, 0.01));
+      expect(total(lent), closeTo(600, 0.01));
+      final borrowed = MoneyParts.of(sampleMonth(lent: -600000));
+      expect(borrowed.presenceOf(BeamPart.lent), 0);
+      expect(total(borrowed.sizes(600, smallest: 7)), closeTo(600, 0.01));
     });
 
     test('what is typed stands apart from what else was spent', () {
@@ -44,7 +56,10 @@ void main() {
         typed: 500000,
       ).sizes(600, smallest: 7);
       expect(typed[BeamPart.typed.index], closeTo(50, 0.01));
-      expect(typed[BeamPart.spent.index], closeTo(before[2], 0.01));
+      expect(
+        typed[BeamPart.spent.index],
+        closeTo(before[BeamPart.spent.index], 0.01),
+      );
       expect(typed[BeamPart.left.index], closeTo(before.last - 50, 0.01));
       expect(typed.first, closeTo(before.first, 0.01));
 
@@ -70,7 +85,7 @@ void main() {
 
     test('money back does not make a part negative', () {
       final parts = MoneyParts.of(sampleMonth(fixed: 0, spent: 0));
-      expect(parts.sizes(300, smallest: 7), [0, 0, 0, 0, 300]);
+      expect(parts.sizes(300, smallest: 7), [0, 0, 0, 0, 0, 300]);
     });
 
     test('a new part grows out of nothing', () {
@@ -132,6 +147,17 @@ void main() {
       handle.dispose();
     });
   }
+
+  testWidgets('the legend adds up with money that was lent', (tester) async {
+    await show(
+      tester,
+      Beam(summary: sampleMonth(lent: 500000), format: rupees),
+    );
+    expect(find.text('Lent and borrowed \u20b95,000'), findsOneWidget);
+    expect(find.text('Left \u20b918,410.50'), findsOneWidget);
+    await show(tester, Beam(summary: sampleMonth(), format: rupees));
+    expect(find.textContaining('Lent'), findsNothing);
+  });
 
   testWidgets('says in words that it is over the plan', (tester) async {
     await show(

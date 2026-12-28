@@ -40,6 +40,7 @@ final class MonthData {
     this.nextCheck,
     this.cameBack = const {},
     this.goalMoves = const [],
+    this.debtMoves = const [],
     this.goalAmount,
     this.limits = const {},
   });
@@ -74,6 +75,10 @@ final class MonthData {
 
   /// Money set aside or taken out in this month, newest first.
   final List<GoalMoveRow> goalMoves;
+
+  /// Money lent or borrowed, or its return, newest first. Only what counts in
+  /// this month.
+  final List<DebtMoveRow> debtMoves;
 
   /// The monthly amount for goals. Null until one was chosen.
   final int? goalAmount;
@@ -264,6 +269,15 @@ final class MonthData {
       if (setAside > 0) GoalMove(kind: GoalMoveKind.setAside, amount: setAside),
       for (final move in goalMoves)
         GoalMove(
+          kind: move.kind,
+          amount: move.amount,
+          day: move.day,
+          recordedAt: move.createdAt,
+        ),
+    ],
+    debtMoves: [
+      for (final move in debtMoves)
+        DebtMove(
           kind: move.kind,
           amount: move.amount,
           day: move.day,
@@ -472,6 +486,7 @@ class LedgerStore {
         _db.categories,
         _db.balanceChecks,
         _db.goalMoves,
+        _db.debtMoves,
         _db.goalAmounts,
         _db.limits,
       ], () => _loadMonth(period, calendar));
@@ -505,7 +520,13 @@ class LedgerStore {
         'OR EXISTS(SELECT 1 FROM goal_amounts '
         'WHERE deleted_at IS NULL AND amount > 0) '
         'OR EXISTS(SELECT 1 FROM limits '
-        'WHERE deleted_at IS NULL AND amount > 0) AS found',
+        'WHERE deleted_at IS NULL AND amount > 0) '
+        'OR EXISTS(SELECT 1 FROM loans WHERE deleted_at IS NULL) '
+        'OR EXISTS(SELECT 1 FROM debt_moves WHERE deleted_at IS NULL) '
+        'OR EXISTS(SELECT 1 FROM occasions '
+        'WHERE deleted_at IS NULL AND budget > 0) '
+        'OR EXISTS(SELECT 1 FROM occasion_items '
+        'WHERE deleted_at IS NULL AND planned > 0) AS found',
         readsFrom: {
           _db.salaryRates,
           _db.budgetMonths,
@@ -514,6 +535,10 @@ class LedgerStore {
           _db.goals,
           _db.goalAmounts,
           _db.limits,
+          _db.loans,
+          _db.debtMoves,
+          _db.occasions,
+          _db.occasionItems,
         },
       )
       .map((row) => row.read<int>('found') == 1);
@@ -612,6 +637,22 @@ class LedgerStore {
             .get()) {
       (goalMoves[move.monthId] ??= []).add(move);
     }
+    final debtMoves = <String, List<DebtMoveRow>>{};
+    for (final move
+        in await (_db.select(_db.debtMoves)
+              ..where(
+                (m) =>
+                    m.monthId.isIn(ids) &
+                    m.countsInMonth &
+                    m.deletedAt.isNull(),
+              )
+              ..orderBy([
+                (m) => OrderingTerm.desc(m.day),
+                (m) => OrderingTerm.desc(m.rowId),
+              ]))
+            .get()) {
+      (debtMoves[move.monthId] ??= []).add(move);
+    }
     final goalAmounts =
         await (_db.select(_db.goalAmounts)
               ..where((a) => a.deletedAt.isNull())
@@ -683,6 +724,7 @@ class LedgerStore {
           nextCheck: checks[calendar.after(period).id],
           cameBack: period == last ? cameBack : const {},
           goalMoves: goalMoves[id] ?? const [],
+          debtMoves: debtMoves[id] ?? const [],
           goalAmount: goalAmounts
               .where((a) => applies(a.fromMonth))
               .lastOrNull
@@ -697,6 +739,7 @@ class LedgerStore {
                   (before.fixed.isNotEmpty ||
                       before.entries.isNotEmpty ||
                       before.goalMoves.isNotEmpty ||
+                      before.debtMoves.isNotEmpty ||
                       before.carryIn != 0 ||
                       month?.carryDecidedOn != null)
               ? before
@@ -730,6 +773,7 @@ class LedgerStore {
           _db.categories,
           _db.balanceChecks,
           _db.goalMoves,
+          _db.debtMoves,
         ],
         () => _db.transaction(() async {
           final [before, ...months] = await _loadMonths(last, 7, calendar);
@@ -742,6 +786,8 @@ class LedgerStore {
                 'AND x.deleted_at IS NULL) OR '
                 'EXISTS(SELECT 1 FROM goal_moves x WHERE x.month_id = m.id '
                 'AND x.deleted_at IS NULL) OR '
+                'EXISTS(SELECT 1 FROM debt_moves x WHERE x.month_id = m.id '
+                'AND x.counts_in_month AND x.deleted_at IS NULL) OR '
                 'EXISTS(SELECT 1 FROM balance_checks x WHERE x.month_id = m.id '
                 'AND x.deleted_at IS NULL) ORDER BY m.id LIMIT 1',
               )
@@ -783,6 +829,7 @@ class LedgerStore {
         _db.entries,
         _db.balanceChecks,
         _db.goalMoves,
+        _db.debtMoves,
       ],
       () => _db.transaction(() async {
         final state = await _stateBefore(now);
@@ -815,6 +862,7 @@ class LedgerStore {
         ('entries', 'month_id'),
         ('balance_checks', 'month_id'),
         ('goal_moves', 'month_id'),
+        ('debt_moves', 'month_id'),
       ])
         "(SELECT count(*) || ' ' || count(deleted_at) || ' ' || "
             'coalesce(sum(updated_at), 0) FROM $table WHERE +$month < ?1)',
@@ -1259,7 +1307,9 @@ class LedgerStore {
           'OR EXISTS(SELECT 1 FROM entries e '
           'WHERE e.month_id = m.id AND e.deleted_at IS NULL) '
           'OR EXISTS(SELECT 1 FROM goal_moves g '
-          'WHERE g.month_id = m.id AND g.deleted_at IS NULL))) '
+          'WHERE g.month_id = m.id AND g.deleted_at IS NULL) '
+          'OR EXISTS(SELECT 1 FROM debt_moves d '
+          'WHERE d.month_id = m.id AND d.deleted_at IS NULL))) '
           'OR EXISTS(SELECT 1 FROM goal_amounts a '
           'WHERE a.from_month > ?1 AND a.deleted_at IS NULL) '
           'OR EXISTS(SELECT 1 FROM limits l '
@@ -1281,8 +1331,12 @@ class LedgerStore {
     final moves = await (_db.select(
       _db.goalMoves,
     )..where((m) => m.monthId.equals(now.id) & m.deletedAt.isNull())).get();
+    final debts = await (_db.select(
+      _db.debtMoves,
+    )..where((m) => m.monthId.equals(now.id) & m.deletedAt.isNull())).get();
     if (entries.any((e) => isOutside(e.day)) ||
         moves.any((m) => isOutside(m.day)) ||
+        debts.any((m) => isOutside(m.day)) ||
         items.any(
           (i) => i.status != FixedStatus.open && isOutside(i.dueDate),
         )) {
@@ -1331,6 +1385,9 @@ class LedgerStore {
       'DELETE FROM fixed_items WHERE month_id > ?1',
       'DELETE FROM balance_checks WHERE month_id > ?1',
       'DELETE FROM goal_moves WHERE month_id > ?1',
+      'DELETE FROM debt_moves WHERE month_id > ?1',
+      'UPDATE debt_moves SET entry_id = NULL '
+          'WHERE entry_id IN (SELECT id FROM entries WHERE month_id > ?1)',
       // Removed money back can point at an expense that goes too.
       'UPDATE entries SET refers_to = NULL WHERE deleted_at IS NOT NULL '
           'AND refers_to IN (SELECT id FROM entries WHERE month_id > ?1)',
@@ -1344,6 +1401,7 @@ class LedgerStore {
           _db.fixedItems,
           _db.entries,
           _db.balanceChecks,
+          _db.debtMoves,
           _db.budgetMonths,
         },
       );

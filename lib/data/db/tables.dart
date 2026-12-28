@@ -119,6 +119,16 @@ class FixedSeries extends Table with Tracked {
   TextColumn get reminder =>
       textEnum<BillReminder>().withDefault(const Constant('toPay'))();
 
+  /// How often it comes: every [every] months or weeks. See `BillRhythm`.
+  TextColumn get repeat =>
+      textEnum<BillRepeat>().withDefault(const Constant('month'))();
+  IntColumn get every => integer()
+      .withDefault(const Constant(1))
+      .check(every.isBetweenValues(1, 12))();
+
+  /// The day all others are counted from. Null for an ordinary monthly bill.
+  TextColumn get firstDue => text().map(const DayConverter()).nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -180,6 +190,14 @@ class FixedItems extends Table with Tracked {
   'CREATE INDEX entries_by_expense ON entries (refers_to) '
   'WHERE refers_to IS NOT NULL',
 )
+@TableIndex.sql(
+  'CREATE INDEX entries_by_loan ON entries (loan_id) '
+  'WHERE loan_id IS NOT NULL',
+)
+@TableIndex.sql(
+  'CREATE INDEX entries_by_occasion ON entries (occasion_id) '
+  'WHERE occasion_id IS NOT NULL',
+)
 class Entries extends Table with Tracked {
   TextColumn get id => text()();
   TextColumn get monthId => text().references(BudgetMonths, #id)();
@@ -201,6 +219,15 @@ class Entries extends Table with Tracked {
 
   /// The import that added it, so that the import can be undone as one.
   TextColumn get batchId => text().nullable()();
+
+  /// The loan this is an extra payment for.
+  TextColumn get loanId => text().nullable().references(Loans, #id)();
+
+  /// The occasion it was for, and which of its costs. They only group expenses
+  /// and never change what is left.
+  TextColumn get occasionId => text().nullable().references(Occasions, #id)();
+  TextColumn get occasionItemId =>
+      text().nullable().references(OccasionItems, #id)();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -297,4 +324,116 @@ class Limits extends Table with Tracked {
 
   @override
   Set<Column<Object>> get primaryKey => {fromMonth, subject};
+}
+
+/// Money that is owed to a bank. What is left of it is worked out from
+/// [balance], the payments since [asOf], and the rate.
+@DataClassName('LoanRow')
+class Loans extends Table with Tracked {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+
+  /// Still owed on [asOf].
+  IntColumn get balance => integer().check(balance.isBiggerOrEqualValue(0))();
+  TextColumn get asOf => text().map(const DayConverter())();
+
+  /// For a year, in hundredths of a percent.
+  IntColumn get rate => integer().check(rate.isBetweenValues(0, 10000))();
+
+  /// The EMI.
+  IntColumn get payment => integer().check(payment.isBiggerThanValue(0))();
+
+  /// The bill that pays it.
+  TextColumn get seriesId => text().nullable().references(FixedSeries, #id)();
+
+  /// The sum first borrowed, when the user knows it.
+  IntColumn get original =>
+      integer().nullable().check(original.isBiggerThanValue(0))();
+
+  /// When it was marked as paid off, in UTC milliseconds.
+  IntColumn get closedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Someone the user lends to or borrows from.
+@DataClassName('PersonRow')
+class People extends Table with Tracked {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Money lent or borrowed, or its return. How much is still open is always
+/// worked out from these.
+@DataClassName('DebtMoveRow')
+@TableIndex(name: 'debt_moves_by_person', columns: {#personId})
+@TableIndex.sql(
+  'CREATE INDEX debt_moves_by_entry ON debt_moves (entry_id) '
+  'WHERE entry_id IS NOT NULL',
+)
+class DebtMoves extends Table with Tracked {
+  TextColumn get id => text()();
+  TextColumn get personId => text().references(People, #id)();
+  TextColumn get monthId => text().references(BudgetMonths, #id)();
+  TextColumn get kind => textEnum<DebtMoveKind>()();
+  IntColumn get amount => integer().check(amount.isBiggerThanValue(0))();
+  TextColumn get day => text().map(const DayConverter())();
+  TextColumn get note => text().withDefault(const Constant(''))();
+
+  /// False for what was owed before, or did not touch this month's money.
+  BoolColumn get countsInMonth => boolean().withDefault(const Constant(true))();
+
+  /// The user's own share of a bill that was split.
+  TextColumn get entryId => text().nullable().references(Entries, #id)();
+
+  /// Moves that were made together, so that they can be undone as one.
+  TextColumn get batchId => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// A festival, a wedding or the like, with one budget. It only groups expenses
+/// and never changes what is left.
+@DataClassName('OccasionRow')
+class Occasions extends Table with Tracked {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get kind => textEnum<OccasionKind>()();
+  IntColumn get budget =>
+      integer().nullable().check(budget.isBiggerThanValue(0))();
+  TextColumn get startDay => text().map(const DayConverter())();
+  TextColumn get endDay => text().map(const DayConverter()).nullable()();
+
+  /// The goal that saves for it.
+  TextColumn get goalId => text().nullable().references(Goals, #id)();
+
+  /// When it was marked as over, in UTC milliseconds.
+  IntColumn get doneAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// One cost of an occasion, such as clothes or the hall.
+@DataClassName('OccasionItemRow')
+class OccasionItems extends Table with Tracked {
+  TextColumn get id => text()();
+  TextColumn get occasionId => text().references(Occasions, #id)();
+  TextColumn get name => text()();
+  IntColumn get planned => integer().check(planned.isBiggerOrEqualValue(0))();
+  TextColumn get categoryId => text().nullable().references(Categories, #id)();
+
+  /// Its place in the list.
+  IntColumn get rank => integer()();
+
+  /// When it was ticked off, in UTC milliseconds.
+  IntColumn get doneAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
 }

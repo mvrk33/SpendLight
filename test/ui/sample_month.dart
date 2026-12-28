@@ -11,6 +11,7 @@ MonthSummary sampleMonth({
   int fixed = 3200000,
   int goals = 0,
   int spent = 458950,
+  int lent = 0,
   Day? today,
 }) {
   final day = today ?? Day(2027, 4, 12);
@@ -23,6 +24,14 @@ MonthSummary sampleMonth({
       fixed: [FixedItem(id: 'rent', name: 'Rent', planned: fixed)],
       goalMoves: [
         if (goals > 0) GoalMove(kind: GoalMoveKind.setAside, amount: goals),
+      ],
+      debtMoves: [
+        if (lent != 0)
+          DebtMove(
+            kind: lent > 0 ? DebtMoveKind.lent : DebtMoveKind.borrowed,
+            amount: lent.abs(),
+            day: day,
+          ),
       ],
       entries: [
         if (spent > 9000) expense(spent - 9000, sampleApril.start),

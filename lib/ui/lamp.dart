@@ -762,6 +762,8 @@ class _ArcPainter extends CustomPainter {
         );
       case BeamPart.goals:
         paint.color = LampColours.goalsPart;
+      case BeamPart.lent:
+        paint.color = LampColours.lentPart;
       case BeamPart.spent:
         paint.shader = stripes(
           LampColours.spentStripe,

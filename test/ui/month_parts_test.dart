@@ -111,6 +111,30 @@ void main() {
     expect(taps, ['goals']);
   });
 
+  testWidgets('money that was lent has a line only when there is any', (
+    tester,
+  ) async {
+    await show(tester, page());
+    expect(find.text('Lent and borrowed'), findsNothing);
+    for (final scale in [1.0, 2.0]) {
+      for (final (lent, amount) in [
+        (500000, '\u20b95,000'),
+        (-1234567850, '\u2212\u20b91,23,45,678.50'),
+      ]) {
+        await show(
+          tester,
+          page(summary: sampleMonth(lent: lent)),
+          width: 320,
+          height: 1400,
+          textScale: scale,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('Lent and borrowed'), findsOneWidget);
+        expect(find.text(amount), findsOneWidget);
+      }
+    }
+  });
+
   testWidgets('hidden amounts stay hidden', (tester) async {
     await show(tester, page(format: hidden, summary: sampleMonth(goals: 5)));
     expect(find.textContaining('32,000'), findsNothing);

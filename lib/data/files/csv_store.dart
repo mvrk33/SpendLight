@@ -470,6 +470,8 @@ class CsvStore {
             'WHERE month_id = ?1 AND deleted_at IS NULL) '
             'OR EXISTS(SELECT 1 FROM balance_checks WHERE month_id = ?1 '
             'AND deleted_at IS NULL) OR EXISTS(SELECT 1 FROM goal_moves '
+            'WHERE month_id = ?1 AND deleted_at IS NULL) '
+            'OR EXISTS(SELECT 1 FROM debt_moves '
             'WHERE month_id = ?1 AND deleted_at IS NULL) AS used',
             variables: [Variable(month.id)],
           )

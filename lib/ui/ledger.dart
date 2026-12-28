@@ -23,8 +23,8 @@ typedef Outlook = ({
   VoidCallback onTap,
 });
 
-/// What the salary goes to, right below the lamp: fixed, goals and spent, and
-/// how the month will probably end. For the inside of a hero.
+/// What the salary goes to, right below the lamp: fixed, goals and spent, what
+/// was lent, and how the month will probably end. For the inside of a hero.
 class Ledger extends StatelessWidget {
   const Ledger({
     required this.summary,
@@ -74,6 +74,10 @@ class Ledger extends StatelessWidget {
       longest: 10,
       onTap: onSpent,
     );
+    // Hardly any month has it, but without it the others would not add up.
+    final lent = summary.lent == 0
+        ? null
+        : _LentRow(amount: format(summary.lent));
     return SurfaceCard(
       isLit: true,
       radius: Radii.tile,
@@ -90,7 +94,7 @@ class Ledger extends StatelessWidget {
             SizedBox(
               // The thin line of the card belongs to it.
               height:
-                  (outlook == null ? 24 : 23) +
+                  (outlook == null && lent == null ? 24 : 23) +
                   math.max(MediaQuery.textScalerOf(context).scale(38), 38),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -103,14 +107,9 @@ class Ledger extends StatelessWidget {
                 ],
               ),
             ),
+          if (lent case final lent?) ...[const _Rule(), lent],
           if (outlook case final outlook?) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              child: ColoredBox(
-                color: Palette.of(context).line,
-                child: const SizedBox(height: 1),
-              ),
-            ),
+            const _Rule(),
             _OutlookRow(outlook),
           ],
         ],
@@ -129,6 +128,61 @@ class _Line extends StatelessWidget {
       child: const SizedBox(width: 1, height: 40),
     ),
   );
+}
+
+/// Between two rows.
+class _Rule extends StatelessWidget {
+  const _Rule();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 15),
+    child: ColoredBox(
+      color: Palette.of(context).line,
+      child: const SizedBox(height: 1),
+    ),
+  );
+}
+
+/// What was lent, less what was borrowed. Below zero when more came in.
+class _LentRow extends StatelessWidget {
+  const _LentRow({required this.amount});
+
+  final String amount;
+
+  @override
+  Widget build(BuildContext context) {
+    final styles = TextStyles.of(context);
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(15, 9, 15, 10),
+        // A long amount goes below its name.
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: hasLargeText(context) ? 10 : 7,
+              children: [
+                const PartKey(BeamPart.lent),
+                Flexible(
+                  child: MoneyText(
+                    Texts.of(context).lineLent,
+                    style: styles.sectionNote.copyWith(
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            MoneyText(amount, style: styles.rowMoneySmall),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _Part extends StatelessWidget {

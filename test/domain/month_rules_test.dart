@@ -47,6 +47,14 @@ Entry entry(
 
 const setAside = GoalMoveKind.setAside;
 
+DebtMove debt(DebtMoveKind kind, int amount, {Day? day, int recordedAt = 0}) =>
+    DebtMove(
+      kind: kind,
+      amount: amount,
+      day: day ?? firstDay,
+      recordedAt: recordedAt,
+    );
+
 MonthSummary summary({
   int? salary = 60000,
   SalaryState salaryState = SalaryState.expected,
@@ -57,6 +65,7 @@ MonthSummary summary({
   List<FixedItem> fixed = const [],
   List<Entry> entries = const [],
   List<GoalMove> goalMoves = const [],
+  List<DebtMove> debtMoves = const [],
   Day? today,
 }) => MonthSummary.of(
   MonthInput(
@@ -70,6 +79,7 @@ MonthSummary summary({
     fixed: fixed,
     entries: entries,
     goalMoves: goalMoves,
+    debtMoves: debtMoves,
   ),
   today: today ?? firstDay,
 );
@@ -190,6 +200,44 @@ void main() {
     });
   });
 
+  group('lent and borrowed', () {
+    test('takes money out, and brings it back', () {
+      for (final (kind, left) in [
+        (DebtMoveKind.lent, 59000),
+        (DebtMoveKind.gotBack, 61000),
+        (DebtMoveKind.borrowed, 61000),
+        (DebtMoveKind.paidBack, 59000),
+      ]) {
+        final s = summary(debtMoves: [debt(kind, 1000)]);
+        expect((s.left, s.lent), (left, 60000 - left), reason: '$kind');
+        // Neither spending nor income.
+        expect((s.spent, s.moneyIn, s.billsAndSpending), (0, 60000, 0));
+      }
+    });
+
+    test('lending and getting it back changes nothing', () {
+      final s = summary(
+        debtMoves: [
+          debt(DebtMoveKind.lent, 700),
+          debt(DebtMoveKind.gotBack, 700),
+        ],
+      );
+      expect((s.lent, s.left), (0, 60000));
+    });
+
+    test('borrowed money can be spent, and is part of the whole', () {
+      final s = summary(
+        debtMoves: [debt(DebtMoveKind.borrowed, 5000)],
+        entries: [entry(63000)],
+      );
+      expect((s.left, s.isOver, s.moneyToUse), (2000, false, 65000));
+      expect(
+        summary(debtMoves: [debt(DebtMoveKind.lent, 5000)]).moneyToUse,
+        60000,
+      );
+    });
+  });
+
   group('income', () {
     test('late salary is not counted until it arrives', () {
       final late = summary(
@@ -298,6 +346,31 @@ void main() {
         );
         expect((after.untracked, after.left), (2300, 2300));
       }
+    });
+
+    test('money that was lent is not missing', () {
+      MonthSummary month(DebtMoveKind kind, int inHand, {Day? day, int? at}) =>
+          summary(
+            salary: 20000,
+            salaryState: received,
+            debtMoves: [debt(kind, 3000, day: day, recordedAt: at ?? 0)],
+            check: check(inHand),
+            today: day12,
+          );
+      final lent = month(DebtMoveKind.lent, 17000);
+      expect((lent.untracked, lent.left), (0, 17000));
+      final borrowed = month(DebtMoveKind.borrowed, 23000);
+      expect((borrowed.balanceAdjustment, borrowed.left), (0, 23000));
+      final unsaid = month(DebtMoveKind.borrowed, 20000);
+      expect((unsaid.untracked, unsaid.left), (3000, 20000));
+
+      // Lent after the check, so all of it was still there.
+      for (final (day, at) in [(day12, 51), (Day(2027, 4, 13), 0)]) {
+        final later = month(DebtMoveKind.lent, 20000, day: day, at: at);
+        expect((later.untracked, later.left), (0, 17000));
+      }
+      final before = month(DebtMoveKind.lent, 17000, day: day12, at: 50);
+      expect((before.untracked, before.left), (0, 17000));
     });
 
     test('starting in the middle of a month', () {
@@ -441,14 +514,36 @@ void main() {
             amount: 1 + random.nextInt(3000),
           ),
         ),
+        debtMoves: List.generate(
+          random.nextInt(5),
+          (_) => debt(
+            pick(DebtMoveKind.values),
+            1 + random.nextInt(3000),
+            day: firstDay.addDays(random.nextInt(30)),
+            recordedAt: random.nextInt(100),
+          ),
+        ),
         today: firstDay.addDays(random.nextInt(30)),
       );
 
-      expect(s.fixed + s.goals + s.spent + s.left, s.moneyIn);
+      expect(s.fixed + s.goals + s.spent + s.lent + s.left, s.moneyIn);
       expect(
         s.needs + s.wants + s.savings + s.unsorted,
         s.fixed + s.goals + s.spent,
       );
+      // What the arc stands for is as much as its parts, unless it is over.
+      if (!s.isOver) {
+        expect(
+          [
+            s.fixed,
+            s.goals,
+            s.spent,
+            s.lent,
+            s.left,
+          ].fold(0, (sum, part) => sum + max(part, 0)),
+          s.moneyToUse,
+        );
+      }
       expect(s.perDay, greaterThanOrEqualTo(0));
     }
   });
