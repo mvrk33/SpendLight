@@ -2,7 +2,11 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/backup/backup_store.dart';
 import 'package:spendlight/data/files/csv_store.dart';
+import 'package:spendlight/data/stores/activity_store.dart';
+import 'package:spendlight/data/stores/category_store.dart';
+import 'package:spendlight/data/stores/history_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/bill_habits.dart';
@@ -80,6 +84,7 @@ void main() {
 
   Future<void> edit(
     FixedItemRow item, {
+    Day? today,
     String? name,
     int? planned,
     BillRhythm? rhythm,
@@ -89,6 +94,7 @@ void main() {
   }) => store.updateFixed(
     item,
     calendar: calendar,
+    today: today ?? april.start,
     name: name ?? item.name,
     planned: planned ?? item.planned,
     categoryId: item.categoryId,
@@ -317,6 +323,7 @@ void main() {
             fees.seriesId,
             period: may,
             calendar: calendar,
+            today: april.start,
             name: 'School',
             planned: 9500,
             categoryId: 'builtin-family',
@@ -400,6 +407,74 @@ void main() {
   group('another start day', () {
     final today = Day(2027, 4, 6);
 
+    /// Months from the 25th, in February.
+    final now = Day(2027, 2, 12);
+    final by25 = MonthCalendar(const StartDay(25));
+    Future<MonthData> longer(int day, MonthCalendar from) async {
+      final changed = await store.changeStartDay(
+        StartDay(day),
+        calendar: from,
+        today: now,
+      );
+      expect(changed, isA<StartDayAllowed>());
+      final by = await SettingsStore(db).calendar();
+      return store.month(by.containing(now), by);
+    }
+
+    test('a second payment that was deleted stays deleted', () async {
+      final here = by25.containing(now);
+      await store.setSalary(50000, period: here, onlyThisMonth: false);
+      await store.addFixed(
+        period: here,
+        calendar: by25,
+        name: 'Rent',
+        planned: 8000,
+        categoryId: 'builtin-home',
+        dueDay: 3,
+      );
+      final (feb, march) = (Day(2027, 2, 3), Day(2027, 3, 3));
+      final data = await longer(15, by25);
+      expect([for (final item in data.fixed) item.dueDate], [feb, march]);
+      expect(data.summary(now).left, 34000);
+      await store.markPaid(data.fixed.last.id);
+      await store.moveFixedToSpending(
+        (await store.fixedItem(data.fixed.last.id))!,
+        march,
+      );
+      final after = await longer(10, await SettingsStore(db).calendar());
+      expect([for (final item in after.fixed) item.dueDate], [feb]);
+      expect(after.summary(now).left, 34000);
+    });
+
+    test('a bill that came weekly gets its day in the longer month', () async {
+      final id = await store.addFixed(
+        period: by25.containing(now),
+        calendar: by25,
+        name: 'Maid',
+        planned: 500,
+        categoryId: 'builtin-home',
+        rhythm: weekly(Day(2027, 1, 25)),
+      );
+      final all = (await month(by25.containing(now), by25)).fixed;
+      for (final item in all) {
+        await store.markPaid(item.id);
+      }
+      await store.updateFixed(
+        (await store.fixedItem(id))!,
+        calendar: by25,
+        today: now,
+        name: 'Maid',
+        planned: 500,
+        categoryId: 'builtin-home',
+        dueDay: 25,
+        rhythm: const BillRhythm.monthly(25),
+        lastDay: null,
+      );
+      final data = await longer(1, by25);
+      expect(data.fixed.last.dueDate, Day(2027, 2, 25));
+      expect(data.fixed.last.status, FixedStatus.open);
+    });
+
     test('adds what falls into the longer month, and takes it back', () async {
       await bill('Rent', 8000, dueDay: 5);
       await bill('Maid', 500, rhythm: weekly(Day(2027, 4, 2), every: 4));
@@ -478,6 +553,7 @@ void main() {
       await store.updateFixed(
         (await here()).first,
         calendar: last,
+        today: april.start,
         name: 'Maid',
         planned: 2000,
         categoryId: 'builtin-home',
@@ -584,6 +660,7 @@ void main() {
         series,
         period: april,
         calendar: calendar,
+        today: april.start,
         name: 'Fees',
         planned: 9000,
         categoryId: 'builtin-home',
@@ -612,6 +689,7 @@ void main() {
         series,
         period: april,
         calendar: calendar,
+        today: april.start,
         name: 'Fees',
         planned: 9000,
         categoryId: 'builtin-home',
@@ -644,6 +722,7 @@ void main() {
         series,
         period: may,
         calendar: calendar,
+        today: april.start,
         name: 'Fees',
         planned: 9500,
         categoryId: 'builtin-home',
@@ -662,10 +741,36 @@ void main() {
       expect(await dates(april), ['04-02', '04-16']);
       await start(june);
       await edit((await store.fixedItem(all[0].id))!);
-      // What was deleted by itself stays away, and June never had it.
+      // What was deleted by itself stays away. June was set up when it was over,
+      // so nobody can have left it out there.
       expect(await dates(april), ['04-02', '04-16', '04-23', '04-30']);
       expect(await dates(may), hasLength(4));
-      expect(await dates(june), isEmpty);
+      expect(await dates(june), hasLength(4));
+    });
+
+    test('a bill that starts again leaves the months before alone', () async {
+      final all = await weeklyMaid();
+      await store.markPaid(all[0].id);
+      await store.endBill(all[0].seriesId, from: all[1].dueDate!);
+      await bill('Rent', 8000, dueDay: 5);
+      await start(may);
+      await start(june);
+      await store.startMonth(period: july, copy: const []);
+      final today = Day(2027, 6, 12);
+      await edit((await store.fixedItem(all[0].id))!, today: today);
+      expect(await dates(april, 'Maid'), ['04-02']);
+      expect(await dates(may, 'Maid'), isEmpty);
+      // From now on, and in what is set up ahead.
+      expect(await dates(june, 'Maid'), ['06-18', '06-25']);
+      expect(await dates(july, 'Maid'), hasLength(5));
+    });
+
+    test('nor does it come where it was left out before', () async {
+      final all = await weeklyMaid();
+      await store.startMonth(period: may, copy: const []);
+      await store.endBill(all[0].seriesId, from: Day(2027, 5, 10));
+      await edit((await store.fixedItem(all[0].id))!);
+      expect(await dates(may), isEmpty);
     });
 
     test('an end is told also when the bill was changed before', () async {
@@ -676,6 +781,7 @@ void main() {
         series,
         period: april,
         calendar: calendar,
+        today: april.start,
         name: 'Course',
         planned: 900,
         categoryId: 'builtin-home',
@@ -794,6 +900,53 @@ void main() {
       expect(arrived.lastDay, here.lastDay);
       expect(arrived.planned, here.planned);
     }
+  });
+
+  test('what is only kept of a bill counts nowhere', () async {
+    await bill('Insurance', 1200000, rhythm: months(12, Day(2027, 9, 10)));
+    final kept = await db.select(db.fixedItems).getSingle();
+    expect((kept.occurrence, kept.status), (0, FixedStatus.skipped));
+    Future<int> count() async => (await BackupStore(db).read()).entries;
+    expect(await count(), 0);
+    expect(await ActivityStore(db).latest(9), isEmpty);
+    expect(await store.oldest(calendar), isNull);
+    // But its category is in use, once.
+    expect(await CategoryStore(db).uses('builtin-home'), 1);
+    await bill('Rent', 1500000, dueDay: 5);
+    expect(await count(), 1);
+    expect(await CategoryStore(db).uses('builtin-home'), 2);
+    // It is no payment of a year ago either.
+    await store.markPaid(
+      (await month(april)).fixed.single.id,
+      paidAt: DateTime(2027, 4, 5).millisecondsSinceEpoch,
+    );
+    final ago = await HistoryStore(db)
+        .yearAgo(today: Day(2028, 2, 20), salary: 6000000);
+    expect([for (final payment in ago.payments) payment.name], ['Rent']);
+  });
+
+  test('another start of the months in a file is no problem for it', () async {
+    await bill('Insurance', 1200000, rhythm: months(12, Day(2027, 9, 10)));
+    final other = AppDatabase(NativeDatabase.memory());
+    addTearDown(other.close);
+    final by25 = MonthCalendar(const StartDay(25));
+    await SettingsStore(other).setCurrency('INR');
+    await SettingsStore(other).setCalendar(by25);
+    await LedgerStore(other).addEntry(
+      amount: 5,
+      day: Day(2027, 6, 2),
+      calendar: by25,
+      categoryId: 'builtin-fun',
+    );
+    final rows = readCsv(
+      await CsvStore(other)
+          .export(currency: 'INR', categoryName: (c) => c.name ?? c.builtIn!),
+    );
+    await SettingsStore(db).setCurrency('INR');
+    await SettingsStore(db).setCalendar(calendar);
+    await CsvStore(db).importOwn(rows);
+    expect((await db.select(db.entries).get()).single.day, Day(2027, 6, 2));
+    expect(await store.billsWithRhythm(), hasLength(1));
   });
 
   test('removed rows that are forgotten do not lose a bill', () async {

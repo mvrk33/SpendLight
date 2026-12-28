@@ -95,6 +95,7 @@ void main() {
     await store.updateFixed(
       item,
       calendar: calendar,
+      today: may.start,
       name: 'New flat',
       planned: 9000,
       categoryId: 'builtin-family',
@@ -300,6 +301,7 @@ void main() {
       await store.updateFixed(
         second,
         calendar: after,
+        today: today,
         name: 'Rent',
         planned: 8000,
         categoryId: 'builtin-home',

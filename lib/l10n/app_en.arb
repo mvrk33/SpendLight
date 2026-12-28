@@ -133,7 +133,7 @@
   },
   "seeBreakdown": "See how this is worked out",
   "seeAll": "See all",
-  "fixedNone": "Rent, bills and loans you pay every month.",
+  "fixedNone": "Rent, EMIs, fees and other bills that come again.",
   "fixedAllPaid": "Everything is paid.",
   "toPay": "{amount} to pay",
   "@toPay": {
@@ -461,6 +461,14 @@
     }
   },
   "editExpense": "Edit expense",
+  "saveAsPlanned": "Tap to save, as planned for {cost}",
+  "@saveAsPlanned": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
   "chooseCategory": "Tap a category to save",
   "eraseDigit": "Delete last digit",
   "goesToMonth": "This will be saved in {month}",
@@ -487,6 +495,15 @@
       }
     }
   },
+  "deletePaidChecked": "You paid the {amount} after a balance check, so it cannot be kept as spending. Remove the payment too?",
+  "@deletePaidChecked": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePaidLoan": "Either way it no longer counts for your loan, so more is owed there again.",
   "keepAsSpending": "Keep as spending",
   "removePayment": "Remove payment too",
   "breakdownTitle": "How this is worked out",
@@ -1042,7 +1059,7 @@
   },
   "loanRateChanged": "Has your bank changed the rate? Then enter what is owed now as well, so that the months before keep the old rate.",
   "loanOriginal": "First borrowed",
-  "loanOriginalHint": "Not needed",
+  "notNeeded": "Not needed",
   "loanBill": "Bill for the EMI",
   "loanBillNew": "Make a new bill",
   "loanBillNone": "No bill",
@@ -1051,6 +1068,15 @@
   "@loanBillLater": {
     "placeholders": {
       "month": {
+        "type": "String"
+      }
+    }
+  },
+  "loanBillMissing": "Choose which bill pays it.",
+  "loanBillTwin": "You already have the bill {name}. If it pays this loan, choose it above, or the EMI counts twice.",
+  "@loanBillTwin": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }
@@ -1121,6 +1147,7 @@
     }
   },
   "loanForBill": "See when this loan ends",
+  "billPaysLoan": "This bill pays a loan, so it comes every month.",
   "noLastPayment": "No end date",
   "endedEven": "{month} has changed and now has nothing left over",
   "@endedEven": {
@@ -1442,6 +1469,30 @@
   "restoreFailed": "The backup could not be restored. Nothing was changed.",
   "restoreFound": "In this backup",
   "restoreHere": "On this phone now",
+  "restoreLoans": "{count, plural, =1{1 loan} other{{count} loans}}",
+  "@restoreLoans": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restorePeople": "{count, plural, =1{1 person in Lent and borrowed} other{{count} people in Lent and borrowed}}",
+  "@restorePeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreEvents": "{count, plural, =1{1 event} other{{count} events}}",
+  "@restoreEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "restoreReplaces": "Restoring replaces what is on this phone. You can undo it for 30 days.",
   "restoreDone": "Backup restored",
   "restoreUndo": "Undo the restore",
@@ -1449,7 +1500,7 @@
   "restoreUndone": "Restore undone",
   "haveBackup": "I have a backup",
   "csv": "Spreadsheet file (CSV)",
-  "csvBody": "For use in other programs. It holds your months, bills, entries, goals, loans, occasions, and money lent or borrowed, but not limits, themes or categories you have not used.",
+  "csvBody": "For use in other programs. It holds your months, bills, entries, goals, loans, events, and money lent or borrowed, but not limits, themes or categories you have not used.",
   "csvExport": "Export as CSV",
   "csvImport": "Import a CSV file",
   "csvWarning": "This file is not encrypted. Anyone who gets it can read it.",
@@ -1611,6 +1662,9 @@
   "arrivedAfter": "After it",
   "spentWhenTitle": "Did you spend this before your balance check?",
   "spentWhenBody": "Money was missing when you checked. If this was part of it, it is already counted.",
+  "gaveWhenTitle": "Did you give this money before your balance check?",
+  "cameWhenTitle": "Did this money come before your balance check?",
+  "cameWhenBody": "You had more than expected when you checked. If this was part of it, it is already counted.",
   "spentBefore": "Yes, before",
   "spentAfter": "No, after",
   "cardBillHint": "Enter only what you do not log when you buy it. Logged purchases are already counted.",
@@ -1779,7 +1833,8 @@
   "occasionTrip": "Trip",
   "occasionOther": "Something else",
   "occasionWhat": "What is it?",
-  "occasionBudget": "Budget, if you have one",
+  "occasionBudget": "Budget",
+  "occasionBudgetHidden": "While amounts are hidden, the budget of last time does not come along.",
   "occasionStart": "First day",
   "occasionStartMissing": "Choose the day it begins.",
   "occasionEnd": "Last day",
@@ -2112,6 +2167,15 @@
       }
     }
   },
+  "occasionOver": "Is {name} over?",
+  "@occasionOver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionOverBody": "Finish it to see what it cost in the end.",
   "occasionFinish": "Finish this event",
   "occasionFinishShort": "Finish",
   "occasionFinishTitle": "Finish {name}",
@@ -2694,9 +2758,9 @@
       }
     }
   },
-  "debtNameTaken": "Somebody in your list has this name already",
+  "debtNameTaken": "Somebody else has this name already",
   "debtNameHelper": "Just type it. Your contacts are never read.",
-  "debtNote": "What for? (optional)",
+  "debtNote": "What for?",
   "debtWhat": "What happened",
   "debtBefore": "From before",
   "debtBeforeHint": "It was owed already, so what is left this month stays the same.",
@@ -3419,7 +3483,7 @@
   "tabBills": "Bills",
   "tabActivity": "Activity",
   "activityEmptyTitle": "Nothing here yet",
-  "activityEmptyBody": "Expenses, paid bills and money for goals from all months appear here.",
+  "activityEmptyBody": "Expenses, paid bills, money for goals, and money lent or borrowed appear here, from all months.",
   "billPaid": "Paid bill",
   "billFor": "Bill for {month}",
   "@billFor": {
@@ -3455,7 +3519,7 @@
   "tabsShown": "At the bottom",
   "tabsRoom": "Month and up to three more",
   "tabsMonthHint": "Always comes first",
-  "tabsBillsHint": "What you pay every month",
+  "tabsBillsHint": "Rent, EMIs and other bills that come again",
   "tabsRemove": "Take {name} out",
   "@tabsRemove": {
     "placeholders": {
@@ -3795,7 +3859,7 @@
   "aboutLicences": "Licences of what it is built with",
   "opensBrowser": "Opens the browser",
   "language": "Language",
-  "languageIntro": "The app speaks the language you choose, also on the lock screen and in reminders. What you typed yourself stays as it is.",
+  "languageIntro": "The app speaks the language you choose, also on the lock screen, in reminders and on the home screen. What you typed yourself stays as it is.",
   "languageIsNew": "The translations are new, and no native speaker has checked them yet. Some words may sound odd or be wrong. Dates and amounts follow the region of your phone.",
   "languageReport": "Report a wrong word",
   "setAsideNow": "Set aside",
@@ -3872,7 +3936,7 @@
   "suggestTwice": "Expenses added twice",
   "suggestLeaves": "What an expense leaves",
   "suggestRange": "How the month may end",
-  "suggestMonthly": "Monthly expenses",
+  "suggestMonthly": "Expenses that come again",
   "suggestAmounts": "Bill amounts",
   "suggestYearly": "Yearly costs",
   "suggestionsStop": "Stop these",
@@ -4264,6 +4328,28 @@
     }
   },
   "monthlyReason": "Because you added this 3 months in a row.",
+  "seldom": "{name}, about {amount} every {count} months. Make it a bill?",
+  "@seldom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seldomReason": "Because you added this every {count} months, 3 times in a row.",
+  "@seldomReason": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "monthlyYes": "Make it a bill",
   "monthlyDone": "{name} is now a bill. What is left stays the same.",
   "@monthlyDone": {

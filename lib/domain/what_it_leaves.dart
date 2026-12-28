@@ -78,3 +78,11 @@ bool mayBeMissing(MonthInput month, Day day) {
       check.day == day &&
       MonthSummary.of(month, today: day).untracked > 0;
 }
+
+/// The same for money that came in, and what the check found too much.
+bool mayBeExtra(MonthInput month, Day day) {
+  final check = month.check;
+  return check != null &&
+      check.day == day &&
+      MonthSummary.of(month, today: day).balanceAdjustment > 0;
+}

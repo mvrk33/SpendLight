@@ -199,7 +199,7 @@ class CloudNotifier extends AsyncNotifier<CloudView> {
           copy,
           seen: seen,
           print: await here.fingerprint(),
-          count: here.months + here.entries,
+          count: here.size,
           canUndo: !(ref.read(needsSetupProvider).value ?? false),
         );
       });
@@ -209,7 +209,7 @@ class CloudNotifier extends AsyncNotifier<CloudView> {
     if (ref.read(cloudBackupProvider) == null) return;
     await _alone((backup) async {
       final here = await ref.read(backupStoreProvider).read();
-      await backup.goBack(count: here.months + here.entries);
+      await backup.goBack(count: here.size);
     });
   }
 

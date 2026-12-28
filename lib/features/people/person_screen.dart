@@ -63,21 +63,19 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
     final store = ref.read(debtStoreProvider);
     final today = ref.read(todayProvider);
     final calendar = await ref.read(settingsStoreProvider).calendar();
-    int? recordedAt;
-    if (data.balance < 0) {
-      final month = await ref
-          .read(ledgerStoreProvider)
-          .month(calendar.containing(today), calendar);
-      if (!mounted) return;
-      final when = await whenSpent(context, month, today);
-      if (!when.go) return;
-      recordedAt = when.at;
-    }
+    final kind = settling(data.balance)?.kind;
+    if (kind == null) return;
+    final month = await ref
+        .read(ledgerStoreProvider)
+        .month(calendar.containing(today), calendar);
+    if (!mounted) return;
+    final when = await whenMoved(context, month, today, kind);
+    if (!when.go) return;
     final id = await store.settle(
       personId,
       day: today,
       calendar: calendar,
-      recordedAt: recordedAt,
+      recordedAt: when.at,
     );
     if (id == null) return;
     HapticFeedback.lightImpact();

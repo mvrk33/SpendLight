@@ -52,9 +52,16 @@ class BackupStore {
   ///
   /// It is first rebuilt in memory, with every rule of the real database, so a
   /// damaged or made-up backup is refused before anything here is touched.
-  Future<void> replaceWith(Snapshot snapshot) async {
+  ///
+  /// [keep] gets what is here at the last moment, when nothing can be added any
+  /// more that it would not know. Nothing is replaced when it fails.
+  Future<void> replaceWith(
+    Snapshot snapshot, {
+    Future<void> Function(Snapshot before)? keep,
+  }) async {
     final rebuilt = await _rebuild(snapshot);
     await _db.transaction(() async {
+      if (keep != null) await keep(await read());
       // Rows that belong together can then go in in any order.
       await _db.customStatement('PRAGMA defer_foreign_keys = ON');
       // Without it, every deleted entry makes SQLite look through all others.

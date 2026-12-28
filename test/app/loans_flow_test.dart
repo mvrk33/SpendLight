@@ -8,8 +8,10 @@ import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/loan_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
+import 'package:spendlight/domain/bill_rhythm.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/copy_plan.dart';
+import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/features/loans/loan_sheet.dart';
 import 'package:spendlight/ui/big_amount.dart';
 import 'package:spendlight/ui/day_field.dart';
@@ -121,6 +123,39 @@ void main() {
     expect((await ledger.month(april, calendar)).fixed, hasLength(1));
   });
 
+  testWidgets('asks which bill pays it when it could be one of several', (
+    tester,
+  ) async {
+    await bill();
+    final home = await bill(name: 'Home loan');
+    await open(tester, '/loans/new');
+    expect(find.text('Make a new bill'), findsNothing);
+    await write(tester, 'Name', 'Home loan');
+    await write(tester, 'EMI', '7000');
+    await write(tester, 'Interest rate a year', '12');
+    await write(tester, 'Still owed', '300000');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose which bill pays it.'), findsOneWidget);
+    expect(await loans.all(), isEmpty);
+
+    await reachAndTap(tester, find.text('Bill for the EMI'));
+    await tester.tap(find.text('Make a new bill'));
+    await tester.pumpAndSettle();
+    // There is one of that name.
+    const twin = 'You already have the bill Home loan.';
+    expect(find.textContaining(twin), findsOneWidget);
+    await reachAndTap(tester, find.text('Bill for the EMI'));
+    await tester.tap(find.textContaining('Home loan: '));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(twin), findsNothing);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final saved = (await loans.all()).single;
+    expect(saved.bill!.itemId, home);
+    expect((await ledger.month(april, calendar)).fixed, hasLength(2));
+  });
+
   testWidgets('says when an EMI is too small, and what a rate looks like', (
     tester,
   ) async {
@@ -160,6 +195,59 @@ void main() {
     expect((await ledger.month(april, calendar)).fixed, hasLength(1));
     await reachAndTap(tester, find.text('Pays Car loan'));
     expect(find.text('Still owed, about'), findsOneWidget);
+  });
+
+  testWidgets('the bill of a loan comes every month, and nothing else', (
+    tester,
+  ) async {
+    final item = await bill();
+    await loan(item: item);
+    await open(tester, '/bills/item/$item');
+    const why = 'This bill pays a loan, so it comes every month.';
+    expect(find.text(why), findsOneWidget);
+    await reachAndTap(tester, find.text('How often'));
+    expect(find.text('Every week'), findsNothing);
+  });
+
+  testWidgets('a bill that is not monthly is offered no loan', (tester) async {
+    final fees = await ledger.addFixed(
+      period: april,
+      calendar: calendar,
+      name: 'Gold loan',
+      planned: 700000,
+      categoryId: 'builtin-loans',
+      rhythm: BillRhythm(BillRepeat.month, 3, Day(2027, 4, 15), dueDay: 15),
+    );
+    await open(tester, '/bills/item/$fees');
+    expect(find.text('See when this loan ends'), findsNothing);
+    expect(find.text('Every 3 months'), findsOneWidget);
+  });
+
+  testWidgets('keeping an EMI as spending says what it does to the loan', (
+    tester,
+  ) async {
+    final item = await bill();
+    await ledger.markPaid(item);
+    await open(tester, '/bills/item/$item');
+    await reachAndTap(tester, find.text('Delete'));
+    expect(find.textContaining('no longer counts for your loan'), findsNothing);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    final id = await loan(item: item);
+    await tester.pumpAndSettle();
+    expect((await loans.one(id))!.balance, 29600000);
+    await reachAndTap(tester, find.text('Delete'));
+    expect(
+      find.textContaining('no longer counts for your loan'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Keep as spending'));
+    await tester.pumpAndSettle();
+    expect((await loans.one(id))!.balance, 30000000);
+    final data = await ledger.month(april, calendar);
+    expect(data.fixed, isEmpty);
+    expect(data.entries.single.loanId, null);
   });
 
   testWidgets('does not make a bill in a month that is not set up', (

@@ -86,6 +86,7 @@ final shownInsightsProvider = Provider.autoDispose<ShownInsights?>((ref) {
 
 InsightMonth insightMonth(MonthData month, Day today) {
   final expenses = month.entries.where((e) => e.kind != EntryKind.income);
+  final bills = month.fixed.where((i) => i.status != FixedStatus.skipped);
   return InsightMonth(
     period: month.period,
     summary: month.summary(today),
@@ -98,5 +99,15 @@ InsightMonth insightMonth(MonthData month, Day today) {
     needsSetup: month.needsSetup,
     hasSpending: expenses.any((e) => e.amount > e.fromGoal),
     hasGoalPurchases: expenses.any((e) => e.fromGoal > 0),
+    hasUsualBills: bills.any(
+      (item) => switch (month.rhythms[item.seriesId]) {
+        final rhythm? => rhythm.daysApart <= 31,
+        null => true,
+      },
+    ),
+    yearlyBills: {
+      for (final item in bills)
+        if (month.rhythms[item.seriesId]?.isYearly ?? false) item.seriesId,
+    },
   );
 }

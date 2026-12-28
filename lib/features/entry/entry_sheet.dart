@@ -36,6 +36,7 @@ import '../../ui/goal_field.dart';
 import '../../ui/goal_look.dart';
 import '../../ui/icons.dart';
 import '../../ui/keypad.dart';
+import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_tint.dart';
@@ -46,6 +47,7 @@ import 'amount_head.dart';
 import 'category_grid.dart';
 import 'entry_layout.dart';
 import 'entry_questions.dart';
+import 'fading_end.dart';
 import 'hint_row.dart';
 import 'note_field.dart';
 import 'occasion_choice.dart';
@@ -122,17 +124,31 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   /// The goal that was chosen because it saves for [_occasion].
   String? _goalOfOccasion;
 
+  /// The category of the cost that [_occasion] is about.
+  String? _categoryOfCost;
+
   /// Whether somebody chose who pays. No goal pays by itself after that.
   var _isPayerChosen = false;
 
   static OccasionPlace _placeOf(EntryRow entry) =>
       (id: entry.occasionId, costId: entry.occasionItemId);
 
-  /// Changes what it is for. The goal that saves for that pays, unless somebody
-  /// chose otherwise.
+  /// Changes what it is for. The goal that saves for that pays, and it gets the
+  /// category of the cost, unless somebody chose otherwise.
   Future<void> _setOccasion(OccasionPlace place, OccasionView? view) async {
     _change(() {
       _occasion = place;
+      if (_entry == null) {
+        final category = view?.costs
+            .where((c) => c.id == place.costId)
+            .firstOrNull
+            ?.row
+            .categoryId;
+        if (_categoryId == null || _categoryId == _categoryOfCost) {
+          _categoryId = category;
+        }
+        _categoryOfCost = category;
+      }
       if (_goalOfOccasion != null && _goalId == _goalOfOccasion) _goalId = null;
       _goalOfOccasion = null;
     });
@@ -371,11 +387,6 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         if (!mounted) return;
         // Gone meanwhile.
         if (view == null) _occasion = nowhere;
-        _categoryId ??= view?.costs
-            .where((c) => c.id == _occasion.costId)
-            .firstOrNull
-            ?.row
-            .categoryId;
         await _setOccasion(_occasion, view);
         if (!mounted) return;
       }
@@ -839,16 +850,18 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final isBeside = EntryLayout.isBeside(context);
     final goal = choices.where((g) => g.id == _goalId).firstOrNull;
     // On a small phone the words below the amount are enough for a goal that
-    // pays by itself. They are missing while amounts are hidden, for example.
+    // pays by itself. They are missing while amounts are hidden, for example, and
+    // say what is lent when others share it.
     final isPayerSaid =
         isCompact &&
         goal != null &&
+        _split == null &&
         goal.id == _goalOfOccasion &&
         ref.watch(
               whatItLeavesProvider((
                 amount: max(_amount, 1),
                 day: _day,
-                fromGoal: _fromGoal(max(_amount, 1)),
+                fromGoal: _fromGoal(_ownOf(max(_amount, 1))),
                 categoryId: hasButton ? _categoryId : null,
                 // Only whether there is something to say matters here.
                 lending: 0,
@@ -860,6 +873,9 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     // hints then says it, and the button above opens it.
     final isShort = EntryLayout.isShort(context);
     final split = _split;
+    final planned = hasButton || !hasAmount || entry != null
+        ? null
+        : categories.where((c) => c.id == _categoryOfCost).firstOrNull;
     final splitRow = split == null
         ? null
         : _PageRow(
@@ -872,6 +888,33 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
             details: _splitText(texts, format, split),
             onTap: () => _once(_pickSplit),
           );
+
+    final goalRow = goal == null || isPayerSaid
+        ? null
+        : _PageRow(
+            tint: MoneyTint.saving,
+            icon: _goalIcons[goal.id] ?? AppIcon.flag,
+            title: texts.paidFrom(goal.name),
+            // Said before saving, because the rest comes out of the month.
+            details: _shareText(texts, format),
+            onTap: () => _pickPayer(format),
+          );
+    // Below each other they would push the categories out of sight.
+    final isFolded =
+        [
+          goalRow != null,
+          splitRow != null,
+          _occasion.id != null,
+        ].where((isThere) => isThere).length >
+        1;
+    final sidePadding = EdgeInsets.symmetric(horizontal: isCompact ? 12 : 16);
+    OccasionChoice occasionChoice({bool isInRow = false}) => OccasionChoice(
+      place: _occasion,
+      isNew: entry == null,
+      isInRow: isInRow,
+      padding: isInRow ? EdgeInsets.zero : sidePadding,
+      onChanged: isSaving ? null : _setOccasion,
+    );
 
     return EntryLayout(
       title: title,
@@ -941,23 +984,33 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
                   ? null
                   : NoteField(controller: _note, focus: _noteFocus),
             ),
-          if (goal != null && !isPayerSaid)
-            _PageRow(
-              tint: MoneyTint.saving,
-              icon: _goalIcons[goal.id] ?? AppIcon.flag,
-              title: texts.paidFrom(goal.name),
-              // Said before saving, because the rest comes out of the month.
-              details: _shareText(texts, format),
-              onTap: () => _pickPayer(format),
-            ),
-          if (_ready)
-            OccasionChoice(
-              place: _occasion,
-              isNew: entry == null,
-              padding: EdgeInsets.symmetric(horizontal: isCompact ? 12 : 16),
-              onChanged: isSaving ? null : _setOccasion,
-            ),
-          if (!isShort) ?splitRow,
+          if (isFolded)
+            _Facts(
+              padding: sidePadding,
+              children: [
+                if (_ready) occasionChoice(isInRow: true),
+                if (goalRow != null)
+                  _FactChip(
+                    icon: goalRow.icon,
+                    text: _goalChipText(texts, format, goal!.name),
+                    onTap: goalRow.onTap,
+                  ),
+                if (splitRow != null)
+                  _FactChip(
+                    icon: splitRow.icon,
+                    // The row for hints has the shares where this is short.
+                    text: isShort && entry == null
+                        ? splitRow.title
+                        : splitRow.details ?? splitRow.title,
+                    onTap: splitRow.onTap,
+                  ),
+              ],
+            )
+          else ...[
+            ?goalRow,
+            if (_ready) occasionChoice(),
+            if (!isShort) ?splitRow,
+          ],
           SizedBox(height: isCompact ? 1 : 3),
           if (!_ready)
             const SizedBox(height: 48)
@@ -980,20 +1033,23 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
                   : hasAmount
                   ? texts.chooseCategory
                   : texts.typeAmount,
+              // The shares are said nowhere else on such a small phone.
+              planned: isShort && split != null ? null : planned,
+              plannedFor: _costName,
               onNote: _takeNote,
               onBill: _payBill,
               onCategory: _tapped,
               onUsual: _takeUsual,
             ),
           // What can be done with it comes first where there is hardly room.
-          if (isShort && entry != null) ?splitRow,
+          if (isShort && !isFolded && entry != null) ?splitRow,
           SizedBox(height: isCompact ? 0 : 3),
           CategoryGrid(
             categories: categories,
             columns: prefs.columns,
             isCompact: isCompact,
             isReady: (hasButton || hasAmount) && !isSaving,
-            selected: hasButton ? _categoryId ?? '' : null,
+            selected: hasButton ? _categoryId ?? '' : _categoryOfCost,
             onTap: isSaving ? null : _tapped,
             onNew: () => context.push('/categories/new'),
           ),
@@ -1021,6 +1077,15 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     );
   }
 
+  /// The cost it is for, by the name it has on the page of the occasion.
+  String get _costName =>
+      (ref.read(occasionsProvider).value ?? const <OccasionView>[])
+          .expand((view) => view.costs)
+          .where((cost) => cost.id == _occasion.costId)
+          .firstOrNull
+          ?.name ??
+      '';
+
   String? _shareText(Texts texts, MoneyFormat format) {
     final amount = _ownOf(_amount);
     if (amount == 0) return null;
@@ -1028,6 +1093,15 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     return fromGoal == amount
         ? texts.goalPaysAll
         : texts.goalPaysShare(format(fromGoal), format(amount - fromGoal));
+  }
+
+  /// How much the goal pays, where that is not all of it.
+  String _goalChipText(Texts texts, MoneyFormat format, String goal) {
+    final amount = _ownOf(_amount);
+    final fromGoal = _fromGoal(amount);
+    return fromGoal == amount
+        ? texts.paidFrom(goal)
+        : texts.goalWithAmount(texts.paidFrom(goal), format(fromGoal));
   }
 
   String? _splitText(Texts texts, MoneyFormat format, BillSplit split) {
@@ -1120,6 +1194,47 @@ class _DayAndNote extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What is out of the ordinary about an expense, beside each other. What has no
+/// room is reached by scrolling to the side.
+class _Facts extends StatelessWidget {
+  const _Facts({required this.padding, required this.children});
+
+  final EdgeInsets padding;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => FadingEnd(
+    axis: Axis.horizontal,
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      // Chips have no edge of their own any more with large text.
+      padding: padding.copyWith(top: hasLargeText(context) ? 6 : 0),
+      child: Row(spacing: 8, children: children),
+    ),
+  );
+}
+
+class _FactChip extends StatelessWidget {
+  const _FactChip({
+    required this.icon,
+    required this.text,
+    required this.onTap,
+  });
+
+  final AppIcon icon;
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ChoiceChip(
+    avatar: LineIcon(icon, size: 20, color: Palette.of(context).onChosen),
+    label: Text(text),
+    selected: true,
+    showCheckmark: false,
+    onSelected: (_) => onTap(),
+  );
 }
 
 /// Says that a goal pays, or that others share it, and how much of it.

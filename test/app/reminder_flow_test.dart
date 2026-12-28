@@ -9,6 +9,7 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/domain/reminder_plan.dart';
 import 'package:spendlight/features/bills/bills_screen.dart';
+import 'package:spendlight/features/month/month_screen.dart';
 
 import '../data/memory_key_vault.dart';
 import 'pump_app.dart';
@@ -185,6 +186,10 @@ void main() {
     // The tap waited for the PIN.
     expect(find.byType(BillsScreen), findsOneWidget);
     expect(find.text('Rent'), findsOneWidget);
+    // The month is below it.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(MonthScreen), findsOneWidget);
     leaveApp(tester);
     await tester.pump();
     returnToApp(tester);
@@ -273,6 +278,11 @@ void main() {
     await open(tester);
     expect(find.text('Rent'), findsOneWidget);
     expect(find.text('Add a bill'), findsOneWidget);
+    // There is a way back, also right after the start.
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BillsScreen), findsNothing);
+    expect(find.byType(MonthScreen), findsOneWidget);
   });
 
   testWidgets('a phone that blocks them says so where it is seen', (

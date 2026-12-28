@@ -20,17 +20,18 @@ final class BillRhythm {
       every = 1,
       firstDue = null;
 
-  /// What can be chosen for a bill, the usual one first.
+  /// What can be chosen for a bill, the usual one first. Not all of them fit into
+  /// a list at once, and more bills come once a year than every few weeks.
   static const choices = [
     (BillRepeat.month, 1),
-    (BillRepeat.week, 1),
-    (BillRepeat.week, 2),
-    (BillRepeat.week, 3),
-    (BillRepeat.week, 4),
     (BillRepeat.month, 2),
     (BillRepeat.month, 3),
     (BillRepeat.month, 6),
     (BillRepeat.month, 12),
+    (BillRepeat.week, 1),
+    (BillRepeat.week, 2),
+    (BillRepeat.week, 3),
+    (BillRepeat.week, 4),
   ];
 
   final BillRepeat repeat;
@@ -49,6 +50,17 @@ final class BillRhythm {
   /// Whether it is there every month, and so is copied from the month before.
   /// Any other bill can be missing there without having ended.
   bool get isOrdinary => firstDue == null;
+
+  /// Once a month, whatever day it is counted from.
+  bool get isMonthly => repeat == BillRepeat.month && every == 1;
+
+  bool get isYearly => repeat == BillRepeat.month && every == 12;
+
+  /// About how many days are between two payments.
+  int get daysApart => switch (repeat) {
+    BillRepeat.week => 7 * every,
+    BillRepeat.month => 365 * every ~/ 12,
+  };
 
   /// The day of the month to aim for. [firstDue] decides, unless it is only
   /// earlier because its month is short, or because months start on their last

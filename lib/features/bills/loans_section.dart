@@ -92,11 +92,15 @@ class LoanOfBill extends ConsumerWidget {
   const LoanOfBill({
     required this.seriesId,
     required this.categoryId,
+    required this.isMonthly,
     super.key,
   });
 
   final String seriesId;
   final String categoryId;
+
+  /// Only then can it be an EMI.
+  final bool isMonthly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -106,7 +110,7 @@ class LoanOfBill extends ConsumerWidget {
     final view = loans
         .where((v) => v.loan.seriesId == seriesId && !v.isClosed)
         .firstOrNull;
-    if (view == null && categoryId != LoanStore.loanCategory) {
+    if (view == null && (categoryId != LoanStore.loanCategory || !isMonthly)) {
       return const SizedBox.shrink();
     }
     return GroupedList(

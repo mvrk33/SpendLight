@@ -98,6 +98,17 @@ void main() {
       expect(asked([fees(3), fees(3), spent('School fees')]), isNotNull);
     });
 
+    test('is not asked for what comes more than once a year', () {
+      PastExpense fees(int year, int month) =>
+          spent('School fees', day: Day(year, month, 5));
+      expect(asked([fees(2027, 1), spent('School fees')]), isNull);
+      expect(asked([fees(2026, 10), spent('School fees')]), isNull);
+      // A year ago, or the insurance of a second car last month.
+      expect(asked([fees(2026, 4), spent('School fees')]), isNotNull);
+      expect(asked([fees(2026, 5), spent('School fees')]), isNotNull);
+      expect(asked([fees(2027, 3), spent('School fees')]), isNotNull);
+    });
+
     test('goes by the months of the user', () {
       final fees = [
         spent('School fees', day: Day(2027, 3, 11)),

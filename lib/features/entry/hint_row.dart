@@ -32,6 +32,8 @@ class HintRow extends ConsumerStatefulWidget {
     required this.onBill,
     required this.onCategory,
     required this.onUsual,
+    this.planned,
+    this.plannedFor = '',
     super.key,
   });
 
@@ -40,6 +42,13 @@ class HintRow extends ConsumerStatefulWidget {
 
   /// Shown when there is nothing to offer.
   final String sentence;
+
+  /// The category that was chosen for the cost of this expense. Offered in place
+  /// of [sentence].
+  final CategoryRow? planned;
+
+  /// The name of that cost.
+  final String plannedFor;
   final ValueChanged<String> onNote;
   final ValueChanged<FixedItemRow> onBill;
   final ValueChanged<CategoryRow> onCategory;
@@ -149,8 +158,10 @@ class _HintRowState extends ConsumerState<HintRow> {
     final hint = ref.watch(entryHintProvider(_settled));
     // What has just appeared may lie under a thumb that was on its way to
     // something else.
-    if (hint?.id != _offered) {
-      _offered = hint?.id;
+    final planned = widget.planned;
+    final offered = hint?.id ?? planned?.id;
+    if (offered != _offered) {
+      _offered = offered;
       _appearing?.cancel();
       _appearing = Timer(_pause, () {});
     }
@@ -193,6 +204,26 @@ class _HintRowState extends ConsumerState<HintRow> {
                 ],
                 words: texts.suggestionsStopped,
                 areWordsFirst: true,
+              )
+            : hint == null && planned != null
+            ? _Offer(
+                key: ValueKey('planned ${planned.id}'),
+                isNews: true,
+                parts: [
+                  _Chip(
+                    categoryName(
+                      texts,
+                      name: planned.name,
+                      builtIn: planned.builtIn,
+                    ),
+                    icon: categoryIcon(
+                      icon: planned.icon,
+                      builtIn: planned.builtIn,
+                    ),
+                    onTap: () => _tapped(() => widget.onCategory(planned)),
+                  ),
+                ],
+                words: texts.saveAsPlanned(widget.plannedFor),
               )
             : hint == null
             ? _Sentence(widget.sentence, key: ValueKey(widget.sentence))

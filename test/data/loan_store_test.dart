@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/loan_store.dart';
+import 'package:spendlight/domain/bill_rhythm.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/copy_plan.dart';
 import 'package:spendlight/domain/models.dart';
@@ -301,10 +302,10 @@ void main() {
       // 57 EMIs from April 2027.
       expect((await view(loan)).schedule(today).months, hasLength(57));
       expect(await suggested(), Day(2031, 12, 31));
-      expect(await loans.setBillEnd(series, Day(2031, 12, 31)), null);
+      await ledger.setBillEnd(series, Day(2031, 12, 31));
       expect(await suggested(), null);
       // Another day of the same month says the same.
-      await loans.setBillEnd(series, Day(2031, 12, 15));
+      await ledger.setBillEnd(series, Day(2031, 12, 15));
       expect(await suggested(), null);
       await extra(loan, 10000000);
       expect(await suggested(), Day(2030, 1, 31));
@@ -313,7 +314,7 @@ void main() {
         Day(2031, 12, 15),
       );
       // Rounding leaves a little after the last EMI. That is no bill more.
-      await loans.setBillEnd(series, april.lastDay);
+      await ledger.setBillEnd(series, april.lastDay);
       await loans.correct(loan, figure: 14700, asOf: Day(2027, 4, 15));
       expect(await suggested(), null);
     });
@@ -342,22 +343,23 @@ void main() {
         await extra(loan, 1000000);
         await loans.correct(loan, figure: 28900000, asOf: today);
         expect(await owed(loan), 28900000);
-        expect((await view(loan)).figure, 28900000);
+        expect((await view(loan)).steps, isEmpty);
         // Noted right after the balance, on the same day.
         await extra(loan, 500000);
         expect(await owed(loan), 28400000);
-        expect((await view(loan)).figure, 28400000);
-        // Saving the loan again as it stands changes nothing.
+        expect((await view(loan)).loan.balance, 28900000);
+        // Another name with the balance as it stands changes nothing.
         await loans.update(
           loan,
-          name: 'Car loan',
-          figure: 28400000,
+          name: 'Car',
+          figure: 28900000,
           asOf: today,
           rate: 1200,
           payment: 700000,
           original: null,
         );
         expect(await owed(loan), 28400000);
+        expect((await view(loan)).steps, hasLength(1));
         await expectLater(
           extra(loan, 100, day: today.addDays(-1)),
           throwsArgumentError,
@@ -365,6 +367,212 @@ void main() {
         expect((await ledger.month(april, calendar)).entries, hasLength(2));
       },
     );
+  });
+
+  group('an extra payment on the day of the balance', () {
+    Future<void> change(String id, int amount, Day day) => ledger.updateEntry(
+      id,
+      amount: amount,
+      day: day,
+      calendar: calendar,
+      categoryId: 'builtin-loans',
+      note: '',
+    );
+
+    test('noted before it changes nothing, whatever happens to it', () async {
+      final loan = await add(asOf: Day(2027, 4, 1));
+      final before = await extra(loan, 1000000);
+      final undo = await loans.correct(loan, figure: 28900000, asOf: today);
+      await change(before, 300000, today);
+      expect(await owed(loan), 28900000);
+      await change(before, 300000, today.addDays(-3));
+      expect(await owed(loan), 28900000);
+      final removed = await ledger.deleteEntry(before);
+      expect(await owed(loan), 28900000);
+      await ledger.restoreEntries(removed);
+      expect(await owed(loan), 28900000);
+      // Undo brings back the older balance, which knew nothing of it.
+      await loans.undoCorrect(undo);
+      expect(await owed(loan), 29700000);
+    });
+
+    test('noted after it always counts', () async {
+      final loan = await add();
+      final after = await extra(loan, 1000000);
+      expect(await owed(loan), 29000000);
+      await change(after, 400000, today);
+      expect(await owed(loan), 29600000);
+      await ledger.deleteEntry(after);
+      expect(await owed(loan), 30000000);
+      // And another one beside one that was there before the balance.
+      await extra(loan, 200000);
+      await loans.correct(loan, figure: 29500000, asOf: today);
+      await extra(loan, 500000);
+      expect(await owed(loan), 29000000);
+    });
+
+    test('counts also when it was paid before a check of that day', () async {
+      final loan = await add();
+      final first = await extra(loan, 100000);
+      await loans.correct(loan, figure: 29000000, asOf: today);
+      // "Before the check" gives it the moment of that check.
+      final check = (await view(loan)).loan.balanceAt - 60000;
+      await loans.payExtra(
+        loan,
+        amount: 500000,
+        day: today,
+        calendar: calendar,
+        recordedAt: check,
+      );
+      expect(await owed(loan), 28500000);
+      expect((await ledger.month(april, calendar)).entries.map((e) => e.id), [
+        first,
+        isNot(first),
+      ]);
+    });
+
+    test('is in the balance also when the clock was ahead', () async {
+      final loan = await add(asOf: Day(2027, 4, 1));
+      await loans.payExtra(
+        loan,
+        amount: 500000,
+        day: today,
+        calendar: calendar,
+        recordedAt: DateTime(2100).millisecondsSinceEpoch,
+      );
+      await loans.correct(loan, figure: 29000000, asOf: today);
+      expect(await owed(loan), 29000000);
+      await extra(loan, 1000000);
+      expect(await owed(loan), 28000000);
+    });
+  });
+
+  group('the rhythm of its bill', () {
+    Future<void> repeat(String item, BillRhythm rhythm) async =>
+        ledger.updateFixed(
+          (await ledger.fixedItem(item))!,
+          calendar: calendar,
+          today: today,
+          name: 'Car loan',
+          planned: 700000,
+          categoryId: 'builtin-loans',
+          dueDay: 15,
+          lastDay: null,
+          rhythm: rhythm,
+        );
+    BillRhythm every(BillRepeat unit, int every) =>
+        BillRhythm(unit, every, Day(2027, 4, 15), dueDay: 15);
+
+    test('stays monthly as long as the loan is there', () async {
+      final item = await bill();
+      final loan = await add(series: await seriesOf(item));
+      for (final other in [
+        every(BillRepeat.week, 1),
+        every(BillRepeat.month, 3),
+      ]) {
+        await expectLater(
+          repeat(item, other),
+          throwsA(isA<BillPaysLoanException>()),
+        );
+      }
+      expect((await ledger.month(april, calendar)).fixed, hasLength(1));
+      // Another day of the month is still the same EMI.
+      await repeat(item, const BillRhythm.monthly(20));
+      expect((await view(loan)).dueDay, 20);
+      await loans.remove(loan);
+      await repeat(item, every(BillRepeat.week, 1));
+      expect((await ledger.month(april, calendar)).fixed, hasLength(3));
+      // It can no longer be the bill of that loan.
+      await loans.restore(loan);
+      expect((await view(loan)).bill, null);
+    });
+
+    test('may begin next month, with what it costs then', () async {
+      final item = await ledger.addFixed(
+        period: april,
+        calendar: calendar,
+        name: 'Car loan',
+        planned: 700000,
+        categoryId: 'builtin-loans',
+        rhythm: BillRhythm(BillRepeat.month, 1, Day(2027, 5, 3), dueDay: 3),
+      );
+      final series = await seriesOf(item);
+      expect(
+        [
+          for (final bill in await loans.freeBills(since: april, today: today))
+            (bill.name, bill.itemId),
+        ],
+        [('Car loan', null)],
+      );
+      final loan = await add(series: series);
+      expect((await view(loan)).bill!.itemId, null);
+      expect((await view(loan)).nextPayment(today), Day(2027, 5, 3));
+      // Nothing is due in April, so that is no reason to end it later.
+      await loans.close(loan, period: april);
+      expect(
+        (await ledger.seriesOf((await ledger.fixedItem(item))!)).lastDay,
+        april.start.addDays(-1),
+      );
+    });
+
+    test('may change once the loan is paid off', () async {
+      final item = await bill();
+      final loan = await add(series: await seriesOf(item));
+      await loans.close(loan, period: april);
+      await repeat(item, every(BillRepeat.month, 3));
+      await loans.reopen(loan);
+      expect((await view(loan)).bill, null);
+    });
+  });
+
+  test('an EMI that is kept as spending is no part of the loan', () async {
+    final item = await bill();
+    final loan = await add(series: await seriesOf(item));
+    await ledger.markPaid(item);
+    expect(await owed(loan), 29600000);
+    await ledger.moveFixedToSpending((await ledger.fixedItem(item))!, today);
+    expect(await owed(loan), 30000000);
+    expect((await month()).left, 5300000);
+  });
+
+  test('an extra payment never becomes a bill', () async {
+    final loan = await add();
+    final id = await extra(loan, 1000000);
+    expect(
+      await ledger.moveSpendingToFixed(
+        id,
+        name: 'Car loan',
+        dueDay: 12,
+        calendar: calendar,
+      ),
+      null,
+    );
+    expect(await owed(loan), 29000000);
+  });
+
+  test('an EMI that is in the balance is paid in a new bill', () async {
+    Future<FixedItemRow> made(int dueDay, {Day? asOf}) async {
+      final loan = await add(
+        asOf: asOf,
+        newBill: (period: april, calendar: calendar, dueDay: dueDay),
+      );
+      expect(await owed(loan), 30000000);
+      final id = (await view(loan)).bill!.itemId!;
+      return (await ledger.fixedItem(id))!;
+    }
+
+    final paid = await made(5);
+    expect(paid.status, FixedStatus.paid);
+    expect(
+      Day.of(DateTime.fromMillisecondsSinceEpoch(paid.paidAt!)),
+      Day(2027, 4, 5),
+    );
+    expect((await made(12)).status, FixedStatus.paid);
+    expect((await made(13)).status, FixedStatus.open);
+    // Its balance is from before, so this one still lowers it.
+    expect((await made(5, asOf: Day(2027, 4, 4))).status, FixedStatus.open);
+    final summary = await month();
+    expect((summary.fixedPaid, summary.fixedOpen), (1400000, 1400000));
   });
 
   group('a loan that is paid off', () {
@@ -376,12 +584,14 @@ void main() {
           DateTime(day.year, day.month, day.day, 12).millisecondsSinceEpoch;
       await ledger.markPaid(item, paidAt: at(Day(2027, 4, 5)));
       await copyToMay();
+      final next = (await ledger.month(may, calendar)).fixed.single;
       await loans.close(first, period: april);
       await (db.update(db.loans)..where((l) => l.id.equals(first))).write(
         LoansCompanion(closedAt: Value(at(today))),
       );
       final second = await add(series: series);
-      final next = (await ledger.month(may, calendar)).fixed.single;
+      // The bill goes on after all.
+      await ledger.restoreFixed(next.id);
       await ledger.markPaid(next.id, paidAt: at(Day(2027, 5, 5)));
       expect((await view(first)).steps, hasLength(1));
       expect((await view(first)).balance, 29600000);
@@ -407,6 +617,34 @@ void main() {
       await loans.undoClose(closed);
       expect((await view(loan)).isClosed, isFalse);
       expect((await ledger.copySources(april)).single.lastDay, null);
+    });
+
+    test('takes EMIs away that a later month has already', () async {
+      for (final dueDay in [15, null]) {
+        final series = await seriesOf(await bill(dueDay: dueDay));
+        final loan = await add(series: series);
+        await copyToMay();
+        Future<List<String>> inMonth(Period period) async => [
+          for (final item in (await ledger.month(period, calendar)).fixed)
+            if (item.seriesId == series) item.seriesId,
+        ];
+        expect(await inMonth(may), hasLength(1));
+        final left = (await month(may)).left;
+        final closed = await loans.close(loan, period: april);
+        expect(await inMonth(may), isEmpty);
+        expect((await month(may)).left, left + 700000);
+        // That of this month is only over once it is paid.
+        expect(await inMonth(april), hasLength(1));
+        await loans.undoClose(closed);
+        expect(await inMonth(may), hasLength(1));
+        // The same when only the end of the bill is set.
+        final end = await ledger.setBillEnd(series, april.lastDay);
+        expect(await inMonth(may), isEmpty);
+        await ledger.undoEndBill(end);
+        expect(await inMonth(may), hasLength(1));
+        expect((await view(loan)).bill!.lastDay, null);
+        await loans.close(loan, period: april);
+      }
     });
 
     test('ends the bill before a month that has none of it yet', () async {

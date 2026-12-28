@@ -19,6 +19,9 @@ You should get an answer within a week. Only the latest version gets fixes.
   have growing waits. Locking closes the database. It controls who gets in and is
   separate from the encryption.
 - **App switcher:** amounts are hidden there.
+- **Adding from outside the app:** the widget, the app icon and the quick settings
+  go through a part of the app that no other app can start, and the PIN still comes
+  first. Links to pages hold only IDs, never names or amounts.
 - **Backup files and Google backup:** encrypted on the phone with
   XChaCha20-Poly1305. See [docs/cloud.md](docs/cloud.md) for what whoever runs
   the cloud can see.
@@ -36,7 +39,13 @@ You should get an answer within a week. Only the latest version gets fixes.
 - A phone that is rooted, jailbroken or infected.
 - Someone who knows your PIN, or the passcode of the phone. The passcode can
   reset a forgotten PIN.
-- CSV files, which are not encrypted.
+- CSV files and the PDF of a year, which are not encrypted. The app warns before
+  it makes one, and makes no PDF while amounts are hidden.
+- Amounts on the home screen widget, if you turn them on. They are kept in a small
+  file outside the encrypted database, which only Spendlight can read, and anybody
+  who sees the home screen sees them.
+- Reminders with names or amounts, if you choose those. They are kept the same way.
+- Text that you copy, such as a message about what somebody owes you.
 - A weak or forgotten backup password. Nobody can recover one.
 - Whoever has the release key and this project's account on GitHub could publish
   a harmful update. With the account alone, installed apps would refuse it.

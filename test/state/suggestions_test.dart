@@ -278,6 +278,35 @@ void main() {
       expect(data.summary(testToday).left, left);
     });
 
+    test('school fees every three months become such a bill', () async {
+      await salary();
+      final days = [Day(2026, 10, 7), Day(2027, 1, 8), Day(2027, 4, 9)];
+      for (final day in days) {
+        await spend('School fees', 1200000, day);
+      }
+      await nothingElse();
+      final card = await show(monthCardProvider);
+      final fees = (card() as MonthlyCard).expense;
+      expect((fees.every, fees.dueDay), (3, 8));
+      final left = (await store.month(april, calendar)).summary(testToday).left;
+
+      final undo = await actions().makeFixed(fees);
+      await settle();
+      final data = await store.month(april, calendar);
+      final bill = data.fixed.single;
+      expect((bill.name, bill.dueDate), ('School fees', Day(2027, 4, 8)));
+      expect(data.summary(testToday).left, left);
+      final seldom = (await store.billsWithRhythm()).single;
+      expect(seldom.nextFrom(testToday), Day(2027, 7, 8));
+      expect((await store.month(calendar.after(april), calendar)).fixed, []);
+
+      await undo!();
+      // Not even kept for July.
+      expect(await store.billsWithRhythm(), isEmpty);
+      expect((await store.month(april, calendar)).entries, isNotEmpty);
+      expect((await store.month(april, calendar)).fixed, isEmpty);
+    });
+
     test('nothing takes the place of a card that was just answered', () async {
       await salary();
       await threeTimes('Gym', 120000);

@@ -439,7 +439,7 @@ abstract class Texts {
   /// No description provided for @fixedNone.
   ///
   /// In en, this message translates to:
-  /// **'Rent, bills and loans you pay every month.'**
+  /// **'Rent, EMIs, fees and other bills that come again.'**
   String get fixedNone;
 
   /// No description provided for @fixedAllPaid.
@@ -874,6 +874,12 @@ abstract class Texts {
   /// **'Edit expense'**
   String get editExpense;
 
+  /// No description provided for @saveAsPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to save, as planned for {cost}'**
+  String saveAsPlanned(String cost);
+
   /// No description provided for @chooseCategory.
   ///
   /// In en, this message translates to:
@@ -903,6 +909,18 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Keep the {amount} in your spending, or remove the payment too?'**
   String deletePaidBody(String amount);
+
+  /// No description provided for @deletePaidChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'You paid the {amount} after a balance check, so it cannot be kept as spending. Remove the payment too?'**
+  String deletePaidChecked(String amount);
+
+  /// No description provided for @deletePaidLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Either way it no longer counts for your loan, so more is owed there again.'**
+  String get deletePaidLoan;
 
   /// No description provided for @keepAsSpending.
   ///
@@ -1828,11 +1846,11 @@ abstract class Texts {
   /// **'First borrowed'**
   String get loanOriginal;
 
-  /// No description provided for @loanOriginalHint.
+  /// No description provided for @notNeeded.
   ///
   /// In en, this message translates to:
   /// **'Not needed'**
-  String get loanOriginalHint;
+  String get notNeeded;
 
   /// No description provided for @loanBill.
   ///
@@ -1863,6 +1881,18 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'To make a new bill for it, set up {month} first.'**
   String loanBillLater(String month);
+
+  /// No description provided for @loanBillMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which bill pays it.'**
+  String get loanBillMissing;
+
+  /// No description provided for @loanBillTwin.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have the bill {name}. If it pays this loan, choose it above, or the EMI counts twice.'**
+  String loanBillTwin(String name);
 
   /// No description provided for @loanBillTaken.
   ///
@@ -1917,6 +1947,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'See when this loan ends'**
   String get loanForBill;
+
+  /// No description provided for @billPaysLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill pays a loan, so it comes every month.'**
+  String get billPaysLoan;
 
   /// No description provided for @noLastPayment.
   ///
@@ -2968,6 +3004,24 @@ abstract class Texts {
   /// **'On this phone now'**
   String get restoreHere;
 
+  /// No description provided for @restoreLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 loan} other{{count} loans}}'**
+  String restoreLoans(int count);
+
+  /// No description provided for @restorePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person in Lent and borrowed} other{{count} people in Lent and borrowed}}'**
+  String restorePeople(int count);
+
+  /// No description provided for @restoreEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event} other{{count} events}}'**
+  String restoreEvents(int count);
+
   /// No description provided for @restoreReplaces.
   ///
   /// In en, this message translates to:
@@ -3013,7 +3067,7 @@ abstract class Texts {
   /// No description provided for @csvBody.
   ///
   /// In en, this message translates to:
-  /// **'For use in other programs. It holds your months, bills, entries, goals, loans, occasions, and money lent or borrowed, but not limits, themes or categories you have not used.'**
+  /// **'For use in other programs. It holds your months, bills, entries, goals, loans, events, and money lent or borrowed, but not limits, themes or categories you have not used.'**
   String get csvBody;
 
   /// No description provided for @csvExport.
@@ -3321,6 +3375,24 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Money was missing when you checked. If this was part of it, it is already counted.'**
   String get spentWhenBody;
+
+  /// No description provided for @gaveWhenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you give this money before your balance check?'**
+  String get gaveWhenTitle;
+
+  /// No description provided for @cameWhenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did this money come before your balance check?'**
+  String get cameWhenTitle;
+
+  /// No description provided for @cameWhenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You had more than expected when you checked. If this was part of it, it is already counted.'**
+  String get cameWhenBody;
 
   /// No description provided for @spentBefore.
   ///
@@ -3733,8 +3805,14 @@ abstract class Texts {
   /// No description provided for @occasionBudget.
   ///
   /// In en, this message translates to:
-  /// **'Budget, if you have one'**
+  /// **'Budget'**
   String get occasionBudget;
+
+  /// No description provided for @occasionBudgetHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'While amounts are hidden, the budget of last time does not come along.'**
+  String get occasionBudgetHidden;
 
   /// No description provided for @occasionStart.
   ///
@@ -4377,6 +4455,18 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'{amount} is still in the goal {name}. You decide on its page what happens with it.'**
   String occasionGoalLeft(String amount, String name);
+
+  /// No description provided for @occasionOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Is {name} over?'**
+  String occasionOver(String name);
+
+  /// No description provided for @occasionOverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish it to see what it cost in the end.'**
+  String get occasionOverBody;
 
   /// No description provided for @occasionFinish.
   ///
@@ -5269,7 +5359,7 @@ abstract class Texts {
   /// No description provided for @debtNameTaken.
   ///
   /// In en, this message translates to:
-  /// **'Somebody in your list has this name already'**
+  /// **'Somebody else has this name already'**
   String get debtNameTaken;
 
   /// No description provided for @debtNameHelper.
@@ -5281,7 +5371,7 @@ abstract class Texts {
   /// No description provided for @debtNote.
   ///
   /// In en, this message translates to:
-  /// **'What for? (optional)'**
+  /// **'What for?'**
   String get debtNote;
 
   /// No description provided for @debtWhat.
@@ -6499,7 +6589,7 @@ abstract class Texts {
   /// No description provided for @activityEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Expenses, paid bills and money for goals from all months appear here.'**
+  /// **'Expenses, paid bills, money for goals, and money lent or borrowed appear here, from all months.'**
   String get activityEmptyBody;
 
   /// No description provided for @billPaid.
@@ -6553,7 +6643,7 @@ abstract class Texts {
   /// No description provided for @tabsBillsHint.
   ///
   /// In en, this message translates to:
-  /// **'What you pay every month'**
+  /// **'Rent, EMIs and other bills that come again'**
   String get tabsBillsHint;
 
   /// No description provided for @tabsRemove.
@@ -7735,7 +7825,7 @@ abstract class Texts {
   /// No description provided for @languageIntro.
   ///
   /// In en, this message translates to:
-  /// **'The app speaks the language you choose, also on the lock screen and in reminders. What you typed yourself stays as it is.'**
+  /// **'The app speaks the language you choose, also on the lock screen, in reminders and on the home screen. What you typed yourself stays as it is.'**
   String get languageIntro;
 
   /// No description provided for @languageIsNew.
@@ -8035,7 +8125,7 @@ abstract class Texts {
   /// No description provided for @suggestMonthly.
   ///
   /// In en, this message translates to:
-  /// **'Monthly expenses'**
+  /// **'Expenses that come again'**
   String get suggestMonthly;
 
   /// No description provided for @suggestAmounts.
@@ -8408,6 +8498,18 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Because you added this 3 months in a row.'**
   String get monthlyReason;
+
+  /// No description provided for @seldom.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, about {amount} every {count} months. Make it a bill?'**
+  String seldom(String name, String amount, int count);
+
+  /// No description provided for @seldomReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Because you added this every {count} months, 3 times in a row.'**
+  String seldomReason(int count);
 
   /// No description provided for @monthlyYes.
   ///

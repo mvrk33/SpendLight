@@ -356,7 +356,8 @@ String _details(
 }) {
   final texts = Texts.of(context);
   final state = switch (item.status) {
-    FixedStatus.skipped => texts.skipped,
+    // One of a weekly bill has its date beside it.
+    FixedStatus.skipped => hasDate ? texts.skipped : texts.statusSkipped,
     FixedStatus.paid when item.actual != null && item.actual != item.planned =>
       texts.paidPlanned(format(item.planned)),
     FixedStatus.paid => texts.paid,

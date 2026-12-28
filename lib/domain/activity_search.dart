@@ -4,6 +4,7 @@ library;
 
 import 'calendar.dart';
 import 'indian_letters.dart';
+import 'models.dart';
 import 'spending_history.dart';
 
 /// One word that was typed, with everything it may mean. "2026" is a year and
@@ -15,9 +16,13 @@ final class SearchWord {
     this.months = const {},
     this.year,
     this.amount,
+    this.kinds = const {},
   });
 
   final String text;
+
+  /// What happened, such as that something was lent.
+  final Set<LogKind> kinds;
   final Set<String> categoryIds;
 
   /// 1 to 12.
@@ -107,7 +112,7 @@ final _currencyMarks = RegExp(
 final _year = RegExp(r'^\d{4}$');
 final _threeLetters = RegExp(r'^\p{L}{3}(?!\p{M})', unicode: true);
 
-/// [categories] holds the shown names by ID and [months] the twelve shown
+/// [categories] holds the shown names by ID, [kinds] those of what happened, and [months] the twelve shown
 /// names, because both are translated. Twelve more of another language may
 /// follow. [over] and [under] are the words for them, which stand before an
 /// amount, or after it as in Hindi: "500 से ज़्यादा". [amountOf] reads an amount
@@ -120,6 +125,7 @@ ActivitySearch parseSearch(
   required Set<String> over,
   required Set<String> under,
   required int? Function(String text)? amountOf,
+  Map<LogKind, String> kinds = const {},
 }) {
   int? amount(String word) {
     final read = amountOf?.call(word.replaceAll(_currencyMarks, ''));
@@ -212,6 +218,10 @@ ActivitySearch parseSearch(
         text: word,
         categoryIds: {
           for (final MapEntry(:key, :value) in categories.entries)
+            if (startsWord.hasMatch(_plain(value))) key,
+        },
+        kinds: {
+          for (final MapEntry(:key, :value) in kinds.entries)
             if (startsWord.hasMatch(_plain(value))) key,
         },
         months: {

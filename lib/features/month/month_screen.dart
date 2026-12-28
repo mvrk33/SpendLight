@@ -276,20 +276,24 @@ class _MonthBody extends ConsumerWidget {
       hasBills: hasBills,
     );
 
-    // What needs a decision cannot be hidden.
+    // What needs a decision cannot be hidden. About money there is one at a
+    // time: what the month before left is part of what one has now, and both can
+    // change whether anything is missing.
+    final carry = data.needsSetup ? null : data.undecidedCarry(today);
+    final offersCheck = data.offersCheck(
+      today,
+      declinedOn: ref.watch(checkDeclinedProvider).value,
+    );
+    final canCover = !data.needsSetup && isNow && _canCover(ref, summary);
     final decisions = [
       if (ref.watch(cloudProvider).value?.needsUser ?? false)
         const BackupDecision(),
-      if (data.offersCheck(
-        today,
-        declinedOn: ref.watch(checkDeclinedProvider).value,
-      ))
-        CheckDecision(today: today),
-      if (!data.needsSetup) ...[
-        if (data.undecidedCarry(today) case final left?)
-          CarryDecision(data: data, left: left, format: format),
-        if (isNow && _canCover(ref, summary)) const CoverDecision(),
-      ],
+      if (carry != null)
+        CarryDecision(data: data, left: carry, format: format)
+      else if (offersCheck)
+        CheckDecision(today: today)
+      else if (canCover)
+        const CoverDecision(),
       ?update,
     ];
 

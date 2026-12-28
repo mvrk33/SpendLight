@@ -53,6 +53,16 @@ class _MoveSheetState extends ConsumerState<MoveSheet> with SavesOnce {
   DebtMoveRow? _move;
   PersonRow? _person;
   var _countsInMonth = true;
+
+  /// Whether it can be from before. Money that comes back touches the month
+  /// whenever it was lent, so it is only asked about what began something, and
+  /// about what was saved like that.
+  bool get _canBeOld =>
+      _kind == DebtMoveKind.lent ||
+      _kind == DebtMoveKind.borrowed ||
+      !(_move?.countsInMonth ?? true);
+
+  bool get _counts => _countsInMonth || !_canBeOld;
   var _isReady = false;
 
   /// While a tap on Save is being dealt with, which can take a question.
@@ -121,14 +131,13 @@ class _MoveSheetState extends ConsumerState<MoveSheet> with SavesOnce {
 
   Future<void> _askAndSave() async {
     int? recordedAt;
-    // Money that came in is never what was missing.
-    if (_move == null && _countsInMonth && !isIncoming(_kind)) {
+    if (_move == null && _counts) {
       final calendar = await ref.read(settingsStoreProvider).calendar();
       final month = await ref
           .read(ledgerStoreProvider)
           .month(calendar.containing(_day), calendar);
       if (!mounted) return;
-      final when = await whenSpent(context, month, _day);
+      final when = await whenMoved(context, month, _day, _kind);
       if (!when.go || !mounted) return;
       recordedAt = when.at;
     }
@@ -152,19 +161,20 @@ class _MoveSheetState extends ConsumerState<MoveSheet> with SavesOnce {
         day: _day,
         calendar: calendar,
         note: note,
-        countsInMonth: _countsInMonth,
+        countsInMonth: _counts,
       );
     }
     final name = _person?.name ?? tidyName(_name.text);
     await settings.setCurrency(format.currency);
     final id = await store.add(
       name: name,
+      personId: _person?.id,
       kind: _kind,
       amount: amount,
       day: _day,
       calendar: calendar,
       note: note,
-      countsInMonth: _countsInMonth,
+      countsInMonth: _counts,
       recordedAt: recordedAt,
     );
     HapticFeedback.lightImpact();
@@ -262,18 +272,22 @@ class _MoveSheetState extends ConsumerState<MoveSheet> with SavesOnce {
             autocorrect: false,
             enableIMEPersonalizedLearning: false,
             inputFormatters: [LengthLimitingTextInputFormatter(200)],
-            decoration: InputDecoration(labelText: texts.debtNote),
+            decoration: InputDecoration(
+              labelText: texts.debtNote,
+              helperText: texts.notNeeded,
+            ),
           ),
-          SwitchRow(
-            title: texts.debtBefore,
-            details: texts.debtBeforeHint,
-            isOn: !_countsInMonth,
-            onChanged: (isOn) => setState(() => _countsInMonth = !isOn),
-          ),
+          if (_canBeOld)
+            SwitchRow(
+              title: texts.debtBefore,
+              details: texts.debtBeforeHint,
+              isOn: !_countsInMonth,
+              onChanged: (isOn) => setState(() => _countsInMonth = !isOn),
+            ),
           _Meaning(
             kind: _kind,
             amount: format.parse(_amount.text) ?? 0,
-            countsInMonth: _countsInMonth,
+            countsInMonth: _counts,
             goesTo: period == null || period == ref.watch(currentPeriodProvider)
                 ? null
                 : texts.goesToMonth(monthName(context, period)),
@@ -297,10 +311,15 @@ class _MoveSheetState extends ConsumerState<MoveSheet> with SavesOnce {
 
   /// What is open without the one that is typed or changed here.
   int _balanceBefore(List<PersonView> people) {
-    final key = nameKey(_person?.name ?? _name.text);
+    final id = _person?.id;
+    final key = nameKey(_name.text);
     final now =
         people
-            .where((p) => nameKey(p.person.name) == key)
+            .where(
+              (p) => id == null
+                  ? nameKey(p.person.name) == key
+                  : p.person.id == id,
+            )
             .firstOrNull
             ?.balance ??
         0;

@@ -163,6 +163,14 @@ class RemindersTest {
     }
 
     @Test
+    fun whatWasHalfWrittenGoesAsWell() {
+        val half = File(file.path + ".tmp")
+        half.writeText(plan(item(11, 1, 2)))
+        reminders.clear()
+        assertFalse(half.exists())
+    }
+
+    @Test
     fun aFullPhoneDoesNotStopTheNextOnes() {
         reminders.replace(plan(item(11, 1, 5), item(12, 2, 5)))
         val inTheWay = File(file.path + ".tmp")

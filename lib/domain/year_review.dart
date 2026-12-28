@@ -3,6 +3,9 @@
 /// nothing is said where a comparison would not be fair.
 library;
 
+import 'dart:math';
+
+import 'bill_rhythm.dart';
 import 'calendar.dart';
 import 'insight_rules.dart';
 import 'models.dart';
@@ -62,6 +65,7 @@ final class YearMonth {
   int get bills => summary.fixed;
   int get spending => summary.spent;
   int get setAside => summary.goals;
+  int get lent => summary.lent;
   int get left => summary.left - _carried;
 
   /// Not all of its spending was logged, so it really cost more.
@@ -77,6 +81,7 @@ final class YearTotals {
     required this.bills,
     required this.spending,
     required this.setAside,
+    required this.lent,
     required this.left,
     required this.untracked,
     required this.paidFromGoals,
@@ -98,6 +103,7 @@ final class YearTotals {
       bills: sum((m) => m.bills),
       spending: sum((m) => m.spending),
       setAside: sum((m) => m.setAside),
+      lent: sum((m) => m.lent),
       left: sum((m) => m.left),
       untracked: sum((m) => m.summary.untracked),
       paidFromGoals: sum((m) => m.summary.paidFromGoals),
@@ -115,6 +121,10 @@ final class YearTotals {
 
   /// Less what was taken out of goals again, so it can be below zero.
   final int setAside;
+
+  /// Lent and given back, less what came back or was borrowed. Below zero when
+  /// that brought in more.
+  final int lent;
   final int left;
 
   /// The part of [spending] that balance checks found.
@@ -152,6 +162,8 @@ final class YearTotals {
 /// How much a category differs from the year before.
 typedef CategoryChange = ({String? id, int now, int before});
 
+typedef _Pair = ({YearMonth now, YearMonth before});
+
 /// The same months of two years beside each other: only those that are complete
 /// in both, and about as long.
 final class YearComparison {
@@ -163,23 +175,31 @@ final class YearComparison {
   });
 
   /// Null when there are too few such months.
-  static YearComparison? _of(List<YearMonth> now, List<YearMonth> before) {
+  ///
+  /// [yearly] holds the years in which each bill of once a year comes.
+  static YearComparison? _of(
+    List<YearMonth> now,
+    List<YearMonth> before, {
+    required Map<String, Set<int>> yearly,
+  }) {
     bool isWhole(YearMonth month) =>
         month.state == MonthState.full && month.period.secondLabel == null;
     final whole = {
       for (final month in before)
         if (isWhole(month)) month.period.label.month: month,
     };
-    final pairs = [
+    final all = [
       for (final month in now)
         if (isWhole(month))
           if (whole[month.period.label.month] case final same?
               when (month.period.length - same.period.length).abs() <=
                       _similar &&
-                  // Before the first bill was added, they were only missing.
-                  (month.bills == 0) == (same.bills == 0))
+                  // Before the first bill was added, they were only missing. One
+                  // that comes once a year says nothing about the others.
+                  month.month.hasUsualBills == same.month.hasUsualBills)
             (now: month, before: same),
     ];
+    final pairs = _withoutMoved(all, yearly);
     if (pairs.length < _least) return null;
     final nowTotals = YearTotals._of([for (final pair in pairs) pair.now]);
     final beforeTotals = YearTotals._of([
@@ -214,6 +234,33 @@ final class YearComparison {
     );
   }
 
+  /// Leaves out the months with a yearly bill that came in both years, but in
+  /// one of them in a month that is not compared. Paid in March last year and in
+  /// May this year, it would make the first three months look cheaper now.
+  static List<_Pair> _withoutMoved(
+    List<_Pair> all,
+    Map<String, Set<int>> yearly,
+  ) {
+    var pairs = all;
+    for (var count = -1; count != pairs.length;) {
+      count = pairs.length;
+      for (final MapEntry(key: id, value: years) in yearly.entries) {
+        bool isIn(YearMonth month) => month.month.yearlyBills.contains(id);
+        final year = pairs.firstOrNull?.now.period.label.year;
+        if (year == null || !years.containsAll([year, year - 1])) continue;
+        if (pairs.where((p) => isIn(p.now)).length ==
+            pairs.where((p) => isIn(p.before)).length) {
+          continue;
+        }
+        pairs = [
+          for (final pair in pairs)
+            if (isIn(pair.now) == isIn(pair.before)) pair,
+        ];
+      }
+    }
+    return pairs;
+  }
+
   /// One or two months say nothing about a year.
   static const _least = 3;
 
@@ -244,15 +291,33 @@ final class BillPrice {
     required this.period,
     required this.amount,
     required this.planned,
+    required this.day,
+    this.rhythm = const BillRhythm.monthly(null),
   });
 
   final String seriesId;
   final String name;
   final Period period;
 
+  /// When it was due, or the first day of [period] without such a day.
+  final Day day;
+
+  /// How often the bill comes now.
+  final BillRhythm rhythm;
+
   /// The whole price, also what a goal paid of it.
   final int amount;
   final int planned;
+
+  /// Whether so little time was between [other] and this one that the bill came
+  /// more often then. Its price for a week is no price for a month.
+  bool isTooSoonAfter(BillPrice other) =>
+      max(
+            day.daysSince(other.day),
+            period.start.daysSince(other.period.start),
+          ) *
+          4 <
+      rhythm.daysApart * 3;
 }
 
 /// A bill with a fixed price that is higher than when the year began.
@@ -279,7 +344,8 @@ final class DearerBill {
 /// January is seen.
 ///
 /// Only bills with a price that stays the same. Electricity is higher in summer
-/// every year, and one odd payment is no new price.
+/// every year, and one odd payment is no new price. Only what comes once a year
+/// has a price that was paid once.
 List<DearerBill> dearerBills(List<BillPrice> paid, int year) {
   final bySeries = <String, List<BillPrice>>{};
   for (final price in paid) {
@@ -292,7 +358,12 @@ List<DearerBill> dearerBills(List<BillPrice> paid, int year) {
     });
 }
 
-DearerBill? _dearer(List<BillPrice> prices, int year) {
+DearerBill? _dearer(List<BillPrice> all, int year) {
+  var start = all.length - 1;
+  while (start > 0 && !all[start].isTooSoonAfter(all[start - 1])) {
+    start--;
+  }
+  final prices = all.sublist(start);
   // The same price time after time is one step.
   final steps = <List<BillPrice>>[];
   for (final price in prices) {
@@ -309,7 +380,8 @@ DearerBill? _dearer(List<BillPrice> prices, int year) {
   );
   final first = before < 0 ? 0 : before;
   // Paid once so far, it only counts when the plan says the same.
-  bool isKept(List<BillPrice> step) => step.length > 1;
+  bool isKept(List<BillPrice> step) =>
+      step.length > 1 || step.single.rhythm.isYearly;
   if (!steps.sublist(first, steps.length - 1).every(isKept) ||
       !isKept(last) && last.single.planned != last.single.amount) {
     return null;
@@ -406,6 +478,7 @@ final class YearReview {
     required List<InsightMonth> before,
     required Day today,
     required Day? firstLogged,
+    Map<String, Set<int>> yearlyBills = const {},
   }) {
     final counted = _counted(months, today, firstLogged);
     final countedBefore = _counted(before, today, firstLogged);
@@ -420,7 +493,11 @@ final class YearReview {
       isGoingOn: months.any((month) => month.period.contains(today)),
       hasInnerCarry: counted.any((month) => month._carried != 0),
       mostExpensive: _mostExpensive(counted),
-      comparison: YearComparison._of(counted, countedBefore),
+      comparison: YearComparison._of(
+        counted,
+        countedBefore,
+        yearly: yearlyBills,
+      ),
       hasYearBefore: countedBefore.isNotEmpty,
     );
   }

@@ -51,6 +51,7 @@ final yearProvider = StreamProvider.autoDispose.family<ShownYear, int?>((
         before: [for (final month in data.before) insightMonth(month, today)],
         today: today,
         firstLogged: data.firstLogged,
+        yearlyBills: data.yearlyBills,
       ),
       dearer: dearerBills(data.paidBills, data.year),
       goals: finishedGoals(data.goals, data.year),

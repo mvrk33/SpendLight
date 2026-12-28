@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../domain/bill_rhythm.dart';
 import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../domain/year_review.dart';
@@ -41,6 +42,7 @@ final class YearData {
     required this.firstLogged,
     required this.expenses,
     required this.paidBills,
+    required this.yearlyBills,
     required this.goals,
     required this.categories,
   });
@@ -66,6 +68,10 @@ final class YearData {
 
   /// In this year and the one before, oldest first.
   final List<BillPrice> paidBills;
+
+  /// The bills that come once a year, by their series, with the years in which
+  /// they came or will come next.
+  final Map<String, Set<int>> yearlyBills;
   final List<GoalPast> goals;
 
   /// Every category by ID, including archived ones.
@@ -88,11 +94,13 @@ class YearStore {
         _db.budgetMonths,
         _db.salaryRates,
         _db.fixedItems,
+        _db.fixedSeries,
         _db.entries,
         _db.categories,
         _db.balanceChecks,
         _db.goals,
         _db.goalMoves,
+        _db.debtMoves,
       ], () => load(year, calendar, today));
 
   /// To begin with it is the current year, but in its first month the one that
@@ -119,6 +127,11 @@ class YearStore {
         ? const <Period>[]
         : sameMonthsBefore(periods, calendar, oldest: oldest);
     final months = await _months(periods, calendar);
+    final monthsBefore = await _months(before, calendar);
+    final paidBills = await _paidBills(
+      from: monthsOfYear(year - 1, calendar).first,
+      to: periods.lastOrNull,
+    );
     return YearData(
       year: year,
       firstYear: oldest == null || oldest.start > now.start
@@ -126,17 +139,27 @@ class YearStore {
           : oldest.label.year,
       lastYear: current,
       months: months,
-      before: await _months(before, calendar),
+      before: monthsBefore,
       firstLogged: await _ledger.firstLogged(),
       // Of the same months as every other amount.
       expenses: await _largest([
         for (final month in months)
           if (!month.needsSetup) month.period,
       ]),
-      paidBills: await _paidBills(
-        from: monthsOfYear(year - 1, calendar).first,
-        to: periods.lastOrNull,
-      ),
+      paidBills: paidBills,
+      yearlyBills: {
+        for (final bill in await _ledger.billsWithRhythm())
+          if (bill.rhythm.isYearly)
+            bill.seriesId: {
+              for (final paid in paidBills)
+                if (paid.seriesId == bill.seriesId) paid.period.label.year,
+              for (final month in [...months, ...monthsBefore])
+                if (month.fixed.any((i) => i.seriesId == bill.seriesId))
+                  month.period.label.year,
+              if (bill.nextFrom(today) case final next?)
+                calendar.containing(next).label.year,
+            },
+      },
       goals: periods.isEmpty ? const [] : await _goals(),
       categories: {
         for (final category in await _db.select(_db.categories).get())
@@ -188,11 +211,16 @@ class YearStore {
     return _db
         .customSelect(
           'SELECT i.series_id, i.name, i.planned, '
-          'coalesce(i.actual, i.planned) AS amount, m.start_day, m.end_day '
+          'coalesce(i.actual, i.planned) AS amount, '
+          'coalesce(i.due_date, m.start_day) AS day, m.start_day, m.end_day, '
+          's.repeat, s.every '
           'FROM fixed_items i JOIN budget_months m ON m.id = i.month_id '
+          'JOIN fixed_series s ON s.id = i.series_id '
           "WHERE i.status = 'paid' AND i.deleted_at IS NULL "
+          // Only a payment has one. See `LedgerStore`.
+          'AND i.occurrence > 0 '
           'AND i.month_id BETWEEN ? AND ? '
-          'ORDER BY i.month_id, i.occurrence',
+          'ORDER BY i.month_id, i.due_date, i.occurrence',
           variables: [Variable(from.id), Variable(to.id)],
         )
         .map(
@@ -205,6 +233,12 @@ class YearStore {
             ),
             amount: row.read<int>('amount'),
             planned: row.read<int>('planned'),
+            day: Day.parse(row.read<String>('day')),
+            rhythm: BillRhythm(
+              BillRepeat.values.byName(row.read<String>('repeat')),
+              row.read<int>('every'),
+              null,
+            ),
           ),
         )
         .get();

@@ -238,6 +238,8 @@ class ActivityStore {
               "LIKE ${bound('%${_escaped(spelling)}%')} ESCAPE '\\'",
       if (word.categoryIds.isNotEmpty)
         'log.category_id IN (${word.categoryIds.map(bound).join(', ')})',
+      if (word.kinds.isNotEmpty)
+        'log.kind IN (${word.kinds.map((k) => bound(k.name)).join(', ')})',
       if (word.amount case final amount?) 'log.amount = ${bound(amount)}',
       if (daysOf(word) case final days when days.isNotEmpty)
         'log.day IN (${days.map((day) => bound('$day')).join(', ')})',

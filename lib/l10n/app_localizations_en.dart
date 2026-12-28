@@ -216,7 +216,7 @@ class TextsEn extends Texts {
   String get seeAll => 'See all';
 
   @override
-  String get fixedNone => 'Rent, bills and loans you pay every month.';
+  String get fixedNone => 'Rent, EMIs, fees and other bills that come again.';
 
   @override
   String get fixedAllPaid => 'Everything is paid.';
@@ -524,6 +524,11 @@ class TextsEn extends Texts {
   String get editExpense => 'Edit expense';
 
   @override
+  String saveAsPlanned(String cost) {
+    return 'Tap to save, as planned for $cost';
+  }
+
+  @override
   String get chooseCategory => 'Tap a category to save';
 
   @override
@@ -543,6 +548,15 @@ class TextsEn extends Texts {
   String deletePaidBody(String amount) {
     return 'Keep the $amount in your spending, or remove the payment too?';
   }
+
+  @override
+  String deletePaidChecked(String amount) {
+    return 'You paid the $amount after a balance check, so it cannot be kept as spending. Remove the payment too?';
+  }
+
+  @override
+  String get deletePaidLoan =>
+      'Either way it no longer counts for your loan, so more is owed there again.';
 
   @override
   String get keepAsSpending => 'Keep as spending';
@@ -1154,7 +1168,7 @@ class TextsEn extends Texts {
   String get loanOriginal => 'First borrowed';
 
   @override
-  String get loanOriginalHint => 'Not needed';
+  String get notNeeded => 'Not needed';
 
   @override
   String get loanBill => 'Bill for the EMI';
@@ -1172,6 +1186,14 @@ class TextsEn extends Texts {
   @override
   String loanBillLater(String month) {
     return 'To make a new bill for it, set up $month first.';
+  }
+
+  @override
+  String get loanBillMissing => 'Choose which bill pays it.';
+
+  @override
+  String loanBillTwin(String name) {
+    return 'You already have the bill $name. If it pays this loan, choose it above, or the EMI counts twice.';
   }
 
   @override
@@ -1213,6 +1235,9 @@ class TextsEn extends Texts {
 
   @override
   String get loanForBill => 'See when this loan ends';
+
+  @override
+  String get billPaysLoan => 'This bill pays a loan, so it comes every month.';
 
   @override
   String get noLastPayment => 'No end date';
@@ -1817,6 +1842,39 @@ class TextsEn extends Texts {
   String get restoreHere => 'On this phone now';
 
   @override
+  String restoreLoans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loans',
+      one: '1 loan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restorePeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people in Lent and borrowed',
+      one: '1 person in Lent and borrowed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restoreEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '1 event',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get restoreReplaces =>
       'Restoring replaces what is on this phone. You can undo it for 30 days.';
 
@@ -1841,7 +1899,7 @@ class TextsEn extends Texts {
 
   @override
   String get csvBody =>
-      'For use in other programs. It holds your months, bills, entries, goals, loans, occasions, and money lent or borrowed, but not limits, themes or categories you have not used.';
+      'For use in other programs. It holds your months, bills, entries, goals, loans, events, and money lent or borrowed, but not limits, themes or categories you have not used.';
 
   @override
   String get csvExport => 'Export as CSV';
@@ -2055,6 +2113,17 @@ class TextsEn extends Texts {
   @override
   String get spentWhenBody =>
       'Money was missing when you checked. If this was part of it, it is already counted.';
+
+  @override
+  String get gaveWhenTitle =>
+      'Did you give this money before your balance check?';
+
+  @override
+  String get cameWhenTitle => 'Did this money come before your balance check?';
+
+  @override
+  String get cameWhenBody =>
+      'You had more than expected when you checked. If this was part of it, it is already counted.';
 
   @override
   String get spentBefore => 'Yes, before';
@@ -2306,7 +2375,11 @@ class TextsEn extends Texts {
   String get occasionWhat => 'What is it?';
 
   @override
-  String get occasionBudget => 'Budget, if you have one';
+  String get occasionBudget => 'Budget';
+
+  @override
+  String get occasionBudgetHidden =>
+      'While amounts are hidden, the budget of last time does not come along.';
 
   @override
   String get occasionStart => 'First day';
@@ -2729,6 +2802,14 @@ class TextsEn extends Texts {
   String occasionGoalLeft(String amount, String name) {
     return '$amount is still in the goal $name. You decide on its page what happens with it.';
   }
+
+  @override
+  String occasionOver(String name) {
+    return 'Is $name over?';
+  }
+
+  @override
+  String get occasionOverBody => 'Finish it to see what it cost in the end.';
 
   @override
   String get occasionFinish => 'Finish this event';
@@ -3308,13 +3389,13 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get debtNameTaken => 'Somebody in your list has this name already';
+  String get debtNameTaken => 'Somebody else has this name already';
 
   @override
   String get debtNameHelper => 'Just type it. Your contacts are never read.';
 
   @override
-  String get debtNote => 'What for? (optional)';
+  String get debtNote => 'What for?';
 
   @override
   String get debtWhat => 'What happened';
@@ -4146,7 +4227,7 @@ class TextsEn extends Texts {
 
   @override
   String get activityEmptyBody =>
-      'Expenses, paid bills and money for goals from all months appear here.';
+      'Expenses, paid bills, money for goals, and money lent or borrowed appear here, from all months.';
 
   @override
   String get billPaid => 'Paid bill';
@@ -4179,7 +4260,7 @@ class TextsEn extends Texts {
   String get tabsMonthHint => 'Always comes first';
 
   @override
-  String get tabsBillsHint => 'What you pay every month';
+  String get tabsBillsHint => 'Rent, EMIs and other bills that come again';
 
   @override
   String tabsRemove(String name) {
@@ -4866,7 +4947,7 @@ class TextsEn extends Texts {
 
   @override
   String get languageIntro =>
-      'The app speaks the language you choose, also on the lock screen and in reminders. What you typed yourself stays as it is.';
+      'The app speaks the language you choose, also on the lock screen, in reminders and on the home screen. What you typed yourself stays as it is.';
 
   @override
   String get languageIsNew =>
@@ -5025,7 +5106,7 @@ class TextsEn extends Texts {
   String get suggestRange => 'How the month may end';
 
   @override
-  String get suggestMonthly => 'Monthly expenses';
+  String get suggestMonthly => 'Expenses that come again';
 
   @override
   String get suggestAmounts => 'Bill amounts';
@@ -5323,6 +5404,16 @@ class TextsEn extends Texts {
 
   @override
   String get monthlyReason => 'Because you added this 3 months in a row.';
+
+  @override
+  String seldom(String name, String amount, int count) {
+    return '$name, about $amount every $count months. Make it a bill?';
+  }
+
+  @override
+  String seldomReason(int count) {
+    return 'Because you added this every $count months, 3 times in a row.';
+  }
 
   @override
   String get monthlyYes => 'Make it a bill';

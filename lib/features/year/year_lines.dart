@@ -221,6 +221,8 @@ class YearSum extends StatelessWidget {
             format(-totals.setAside),
             part: BeamPart.goals,
           ),
+        if (totals.lent != 0)
+          _SumLine(texts.lineLent, format(-totals.lent), part: BeamPart.lent),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: ColoredBox(

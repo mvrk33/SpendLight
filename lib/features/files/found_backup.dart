@@ -69,11 +69,7 @@ class _FoundBackupState extends ConsumerState<FoundBackup> {
       _failed = false;
     });
     try {
-      await restore(
-        container,
-        widget.found,
-        before: hasData ? widget.here : null,
-      );
+      await restore(container, widget.found, hasData: hasData);
     } on Object {
       if (mounted) {
         setState(() {
@@ -96,6 +92,21 @@ class _FoundBackupState extends ConsumerState<FoundBackup> {
       hasData ? navigator.pop() : navigator.popUntil((route) => route.isFirst);
     }
     needsSetup.done();
+  }
+
+  /// What only one of the two may have, so that nobody loses it unawares. A kind
+  /// that neither has is not named.
+  String? _more(Texts texts, Snapshot it) {
+    final both = [widget.found, if (_hasData) widget.here];
+    final parts = [
+      for (final (count, name) in [
+        ((Snapshot s) => s.loans, texts.restoreLoans),
+        ((Snapshot s) => s.people, texts.restorePeople),
+        ((Snapshot s) => s.occasions, texts.restoreEvents),
+      ])
+        if (both.any((s) => count(s) > 0)) name(count(it)),
+    ];
+    return parts.isEmpty ? null : parts.join(', ');
   }
 
   @override
@@ -124,6 +135,7 @@ class _FoundBackupState extends ConsumerState<FoundBackup> {
             _Holding(
               label: texts.restoreFound,
               title: texts.restoreHereSummary(found.months, found.entries),
+              more: _more(texts, found),
               text: texts.restoreSaved(
                 momentName(
                   context,
@@ -156,6 +168,7 @@ class _FoundBackupState extends ConsumerState<FoundBackup> {
                   _Holding(
                     label: texts.restoreHere,
                     title: texts.restoreHereSummary(here.months, here.entries),
+                    more: _more(texts, here),
                   ),
                   const SizedBox(height: 10),
                   GroupedList(
@@ -172,10 +185,16 @@ class _FoundBackupState extends ConsumerState<FoundBackup> {
 
 /// How much there is in one place.
 class _Holding extends StatelessWidget {
-  const _Holding({required this.label, required this.title, this.text});
+  const _Holding({
+    required this.label,
+    required this.title,
+    this.more,
+    this.text,
+  });
 
   final String label;
   final String title;
+  final String? more;
   final String? text;
 
   @override
@@ -193,6 +212,8 @@ class _Holding extends StatelessWidget {
               children: [
                 Text(label, style: styles.bodySoft),
                 Text(title, style: styles.section),
+                if (more case final more?)
+                  Balanced(child: Text(more, style: styles.body)),
                 if (text case final text?)
                   Balanced(child: Text(text, style: styles.body)),
               ],

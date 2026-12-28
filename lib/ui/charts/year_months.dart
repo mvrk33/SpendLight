@@ -22,6 +22,8 @@ List<(String, int)> yearMonthAmounts(Texts texts, YearMonth month) => [
   (texts.tabBills, month.bills),
   (texts.spending, month.spending),
   (texts.yearSetAside, month.setAside),
+  // Most people never have any.
+  if (month.lent != 0) (texts.lineLent, month.lent),
   (texts.yearLeft, month.left),
 ];
 
@@ -41,8 +43,8 @@ String yearMonthName(BuildContext context, YearMonth month, Day? firstLogged) {
   ].join(', ');
 }
 
-/// Bills, spending and what was set aside in each month of a year, on top of
-/// each other. The line across a month is the money that came in, so what is
+/// Bills, spending, what was set aside and what was lent in each month of a year,
+/// on top of each other. The line across a month is the money that came in, so what is
 /// free below it was left over.
 ///
 /// With large text it is a list. The columns are too narrow to be pressed.
@@ -131,6 +133,8 @@ class YearMonths extends StatelessWidget {
               key(const _SpentKey(), texts.spending),
               if (months.any((month) => month.setAside != 0))
                 key(ChartKey(palette.saving), texts.yearSetAside),
+              if (months.any((month) => month.lent != 0))
+                key(const ChartKey(LampColours.lentPart), texts.lineLent),
             ],
           ),
         ),
@@ -245,7 +249,7 @@ class _Column {
   factory _Column.of(YearMonth? month) => month == null
       ? const _Column([], 0, isOutlined: false)
       : _Column(
-          [month.bills, month.spending, month.setAside],
+          [month.bills, month.spending, month.setAside, month.lent],
           month.moneyIn,
           isOutlined: month.isPartial,
         );
@@ -338,7 +342,8 @@ class _YearPainter extends CustomPainter {
               ..color = switch (part) {
                 0 => palette.fixed,
                 1 => palette.link,
-                _ => palette.saving,
+                2 => palette.saving,
+                _ => LampColours.lentPart,
               }
               ..style = PaintingStyle.stroke
               ..strokeWidth = 1.5,
@@ -347,7 +352,8 @@ class _YearPainter extends CustomPainter {
           canvas.drawRRect(shape, switch (part) {
             0 => Paint()..color = palette.fixed,
             1 => _spent(box.topLeft),
-            _ => Paint()..color = palette.saving,
+            2 => Paint()..color = palette.saving,
+            _ => Paint()..color = LampColours.lentPart,
           });
         }
       }

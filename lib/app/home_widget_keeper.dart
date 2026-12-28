@@ -9,6 +9,7 @@ import '../data/home_widget/home_widget.dart';
 import '../domain/home_widget_plan.dart';
 import '../l10n/app_localizations.dart';
 import '../state/home_widget.dart';
+import '../state/language.dart';
 import '../state/providers.dart';
 
 /// Keeps the widget on the home screen the same as the month, and opens the page
@@ -36,6 +37,9 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
 
   /// What the phone was told last, to leave it alone when nothing changed.
   Object? _told;
+
+  /// The words it was told last.
+  Object? _spoken;
 
   /// Waits until the app is unlocked.
   var _isAsked = false;
@@ -142,6 +146,21 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
     }
   }
 
+  /// Also while the app is locked: they say nothing about anybody's money.
+  Future<void> _speak() async {
+    final texts = Texts.of(context);
+    final words = (add: texts.add, hidden: texts.homeWidgetHidden);
+    if (words == _spoken) return;
+    _spoken = words;
+    try {
+      await ref
+          .read(homeWidgetProvider)
+          ?.speak(add: words.add, hidden: words.hidden);
+    } on Object {
+      // Tried again when the app starts. Until then they stay as they are.
+    }
+  }
+
   Future<void> _takeBack(HomeWidget phone) async {
     try {
       await phone.clear();
@@ -162,6 +181,14 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
       });
     }
     ref.watch(moneyFormatProvider);
+    // Another language changes every word.
+    Texts.of(context);
+    // Or English would be told for a moment before the chosen one is known.
+    if (ref.watch(chosenLanguageProvider).hasValue) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _speak();
+      });
+    }
     final plan = ref.watch(homeWidgetPlanProvider);
     if (plan != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

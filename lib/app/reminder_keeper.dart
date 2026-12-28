@@ -38,11 +38,13 @@ class _ReminderKeeperState extends ConsumerState<ReminderKeeper> {
     ref.read(reminderSchedulerProvider).onTap = _takeTap;
     // A tap that was not followed by unlocking the app is forgotten.
     _lifecycle = AppLifecycleListener(onHide: () => _tap = null);
+    widget.router.routerDelegate.addListener(_followSoon);
     _takeTap();
   }
 
   @override
   void dispose() {
+    widget.router.routerDelegate.removeListener(_followSoon);
     _lifecycle.dispose();
     super.dispose();
   }
@@ -58,7 +60,21 @@ class _ReminderKeeperState extends ConsumerState<ReminderKeeper> {
     }
   }
 
+  /// The first page has just been put there, in the middle of a frame.
+  void _followSoon() {
+    if (_tap == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _follow();
+    });
+  }
+
+  bool get _hasPage =>
+      widget.router.routerDelegate.currentConfiguration.matches.isNotEmpty;
+
   Future<void> _follow() async {
+    // Right after the start there is no page yet. Without one below it, the next
+    // one could never be closed.
+    if (!_hasPage) return;
     final tap = _tap;
     final isOpen =
         ref.read(openResultProvider).value is DatabaseOpened &&
@@ -78,8 +94,13 @@ class _ReminderKeeperState extends ConsumerState<ReminderKeeper> {
         );
     if (!mounted) return;
     widget.router.go('/month');
-    // The bills of a month that was not started are offered for copying.
-    unawaited(widget.router.push(data.needsSetup ? '/new-month' : '/bills'));
+    // Once the month is there to go back to.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // The bills of a month that was not started are offered for copying.
+      unawaited(widget.router.push(data.needsSetup ? '/new-month' : '/bills'));
+    });
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   Future<void> _tell(List<PlannedReminder> plan) async {

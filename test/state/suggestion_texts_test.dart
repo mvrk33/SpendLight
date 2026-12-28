@@ -82,7 +82,7 @@ void main() {
         'Expenses added twice',
         'What an expense leaves',
         'How the month may end',
-        'Monthly expenses',
+        'Expenses that come again',
         'Bill amounts',
         'Yearly costs',
       ],
@@ -231,7 +231,7 @@ void main() {
     ));
     expect(twice('Phone Bill').title, endsWith('Was that the Phone Bill?'));
 
-    CardWords gym(int dueDay) => cardWords(
+    CardWords gym(int dueDay, {int every = 1}) => cardWords(
       context,
       MonthlyCard(
         MonthlyExpense(
@@ -240,11 +240,18 @@ void main() {
           categoryId: 'builtin-health',
           amount: 120000,
           dueDay: dueDay,
+          every: every,
           latest: expense('Gym', 120000, Day(2027, 4, 5)),
         ),
       ),
       rupees,
     );
+    expect(gym(5, every: 3), (
+      title: 'Gym, about ₹1,200 every 3 months. Make it a bill?',
+      reason: 'Because you added this every 3 months, 3 times in a row.',
+      yes: 'Make it a bill',
+      done: 'Gym is now a bill. What is left stays the same.',
+    ));
     expect(gym(5), (
       title: 'Gym, about ₹1,200 around the 5th. Make it a bill?',
       reason: 'Because you added this 3 months in a row.',

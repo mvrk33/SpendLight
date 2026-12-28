@@ -38,3 +38,37 @@ class AppLanguage(private val context: Context) {
         const val NAME = "chosen"
     }
 }
+
+/**
+ * The words that Android shows for the app while it is not running: on the plus
+ * of the widget, in the menu of its icon and in the quick settings. The app hands
+ * them over in its own language. Until then they are English, as in widget.xml,
+ * and never follow the language of the phone.
+ */
+internal class AppWords(private val context: Context) {
+    private val file = context.getSharedPreferences("words", Context.MODE_PRIVATE)
+
+    val add: String get() = file.getString(ADD, null) ?: context.getString(R.string.add_expense)
+    val hidden: String
+        get() = file.getString(HIDDEN, null) ?: context.getString(R.string.widget_hidden)
+
+    fun write(add: String, hidden: String) {
+        if (add == this.add && hidden == this.hidden) return
+        if (!file.edit().putString(ADD, add).putString(HIDDEN, hidden).commit()) {
+            throw IllegalStateException("Could not store the words")
+        }
+        AddExpense.offerShortcut(context)
+        // The tile asks for its name each time it comes into sight.
+        HomeWidget(context).draw()
+    }
+
+    /** Back to English. */
+    fun clear() {
+        file.edit().clear().commit()
+    }
+
+    private companion object {
+        const val ADD = "add"
+        const val HIDDEN = "hidden"
+    }
+}

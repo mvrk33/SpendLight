@@ -81,7 +81,9 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
   late int _dueDay = _today.day;
   LoanView? _view;
   var _bills = const <LoanBill>[];
-  _BillChoice _bill = const _NewBill();
+
+  /// Null until somebody has chosen, when it could be one of several.
+  _BillChoice? _bill = const _NewBill();
 
   /// A bill that is added to a month before it is set up would stop the app from
   /// asking for all the others.
@@ -124,7 +126,7 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
         null => '',
       };
       if (!widget.isOnlyBalance) {
-        _balance.text = format.plain(view.figure < 0 ? 0 : view.figure);
+        _balance.text = format.plain(loan.balance);
         _asOf = loan.asOf;
       }
       _dueDay = view.dueDay;
@@ -140,7 +142,12 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
       ];
       final asked = bills.where((bill) => bill.seriesId == widget.billId);
       final chosen = asked.firstOrNull ?? loans.singleOrNull;
-      _bill = _canMakeBill ? const _NewBill() : const _NoBill();
+      // Making one more without a word would count its EMI twice.
+      _bill = loans.length > 1
+          ? null
+          : _canMakeBill
+          ? const _NewBill()
+          : const _NoBill();
       if (chosen != null) _choose(_ThisBill(chosen.seriesId));
     }
     setState(() => _isReady = true);
@@ -159,6 +166,25 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
       _bills.where((bill) => bill.seriesId == seriesId).firstOrNull,
     _ => null,
   };
+
+  /// A bill that is there already and looks like the new one that would be made.
+  LoanBill? _twin(MoneyFormat format) {
+    if (_bill is! _NewBill) return null;
+    String plain(String name) => name.trim().toLowerCase();
+    final name = plain(_name.text);
+    final payment = format.parse(_payment.text) ?? 0;
+    return _bills
+            .where((bill) => name.isNotEmpty && plain(bill.name) == name)
+            .firstOrNull ??
+        _bills
+            .where(
+              (bill) =>
+                  payment > 0 &&
+                  bill.planned == payment &&
+                  bill.categoryId == LoanStore.loanCategory,
+            )
+            .firstOrNull;
+  }
 
   /// What the bill already tells need not be typed again.
   void _choose(_BillChoice choice) {
@@ -338,6 +364,7 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
                 ..._billFields(context, format),
                 TextFormField(
                   controller: _name,
+                  onChanged: (_) => setState(() {}),
                   // Keyboards learn from what is typed.
                   enableIMEPersonalizedLearning: false,
                   textCapitalization: TextCapitalization.sentences,
@@ -371,7 +398,7 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
                   controller: _original,
                   format: format,
                   label: texts.loanOriginal,
-                  helper: texts.loanOriginalHint,
+                  helper: texts.notNeeded,
                   isOptional: true,
                   allowZero: false,
                 ),
@@ -394,28 +421,37 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
   List<Widget> _billFields(BuildContext context, MoneyFormat format) {
     final texts = Texts.of(context);
     return [
-      ChoiceField<_BillChoice>(
-        label: texts.loanBill,
-        helper: !_canMakeBill && _bill is _NoBill
-            ? texts.loanBillLater(shortMonthName(context, _period))
-            : _bill is _NoBill
-            ? texts.loanNoBillBody
-            : texts.loanBillHint,
-        chosen: _bill,
-        choices: [
-          for (final bill in _bills)
-            (
-              _ThisBill(bill.seriesId),
-              Text(
-                texts.goalWithAmount(bill.name, format(bill.planned)),
-                overflow: TextOverflow.ellipsis,
+      FormField<_BillChoice>(
+        validator: (_) => _bill == null ? texts.loanBillMissing : null,
+        builder: (field) => ChoiceField<_BillChoice?>(
+          label: texts.loanBill,
+          helper: !_canMakeBill && _bill is _NoBill
+              ? texts.loanBillLater(shortMonthName(context, _period))
+              : _bill is _NoBill
+              ? texts.loanNoBillBody
+              : texts.loanBillHint,
+          problem: _bill == null ? field.errorText : null,
+          chosen: _bill,
+          choices: [
+            for (final bill in _bills)
+              (
+                _ThisBill(bill.seriesId),
+                Text(
+                  texts.goalWithAmount(bill.name, format(bill.planned)),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
-          if (_canMakeBill) (const _NewBill(), Text(texts.loanBillNew)),
-          (const _NoBill(), Text(texts.loanBillNone)),
-        ],
-        onChanged: (choice) => setState(() => _choose(choice)),
+            if (_canMakeBill) (const _NewBill(), Text(texts.loanBillNew)),
+            (const _NoBill(), Text(texts.loanBillNone)),
+          ],
+          onChanged: (choice) => setState(() => _choose(choice!)),
+        ),
       ),
+      if (_twin(format) case final twin?)
+        GroupedList(
+          margin: EdgeInsets.zero,
+          children: [FactRow(AppIcon.info, texts.loanBillTwin(twin.name))],
+        ),
       if (_bill is _NewBill)
         ChoiceField<int>(
           label: texts.loanDueDay,

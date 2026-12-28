@@ -75,6 +75,17 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
   /// Erases everything on this phone, including the lock. Only after the user
   /// has confirmed it and shown who they are.
   Future<void> eraseEverything() async {
+    final erased = ref.read(erasedProvider.notifier);
+    erased.set(state.value);
+    try {
+      await _erase();
+    } on Object {
+      erased.set(null);
+      rethrow;
+    }
+  }
+
+  Future<void> _erase() async {
     final home = await ref.read(databaseHomeProvider.future);
     await _close?.call();
     // What reminders say is kept outside the database. Failing here must not
@@ -86,9 +97,6 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
     try {
       await ref.read(homeWidgetProvider)?.clear();
     } on Object catch (_) {}
-    try {
-      await ref.read(languageStoreProvider).write(null);
-    } on Object catch (_) {}
     // Google's library keeps a sign-in of its own. It is only asked when there
     // was one, so that nothing of Google starts without a reason.
     try {
@@ -99,6 +107,9 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
       }
     } on Object catch (_) {}
     await home.eraseEverything();
+    try {
+      await ref.read(languageStoreProvider).write(null);
+    } on Object catch (_) {}
     // A file that was picked can have left a readable copy. Last, because the
     // phone may take its time.
     await ref.read(fileExchangeProvider).clean();
@@ -122,6 +133,32 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
     return result;
   }
 }
+
+/// The database that is being erased, or was. What was read from it stays in
+/// memory until the new one is open, and must not be told to the phone again: not
+/// for reminders, and not for the widget.
+final erasedProvider = NotifierProvider<Erased, OpenResult?>(Erased.new);
+
+class Erased extends Notifier<OpenResult?> {
+  @override
+  OpenResult? build() => null;
+
+  void set(OpenResult? result) => state = result;
+}
+
+/// Whether the phone may be told what the open database says. Null while that is
+/// not known, and then nothing may change. False during the first questions, when
+/// there is nothing to say.
+final mayTellPhoneProvider = Provider.autoDispose<bool?>((ref) {
+  final opened = ref.watch(openResultProvider).value;
+  if (opened is! DatabaseOpened || opened == ref.watch(erasedProvider)) {
+    return null;
+  }
+  final needsSetup = ref.watch(needsSetupProvider);
+  // Until then it is the answer of the database before.
+  if (needsSetup.isLoading || !needsSetup.hasValue) return null;
+  return !needsSetup.requireValue;
+});
 
 /// Only used by screens that are shown once the database is open.
 final databaseProvider = Provider<AppDatabase>((ref) {

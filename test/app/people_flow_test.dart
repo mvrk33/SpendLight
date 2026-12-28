@@ -290,10 +290,7 @@ void main() {
       await tester.enterText(find.byType(TextFormField), 'anu');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Somebody in your list has this name already'),
-        findsOneWidget,
-      );
+      expect(find.text('Somebody else has this name already'), findsOneWidget);
       await tester.enterText(find.byType(TextFormField), 'Ravi Kumar');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
@@ -591,7 +588,7 @@ void main() {
             ),
           );
     });
-    const question = 'Did you spend this before your balance check?';
+    const question = 'Did you give this money before your balance check?';
 
     testWidgets('lending asks once, also for two quick taps', (tester) async {
       await open(tester);
@@ -624,10 +621,96 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(category('Eating out'));
       await tester.pumpAndSettle();
-      expect(find.text(question), findsNothing);
+      expect(find.textContaining('before your balance check'), findsNothing);
       expect(await balances(), {'Ravi': -15000});
       expect(await left(), 5000000);
     });
+  });
+
+  group('after a check that found more than expected', () {
+    const question = 'Did this money come before your balance check?';
+
+    /// ₹2,000 are lent, but all ₹60,000 are in hand again.
+    setUp(() async {
+      await ledger.setSalaryState(
+        SalaryState.received,
+        period: april,
+        // Before the check, which is made now.
+        receivedAt: 1,
+      );
+      await debts.add(
+        name: 'Ravi',
+        kind: DebtMoveKind.lent,
+        amount: 200000,
+        day: Day(2027, 4, 2),
+        calendar: calendar,
+      );
+      await ledger.checkBalance(period: april, day: testToday, inHand: 6000000);
+    });
+
+    testWidgets('settling asks, so that it does not count twice', (
+      tester,
+    ) async {
+      expect(await left(), 6000000);
+      await open(tester);
+      await tester.tap(find.text('You get back ₹2,000'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Got back all ₹2,000'));
+      await tester.pumpAndSettle();
+      expect(find.text(question), findsOneWidget);
+      await tester.tap(find.text('Yes, before'));
+      await tester.pumpAndSettle();
+      expect(await balances(), {'Ravi': 0});
+      expect(await left(), 6000000);
+    });
+
+    testWidgets('so does a part of it, and money that came later counts', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.text('You get back ₹2,000'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Got back'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(AmountField), '500');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text(question), findsOneWidget);
+      await tester.tap(find.text('No, after'));
+      await tester.pumpAndSettle();
+      expect(await balances(), {'Ravi': 150000});
+      expect(await left(), 6050000);
+    });
+
+    testWidgets('and so does extra income', (tester) async {
+      await open(tester);
+      await go(tester, '/income/new');
+      await tester.enterText(find.byType(AmountField), '2000');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text(question), findsOneWidget);
+      await tester.tap(find.text('Yes, before'));
+      await tester.pumpAndSettle();
+      expect(await left(), 6000000);
+    });
+  });
+
+  testWidgets('what comes back is never from before', (tester) async {
+    await lend('Ravi', 50000, counts: false);
+    await open(tester);
+    await go(tester, '/people/move/new?kind=lent');
+    expect(find.text('From before'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('You get back ₹500'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Got back'));
+    await tester.pumpAndSettle();
+    expect(find.text('From before'), findsNothing);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(await balances(), {'Ravi': 0});
+    expect(await left(), 6050000);
   });
 
   testWidgets('another month is named before something is lent in it', (
@@ -668,5 +751,26 @@ void main() {
     await tester.tap(find.text('Zoe'));
     await tester.pumpAndSettle();
     expect(find.text('What happened'), findsOneWidget);
+  });
+
+  testWidgets('a search finds what the rows say happened', (tester) async {
+    await dinner(120000, const IPaid(['Anu', 'Ravi', 'Sam']));
+    await lend('Zoe', 5000, kind: DebtMoveKind.borrowed);
+    await open(tester);
+    await go(tester, '/activity');
+    Future<void> search(String text) async {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+    }
+
+    await search('lent');
+    expect(find.textContaining('lent, Dinner'), findsNWidgets(3));
+    expect(find.text('Zoe'), findsNothing);
+    await search('borrowed');
+    expect(find.text('Zoe'), findsOneWidget);
+    expect(find.text('Ravi'), findsNothing);
+    await search('lent ravi');
+    expect(find.text('Ravi'), findsOneWidget);
+    expect(find.text('Anu'), findsNothing);
   });
 }

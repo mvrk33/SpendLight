@@ -59,7 +59,7 @@ final class CopySource {
   BillRhythm get rhythm => _rhythm ?? BillRhythm.monthly(dueDay);
 
   /// Once a month, whatever day it is counted from.
-  bool get isMonthly => rhythm.repeat == BillRepeat.month && rhythm.every == 1;
+  bool get isMonthly => rhythm.isMonthly;
 
   /// The first payment on [day] or after it. Null when it has ended by then, or
   /// has no due day.

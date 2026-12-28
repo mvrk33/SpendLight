@@ -79,14 +79,19 @@ class CategoryStore {
     }
   });
 
-  /// How many expenses, fixed, planned for an occasion or neither, use it.
+  /// How many expenses, fixed, planned for an occasion or neither, use it. A bill
+  /// that comes again later is one more.
   Future<int> uses(String id) async {
     final row = await _db
         .customSelect(
           'SELECT (SELECT count(*) FROM entries '
           'WHERE category_id = ?1 AND deleted_at IS NULL) + '
           '(SELECT count(*) FROM fixed_items '
-          'WHERE category_id = ?1 AND deleted_at IS NULL) + '
+          'WHERE category_id = ?1 AND occurrence > 0 '
+          'AND deleted_at IS NULL) + '
+          '(SELECT count(DISTINCT series_id) FROM fixed_items '
+          'WHERE category_id = ?1 AND occurrence = 0 '
+          'AND deleted_at IS NULL) + '
           '(SELECT count(*) FROM occasion_items i '
           'JOIN occasions o ON o.id = i.occasion_id WHERE i.category_id = ?1 '
           'AND i.deleted_at IS NULL AND o.deleted_at IS NULL) AS uses',

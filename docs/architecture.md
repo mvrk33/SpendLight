@@ -23,6 +23,43 @@
 - Money for a goal counts once, when it is set aside. What the goal then pays for
   takes nothing more from the month. A goal never pays more than it holds, and
   every store method that could break this checks it in its own transaction.
+- Whatever is entered for the day of a balance check asks whether it was before the
+  check, when the check found money missing, or too much for money that came in.
+  Without that it would count twice. A bill that was paid after the check of the
+  month after its own stays a bill, because only a bill tells that check that its
+  money was still in hand.
+- Money lent or borrowed is neither spending nor income. It changes what is left
+  through `MonthSummary.lent`, and only when the move counts in that month. Moves
+  with `countsInMonth` false say what is owed and change no month. Wherever a sum
+  of a month or a year is shown, it has a line of its own, or the lines would not
+  add up.
+- Of a split bill only the user's own share is an expense. The parts of others are
+  debt moves with its `entryId`. `LedgerStore` saves, moves, deletes and restores
+  them in the same transaction, and they change only through the expense. A person
+  is known by ID wherever there is a page of them, and by name only when typed: a
+  file can bring in two with the same one. Whoever was taken out of the list comes
+  back as soon as something is open with them.
+- An occasion or a loan only groups expenses and never changes what is left. What
+  was spent on an occasion is worked out each time, after money back, and the link
+  stands only on the expense. Its goal pays for a new expense by itself only until
+  somebody chose who pays.
+- What is owed on a loan is worked out each time from the last figure of the bank,
+  the EMI bills due since then, and extra payments (expenses with a `loanId`).
+  `balanceAt` says when that figure was entered: something extra of the same day
+  that was noted before is in it already. The bill of a loan comes every month, and
+  `LedgerStore` refuses another rhythm as long as the loan is there. An extra
+  payment never becomes a bill, because it would no longer lower the loan.
+  `loan_plan.dart` only estimates.
+- Dates of bills that are not monthly come from `BillRhythm`, always counted from
+  the first due day. When a month is set up, such a bill is looked for in every
+  series, not only in the month before.
+- While a bill with a rhythm is not due, a row in `fixed_items` with `occurrence` 0
+  keeps its name, amount and category. It is skipped and counts nowhere, so queries
+  leave it out. It can also stand beside payments, when something was changed after
+  the last one was settled, and then says how the bill goes on. Another rhythm
+  changes only open payments. `RhythmChange` decides which.
+- A bill that ended and goes on again gets its payments back, but never in a month
+  that is over.
 - The planner in `goal_plan.dart` only suggests. A goal with a date can also have
   a monthly amount, which makes it ready early and never late. Limits only warn.
   Neither ever changes what is left to spend.
@@ -38,11 +75,36 @@
   encrypted database: in `reminders.json` on Android, and by iOS itself. By
   default it holds only how many bills are due and when. Anything more is the
   user's choice. While the data is not open, nothing about reminders changes.
+- `home_widget.json` is there only while a widget shows amounts. `planHomeWidget`
+  works out each day until the month ends, and an amount is shown only on its own
+  date. When new ones cannot be kept, the old ones are taken back. While the data
+  is not open, no amount on the widget changes. The choice to show amounts is left
+  out of backups and outlives a restore.
+- The language is not in the database. `LanguageStore` keeps it in the phone's own
+  setting for the app, or in a small file before Android 13. The app speaks English
+  until another one is chosen, whatever the phone speaks, and only
+  `appLocaleProvider` decides. The region comes from `deviceLocaleProvider`, never
+  from the language. Android's own words are in English only, and the app hands
+  over the others with `HomeWidget.speak`.
 - Insights compares equal numbers of finished days and says nothing when a
   comparison would not be fair. It shows amounts, never scores.
+- `year_review.dart` puts months together, and every amount still comes from
+  `MonthSummary`. What one month carried to the next counts once. Years are compared
+  only by months that are complete in both and have the bills of every month in both
+  or in neither. A month with a yearly bill is left out when that bill came in
+  another month of the other year that is not compared. A price that went up needs
+  to be seen twice, unless the bill comes once a year.
+- `OffScreen` draws widgets for paper, apart from the page and without providers, in
+  light colours and at the usual text size. `PdfWriter` puts one picture on each A4
+  page, with its words as alternative text.
 - Colours that are chosen have no lightness. `paletteFor` works it out, so that
   no choice can make anything unreadable. Gold only ever means money that is
   available, and an accent only ever marks what can be pressed or is chosen.
+- On the page for an expense, what it is for, who pays and who shares it stand below
+  each other only while there is one of them. Two or three stand in one row that
+  scrolls to the side, or the categories would be pushed out of sight.
+- About money the Month screen asks one thing at a time: what the last month left,
+  then a balance check, then covering what was overspent.
 - Every page starts with a hero that is dark in both themes. Whatever is inside
   stands in `HeroColours` and takes its colours from there, never from the page.
   `HeroPage` does this for every page, and `GoalPage` for a goal.
@@ -60,6 +122,8 @@
   out. What money is counted by, such as the calendar, is read strictly.
 - Dates and times are only written in `lib/ui/dates.dart`. They follow the region
   of the phone, with the day before the month wherever a region is not listed.
+- Digits are always 0 to 9. Lines are higher in languages other than English
+  (`TextStyles.isTall`), so sizes are changed with `TextStyles.sized`.
 - What stands before the app itself is a `LampPage`: the welcome, the lock, and
   data that cannot be opened. It is dark in both themes, like the first picture
   Android and iOS show, so nothing flashes at the start. `OpeningLight` keeps
@@ -74,7 +138,12 @@
   when the phone asks for less movement.
 - Pages of the bar live under `/tab/`. Only the bar opens those. Everything else
   links to the plain path, which has a back button.
-- A backup is rebuilt in full, in memory, before anything on the phone changes.
+- A backup is rebuilt in full, in memory, before anything on the phone changes. What
+  a restore can be undone with is read in the same transaction that replaces it, or
+  something added while the page was open would be lost.
+- What was read before everything is erased stays in memory until the new database is
+  open. `mayTellPhoneProvider` keeps it away from reminders and the widget, which
+  are outside the encrypted database.
 - What a page of money needs is watched with `reloading`. When a read fails, it
   waits for the next change or for "Try again", and what was read before stays on
   the page.
@@ -113,3 +182,15 @@
 2. Run `dart run build_runner build`.
 3. Run `flutter test tool/dump_schema_test.dart`. It keeps the new layout for
    backups and for upgrade tests. Never edit the layout of a published version.
+4. Add the column to the CSV file in `csv_store.dart` as well, unless its page says
+   that it is left out. The test with a household that has everything compares all
+   columns.
+
+## Adding a language
+
+Add `app_xx.arb`, a line in `dateRegions`, `locales_config.xml` and `Info.plist`,
+and a font if the one of the app has no such letters. In Hindi and most Indian
+languages zero counts like one, so every plural needs its own `=0`. A typed name
+stands after a colon or in quotes, because nouns change before the words that
+follow them. Word lists are written without the dot below and looked up with
+`plainLetters`.

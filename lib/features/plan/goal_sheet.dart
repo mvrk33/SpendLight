@@ -126,9 +126,9 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
       };
       _name.text = occasion.name.characters.take(_longestName).string;
       final target = occasion.sum.budget ?? occasion.sum.planned;
-      if (target > 0) {
-        _target.text = ref.read(moneyFormatProvider).plain(target);
-      }
+      final format = ref.read(moneyFormatProvider);
+      // Nobody typed it here, so it stays as hidden as on the page behind.
+      if (target > 0 && !format.isHidden) _target.text = format.plain(target);
       if (occasion.row.startDay > _today) _date = occasion.row.startDay;
     }
     setState(() => _isReady = true);

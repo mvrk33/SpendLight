@@ -239,6 +239,110 @@ void main() {
       bills: bills,
     );
 
+    group('every few months', () {
+      List<MonthlyExpense> seldom(
+        List<PastExpense> expenses, {
+        Period? now,
+        List<KnownBill> bills = const [],
+        MonthCalendar? months,
+      }) => seldomExpenses(
+        SpendingHistory(
+          expenses..sort((a, b) => b.day.compareTo(a.day)),
+          coversFrom: Day(2026, 1, 1),
+        ),
+        now: now ?? april,
+        calendar: months ?? calendar,
+        salary: 6000000,
+        offered: const {'health', 'family'},
+        bills: bills,
+      );
+      List<PastExpense> fees(
+        List<Day> days, {
+        List<int> amounts = const [1200000, 1200000, 1200000, 1200000],
+      }) => [
+        for (final (i, day) in days.indexed)
+          spent(day, note: 'School fees', amount: amounts[i]),
+      ];
+
+      test('are found with how often they come', () {
+        for (final every in [2, 3, 6]) {
+          final found = seldom(
+            fees([
+              for (final ago in [0, 1, 2])
+                Day.clamped(2027, 4 - ago * every, 10 - ago),
+            ]),
+          ).single;
+          expect(
+            (found.every, found.dueDay, found.label, found.amount),
+            (every, 9, 'School fees', 1200000),
+          );
+          expect(found.latest.day, Day(2027, 4, 10));
+        }
+      });
+
+      test('need three times with the same time between', () {
+        final [a, b, c] = [
+          Day(2027, 4, 10),
+          Day(2027, 1, 10),
+          Day(2026, 10, 10),
+        ];
+        expect(seldom(fees([a, b, c])), hasLength(1));
+        expect(seldom(fees([a, b])), isEmpty);
+        // Every four months is no choice for a bill.
+        expect(seldom(fees([a, Day(2026, 12, 10), Day(2026, 8, 10)])), isEmpty);
+        expect(seldom(fees([a, b, Day(2026, 9, 10)])), isEmpty);
+        // Twice in one month, and one a month before the first of them.
+        expect(seldom(fees([a, b, b, c])), isEmpty);
+        expect(seldom(fees([a, b, c, Day(2026, 9, 10)])), isEmpty);
+        expect(seldom(fees([a, b, c, Day(2026, 7, 10)])), hasLength(1));
+        // Not in this month, so there is nothing to make a bill of.
+        expect(seldom(fees([a, b, c]), now: may), isEmpty);
+      });
+
+      test('are as strict as those of every month', () {
+        final days = [Day(2027, 4, 10), Day(2027, 1, 10), Day(2026, 10, 10)];
+        expect(
+          seldom(fees(days, amounts: [1200000, 1500000, 1200000])),
+          isEmpty,
+        );
+        expect(seldom(fees([days[0], Day(2027, 1, 25), days[2]])), isEmpty);
+        expect(
+          seldom(
+            fees(days),
+            bills: [(name: 'School fees', categoryId: 'family', amount: 5)],
+          ),
+          isEmpty,
+        );
+        // Never at the same time as one of every month.
+        expect(monthly(fees(days)), isEmpty);
+        expect(seldom(threeTimes()), isEmpty);
+      });
+
+      test('go by the months of the user', () {
+        final by25 = MonthCalendar(const StartDay(25));
+        final found = seldom(
+          [
+            for (final (day, id) in [
+              (Day(2027, 3, 27), '2027-04'),
+              (Day(2026, 12, 28), '2027-01'),
+              (Day(2026, 9, 26), '2026-10'),
+            ])
+              PastExpense(
+                id: id,
+                monthId: by25.containing(day).id,
+                day: day,
+                amount: 1200000,
+                note: 'School fees',
+                categoryId: 'family',
+              ),
+          ],
+          now: by25.containing(Day(2027, 3, 27)),
+          months: by25,
+        ).single;
+        expect((found.every, found.dueDay), (3, 27));
+      });
+    });
+
     test('leave out what is paid extra on a loan', () {
       List<PastExpense> extra({required bool isForLoan}) => [
         for (var month = 2; month <= 4; month++)

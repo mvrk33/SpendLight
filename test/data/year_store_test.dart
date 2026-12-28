@@ -1,9 +1,11 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/stores/debt_store.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/year_store.dart';
+import 'package:spendlight/domain/bill_rhythm.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/domain/year_review.dart';
@@ -158,6 +160,48 @@ void main() {
     expect((await store.load(2025, calendar, today)).paidBills, hasLength(1));
   });
 
+  group('bills with a rhythm of their own', () {
+    Future<String> yearly(Period period, Day first) => ledger.addFixed(
+      period: period,
+      calendar: calendar,
+      name: 'Insurance',
+      planned: 1200000,
+      categoryId: 'builtin-health',
+      rhythm: BillRhythm(BillRepeat.month, 12, first, dueDay: first.day),
+    );
+
+    test('are known by the years in which they come', () async {
+      final item = await yearly(month(3, 2026), Day(2026, 3, 10));
+      final data = await store.load(2027, calendar, today);
+      final id = (await ledger.fixedItem(item))!.seriesId;
+      // Not paid yet in either year.
+      expect(data.yearlyBills, {
+        id: {2026, 2028},
+      });
+      await ledger.markPaid(item, actual: 1100000);
+      final paid = (await store.load(2027, calendar, today)).paidBills.single;
+      expect(
+        (paid.amount, paid.day, paid.rhythm.isYearly),
+        (1100000, Day(2026, 3, 10), true),
+      );
+      await ledger.endBill(id, from: today);
+      expect((await store.load(2027, calendar, today)).yearlyBills, {
+        id: {2026},
+      });
+    });
+
+    test('that are only kept for later are in no month', () async {
+      final item = await yearly(month(2), Day(2027, 9, 1));
+      expect((await ledger.fixedItem(item))!.occurrence, 0);
+      final data = await store.load(2027, calendar, today);
+      expect(data.paidBills, isEmpty);
+      expect(data.firstYear, isNull);
+      // Also when somebody has set it to paid in a file.
+      await db.customStatement("UPDATE fixed_items SET status = 'paid'");
+      expect((await store.load(2027, calendar, today)).paidBills, isEmpty);
+    });
+  });
+
   test('goals come with everything that moved, oldest first', () async {
     final goals = GoalStore(db);
     final id = await goals.add(name: 'Trip', type: GoalType.trip, target: 500);
@@ -179,5 +223,40 @@ void main() {
     final seen = expectLater(sums, emitsThrough(1));
     await spend(5, Day(2027, 1, 5));
     await seen;
+  });
+
+  test('looks again when something is lent or a rhythm changes', () async {
+    await spend(5, Day(2027, 1, 5));
+    final item = await ledger.addFixed(
+      period: month(1),
+      calendar: calendar,
+      name: 'Insurance',
+      planned: 100,
+      categoryId: 'builtin-health',
+      rhythm: BillRhythm(BillRepeat.month, 12, Day(2027, 1, 9)),
+    );
+    final seen = <(int, int)>[];
+    final listening = store.watch(2027, calendar, today).listen((data) {
+      final lent = data.months.first.summary(today).lent;
+      seen.add((lent, data.yearlyBills.values.firstOrNull?.length ?? 0));
+    });
+    Future<void> rest() =>
+        Future<void>.delayed(const Duration(milliseconds: 60));
+    await rest();
+    await DebtStore(db).add(
+      name: 'Ravi',
+      kind: DebtMoveKind.lent,
+      amount: 700,
+      day: Day(2027, 1, 6),
+      calendar: calendar,
+    );
+    await rest();
+    await ledger.endBill(
+      (await ledger.fixedItem(item))!.seriesId,
+      from: Day(2027, 2, 1),
+    );
+    await rest();
+    await listening.cancel();
+    expect(seen.toSet(), {(0, 2), (700, 2), (700, 1)});
   });
 }

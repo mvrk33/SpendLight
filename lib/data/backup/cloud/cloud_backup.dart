@@ -533,7 +533,7 @@ class CloudBackup {
     final (bytes, print) = await _pack(snapshot);
 
     final (account, slots) = await _look(session);
-    final count = snapshot.months + snapshot.entries;
+    final count = snapshot.size;
     if (account.fields?['key'] != keyId) {
       // Deleted, or started again on another phone with another key. Nothing
       // may be written that this account's password does not open.

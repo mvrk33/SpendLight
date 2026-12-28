@@ -43,17 +43,33 @@ internal object AddExpense {
         .setAction(Intent.ACTION_VIEW)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
+    /**
+     * Starts the app the same way as its icon does. Android compares the two: if
+     * they differed, a tap on the icon while a file picker is open would start the
+     * app a second time on top of it.
+     */
+    fun appIntent(context: Context): Intent = Intent(context, MainActivity::class.java)
+        .setAction(Intent.ACTION_MAIN)
+        .addCategory(Intent.CATEGORY_LAUNCHER)
+        // Closes a file picker that is on top, instead of starting the app a
+        // second time.
+        .addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP,
+        )
+
     fun pending(context: Context, request: Int): PendingIntent =
         PendingIntent.getActivity(context, request, intent(context), HomeWidget.FLAGS)
 
     /**
      * For a long press on the icon. Made by the app and not in a file, because
-     * the copy for checks has another name. Done at each start, for the language.
+     * the copy for checks has another name. Done at each start, and again when the
+     * app speaks another language.
      */
     fun offerShortcut(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return
         try {
-            val name = context.getString(R.string.add_expense)
+            val name = AppWords(context).add
             context.getSystemService(ShortcutManager::class.java)?.dynamicShortcuts = listOf(
                 ShortcutInfo.Builder(context, SHORTCUT)
                     .setShortLabel(name)
@@ -73,16 +89,7 @@ class AddExpenseActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AddExpense.ask()
-        startActivity(
-            Intent(this, MainActivity::class.java)
-                .setAction(Intent.ACTION_MAIN)
-                // Closes a file picker that is on top, instead of starting the
-                // app a second time.
-                .addFlags(
-                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                        Intent.FLAG_ACTIVITY_SINGLE_TOP,
-                ),
-        )
+        startActivity(AddExpense.appIntent(this))
         finish()
     }
 }
@@ -94,7 +101,7 @@ class AddExpenseTile : TileService() {
         // for good.
         qsTile?.apply {
             state = Tile.STATE_INACTIVE
-            label = getString(R.string.add_expense)
+            label = AppWords(this@AddExpenseTile).add
             updateTile()
         }
     }

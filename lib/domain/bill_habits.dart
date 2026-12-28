@@ -152,7 +152,7 @@ final class NewBill {
   final List<Day?> dueDates;
 }
 
-/// Something the user adds by hand once every month.
+/// Something the user adds by hand once every month, or every few months.
 final class MonthlyExpense {
   const MonthlyExpense({
     required this.key,
@@ -161,6 +161,7 @@ final class MonthlyExpense {
     required this.amount,
     required this.dueDay,
     required this.latest,
+    this.every = 1,
   });
 
   /// See [noteKey]. Tells it apart, also after a restart.
@@ -178,6 +179,9 @@ final class MonthlyExpense {
 
   /// The one in the last of the three months.
   final PastExpense latest;
+
+  /// It comes every so many months.
+  final int every;
 
   /// The bill it becomes in [period].
   NewBill billIn(Period period, MonthCalendar calendar) => NewBill(
@@ -234,59 +238,144 @@ List<MonthlyExpense> monthlyExpenses(
     // Paid by hand already in the month being planned. A bill on top of that
     // would count it twice.
     if (all.any((e) => e.monthId == next)) continue;
-
-    final latest = group.first;
-    final categoryId = latest.categoryId;
-    if (categoryId == null || !offered.contains(categoryId)) continue;
-    // One odd payment is enough to leave it alone.
-    if (group.any(
-      (e) =>
-          e.categoryId != categoryId ||
-          e.fromGoal > 0 ||
-          e.hasMoneyBack ||
-          e.isForOccasion ||
-          // As a bill it would no longer lower the loan.
-          e.isForLoan ||
-          e.isSplit ||
-          e.amount * 100 < salary,
-    )) {
-      continue;
+    if (_asBill(
+          key,
+          group,
+          months: byId,
+          calendar: calendar,
+          salary: salary,
+          offered: offered,
+          bills: bills,
+        )
+        case final expense?) {
+      found.add(expense);
     }
-    final amount = (group.map((e) => e.amount).toList()..sort())[1];
-    if (group.any((e) => !_isNear(e.amount, amount))) continue;
-
-    // Counted from the start of the month, so that the 31st and the 1st are
-    // close where they are.
-    final after = [
-      for (final e in group) e.day.daysSince(byId[e.monthId]!.start),
-    ]..sort();
-    if (after.last - after.first > _daysApart) continue;
-
-    final label = usualSpelling(group);
-    if (bills.any(
-      (bill) =>
-          // The same words, also when they say little, such as "Fees".
-          noteKey(bill.name) == key ||
-          matchNames(bill.name, label) != NameMatch.none ||
-          (bill.categoryId == categoryId && _isNear(amount, bill.amount)),
-    )) {
-      continue;
-    }
-    found.add(
-      MonthlyExpense(
-        key: key,
-        label: label,
-        categoryId: categoryId,
-        amount: amount,
-        dueDay: _dueDay(group, byId, calendar),
-        latest: latest,
-      ),
-    );
   }
-  return found..sort((a, b) {
-    final byAmount = b.amount.compareTo(a.amount);
-    return byAmount != 0 ? byAmount : a.key.compareTo(b.key);
-  });
+  return found..sort(_largestFirst);
+}
+
+/// Every few months, as far as a bill can. Once a year is something to save for.
+final _rhythms = {
+  for (final (repeat, every) in BillRhythm.choices)
+    if (repeat == BillRepeat.month && every > 1 && every < 12) every,
+};
+
+/// Expenses that came every 2, 3 or 6 months the last three times, such as
+/// school fees. The latest one has to be in [now], where it becomes the bill.
+/// Otherwise the same as [monthlyExpenses].
+List<MonthlyExpense> seldomExpenses(
+  SpendingHistory history, {
+  required Period now,
+  required MonthCalendar calendar,
+  required int? salary,
+  required Set<String> offered,
+  required List<KnownBill> bills,
+}) {
+  if (salary == null || salary <= 0) return const [];
+  final found = <MonthlyExpense>[];
+  for (final key in history.keys) {
+    final all = history.withKey(key);
+    if (all.length < _months || all.first.monthId != now.id) continue;
+    final months = [
+      for (final expense in all.take(_months + 1))
+        calendar.containing(expense.day),
+    ];
+    int apart(int index) {
+      final (later, before) = (months[index].label, months[index + 1].label);
+      return (later.year - before.year) * 12 + later.month - before.month;
+    }
+
+    final every = apart(0);
+    if (!_rhythms.contains(every) ||
+        apart(1) != every ||
+        // Before that it came more often, so it has no rhythm yet.
+        (months.length > _months && apart(2) < every)) {
+      continue;
+    }
+    final group = all.take(_months).toList();
+    if (_asBill(
+          key,
+          group,
+          months: {
+            for (final (index, expense) in group.indexed)
+              expense.monthId: months[index],
+          },
+          every: every,
+          calendar: calendar,
+          salary: salary,
+          offered: offered,
+          bills: bills,
+        )
+        case final expense?) {
+      found.add(expense);
+    }
+  }
+  return found..sort(_largestFirst);
+}
+
+int _largestFirst(MonthlyExpense a, MonthlyExpense b) {
+  final byAmount = b.amount.compareTo(a.amount);
+  return byAmount != 0 ? byAmount : a.key.compareTo(b.key);
+}
+
+/// The three expenses of [group], newest first, as a bill. Null when they are
+/// not alike enough, or when there is a bill for it.
+MonthlyExpense? _asBill(
+  String key,
+  List<PastExpense> group, {
+  required Map<String, Period> months,
+  required MonthCalendar calendar,
+  required int salary,
+  required Set<String> offered,
+  required List<KnownBill> bills,
+  int every = 1,
+}) {
+  final latest = group.first;
+  final categoryId = latest.categoryId;
+  if (categoryId == null || !offered.contains(categoryId)) return null;
+  // One odd payment is enough to leave it alone.
+  if (group.any(
+    (e) =>
+        e.categoryId != categoryId ||
+        e.fromGoal > 0 ||
+        e.hasMoneyBack ||
+        e.isForOccasion ||
+        // As a bill it would no longer lower the loan.
+        e.isForLoan ||
+        e.isSplit ||
+        e.amount * 100 < salary,
+  )) {
+    return null;
+  }
+  final amount = (group.map((e) => e.amount).toList()..sort())[1];
+  if (group.any((e) => !_isNear(e.amount, amount))) return null;
+
+  // Counted from the start of the month, so that the 31st and the 1st are
+  // close where they are.
+  final after = [
+    for (final e in group) e.day.daysSince(months[e.monthId]!.start),
+  ]..sort();
+  if (after.last - after.first > _daysApart) return null;
+
+  final label = usualSpelling(group);
+  if (bills.any(
+    (bill) =>
+        // The same words, also when they say little, such as "Fees".
+        noteKey(bill.name) == key ||
+        matchNames(bill.name, label) != NameMatch.none ||
+        (bill.categoryId == categoryId && _isNear(amount, bill.amount)),
+  )) {
+    return null;
+  }
+  return MonthlyExpense(
+    key: key,
+    label: label,
+    categoryId: categoryId,
+    amount: amount,
+    dueDay: _dueDay(group, months, calendar),
+    latest: latest,
+    every: every,
+  );
 }
 
 /// The day of one of them that comes closest to all, the latest in a draw. That

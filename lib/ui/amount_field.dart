@@ -159,6 +159,7 @@ class _AmountFieldState extends State<AmountField> {
       ),
       errorMaxLines: 3,
       helperText: widget.helper,
+      helperMaxLines: 3,
       prefixIcon: icon == null ? null : LineIcon(icon),
       prefixText: around.before.isEmpty ? null : around.before,
       prefixStyle: sign,

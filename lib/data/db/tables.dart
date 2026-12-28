@@ -333,9 +333,13 @@ class Loans extends Table with Tracked {
   TextColumn get id => text()();
   TextColumn get name => text()();
 
-  /// Still owed on [asOf].
+  /// Still owed at the end of [asOf].
   IntColumn get balance => integer().check(balance.isBiggerOrEqualValue(0))();
   TextColumn get asOf => text().map(const DayConverter())();
+
+  /// When [balance] was entered, in UTC milliseconds. Something extra that was
+  /// noted on [asOf] before this is in it already.
+  IntColumn get balanceAt => integer().clientDefault(nowMillis)();
 
   /// For a year, in hundredths of a percent.
   IntColumn get rate => integer().check(rate.isBetweenValues(0, 10000))();

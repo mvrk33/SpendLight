@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/app_lock.dart';
+import 'package:spendlight/data/stores/debt_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
@@ -118,6 +119,50 @@ void main() {
       matching: find.byType(IconButton),
     );
     expect(tester.widget<IconButton>(back).onPressed, isNull);
+  });
+
+  testWidgets('what was lent has its own line, on the page and in the PDF', (
+    tester,
+  ) async {
+    await fill();
+    await DebtStore(db).add(
+      name: 'Ravi',
+      kind: DebtMoveKind.lent,
+      amount: 450000,
+      day: Day(2027, 2, 6),
+      calendar: calendar,
+    );
+    await open(tester, size: const Size(1080, 9000));
+    // 80,000 less 40,000 of rent, 10,000 of spending and 4,500 lent.
+    expect(find.text('−₹4,500'), findsOneWidget);
+    expect(find.text('₹25,500'), findsOneWidget);
+    final handle = tester.ensureSemantics();
+    await tester.pump();
+    expect(
+      find.bySemanticsLabel(
+        RegExp(
+          r'^February 2027\. .*Lent and borrowed ₹4,500\. Left over ₹3,000$',
+        ),
+      ),
+      findsOneWidget,
+    );
+    handle.dispose();
+
+    await tester.tap(find.text('Save as PDF'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save as PDF').last);
+    await tester.pump();
+    await settleForReal(tester, () => files.saved.isNotEmpty);
+    final pdf = ReadPdf(files.saved.values.single);
+    final words = [for (final page in pdf.pages) pdf.words(page)].join('\n');
+    // The sum, the head of the table, and nothing of who it was.
+    expect('Lent and borrowed'.allMatches(words), hasLength(2));
+    expect(words, contains('₹25,500'));
+    expect(words, isNot(contains('Ravi')));
+
+    await tester.tap(find.byTooltip('Previous year'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lent and borrowed'), findsNothing);
   });
 
   testWidgets('says what came from the year before', (tester) async {

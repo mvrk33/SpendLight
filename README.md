@@ -7,10 +7,10 @@ It starts in rupees and follows where your phone is, and other currencies work
 too. Plan the month from your salary and bills, log what you spend, and
 see what is left.
 
-Since version 1.2.0 it can update itself: if you say yes, it looks at GitHub
-once a day, shows what is new, and installs it once you agree. Version 1.1.0 brought a
-completely new look, built around one light that shows what is left, and
-suggestions that are all worked out on the phone.
+Version 1.3.0 brings a home screen widget, Hindi, loans, money between friends,
+bills that are not monthly, festivals and weddings, and a whole year on one page.
+Since version 1.2.0 it can update itself: if you say yes, it looks at GitHub once
+a day, shows what is new, and installs it once you agree.
 
 **[Download the newest pre-release for Android](https://github.com/mvrk33/spendlight/releases).**
 It is new, so keep a backup of anything you cannot lose.
@@ -20,13 +20,24 @@ It is new, so keep a backup of anything you cannot lose.
 | Android 7 or later | Pre-release, tested on an emulator |
 | iOS | Compiles, but not tested on a device. No download |
 
-- Copy bills into the next month in one go.
+- Copy bills into the next month in one go. They can come every month, every few
+  weeks or months, or once a year.
+- Loans and EMIs: about how much is still owed, when a loan ends, and what paying
+  extra would save.
+- Lent and borrowed: who owes you and whom you owe. Split a bill with friends, so
+  that only your share counts as spending.
+- Plan a festival, a wedding or a trip with one budget and its own list of costs.
 - Rank goals such as trips, gifts and yearly costs, and see when each is ready.
 - Optional limits for needs, wants and single categories.
-- See where money went, without scores or advice.
+- See where money went, without scores or advice, and a whole year on one page,
+  saved as a PDF if you like.
+- On Android, a home screen widget and quick ways to add an expense. The widget
+  hides amounts until you turn them on.
 - Bill reminders that work offline and hide names and amounts by default.
 - Make it your own: colours that always stay readable, which tabs you see, what
   the Month screen shows and how you add expenses.
+- Speaks English, and Hindi if you choose it. The Hindi is new, and no native
+  speaker has checked it yet.
 - Works offline, with no account.
 - Updates from GitHub, only if you want them.
 - Optional Google backup, encrypted on the phone with a password only you know.

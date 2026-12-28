@@ -46,6 +46,11 @@ abstract interface class HomeWidget {
   /// Takes everything back. The widget then shows no amounts.
   Future<void> clear();
 
+  /// Hands over the words that Android shows by itself, which are English
+  /// otherwise: [add] on the plus, in the menu of the icon and in the quick
+  /// settings, and [hidden] in place of amounts.
+  Future<void> speak({required String add, required String hidden});
+
   /// Asks the phone to put the widget on the home screen. The user decides.
   Future<void> add();
 
@@ -108,6 +113,10 @@ class PlatformHomeWidget implements HomeWidget {
 
   @override
   Future<void> clear() => _channel.invokeMethod('clear');
+
+  @override
+  Future<void> speak({required String add, required String hidden}) =>
+      _channel.invokeMethod('speak', {'add': add, 'hidden': hidden});
 
   @override
   Future<void> add() => _channel.invokeMethod('add');

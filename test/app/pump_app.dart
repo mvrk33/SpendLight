@@ -104,6 +104,25 @@ class FakeHome implements DatabaseHome {
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Opens [first], and after it was erased, which takes a while, an empty one.
+class ErasingHome extends FakeHome {
+  ErasingHome(this.first);
+
+  final AppDatabase first;
+  var isErased = false;
+
+  @override
+  Future<OpenResult> open() async => isErased
+      ? DatabaseOpened(memoryDatabase(), isNew: true)
+      : DatabaseOpened(first, isNew: false);
+
+  @override
+  Future<void> eraseEverything() async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    isErased = true;
+  }
+}
+
 class FakeDevice implements DeviceAuth {
   bool biometrics = false;
   bool screenLock = true;
@@ -245,6 +264,9 @@ class FakeHomeWidget implements HomeWidget {
   int cleared = 0;
   int added = 0;
 
+  /// What Android writes by itself, once it was told.
+  ({String add, String hidden})? words;
+
   /// As on a full phone. What the home screen shows then stays as it was.
   bool isFull = false;
   void Function()? _onAsked;
@@ -292,6 +314,10 @@ class FakeHomeWidget implements HomeWidget {
     notes = null;
     cleared++;
   }
+
+  @override
+  Future<void> speak({required String add, required String hidden}) async =>
+      words = (add: add, hidden: hidden);
 
   @override
   Future<void> add() async => added++;
@@ -352,6 +378,7 @@ Future<FakeOpen> pumpApp(
   UpdateInstaller? installer,
   UpdateFeed? updateFeed,
   UpdateDownload? updateDownload,
+  DatabaseHome? home,
   Size size = const Size(1080, 2400),
 }) async {
   tester.platformDispatcher
@@ -372,8 +399,9 @@ Future<FakeOpen> pumpApp(
     ProviderScope(
       retry: (_, _) => null,
       overrides: [
-        openResultProvider.overrideWith(() => open),
-        databaseHomeProvider.overrideWith((ref) async => FakeHome()),
+        // With a home of its own, a test opens and erases like the app does.
+        if (home == null) openResultProvider.overrideWith(() => open),
+        databaseHomeProvider.overrideWith((ref) async => home ?? FakeHome()),
         keyVaultProvider.overrideWithValue(secrets),
         appLockProvider.overrideWithValue(quickLock(secrets)),
         deviceAuthProvider.overrideWithValue(device ?? FakeDevice()),
@@ -480,6 +508,11 @@ Future<void> reachAndTap(WidgetTester tester, Finder finder) async {
       await tester.drag(list, Offset(0, step), warnIfMissed: false);
       await tester.pumpAndSettle();
     }
+  }
+  // In a row that scrolls to the side.
+  if (!isInSight()) {
+    await tester.ensureVisible(finder.last);
+    await tester.pumpAndSettle();
   }
   await tester.tap(finder.hitTestable().last);
   await tester.pumpAndSettle();

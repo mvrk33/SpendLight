@@ -40,12 +40,14 @@ class HomeWidgetTest {
         check(context.packageName.endsWith(".check")) { "Run with -PcheckApp=true" }
         widget.forget()
         AddExpense.take()
+        AppWords(context).clear()
     }
 
     @After
     fun end() {
         widget.forget()
         AddExpense.take()
+        AppWords(context).clear()
     }
 
     private fun noon(offset: Int): Long = Calendar.getInstance().apply {
@@ -193,6 +195,28 @@ class HomeWidgetTest {
     }
 
     @Test
+    fun itsOwnWordsAreThoseOfTheApp() {
+        fun words(): Pair<String?, String?> {
+            var found: Pair<String?, String?> = null to null
+            instrumentation.runOnMainSync {
+                val view = widget.views(R.layout.widget_wide, HomeWidget.HIDDEN)
+                    .apply(context, FrameLayout(context))
+                found = view.findViewById<TextView>(R.id.widget_line).text?.toString() to
+                    view.findViewById<View>(R.id.widget_add).contentDescription?.toString()
+            }
+            return found
+        }
+        // Whatever the phone speaks, because there are no other files of words.
+        assertEquals("Amounts are hidden" to "Add expense", words())
+        AppWords(context).write(add = "खर्च जोड़ें", hidden = "रकम छिपी है")
+        assertEquals("रकम छिपी है" to "खर्च जोड़ें", words())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+            val shortcuts = context.getSystemService(android.content.pm.ShortcutManager::class.java)
+            assertEquals("खर्च जोड़ें", shortcuts.dynamicShortcuts.single().shortLabel.toString())
+        }
+    }
+
+    @Test
     fun theLayoutFitsTheSize() {
         assertEquals(R.layout.widget_row, HomeWidget.layoutFor(0, 0))
         assertEquals(R.layout.widget_row, HomeWidget.layoutFor(130, 70))
@@ -227,6 +251,14 @@ class HomeWidgetTest {
         assertEquals(AddExpenseActivity::class.java.name, intent.component?.className)
         assertNull(intent.extras)
         assertNull(intent.data)
+    }
+
+    /** Or a tap on the icon while a file picker is open starts a second copy. */
+    @Test
+    fun addingStartsTheAppAsItsIconDoes() {
+        val icon = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+            .setPackage(null)
+        assertTrue(AddExpense.appIntent(context).filterEquals(icon))
     }
 
     @Test
