@@ -527,6 +527,59 @@ void main() {
     await stage.shoot('hidden');
   });
 
+  scene('year', (stage) async {
+    await stage.open(Household().db);
+    await stage.go('/year');
+    await stage.shoot('empty');
+
+    final home = Household();
+    await home.liveBefore(months: 15);
+    await home.addGoals(hasLimits: false);
+    await home.goals.setAside(
+      {home.goalIds["Mum's birthday"]!: 500000},
+      period: home.calendar.before(home.april),
+      day: Day(2027, 3, 2),
+    );
+    await home.spend(
+      3890000,
+      Day(2026, 10, 18),
+      'shopping',
+      note: 'Fridge for Diwali',
+    );
+    await home.spend(1650000, Day(2027, 2, 6), 'health', note: 'Dentist');
+    await home.live();
+    await stage.open(home.db);
+    await stage.go('/insights');
+    await stage.scrollToEnd();
+    await stage.shoot('link');
+    await stage.go('/year');
+    await stage.shoot('start');
+    for (final part in ['middle', 'lists', 'more']) {
+      if (await stage.scroll(560)) await stage.shoot(part);
+    }
+    await stage.shootEnd('end');
+    await stage.scroll(-9000);
+    await stage.tapIcon('Previous year');
+    await stage.shoot('last-year');
+    if (stage.look.textScale == 1) {
+      await stage.tapIcon('Show as tables');
+      await stage.scroll(420);
+      await stage.shoot('tables');
+      await stage.scroll(-9000);
+      await stage.tapIcon('Show as charts');
+    }
+    await stage.scrollToEnd();
+    await stage.tap('Save as PDF');
+    await stage.shoot('warning');
+    await stage.start('Save as PDF', until: 'File saved');
+    // At once, because time stands still in a test.
+    File('build/previews/year/${stage.look.name}.pdf')
+        .writeAsBytesSync(stage.files.saved.values.single);
+    await SettingsStore(home.db).setHideAmounts(true);
+    await stage.scroll(-9000);
+    await stage.shoot('hidden');
+  }, looks: Look.all);
+
   scene('activity', (stage) async {
     await stage.open(Household().db);
     await stage.go('/activity');

@@ -1894,6 +1894,133 @@
       }
     }
   },
+  "yearReview": "Year in review",
+  "yearReviewHint": "A whole year on one page, which you can save as a PDF",
+  "yearPrevious": "Previous year",
+  "yearNext": "Next year",
+  "yearCost": "Bills and spending",
+  "yearCostSoFar": "Bills and spending so far",
+  "yearEmptyTitle": "Nothing to show for {year} yet",
+  "@yearEmptyTitle": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "yearEmptyBody": "Once a month of this year has bills or spending, it is added up here.",
+  "yearMoneyIn": "Money in",
+  "yearSetAside": "Set aside",
+  "yearTakenOut": "Taken back out of goals",
+  "yearLeft": "Left over",
+  "yearLeftSoFar": "Left so far",
+  "yearShort": "More than came in",
+  "yearCarry": "What one month passed on to the next is counted only once.",
+  "yearUntracked": "{amount} of the spending was not logged. Balance checks found it.",
+  "@yearUntracked": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "yearLeftOut": "{count, plural, =1{{months} is not counted, because its bills were not added.} other{{months} are not counted, because their bills were not added.}}",
+  "@yearLeftOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "yearPartial": "{count, plural, =1{{months} is not complete, because not all spending was logged.} other{{months} are not complete, because not all spending was logged.}}",
+  "@yearPartial": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "yearMonths": "Month by month",
+  "yearMostExpensive": "Most expensive month: {month} with {amount}.",
+  "@yearMostExpensive": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "yearCategories": "Where it went",
+  "yearExpenses": "Biggest single expenses",
+  "yearExpensesHint": "Bills are not in this list.",
+  "yearCompared": "Compared with {year}",
+  "@yearCompared": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "yearComparedMonths": "Only the months that are complete in both years: {months}.",
+  "@yearComparedMonths": {
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "yearNotCompared": "Not yet possible in a fair way. It needs three months that are complete in both years.",
+  "yearWas": "{now}, was {before}",
+  "@yearWas": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "yearSame": "No change",
+  "yearDearer": "Bills that went up",
+  "yearDearerHint": "Only bills with a fixed price. Those that change every time are left out.",
+  "yearDearerLine": "{now} since {month}, was {before}",
+  "@yearDearerLine": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "yearGoals": "Goals that got all their money",
+  "yearTotal": "Total",
+  "yearPdf": "Save as PDF",
+  "yearPdfHint": "To print or to keep, in light colours",
+  "yearPdfPage": "Page {page} of {count}",
+  "@yearPdfPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "chartBillsOpen": "Bills not paid yet, {amount}",
   "@chartBillsOpen": {
     "placeholders": {

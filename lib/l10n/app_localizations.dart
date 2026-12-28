@@ -4026,6 +4026,222 @@ abstract class Texts {
   /// **'{count} more'**
   String chartMore(int count);
 
+  /// No description provided for @yearReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Year in review'**
+  String get yearReview;
+
+  /// No description provided for @yearReviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A whole year on one page, which you can save as a PDF'**
+  String get yearReviewHint;
+
+  /// No description provided for @yearPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous year'**
+  String get yearPrevious;
+
+  /// No description provided for @yearNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next year'**
+  String get yearNext;
+
+  /// No description provided for @yearCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills and spending'**
+  String get yearCost;
+
+  /// No description provided for @yearCostSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills and spending so far'**
+  String get yearCostSoFar;
+
+  /// No description provided for @yearEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show for {year} yet'**
+  String yearEmptyTitle(String year);
+
+  /// No description provided for @yearEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a month of this year has bills or spending, it is added up here.'**
+  String get yearEmptyBody;
+
+  /// No description provided for @yearMoneyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get yearMoneyIn;
+
+  /// No description provided for @yearSetAside.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside'**
+  String get yearSetAside;
+
+  /// No description provided for @yearTakenOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back out of goals'**
+  String get yearTakenOut;
+
+  /// No description provided for @yearLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left over'**
+  String get yearLeft;
+
+  /// No description provided for @yearLeftSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Left so far'**
+  String get yearLeftSoFar;
+
+  /// No description provided for @yearShort.
+  ///
+  /// In en, this message translates to:
+  /// **'More than came in'**
+  String get yearShort;
+
+  /// No description provided for @yearCarry.
+  ///
+  /// In en, this message translates to:
+  /// **'What one month passed on to the next is counted only once.'**
+  String get yearCarry;
+
+  /// No description provided for @yearUntracked.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} of the spending was not logged. Balance checks found it.'**
+  String yearUntracked(String amount);
+
+  /// No description provided for @yearLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{months} is not counted, because its bills were not added.} other{{months} are not counted, because their bills were not added.}}'**
+  String yearLeftOut(int count, String months);
+
+  /// No description provided for @yearPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{months} is not complete, because not all spending was logged.} other{{months} are not complete, because not all spending was logged.}}'**
+  String yearPartial(int count, String months);
+
+  /// No description provided for @yearMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Month by month'**
+  String get yearMonths;
+
+  /// No description provided for @yearMostExpensive.
+  ///
+  /// In en, this message translates to:
+  /// **'Most expensive month: {month} with {amount}.'**
+  String yearMostExpensive(String month, String amount);
+
+  /// No description provided for @yearCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it went'**
+  String get yearCategories;
+
+  /// No description provided for @yearExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Biggest single expenses'**
+  String get yearExpenses;
+
+  /// No description provided for @yearExpensesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills are not in this list.'**
+  String get yearExpensesHint;
+
+  /// No description provided for @yearCompared.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with {year}'**
+  String yearCompared(String year);
+
+  /// No description provided for @yearComparedMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the months that are complete in both years: {months}.'**
+  String yearComparedMonths(String months);
+
+  /// No description provided for @yearNotCompared.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet possible in a fair way. It needs three months that are complete in both years.'**
+  String get yearNotCompared;
+
+  /// No description provided for @yearWas.
+  ///
+  /// In en, this message translates to:
+  /// **'{now}, was {before}'**
+  String yearWas(String now, String before);
+
+  /// No description provided for @yearSame.
+  ///
+  /// In en, this message translates to:
+  /// **'No change'**
+  String get yearSame;
+
+  /// No description provided for @yearDearer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills that went up'**
+  String get yearDearer;
+
+  /// No description provided for @yearDearerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only bills with a fixed price. Those that change every time are left out.'**
+  String get yearDearerHint;
+
+  /// No description provided for @yearDearerLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{now} since {month}, was {before}'**
+  String yearDearerLine(String now, String month, String before);
+
+  /// No description provided for @yearGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals that got all their money'**
+  String get yearGoals;
+
+  /// No description provided for @yearTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get yearTotal;
+
+  /// No description provided for @yearPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as PDF'**
+  String get yearPdf;
+
+  /// No description provided for @yearPdfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To print or to keep, in light colours'**
+  String get yearPdfHint;
+
+  /// No description provided for @yearPdfPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}'**
+  String yearPdfPage(int page, int count);
+
   /// No description provided for @chartBillsOpen.
   ///
   /// In en, this message translates to:

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
-import '../../ui/palette.dart';
+import '../l10n/app_localizations.dart';
+import 'palette.dart';
 
 /// Asks before something that cannot simply be tapped away. The button that
 /// does it says the same as the title.

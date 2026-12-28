@@ -1,0 +1,246 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/security/app_lock.dart';
+import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/settings_store.dart';
+import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/features/year/year_screen.dart';
+import 'package:spendlight/ui/charts/year_categories.dart';
+import 'package:spendlight/ui/charts/year_months.dart';
+
+import '../data/files/read_pdf.dart';
+import '../data/memory_key_vault.dart';
+import 'pump_app.dart';
+
+final calendar = MonthCalendar(const StartDay(1));
+
+Period month(int number, [int year = 2027]) =>
+    calendar.containing(Day(year, number, 1));
+
+void main() {
+  late AppDatabase db;
+  late LedgerStore store;
+  late FakeFiles files;
+
+  setUp(() {
+    db = memoryDatabase();
+    store = LedgerStore(db);
+    files = FakeFiles();
+  });
+
+  Future<void> live(
+    Period period, {
+    int rent = 1000000,
+    int spent = 200000,
+  }) async {
+    final id = await store.addFixed(
+      period: period,
+      calendar: calendar,
+      name: 'Rent',
+      planned: rent,
+      categoryId: 'builtin-home',
+    );
+    await store.markPaid(id);
+    await store.addEntry(
+      amount: spent,
+      day: period.start,
+      calendar: calendar,
+      categoryId: 'builtin-groceries',
+      note: 'Shop in ${period.id}',
+    );
+    await store.startMonth(period: period, copy: const []);
+  }
+
+  /// January to April of two years, April not over yet in the second.
+  Future<void> fill() async {
+    await store.setSalary(
+      2000000,
+      period: month(1, 2026),
+      onlyThisMonth: false,
+    );
+    for (final number in [1, 2, 3, 4]) {
+      await live(month(number, 2026));
+      await live(month(number), spent: 250000);
+    }
+  }
+
+  Future<void> open(
+    WidgetTester tester, {
+    double textScale = 1,
+    Size size = const Size(1080, 2400),
+    MemoryKeyVault? vault,
+  }) async {
+    await pumpApp(
+      tester,
+      DatabaseOpened(db, isNew: false),
+      files: files,
+      textScale: textScale,
+      size: size,
+      vault: vault,
+    );
+    if (vault != null) return;
+    await tester.tap(find.text('Insights'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Year in review'));
+  }
+
+  testWidgets('a year adds up, and another one can be chosen', (tester) async {
+    await fill();
+    await open(tester, size: const Size(1080, 9000));
+    expect(find.text('Bills and spending so far'), findsWidgets);
+    // Four months of 10,000 and 2,500.
+    expect(find.text('₹50,000'), findsWidgets);
+    expect(find.text('₹80,000'), findsOneWidget);
+    expect(find.text('Left so far'), findsOneWidget);
+    expect(find.text('₹30,000'), findsOneWidget);
+    expect(find.text('Compared with 2026'), findsOneWidget);
+    // April is not over yet, so it is not compared.
+    expect(
+      find.text('Only the months that are complete in both years: Jan–Mar.'),
+      findsOneWidget,
+    );
+    expect(find.text('₹37,500, was ₹36,000'), findsOneWidget);
+    expect(find.text('+₹1,500'), findsNWidgets(2));
+
+    await tester.tap(find.byTooltip('Previous year'));
+    await tester.pumpAndSettle();
+    expect(find.text('2026'), findsOneWidget);
+    expect(find.text('₹48,000'), findsWidgets);
+    expect(find.text('Left over'), findsOneWidget);
+    expect(find.textContaining('Compared with'), findsNothing);
+    final back = find.ancestor(
+      of: find.byTooltip('Previous year'),
+      matching: find.byType(IconButton),
+    );
+    expect(tester.widget<IconButton>(back).onPressed, isNull);
+  });
+
+  testWidgets('one of the biggest expenses can be opened', (tester) async {
+    await fill();
+    await open(tester);
+    await reachAndTap(tester, find.text('Shop in 2027-02'));
+    expect(find.byType(YearScreen), findsNothing);
+    // In its field, and once more to be drawn while nobody types.
+    expect(find.text('Shop in 2027-02'), findsWidgets);
+    expect(find.byType(EditableText), findsWidgets);
+  });
+
+  testWidgets('with nothing saved it says so', (tester) async {
+    await pumpApp(tester, DatabaseOpened(db, isNew: false));
+    await tester.tap(find.text('Insights'));
+    await tester.pumpAndSettle();
+    expect(find.text('Year in review'), findsNothing);
+  });
+
+  testWidgets('hidden amounts hide everything, and nothing can be saved', (
+    tester,
+  ) async {
+    await fill();
+    await SettingsStore(db).setHideAmounts(true);
+    await open(tester);
+    expect(find.textContaining('₹'), findsNothing);
+    expect(find.byType(YearMonths), findsNothing);
+    expect(find.byType(YearCategories), findsNothing);
+    expect(find.text('Save as PDF'), findsNothing);
+    await reachAndTap(tester, find.text('Show amounts'));
+    expect(find.byType(YearMonths), findsOneWidget);
+  });
+
+  testWidgets('the PDF says what the page says', (tester) async {
+    await fill();
+    await open(tester);
+    await reachAndTap(tester, find.text('Save as PDF'));
+    expect(find.textContaining('not encrypted'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(files.saved, isEmpty);
+
+    await reachAndTap(tester, find.text('Save as PDF'));
+    await tester.tap(find.text('Save as PDF').last);
+    await tester.pump();
+    await settleForReal(tester, () => files.saved.isNotEmpty);
+    expect(find.text('File saved'), findsOneWidget);
+    expect(files.saved.keys.single, 'spendlight-2027.pdf');
+    final pdf = ReadPdf(files.saved.values.single);
+    expect(pdf.title, 'Year in review 2027');
+    expect(pdf.catalog, contains('/Lang (en-IN)'));
+    final words = [for (final page in pdf.pages) pdf.words(page)].join('\n');
+    for (final part in [
+      'Year in review',
+      '₹80,000',
+      'January 2027',
+      'April 2027, so far',
+      'Shop in 2027-02',
+      'Compared with 2026',
+      'Page 1 of ${pdf.pages.length}',
+    ]) {
+      expect(words, contains(part));
+    }
+    final (:width, :height, rgb: _) = pdf.picture(pdf.pages.first);
+    // 200 points to an inch, on paper of 210 by 297 millimetres.
+    expect(width, closeTo(210 / 25.4 * 200, 3));
+    expect(height, closeTo(297 / 25.4 * 200, 3));
+  });
+
+  testWidgets('a lock while the PDF is drawn stops it', (tester) async {
+    await fill();
+    final vault = MemoryKeyVault();
+    await quickLock(vault).setPin(
+      '135790',
+      const LockSettings(useBiometrics: false, delay: Duration.zero),
+    );
+    await open(tester, vault: vault);
+    await typePin(tester, '135790');
+    await tester.tap(find.text('Insights'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Year in review'));
+    await reachAndTap(tester, find.text('Save as PDF'));
+    await tester.tap(find.text('Save as PDF').last);
+    await tester.pump();
+    leaveApp(tester);
+    await tester.pump();
+    returnToApp(tester);
+    await settleForReal(tester, () => false);
+    expect(files.saved, isEmpty);
+    expect(find.byType(YearScreen), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('it is accessible at text size $scale', (tester) async {
+      final handle = tester.ensureSemantics();
+      await fill();
+      await open(tester, textScale: scale, size: const Size(1080, 12000));
+      expect(find.byType(YearScreen), findsOneWidget);
+      await expectAccessible(tester);
+      await SettingsStore(db).setInsightTables(true);
+      await tester.pumpAndSettle();
+      await expectAccessible(tester);
+      handle.dispose();
+    });
+  }
+
+  testWidgets('a month without its bills is named and not counted', (
+    tester,
+  ) async {
+    await live(month(1));
+    await live(month(2));
+    await store.addEntry(
+      amount: 700000,
+      day: Day(2027, 3, 4),
+      calendar: calendar,
+      categoryId: 'builtin-fun',
+      kind: EntryKind.expense,
+    );
+    await open(tester);
+    expect(
+      find.text('Mar is not counted, because its bills were not added.'),
+      findsOneWidget,
+    );
+    expect(find.text('₹24,000'), findsWidgets);
+    expect(find.textContaining('₹7,000'), findsNothing);
+  });
+}

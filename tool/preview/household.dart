@@ -83,12 +83,13 @@ class Household {
   /// Without a decision about what March left.
   Future<void> copyToApril() => _copyBills(april);
 
-  /// November to March, alike but not the same. With [hasMonthlyShop] the same
-  /// big shop comes every month.
-  Future<void> liveBefore({bool hasMonthlyShop = false}) async {
-    for (var ago = 5; ago > 0; ago--) {
+  /// November to March, or that many [months] up to March, alike but not the
+  /// same. With [hasMonthlyShop] the same big shop comes every month.
+  Future<void> liveBefore({bool hasMonthlyShop = false, int months = 5}) async {
+    for (var ago = months; ago > 0; ago--) {
       final month = calendar.step(april, -ago);
-      if (ago == 5) {
+      final turn = ago % 6;
+      if (ago == months) {
         await ledger.setSalary(6000000, period: month, onlyThisMonth: false);
         await _addBills(month);
       } else {
@@ -118,14 +119,14 @@ class Household {
         note: hasMonthlyShop ? 'Monthly groceries' : '',
       );
       for (final (day, amount, category, note) in [
-        (6, 110000 + ago * 5500, 'transport', 'Petrol'),
-        (9, 62000 + ago * 2300, 'eatingOut', 'Dinner with friends'),
-        (14, 154900 + ago * 21000, 'shopping', 'Clothes'),
-        (17, 80000 + ago * 7000, 'groceries', ''),
-        (20, 120000 - ago * 9000, 'transport', 'Petrol'),
-        (22, 45000 + ago * 6000, 'health', 'Medicines'),
-        (24, 90000 + ago * 12500, 'fun', 'Cinema'),
-        (26, 130000 - ago * 11000, 'groceries', ''),
+        (6, 110000 + turn * 5500, 'transport', 'Petrol'),
+        (9, 62000 + turn * 2300, 'eatingOut', 'Dinner with friends'),
+        (14, 154900 + turn * 21000, 'shopping', 'Clothes'),
+        (17, 80000 + turn * 7000, 'groceries', ''),
+        (20, 120000 - turn * 9000, 'transport', 'Petrol'),
+        (22, 45000 + turn * 6000, 'health', 'Medicines'),
+        (24, 90000 + turn * 12500, 'fun', 'Cinema'),
+        (26, 130000 - turn * 11000, 'groceries', ''),
       ]) {
         await spend(amount, on(day), category, note: note, hour: 18);
       }
