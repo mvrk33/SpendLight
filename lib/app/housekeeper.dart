@@ -7,9 +7,11 @@ import '../data/db/database_home.dart';
 import '../state/cloud.dart';
 import '../state/files.dart';
 import '../state/providers.dart';
+import '../state/updates.dart';
 
-/// What nobody has to ask for: forgetting what was removed long ago, and making
-/// a cloud backup when one is due. It sits above every page, because it does not
+/// What nobody has to ask for: forgetting what was removed long ago, making a
+/// cloud backup when one is due, and looking for an update once a day. The last
+/// two only if the user wants them. It sits above every page, because it does not
 /// matter which one is open.
 class Housekeeper extends ConsumerStatefulWidget {
   const Housekeeper({required this.child, super.key});
@@ -51,7 +53,11 @@ class _HousekeeperState extends ConsumerState<Housekeeper> {
   void _soon() {
     _timer?.cancel();
     if (!_isOpen) return;
-    if (_isTidy && ref.read(cloudBackupProvider) == null) return;
+    if (_isTidy &&
+        ref.read(cloudBackupProvider) == null &&
+        ref.read(updatesProvider) is UpdatesOff) {
+      return;
+    }
     _timer = Timer(_wait, () => _work().ignore());
   }
 
@@ -60,6 +66,9 @@ class _HousekeeperState extends ConsumerState<Housekeeper> {
   Future<void> _work() async {
     if (!mounted || !_isOpen) return;
     final cloud = ref.read(cloudProvider.notifier);
+    // Nothing here waits for it, and it waits for nothing: a backup can take
+    // minutes.
+    ref.read(updatesProvider.notifier).lookIfDue().ignore();
     if (!_isTidy) {
       _isTidy = true;
       final database = ref.read(databaseProvider);
@@ -83,8 +92,10 @@ class _HousekeeperState extends ConsumerState<Housekeeper> {
       _isOpen = isOpen;
       _soon();
     }
-    // Kept up to date even while no page shows it.
-    ref.listen(cloudProvider, (_, _) {});
+    // Kept up to date even while no page shows them.
+    ref
+      ..listen(cloudProvider, (_, _) {})
+      ..listen(updatesProvider, (_, _) {});
     return widget.child;
   }
 }

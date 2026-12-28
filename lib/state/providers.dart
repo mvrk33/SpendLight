@@ -238,7 +238,22 @@ class NeedsSetupNotifier extends AsyncNotifier<bool> {
     return !await ref.watch(ledgerStoreProvider).hasAmounts();
   }
 
-  void done() => state = const AsyncData(false);
+  void done() {
+    // Also called after a restore later on, which is no first start.
+    if (state.value ?? false) ref.read(isFirstStartProvider.notifier).begin();
+    state = const AsyncData(false);
+  }
+}
+
+/// True from the end of the first-run questions until the app is started again.
+/// What can wait does not ask anything so soon.
+final isFirstStartProvider = NotifierProvider<FirstStart, bool>(FirstStart.new);
+
+class FirstStart extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void begin() => state = true;
 }
 
 /// True once an amount exists, after which the currency cannot change.

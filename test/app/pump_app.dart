@@ -22,15 +22,20 @@ import 'package:spendlight/data/security/device_auth.dart';
 import 'package:spendlight/data/security/key_vault.dart';
 import 'package:spendlight/data/security/steady_clock.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
+import 'package:spendlight/data/updates/installer.dart';
+import 'package:spendlight/data/updates/update_download.dart';
+import 'package:spendlight/data/updates/update_feed.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/state/cloud.dart';
 import 'package:spendlight/state/files.dart';
 
 import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/state/providers.dart';
+import 'package:spendlight/state/updates.dart';
 import 'package:spendlight/ui/lamp.dart';
 
 import '../data/memory_key_vault.dart';
+import '../data/updates/fake_github.dart';
 import 'readable_text.dart';
 
 /// Day 12 of a 30-day month, as in the plan's example.
@@ -251,6 +256,9 @@ Future<FakeOpen> pumpApp(
   FakeGoogleAccount? account,
   SteadyClock? steadyClock,
   DateTime Function()? clock,
+  UpdateInstaller? installer,
+  UpdateFeed? updateFeed,
+  UpdateDownload? updateDownload,
   Size size = const Size(1080, 2400),
 }) async {
   tester.platformDispatcher
@@ -292,6 +300,13 @@ Future<FakeOpen> pumpApp(
         googleAccountProvider.overrideWithValue(
           cloud == null ? null : account ?? FakeGoogleAccount(),
         ),
+        // No test of a page may ask anything of the internet.
+        updateConnectionProvider.overrideWithValue(noConnection),
+        updateInstallerProvider.overrideWithValue(installer),
+        if (updateFeed != null)
+          updateFeedProvider.overrideWithValue(updateFeed),
+        if (updateDownload != null)
+          updateDownloadProvider.overrideWithValue(updateDownload),
         todayProvider.overrideWith(FixedToday.new),
         if (clock != null) clockProvider.overrideWithValue(clock),
         deviceLocaleProvider.overrideWithValue(locale),

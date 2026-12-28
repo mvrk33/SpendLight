@@ -86,7 +86,13 @@
   encrypted, because a lock closes it.
 - Why a sheet could not save stands in the `problem` of `SheetBody`, right above
   its button, and `isComplete` brings the first wrong field into sight.
-- Only `lib/data/backup/cloud` may use the internet. See [cloud.md](cloud.md).
+- Only `lib/data/backup/cloud` and `lib/data/updates` may use the internet. See
+  [cloud.md](cloud.md) for the first.
+- Nothing is asked about updates before the user said yes or tapped "Check now".
+  Every address is checked by `UpdateSource` before it is connected to, also
+  after a redirect. `UpdatesNotifier` outlives a lock, so it holds only what
+  everybody can read at GitHub. A file is offered to Android only when its size
+  and checksum are right, and Android's side checks its key and hash once more.
 
 ## Changing the tables
 
