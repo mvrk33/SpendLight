@@ -1,0 +1,119 @@
+package io.github.mvrk33.spendlight
+
+import android.app.Activity
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
+import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
+import android.service.quicksettings.Tile
+import android.service.quicksettings.TileService
+
+/**
+ * The wish to add an expense, from the widget, the icon of the app or the quick
+ * settings, until the app has taken it.
+ *
+ * [MainActivity] has to be open to every app, because the home screen starts it.
+ * So the wish is not part of what it is started with, where any app could put
+ * it. It is only kept in here, and only [AddExpenseActivity] sets it, which no
+ * other app can start. The app asks for the PIN first in any case.
+ */
+internal object AddExpense {
+    /** Longer than the slowest start. A wish that is older was never followed. */
+    private const val LASTS = 60_000L
+    private const val SHORTCUT = "add_expense"
+
+    private var askedAt: Long? = null
+
+    val isAsked: Boolean
+        get() = askedAt?.let { SystemClock.elapsedRealtime() - it < LASTS } ?: false
+
+    fun ask() {
+        askedAt = SystemClock.elapsedRealtime()
+    }
+
+    /** Only true once. */
+    fun take(): Boolean = isAsked.also { askedAt = null }
+
+    fun intent(context: Context): Intent = Intent(context, AddExpenseActivity::class.java)
+        .setAction(Intent.ACTION_VIEW)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    fun pending(context: Context, request: Int): PendingIntent =
+        PendingIntent.getActivity(context, request, intent(context), HomeWidget.FLAGS)
+
+    /**
+     * For a long press on the icon. Made by the app and not in a file, because
+     * the copy for checks has another name. Done at each start, for the language.
+     */
+    fun offerShortcut(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return
+        try {
+            val name = context.getString(R.string.add_expense)
+            context.getSystemService(ShortcutManager::class.java)?.dynamicShortcuts = listOf(
+                ShortcutInfo.Builder(context, SHORTCUT)
+                    .setShortLabel(name)
+                    .setLongLabel(name)
+                    .setIcon(Icon.createWithResource(context, R.drawable.ic_shortcut_add))
+                    .setIntent(intent(context))
+                    .build(),
+            )
+        } catch (_: Exception) {
+            // Some phones have no such menu. It is no reason not to start.
+        }
+    }
+}
+
+/** Shows nothing. It remembers the wish and hands over to the app. */
+class AddExpenseActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        AddExpense.ask()
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .setAction(Intent.ACTION_MAIN)
+                // Closes a file picker that is on top, instead of starting the
+                // app a second time.
+                .addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP,
+                ),
+        )
+        finish()
+    }
+}
+
+/** The tile in the quick settings. */
+class AddExpenseTile : TileService() {
+    override fun onStartListening() {
+        // It has no on and off. Without this some phones show it as switched off
+        // for good.
+        qsTile?.apply {
+            state = Tile.STATE_INACTIVE
+            label = getString(R.string.add_expense)
+            updateTile()
+        }
+    }
+
+    override fun onClick() {
+        // The phone's own lock comes before that of the app.
+        if (isLocked) unlockAndRun(::open) else open()
+    }
+
+    @Suppress("DEPRECATION", "StartActivityAndCollapseDeprecated")
+    private fun open() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startActivityAndCollapse(AddExpense.pending(this, REQUEST))
+        } else {
+            startActivityAndCollapse(AddExpense.intent(this))
+        }
+    }
+
+    private companion object {
+        const val REQUEST = 21
+    }
+}

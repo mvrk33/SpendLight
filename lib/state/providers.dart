@@ -22,6 +22,7 @@ import '../data/stores/settings_store.dart';
 import '../data/backup/cloud/cloud_backup.dart';
 import 'cloud.dart';
 import 'files.dart';
+import 'home_widget.dart';
 import 'lock.dart';
 
 final keyVaultProvider = Provider<KeyVault>((ref) => const PlatformKeyVault());
@@ -79,6 +80,10 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
     // keep the rest from being erased.
     try {
       await ref.read(reminderSchedulerProvider).clear();
+    } on Object catch (_) {}
+    // The same for the widget on the home screen.
+    try {
+      await ref.read(homeWidgetProvider)?.clear();
     } on Object catch (_) {}
     // Google's library keeps a sign-in of its own. It is only asked when there
     // was one, so that nothing of Google starts without a reason.

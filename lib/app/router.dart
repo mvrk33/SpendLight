@@ -39,6 +39,7 @@ import '../features/plan/money_sheets.dart';
 import '../features/plan/plan_screen.dart';
 import '../features/settings/about_screen.dart';
 import '../features/settings/colour_screen.dart';
+import '../features/settings/home_widget_screen.dart';
 import '../features/settings/look_screen.dart';
 import '../features/settings/month_layout_screen.dart';
 import '../features/settings/month_start_sheet.dart';
@@ -110,6 +111,8 @@ GoRouter createRouter() => GoRouter(
     _page('/settings/adding', (_) => const QuickEntryScreen()),
     _page('/settings/lock', (_) => const LockSettingsScreen()),
     _page('/settings/reminders', (_) => const RemindersScreen()),
+    // Nothing leads here on an iPhone.
+    _page('/settings/widget', (_) => const HomeWidgetScreen()),
     _sheet('/settings/month-start', (_) => const MonthStartSheet()),
     _page('/confirm', (_) => const ConfirmScreen()),
     _sheet(

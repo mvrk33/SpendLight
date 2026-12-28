@@ -19,11 +19,13 @@ class BackupStore {
     'typedBills',
     'checkDeclined',
     'updateMemory',
+    'homeAmounts',
   };
 
-  /// Answers about using the internet. One given on this phone outlives a
-  /// restore, so that an old Yes never takes the place of a later No.
-  static const _staysHere = ['updates', 'updateMemory'];
+  /// Answers about using the internet and about what the home screen shows. One
+  /// given on this phone outlives a restore, so that an old Yes never takes the
+  /// place of a later No.
+  static const _staysHere = ['updates', 'updateMemory', 'homeAmounts'];
 
   final AppDatabase _db;
 

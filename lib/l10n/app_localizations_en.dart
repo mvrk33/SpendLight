@@ -2553,6 +2553,75 @@ class TextsEn extends Texts {
   String get remindersOnBlocked => 'On, but blocked by your phone';
 
   @override
+  String get homeWidget => 'Home screen widget';
+
+  @override
+  String get homeWidgetAmountsOn => 'Shows amounts';
+
+  @override
+  String get homeWidgetAmountsOff => 'Amounts hidden';
+
+  @override
+  String get homeWidgetLater => 'Open Spendlight';
+
+  @override
+  String get homeWidgetHidden => 'Amounts are hidden';
+
+  @override
+  String get homeWidgetAdd => 'Add to home screen';
+
+  @override
+  String get homeWidgetIsThere =>
+      'It is on your home screen. Hold it there to change its size.';
+
+  @override
+  String get homeWidgetByHand =>
+      'To add it, hold an empty place on your home screen, choose Widgets, and then Spendlight.';
+
+  @override
+  String get homeWidgetShow => 'Show amounts';
+
+  @override
+  String get homeWidgetShowHint =>
+      'What is left to spend, and how much that is a day';
+
+  @override
+  String get homeWidgetHiddenNote =>
+      'Without amounts, the widget shows only the name and a plus to add an expense.';
+
+  @override
+  String get homeWidgetWarning =>
+      'With amounts on, anybody who sees your home screen sees them, also while Spendlight is locked. They are then kept outside your encrypted data.';
+
+  @override
+  String get homeWidgetAppHides =>
+      '\"Hide amounts\" is on in the settings, so the widget hides them as well.';
+
+  @override
+  String get quickAddMore => 'More ways to add an expense';
+
+  @override
+  String get quickAddIcon => 'From the app icon';
+
+  @override
+  String get quickAddIconHint =>
+      'Hold the Spendlight icon and choose \"Add expense\".';
+
+  @override
+  String get quickAddTile => 'From the quick settings';
+
+  @override
+  String get quickAddTileHint =>
+      'Pull down the quick settings of your phone, edit the tiles, and add \"Add expense\".';
+
+  @override
+  String get quickAddLock => 'Your PIN still comes first';
+
+  @override
+  String get quickAddLockHint =>
+      'If Spendlight is locked, unlock it and the page for the expense opens.';
+
+  @override
   String insightsNoSpending(String month) {
     return 'No bills or spending in $month.';
   }

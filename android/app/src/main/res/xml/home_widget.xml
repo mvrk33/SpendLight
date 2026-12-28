@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget knows when a new day begins, and the app when an amount changes.
+     The few looks a day by Android itself are for phones that hold back the
+     alarms of apps: yesterday's amounts must not stay. Phones that show widgets
+     on the lock screen are told to keep this one off it. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_description"
+    android:initialLayout="@layout/widget_wide"
+    android:minHeight="40dp"
+    android:minResizeHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:minWidth="250dp"
+    android:previewImage="@drawable/widget_preview"
+    android:previewLayout="@layout/widget_wide"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="1"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="21600000"
+    android:widgetCategory="home_screen|not_keyguard" />

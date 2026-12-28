@@ -1,0 +1,17 @@
+<!-- For Android 7. Later ones use drawable-anydpi-v26. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size
+                android:width="48dp"
+                android:height="48dp" />
+            <solid android:color="@color/icon_background" />
+        </shape>
+    </item>
+    <item
+        android:bottom="12dp"
+        android:drawable="@drawable/ic_add"
+        android:left="12dp"
+        android:right="12dp"
+        android:top="12dp" />
+</layer-list>

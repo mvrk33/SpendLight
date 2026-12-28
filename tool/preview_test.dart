@@ -666,6 +666,28 @@ void main() {
     }
   });
 
+  scene('home-widget', (stage) async {
+    final home = Household();
+    await home.live();
+    await stage.open(home.db);
+    await stage.go('/settings/widget');
+    await stage.shoot('hidden');
+    await stage.shootEnd('hidden-end');
+    await stage.scroll(-9000);
+    await stage.tap('Show amounts');
+    stage.homeWidget.change(isUsed: true);
+    await stage.scroll(-9000);
+    await stage.shoot('amounts');
+    await stage.shootEnd('amounts-end');
+    await stage.scroll(-9000);
+    await SettingsStore(home.db).setHideAmounts(true);
+    stage.homeWidget
+      ..canAdd = false
+      ..change(isUsed: false);
+    await stage.rest();
+    await stage.shoot('app-hides');
+  }, looks: Look.all);
+
   scene('updates', (stage) async {
     final home = Household();
     await home.live();

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The words Android shows by itself, while the app is not running. The rest
+         comes from the app. -->
+    <string name="widget_app" translatable="false">Spendlight</string>
+    <string name="widget_hidden">Amounts are hidden</string>
+    <string name="widget_description">What is left to spend, and a plus to add an expense</string>
+    <string name="add_expense">Add expense</string>
+
+    <!-- The hero of the app, which is dark by day and by night. The same as in
+         Palette.night and LampColours. -->
+    <color name="widget_top">#17234B</color>
+    <color name="widget_bottom">#0C132A</color>
+    <color name="widget_edge">#2BA9BCF0</color>
+    <color name="widget_ink">#F4F6FB</color>
+    <color name="widget_amount">#FFFDF9</color>
+    <color name="widget_muted">#B9C4DB</color>
+    <color name="widget_over">#FF8FB8</color>
+    <color name="widget_track">#1CFFFFFF</color>
+    <color name="widget_plus">#F7F9FF</color>
+    <color name="widget_on_plus">#0E1830</color>
+
+    <dimen name="widget_corner">22dp</dimen>
+</resources>

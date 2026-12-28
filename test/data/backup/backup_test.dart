@@ -189,6 +189,20 @@ void main() {
       await other.close();
     });
 
+    test('what the home screen shows is decided on each phone', () async {
+      await SettingsStore(db).setHomeAmounts(true);
+      final snapshot = await BackupStore(db).read();
+      final other = AppDatabase(NativeDatabase.memory());
+      final settings = SettingsStore(other);
+      // A Yes on one phone is none on another.
+      await BackupStore(other).replaceWith(snapshot);
+      expect(await settings.watchHomeAmounts().first, isFalse);
+      await settings.setHomeAmounts(true);
+      await BackupStore(other).replaceWith(snapshot);
+      expect(await settings.watchHomeAmounts().first, isTrue);
+      await other.close();
+    });
+
     test('a bad row anywhere changes nothing here', () async {
       final good = await BackupStore(db).read();
       Map<String, Object?> entry(Map<String, Object?> change) => {

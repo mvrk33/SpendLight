@@ -17,6 +17,7 @@ import '../features/files/restore_screen.dart';
 import '../features/lock/lock_screen.dart';
 import '../features/setup/setup_screen.dart';
 import '../state/lock.dart';
+import 'home_widget_keeper.dart';
 import 'housekeeper.dart';
 import 'opening_light.dart';
 import 'privacy_cover.dart';
@@ -124,7 +125,10 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
       builder: (context, page) => PrivacyCover(
         child: ReminderKeeper(
           router: _router,
-          child: Housekeeper(child: _gate(page!, lock, opened, needsSetup)),
+          child: HomeWidgetKeeper(
+            router: _router,
+            child: Housekeeper(child: _gate(page!, lock, opened, needsSetup)),
+          ),
         ),
       ),
     );
