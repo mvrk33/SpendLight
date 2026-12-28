@@ -123,6 +123,27 @@ void main() {
     expect((await ledger.month(april, calendar)).fixed, hasLength(1));
   });
 
+  testWidgets(
+    'asks when the first EMI was paid, if it can be what is missing',
+    (tester) async {
+      await ledger.setSalaryState(SalaryState.received, period: april);
+      await ledger.checkBalance(period: april, day: testToday, inHand: 5300000);
+      await open(tester, '/loans/new');
+      await write(tester, 'Name', 'Bike loan');
+      await write(tester, 'EMI', '7000');
+      await write(tester, 'Interest rate a year', '12');
+      await write(tester, 'Still owed', '300000');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('When did you pay Bike loan?'), findsOneWidget);
+      expect(await loans.all(), isEmpty);
+      await tester.tap(find.text('Before the check'));
+      await tester.pumpAndSettle();
+      final summary = (await ledger.month(april, calendar)).summary(testToday);
+      expect((summary.left, summary.untracked), (5300000, 0));
+    },
+  );
+
   testWidgets('asks which bill pays it when it could be one of several', (
     tester,
   ) async {

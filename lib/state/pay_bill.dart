@@ -36,11 +36,32 @@ Future<Moment> whenPaid(
   Day today,
 ) async {
   final check = _checkThatMatters(data, today, isIncome: false);
-  if (check == null) return _now;
+  return check == null ? _now : _whenPaid(context, item.name, check);
+}
+
+/// The same for the EMI of a bill that is only being made, which was due on
+/// [day].
+Future<Moment> whenEmiPaid(
+  BuildContext context,
+  MonthData data,
+  String name,
+  Day day,
+) async {
+  final check = data.check;
+  return check == null || !mayBeMissing(data.input(), day)
+      ? _now
+      : _whenPaid(context, name, check);
+}
+
+Future<Moment> _whenPaid(
+  BuildContext context,
+  String name,
+  BalanceCheckRow check,
+) async {
   final texts = Texts.of(context);
   final before = await askBeforeCheck(
     context,
-    title: texts.paidWhenTitle(item.name),
+    title: texts.paidWhenTitle(name),
     body: texts.paidWhenBody(shortDate(context, check.day)),
     before: texts.paidBefore,
     after: texts.paidAfter,

@@ -7,6 +7,7 @@ import '../../domain/loan_plan.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
 import '../../state/loans.dart';
+import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/balanced_text.dart';
@@ -234,7 +235,41 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
     );
   }
 
-  Future<void> _save() async {
+  var _isAsking = false;
+
+  Future<void> _submit() async {
+    // A second tap would ask the same question once more.
+    if (_isAsking || !isComplete(_form)) return;
+    _isAsking = true;
+    try {
+      final when = await _whenPaid();
+      if (!when.go || !mounted) return;
+      await saveOnce(() => _save(when.at));
+    } finally {
+      _isAsking = false;
+    }
+  }
+
+  /// When the EMI was paid that a new bill begins with, if that can be part of
+  /// what a balance check found missing.
+  Future<Moment> _whenPaid() async {
+    const now = (go: true, at: null);
+    if (widget.isOnlyBalance || _bill is! _NewBill) return now;
+    // Before anything is waited for, because a lock can close this meanwhile.
+    final ledger = ref.read(ledgerStoreProvider);
+    final calendar = await ref.read(settingsStoreProvider).calendar();
+    final data = await ledger.month(_period, calendar);
+    if (!mounted) return (go: false, at: null);
+    final day = data.check?.day;
+    if (day == null ||
+        day > _asOf ||
+        !calendar.dueDatesIn(_period, _dueDay).contains(day)) {
+      return now;
+    }
+    return whenEmiPaid(context, data, _name.text.trim(), day);
+  }
+
+  Future<void> _save(int? recordedAt) async {
     if (widget.isOnlyBalance) return _correct();
     final format = ref.read(moneyFormatProvider);
     final store = ref.read(loanStoreProvider);
@@ -266,6 +301,7 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
         original: original,
         seriesId: seriesId,
         newBill: newBill,
+        recordedAt: recordedAt,
       );
     } else {
       await store.add(
@@ -277,6 +313,7 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
         original: original,
         seriesId: seriesId,
         newBill: newBill,
+        recordedAt: recordedAt,
       );
     }
   }
@@ -344,14 +381,7 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
             ? texts.loanAdd
             : texts.loanEdit,
         problem: saveError,
-        button: MainButton(
-          texts.save,
-          onPressed: isSaving
-              ? null
-              : () {
-                  if (isComplete(_form)) saveOnce(_save);
-                },
-        ),
+        button: MainButton(texts.save, onPressed: isSaving ? null : _submit),
         children: widget.isOnlyBalance
             ? [
                 Text(_view!.loan.name, style: styles.rowTitle),

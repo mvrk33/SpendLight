@@ -8,6 +8,7 @@ import '../../data/stores/ledger_store.dart';
 import '../../domain/calendar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
+import '../../state/pay_bill.dart';
 import '../../state/people.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
@@ -96,7 +97,30 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
             .moneyBackTooMuch(ref.read(moneyFormatProvider).plain(_most))
       : null;
 
-  Future<void> _save() async => ref
+  var _isAsking = false;
+
+  Future<void> _submit() async {
+    // A second tap would ask the same question once more.
+    if (_isAsking || isSaving || !isComplete(_form)) return;
+    _isAsking = true;
+    try {
+      int? recordedAt;
+      if (_entry == null) {
+        final ledger = ref.read(ledgerStoreProvider);
+        final calendar = await ref.read(settingsStoreProvider).calendar();
+        final month = await ledger.month(calendar.containing(_day), calendar);
+        if (!mounted) return;
+        final when = await whenCame(context, month, _day);
+        if (!when.go || !mounted) return;
+        recordedAt = when.at;
+      }
+      await saveOnce(() => _save(recordedAt));
+    } finally {
+      _isAsking = false;
+    }
+  }
+
+  Future<void> _save(int? recordedAt) async => ref
       .read(ledgerStoreProvider)
       .saveMoneyBack(
         id: _entry?.id,
@@ -104,6 +128,7 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
         amount: ref.read(moneyFormatProvider).parse(_amount.text)!,
         day: _day,
         calendar: await ref.read(settingsStoreProvider).calendar(),
+        recordedAt: recordedAt,
       );
 
   Future<void> _delete(EntryRow entry) async {
@@ -165,14 +190,7 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
         title: texts.moneyBack,
         spacing: 14,
         problem: saveError,
-        button: MainButton(
-          texts.save,
-          onPressed: isSaving
-              ? null
-              : () {
-                  if (isComplete(_form)) saveOnce(_save);
-                },
-        ),
+        button: MainButton(texts.save, onPressed: isSaving ? null : _submit),
         children: [
           // What it came back for.
           DecoratedBox(
