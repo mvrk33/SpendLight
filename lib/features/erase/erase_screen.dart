@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/cloud.dart';
 import '../../state/providers.dart';
+import '../../ui/balanced_text.dart';
 import '../../ui/cards.dart';
 import '../../ui/fact_row.dart';
 import '../../ui/hero_page.dart';
@@ -63,9 +64,11 @@ class _EraseScreenState extends ConsumerState<EraseScreen> {
       hero: Padding(
         padding: const EdgeInsets.fromLTRB(22, 4, 22, 0),
         child: Builder(
-          builder: (context) => Text(
-            texts.eraseBody,
-            style: TextStyles.of(context).section.copyWith(height: 1.36),
+          builder: (context) => Balanced(
+            child: Text(
+              texts.eraseBody,
+              style: TextStyles.of(context).section.copyWith(height: 1.36),
+            ),
           ),
         ),
       ),

@@ -24,6 +24,7 @@ import '../../ui/money_tint.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
 import 'left_line.dart';
+import '../../ui/balanced_text.dart';
 
 /// Puts money into one goal, or takes some out.
 class GoalMoveSheet extends ConsumerStatefulWidget {
@@ -328,7 +329,12 @@ class _SetAsideSheetState extends ConsumerState<SetAsideSheet> with SavesOnce {
             ),
           if (data.salary != null)
             _LeftAfter(data.summary(_today).left - total, format: format),
-          Text(texts.goalNoBank, style: TextStyles.of(context).rowDetail),
+          Balanced(
+            child: Text(
+              texts.goalNoBank,
+              style: TextStyles.of(context).rowDetail,
+            ),
+          ),
           saveError,
         ],
       ),

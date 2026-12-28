@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'balanced_text.dart';
 import 'icons.dart';
 import 'money_tint.dart';
 import 'text_styles.dart';
@@ -44,9 +45,11 @@ class FactRow extends StatelessWidget {
                       Text(title, style: styles.rowTitle),
                       const SizedBox(height: 2),
                     ],
-                    Text(
-                      text,
-                      style: title == null ? styles.body : styles.bodySoft,
+                    Balanced(
+                      child: Text(
+                        text,
+                        style: title == null ? styles.body : styles.bodySoft,
+                      ),
                     ),
                   ],
                 ),

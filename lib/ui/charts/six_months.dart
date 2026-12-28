@@ -14,6 +14,7 @@ import '../money_format.dart';
 import '../palette.dart';
 import '../text_styles.dart';
 import 'chart_parts.dart';
+import '../balanced_text.dart';
 
 /// Needs, wants and savings of each month on top of each other, with what is
 /// still planned for goals as a dashed box. A tap chooses a month.
@@ -98,7 +99,7 @@ class SixMonths extends StatelessWidget {
     };
     Widget note(String text) => Padding(
       padding: const EdgeInsets.only(top: 6),
-      child: Text(text, style: styles.rowDetail),
+      child: Balanced(child: Text(text, style: styles.rowDetail)),
     );
 
     if (!isTrend || asTable || hasLargeText(context)) {

@@ -5,6 +5,7 @@ import '../data/db/database_home.dart';
 import '../state/lock.dart';
 import '../state/providers.dart';
 import '../l10n/app_localizations.dart';
+import '../ui/balanced_text.dart';
 import '../ui/buttons.dart';
 import '../ui/cards.dart';
 import '../ui/lamp_page.dart';
@@ -31,17 +32,19 @@ class RecoveryScreen extends ConsumerWidget {
             margin: EdgeInsets.zero,
             child: SizedBox(
               width: double.infinity,
-              child: Text(
-                switch (reason) {
-                  UnreadableReason.keyUnavailable =>
-                    texts.recoveryKeyUnavailable,
-                  UnreadableReason.keyMissing => texts.recoveryKeyMissing,
-                  UnreadableReason.damaged => texts.recoveryDamaged,
-                  UnreadableReason.newerVersion => texts.recoveryNewer,
-                  UnreadableReason.noRoom => texts.recoveryNoRoom,
-                },
-                style: TextStyles.of(context).body
-                    .copyWith(color: Palette.of(context).hero.ink),
+              child: Balanced(
+                child: Text(
+                  switch (reason) {
+                    UnreadableReason.keyUnavailable =>
+                      texts.recoveryKeyUnavailable,
+                    UnreadableReason.keyMissing => texts.recoveryKeyMissing,
+                    UnreadableReason.damaged => texts.recoveryDamaged,
+                    UnreadableReason.newerVersion => texts.recoveryNewer,
+                    UnreadableReason.noRoom => texts.recoveryNoRoom,
+                  },
+                  style: TextStyles.of(context).body
+                      .copyWith(color: Palette.of(context).hero.ink),
+                ),
               ),
             ),
           ),

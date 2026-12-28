@@ -6,6 +6,7 @@ import '../domain/calendar.dart';
 import '../l10n/app_localizations.dart';
 import 'dates.dart';
 import 'icons.dart';
+import 'large_text.dart';
 import 'palette.dart';
 import 'text_styles.dart';
 
@@ -29,15 +30,16 @@ class DayChoice extends StatelessWidget {
   bool get _isOther => day != today && day != today.addDays(-1);
 
   /// The room around the words, the icon, and the edge.
-  double get _around => 3 * 26 + (_isOther ? 0 : 20) + 8;
+  double _around(BuildContext context) =>
+      3 * 26 + (_isOther ? 0 : iconSizeBeside(context, 20)) + 8;
 
   /// How wide it is on one row, for a page that puts something beside it.
   double widthIn(BuildContext context) =>
-      _wordsIn(context, MediaQuery.textScalerOf(context)) + _around;
+      _wordsIn(context, MediaQuery.textScalerOf(context)) + _around(context);
 
   /// The most that text can be enlarged for one row in [width].
   double scaleFor(BuildContext context, double width) =>
-      (width - _around) / _wordsIn(context, TextScaler.noScaling);
+      (width - _around(context)) / _wordsIn(context, TextScaler.noScaling);
 
   double _wordsIn(BuildContext context, TextScaler scaler) {
     final texts = Texts.of(context);
@@ -209,7 +211,11 @@ class _Part extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (icon case final icon?)
-                    LineIcon(icon, size: 20, color: colour),
+                    LineIcon(
+                      icon,
+                      size: iconSizeBeside(context, 20),
+                      color: colour,
+                    ),
                   if (text != null)
                     Flexible(
                       child: Text(

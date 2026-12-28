@@ -18,6 +18,7 @@ import '../../ui/money_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/balanced_text.dart';
 
 /// Where the range at the foot of the ledger comes from.
 class RangeSheet extends ConsumerStatefulWidget {
@@ -92,7 +93,9 @@ class _RangeSheetState extends ConsumerState<RangeSheet> with SavesOnce {
                   size: 20,
                   color: styles.link,
                 ),
-                Expanded(child: MoneyText(detail, style: styles.body)),
+                Expanded(
+                  child: Balanced(child: MoneyText(detail, style: styles.body)),
+                ),
               ],
             ),
           ),

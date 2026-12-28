@@ -171,7 +171,7 @@ abstract class Texts {
   /// No description provided for @recoveryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your data could not be opened'**
+  /// **'Your data did not open'**
   String get recoveryTitle;
 
   /// No description provided for @recoverySafe.
@@ -2100,6 +2100,12 @@ abstract class Texts {
   /// **'Check or restore a file'**
   String get backupOpen;
 
+  /// No description provided for @backupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup'**
+  String get backupRestore;
+
   /// No description provided for @backupSaved.
   ///
   /// In en, this message translates to:
@@ -2121,7 +2127,7 @@ abstract class Texts {
   /// No description provided for @passwordHint.
   ///
   /// In en, this message translates to:
-  /// **'Several unrelated words are strong and easy to remember'**
+  /// **'Several unrelated words work best'**
   String get passwordHint;
 
   /// No description provided for @passwordRepeat.
@@ -2682,6 +2688,12 @@ abstract class Texts {
   /// **'Saved in full'**
   String get goalReached;
 
+  /// No description provided for @goalReachedHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose \"Pay from a goal\" when you spend it.'**
+  String get goalReachedHow;
+
   /// No description provided for @goalNoPlan.
   ///
   /// In en, this message translates to:
@@ -2967,7 +2979,7 @@ abstract class Texts {
   /// No description provided for @goalNoBank.
   ///
   /// In en, this message translates to:
-  /// **'Spendlight only keeps count. It does not move money in your bank.'**
+  /// **'Spendlight only keeps count. It moves no money.'**
   String get goalNoBank;
 
   /// No description provided for @goalInIt.
@@ -4977,7 +4989,7 @@ abstract class Texts {
   /// No description provided for @cloudEveryBody.
   ///
   /// In en, this message translates to:
-  /// **'While you use the app, and only when something has changed'**
+  /// **'While you use the app, and only when something has changed.'**
   String get cloudEveryBody;
 
   /// No description provided for @cloudEveryDay.
@@ -5610,6 +5622,12 @@ abstract class Texts {
   /// **'Stop these'**
   String get suggestionsStop;
 
+  /// No description provided for @suggestionsStopAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop suggestions'**
+  String get suggestionsStopAll;
+
   /// No description provided for @suggestionsStopped.
   ///
   /// In en, this message translates to:
@@ -5942,7 +5960,7 @@ abstract class Texts {
   /// No description provided for @alsoPaidHint.
   ///
   /// In en, this message translates to:
-  /// **'Added by hand 3 months in a row'**
+  /// **'Added by hand 3 months in a row'**
   String get alsoPaidHint;
 
   /// No description provided for @monthly.

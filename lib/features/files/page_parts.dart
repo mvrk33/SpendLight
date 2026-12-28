@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/palette.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/balanced_text.dart';
 
 /// Turns while something is going on. It stands in the title row, which never
 /// scrolls away, and leaves the rest of the page where it is.
@@ -83,19 +84,23 @@ class PageStart extends StatelessWidget {
           if (title case final title?)
             Semantics(
               header: true,
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: styles.pageTitle,
+              child: Balanced(
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: styles.pageTitle,
+                ),
               ),
             ),
           if (title != null && text != null) const SizedBox(height: 5),
           if (text case final text?)
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              style: styles.body.copyWith(
-                color: title == null ? null : styles.muted,
+            Balanced(
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                style: styles.body.copyWith(
+                  color: title == null ? null : styles.muted,
+                ),
               ),
             ),
           ...children,
@@ -114,11 +119,13 @@ class CentredProblem extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      style: TextStyles.of(context).body
-          .copyWith(color: Palette.of(context).over),
+    child: Balanced(
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyles.of(context).body
+            .copyWith(color: Palette.of(context).over),
+      ),
     ),
   );
 }
@@ -152,7 +159,8 @@ class ExplainedSection extends StatelessWidget {
                 header: true,
                 child: Text(title, style: styles.section),
               ),
-              if (text case final text?) Text(text, style: styles.bodySoft),
+              if (text case final text?)
+                Balanced(child: Text(text, style: styles.bodySoft)),
             ],
           ),
         ),

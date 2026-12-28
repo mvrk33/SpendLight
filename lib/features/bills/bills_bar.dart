@@ -21,6 +21,9 @@ class BillsBar extends StatelessWidget {
 
   static const _gap = 3.0;
 
+  /// Dashes around anything narrower look like a letter.
+  static const _least = 16.0;
+
   @override
   Widget build(BuildContext context) {
     final shown = [
@@ -36,7 +39,7 @@ class BillsBar extends StatelessWidget {
           final room = box.maxWidth - gap * (shown.length - 1);
           final widths = sizesFor(room, [
             for (final bill in shown) isHidden ? 1 : bill.charge,
-          ], List.filled(shown.length, math.min(8, room / shown.length)));
+          ], List.filled(shown.length, math.min(_least, room / shown.length)));
           return Row(
             spacing: gap,
             children: [

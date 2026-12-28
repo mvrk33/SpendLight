@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../ui/balanced_text.dart';
 import '../../ui/icons.dart';
 import '../../ui/palette.dart';
 import '../../ui/surfaces.dart';
@@ -85,7 +86,9 @@ class AnswerRow extends StatelessWidget {
                       children: [
                         Text(text, style: styles.rowTitle),
                         if (details case final details?)
-                          Text(details, style: styles.rowDetail),
+                          Balanced(
+                            child: Text(details, style: styles.rowDetail),
+                          ),
                       ],
                     ),
                   ),

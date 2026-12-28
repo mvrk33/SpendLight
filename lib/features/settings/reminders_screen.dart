@@ -22,6 +22,7 @@ import '../../ui/section_header.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'choice.dart';
+import '../../ui/balanced_text.dart';
 
 /// Everything about bill reminders on one page, so that turning them on brings
 /// no surprise.
@@ -226,11 +227,13 @@ class RemindersScreen extends ConsumerWidget {
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
-        child: Text(
-          settings.detail == ReminderDetail.count
-              ? texts.remindersCountNote
-              : texts.remindersNamesNote,
-          style: TextStyles.of(context).rowDetail,
+        child: Balanced(
+          child: Text(
+            settings.detail == ReminderDetail.count
+                ? texts.remindersCountNote
+                : texts.remindersNamesNote,
+            style: TextStyles.of(context).rowDetail,
+          ),
         ),
       ),
     ];
@@ -259,11 +262,13 @@ class _Next extends ConsumerWidget {
     final calendar = ref.watch(calendarProvider).value;
     final when = Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-      child: Text(
-        reminder == null
-            ? texts.reminderNone
-            : texts.reminderNext(shortDate(context, reminder.day), time),
-        style: styles.bodySoft,
+      child: Balanced(
+        child: Text(
+          reminder == null
+              ? texts.reminderNone
+              : texts.reminderNext(shortDate(context, reminder.day), time),
+          style: styles.bodySoft,
+        ),
       ),
     );
     if (reminder == null || calendar == null) return when;
@@ -405,10 +410,12 @@ class _Problem extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 6,
         children: [
-          Text(
-            text,
-            style: TextStyles.of(context).body
-                .copyWith(color: Palette.of(context).over),
+          Balanced(
+            child: Text(
+              text,
+              style: TextStyles.of(context).body
+                  .copyWith(color: Palette.of(context).over),
+            ),
           ),
           PillButton(Texts.of(context).openPhoneSettings, onPressed: onPressed),
         ],

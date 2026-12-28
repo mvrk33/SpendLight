@@ -206,7 +206,11 @@ class LinkButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon case final icon?) ...[
-            LineIcon(icon, size: 18, stroke: icon == AppIcon.plus ? 2.2 : null),
+            LineIcon(
+              icon,
+              size: iconSizeBeside(context, 18),
+              stroke: icon == AppIcon.plus ? 2.2 : null,
+            ),
             const SizedBox(width: 4),
           ],
           Flexible(
@@ -220,7 +224,7 @@ class LinkButton extends StatelessWidget {
           ),
           if (hasArrow) ...[
             const SizedBox(width: 3),
-            const LineIcon(AppIcon.next, size: 18),
+            LineIcon(AppIcon.next, size: iconSizeBeside(context, 18)),
           ],
         ],
       ),

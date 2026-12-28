@@ -64,6 +64,7 @@ class AmountField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    _placeCursor(context);
     final styles = TextStyles.of(context);
     final style = isLarge
         ? _largeStyle(context)
@@ -97,6 +98,21 @@ class AmountField extends StatelessWidget {
         return null;
       },
     );
+  }
+
+  /// Puts the cursor behind an amount that is there already. When the field has
+  /// to do that itself, it also shows the handle for moving it, which hangs over
+  /// whatever stands below.
+  void _placeCursor(BuildContext context) {
+    bool isNeeded() =>
+        !controller.selection.isValid && controller.text.isNotEmpty;
+    if (!isNeeded()) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted || !isNeeded()) return;
+      controller.selection = TextSelection.collapsed(
+        offset: controller.text.length,
+      );
+    });
   }
 
   /// It is large already, so it grows less than other text.

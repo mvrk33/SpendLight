@@ -293,7 +293,7 @@ void main() {
       expect(inLamp('₹39,800'), findsOneWidget);
 
       // What was ticked stays, and only the offers go.
-      await reachAndTap(tester, find.text('Stop these'));
+      await reachAndTap(tester, find.text('Stop suggestions'));
       expect(find.text('Gym'), findsOneWidget);
       expect(find.text('Use ₹1,099'), findsNothing);
       expect(inLamp('₹39,800'), findsOneWidget);

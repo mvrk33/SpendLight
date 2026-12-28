@@ -12,6 +12,7 @@ import '../../ui/list_row.dart';
 import '../../ui/palette.dart';
 import '../../ui/svg_path.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/balanced_text.dart';
 
 /// What this is, who may use it, and where to read or ask more.
 class AboutScreen extends ConsumerWidget {
@@ -92,10 +93,12 @@ class AboutScreen extends ConsumerWidget {
             ]),
             Padding(
               padding: const EdgeInsets.fromLTRB(36, 18, 36, 12),
-              child: Text(
-                texts.aboutAdvice,
-                textAlign: TextAlign.center,
-                style: TextStyles.of(context).rowDetail,
+              child: Balanced(
+                child: Text(
+                  texts.aboutAdvice,
+                  textAlign: TextAlign.center,
+                  style: TextStyles.of(context).rowDetail,
+                ),
               ),
             ),
           ],
@@ -142,7 +145,7 @@ class _Intro extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Text(texts.aboutBody, style: styles.body),
+          Balanced(child: Text(texts.aboutBody, style: styles.body)),
         ],
       ),
     );

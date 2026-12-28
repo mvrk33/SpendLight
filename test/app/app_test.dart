@@ -52,7 +52,7 @@ void main() {
       tester,
       const DatabaseUnreadable(UnreadableReason.keyUnavailable, null),
     );
-    expect(find.text('Your data could not be opened'), findsOneWidget);
+    expect(find.text('Your data did not open'), findsOneWidget);
     expect(find.text('Month'), findsNothing);
 
     await tester.tap(find.text('Start fresh'));

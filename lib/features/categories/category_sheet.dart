@@ -6,6 +6,7 @@ import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/category_look_of.dart';
 import '../../state/providers.dart';
+import '../../ui/balanced_text.dart';
 import '../../ui/buttons.dart';
 import '../../ui/category_look.dart';
 import '../../ui/category_name.dart';
@@ -230,7 +231,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
         onChanged: (icon) => setState(() => _icon = icon),
       ),
       if (isLast && category != null)
-        Text(texts.lastCategory, style: styles.bodySoft)
+        Balanced(child: Text(texts.lastCategory, style: styles.bodySoft))
       else if (category != null)
         Wrap(
           alignment: WrapAlignment.spaceBetween,

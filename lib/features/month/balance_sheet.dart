@@ -23,6 +23,7 @@ import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
 import 'carry_sheet.dart';
 import 'sheet_parts.dart';
+import '../../ui/balanced_text.dart';
 
 /// Corrects forgotten entries with one question: how much do you have?
 class BalanceSheet extends ConsumerStatefulWidget {
@@ -142,7 +143,7 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
                 },
         ),
         children: [
-          Text(texts.balanceBody, style: styles.bodySoft),
+          Balanced(child: Text(texts.balanceBody, style: styles.bodySoft)),
           if (data.salary != null && data.salaryState != SalaryState.received)
             SheetGroup(
               children: [

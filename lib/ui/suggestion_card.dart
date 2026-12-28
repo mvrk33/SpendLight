@@ -4,10 +4,12 @@ import '../l10n/app_localizations.dart';
 import 'buttons.dart';
 import 'cards.dart';
 import 'icons.dart';
+import 'large_text.dart';
 import 'money_text.dart';
 import 'surfaces.dart';
 import 'text_styles.dart';
 import 'money_tint.dart';
+import 'balanced_text.dart';
 
 /// One thing the app offers to do, why it does so, and three answers. There is
 /// never more than one on a page.
@@ -43,6 +45,13 @@ class SuggestionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
+    final words = MoneyText(
+      text,
+      style: styles.body.copyWith(
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.1,
+      ),
+    );
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -64,17 +73,17 @@ class SuggestionCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        MoneyText(
-                          text,
-                          style: styles.body.copyWith(
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.1,
-                          ),
-                        ),
+                        // Four lines of large words read better as they come.
+                        if (hasLargeText(context))
+                          words
+                        else
+                          Balanced(child: words),
                         const SizedBox(height: 2),
-                        MoneyText(
-                          reason,
-                          style: styles.rowDetail.copyWith(height: 18 / 14),
+                        Balanced(
+                          child: MoneyText(
+                            reason,
+                            style: styles.rowDetail.copyWith(height: 18 / 14),
+                          ),
                         ),
                       ],
                     ),

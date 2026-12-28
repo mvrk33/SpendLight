@@ -12,6 +12,7 @@ import 'palette.dart';
 import 'svg_path.dart';
 import 'text_styles.dart';
 import 'theme.dart';
+import 'balanced_text.dart';
 
 /// The rupee sign of the app. Its second bar is the lamp, and the only gold that
 /// does not stand for money.
@@ -374,12 +375,14 @@ class LampPage extends StatelessWidget {
       ),
       if (text case final text?) ...[
         SizedBox(height: isPlain ? 10 : 2),
-        Text(
-          text,
-          textAlign: TextAlign.center,
-          style: isPlain
-              ? styles.label.copyWith(fontSize: 17, height: 24 / 17)
-              : styles.label,
+        Balanced(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: isPlain
+                ? styles.label.copyWith(fontSize: 17, height: 24 / 17)
+                : styles.label,
+          ),
         ),
       ],
     ];

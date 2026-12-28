@@ -14,6 +14,7 @@ import '../../ui/icons.dart';
 import '../../ui/text_styles.dart';
 import 'backup_path.dart';
 import 'page_parts.dart';
+import '../../ui/balanced_text.dart';
 
 /// Shows what is in a backup that was opened, next to what is on this phone, and
 /// restores it if wanted. The last step of every way to a backup.
@@ -192,7 +193,8 @@ class _Holding extends StatelessWidget {
               children: [
                 Text(label, style: styles.bodySoft),
                 Text(title, style: styles.section),
-                if (text case final text?) Text(text, style: styles.body),
+                if (text case final text?)
+                  Balanced(child: Text(text, style: styles.body)),
               ],
             ),
           ),

@@ -28,6 +28,7 @@ import 'confirm.dart';
 import 'found_backup.dart';
 import 'page_parts.dart';
 import 'password_field.dart';
+import '../../ui/balanced_text.dart';
 
 String cloudProblemText(Texts texts, CloudProblem problem) => switch (problem) {
   CloudProblem.offline => texts.cloudOffline,
@@ -541,23 +542,28 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
     final state = view.state!;
     final isGone = state.pause == CloudPause.deleted;
     final copyList = _copyList(isWorking: isWorking);
+    // Only signing in brings them, and that button stands at the top.
+    final isSignedOut =
+        _copies == null &&
+        (_mustSignIn || view.problem == CloudProblem.signInAgain);
     return (
       _status(view, isWorking: isWorking),
       [
         if (!isGone) ...[
-          ExplainedSection(
-            title: texts.cloudCopies,
-            text: switch (_copies) {
-              null => null,
-              [] => texts.cloudCopiesNone,
-              _ => texts.cloudCopiesBody,
-            },
-            child:
-                copyList ??
-                (_copies == null && state.lastId != null
-                    ? const _CopiesToCome()
-                    : const SizedBox.shrink()),
-          ),
+          if (!isSignedOut)
+            ExplainedSection(
+              title: texts.cloudCopies,
+              text: switch (_copies) {
+                null => null,
+                [] => texts.cloudCopiesNone,
+                _ => texts.cloudCopiesBody,
+              },
+              child:
+                  copyList ??
+                  (_copies == null && state.lastId != null
+                      ? const _CopiesToCome()
+                      : const SizedBox.shrink()),
+            ),
           ExplainedSection(
             title: texts.cloudEvery,
             text: texts.cloudEveryBody,
@@ -667,7 +673,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
 
     Widget explained(String text) => Padding(
       padding: const EdgeInsets.only(top: 14),
-      child: Text(text, textAlign: TextAlign.center),
+      child: Balanced(child: Text(text, textAlign: TextAlign.center)),
     );
     Widget button(
       String text,
@@ -779,7 +785,13 @@ class _Moment extends StatelessWidget {
           Text(title, textAlign: TextAlign.center, style: styles.pageTitle),
           if (text case final text?) ...[
             const SizedBox(height: 3),
-            Text(text, textAlign: TextAlign.center, style: styles.bodySoft),
+            Balanced(
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                style: styles.bodySoft,
+              ),
+            ),
           ],
         ],
       ),

@@ -27,6 +27,7 @@ import '../../ui/pill_choice.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/balanced_text.dart';
 
 enum _Pace { date, monthly, later }
 
@@ -369,7 +370,11 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
                         color: palette.savingInk,
                       ),
                       const SizedBox(width: 11),
-                      Expanded(child: Text(effect, style: styles.body)),
+                      Expanded(
+                        child: Balanced(
+                          child: Text(effect, style: styles.body),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -377,7 +382,9 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
             ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Text(texts.goalNoBank, style: styles.rowDetail),
+            child: Balanced(
+              child: Text(texts.goalNoBank, style: styles.rowDetail),
+            ),
           ),
           saveError,
         ],

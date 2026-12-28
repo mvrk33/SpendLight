@@ -12,13 +12,13 @@ import '../../state/entry_hints.dart';
 import '../../state/providers.dart';
 import '../../state/suggestion_texts.dart';
 import '../../state/suggestions.dart';
+import '../../ui/balanced_text.dart';
 import '../../ui/buttons.dart';
 import '../../ui/category_look.dart';
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/text_styles.dart';
-import 'balanced_text.dart';
 import 'entry_questions.dart';
 import 'fading_end.dart';
 
@@ -333,7 +333,18 @@ class _Offer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = BalancedText(words, style: _small(context), maxLines: 2);
+    final text = MediaQuery.withClampedTextScaling(
+      // A little smaller rather than cut off on the narrowest phones.
+      maxScaleFactor: 1.6,
+      child: Balanced(
+        child: Text(
+          words,
+          style: _small(context),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
     final row = !hasLargeText(context)
         ? Row(
             children: [

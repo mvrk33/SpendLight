@@ -51,7 +51,7 @@ class TextsEn extends Texts {
       'Your data is encrypted on this phone. Spendlight has no ads and no tracking.';
 
   @override
-  String get recoveryTitle => 'Your data could not be opened';
+  String get recoveryTitle => 'Your data did not open';
 
   @override
   String get recoverySafe =>
@@ -1241,6 +1241,9 @@ class TextsEn extends Texts {
   String get backupOpen => 'Check or restore a file';
 
   @override
+  String get backupRestore => 'Restore a backup';
+
+  @override
   String get backupSaved =>
       'Backup saved. Use \"Check or restore a file\" to make sure it opens.';
 
@@ -1252,8 +1255,7 @@ class TextsEn extends Texts {
   String get password => 'Password';
 
   @override
-  String get passwordHint =>
-      'Several unrelated words are strong and easy to remember';
+  String get passwordHint => 'Several unrelated words work best';
 
   @override
   String get passwordRepeat => 'Password once more';
@@ -1604,6 +1606,9 @@ class TextsEn extends Texts {
   String get goalReached => 'Saved in full';
 
   @override
+  String get goalReachedHow => 'Choose \"Pay from a goal\" when you spend it.';
+
+  @override
   String get goalNoPlan => 'No date or monthly amount yet';
 
   @override
@@ -1785,8 +1790,7 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get goalNoBank =>
-      'Spendlight only keeps count. It does not move money in your bank.';
+  String get goalNoBank => 'Spendlight only keeps count. It moves no money.';
 
   @override
   String get goalInIt => 'In this goal now';
@@ -3054,7 +3058,7 @@ class TextsEn extends Texts {
 
   @override
   String get cloudEveryBody =>
-      'While you use the app, and only when something has changed';
+      'While you use the app, and only when something has changed.';
 
   @override
   String get cloudEveryDay => 'Every day';
@@ -3412,6 +3416,9 @@ class TextsEn extends Texts {
   String get suggestionsStop => 'Stop these';
 
   @override
+  String get suggestionsStopAll => 'Stop suggestions';
+
+  @override
   String get suggestionsStopped => 'You will not see these any more.';
 
   @override
@@ -3676,7 +3683,7 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get alsoPaidHint => 'Added by hand 3 months in a row';
+  String get alsoPaidHint => 'Added by hand 3 months in a row';
 
   @override
   String monthly(String name, String amount, String day) {

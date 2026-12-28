@@ -26,6 +26,7 @@ import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
 import 'goal_history.dart';
 import 'goal_pace.dart';
+import '../../ui/balanced_text.dart';
 
 /// One goal: how far it is, what it gets each month, and everything that can be
 /// done with it.
@@ -337,10 +338,12 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(28, 18, 28, 0),
-            child: Text(
-              texts.goalNoBank,
-              textAlign: TextAlign.center,
-              style: TextStyles.of(context).rowDetail,
+            child: Balanced(
+              child: Text(
+                texts.goalNoBank,
+                textAlign: TextAlign.center,
+                style: TextStyles.of(context).rowDetail,
+              ),
             ),
           ),
         ),

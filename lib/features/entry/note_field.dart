@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/text_styles.dart';
 
@@ -76,7 +77,7 @@ class NoteField extends StatelessWidget {
                         if (note.isEmpty || box.maxWidth > 96) ...[
                           LineIcon(
                             AppIcon.pencil,
-                            size: 18,
+                            size: iconSizeBeside(context, 18),
                             color: note.isEmpty ? palette.muted : palette.ink,
                           ),
                           const SizedBox(width: 6),

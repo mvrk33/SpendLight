@@ -22,6 +22,7 @@ import '../../ui/money_tint.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'carry_sheet.dart';
+import '../../ui/balanced_text.dart';
 
 /// A sentence with what can be done about it.
 class _Decision extends StatelessWidget {
@@ -70,7 +71,7 @@ class _Decision extends StatelessWidget {
                 style: styles.body.copyWith(fontWeight: FontWeight.w600),
               ),
               if (details case final details?)
-                Text(details, style: styles.rowDetail),
+                Balanced(child: Text(details, style: styles.rowDetail)),
             ],
           ),
         ),

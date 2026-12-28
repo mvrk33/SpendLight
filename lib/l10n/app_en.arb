@@ -13,7 +13,7 @@
   "themeDark": "Dark",
   "themeBlack": "True black",
   "privacyNote": "Your data is encrypted on this phone. Spendlight has no ads and no tracking.",
-  "recoveryTitle": "Your data could not be opened",
+  "recoveryTitle": "Your data did not open",
   "recoverySafe": "It is still on this phone and nothing has been changed.",
   "recoveryKeyUnavailable": "The phone did not release the key that protects it. This can be temporary. Try again, or restart the phone first.",
   "recoveryKeyMissing": "The key that protects it is missing from this phone. This also happens after moving to a new phone.",
@@ -903,10 +903,11 @@
   "backupFileBody": "Holds everything, encrypted with a password you choose. You can keep it anywhere.",
   "backupSave": "Save a backup file",
   "backupOpen": "Check or restore a file",
+  "backupRestore": "Restore a backup",
   "backupSaved": "Backup saved. Use \"Check or restore a file\" to make sure it opens.",
   "backupPasswordBody": "Choose a password for this file. Nobody can recover it, so without it the backup is lost.",
   "password": "Password",
-  "passwordHint": "Several unrelated words are strong and easy to remember",
+  "passwordHint": "Several unrelated words work best",
   "passwordRepeat": "Password once more",
   "passwordDiffers": "The two passwords are different",
   "passwordShow": "Show password",
@@ -1110,6 +1111,7 @@
   "goalFinished": "Finished",
   "goalPaused": "Paused",
   "goalReached": "Saved in full",
+  "goalReachedHow": "Choose \"Pay from a goal\" when you spend it.",
   "goalNoPlan": "No date or monthly amount yet",
   "goalNoMoney": "Needs {amount} a month, but no money is planned for it yet",
   "goalReadyIn": "Ready in {month}",
@@ -1267,7 +1269,7 @@
       }
     }
   },
-  "goalNoBank": "Spendlight only keeps count. It does not move money in your bank.",
+  "goalNoBank": "Spendlight only keeps count. It moves no money.",
   "goalInIt": "In this goal now",
   "goalHolds": "{amount} in it now",
   "@goalHolds": {
@@ -2264,7 +2266,7 @@
   "cloudLastTitle": "Last backup",
   "cloudUnchanged": "Nothing has changed since then.",
   "cloudEvery": "Back up by itself",
-  "cloudEveryBody": "While you use the app, and only when something has changed",
+  "cloudEveryBody": "While you use the app, and only when something has changed.",
   "cloudEveryDay": "Every day",
   "cloudEveryWeek": "Every week",
   "cloudEveryNever": "Never",
@@ -2412,6 +2414,7 @@
   "suggestAmounts": "Bill amounts",
   "suggestYearly": "Yearly costs",
   "suggestionsStop": "Stop these",
+  "suggestionsStopAll": "Stop suggestions",
   "suggestionsStopped": "You will not see these any more.",
   "suggestionsAskAgain": "Ask again about everything I said No to",
   "suggestionsAsksAgain": "Spendlight may ask about these again.",
@@ -2783,7 +2786,7 @@
       }
     }
   },
-  "alsoPaidHint": "Added by hand 3 months in a row",
+  "alsoPaidHint": "Added by hand 3 months in a row",
   "monthly": "{name}, about {amount} around the {day, select, 1{1st} 2{2nd} 3{3rd} 21{21st} 22{22nd} 23{23rd} 31{31st} other{{day}th}}. Make it a bill?",
   "@monthly": {
     "placeholders": {

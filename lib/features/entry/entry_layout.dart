@@ -57,7 +57,9 @@ class EntryLayout extends StatelessWidget {
 
   /// Whether the amount has to be smaller as well.
   static bool hasSmallAmount(BuildContext context, {required bool hasButton}) =>
-      isBeside(context) || _room(context, hasButton: hasButton) < 752;
+      isBeside(context) ||
+      // The keys are lower above a button.
+      _room(context, hasButton: hasButton) < (hasButton ? 720 : 752);
 
   /// What is there for the usual parts. Large text needs more for the same.
   static double _room(BuildContext context, {required bool hasButton}) =>
@@ -67,11 +69,11 @@ class EntryLayout extends StatelessWidget {
   static bool hasLowKeys(BuildContext context, bool hasButton) =>
       hasButton && isCompact(context, hasButton: true);
 
-  /// Whether one line below the bar has to do, so that the categories are not
-  /// all out of sight.
+  /// Whether one line below the bar has to do, so that the names of the first
+  /// categories are in sight.
   static bool isShort(BuildContext context) => isBeside(context)
       ? MediaQuery.sizeOf(context).height < 385
-      : hasLargeText(context) && _height(context) < 1000;
+      : _height(context) < (hasLargeText(context) ? 1000 : 575);
 
   /// Between the clock and the buttons of the phone. A keyboard changes nothing
   /// about it.

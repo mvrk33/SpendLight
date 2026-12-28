@@ -1,363 +1,793 @@
-/// Draws the main screens to `build/previews`, with sample data and real fonts,
-/// so a design can be looked at without a phone.
+/// Draws every screen of the app, and what it can look like, to
+/// `build/previews`, with sample data, real fonts and shadows, so a design can
+/// be looked at without a phone.
 ///
 /// Run with: flutter test tool/preview_test.dart
+/// Add --plain-name "month in dark" for a single part.
 ///
 /// Add --dart-define=README=true to renew the pictures in the README as well.
 library;
 
+import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' as ui;
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/data/backup/cloud/cloud_backup.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/app_lock.dart';
-import 'package:spendlight/data/stores/goal_store.dart';
-import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/layout_prefs.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/features/files/page_parts.dart';
 
 import '../test/app/pump_app.dart';
+import '../test/data/cloud/fake_google.dart';
 import '../test/data/memory_key_vault.dart';
+import 'preview/household.dart';
+import 'preview/stage.dart';
 
-/// The screens that the README shows, by the name of their preview.
-const _inReadme = {
-  '2-month': 'month',
-  '3-add': 'add',
-  '7-new-month': 'new-month',
-  '11-plan': 'plan',
-  '14-goal': 'goal',
-  '16-insights': 'insights',
-};
-const _isForReadme = bool.fromEnvironment('README');
+export 'preview/stage.dart' show loadFonts;
 
-Future<void> loadFonts() async {
-  final root = Platform.environment['FLUTTER_ROOT']!;
-  final folder = '$root/bin/cache/artifacts/material_fonts';
-  for (final (family, files) in [
-    ('Anek', ['assets/fonts/AnekLatin.ttf']),
-    // For letters that the font of the app does not have.
-    (
-      'Roboto',
-      [
-        for (final weight in ['Regular', 'Medium', 'Bold'])
-          '$folder/Roboto-$weight.ttf',
-      ],
-    ),
-    ('MaterialIcons', ['$folder/MaterialIcons-Regular.otf']),
-  ]) {
-    final loader = FontLoader(family);
-    for (final file in files) {
-      loader.addFont(File(file).readAsBytes().then(ByteData.sublistView));
-    }
-    await loader.load();
-  }
-}
+const _pin = '135790';
+const _password = 'seven quiet lamps';
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   setUpAll(loadFonts);
 
-  for (final brightness in Brightness.values) {
-    testWidgets('previews in ${brightness.name}', (tester) async {
-      // Tests draw every shadow as a hard shape otherwise.
-      debugDisableShadows = false;
-      final db = memoryDatabase();
-      final store = LedgerStore(db);
-      final calendar = MonthCalendar(const StartDay(1));
-      final month = calendar.containing(testToday);
+  scene('start', (stage) async {
+    await stage.open(Household().db, isSetUp: false);
+    await stage.shoot('welcome');
+    await stage.tap('Start');
+    await stage.shoot('salary-empty');
+    await stage.write('60,000');
+    await stage.shoot('salary');
+    await stage.closeKeyboard();
+    await stage.tap('Currency');
+    await stage.shoot('currency');
+    await stage.tapIcon('Close');
+    await stage.tap('Month starts on');
+    await stage.shoot('month-start');
+    await stage.tapIcon('Close');
+    await stage.tap('Next');
+    await stage.shoot('bills-none');
+    await stage.tap('Rent');
+    await stage.write('18,000');
+    await stage.shoot('bills-typing');
+    await stage.closeKeyboard();
+    await stage.tap('Internet');
+    await stage.write('1,000');
+    await stage.closeKeyboard();
+    await stage.shoot('bills');
+    await stage.tap('Next');
+    await stage.shoot('lock');
+  }, looks: [...Look.usual, Look.smallLarge]);
 
-      Future<void> shoot(String name) async {
-        // The whole screen, including sheets above the page.
-        final view = tester.binding.renderViews.first;
-        final layer = view.debugLayer! as OffsetLayer;
-        await tester.runAsync(() async {
-          final image = await layer.toImage(view.paintBounds, pixelRatio: 0.6);
-          final png = await image.toByteData(format: ui.ImageByteFormat.png);
-          final shown = _isForReadme ? _inReadme[name] : null;
-          for (final path in [
-            'build/previews/$name-${brightness.name}.png',
-            if (shown != null)
-              'docs/images/screens/$shown-${brightness.name}.png',
-          ]) {
-            final file = File(path);
-            await file.create(recursive: true);
-            await file.writeAsBytes(png!.buffer.asUint8List());
-          }
-        });
+  scene('lock', (stage) async {
+    final home = Household();
+    await home.live();
+    await quickLock(stage.vault).setPin(
+      _pin,
+      const LockSettings(useBiometrics: true, delay: Duration(minutes: 1)),
+    );
+    stage.device.biometrics = true;
+    await stage.open(home.db);
+    await stage.shoot('locked');
+    await typePin(stage.tester, '135');
+    await stage.shoot('typing');
+    await typePin(stage.tester, '000');
+    await stage.shoot('wrong');
+    for (var i = 0; i < 4; i++) {
+      await typePin(stage.tester, '000001');
+    }
+    await stage.shoot('wait');
+    stage.vault = MemoryKeyVault();
+    await quickLock(stage.vault).setPin(
+      _pin,
+      const LockSettings(useBiometrics: false, delay: Duration(minutes: 1)),
+    );
+    stage.device.screenLock = false;
+    await stage.open(home.db);
+    await stage.tap('Forgot PIN?');
+    await stage.shoot('forgot');
+    await stage.open(home.db);
+    await typePin(stage.tester, _pin);
+    await stage.go('/settings');
+    await stage.tap('App lock');
+    await stage.shoot('confirm');
+    await typePin(stage.tester, _pin);
+    await stage.shoot('settings-on');
+    leaveApp(stage.tester);
+    await stage.tester.pump();
+    await stage.shoot('cover');
+    returnToApp(stage.tester);
+    await stage.tester.pumpAndSettle();
+  });
+
+  scene('lock-settings', (stage) async {
+    await stage.open(Household().db);
+    await stage.go('/settings/lock');
+    await stage.shoot('off');
+    await stage.tap('Set a PIN');
+    await stage.shoot('new-pin');
+  });
+
+  scene('recovery', (stage) async {
+    for (final reason in UnreadableReason.values) {
+      await stage.show(DatabaseUnreadable(reason, null));
+      await stage.shoot(reason.name);
+    }
+    await stage.show(const DatabaseUnreadable(UnreadableReason.damaged, null));
+    await stage.tap('Start fresh');
+    await stage.shoot('start-fresh');
+  });
+
+  scene('month', (stage) async {
+    final home = Household();
+    await home.liveBefore(hasMonthlyShop: true);
+    await home.live();
+    await stage.open(home.db);
+    await stage.shoot('question', readme: 'month');
+    await stage.scroll(180);
+    await stage.shoot('scrolled');
+    await stage.shootEnd('end');
+  }, looks: Look.all);
+
+  scene('month-usual', (stage) async {
+    final home = Household();
+    await home.liveBefore();
+    await home.live();
+    await stage.open(home.db);
+    await stage.shoot('outlook');
+    await stage.go('/range');
+    await stage.shoot('range');
+    await stage.back();
+    await stage.go('/breakdown');
+    await stage.shoot('breakdown');
+    await stage.back();
+    await home.addGoals();
+    await stage.rest();
+    await stage.shoot('goals');
+    await SettingsStore(home.db).changeMonthLayout(
+      (layout) => layout.showing(MonthSection.limits, isShown: true),
+    );
+    await stage.rest();
+    await stage.shootEnd('limits');
+    await stage.scroll(-4000);
+    await home.goals.setAside(
+      {
+        home.goalIds['Rainy day']!: 300000,
+        home.goalIds['Goa trip']!: 360000,
+        home.goalIds["Mum's birthday"]!: 166700,
+        home.goalIds['New phone']!: 173300,
+      },
+      period: home.april,
+      day: testToday,
+    );
+    await stage.rest();
+    await stage.shoot('all-set-aside');
+    await SettingsStore(home.db).setHideAmounts(true);
+    await stage.rest();
+    await stage.shoot('hidden');
+    await SettingsStore(home.db).setHideAmounts(false);
+    await stage.tapIcon('Previous month');
+    await stage.shoot('before');
+    await stage.tapIcon('Next month');
+    await stage.tapIcon('Next month');
+    await stage.shoot('next');
+  });
+
+  scene('month-states', (stage) async {
+    // The first day after the setup was skipped.
+    await stage.open(Household().db);
+    await stage.shoot('empty');
+
+    // Nothing but a salary.
+    var home = Household();
+    await home.ledger.setSalary(
+      6000000,
+      period: home.april,
+      onlyThisMonth: false,
+    );
+    await stage.open(home.db);
+    await stage.shoot('salary-only');
+
+    // More is gone than came in, and a goal could pay for it.
+    home = Household();
+    await home.live();
+    await home.addGoals(hasLimits: false);
+    await home.spend(3500000, testToday, 'fun', note: 'New sofa');
+    await stage.open(home.db);
+    await stage.shoot('over');
+    await stage.tap('Cover this from a goal');
+    await stage.shoot('cover');
+
+    // A new month that waits to be set up.
+    home = Household();
+    await home.liveBefore();
+    await stage.open(home.db);
+    await stage.shoot('to-set-up');
+
+    // Set up, but what March left is not decided.
+    home = Household();
+    await home.liveBefore();
+    await home.copyToApril();
+    await stage.open(home.db);
+    await stage.shoot('leftover');
+    await stage.go('/carry');
+    await stage.shoot('leftover-choice');
+
+    // The same payment once as a bill and once by hand.
+    home = Household();
+    await home.live();
+    await home.spend(100000, testToday, 'utilities', note: 'Internet');
+    await stage.open(home.db);
+    await stage.shoot('counted-twice');
+    await stage.tap("It's in");
+    await stage.shoot('undo');
+  });
+
+  scene('money-sheets', (stage) async {
+    final home = Household();
+    await home.live();
+    await stage.open(home.db);
+    for (final (path, name) in [
+      ('/salary', 'salary'),
+      ('/salary/status', 'salary-status'),
+      ('/income/new', 'income'),
+      ('/balance', 'balance'),
+    ]) {
+      await stage.go(path);
+      await stage.shoot(name);
+      if (name == 'balance') {
+        await stage.write('20,000');
+        await stage.shoot('balance-missing');
+        await stage.closeKeyboard();
+        await stage.shoot('balance-answer');
+      }
+      await stage.back();
+    }
+  });
+
+  scene('add', (stage) async {
+    final home = Household();
+    await home.liveBefore();
+    await home.live();
+    await stage.open(home.db);
+    await stage.go('/entry/new');
+    await stage.shoot('usual');
+    await stage.typeAmount('180');
+    await stage.shoot('typed');
+    await stage.write('Petr');
+    await stage.shoot('note');
+    await stage.write('Petrol');
+    await stage.closeKeyboard();
+    await stage.shoot('remembered', readme: 'add');
+    await stage.tester.tap(find.bySemanticsLabel('Choose date'));
+    await stage.rest();
+    await stage.shoot('day');
+  }, looks: Look.all);
+
+  scene('add-more', (stage) async {
+    final home = Household();
+    await home.live();
+    await home.addGoals(hasLimits: false);
+    final shoes = await home.spend(245000, testToday, 'shopping', note: 'Coat');
+    await stage.open(home.db);
+    await stage.go('/entry/new');
+    await stage.tapIcon('Pay from a goal');
+    await stage.shoot('from-goal');
+    await stage.tap('Goa trip');
+    await stage.typeAmount('7500');
+    await stage.shoot('goal-chosen');
+    await stage.back();
+    await SettingsStore(home.db).setEntryDraft(null);
+    await stage.go('/entry/new');
+    await stage.typeAmount('1000');
+    await stage.shoot('is-a-bill');
+    await stage.typeAmount('00');
+    await stage.shoot('too-much');
+    await stage.back();
+    await SettingsStore(home.db).setEntryDraft(null);
+
+    await stage.go('/entry/new');
+    await stage.typeAmount('9000');
+    await stage.tap('Card bill');
+    await stage.shoot('card-bill');
+    await stage.write('7,500');
+    await stage.shoot('card-bill-typed');
+    await stage.back();
+    await stage.back();
+
+    await stage.go('/entry/$shoes');
+    await stage.shoot('edit');
+    await stage.tap('Money back');
+    await stage.shoot('money-back');
+    await stage.back();
+
+    await SettingsStore(home.db)
+        .changeQuickEntry((now) => now.change(hasSaveButton: true));
+    await SettingsStore(home.db).setEntryDraft(null);
+    await stage.go('/entry/new');
+    await stage.typeAmount('250');
+    await stage.tap('Fun');
+    await stage.shoot('save-button');
+    await stage.tap('Save');
+    await stage.shoot('saved');
+  });
+
+  scene('plan', (stage) async {
+    final home = Household();
+    await home.liveBefore();
+    await home.live();
+    await home.addGoals();
+    await stage.open(home.db);
+    await stage.tap('Plan');
+    await stage.shoot('goals', readme: 'plan');
+    await stage.scroll(420);
+    await stage.shoot('scrolled');
+    await stage.shootEnd('limits');
+  }, looks: Look.all);
+
+  scene('plan-more', (stage) async {
+    await stage.open(Household().db);
+    await stage.go('/plan');
+    await stage.shoot('empty');
+
+    final home = Household();
+    await home.liveBefore();
+    await home.spend(
+      1420000,
+      Day(2026, 5, 31),
+      'transport',
+      note: 'Car insurance',
+    );
+    await home.live();
+    await home.addGoals();
+    await stage.open(home.db);
+    await stage.go('/plan');
+    await stage.scroll(330);
+    await stage.shoot('yearly-cost');
+    await stage.tap('Save for it');
+    await stage.shoot('yearly-goal');
+    await stage.back();
+    for (final (path, name) in [
+      ('/goals/new', 'goal-new'),
+      ('/goals/amount', 'amount'),
+      ('/goals/set-aside', 'set-aside'),
+      ('/goals/take', 'take-out'),
+      ('/budget', 'limits'),
+      ('/budget/new-category', 'limit-new'),
+      ('/budget/category/builtin-groceries', 'limit'),
+    ]) {
+      await stage.go(path);
+      await stage.shoot(name);
+      if (name == 'goal-new') {
+        await stage.closeKeyboard();
+        await stage.shoot('goal-new-whole');
+        await stage.shootEnd('goal-new-end');
+      }
+      await stage.closeKeyboard();
+      await stage.back();
+    }
+    await stage.go('/plan');
+    await stage.tapPart('Set aside ₹10,000');
+    await stage.tap('Set aside ₹10,000');
+    await stage.shoot('done');
+  });
+
+  scene('goal', (stage) async {
+    final home = Household();
+    await home.live();
+    await home.addGoals();
+    final goals = home.goals;
+    final others = [
+      await goals.add(
+        name: 'Washing machine',
+        type: GoalType.need,
+        target: 3200000,
+        opening: 900000,
+        date: Day(2027, 11, 1),
+      ),
+      await goals.add(
+        name: 'Car insurance',
+        type: GoalType.yearly,
+        target: 1420000,
+        opening: 700000,
+        date: Day(2027, 9, 30),
+        repeatMonths: 12,
+      ),
+      await goals.add(
+        name: 'Headphones',
+        type: GoalType.want,
+        target: 800000,
+        opening: 800000,
+      ),
+      await goals.add(name: 'Piano', type: GoalType.want, target: 6000000),
+    ];
+    await stage.open(home.db);
+    await stage.go('/goals/item/${home.goalIds['Goa trip']}');
+    await stage.shoot('trip', readme: 'goal');
+    await stage.tapIcon('More');
+    await stage.shoot('menu');
+    await stage.tap('Edit goal');
+    await stage.closeKeyboard();
+    await stage.shoot('edit');
+    await stage.back();
+    await stage.shootEnd('trip-end');
+    await stage.go('/goals/item/${home.goalIds['Goa trip']}/add');
+    await stage.shoot('add');
+    await stage.back();
+    await stage.go('/goals/item/${home.goalIds['Goa trip']}/take');
+    await stage.shoot('take');
+    await stage.back();
+    await stage.go('/goals/item/${home.goalIds['Goa trip']}/end');
+    await stage.shoot('finish');
+    await stage.back();
+    await stage.back();
+    for (final (name, id) in [
+      ('emergency', home.goalIds['Rainy day']!),
+      ('gift', home.goalIds["Mum's birthday"]!),
+      ('want', home.goalIds['New phone']!),
+      ('need', others[0]),
+      ('yearly', others[1]),
+      ('saved-in-full', others[2]),
+      ('without-plan', others[3]),
+    ]) {
+      await stage.go('/goals/item/$id');
+      await stage.shoot(name);
+      await stage.back();
+    }
+    await goals.setState(others[3], GoalState.paused);
+    await stage.go('/goals/item/${others[3]}');
+    await stage.shoot('paused');
+    await stage.back();
+    await stage.go('/plan');
+    await stage.shoot('many');
+    await stage.shootEnd('many-end');
+  });
+
+  scene('insights', (stage) async {
+    await stage.open(Household().db);
+    await stage.go('/insights');
+    await stage.shoot('empty');
+
+    final home = Household();
+    await home.liveBefore();
+    await home.addGoals();
+    for (final (ago, amount) in [
+      (5, 900000),
+      (4, 1100000),
+      (3, 800000),
+      (2, 650000),
+      (1, 500000),
+    ]) {
+      final month = home.calendar.step(home.april, -ago);
+      await home.goals.setAside(
+        {home.goalIds['Rainy day']!: amount},
+        period: month,
+        day: month.start,
+      );
+    }
+    await home.live();
+    await stage.open(home.db);
+    await stage.tap('Insights');
+    await stage.shoot('charts', readme: 'insights');
+    await stage.shootEnd('end');
+    await stage.scroll(-9000);
+    await stage.tapIcon('Show as tables');
+    await stage.shoot('tables');
+    await stage.shootEnd('tables-end');
+    await stage.scroll(-9000);
+    await stage.tapIcon('Show as charts');
+    await stage.tapIcon('Previous month');
+    await stage.shoot('march');
+    await stage.go('/insights/category/builtin-transport');
+    await stage.shoot('category');
+    await stage.back();
+    await SettingsStore(home.db).setHideAmounts(true);
+    await stage.rest();
+    await stage.shoot('hidden');
+  });
+
+  scene('activity', (stage) async {
+    await stage.open(Household().db);
+    await stage.go('/activity');
+    await stage.shoot('empty');
+
+    final home = Household();
+    await home.liveBefore();
+    await home.live();
+    await home.addGoals();
+    await stage.open(home.db);
+    await stage.go('/activity');
+    await stage.shoot('all');
+    await stage.scroll(700);
+    await stage.shoot('scrolled');
+    await stage.back();
+    await stage.go('/activity?search=1');
+    await stage.shoot('search');
+    await stage.write('petrol');
+    await stage.shoot('found');
+    await stage.write('zebra');
+    await stage.closeKeyboard();
+    await stage.shoot('nothing-found');
+  });
+
+  scene('bills', (stage) async {
+    await stage.open(Household().db);
+    await stage.go('/bills');
+    await stage.shoot('empty');
+
+    final home = Household();
+    await home.liveBefore();
+    await home.live();
+    await stage.open(home.db);
+    await stage.go('/bills');
+    await stage.shoot('open');
+    await stage.go('/bills/new');
+    await stage.shoot('new');
+    await stage.closeKeyboard();
+    await stage.shoot('new-whole');
+    await stage.back();
+    final bills = (await home.ledger.month(home.april, home.calendar)).fixed;
+    await stage.go('/bills/item/${bills[2].id}');
+    await stage.shoot('edit');
+    await stage.shootEnd('edit-end');
+    await stage.back();
+    await home.ledger.markSkipped(bills[4].id);
+    for (final bill in bills.take(4)) {
+      await home.ledger.markPaid(bill.id);
+    }
+    await stage.rest();
+    await stage.shoot('all-paid');
+  });
+
+  scene('new-month', (stage) async {
+    final home = Household();
+    await home.liveBefore();
+    await home.live();
+    // Paid twice at another price than planned.
+    final internet = (await home.ledger.month(
+      home.april,
+      home.calendar,
+    )).fixed.firstWhere((bill) => bill.name == 'Internet');
+    await home.ledger.markPaid(internet.id, actual: 109900);
+    await stage.open(home.db);
+    await stage.tapIcon('Next month');
+    await stage.tap('Set up May');
+    await stage.shoot('bills', readme: 'new-month');
+    await stage.tap('Car loan');
+    await stage.tap('Use ₹1,099');
+    await stage.shoot('changed');
+    await stage.tapPart('₹2,500');
+    await stage.shoot('amount');
+    await stage.back();
+    await stage.shootEnd('end');
+
+    final before = Household();
+    await before.liveBefore(hasMonthlyShop: true);
+    await stage.open(before.db);
+    await stage.tap('Set up April');
+    await stage.shoot('leftover');
+    await stage.shootEnd('leftover-end');
+  });
+
+  scene('settings', (stage) async {
+    final home = Household();
+    await home.live();
+    await stage.open(home.db);
+    await stage.go('/settings');
+    await stage.shoot('top');
+    await stage.scroll(480);
+    await stage.shoot('middle');
+    await stage.shootEnd('end');
+  }, looks: Look.all);
+
+  scene('settings-pages', (stage) async {
+    final home = Household();
+    await home.liveBefore();
+    await home.live();
+    await stage.open(home.db);
+    for (final (path, name) in [
+      ('/settings/month-start', 'month-start'),
+      ('/settings/suggestions', 'suggestions'),
+      ('/settings/look', 'look'),
+      ('/settings/look/accent', 'accent'),
+      ('/settings/look/background', 'background'),
+      ('/settings/month', 'month-screen'),
+      ('/settings/adding', 'adding'),
+      ('/settings/tabs', 'tabs'),
+      ('/settings/about', 'about'),
+      ('/settings/reminders', 'reminders-off'),
+    ]) {
+      await stage.go(path);
+      await stage.shoot(name);
+      await stage.shootEnd('$name-end');
+      if (name == 'reminders-off') {
+        await stage.scroll(-9000);
+        await stage.tap('Remind me of bills');
+        await stage.shoot('reminders-on');
+        await stage.shootEnd('reminders-on-end');
+      }
+      await stage.back();
+    }
+  });
+
+  scene('categories', (stage) async {
+    final home = Household();
+    await home.live();
+    await stage.open(home.db);
+    await stage.go('/categories');
+    await stage.shoot('all');
+    await stage.shootEnd('end');
+    await stage.go('/categories/new');
+    await stage.shoot('new');
+    await stage.closeKeyboard();
+    await stage.shoot('new-whole');
+    await stage.back();
+    await stage.go('/categories/item/builtin-shopping');
+    await stage.closeKeyboard();
+    await stage.shoot('edit');
+    await stage.tap('Delete category');
+    await stage.shoot('delete');
+  });
+
+  scene('files', (stage) async {
+    final home = Household();
+    await home.live();
+    await stage.open(home.db);
+    await stage.go('/files');
+    await stage.shoot('all');
+    await stage.tap('Export as CSV');
+    await stage.shoot('export');
+    await stage.tap('Cancel');
+    await stage.tap('Save a backup file');
+    await stage.shoot('backup');
+    await stage.write('01011990');
+    await stage.write('other', field: 1);
+    await stage.closeKeyboard();
+    await stage.tester.tap(find.text('Save a backup file').hitTestable().last);
+    await stage.rest();
+    await stage.shoot('backup-wrong');
+    for (final field in [0, 1]) {
+      await stage.write(_password, field: field);
+    }
+    await stage.closeKeyboard();
+    await stage.start('Save a backup file', until: 'Backup saved');
+    await stage.shoot('backup-saved');
+
+    await stage.clearMessages();
+    await stage.go('/files/restore');
+    await stage.shoot('restore');
+    final backup = stage.files.saved.values.single;
+    stage.files.next = (name: 'photo.jpg', bytes: Uint8List(900));
+    await stage.tap('Choose a file');
+    await stage.shoot('restore-refused');
+    stage.files.next = (name: 'spendlight-2027-04-12.slbackup', bytes: backup);
+    await stage.tapPart('Choose');
+    await stage.shoot('restore-password');
+    await stage.write('wrong password');
+    await stage.start('Open', until: 'does not open this file');
+    await stage.shoot('restore-wrong');
+    await stage.write(_password);
+    await stage.closeKeyboard();
+    await stage.start('Open', until: 'In this backup');
+    await stage.shoot('restore-found');
+    await stage.start('Restore', until: 'Undo the restore');
+    await stage.shoot('restored');
+  });
+
+  scene('import', (stage) async {
+    await stage.open(Household().db);
+    await stage.go('/files/import');
+    await stage.shoot('pick');
+    stage.files.next = (
+      name: 'bank-april.csv',
+      bytes: utf8.encode(
+        'Date;Details;Amount\n'
+        '13.04.2027;Supermarket;-1.250,50\n'
+        '14.04.2027;Salary;30.000,00\n'
+        '14.04.2027;Metro card;-500,00\n'
+        'soon;?;-5,00\n',
+      ),
+    );
+    await stage.tap('Choose a file');
+    await stage.shoot('columns');
+    await stage.shootEnd('check');
+    await stage.tapPart('Import 3');
+    await stage.shoot('done');
+  });
+
+  scene('cloud', (stage) async {
+    // Tests are otherwise not allowed to connect to anything.
+    HttpOverrides.global = null;
+    final google = (await stage.tester.runAsync(FakeGoogle.start))!;
+    google.now = DateTime.utc(2027, 4, 12, 4);
+    try {
+      final home = Household();
+      await home.live();
+      await stage.open(home.db);
+      await stage.go('/files/cloud');
+      await stage.shoot('not-in-this-build');
+
+      Future<void> settle(String until) => settleForReal(
+        stage.tester,
+        () =>
+            find.textContaining(until).evaluate().isNotEmpty &&
+            find.byType(WorkingSign).evaluate().isEmpty,
+      );
+      Future<void> press(String text, String until) async {
+        final button = find.text(text).last;
+        await stage.tester.ensureVisible(button);
+        await stage.tester.pump();
+        await stage.tester.tap(button);
+        await stage.tester.pump();
+        await settle(until);
       }
 
-      /// An offer to undo would cover part of the page.
-      Future<void> clearMessages() async {
-        ScaffoldMessenger.of(tester.element(find.byType(Scaffold).last))
-            .clearSnackBars();
-        await tester.pumpAndSettle();
+      await stage.open(home.db, cloud: google.config);
+      await stage.go('/files');
+      await stage.shoot('files');
+      await stage.tapPart('Turn on backup');
+      await stage.shoot('sign-in');
+      await press('Continue with Google', 'Choose a backup password');
+      await stage.shoot('password');
+      for (final field in [0, 1]) {
+        await stage.write(_password, field: field);
       }
+      await stage.closeKeyboard();
+      await stage.shoot('password-typed');
+      await press('Turn on backup', 'Last backup');
+      await stage.shoot('on');
+      await stage.shootEnd('on-end');
 
-      final vault = MemoryKeyVault();
-      await pumpApp(
-        tester,
-        DatabaseOpened(db, isNew: true),
-        brightness: brightness,
-        isSetUp: false,
+      // Another phone has saved something of its own, and the sign-in is old.
+      final state = CloudState.fromStored(
+        jsonDecode(utf8.decode(stage.vault.secrets[CloudBackup.stateName]!)),
       );
-      await shoot('00-welcome');
-      await tester.tap(find.text('Start'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField), '60,000');
-      await tester.pumpAndSettle();
-      await shoot('01-setup-salary');
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Rent'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField), '18,000');
-      await tester.pumpAndSettle();
-      await shoot('02-setup-bills');
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      await shoot('03-setup-lock');
-      await tester.pumpWidget(const SizedBox());
+      stage.vault.secrets[CloudBackup.stateName] = utf8.encode(
+        jsonEncode({...state.toStored(), 'pause': 'shrunk'}),
+      );
+      google.acceptsRefresh = false;
+      await stage.open(home.db, cloud: google.config);
+      await stage.shoot('month-asks');
+      await stage.tester.tap(find.textContaining('backup needs').first);
+      await stage.tester.pump();
+      await settle('sign in again');
+      await stage.shoot('needs-you');
+      await stage.shootEnd('needs-you-end');
+      google.acceptsRefresh = true;
 
-      await quickLock(vault).setPin(
-        '135790',
-        const LockSettings(useBiometrics: true, delay: Duration(minutes: 1)),
-      );
-      await pumpApp(
-        tester,
-        DatabaseOpened(db, isNew: false),
-        brightness: brightness,
-        vault: vault,
-      );
-      await tester.tap(find.widgetWithText(InkWell, '1'));
-      await tester.tap(find.widgetWithText(InkWell, '3'));
-      await tester.pumpAndSettle();
-      await shoot('04-lock');
-      await tester.pumpWidget(const SizedBox());
+      // A new phone finds it.
+      stage.vault = MemoryKeyVault();
+      await stage.open(Household().db, isSetUp: false, cloud: google.config);
+      await stage.tap('I have a backup');
+      await stage.shoot('new-phone');
+      await stage.tap('Get it from Google');
+      await press('Continue with Google', 'Enter your backup password');
+      await stage.shoot('new-phone-password');
+      await stage.write(_password);
+      await stage.closeKeyboard();
+      await press('Continue', '1 month');
+      await stage.shoot('new-phone-found');
+    } finally {
+      await stage.tester.runAsync(google.stop);
+    }
+  });
 
-      await pumpApp(
-        tester,
-        DatabaseOpened(db, isNew: false),
-        brightness: brightness,
-      );
-      await shoot('1-empty');
-
-      await store.setSalary(6000000, period: month, onlyThisMonth: false);
-      for (final (name, amount, day, category) in [
-        ('Rent', 1800000, 5, 'home'),
-        ('Car loan', 700000, 10, 'loans'),
-        ('Internet', 100000, 15, 'utilities'),
-        ('Electricity', 250000, 18, 'utilities'),
-        ('Parents', 350000, 20, 'family'),
-      ]) {
-        final id = await store.addFixed(
-          period: month,
-          calendar: calendar,
-          name: name,
-          planned: amount,
-          categoryId: 'builtin-$category',
-          dueDay: day,
-        );
-        if (day <= 10) await store.markPaid(id);
-      }
-      for (final (amount, day, category, note) in [
-        (245000, 3, 'groceries', 'Monthly groceries'),
-        (62000, 9, 'eatingOut', ''),
-        (18050, 11, 'transport', ''),
-        (124900, 11, 'shopping', 'Running shoes'),
-        (9000, 12, 'eatingOut', 'Coffee with Anu'),
-      ]) {
-        await store.addEntry(
-          amount: amount,
-          day: Day(2027, 4, day),
-          calendar: calendar,
-          categoryId: 'builtin-$category',
-          note: note,
-        );
-      }
-      await tester.pumpAndSettle();
-      await shoot('2-month');
-
-      await tester.tap(find.byTooltip('Add expense'));
-      await tester.pumpAndSettle();
-      for (final key in ['1', '8', '0']) {
-        await tester.tap(find.widgetWithText(InkWell, key).last);
-      }
-      await tester.pumpAndSettle();
-      await shoot('3-add');
-      await tester.tap(find.byTooltip('Close'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('All bills'));
-      await tester.pumpAndSettle();
-      await shoot('4-bills');
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-
-      final goals = GoalStore(db);
-      for (final (name, type, target, opening, date, monthly) in [
-        ('Rainy day', GoalType.emergency, 9000000, 2000000, null, 300000),
-        ('Goa trip', GoalType.trip, 2400000, 600000, Day(2027, 8, 10), null),
-        ('Mum\'s birthday', GoalType.gift, 500000, 0, Day(2027, 6, 2), null),
-        ('New phone', GoalType.want, 4500000, 0, null, 500000),
-      ]) {
-        await goals.add(
-          name: name,
-          type: type,
-          target: target,
-          opening: opening,
-          date: date,
-          monthly: monthly,
-        );
-      }
-      await goals.setMonthlyAmount(1000000, period: month);
-      await goals.setLimits({
-        'need': 3000000,
-        'want': 150000,
-        'builtin-groceries': 400000,
-      }, period: month);
-      await tester.pumpAndSettle();
-      await shoot('10-month-goals');
-      await tester.tap(find.text('Plan'));
-      await tester.pumpAndSettle();
-      await shoot('11-plan');
-      await tester.drag(
-        find.byType(CustomScrollView).last,
-        const Offset(0, -900),
-      );
-      await tester.pumpAndSettle();
-      await shoot('12-plan-limits');
-      await tester.drag(
-        find.byType(CustomScrollView).last,
-        const Offset(0, 900),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Set aside'));
-      await tester.pumpAndSettle();
-      await shoot('13-set-aside');
-      await tester.tap(find.textContaining('Set aside').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Goa trip'));
-      await tester.pumpAndSettle();
-      await clearMessages();
-      await shoot('14-goal');
-      await tester.tap(find.byTooltip('More'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Edit goal'));
-      await tester.pumpAndSettle();
-      await shoot('15-goal-edit');
-      await tester.tap(find.byTooltip('Close'));
-      await tester.pumpAndSettle();
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      // Earlier months, so that the charts have something to show.
-      for (var back = 1; back <= 5; back++) {
-        final period = calendar.step(month, -back);
-        await store.addFixed(
-          period: period,
-          calendar: calendar,
-          name: 'Rent',
-          planned: 1800000 + back * 60000,
-          categoryId: 'builtin-home',
-        );
-        await store.startMonth(period: period, copy: const []);
-        for (var day = 1; day <= 28; day += 3) {
-          await store.addEntry(
-            amount: 40000 + (day * back * 7919) % 90000,
-            day: period.start.addDays(day - 1),
-            calendar: calendar,
-            categoryId: day.isEven ? 'builtin-fun' : 'builtin-groceries',
-          );
-        }
-        await goals.setAside(
-          {(await goals.all(month)).first.goal.id: 500000 + back * 90000},
-          period: period,
-          day: period.start,
-        );
-      }
-      await tester.tap(find.text('Insights'));
-      await tester.pumpAndSettle();
-      await clearMessages();
-      await shoot('16-insights');
-      await tester.drag(
-        find.byType(CustomScrollView).last,
-        const Offset(0, -760),
-      );
-      await tester.pumpAndSettle();
-      await shoot('17-insights-pace');
-      await tester.drag(
-        find.byType(CustomScrollView).last,
-        const Offset(0, -900),
-      );
-      await tester.pumpAndSettle();
-      await shoot('18-insights-trend');
-      await tester.tap(find.byTooltip('Settings'));
-      await tester.pumpAndSettle();
-      await shoot('20-settings');
-      for (final (page, name) in [
-        ('Theme and colours', '21-look'),
-        ('Tabs', '23-tabs'),
-        ('Month screen', '24-month-layout'),
-        ('Adding expenses', '25-adding'),
-        ('Activity', '26-activity'),
-      ]) {
-        await reachAndTap(tester, find.text(page));
-        await shoot(name);
-        if (name == '21-look') {
-          await tester.tap(find.text('Teal'));
-          await tester.tap(find.text('Sage'));
-          await tester.pumpAndSettle();
-          await shoot('21-look-teal');
-          await tester.tap(find.text('Your own').first);
-          await tester.pumpAndSettle();
-          await shoot('22-colour');
-          await tester.pageBack();
-          await tester.pumpAndSettle();
-          await reachAndTap(tester, find.text('Back to the original colours'));
-        }
-        await tester.pageBack();
-        await tester.pumpAndSettle();
-      }
-      await reachAndTap(tester, find.text('Bill reminders'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(Switch).first);
-      await tester.pumpAndSettle();
-      await shoot('19-reminders');
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Month'));
-      await tester.pumpAndSettle();
-
-      await store.addEntry(
-        amount: 3500000,
-        day: testToday,
-        calendar: calendar,
-        categoryId: 'builtin-fun',
-      );
-      await tester.pumpAndSettle();
-      await shoot('5-over');
-
-      await tester.tap(find.byTooltip('Next month'));
-      await tester.pumpAndSettle();
-      await shoot('6-next');
-      await tester.tap(find.text('Set up May'));
-      await tester.pumpAndSettle();
-      await shoot('7-new-month');
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Settings'));
-      await tester.pumpAndSettle();
-      await shoot('8-settings');
-      await reachAndTap(tester, find.text('Categories'));
-      await tester.pumpAndSettle();
-      await shoot('9-categories');
-      debugDisableShadows = true;
-    });
-  }
+  scene('erase', (stage) async {
+    final home = Household();
+    await home.live();
+    await stage.open(home.db);
+    await stage.go('/erase');
+    await stage.shoot('empty');
+    await stage.write('DELETE');
+    await stage.shoot('typing');
+    await stage.closeKeyboard();
+    await stage.shoot('ready');
+  });
 }

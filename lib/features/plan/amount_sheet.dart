@@ -15,6 +15,7 @@ import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/balanced_text.dart';
 
 /// How much goes to goals each month.
 class GoalAmountSheet extends ConsumerStatefulWidget {
@@ -107,7 +108,7 @@ class _GoalAmountSheetState extends ConsumerState<GoalAmountSheet>
                 },
         ),
         children: [
-          Text(texts.goalsAmountBody, style: styles.bodySoft),
+          Balanced(child: Text(texts.goalsAmountBody, style: styles.bodySoft)),
           AmountField(
             controller: _amount,
             format: format,
@@ -131,7 +132,8 @@ class _GoalAmountSheetState extends ConsumerState<GoalAmountSheet>
                     spacing: 8,
                     children: [for (final pace in paces) Expanded(child: pace)],
                   ),
-          if (spare > 0) Text(texts.paceNote, style: styles.rowDetail),
+          if (spare > 0)
+            Balanced(child: Text(texts.paceNote, style: styles.rowDetail)),
           saveError,
         ],
       ),

@@ -20,6 +20,7 @@ import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'arranging.dart';
+import '../../ui/balanced_text.dart';
 
 /// How the page for a new expense looks and saves.
 class QuickEntryScreen extends ConsumerWidget {
@@ -138,7 +139,12 @@ class QuickEntryScreen extends ConsumerWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 9, 24, 0),
-              child: Text(texts.quickEntryFieldsHint, style: styles.rowDetail),
+              child: Balanced(
+                child: Text(
+                  texts.quickEntryFieldsHint,
+                  style: styles.rowDetail,
+                ),
+              ),
             ),
             GroupTitle(texts.quickEntryHand),
             GroupedList(

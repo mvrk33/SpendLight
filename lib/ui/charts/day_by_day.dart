@@ -15,6 +15,7 @@ import '../money_text.dart';
 import '../palette.dart';
 import '../text_styles.dart';
 import 'chart_parts.dart';
+import '../balanced_text.dart';
 
 /// Everyday spending adding up from day to day, this month over the month
 /// before, with the exact amounts in a sentence below.
@@ -85,7 +86,7 @@ class DayByDay extends StatelessWidget {
 
     Widget note(String text) => Padding(
       padding: const EdgeInsets.only(top: 4),
-      child: Text(text, style: styles.rowDetail),
+      child: Balanced(child: Text(text, style: styles.rowDetail)),
     );
 
     return Column(
@@ -138,10 +139,12 @@ class DayByDay extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 5),
-        MoneyText(
-          sentence,
-          strong: [amount, ?amountBefore],
-          style: styles.bodySoft,
+        Balanced(
+          child: MoneyText(
+            sentence,
+            strong: [amount, ?amountBefore],
+            style: styles.bodySoft,
+          ),
         ),
         if (pace.reason == NoPace.startedPartway)
           note(texts.pacePartway(beforeName)),

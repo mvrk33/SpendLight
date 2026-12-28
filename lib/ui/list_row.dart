@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'balanced_text.dart';
 import 'cards.dart';
 import 'icons.dart';
 import 'large_text.dart';
@@ -119,17 +120,24 @@ class SettingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final styles = TextStyles.of(context);
     final color = isDanger ? Palette.of(context).over : null;
+    final value = this.value;
     return _Row(
+      hasRoom: value == null
+          ? null
+          : (width) =>
+                widthOfText(context, title, styles.settingTitle) +
+                    widthOfText(context, value, styles.bodySoft) <=
+                width,
+      isEndBelow: true,
       leading: _SettingIcon(icon, color: color),
       title: Text(title, style: styles.settingTitle.copyWith(color: color)),
       details: switch (details) {
-        final details? => Text(details, style: styles.rowDetail),
+        final details? => Balanced(
+          child: Text(details, style: styles.rowDetail),
+        ),
         null => null,
       },
-      end: switch (value) {
-        final value? => MoneyText(value, style: styles.bodySoft),
-        null => null,
-      },
+      end: value == null ? null : MoneyText(value, style: styles.bodySoft),
       trailing: trailing,
       trailingGap: 4,
       onTap: onTap,
@@ -168,7 +176,9 @@ class SwitchRow extends StatelessWidget {
         leading: icon == null ? null : _SettingIcon(icon!),
         title: Text(title, style: styles.settingTitle),
         details: switch (details) {
-          final details? => Text(details, style: styles.rowDetail),
+          final details? => Balanced(
+            child: Text(details, style: styles.rowDetail),
+          ),
           null => null,
         },
         trailing: ExcludeFocus(
@@ -190,8 +200,11 @@ class RowArrow extends StatelessWidget {
   const RowArrow({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      LineIcon(AppIcon.next, size: 20, color: Palette.of(context).quiet);
+  Widget build(BuildContext context) => LineIcon(
+    AppIcon.next,
+    size: iconSizeBeside(context, 20),
+    color: Palette.of(context).quiet,
+  );
 }
 
 class _SettingIcon extends StatelessWidget {
@@ -215,6 +228,7 @@ class _Row extends StatelessWidget {
     this.details,
     this.end,
     this.hasRoom,
+    this.isEndBelow = false,
     this.trailing,
     this.trailingGap = 12,
     this.onTap,
@@ -233,6 +247,9 @@ class _Row extends StatelessWidget {
   /// Whether the title has room beside [end] in this width. Without this it
   /// always has.
   final bool Function(double width)? hasRoom;
+
+  /// Where there is no room beside the title, [end] begins below it.
+  final bool isEndBelow;
   final Widget? trailing;
   final double trailingGap;
   final VoidCallback? onTap;
@@ -305,7 +322,7 @@ class _Row extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   title,
-                  if (end case final end? when isTight)
+                  if (end case final end? when isTight && !isEndBelow)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
@@ -318,7 +335,8 @@ class _Row extends StatelessWidget {
                     SizedBox(height: gap),
                     details,
                   ],
-                  if (end case final end? when isLarge) ...[
+                  if (end case final end?
+                      when isLarge || isTight && isEndBelow) ...[
                     SizedBox(height: gap),
                     end,
                   ],

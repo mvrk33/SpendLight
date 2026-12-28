@@ -78,6 +78,7 @@ const _billWords = {
   'wifi': AppIcon.wifi,
   'fibre': AppIcon.wifi,
   'fiber': AppIcon.wifi,
+  'water': AppIcon.drop,
   'phone': AppIcon.phone,
   'mobile': AppIcon.phone,
   'recharge': AppIcon.phone,

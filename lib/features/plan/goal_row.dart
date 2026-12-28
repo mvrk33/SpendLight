@@ -5,6 +5,7 @@ import '../../domain/goal_plan.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/dates.dart';
+import '../../ui/balanced_text.dart';
 import '../../ui/goal_art.dart';
 import '../../ui/goal_picture.dart';
 import '../../ui/large_text.dart';
@@ -102,16 +103,20 @@ class GoalRow extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        MoneyText(
-          texts.ofAmount(format(view.saved), format(goal.target)),
-          style: styles.rowDetail,
+        Balanced(
+          child: MoneyText(
+            texts.ofAmount(format(view.saved), format(goal.target)),
+            style: styles.rowDetail,
+          ),
         ),
-        MoneyText(switch (share) {
-          GoalShare(reachedIn: null, needed: > 0 && final needed)
-              when !hasAmount =>
-            texts.goalNeedsMonthly(format(needed)),
-          _ => goalSentence(context, view, share, format, isShort: true),
-        }, style: styles.rowDetail),
+        Balanced(
+          child: MoneyText(switch (share) {
+            GoalShare(reachedIn: null, needed: > 0 && final needed)
+                when !hasAmount =>
+              texts.goalNeedsMonthly(format(needed)),
+            _ => goalSentence(context, view, share, format, isShort: true),
+          }, style: styles.rowDetail),
+        ),
         if (isStacked) ?month,
       ],
     );

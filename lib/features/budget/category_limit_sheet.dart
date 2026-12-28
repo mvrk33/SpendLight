@@ -17,6 +17,7 @@ import '../../ui/limit_bar.dart';
 import '../../ui/money_tint.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/balanced_text.dart';
 
 /// A monthly limit for one category.
 class CategoryLimitSheet extends ConsumerStatefulWidget {
@@ -93,7 +94,7 @@ class _CategoryLimitSheetState extends ConsumerState<CategoryLimitSheet>
                 },
         ),
         children: [
-          Text(texts.budgetBody, style: styles.bodySoft),
+          Balanced(child: Text(texts.budgetBody, style: styles.bodySoft)),
           if (widget.categoryId == null)
             ChoiceField<String?>(
               label: texts.category,
@@ -105,18 +106,23 @@ class _CategoryLimitSheetState extends ConsumerState<CategoryLimitSheet>
           if (chosen != null)
             Row(
               children: [
-                IconTile(
-                  categoryIcon(icon: chosen.icon, builtIn: chosen.builtIn),
-                  tint: _tintOf(chosen),
-                ),
-                const SizedBox(width: 12),
+                // The field above has the name already.
+                if (widget.categoryId != null) ...[
+                  IconTile(
+                    categoryIcon(icon: chosen.icon, builtIn: chosen.builtIn),
+                    tint: _tintOf(chosen),
+                  ),
+                  const SizedBox(width: 12),
+                ],
                 Expanded(
                   child: LimitBar(
-                    name: categoryName(
-                      texts,
-                      name: chosen.name,
-                      builtIn: chosen.builtIn,
-                    ),
+                    name: widget.categoryId == null
+                        ? texts.partSpent
+                        : categoryName(
+                            texts,
+                            name: chosen.name,
+                            builtIn: chosen.builtIn,
+                          ),
                     amount:
                         data
                             .summary(ref.watch(todayProvider))

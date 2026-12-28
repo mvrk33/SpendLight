@@ -23,6 +23,7 @@ import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/text_styles.dart';
 import 'goal_row.dart';
+import '../../ui/balanced_text.dart';
 
 /// An amount a month that minus and plus have led to, and what to keep of it.
 /// Null when the date alone asks for that much.
@@ -67,7 +68,11 @@ class GoalPace extends ConsumerWidget {
           null,
           ref.watch(moneyFormatProvider),
         ),
-        details: goal.state == GoalState.paused ? texts.goalPausedBody : null,
+        details: switch (goal.state) {
+          GoalState.paused => texts.goalPausedBody,
+          GoalState.active => texts.goalReachedHow,
+          GoalState.done => null,
+        },
         action: goal.state != GoalState.paused
             ? null
             : PillButton(
@@ -296,7 +301,7 @@ class _Standing extends StatelessWidget {
                   ),
                 ),
                 if (details case final details?)
-                  Text(details, style: styles.rowDetail),
+                  Balanced(child: Text(details, style: styles.rowDetail)),
                 if (action case final action?) ...[
                   const SizedBox(height: 6),
                   action,

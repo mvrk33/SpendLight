@@ -29,6 +29,7 @@ import '../../ui/section_header.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/tab_look.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/balanced_text.dart';
 
 String startDayName(Texts texts, StartDay day) =>
     day.isLast ? texts.monthStartLast : texts.monthStartDay(day.day);
@@ -194,10 +195,12 @@ class SettingsScreen extends ConsumerWidget {
             ]),
             Padding(
               padding: const EdgeInsets.fromLTRB(36, 18, 36, 12),
-              child: Text(
-                texts.privacyNote,
-                textAlign: TextAlign.center,
-                style: TextStyles.of(context).rowDetail,
+              child: Balanced(
+                child: Text(
+                  texts.privacyNote,
+                  textAlign: TextAlign.center,
+                  style: TextStyles.of(context).rowDetail,
+                ),
               ),
             ),
           ],

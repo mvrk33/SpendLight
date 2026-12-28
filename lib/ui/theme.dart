@@ -223,6 +223,7 @@ ThemeData themeFor(Palette palette) {
       shape: palette.cardShape(),
       titleTextStyle: styles.sheetTitle,
       contentTextStyle: styles.label,
+      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
       barrierColor: const Color(0xB3060A16),
     ),
     popupMenuTheme: PopupMenuThemeData(

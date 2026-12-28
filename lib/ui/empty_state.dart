@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'balanced_text.dart';
 import 'icons.dart';
 import 'nav_bar.dart';
 import 'text_styles.dart';
@@ -47,7 +48,13 @@ class EmptyState extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(body, style: styles.bodySoft, textAlign: TextAlign.center),
+              Balanced(
+                child: Text(
+                  body,
+                  style: styles.bodySoft,
+                  textAlign: TextAlign.center,
+                ),
+              ),
               if (action case final action?) ...[
                 const SizedBox(height: 16),
                 action,

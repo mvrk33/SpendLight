@@ -17,6 +17,7 @@ import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/balanced_text.dart';
 
 /// Limits for needs and wants, and the amount to save. They never change what
 /// is left to spend.
@@ -114,7 +115,7 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> with SavesOnce {
                 },
         ),
         children: [
-          Text(texts.budgetBody, style: styles.bodySoft),
+          Balanced(child: Text(texts.budgetBody, style: styles.bodySoft)),
           Wrap(
             spacing: 8,
             runSpacing: hasLargeText(context) ? 8 : 0,
@@ -173,12 +174,16 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> with SavesOnce {
               onChanged: (_) => setState(() {}),
             ),
           if (needs != null && needs < fixedNeeds)
-            MoneyText(
-              texts.budgetNeedsLow(format(fixedNeeds)),
-              strong: [format(fixedNeeds)],
-              style: styles.body,
+            Balanced(
+              child: MoneyText(
+                texts.budgetNeedsLow(format(fixedNeeds)),
+                strong: [format(fixedNeeds)],
+                style: styles.body,
+              ),
             ),
-          Text(texts.budgetSavingsNote, style: styles.rowDetail),
+          Balanced(
+            child: Text(texts.budgetSavingsNote, style: styles.rowDetail),
+          ),
           saveError,
         ],
       ),

@@ -11,6 +11,7 @@ import '../../ui/large_text.dart';
 import '../../ui/money_text.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/balanced_text.dart';
 
 /// Stands in the lamp until the bills of the month are known.
 class SetupPrompt extends ConsumerStatefulWidget {
@@ -61,10 +62,12 @@ class _SetupPromptState extends ConsumerState<SetupPrompt> {
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.center,
       children: [
-        Text(
-          texts.setUpHint(shortMonthName(context, data.copySources.first)),
-          textAlign: isLarge ? null : TextAlign.center,
-          style: styles.body,
+        Balanced(
+          child: Text(
+            texts.setUpHint(shortMonthName(context, data.copySources.first)),
+            textAlign: isLarge ? null : TextAlign.center,
+            style: styles.body,
+          ),
         ),
         const SizedBox(height: 14),
         FilledButton(

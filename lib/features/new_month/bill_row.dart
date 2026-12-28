@@ -12,6 +12,7 @@ import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/balanced_text.dart';
 
 /// A better amount for a bill, or the way back from it.
 class Offer {
@@ -183,7 +184,9 @@ class BillRow extends StatelessWidget {
     };
     final details = this.details.isEmpty
         ? null
-        : MoneyText(this.details, style: seen(styles.rowDetail));
+        : Balanced(
+            child: MoneyText(this.details, style: seen(styles.rowDetail)),
+          );
 
     return MergeSemantics(
       child: Semantics(
@@ -321,7 +324,7 @@ class _OfferRow extends StatelessWidget {
       // Three lines are higher than the button beside them.
       final reason? => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
-        child: MoneyText(reason, style: styles.rowDetail),
+        child: Balanced(child: MoneyText(reason, style: styles.rowDetail)),
       ),
       null => null,
     };

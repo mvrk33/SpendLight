@@ -543,8 +543,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                   ),
                   if (hasOffers)
                     LinkButton(
-                      texts.suggestionsStop,
-                      label: texts.suggestionStopLabel,
+                      texts.suggestionsStopAll,
                       isQuiet: true,
                       onPressed: _stopSuggestions,
                     ),

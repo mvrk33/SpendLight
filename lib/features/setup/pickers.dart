@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../../ui/icons.dart';
 import '../../ui/list_row.dart';
 import '../../ui/money_format.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/balanced_text.dart';
+import '../../ui/day_grid.dart';
 
 /// Lets a day of the month be tapped, as on a calendar. [other] is what can be
 /// chosen instead of a day.
@@ -64,7 +65,6 @@ class _DaySheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = Texts.of(context);
     void take(int? day) {
       onChosen(day);
       closeSheet(context);
@@ -76,95 +76,16 @@ class _DaySheet extends StatelessWidget {
         if (hint case final hint?)
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 6),
-            child: Text(
-              hint,
-              textAlign: TextAlign.center,
-              style: TextStyles.of(context).bodySoft,
-            ),
-          ),
-        LayoutBuilder(
-          builder: (context, box) {
-            final columns = (box.maxWidth / 48).floor().clamp(4, 7);
-            final width = (box.maxWidth / columns).clamp(48.0, 60.0);
-            return Center(
-              child: SizedBox(
-                width: width * columns,
-                child: Wrap(
-                  children: [
-                    for (var day = 1; day <= days; day++)
-                      SizedBox(
-                        width: width,
-                        height: 50,
-                        child: _DayButton(
-                          day: day,
-                          label: texts.monthStartDay(day),
-                          isChosen: day == chosen,
-                          onTap: () => take(day),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-        Center(
-          child: ChoiceChip(
-            label: Text(other),
-            selected: chosen == null,
-            onSelected: (_) => take(null),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _DayButton extends StatelessWidget {
-  const _DayButton({
-    required this.day,
-    required this.label,
-    required this.isChosen,
-    required this.onTap,
-  });
-
-  final int day;
-  final String label;
-  final bool isChosen;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = Palette.of(context);
-    return Semantics(
-      button: true,
-      selected: isChosen,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: InkResponse(
-        onTap: onTap,
-        radius: 24,
-        child: Center(
-          child: Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isChosen ? palette.chosen : null,
-            ),
-            child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.6,
+            child: Balanced(
               child: Text(
-                '$day',
-                style: TextStyles.of(context).fieldMoney
-                    .copyWith(color: isChosen ? palette.onChosen : palette.ink),
+                hint,
+                textAlign: TextAlign.center,
+                style: TextStyles.of(context).bodySoft,
               ),
             ),
           ),
-        ),
-      ),
+        DayGrid(days: days, chosen: chosen, other: other, onChosen: take),
+      ],
     );
   }
 }

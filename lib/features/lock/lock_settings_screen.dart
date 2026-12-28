@@ -14,6 +14,7 @@ import '../../ui/palette.dart';
 import '../../ui/pin_pad.dart';
 import '../../ui/section_header.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/balanced_text.dart';
 
 /// Turns the lock on, off, or changes it. Whoever opens this has already
 /// confirmed who they are when a lock was set.
@@ -184,7 +185,9 @@ class _LockSettingsScreenState extends ConsumerState<LockSettingsScreen> {
             else if (note != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Text(note, style: TextStyles.of(context).bodySoft),
+                child: Balanced(
+                  child: Text(note, style: TextStyles.of(context).bodySoft),
+                ),
               ),
           ],
         ),
@@ -222,9 +225,11 @@ class _LockState extends StatelessWidget {
                       style: styles.lockTitle,
                     ),
                   ),
-                  Text(
-                    isOn ? texts.lockIsOn : texts.lockIsOff,
-                    style: styles.label,
+                  Balanced(
+                    child: Text(
+                      isOn ? texts.lockIsOn : texts.lockIsOff,
+                      style: styles.label,
+                    ),
                   ),
                 ],
               ),
@@ -270,7 +275,9 @@ class _Reason extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.only(top: 3),
-            child: Text(text, style: TextStyles.of(context).body),
+            child: Balanced(
+              child: Text(text, style: TextStyles.of(context).body),
+            ),
           ),
         ),
       ],

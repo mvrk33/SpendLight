@@ -148,7 +148,8 @@ class _Line extends StatelessWidget {
     final name = Text(label, style: styles.body);
     final figure = MoneyText(amount, style: styles.rowMoney);
     return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: onChange == null ? 40 : 48),
+      // All as high as those with a button.
+      constraints: const BoxConstraints(minHeight: 48),
       child: Row(
         children: [
           if (part case final part?) ...[

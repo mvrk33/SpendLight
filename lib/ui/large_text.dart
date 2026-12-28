@@ -4,6 +4,11 @@ import 'package:material_ui/material_ui.dart';
 bool hasLargeText(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(10) > 13;
 
+/// How large an icon of [size] is beside words. It grows with them, but not as
+/// much, or it would look bold.
+double iconSizeBeside(BuildContext context, double size) =>
+    MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5).scale(size);
+
 /// How wide [text] is on one line. [scaler] is that of the page, unless the text
 /// grows less than others.
 double widthOfText(

@@ -6,6 +6,7 @@ import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/money_tint.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/balanced_text.dart';
 
 /// Says where something ended up after it was moved, for people who do not see
 /// it jump. Until then it says [usual], so that nothing below it moves.
@@ -53,7 +54,8 @@ class ArrangeRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(name, style: styles.rowTitle),
-              if (hint != null) Text(hint, style: styles.rowDetail),
+              if (hint != null)
+                Balanced(child: Text(hint, style: styles.rowDetail)),
             ],
           ),
         ),

@@ -101,14 +101,13 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
     }
     final file = _file;
     // Someone who comes from another phone may have either kind.
+    final isSetup = ref.watch(needsSetupProvider).value ?? false;
     final hasGoogle =
-        file == null &&
-        ref.watch(cloudConfigProvider) != null &&
-        (ref.watch(needsSetupProvider).value ?? false);
+        file == null && isSetup && ref.watch(cloudConfigProvider) != null;
     return PopScope(
       canPop: !_isBusy,
       child: HeroPage(
-        title: texts.backupOpen,
+        title: isSetup ? texts.backupRestore : texts.backupOpen,
         actions: [if (_isBusy) const WorkingSign()],
         space: 24,
         hero: PageStart(

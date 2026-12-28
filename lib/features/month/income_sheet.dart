@@ -13,6 +13,7 @@ import '../../ui/day_choice.dart';
 import '../../ui/goal_field.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/balanced_text.dart';
 
 /// Money besides the salary, such as a bonus.
 class IncomeSheet extends ConsumerStatefulWidget {
@@ -178,7 +179,12 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
             ),
           ),
           if (linked != null)
-            Text(texts.incomeInGoal(linked.goal.name), style: styles.bodySoft),
+            Balanced(
+              child: Text(
+                texts.incomeInGoal(linked.goal.name),
+                style: styles.bodySoft,
+              ),
+            ),
           if (entry == null && goals.isNotEmpty && _day <= today)
             GoalField(
               label: texts.incomeFor,

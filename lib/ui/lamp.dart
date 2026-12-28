@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/calendar.dart';
 import '../domain/month_rules.dart';
 import '../l10n/app_localizations.dart';
+import 'balanced_text.dart';
 import 'beam.dart';
 import 'big_amount.dart';
 import 'drawing.dart';
@@ -401,12 +402,14 @@ class _NoSalary extends StatelessWidget {
     crossAxisAlignment: alignment,
     spacing: 14,
     children: [
-      Text(
-        Texts.of(context).addSalaryHint,
-        textAlign: alignment == CrossAxisAlignment.center
-            ? TextAlign.center
-            : null,
-        style: TextStyles.of(context).body,
+      Balanced(
+        child: Text(
+          Texts.of(context).addSalaryHint,
+          textAlign: alignment == CrossAxisAlignment.center
+              ? TextAlign.center
+              : null,
+          style: TextStyles.of(context).body,
+        ),
       ),
       if (onAdd != null)
         FilledButton(
@@ -429,11 +432,13 @@ class _Straight extends StatelessWidget {
     final texts = Texts.of(context);
     final whole = lamp.wholeIn(context);
     final perDay = switch (lamp.perDayIn(texts)) {
-      final perDay? => MoneyText(
-        perDay.text,
-        strong: [perDay.amount],
-        style: TextStyles.of(context).body
-            .copyWith(color: LampColours.pillText),
+      final perDay? => Balanced(
+        child: MoneyText(
+          perDay.text,
+          strong: [perDay.amount],
+          style: TextStyles.of(context).body
+              .copyWith(color: LampColours.pillText),
+        ),
       ),
       null => null,
     };

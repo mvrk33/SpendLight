@@ -27,6 +27,7 @@ import '../../ui/problem_text.dart';
 import '../../ui/text_styles.dart';
 import '../../ui/theme.dart';
 import 'pickers.dart';
+import '../../ui/balanced_text.dart';
 
 /// A welcome and three short questions, each of which can be skipped. Everything
 /// is saved together at the end.
@@ -104,7 +105,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       category: 'utilities',
       icon: null,
     ),
-    (id: 'water', name: texts.billWater, category: 'utilities', icon: null),
+    (
+      id: 'water',
+      name: texts.billWater,
+      category: 'utilities',
+      icon: AppIcon.drop,
+    ),
     (
       id: 'internet',
       name: texts.billInternet,
@@ -532,17 +538,19 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           ],
         ),
       ),
-      footer: Text(
-        [
-          switch (_hasScreenLock) {
-            true => texts.forgottenNote,
-            false => texts.noScreenLockNote,
-            null => null,
-          },
-          if (_hasBiometrics ?? false) texts.biometricsToo,
-        ].nonNulls.join(' '),
-        textAlign: TextAlign.center,
-        style: styles.rowDetail.copyWith(color: soft),
+      footer: Balanced(
+        child: Text(
+          [
+            switch (_hasScreenLock) {
+              true => texts.forgottenNote,
+              false => texts.noScreenLockNote,
+              null => null,
+            },
+            if (_hasBiometrics ?? false) texts.biometricsToo,
+          ].nonNulls.join(' '),
+          textAlign: TextAlign.center,
+          style: styles.rowDetail.copyWith(color: soft),
+        ),
       ),
     );
   }
@@ -585,10 +593,10 @@ class _Question extends StatelessWidget {
                 liveRegion: true,
                 child: MediaQuery.withClampedTextScaling(
                   maxScaleFactor: 1.4,
-                  child: Text(title, style: styles.lockTitle),
+                  child: Balanced(child: Text(title, style: styles.lockTitle)),
                 ),
               ),
-              Text(body, style: styles.label),
+              Balanced(child: Text(body, style: styles.label)),
             ],
           ),
         ),

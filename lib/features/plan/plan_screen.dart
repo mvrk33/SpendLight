@@ -36,6 +36,7 @@ import '../../ui/text_styles.dart';
 import 'coming_costs.dart';
 import 'goal_row.dart';
 import 'left_line.dart';
+import '../../ui/balanced_text.dart';
 
 /// What the money of coming months is for: goals in order of importance, and
 /// limits for needs and wants.
@@ -223,7 +224,9 @@ class _Amount extends StatelessWidget {
             const SizedBox(height: 10),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: MoneyText(problem, style: styles.bodySoft),
+              child: Balanced(
+                child: MoneyText(problem, style: styles.bodySoft),
+              ),
             ),
           ],
           if (suggested > 0) ...[

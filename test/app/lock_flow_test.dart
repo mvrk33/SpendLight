@@ -256,9 +256,7 @@ void main() {
     await typePin(tester, pin);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Delete everything'), 200);
-    await tester.tap(find.text('Delete everything'));
-    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Delete everything'));
     expect(find.text('Enter your PIN to continue'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();

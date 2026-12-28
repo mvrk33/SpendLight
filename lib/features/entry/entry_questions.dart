@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../ui/amount_field.dart';
+import '../../ui/balanced_text.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
 import '../../ui/goal_field.dart';
@@ -16,7 +17,6 @@ import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
-import 'balanced_text.dart';
 
 Future<T?> _ask<T>(BuildContext context, Widget sheet) =>
     showModalBottomSheet<T>(
@@ -57,10 +57,12 @@ Future<HintAnswer?> askAboutHint(
       return SheetBody(
         title: texts.suggestions,
         children: [
-          BalancedText(
-            reason,
-            isCentred: true,
-            style: TextStyles.of(context).label,
+          Balanced(
+            child: Text(
+              reason,
+              textAlign: TextAlign.center,
+              style: TextStyles.of(context).label,
+            ),
           ),
           MainButton(
             hide,
@@ -196,7 +198,13 @@ class _CardSheetState extends State<_CardSheet> {
           },
         ),
         children: [
-          BalancedText(texts.cardBody, isCentred: true, style: styles.label),
+          Balanced(
+            child: Text(
+              texts.cardBody,
+              textAlign: TextAlign.center,
+              style: styles.label,
+            ),
+          ),
           AmountField(
             controller: _logged,
             format: format,
