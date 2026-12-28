@@ -205,10 +205,10 @@ final monthCardProvider = Provider.autoDispose<MonthCard?>((ref) {
   );
 });
 
-/// Whether the Month screen has room for something that is not about money. No
-/// question and no suggestion is waiting then, and none was just answered. False
-/// as long as that is not known.
-final isMonthQuietProvider = Provider.autoDispose<bool>((ref) {
+/// Whether no question about money waits on the Month screen, and none was just
+/// answered. A suggestion can stay there for weeks and is no such question.
+/// False as long as that is not known.
+final hasNoMoneyQuestionProvider = Provider.autoDispose<bool>((ref) {
   if (ref.watch(monthOffsetProvider) != 0 ||
       ref.watch(hasAnsweredProvider) ||
       ref.watch(_hasOtherRowProvider)) {
@@ -218,7 +218,14 @@ final isMonthQuietProvider = Provider.autoDispose<bool>((ref) {
       .watch(monthDataProvider(ref.watch(currentPeriodProvider)))
       .value;
   // The page itself then asks for the salary or the bills.
-  if (data == null || data.needsSetup || data.salary == null) return false;
+  return data != null && !data.needsSetup && data.salary != null;
+});
+
+/// Whether the Month screen has room for something that is not about money. No
+/// question and no suggestion is waiting then. False as long as that is not
+/// known.
+final isMonthQuietProvider = Provider.autoDispose<bool>((ref) {
+  if (!ref.watch(hasNoMoneyQuestionProvider)) return false;
   final choices = ref.watch(choicesProvider).value;
   if (choices == null) return false;
   if (cardKinds.any(choices.wants) &&

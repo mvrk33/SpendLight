@@ -22,6 +22,8 @@ import 'package:spendlight/features/settings/update_card.dart';
 import 'package:spendlight/state/providers.dart';
 import 'package:spendlight/state/updates.dart';
 
+import 'package:spendlight/ui/suggestion_card.dart';
+
 import '../data/memory_key_vault.dart';
 import '../data/updates/fake_github.dart';
 import '../data/updates/fake_installer.dart';
@@ -77,6 +79,29 @@ void main() {
           found: release(version, notes: notes),
         ),
       );
+
+  /// Something that was paid three months in a row, so that Month asks whether
+  /// it is a bill. That can stay there for weeks.
+  Future<void> suggest() async {
+    for (final month in [2, 3, 4]) {
+      await store.addEntry(
+        amount: 245000,
+        day: Day(2027, month, 3),
+        calendar: calendar,
+        categoryId: 'builtin-groceries',
+        note: 'Monthly shop',
+      );
+    }
+    final data = await store.month(april, calendar);
+    if (data.undecidedCarry(testToday) case final left?) {
+      await store.decideCarry(
+        april,
+        decidedOn: left,
+        carryIn: 0,
+        today: testToday,
+      );
+    }
+  }
 
   setUp(() async {
     db = memoryDatabase();
@@ -301,6 +326,13 @@ void main() {
     testWidgets('not while a decision about money waits', (tester) async {
       await settings.declineCheck(testToday.addDays(-7));
       await expectNone(tester);
+    });
+
+    testWidgets('a suggestion does not hold it back', (tester) async {
+      await suggest();
+      await openCard(tester);
+      expect(find.text('NEW VERSION'), findsOneWidget);
+      expect(find.byType(SuggestionCard), findsOneWidget);
     });
 
     testWidgets('not for a skipped version', (tester) async {
@@ -734,10 +766,24 @@ void main() {
       await expectNone(tester);
     });
 
-    testWidgets('not beside the question whether to look', (tester) async {
+    testWidgets('it needs no answer about looking for updates', (tester) async {
       await remember(appVersion);
       await db.customStatement("DELETE FROM settings WHERE key = 'updates'");
-      await expectNone(tester);
+      await openCard(tester);
+      expect(find.text(justNow), findsOneWidget);
+      expect(feed.asked, 0);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      // That question still comes, on its own.
+      expect(find.text('May Spendlight look for updates?'), findsOneWidget);
+    });
+
+    testWidgets('a suggestion does not hold it back', (tester) async {
+      await remember(appVersion);
+      await suggest();
+      await openCard(tester);
+      expect(find.text(justNow), findsOneWidget);
+      expect(find.byType(SuggestionCard), findsOneWidget);
     });
 
     testWidgets('not while a decision about money waits', (tester) async {

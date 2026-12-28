@@ -601,25 +601,25 @@ enum UpdateGreeting {
   welcome,
 }
 
-/// Null when the large card has nothing to say by itself, or when anything else
-/// is waiting for an answer.
+/// Null when the large card has nothing to say by itself, or when a question
+/// about money waits. A suggestion does not hold it back, or many would never
+/// see it.
 final updateGreetingProvider = Provider.autoDispose<UpdateGreeting?>((ref) {
   if (ref.watch(hasBegunProvider)) return null;
   final updates = ref.watch(updatesProvider);
   if (updates is UpdatesOff || ref.watch(isFirstStartProvider)) return null;
   final memory = ref.watch(updateMemoryProvider).value;
-  // The question whether to look at all comes first.
-  if (memory == null || ref.watch(updatesWantedProvider).value == null) {
-    return null;
-  }
+  if (memory == null || !ref.watch(hasNoMoneyQuestionProvider)) return null;
+  // It contacts nobody, so it needs no answer about looking for updates.
   if (memory.mayWelcome(ref.watch(runningVersionProvider))) {
-    return ref.watch(isMonthQuietProvider) ? UpdateGreeting.welcome : null;
+    return UpdateGreeting.welcome;
   }
   // Not in the middle of an update that goes on already.
   if (updates is! UpdatesFound || memory.offered == updates.release.version) {
     return null;
   }
-  return ref.watch(updateCardProvider) is UpdateWaiting
+  return (ref.watch(updatesWantedProvider).value ?? false) &&
+          memory.mayOffer(updates.release.version, ref.watch(clockProvider)())
       ? UpdateGreeting.offer
       : null;
 });
