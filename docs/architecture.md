@@ -93,6 +93,10 @@
   after a redirect. `UpdatesNotifier` outlives a lock, so it holds only what
   everybody can read at GitHub. A file is offered to Android only when its size
   and checksum are right, and Android's side checks its key and hash once more.
+  Android's question comes up only over the page about updates, because a yes ends
+  the app with whatever is being typed elsewhere.
+- Restoring a backup never replaces an answer about updates that was given on this
+  phone. See `BackupStore`.
 - The card about updates stands where decisions about money do, and only while
   there are none. `SuggestionPlace` keeps it away from fingers as well.
 - Notes of a release come from outside. `ReleaseNotes` takes only plain words from

@@ -200,15 +200,40 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
   Future<void> _recall() async {
     try {
       final memory = await _settings?.updateMemory();
-      if (memory?.found == null || !ref.mounted || state is! UpdatesIdle) {
-        return;
-      }
-      if (_newest([memory!.found]).release case final release?) {
-        state = UpdatesFound(release);
+      if (memory == null || !ref.mounted || state is! UpdatesIdle) return;
+      final known = _known(memory);
+      // An answer that came while the app was locked is only in the state.
+      if (known case UpdatesFound() || UpdatesIdle(passedOver: _?)) {
+        state = known;
       }
     } on Object catch (_) {
       // The next look finds it again.
     }
+  }
+
+  /// What the last answer said, as far as it is still true for this version.
+  UpdatesState _known(UpdateMemory memory) {
+    if (memory.found case final found?) {
+      if (_newest([found]).release case final release?) {
+        return _resting(release);
+      }
+    }
+    final passedOver = memory.passedOver;
+    return passedOver != null && passedOver > ref.read(runningVersionProvider)
+        ? UpdatesIdle(passedOver: passedOver)
+        : const UpdatesIdle();
+  }
+
+  /// After a look that brought no answer, so the one before still counts.
+  Future<UpdatesState> _asBefore(UpdateRelease? release) async {
+    if (release != null) return _resting(release);
+    try {
+      final memory = await _settings?.updateMemory();
+      if (memory != null && ref.mounted) return _known(memory);
+    } on Object catch (_) {
+      // Locked in between. It is read again when the app is opened.
+    }
+    return const UpdatesIdle();
   }
 
   NewestUpdate _newest(Object? releases) => newestUpdate(
@@ -295,17 +320,18 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
           .read(updateFeedProvider)
           .read(_source!, cancel: cancel);
       if (!ref.mounted) return;
-      final (:release, :passedOver) = _newest(answer);
-      await _remember((memory) => memory.looked(_now, release));
-      _show(
-        release == null
-            ? UpdatesIdle(passedOver: passedOver)
-            : _resting(release),
-      );
+      final newest = _newest(answer);
+      await _remember((memory) => memory.looked(_now, newest));
+      _show(switch (newest) {
+        (:final release?, passedOver: _) => _resting(release),
+        (release: _, :final passedOver) => UpdatesIdle(passedOver: passedOver),
+      });
     } on UpdateCancelled {
-      _show(_resting(before));
+      _show(await _asBefore(before));
     } on Object catch (e) {
-      _show(_isAsked ? _failed(e, before) : _resting(before));
+      final known = await _asBefore(before);
+      // Read last, because the user may have asked in the meantime.
+      _show(_isAsked ? _failed(e, before) : known);
     }
   }
 
@@ -334,10 +360,16 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
 
   /// Downloads the update, checks it and hands it to Android. Does only what is
   /// left to do.
-  Future<void> update() async {
+  ///
+  /// [isOnPage] says whether the page about updates is still what the user sees.
+  /// Android's question would come up in the middle of anything else, and a yes
+  /// ends the app with whatever was being typed.
+  Future<void> update({bool Function() isOnPage = _always}) async {
     final release = state.release;
-    if (release != null && _isResting) await _install(release);
+    if (release != null && _isResting) await _install(release, isOnPage);
   }
+
+  static bool _always() => true;
 
   /// Stops the download.
   void cancel() {
@@ -351,8 +383,9 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
     }
   }
 
-  /// Opens the settings of the phone, and goes on when the user has allowed it.
-  Future<void> allow() async {
+  /// Opens the settings of the phone, and goes on like [update] when the user has
+  /// allowed it.
+  Future<void> allow({bool Function() isOnPage = _always}) async {
     final now = state;
     if (now is! UpdatesNeedPermission || _isAllowing) return;
     _isAllowing = true;
@@ -365,10 +398,10 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
     } finally {
       _isAllowing = false;
     }
-    await _install(now.release!);
+    await _install(now.release!, isOnPage);
   }
 
-  Future<void> _install(UpdateRelease release) async {
+  Future<void> _install(UpdateRelease release, bool Function() isOnPage) async {
     final cancel = _cancel = Cancel();
     final sha256 = release.file.sha256;
     state = _isReady(release)
@@ -390,8 +423,9 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
         throw UpdateException(problemOfCode(code));
       }
       if (!ref.mounted) return;
-      if (!_isInFront) {
-        // Android shows its question only over an app that is on the screen.
+      if (!_isInFront || !isOnPage()) {
+        // Android shows its question only over an app that is on the screen. The
+        // page then offers what is left to do.
         _show(_resting(release));
         return;
       }

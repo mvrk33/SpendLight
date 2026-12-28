@@ -67,6 +67,10 @@ class _UpdatesScreenState extends ConsumerState<UpdatesScreen> {
     _updates.checkNow();
   }
 
+  bool _isOnPage() => mounted && (ModalRoute.of(context)?.isCurrent ?? false);
+
+  void _update() => _updates.update(isOnPage: _isOnPage);
+
   void _tell(ScaffoldMessengerState messenger, String text) => messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(text)));
@@ -253,7 +257,7 @@ class _UpdatesScreenState extends ConsumerState<UpdatesScreen> {
         children: [
           main(
             state.isDownloaded ? texts.updatesInstall : texts.updatesGet,
-            _updates.update,
+            _update,
             kind,
           ),
           if (!isSkipped) link(texts.updatesSkip, _updates.skip),
@@ -308,7 +312,10 @@ class _UpdatesScreenState extends ConsumerState<UpdatesScreen> {
         title: texts.updatesAllow,
         text: texts.updatesAllowBody,
         children: [
-          main(texts.openPhoneSettings, _updates.allow),
+          main(
+            texts.openPhoneSettings,
+            () => _updates.allow(isOnPage: _isOnPage),
+          ),
           link(texts.notNow, _updates.leavePermission),
         ],
       ),

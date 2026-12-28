@@ -21,6 +21,10 @@ class BackupStore {
     'updateMemory',
   };
 
+  /// Answers about using the internet. One given on this phone outlives a
+  /// restore, so that an old Yes never takes the place of a later No.
+  static const _staysHere = ['updates', 'updateMemory'];
+
   final AppDatabase _db;
 
   Future<Snapshot> read() => _db.transaction(() async {
@@ -41,7 +45,8 @@ class BackupStore {
     );
   });
 
-  /// Replaces everything with [snapshot], or changes nothing at all.
+  /// Replaces everything but [_staysHere] with [snapshot], or changes nothing at
+  /// all.
   ///
   /// It is first rebuilt in memory, with every rule of the real database, so a
   /// damaged or made-up backup is refused before anything here is touched.
@@ -54,6 +59,9 @@ class BackupStore {
       await _db.customStatement(
         'CREATE INDEX temporary_refers_to ON entries (refers_to)',
       );
+      final answers = await (_db.select(
+        _db.settings,
+      )..where((row) => row.key.isIn(_staysHere))).get();
       for (final table in _db.allTables) {
         await _db.customStatement('DELETE FROM "${table.actualTableName}"');
       }
@@ -76,6 +84,10 @@ class BackupStore {
         if (count.read<int>('n') != rows.length) {
           throw StateError('Not every row of $name was restored');
         }
+      }
+      // Only now, because the rows were just counted.
+      for (final answer in answers) {
+        await _db.into(_db.settings).insertOnConflictUpdate(answer);
       }
       await _expectConsistent(_db);
       await _db.customStatement('DROP INDEX temporary_refers_to');

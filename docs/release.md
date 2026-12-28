@@ -25,7 +25,9 @@ before.
 ## Before
 
 1. Raise the version in `pubspec.yaml` and `lib/domain/about.dart`. The number
-   after the `+` has to go up every time, or phones refuse the update.
+   after the `+` has to go up by one every time, the same for all files, or phones
+   refuse the update. It must stay below 1000: installed apps compare it without
+   the thousands that Flutter adds for each kind of phone.
 2. Bring what the app is built with up to date, all at once, and look at the
    security alerts of the repository.
 3. All checks on GitHub are green, and the tests in [testing.md](testing.md) that

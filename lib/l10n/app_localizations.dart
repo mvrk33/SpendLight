@@ -6368,7 +6368,7 @@ abstract class Texts {
   /// No description provided for @updatesBackupHint.
   ///
   /// In en, this message translates to:
-  /// **'There is none from the last week'**
+  /// **'There is no Google backup from the last week'**
   String get updatesBackupHint;
 
   /// No description provided for @updatesElsewhere.

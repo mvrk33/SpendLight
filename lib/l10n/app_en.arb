@@ -3087,7 +3087,7 @@
   "updatesTurnOnHint": "About once a day, while the app is open",
   "updatesPrivacy": "Updates come from GitHub, which then sees the internet address of your phone, as with any visit. Nothing about you or your money is sent.",
   "updatesBackup": "Save a backup first",
-  "updatesBackupHint": "There is none from the last week",
+  "updatesBackupHint": "There is no Google backup from the last week",
   "updatesElsewhere": "This copy of Spendlight does not look for updates. New versions come from where you installed it.",
   "updatesOffline": "No connection. Check the internet and try again.",
   "updatesTooOften": "GitHub has had too many questions from this network. Try again in an hour.",

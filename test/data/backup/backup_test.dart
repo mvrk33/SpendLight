@@ -12,6 +12,7 @@ import 'package:spendlight/data/backup/snapshot.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
+import 'package:spendlight/domain/updates.dart';
 
 import '../../../tool/dump_schema_test.dart' show currentSchema;
 import '../memory_key_vault.dart';
@@ -156,6 +157,26 @@ void main() {
           .insert(SettingsCompanion.insert(key: 'hideAmounts', value: 'true'));
       await BackupStore(other).replaceWith(snapshot);
       expect(await SettingsStore(other).watchHideAmounts().first, isFalse);
+      expect(await totals(other), await totals(db));
+      await other.close();
+    });
+
+    test('an answer about updates on this phone stays', () async {
+      await SettingsStore(db).setUpdates(true);
+      final snapshot = await BackupStore(db).read();
+      final other = AppDatabase(NativeDatabase.memory());
+      final settings = SettingsStore(other);
+
+      // Nobody was asked here yet, so the one of the backup counts.
+      await BackupStore(other).replaceWith(snapshot);
+      expect(await settings.updates(), isTrue);
+
+      await settings.setUpdates(false);
+      final skipped = AppVersion.tryParse('1.2.0')!;
+      await settings.changeUpdateMemory((memory) => memory.skipping(skipped));
+      await BackupStore(other).replaceWith(snapshot);
+      expect(await settings.updates(), isFalse);
+      expect((await settings.updateMemory()).skipped, skipped);
       expect(await totals(other), await totals(db));
       await other.close();
     });

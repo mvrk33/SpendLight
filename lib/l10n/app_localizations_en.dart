@@ -3962,7 +3962,8 @@ class TextsEn extends Texts {
   String get updatesBackup => 'Save a backup first';
 
   @override
-  String get updatesBackupHint => 'There is none from the last week';
+  String get updatesBackupHint =>
+      'There is no Google backup from the last week';
 
   @override
   String get updatesElsewhere =>

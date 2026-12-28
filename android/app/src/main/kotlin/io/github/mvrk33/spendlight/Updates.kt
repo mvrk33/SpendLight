@@ -97,7 +97,7 @@ class Updates(private val context: Context) {
         val signers = signersOf(new)
         return when {
             new.packageName != own.packageName -> OTHER_APP
-            versionOf(new) <= versionOf(own) -> NOT_NEWER
+            !isNewer(versionOf(new), versionOf(own)) -> NOT_NEWER
             signers.isEmpty() || signers != signersOf(own) -> OTHER_KEY
             else -> null
         }
@@ -270,6 +270,16 @@ class Updates(private val context: Context) {
             } else {
                 0
             }
+
+        /**
+         * Flutter adds 1000 or more to the number of a build, depending on the
+         * kind of phone a file is for. An old file for another kind can so look
+         * newer to Android, and the numbers are compared without that as well.
+         */
+        fun isNewer(new: Long, own: Long): Boolean =
+            new > own && new % PER_KIND > own % PER_KIND
+
+        private const val PER_KIND = 1000
 
         /** The message of Android stays out. It is not written for the user. */
         fun codeOf(status: Int): String = when (status) {

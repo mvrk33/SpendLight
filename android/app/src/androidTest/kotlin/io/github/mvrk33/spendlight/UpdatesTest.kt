@@ -92,6 +92,17 @@ class UpdatesTest {
     }
 
     @Test
+    fun anOldFileForAnotherKindOfPhoneIsNotNewer() {
+        assertFalse(Updates.isNewer(new = 2002, own = 1003))
+        assertFalse(Updates.isNewer(new = 2003, own = 1003))
+        assertTrue(Updates.isNewer(new = 2004, own = 1003))
+        assertTrue(Updates.isNewer(new = 2004, own = 2003))
+        assertFalse(Updates.isNewer(new = 1005, own = 2004))
+        // Built without a file for each kind.
+        assertTrue(Updates.isNewer(new = 4, own = 3))
+    }
+
+    @Test
     fun anotherAppIsRefused() {
         val tests = File(instrumentation.context.applicationInfo.sourceDir)
         assertEquals("otherApp", updates.check(inFolder("other.apk", tests)))

@@ -333,6 +333,7 @@ final class UpdateMemory {
     this.later,
     this.laterAt,
     this.found,
+    this.passedOver,
   });
 
   /// Never fails. What cannot be read is as if it had never been.
@@ -358,6 +359,7 @@ final class UpdateMemory {
       later: version('later'),
       laterAt: time('laterAt'),
       found: stored['found'],
+      passedOver: version('passedOver'),
     );
   }
 
@@ -378,6 +380,10 @@ final class UpdateMemory {
   /// there after a restart without asking again.
   final Object? found;
 
+  /// What the last answer had instead, see [NewestUpdate]. Without it the app
+  /// would call itself the newest after a restart.
+  final AppVersion? passedOver;
+
   /// Whether to look without being asked. A clock that was wrong for a while must
   /// not put it off for years.
   bool isLookDue(DateTime now) =>
@@ -393,14 +399,15 @@ final class UpdateMemory {
 
   UpdateMemory trying(DateTime now) => _with(triedAt: now);
 
-  /// After an answer. [release] is null when there is nothing newer.
-  UpdateMemory looked(DateTime now, UpdateRelease? release) => UpdateMemory(
+  /// After an answer, which replaces the one before.
+  UpdateMemory looked(DateTime now, NewestUpdate answer) => UpdateMemory(
     lookedAt: now,
     triedAt: now,
     skipped: skipped,
     later: later,
     laterAt: laterAt,
-    found: release?.toStored(),
+    found: answer.release?.toStored(),
+    passedOver: answer.passedOver,
   );
 
   UpdateMemory skipping(AppVersion version) => _with(skipped: version);
@@ -420,6 +427,7 @@ final class UpdateMemory {
     later: later ?? this.later,
     laterAt: laterAt ?? this.laterAt,
     found: found,
+    passedOver: passedOver,
   );
 
   Object toStored() => {
@@ -429,5 +437,6 @@ final class UpdateMemory {
     if (later case final version?) 'later': '$version',
     if (laterAt case final at?) 'laterAt': at.millisecondsSinceEpoch,
     'found': ?found,
+    if (passedOver case final version?) 'passedOver': '$version',
   };
 }

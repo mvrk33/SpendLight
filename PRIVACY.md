@@ -82,7 +82,8 @@ Spendlight that asks. See the
 The people who make Spendlight do not learn who looked. GitHub only shows them how
 often each file was downloaded.
 
-You can turn this off at any time in Settings, Updates. A copy from Google Play
+You can turn this off at any time in Settings, Updates. Your answer on this phone
+stays when you restore a backup. A copy from Google Play
 gets its updates there and has no such page.
 
 ## Files you make

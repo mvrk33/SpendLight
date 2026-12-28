@@ -129,6 +129,17 @@ void main() {
       expect(await settings.updates(), isNull);
     });
 
+    test('nor after restoring a backup from when it was a yes', () async {
+      await settings.setUpdates(true);
+      final snapshot = await BackupStore(db).read();
+      await settings.setUpdates(false);
+      final container = await start(connect: noConnection);
+      await BackupStore(db).replaceWith(snapshot);
+      await updates(container).lookIfDue();
+      expect((await settings.updateMemory()).triedAt, isNull);
+      expect(await settings.updates(), isFalse);
+    });
+
     test('turning it on looks at once, and off never', () async {
       final container = await start();
       await updates(container).turn(on: false);
@@ -301,6 +312,64 @@ void main() {
       await updates(container).checkNow();
       final state = stateOf(container) as UpdatesIdle;
       expect('${state.passedOver}', '1.2.0');
+    });
+
+    group('does not forget that there is nothing for this phone', () {
+      String? passedOver(ProviderContainer container) =>
+          switch (stateOf(container)) {
+            UpdatesIdle(:final passedOver?) => '$passedOver',
+            _ => null,
+          };
+
+      setUp(() async {
+        phone.abis = ['riscv64'];
+        await settings.setUpdates(true);
+        await updates(await start()).lookIfDue();
+        now = now.add(const Duration(days: 1));
+      });
+
+      test('after a restart, until that version is installed', () async {
+        final same = await start(connect: noConnection);
+        expect(passedOver(same), '1.2.0');
+        final updated = await start(connect: noConnection, version: '1.2.0');
+        expect(stateOf(updated), isA<UpdatesIdle>());
+        expect(passedOver(updated), isNull);
+      });
+
+      test('when a look by itself fails', () async {
+        github.isUnreachable = true;
+        final container = await start();
+        await updates(container).lookIfDue();
+        expect(github.connected, hasLength(2));
+        expect(passedOver(container), '1.2.0');
+
+        // Also when the user was told of a failure before.
+        await updates(container).checkNow();
+        expect(stateOf(container), isA<UpdatesFailed>());
+        now = now.add(const Duration(days: 1));
+        await updates(container).lookIfDue();
+        expect(passedOver(container), '1.2.0');
+      });
+
+      test('when a look is stopped', () async {
+        github.answers[FakeGitHub.api] = (_) => Completer<void>().future;
+        final container = await start();
+        final looking = updates(container).lookIfDue();
+        while (github.seen.length < 2) {
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        }
+        await updates(container).turn(on: false);
+        await looking;
+        expect(passedOver(container), '1.2.0');
+      });
+
+      test('but does once GitHub has nothing newer', () async {
+        github.lists(const []);
+        final container = await start();
+        await updates(container).lookIfDue();
+        expect(passedOver(container), isNull);
+        expect((await settings.updateMemory()).passedOver, isNull);
+      });
     });
 
     test('keeps what was found when the next look fails', () async {
@@ -525,6 +594,17 @@ void main() {
         () => binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed),
       );
       await updates(container).update();
+      expect((stateOf(container) as UpdatesFound).isDownloaded, isTrue);
+      expect(phone.calls.where((call) => call.startsWith('install')), isEmpty);
+    });
+
+    test('waits for a tap when the user has left the page', () async {
+      final container = await found();
+      await updates(container).update(isOnPage: () => false);
+      expect((stateOf(container) as UpdatesFound).isDownloaded, isTrue);
+      phone.canInstall = false;
+      await updates(container).update();
+      await updates(container).allow(isOnPage: () => false);
       expect((stateOf(container) as UpdatesFound).isDownloaded, isTrue);
       expect(phone.calls.where((call) => call.startsWith('install')), isEmpty);
     });

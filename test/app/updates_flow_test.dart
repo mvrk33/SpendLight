@@ -316,6 +316,40 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('asks to install only while it is on the screen', (
+      tester,
+    ) async {
+      Iterable<String> installs() =>
+          phone.calls.where((call) => call.startsWith('install'));
+      download.gate = Completer();
+      await openPage(tester);
+      await tap(tester, 'Check now');
+      await tap(tester, 'Download and install');
+
+      // Another page is on top of it as the download ends.
+      final router = GoRouter.of(tester.element(find.byType(UpdatesScreen)));
+      unawaited(router.push('/settings/about'));
+      await tester.pumpAndSettle();
+      download.gate!.complete();
+      await tester.pumpAndSettle();
+      expect(stateOf(tester).isDownloaded, isTrue);
+      expect(installs(), isEmpty);
+      router.pop();
+      await tester.pumpAndSettle();
+      await tap(tester, 'Install');
+      expect(installs(), hasLength(1));
+
+      // It is gone before the check ends.
+      phone.checking = Completer();
+      await tapOnly(tester, 'Install');
+      router.pop();
+      await tester.pumpAndSettle();
+      phone.checking!.complete();
+      await tester.pumpAndSettle();
+      expect(stateOf(tester).isDownloaded, isTrue);
+      expect(installs(), hasLength(1));
+    });
+
     testWidgets('says what it is doing while it checks and installs', (
       tester,
     ) async {
@@ -465,6 +499,11 @@ void main() {
         await openPage(tester);
         await tap(tester, 'Check now');
         expect(find.text(offer), isOffered ? findsOneWidget : findsNothing);
+        // Nobody knows about files that were saved.
+        expect(
+          find.text('There is no Google backup from the last week'),
+          isOffered ? findsOneWidget : findsNothing,
+        );
         // It is an offer. The way to the update stays open.
         expect(find.text('Download and install'), findsOneWidget);
         await tester.pumpWidget(const SizedBox());

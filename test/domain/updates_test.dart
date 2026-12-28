@@ -338,13 +338,14 @@ void main() {
 
   group('what the phone remembers', () {
     final now = DateTime(2027, 4, 12, 9);
+    const NewestUpdate nothing = (release: null, passedOver: null);
 
     test('lets the app look once a day, and sooner after a failure', () {
       bool due(UpdateMemory memory, Duration later) =>
           memory.isLookDue(now.add(later));
       expect(const UpdateMemory().isLookDue(now), isTrue);
 
-      final looked = const UpdateMemory().looked(now, null);
+      final looked = const UpdateMemory().looked(now, nothing);
       expect(due(looked, const Duration(hours: 23, minutes: 59)), isFalse);
       expect(due(looked, const Duration(hours: 24)), isTrue);
 
@@ -354,7 +355,7 @@ void main() {
     });
 
     test('is not misled by a clock that was set back', () {
-      final looked = const UpdateMemory().looked(DateTime(2031), null);
+      final looked = const UpdateMemory().looked(DateTime(2031), nothing);
       expect(looked.isLookDue(now), isTrue);
       final (v, later) = (version('1.2.0'), DateTime(2031));
       expect(const UpdateMemory().notNow(v, later).mayOffer(v, now), isTrue);
@@ -374,12 +375,14 @@ void main() {
 
     test('survives being stored, and anything odd in there', () {
       final memory = const UpdateMemory()
-          .looked(now, null)
+          .looked(now, (release: null, passedOver: version('1.4.0')))
           .skipping(version('1.2.0'))
           .notNow(version('1.3.0'), now);
       final again = UpdateMemory.fromStored(memory.toStored());
       expect(again.toStored(), memory.toStored());
       expect(again.lookedAt, now);
+      expect(again.passedOver, version('1.4.0'));
+      expect(again.looked(now, nothing).passedOver, isNull);
       for (final odd in [
         null,
         5,
@@ -387,6 +390,7 @@ void main() {
         const <Object?>[],
         const {'lookedAt': 'x', 'triedAt': -1, 'skipped': 4, 'laterAt': 1.5},
         const {'lookedAt': 9000000000000000},
+        const {'passedOver': 'x'},
       ]) {
         final read = UpdateMemory.fromStored(odd);
         expect(read.toStored(), isEmpty, reason: '$odd');
