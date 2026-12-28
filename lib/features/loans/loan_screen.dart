@@ -466,7 +466,13 @@ class _Outlook extends StatelessWidget {
         ListRow(
           leading: const IconTile(AppIcon.receipt, tint: MoneyTint.need),
           title: texts.loanEmi,
-          details: texts.loanNextEmi(shortDate(context, next)),
+          // Only the user knows which of the two is out of date.
+          details: bill == null || bill.planned == loan.payment
+              ? texts.loanNextEmi(shortDate(context, next))
+              : texts.loanNextEmiBill(
+                  shortDate(context, next),
+                  format(bill.planned),
+                ),
           amount: format(loan.payment),
           onTap: bill == null
               ? null

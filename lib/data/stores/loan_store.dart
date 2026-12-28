@@ -84,8 +84,12 @@ final class LoanView {
     final bill = this.bill;
     final last = schedule.last;
     if (bill == null || last == null || isClosed) return null;
-    final end = loanBillEnd(last, dueDay: dueDay, calendar: calendar);
     final now = bill.lastDay;
+    // No whole EMI more for the little that rounding leaves.
+    if (now != null && LoanSchedule.isLittle(balance, loan.payment)) {
+      return null;
+    }
+    final end = loanBillEnd(last, dueDay: dueDay, calendar: calendar);
     return now != null && calendar.containing(now).contains(end) ? null : end;
   }
 }
@@ -193,11 +197,16 @@ class LoanStore {
     List<FixedItemRow> items,
     List<LoanPayment> extras,
   ) {
+    final closedAt = loan.closedAt;
+    final closedOn = closedAt == null ? null : _dayOf(closedAt);
+    // Once it is paid off, its bill may pay another loan.
+    bool isLater(FixedItemRow item, Day day) =>
+        closedOn != null && day > closedOn && (item.paidAt ?? 0) > closedAt!;
     final emis = [
       for (final item in items)
         if (item.status == FixedStatus.paid)
           if (item.dueDate ?? _paidOn(item) case final day?
-              when day > loan.asOf)
+              when day > loan.asOf && !isLater(item, day))
             LoanPayment(
               id: item.id,
               day: day,
@@ -231,9 +240,11 @@ class LoanStore {
   }
 
   static Day? _paidOn(FixedItemRow item) => switch (item.paidAt) {
-    final at? => Day.of(DateTime.fromMillisecondsSinceEpoch(at)),
+    final at? => _dayOf(at),
     null => null,
   };
+
+  static Day _dayOf(int at) => Day.of(DateTime.fromMillisecondsSinceEpoch(at));
 
   /// Every extra payment by loan, without what came back of it.
   Future<Map<String, List<LoanPayment>>> _extras(Set<String> loanIds) async {

@@ -830,6 +830,11 @@ class TextsEn extends Texts {
   }
 
   @override
+  String loanNextEmiBill(String date, String amount) {
+    return 'Next one on $date. The bill says $amount.';
+  }
+
+  @override
   String get loanChart => 'What you still owe';
 
   @override

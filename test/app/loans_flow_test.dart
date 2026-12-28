@@ -10,7 +10,9 @@ import 'package:spendlight/data/stores/loan_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/copy_plan.dart';
+import 'package:spendlight/features/loans/loan_sheet.dart';
 import 'package:spendlight/ui/big_amount.dart';
+import 'package:spendlight/ui/day_field.dart';
 
 import 'pump_app.dart';
 
@@ -223,6 +225,84 @@ void main() {
     expect(find.text('1,00,000'), findsOneWidget);
     final after = await db.customSelect('SELECT total_changes() AS n').get();
     expect(after.single.data, before.single.data);
+  });
+
+  testWidgets('says when the bill is not the EMI, and the year of a payment', (
+    tester,
+  ) async {
+    final item = await bill();
+    final id = await loan(item: item, emi: 800000);
+    await ledger.markPaid(item);
+    await open(tester, '/loans/item/$id');
+    await tester.scrollUntilVisible(
+      find.textContaining('The bill says ₹7,000'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.scrollUntilVisible(
+      find.textContaining('15 Apr 2027: '),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+  });
+
+  testWidgets('a sheet that a lock closes while it reads does no harm', (
+    tester,
+  ) async {
+    final id = await loan(item: await bill());
+    for (final path in ['/loans/new', '/loans/item/$id/edit']) {
+      await open(tester, '/bills');
+      final router = GoRouter.of(
+        tester.element(find.byType(Scaffold, skipOffstage: false).first),
+      );
+      // Everything the sheet asks for has to wait for this.
+      final free = Completer<void>();
+      final busy = db.transaction(() => free.future);
+      unawaited(router.push(path));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(LoanSheet), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      free.complete();
+      await busy;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('nor does a lock while an extra payment is saved', (
+    tester,
+  ) async {
+    final id = await loan(item: await bill());
+    await open(tester, '/loans/item/$id/extra');
+    await tester.enterText(field('Amount'), '10000');
+    final free = Completer<void>();
+    final busy = db.transaction(() => free.future);
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    free.complete();
+    await busy;
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect((await ledger.month(april, calendar)).entries, isEmpty);
+  });
+
+  testWidgets('promises no end from a balance that is older than an EMI', (
+    tester,
+  ) async {
+    await open(tester, '/loans/new');
+    await write(tester, 'EMI', '7000');
+    await write(tester, 'Interest rate a year', '12');
+    await write(tester, 'Still owed', '300000');
+    expect(find.textContaining('57 more EMIs'), findsOneWidget);
+    final field = tester.widget<DayField>(find.byType(DayField));
+    field.onChanged(Day(2027, 1, 12));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('more EMIs'), findsNothing);
+    // That an EMI is too small is true from any day.
+    await write(tester, 'EMI', '3000');
+    expect(find.textContaining('the loan never ends'), findsOneWidget);
   });
 
   testWidgets('the bill ends with the loan after a tap, not before', (

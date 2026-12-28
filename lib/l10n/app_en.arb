@@ -698,6 +698,17 @@
       }
     }
   },
+  "loanNextEmiBill": "Next one on {date}. The bill says {amount}.",
+  "@loanNextEmiBill": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "loanChart": "What you still owe",
   "loanChartSpoken": "{amount} now, and nothing after {month}",
   "@loanChartSpoken": {

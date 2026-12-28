@@ -42,11 +42,11 @@ class _ExtraSheetState extends ConsumerState<ExtraSheet> with SavesOnce {
     // A second tap would ask the same question once more.
     if (_isAsking || !isComplete(_form)) return;
     _isAsking = true;
+    // Before anything is waited for, because a lock can close this meanwhile.
+    final ledger = ref.read(ledgerStoreProvider);
     try {
       final calendar = await ref.read(settingsStoreProvider).calendar();
-      final data = await ref
-          .read(ledgerStoreProvider)
-          .month(calendar.containing(_day), calendar);
+      final data = await ledger.month(calendar.containing(_day), calendar);
       if (!mounted) return;
       final when = await whenSpent(context, data, _day);
       if (!when.go || !mounted) return;

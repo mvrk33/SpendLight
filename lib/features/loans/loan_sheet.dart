@@ -97,12 +97,15 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
   Future<void> _load() async {
     final id = widget.loanId;
     final store = ref.read(loanStoreProvider);
+    // Before anything is waited for, because a lock can close this meanwhile.
+    final ledger = ref.read(ledgerStoreProvider);
+    final (today, period) = (_today, _period);
     final calendar = await ref.read(settingsStoreProvider).calendar();
     final view = id == null ? null : await store.one(id);
-    final month = await ref.read(ledgerStoreProvider).month(_period, calendar);
+    final month = await ledger.month(period, calendar);
     final bills = await store.freeBills(
-      since: calendar.step(_period, -2),
-      today: _today,
+      since: calendar.step(period, -2),
+      today: today,
       loanId: id,
     );
     if (!mounted) return;
@@ -253,7 +256,8 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
   }
 
   /// Where the numbers lead, before anything is saved. Not while changing a
-  /// loan, whose payments since then only its page knows.
+  /// loan, nor for an end counted from a balance that is older than an EMI:
+  /// what was paid since then only its page knows.
   LoanSchedule? _plan(MoneyFormat format) {
     if (_view != null) return null;
     final balance = format.parse(_balance.text) ?? 0;
@@ -264,13 +268,17 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
       _NewBill() => _dueDay,
       _ => _chosenBill?.dueDay ?? _asOf.day,
     };
-    return LoanSchedule.of(
+    final first = nextLoanPayment(asOf: _asOf, today: _today, dueDay: dueDay);
+    final plan = LoanSchedule.of(
       balance: balance,
       rate: rate,
       payment: payment,
-      first: nextLoanPayment(asOf: _asOf, today: _today, dueDay: dueDay),
+      first: first,
       dueDay: dueDay,
     );
+    final isOld =
+        nextLoanPayment(asOf: _asOf, today: _asOf, dueDay: dueDay) < first;
+    return isOld && plan.hasEnd ? null : plan;
   }
 
   @override

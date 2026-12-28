@@ -1362,6 +1362,12 @@ abstract class Texts {
   /// **'Next one on {date}'**
   String loanNextEmi(String date);
 
+  /// No description provided for @loanNextEmiBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Next one on {date}. The bill says {amount}.'**
+  String loanNextEmiBill(String date, String amount);
+
   /// No description provided for @loanChart.
   ///
   /// In en, this message translates to:

@@ -66,7 +66,8 @@ class LoanHistory extends ConsumerWidget {
     MoneyFormat format,
   ) {
     final texts = Texts.of(context);
-    final date = shortDate(context, step.payment.day);
+    // With the year, because a loan runs for many.
+    final date = fullDate(context, step.payment.day);
     if (step.payment.isExtra) return texts.loanStepExtra(date);
     return step.paidOff < 0
         ? texts.loanStepGrew(date, format(step.interest))

@@ -235,6 +235,8 @@ List<MonthlyExpense> monthlyExpenses(
           e.categoryId != categoryId ||
           e.fromGoal > 0 ||
           e.hasMoneyBack ||
+          // As a bill it would no longer lower the loan.
+          e.isForLoan ||
           e.amount * 100 < salary,
     )) {
       continue;

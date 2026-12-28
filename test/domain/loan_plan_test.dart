@@ -77,6 +77,50 @@ void main() {
       expectWhole(plan);
     });
 
+    test('has no month more for what the bank rounded off the EMI', () {
+      // ₹8,678 instead of ₹8,678.23 leaves ₹145.89 after 240 months.
+      final plan = schedule(100000000, payment: 867800);
+      expectWhole(plan);
+      expect(plan.months, hasLength(240));
+      expect(plan.last, Day(2047, 4, 10));
+      expect(plan.months.last.payment, 867800 + 14589);
+      // More than a twentieth is a month of its own.
+      expect(
+        [
+          for (final m in schedule(205000, rate: 0, payment: 100000).months)
+            m.payment,
+        ],
+        [100000, 105000],
+      );
+      expect(
+        [
+          for (final m in schedule(205001, rate: 0, payment: 100000).months)
+            m.payment,
+        ],
+        [100000, 100000, 5001],
+      );
+    });
+
+    test('takes as long as the bank says, with an EMI in whole rupees', () {
+      for (final (balance, rate, months) in [
+        (50000000, 1050, 36),
+        (80000000, 925, 60),
+        (250000000, 875, 180),
+        (500000000, 840, 240),
+        (750000000, 900, 300),
+        (15000000, 1400, 24),
+      ]) {
+        final exact = emiFor(balance: balance, rate: rate, months: months);
+        for (final payment in [
+          exact - exact % 100,
+          exact - exact % 100 + 100,
+        ]) {
+          final plan = schedule(balance, rate: rate, payment: payment);
+          expect(plan.months, hasLength(months), reason: '$balance $payment');
+        }
+      }
+    });
+
     test('works without interest', () {
       final plan = schedule(100000, rate: 0, payment: 30000);
       expect(
@@ -151,6 +195,16 @@ void main() {
     });
 
     test('is the smallest that is enough', () {
+      // Counted here to the last paisa, as a month of its own.
+      int? monthsOf(int balance, int rate, int payment) {
+        var owed = balance;
+        for (var month = 1; month <= 1200; month++) {
+          owed += loanInterest(owed, rate) - payment;
+          if (owed <= 0) return month;
+        }
+        return null;
+      }
+
       final random = Random(3);
       final cases = [
         for (var i = 0; i < 300; i++)
@@ -171,10 +225,9 @@ void main() {
         expect(plan.hasEnd, isTrue, reason: reason);
         expect(plan.months.length, lessThanOrEqualTo(months), reason: reason);
         if (emi == 1) continue;
-        final less = schedule(balance, rate: rate, payment: emi - 1);
         expect(
-          !less.hasEnd || less.months.length > months,
-          isTrue,
+          monthsOf(balance, rate, emi - 1),
+          anyOf(isNull, greaterThan(months)),
           reason: reason,
         );
       }

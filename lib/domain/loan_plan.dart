@@ -122,7 +122,7 @@ final class LoanMonth {
 
   final Day day;
 
-  /// The last one is only as much as is still owed.
+  /// The last one is as much as is still owed, mostly less than the others.
   final int payment;
   final int interest;
 
@@ -182,7 +182,8 @@ final class LoanSchedule {
       if (payment <= interest) {
         return LoanSchedule._(balance, LoanEnd.never, const []);
       }
-      final paid = min(payment, owed + interest);
+      final due = owed + interest;
+      final paid = isLittle(due - payment, payment) ? due : payment;
       owed += interest - paid;
       months.add(
         LoanMonth(
@@ -202,6 +203,11 @@ final class LoanSchedule {
 
   /// A hundred years.
   static const longest = 1200;
+
+  /// Whether [rest], still owed after an EMI, is paid along with it. Banks round
+  /// the EMI to whole rupees and settle that in the last one. As a month of its
+  /// own, half of all loans would end a month later here than at the bank.
+  static bool isLittle(int rest, int payment) => rest * 20 <= payment;
 
   /// Owed before the first EMI.
   final int balance;

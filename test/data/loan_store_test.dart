@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
@@ -311,6 +312,10 @@ void main() {
         (await ledger.copySources(april)).single.lastDay,
         Day(2031, 12, 15),
       );
+      // Rounding leaves a little after the last EMI. That is no bill more.
+      await loans.setBillEnd(series, april.lastDay);
+      await loans.correct(loan, figure: 14700, asOf: Day(2027, 4, 15));
+      expect(await suggested(), null);
     });
   });
 
@@ -363,6 +368,29 @@ void main() {
   });
 
   group('a loan that is paid off', () {
+    test('has nothing to do with what its bill pays next', () async {
+      final item = await bill(dueDay: 5);
+      final series = await seriesOf(item);
+      final first = await add(series: series, asOf: Day(2027, 4, 1));
+      int at(Day day) =>
+          DateTime(day.year, day.month, day.day, 12).millisecondsSinceEpoch;
+      await ledger.markPaid(item, paidAt: at(Day(2027, 4, 5)));
+      await copyToMay();
+      await loans.close(first, period: april);
+      await (db.update(db.loans)..where((l) => l.id.equals(first))).write(
+        LoansCompanion(closedAt: Value(at(today))),
+      );
+      final second = await add(series: series);
+      final next = (await ledger.month(may, calendar)).fixed.single;
+      await ledger.markPaid(next.id, paidAt: at(Day(2027, 5, 5)));
+      expect((await view(first)).steps, hasLength(1));
+      expect((await view(first)).balance, 29600000);
+      expect((await view(second)).steps.single.payment.id, next.id);
+      // An EMI from before that is ticked late still counts.
+      await ledger.markPaid(item, paidAt: at(Day(2027, 5, 5)));
+      expect((await view(first)).steps, hasLength(1));
+    });
+
     test('ends its bill, which can be undone', () async {
       final item = await bill();
       final series = await seriesOf(item);
