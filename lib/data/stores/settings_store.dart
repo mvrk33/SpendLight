@@ -7,6 +7,7 @@ import '../../domain/layout_prefs.dart';
 import '../../domain/look.dart';
 import '../../domain/reminder_plan.dart';
 import '../../domain/suggestions.dart';
+import '../../domain/updates.dart';
 import '../db/app_database.dart';
 
 /// Preferences, kept in the encrypted database with everything else.
@@ -29,6 +30,10 @@ class SettingsStore {
   static const _reminders = 'reminders';
   static const _insightTables = 'insightTables';
   static const _suggestions = 'suggestions';
+  static const _updates = 'updates';
+
+  /// Left out of backups.
+  static const _updateMemory = 'updateMemory';
 
   final AppDatabase _db;
 
@@ -83,12 +88,8 @@ class SettingsStore {
       _watchKindly(_suggestions).map(SuggestionChoices.fromStored);
 
   /// Asked for directly, for what happens as a page closes.
-  Future<SuggestionChoices> suggestions() async {
-    final row = await (_db.select(
-      _db.settings,
-    )..where((row) => row.key.equals(_suggestions))).getSingleOrNull();
-    return SuggestionChoices.fromStored(_decodeOrNull(row?.value));
-  }
+  Future<SuggestionChoices> suggestions() async =>
+      SuggestionChoices.fromStored(await _readKindly(_suggestions));
 
   Future<void> changeSuggestions(
     Day today,
@@ -99,12 +100,7 @@ class SettingsStore {
   );
 
   Future<void> _change(String key, Object? Function(Object? now) change) =>
-      _db.transaction(() async {
-        final row = await (_db.select(
-          _db.settings,
-        )..where((row) => row.key.equals(key))).getSingleOrNull();
-        await _write(key, change(_decodeOrNull(row?.value)));
-      });
+      _db.transaction(() async => _write(key, change(await _readKindly(key))));
 
   /// For how things look, where damaged text is no reason to stop. What money
   /// is counted by must fail instead, so that a broken backup is refused.
@@ -115,6 +111,13 @@ class SettingsStore {
     } on FormatException {
       return null;
     }
+  }
+
+  Future<Object?> _readKindly(String key) async {
+    final row = await (_db.select(
+      _db.settings,
+    )..where((row) => row.key.equals(key))).getSingleOrNull();
+    return _decodeOrNull(row?.value);
   }
 
   Stream<Object?> _watchKindly(String key) =>
@@ -161,6 +164,30 @@ class SettingsStore {
       _watch(_insightTables).map((value) => value == true);
 
   Future<void> setInsightTables(bool tables) => _write(_insightTables, tables);
+
+  /// Whether the app may look for updates. Null until the user has answered, and
+  /// nothing may be asked of the internet before that was a yes.
+  Stream<bool?> watchUpdates() => _watchKindly(_updates).map(_yesOrNo);
+
+  /// Asked for directly, right before a look.
+  Future<bool?> updates() async => _yesOrNo(await _readKindly(_updates));
+
+  Future<void> setUpdates(bool isOn) => _write(_updates, isOn);
+
+  static bool? _yesOrNo(Object? value) => value is bool ? value : null;
+
+  Stream<UpdateMemory> watchUpdateMemory() =>
+      _watchKindly(_updateMemory).map(UpdateMemory.fromStored);
+
+  Future<UpdateMemory> updateMemory() async =>
+      UpdateMemory.fromStored(await _readKindly(_updateMemory));
+
+  Future<void> changeUpdateMemory(
+    UpdateMemory Function(UpdateMemory memory) change,
+  ) => _change(
+    _updateMemory,
+    (now) => change(UpdateMemory.fromStored(now)).toStored(),
+  );
 
   Future<bool> isSetUp() async => await _read(_setUp) == true;
 

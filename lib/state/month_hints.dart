@@ -183,6 +183,30 @@ final monthCardProvider = Provider.autoDispose<MonthCard?>((ref) {
   );
 });
 
+/// Whether the Month screen has room for something that is not about money. No
+/// question and no suggestion is waiting then, and none was just answered. False
+/// as long as that is not known.
+final isMonthQuietProvider = Provider.autoDispose<bool>((ref) {
+  if (ref.watch(monthOffsetProvider) != 0 ||
+      ref.watch(hasAnsweredProvider) ||
+      ref.watch(_hasOtherRowProvider)) {
+    return false;
+  }
+  final data = ref
+      .watch(monthDataProvider(ref.watch(currentPeriodProvider)))
+      .value;
+  // The page itself then asks for the salary or the bills.
+  if (data == null || data.needsSetup || data.salary == null) return false;
+  final choices = ref.watch(choicesProvider).value;
+  if (choices == null) return false;
+  if (cardKinds.any(choices.wants) &&
+      (!ref.watch(historyProvider).hasValue ||
+          ref.watch(_plannedNamesProvider) == null)) {
+    return false;
+  }
+  return ref.watch(monthCardProvider) == null;
+});
+
 List<KnownBill> _knownBills(MonthData data) => [
   for (final bill in data.fixed)
     (name: bill.name, categoryId: bill.categoryId, amount: bill.planned),

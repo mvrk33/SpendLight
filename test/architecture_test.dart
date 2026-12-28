@@ -81,7 +81,8 @@ void main() {
     );
   });
 
-  test('nothing but the cloud backup can reach the internet', () {
+  test('nothing but the cloud backup and updates can reach the internet', () {
+    const allowed = ['lib/data/backup/cloud/', 'lib/data/updates/'];
     final network = RegExp(
       r'\b(HttpClient|WebSocket|RawSocket|SecureSocket|Socket|NetworkImage)\b|Image\.network',
     );
@@ -89,11 +90,24 @@ void main() {
       for (final file in Directory('lib').listSync(recursive: true))
         if (file is File &&
             file.path.endsWith('.dart') &&
-            !file.path.replaceAll(r'\', '/').contains('data/backup/cloud/') &&
+            !allowed.any(file.path.replaceAll(r'\', '/').startsWith) &&
             network.hasMatch(file.readAsStringSync()))
           file.path,
     ], isEmpty);
     expectNone((_, target) => target.startsWith('package:http'));
+  });
+
+  test('no certificate is ever trusted that the phone does not trust', () {
+    final weaker = RegExp(
+      r'\b(badCertificateCallback|onBadCertificate|SecurityContext|HttpOverrides)\b',
+    );
+    expect([
+      for (final file in Directory('lib').listSync(recursive: true))
+        if (file is File &&
+            file.path.endsWith('.dart') &&
+            weaker.hasMatch(file.readAsStringSync()))
+          file.path,
+    ], isEmpty);
   });
 
   test('screens use the current Material package', () {
