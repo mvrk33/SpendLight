@@ -344,6 +344,7 @@ class _Months extends StatelessWidget {
     final line = BorderSide(color: Palette.of(context).line);
     final review = shown.review;
     final totals = review.totals;
+    final hasLent = review.months.any((month) => month.lent != 0);
 
     TableRow row(
       Widget name,
@@ -373,9 +374,17 @@ class _Months extends StatelessWidget {
       int bills,
       int spending,
       int setAside,
+      int lent,
       int left,
     ) => [
-      for (final amount in [moneyIn, bills, spending, setAside, left])
+      for (final amount in [
+        moneyIn,
+        bills,
+        spending,
+        setAside,
+        if (hasLent) lent,
+        left,
+      ])
         format(amount),
     ];
 
@@ -392,6 +401,7 @@ class _Months extends StatelessWidget {
               texts.tabBills,
               texts.spending,
               texts.yearSetAside,
+              if (hasLent) texts.lineLent,
               texts.yearLeft,
             ],
             style: styles.rowDetail,
@@ -408,6 +418,7 @@ class _Months extends StatelessWidget {
                 month.bills,
                 month.spending,
                 month.setAside,
+                month.lent,
                 month.left,
               ),
             ),
@@ -418,6 +429,7 @@ class _Months extends StatelessWidget {
               totals.bills,
               totals.spending,
               totals.setAside,
+              totals.lent,
               totals.left,
             ),
           ),

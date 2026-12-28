@@ -14,6 +14,8 @@ final class InsightMonth {
     required this.needsSetup,
     required this.hasSpending,
     this.hasGoalPurchases = false,
+    this.hasUsualBills = false,
+    this.yearlyBills = const {},
   });
 
   final Period period;
@@ -31,6 +33,12 @@ final class InsightMonth {
 
   /// A goal paid for part of the everyday spending.
   final bool hasGoalPurchases;
+
+  /// Has bills that come every month or more often.
+  final bool hasUsualBills;
+
+  /// The bills in it that come once a year, by their series.
+  final Set<String> yearlyBills;
 }
 
 enum MonthState {

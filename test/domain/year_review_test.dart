@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendlight/domain/bill_rhythm.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/insight_rules.dart';
 import 'package:spendlight/domain/models.dart';
@@ -17,6 +18,8 @@ InsightMonth lived(
   int bills = 400,
   int spent = 300,
   int saved = 0,
+  int lent = 0,
+  int yearly = 0,
   int carryIn = 0,
   int salary = 1000,
   String? category = 'food',
@@ -39,6 +42,14 @@ InsightMonth lived(
             categoryId: 'home',
             status: FixedStatus.paid,
           ),
+        if (yearly > 0)
+          FixedItem(
+            id: 'insurance',
+            name: 'Insurance',
+            planned: yearly,
+            categoryId: 'health',
+            status: FixedStatus.paid,
+          ),
       ],
       entries: [
         if (spent > 0)
@@ -58,12 +69,22 @@ InsightMonth lived(
             day: period.start,
           ),
       ],
+      debtMoves: [
+        if (lent != 0)
+          DebtMove(
+            kind: lent > 0 ? DebtMoveKind.lent : DebtMoveKind.borrowed,
+            amount: lent.abs(),
+            day: period.start,
+          ),
+      ],
     ),
     today: on ?? today,
   ),
   isEmpty: bills == 0 && spent == 0 && saved == 0,
   needsSetup: needsSetup,
   hasSpending: spent > 0,
+  hasUsualBills: bills > 0,
+  yearlyBills: {if (yearly > 0) 'insurance'},
 );
 
 YearReview review(
@@ -71,12 +92,14 @@ YearReview review(
   List<InsightMonth> before = const [],
   Day? on,
   Day? firstLogged,
+  Map<String, Set<int>> yearlyBills = const {},
 }) => YearReview.of(
   year: 2027,
   months: months,
   before: before,
   today: on ?? today,
   firstLogged: firstLogged,
+  yearlyBills: yearlyBills,
 );
 
 void main() {
@@ -157,6 +180,27 @@ void main() {
       );
       expect(totals.byCategory, {'home': 1300, 'food': 1400});
       expect(totals.categories(['home', 'food']), ['food', 'home']);
+    });
+
+    test('has a place for what was lent or borrowed', () {
+      final year = review([
+        lived(month(1), lent: 100),
+        lived(month(2), saved: 50),
+        lived(month(3), lent: -20),
+      ]);
+      final totals = year.totals;
+      expect([for (final m in year.months) m.lent], [100, 0, -20]);
+      expect(totals.lent, 80);
+      expect(
+        totals.left,
+        totals.moneyIn -
+            totals.bills -
+            totals.spending -
+            totals.setAside -
+            totals.lent,
+      );
+      // It is no spending.
+      expect(totals.billsAndSpending, 2100);
     });
 
     test('counts money that was brought over only once', () {
@@ -326,6 +370,49 @@ void main() {
       expect(review(without, before: before).comparison, isNotNull);
     });
 
+    group('with a bill of once a year', () {
+      List<InsightMonth> quarter(int year, {int? withBill}) => [
+        for (final number in [1, 2, 3, 4])
+          lived(month(number, year), yearly: number == withBill ? 5000 : 0),
+      ];
+      List<int>? compared(
+        int? now,
+        int? before, {
+        Set<int> years = const {2026, 2027},
+      }) => review(
+        quarter(2027, withBill: now),
+        before: quarter(2026, withBill: before),
+        yearlyBills: {'insurance': years},
+      ).comparison?.months.map((m) => m.label.month).toList();
+
+      test('is fair when it came in both', () {
+        expect(compared(3, 3), [1, 2, 3, 4]);
+        expect(compared(2, 3), [1, 2, 3, 4]);
+      });
+
+      test('leaves its month out when it came in another one', () {
+        // Due in May this year, so it is still to come.
+        expect(compared(null, 3), [1, 2, 4]);
+        expect(compared(1, null), [2, 3, 4]);
+      });
+
+      test('shows one that is new, or that has ended', () {
+        expect(compared(1, null, years: {2027}), [1, 2, 3, 4]);
+        expect(compared(null, 1, years: {2026}), [1, 2, 3, 4]);
+      });
+
+      test('does not take it for the bills of every month', () {
+        final before = [
+          for (final number in [1, 2, 3])
+            lived(month(number, 2026), bills: 0, yearly: 5000),
+        ];
+        final now = [
+          for (final number in [1, 2, 3]) lived(month(number), yearly: 5000),
+        ];
+        expect(review(now, before: before).comparison, isNull);
+      });
+    });
+
     test('names only categories that differ enough, up or down', () {
       final comparison = review(
         [
@@ -349,6 +436,7 @@ void main() {
       Map<Period, int> amounts, {
       Map<Period, int> planned = const {},
       String id = 'a',
+      BillRhythm rhythm = const BillRhythm.monthly(null),
     }) => [
       for (final MapEntry(key: period, value: amount) in amounts.entries)
         BillPrice(
@@ -357,6 +445,8 @@ void main() {
           period: period,
           amount: amount,
           planned: planned[period] ?? 100,
+          day: period.start,
+          rhythm: rhythm,
         ),
     ];
 
@@ -432,6 +522,83 @@ void main() {
         ], 2027),
         isEmpty,
       );
+    });
+
+    test('one of once a year needs no second payment', () {
+      const yearly = BillRhythm(BillRepeat.month, 12, null);
+      final bill = dearerBills(
+        paid({month(3, 2026): 100, month(4): 130}, rhythm: yearly),
+        2027,
+      ).single;
+      expect((bill.before, bill.now, bill.since), (100, 130, month(4)));
+      expect(dearerBills(paid({month(4): 130}, rhythm: yearly), 2027), isEmpty);
+      expect(
+        dearerBills(
+          paid({month(3, 2026): 100, month(3): 100}, rhythm: yearly),
+          2027,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a bill that comes less often now did not go up', () {
+      BillPrice week(Day day, int amount) => BillPrice(
+        seriesId: 'maid',
+        name: 'Maid',
+        period: calendar.containing(day),
+        amount: amount,
+        planned: amount,
+        day: day,
+      );
+      expect(
+        dearerBills([
+          for (var i = 0; i < 9; i++) week(Day(2027, 1, 1).addDays(i * 7), 500),
+          week(Day(2027, 3, 12), 2200),
+          week(Day(2027, 4, 12), 2200),
+        ], 2027),
+        isEmpty,
+      );
+      // Every month before, and all at once now.
+      expect(
+        dearerBills(
+          paid({
+            for (var i = 1; i <= 12; i++) month(i, 2026): 100,
+            month(1): 1200,
+          }, rhythm: const BillRhythm(BillRepeat.month, 12, null)),
+          2027,
+        ),
+        isEmpty,
+      );
+      // Paid on the 28th until now, and on the 5th from here on.
+      expect(
+        dearerBills([
+          for (final (day, amount) in [
+            (Day(2027, 2, 28), 100),
+            (Day(2027, 3, 28), 100),
+            (Day(2027, 4, 5), 120),
+            (Day(2027, 5, 5), 120),
+          ])
+            week(day, amount),
+        ], 2027).single.more,
+        20,
+      );
+    });
+
+    test('a weekly one goes by what each payment costs', () {
+      const weekly = BillRhythm(BillRepeat.week, 1, null);
+      final bill = dearerBills([
+        for (var i = 0; i < 12; i++)
+          BillPrice(
+            seriesId: 'maid',
+            name: 'Maid',
+            period: calendar.containing(Day(2027, 1, 1).addDays(i * 7)),
+            amount: i < 6 ? 500 : 600,
+            planned: 500,
+            day: Day(2027, 1, 1).addDays(i * 7),
+            rhythm: weekly,
+          ),
+      ], 2027).single;
+      expect((bill.before, bill.now, bill.since), (500, 600, month(2)));
     });
 
     test('the largest rise is first', () {

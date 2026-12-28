@@ -787,7 +787,7 @@ class LedgerStore {
         category.id: category,
     };
     final withBills = await _monthsWithBills(before: last.id);
-    final known = await _billsWithRhythm();
+    final known = await billsWithRhythm();
     final rhythms = {for (final bill in known) bill.seriesId: bill.rhythm};
     final cameBack = {
       for (final row
@@ -1142,12 +1142,12 @@ class LedgerStore {
 
   /// Every bill that does not come each month, as it was last. Also those that
   /// have ended.
-  Future<List<CopySource>> _billsWithRhythm() async => [
+  Future<List<CopySource>> billsWithRhythm() async => [
     for (final (:source, paidIn: _) in await _latestWithRhythm()) source,
   ];
 
   Stream<List<CopySource>> watchBillsWithRhythm() =>
-      _reload([_db.fixedItems, _db.fixedSeries], _billsWithRhythm);
+      _reload([_db.fixedItems, _db.fixedSeries], billsWithRhythm);
 
   /// With the month of the last payment.
   Future<List<({CopySource source, String? paidIn})>>
@@ -1968,7 +1968,7 @@ class LedgerStore {
   /// A bill that does not come every month, as it was last. Null when there is
   /// none, or it comes every month by now.
   Future<CopySource?> billWithRhythm(String seriesId) async =>
-      (await _billsWithRhythm())
+      (await billsWithRhythm())
           .where((bill) => bill.seriesId == seriesId)
           .firstOrNull;
 

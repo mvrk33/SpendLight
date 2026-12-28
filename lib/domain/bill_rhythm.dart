@@ -53,6 +53,8 @@ final class BillRhythm {
   /// Once a month, whatever day it is counted from.
   bool get isMonthly => repeat == BillRepeat.month && every == 1;
 
+  bool get isYearly => repeat == BillRepeat.month && every == 12;
+
   /// About how many days are between two payments.
   int get daysApart => switch (repeat) {
     BillRepeat.week => 7 * every,
