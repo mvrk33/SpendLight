@@ -2932,6 +2932,876 @@ abstract class Texts {
   /// **'Set aside {amount} for goals'**
   String goalsWaiting(String amount);
 
+  /// No description provided for @occasionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Festivals and events'**
+  String get occasionsTitle;
+
+  /// No description provided for @occasionAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add event'**
+  String get occasionAdd;
+
+  /// No description provided for @occasionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit event'**
+  String get occasionEdit;
+
+  /// No description provided for @occasionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a festival or a wedding'**
+  String get occasionsEmpty;
+
+  /// No description provided for @occasionsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One budget with its own list of costs.'**
+  String get occasionsEmptyBody;
+
+  /// No description provided for @occasionsFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 finished event} other{{count} finished events}}'**
+  String occasionsFinished(int count);
+
+  /// No description provided for @occasionGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This event is no longer here.'**
+  String get occasionGone;
+
+  /// No description provided for @occasionDiwali.
+  ///
+  /// In en, this message translates to:
+  /// **'Diwali'**
+  String get occasionDiwali;
+
+  /// No description provided for @occasionEid.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid'**
+  String get occasionEid;
+
+  /// No description provided for @occasionChristmas.
+  ///
+  /// In en, this message translates to:
+  /// **'Christmas'**
+  String get occasionChristmas;
+
+  /// No description provided for @occasionDurgaPuja.
+  ///
+  /// In en, this message translates to:
+  /// **'Durga Puja'**
+  String get occasionDurgaPuja;
+
+  /// No description provided for @occasionOnam.
+  ///
+  /// In en, this message translates to:
+  /// **'Onam'**
+  String get occasionOnam;
+
+  /// No description provided for @occasionPongal.
+  ///
+  /// In en, this message translates to:
+  /// **'Pongal'**
+  String get occasionPongal;
+
+  /// No description provided for @occasionWedding.
+  ///
+  /// In en, this message translates to:
+  /// **'Wedding'**
+  String get occasionWedding;
+
+  /// No description provided for @occasionHousewarming.
+  ///
+  /// In en, this message translates to:
+  /// **'Housewarming'**
+  String get occasionHousewarming;
+
+  /// No description provided for @occasionBirthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get occasionBirthday;
+
+  /// No description provided for @occasionTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get occasionTrip;
+
+  /// No description provided for @occasionOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get occasionOther;
+
+  /// No description provided for @occasionWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it?'**
+  String get occasionWhat;
+
+  /// No description provided for @occasionBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget, if you have one'**
+  String get occasionBudget;
+
+  /// No description provided for @occasionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'First day'**
+  String get occasionStart;
+
+  /// No description provided for @occasionStartMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the day it begins.'**
+  String get occasionStartMissing;
+
+  /// No description provided for @occasionEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day'**
+  String get occasionEnd;
+
+  /// No description provided for @occasionCostsPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Costs to begin with'**
+  String get occasionCostsPick;
+
+  /// No description provided for @occasionCostsPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one to leave it out. You can add your own later, and amounts too.'**
+  String get occasionCostsPickHint;
+
+  /// No description provided for @occasionCostsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 cost comes along, as you planned it last time.} other{{count} costs come along, as you planned them last time.}}'**
+  String occasionCostsCopied(int count);
+
+  /// No description provided for @occasionCostsPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the name, and you see beside them what you really paid.'**
+  String get occasionCostsPaid;
+
+  /// No description provided for @occasionDateMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Many festivals fall on another day each year, so check the date.'**
+  String get occasionDateMoves;
+
+  /// No description provided for @occasionOnlyGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'This only groups what you spend. It never changes what is left this month.'**
+  String get occasionOnlyGroups;
+
+  /// No description provided for @costClothes.
+  ///
+  /// In en, this message translates to:
+  /// **'Clothes'**
+  String get costClothes;
+
+  /// No description provided for @costSweets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sweets and snacks'**
+  String get costSweets;
+
+  /// No description provided for @costGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts'**
+  String get costGifts;
+
+  /// No description provided for @costLights.
+  ///
+  /// In en, this message translates to:
+  /// **'Lights and decorations'**
+  String get costLights;
+
+  /// No description provided for @costDecorations.
+  ///
+  /// In en, this message translates to:
+  /// **'Decorations'**
+  String get costDecorations;
+
+  /// No description provided for @costFlowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Flowers'**
+  String get costFlowers;
+
+  /// No description provided for @costPujaItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Puja items'**
+  String get costPujaItems;
+
+  /// No description provided for @costCrackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Crackers'**
+  String get costCrackers;
+
+  /// No description provided for @costCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaning and painting'**
+  String get costCleaning;
+
+  /// No description provided for @costHelpers.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts for house help'**
+  String get costHelpers;
+
+  /// No description provided for @costTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get costTravel;
+
+  /// No description provided for @costFeast.
+  ///
+  /// In en, this message translates to:
+  /// **'Festive meal'**
+  String get costFeast;
+
+  /// No description provided for @costEidi.
+  ///
+  /// In en, this message translates to:
+  /// **'Eidi'**
+  String get costEidi;
+
+  /// No description provided for @costCharity.
+  ///
+  /// In en, this message translates to:
+  /// **'Charity'**
+  String get costCharity;
+
+  /// No description provided for @costTree.
+  ///
+  /// In en, this message translates to:
+  /// **'Tree and decorations'**
+  String get costTree;
+
+  /// No description provided for @costCake.
+  ///
+  /// In en, this message translates to:
+  /// **'Cake'**
+  String get costCake;
+
+  /// No description provided for @costPandal.
+  ///
+  /// In en, this message translates to:
+  /// **'Puja contribution'**
+  String get costPandal;
+
+  /// No description provided for @costEatingOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Eating out'**
+  String get costEatingOut;
+
+  /// No description provided for @costPotAndRice.
+  ///
+  /// In en, this message translates to:
+  /// **'Pot, rice and sugarcane'**
+  String get costPotAndRice;
+
+  /// No description provided for @costHall.
+  ///
+  /// In en, this message translates to:
+  /// **'Hall'**
+  String get costHall;
+
+  /// No description provided for @costCatering.
+  ///
+  /// In en, this message translates to:
+  /// **'Food and catering'**
+  String get costCatering;
+
+  /// No description provided for @costJewellery.
+  ///
+  /// In en, this message translates to:
+  /// **'Jewellery'**
+  String get costJewellery;
+
+  /// No description provided for @costPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and video'**
+  String get costPhotos;
+
+  /// No description provided for @costInvitations.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get costInvitations;
+
+  /// No description provided for @costPriest.
+  ///
+  /// In en, this message translates to:
+  /// **'Priest and ceremony'**
+  String get costPriest;
+
+  /// No description provided for @costMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get costMusic;
+
+  /// No description provided for @costMakeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Make-up and mehndi'**
+  String get costMakeUp;
+
+  /// No description provided for @costGuestStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms and travel for guests'**
+  String get costGuestStay;
+
+  /// No description provided for @costReturnGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Return gifts'**
+  String get costReturnGifts;
+
+  /// No description provided for @costFurniture.
+  ///
+  /// In en, this message translates to:
+  /// **'Things for the new home'**
+  String get costFurniture;
+
+  /// No description provided for @costTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets'**
+  String get costTickets;
+
+  /// No description provided for @costStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotel or stay'**
+  String get costStay;
+
+  /// No description provided for @costLocalTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting around'**
+  String get costLocalTravel;
+
+  /// No description provided for @costSights.
+  ///
+  /// In en, this message translates to:
+  /// **'Things to do'**
+  String get costSights;
+
+  /// No description provided for @costSouvenirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping and souvenirs'**
+  String get costSouvenirs;
+
+  /// No description provided for @occasionDaysToGo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Tomorrow} other{{count} days to go}}'**
+  String occasionDaysToGo(int count);
+
+  /// No description provided for @occasionDayOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of {count}'**
+  String occasionDayOf(int day, int count);
+
+  /// No description provided for @occasionDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Ended yesterday} other{Ended {count} days ago}}'**
+  String occasionDaysAgo(int count);
+
+  /// No description provided for @occasionSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent so far'**
+  String get occasionSpent;
+
+  /// No description provided for @occasionSpentAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent in all'**
+  String get occasionSpentAll;
+
+  /// No description provided for @occasionOfBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'of {amount} budget'**
+  String occasionOfBudget(String amount);
+
+  /// No description provided for @occasionOfPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'of {amount} planned'**
+  String occasionOfPlanned(String amount);
+
+  /// No description provided for @occasionSpentOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} spent of {total}'**
+  String occasionSpentOf(String amount, String total);
+
+  /// No description provided for @occasionSpentOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} spent'**
+  String occasionSpentOnly(String amount);
+
+  /// No description provided for @occasionWillSpare.
+  ///
+  /// In en, this message translates to:
+  /// **'If the rest costs what you planned, {amount} of the budget will be free.'**
+  String occasionWillSpare(String amount);
+
+  /// No description provided for @occasionWillFit.
+  ///
+  /// In en, this message translates to:
+  /// **'If the rest costs what you planned, it fits the budget exactly.'**
+  String get occasionWillFit;
+
+  /// No description provided for @occasionWillOver.
+  ///
+  /// In en, this message translates to:
+  /// **'If the rest costs what you planned, it will be {amount} over the budget.'**
+  String occasionWillOver(String amount);
+
+  /// No description provided for @occasionSpare.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} of the budget is still free'**
+  String occasionSpare(String amount);
+
+  /// No description provided for @occasionIsOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over the budget'**
+  String occasionIsOver(String amount);
+
+  /// No description provided for @occasionUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} under the budget'**
+  String occasionUnder(String amount);
+
+  /// No description provided for @occasionExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exactly the budget'**
+  String get occasionExact;
+
+  /// No description provided for @occasionPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned in all'**
+  String get occasionPlanned;
+
+  /// No description provided for @occasionStillOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Still open'**
+  String get occasionStillOpen;
+
+  /// No description provided for @occasionElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Other expenses'**
+  String get occasionElsewhere;
+
+  /// No description provided for @occasionElsewhereHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not for one of the costs above'**
+  String get occasionElsewhereHint;
+
+  /// No description provided for @occasionCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Costs'**
+  String get occasionCosts;
+
+  /// No description provided for @occasionCostAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add cost'**
+  String get occasionCostAdd;
+
+  /// No description provided for @occasionCostNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New cost'**
+  String get occasionCostNew;
+
+  /// No description provided for @occasionCostEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit cost'**
+  String get occasionCostEdit;
+
+  /// No description provided for @occasionCostsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'List what you will need, such as clothes or food. Amounts can wait.'**
+  String get occasionCostsNone;
+
+  /// No description provided for @occasionCostSettle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: nothing more to pay'**
+  String occasionCostSettle(String name);
+
+  /// No description provided for @occasionCostSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an expense for {name}'**
+  String occasionCostSpend(String name);
+
+  /// No description provided for @occasionCostPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get occasionCostPlan;
+
+  /// No description provided for @occasionCostNoAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'No amount yet'**
+  String get occasionCostNoAmount;
+
+  /// No description provided for @occasionCostOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} still open'**
+  String occasionCostOpen(String amount);
+
+  /// No description provided for @occasionCostOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than planned'**
+  String occasionCostOver(String amount);
+
+  /// No description provided for @occasionCostUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} less than planned'**
+  String occasionCostUnder(String amount);
+
+  /// No description provided for @occasionCostExact.
+  ///
+  /// In en, this message translates to:
+  /// **'As planned'**
+  String get occasionCostExact;
+
+  /// No description provided for @occasionCostPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get occasionCostPaid;
+
+  /// No description provided for @occasionCostNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing paid'**
+  String get occasionCostNothing;
+
+  /// No description provided for @occasionCostLast.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} last time'**
+  String occasionCostLast(String amount);
+
+  /// No description provided for @occasionCostLastPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Last time you paid {amount} for it.'**
+  String occasionCostLastPaid(String amount);
+
+  /// No description provided for @occasionCostUseLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan the same'**
+  String get occasionCostUseLast;
+
+  /// No description provided for @occasionCostSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid so far: {amount}'**
+  String occasionCostSoFar(String amount);
+
+  /// No description provided for @occasionCostSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: settled'**
+  String occasionCostSettled(String name);
+
+  /// No description provided for @occasionCostReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: open again'**
+  String occasionCostReopened(String name);
+
+  /// No description provided for @occasionCostDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed. What you paid for it still counts here.'**
+  String occasionCostDeleted(String name);
+
+  /// No description provided for @occasionCostRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed'**
+  String occasionCostRemoved(String name);
+
+  /// No description provided for @occasionExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get occasionExpenses;
+
+  /// No description provided for @occasionExpensesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses yet'**
+  String get occasionExpensesNone;
+
+  /// No description provided for @occasionExpensesNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you add from here is listed here and counts for its cost.'**
+  String get occasionExpensesNoneBody;
+
+  /// No description provided for @occasionPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose earlier ones'**
+  String get occasionPick;
+
+  /// No description provided for @occasionPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose expenses'**
+  String get occasionPickTitle;
+
+  /// No description provided for @occasionPickFor.
+  ///
+  /// In en, this message translates to:
+  /// **'What were they for?'**
+  String get occasionPickFor;
+
+  /// No description provided for @occasionPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can search for notes, categories and amounts.'**
+  String get occasionPickHint;
+
+  /// No description provided for @occasionPickNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every expense belongs to an event already, or there is none yet.'**
+  String get occasionPickNone;
+
+  /// No description provided for @occasionPickAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Choose expenses} =1{Add 1 expense} other{Add {count} expenses}}'**
+  String occasionPickAdd(int count);
+
+  /// No description provided for @occasionPicked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 expense added} other{{count} expenses added}} to {name}'**
+  String occasionPicked(int count, String name);
+
+  /// No description provided for @occasionWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'The event as a whole'**
+  String get occasionWhole;
+
+  /// No description provided for @occasionSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving up'**
+  String get occasionSaving;
+
+  /// No description provided for @occasionSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save up for it'**
+  String get occasionSave;
+
+  /// No description provided for @occasionSaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A goal gets a little each month and can pay for these expenses.'**
+  String get occasionSaveBody;
+
+  /// No description provided for @occasionGoalNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new goal'**
+  String get occasionGoalNew;
+
+  /// No description provided for @occasionGoalNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No goal'**
+  String get occasionGoalNone;
+
+  /// No description provided for @occasionGoalChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another goal'**
+  String get occasionGoalChange;
+
+  /// No description provided for @occasionGoalSet.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal} now saves for {name}'**
+  String occasionGoalSet(String goal, String name);
+
+  /// No description provided for @occasionGoalUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'No goal saves for {name} any more'**
+  String occasionGoalUnset(String name);
+
+  /// No description provided for @occasionGoalLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is still in the goal {name}. You decide on its page what happens with it.'**
+  String occasionGoalLeft(String amount, String name);
+
+  /// No description provided for @occasionFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish this event'**
+  String get occasionFinish;
+
+  /// No description provided for @occasionFinishShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get occasionFinishShort;
+
+  /// No description provided for @occasionFinishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish {name}'**
+  String occasionFinishTitle(String name);
+
+  /// No description provided for @occasionFinishBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays here to look at, and helps you plan the next one.'**
+  String get occasionFinishBody;
+
+  /// No description provided for @occasionFinishOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 cost is not settled yet.} other{{count} costs are not settled yet.}}'**
+  String occasionFinishOpen(int count);
+
+  /// No description provided for @occasionMost.
+  ///
+  /// In en, this message translates to:
+  /// **'Most of it went to'**
+  String get occasionMost;
+
+  /// No description provided for @occasionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: finished'**
+  String occasionDone(String name);
+
+  /// No description provided for @occasionReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open again'**
+  String get occasionReopen;
+
+  /// No description provided for @occasionReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: open again'**
+  String occasionReopened(String name);
+
+  /// No description provided for @occasionNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan the next one'**
+  String get occasionNext;
+
+  /// No description provided for @occasionDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this event'**
+  String get occasionDelete;
+
+  /// No description provided for @occasionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed. Its expenses are still there.'**
+  String occasionDeleted(String name);
+
+  /// No description provided for @occasionForOne.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}?'**
+  String occasionForOne(String name);
+
+  /// No description provided for @occasionForAny.
+  ///
+  /// In en, this message translates to:
+  /// **'For an event?'**
+  String get occasionForAny;
+
+  /// No description provided for @occasionFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String occasionFor(String name);
+
+  /// No description provided for @occasionForCost.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}: {cost}'**
+  String occasionForCost(String name, String cost);
+
+  /// No description provided for @occasionAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it for?'**
+  String get occasionAsk;
+
+  /// No description provided for @occasionNotFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Not for an event'**
+  String get occasionNotFor;
+
   /// No description provided for @goalCover.
   ///
   /// In en, this message translates to:

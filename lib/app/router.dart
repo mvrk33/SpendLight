@@ -32,6 +32,12 @@ import '../features/month/range_sheet.dart';
 import '../features/month/salary_sheet.dart';
 import '../features/month/salary_status_sheet.dart';
 import '../features/new_month/new_month_screen.dart';
+import '../features/occasions/cost_sheet.dart';
+import '../features/occasions/finish_sheet.dart';
+import '../features/occasions/goal_choice_sheet.dart';
+import '../features/occasions/occasion_screen.dart';
+import '../features/occasions/occasion_sheet.dart';
+import '../features/occasions/pick_screen.dart';
 import '../features/plan/amount_sheet.dart';
 import '../features/plan/goal_screen.dart';
 import '../features/plan/goal_sheet.dart';
@@ -146,7 +152,10 @@ GoRouter createRouter() => GoRouter(
       '/goals/new',
       // With `?cost` for a cost that comes once a year. Only its ID: an address
       // outlives the page while the app is locked.
-      (state) => GoalSheet(costId: state.uri.queryParameters['cost']),
+      (state) => GoalSheet(
+        costId: state.uri.queryParameters['cost'],
+        occasionId: state.uri.queryParameters['occasion'],
+      ),
     ),
     _sheet('/goals/amount', (_) => const GoalAmountSheet()),
     _sheet('/goals/set-aside', (_) => const SetAsideSheet()),
@@ -165,6 +174,42 @@ GoRouter createRouter() => GoRouter(
       '/goals/item/:id/take',
       (state) => GoalMoveSheet(goalId: state.id, kind: GoalMoveKind.takeOut),
     ),
+    // With `?like` for one that begins as a copy of another.
+    _sheet(
+      '/occasions/new',
+      (state) => OccasionSheet(likeId: state.uri.queryParameters['like']),
+    ),
+    _page(
+      '/occasions/item/:id',
+      (state) => OccasionScreen(occasionId: state.id!),
+    ),
+    _sheet(
+      '/occasions/item/:id/edit',
+      (state) => OccasionSheet(occasionId: state.id),
+    ),
+    _sheet(
+      '/occasions/item/:id/finish',
+      (state) => FinishOccasionSheet(occasionId: state.id!),
+    ),
+    _sheet(
+      '/occasions/item/:id/goal',
+      (state) => OccasionGoalSheet(occasionId: state.id!),
+    ),
+    _page(
+      '/occasions/item/:id/pick',
+      (state) => PickExpensesScreen(occasionId: state.id!),
+    ),
+    // `new` for one that does not exist yet.
+    _sheet(
+      '/occasions/item/:id/cost/:cost',
+      (state) => CostSheet(
+        occasionId: state.id!,
+        costId: switch (state.pathParameters['cost']) {
+          'new' => null,
+          final id => id,
+        },
+      ),
+    ),
     _sheet('/budget', (_) => const BudgetSheet()),
     _sheet('/budget/new-category', (_) => const CategoryLimitSheet()),
     _sheet(
@@ -182,7 +227,13 @@ GoRouter createRouter() => GoRouter(
     _sheet(
       '/entry/new',
       isFull: true,
-      (state) => EntrySheet(likeId: state.uri.queryParameters['like']),
+      (state) => EntrySheet(
+        likeId: state.uri.queryParameters['like'],
+        occasion: (
+          id: state.uri.queryParameters['occasion'],
+          costId: state.uri.queryParameters['cost'],
+        ),
+      ),
     ),
     _sheet(
       '/entry/:id',

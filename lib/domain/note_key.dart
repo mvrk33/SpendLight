@@ -10,12 +10,17 @@ final _digitsOnly = RegExp(r'^\p{N}+$', unicode: true);
 
 /// Notes with the same key are the same: "Chai!", "chai " and "CHAI 2". Empty
 /// when the note says nothing.
-String noteKey(String note) => dotsApart(note.toLowerCase())
+String noteKey(String note) =>
+    _words(note).where((word) => !_digitsOnly.hasMatch(word)).join(' ');
+
+/// Like [noteKey], but numbers count: "Hotel 1" is not "Hotel 2".
+String nameKey(String name) => _words(name).join(' ');
+
+Iterable<String> _words(String text) => dotsApart(text.toLowerCase())
     // Invisible, and used inside words of Hindi, Malayalam and others.
     .replaceAll(_joiners, '')
     .split(_between)
-    .where((word) => word.isNotEmpty && !_digitsOnly.hasMatch(word))
-    .join(' ');
+    .where((word) => word.isNotEmpty);
 
 const _fillers = {
   'bill', 'bills', 'payment', 'paid', 'monthly', 'month', 'fee', 'fees', //

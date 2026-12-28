@@ -36,6 +36,7 @@ import '../../ui/text_styles.dart';
 import 'coming_costs.dart';
 import 'goal_row.dart';
 import 'left_line.dart';
+import 'occasions_section.dart';
 import '../../ui/balanced_text.dart';
 
 /// What the money of coming months is for: goals in order of importance, and
@@ -105,6 +106,7 @@ class PlanScreen extends ConsumerWidget {
             child: _Finished(goals: finished, format: format),
           ),
         const SliverToBoxAdapter(child: ComingCosts()),
+        const SliverToBoxAdapter(child: OccasionsSection()),
         SliverToBoxAdapter(
           child: _Limits(data: data, summary: summary, format: format),
         ),

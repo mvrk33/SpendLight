@@ -24,6 +24,7 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/layout_prefs.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/domain/updates.dart';
+import 'package:spendlight/ui/day_field.dart';
 import 'package:spendlight/ui/page_start.dart';
 
 import '../test/app/pump_app.dart';
@@ -422,6 +423,78 @@ void main() {
     await stage.tap('Set aside ₹10,000');
     await stage.shoot('done');
   });
+
+  scene('occasion', (stage) async {
+    final home = Household();
+    await home.live();
+    await home.addGoals();
+    final diwali = await home.planDiwali();
+    await stage.open(home.db);
+    await stage.go('/occasions/item/$diwali');
+    await stage.shoot('page');
+    await stage.scroll(420);
+    await stage.shoot('scrolled');
+    await stage.shootEnd('end');
+    await stage.back();
+    await stage.go('/entry/new');
+    await stage.typeAmount('450');
+    await stage.shoot('expense');
+    await stage.tap('For Diwali 2027?');
+    await stage.shoot('expense-for');
+    await stage.tap('Clothes');
+    await stage.shoot('expense-chosen');
+  }, looks: Look.all);
+
+  scene('occasion-more', (stage) async {
+    await stage.open(Household().db);
+    await stage.go('/plan');
+    await stage.shootEnd('plan-none');
+    await stage.tap('Plan a festival or a wedding');
+    await stage.shoot('new');
+    await stage.tap('Wedding');
+    await stage.shoot('new-chosen');
+    await stage.shootEnd('new-end');
+    await stage.tap('Save');
+    await stage.shoot('new-no-day');
+    await reachAndTap(stage.tester, find.byType(DayField));
+    await stage.tap('20');
+    await stage.tap('OK');
+    await stage.tap('Save');
+    await stage.shoot('new-page');
+
+    final home = Household();
+    await home.liveBefore();
+    await home.live();
+    await home.addGoals();
+    final diwali = await home.planDiwali();
+    await stage.open(home.db);
+    await stage.go('/plan');
+    await stage.scroll(600);
+    await stage.shoot('plan');
+    await stage.go('/occasions/item/$diwali');
+    final path = '/occasions/item/$diwali';
+    final costs = (await home.occasions.one(diwali))!.costs;
+    for (final (end, name) in [
+      ('edit', 'edit'),
+      ('cost/new', 'cost-new'),
+      ('cost/${costs.first.id}', 'cost'),
+      ('goal', 'goal'),
+      ('pick', 'pick'),
+      ('finish', 'finish'),
+    ]) {
+      await stage.go('$path/$end');
+      if (name == 'pick') await stage.tapPart('Petrol');
+      await stage.shoot(name);
+      await stage.closeKeyboard();
+      await stage.back();
+    }
+    await home.occasions.setDone(diwali, isDone: true);
+    await stage.rest();
+    await stage.shoot('done');
+    await stage.shootEnd('done-end');
+    await stage.tap('Plan the next one');
+    await stage.shoot('next');
+  }, looks: [...Look.usual, Look.smallLarge]);
 
   scene('goal', (stage) async {
     final home = Household();

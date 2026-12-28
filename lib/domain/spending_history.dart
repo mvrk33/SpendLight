@@ -16,6 +16,7 @@ final class PastExpense {
     this.minuteOfDay,
     this.fromGoal = 0,
     this.hasMoneyBack = false,
+    this.isForOccasion = false,
     String? key,
   }) : key = key ?? noteKey(note);
 
@@ -33,6 +34,9 @@ final class PastExpense {
   final int? minuteOfDay;
   final int fromGoal;
   final bool hasMoneyBack;
+
+  /// Part of a festival, a wedding or the like, so it is no bill.
+  final bool isForOccasion;
 }
 
 final class SpendingHistory {
