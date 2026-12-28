@@ -40,6 +40,10 @@ class MainActivity : FlutterFragmentActivity() {
         val isOld = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !isOld) takeTap(intent)
         super.onCreate(savedInstanceState)
+        if (isSecondCopy) {
+            finish()
+            return
+        }
         AddExpense.offerShortcut(this)
         // Keeps amounts out of the app switcher. Older versions can only do
         // that by blocking screenshots as well.
@@ -49,6 +53,15 @@ class MainActivity : FlutterFragmentActivity() {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
     }
+
+    /**
+     * Whether the icon has started the app on top of itself. Android does so when
+     * the app was first opened in another way, such as by a reminder, and a file
+     * picker is on top now. Closing this one leads back to the picker.
+     */
+    private val isSecondCopy: Boolean
+        get() = !isTaskRoot && intent.action == Intent.ACTION_MAIN &&
+            intent.hasCategory(Intent.CATEGORY_LAUNCHER)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

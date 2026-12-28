@@ -43,6 +43,21 @@ internal object AddExpense {
         .setAction(Intent.ACTION_VIEW)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
+    /**
+     * Starts the app the same way as its icon does. Android compares the two: if
+     * they differed, a tap on the icon while a file picker is open would start the
+     * app a second time on top of it.
+     */
+    fun appIntent(context: Context): Intent = Intent(context, MainActivity::class.java)
+        .setAction(Intent.ACTION_MAIN)
+        .addCategory(Intent.CATEGORY_LAUNCHER)
+        // Closes a file picker that is on top, instead of starting the app a
+        // second time.
+        .addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP,
+        )
+
     fun pending(context: Context, request: Int): PendingIntent =
         PendingIntent.getActivity(context, request, intent(context), HomeWidget.FLAGS)
 
@@ -74,16 +89,7 @@ class AddExpenseActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AddExpense.ask()
-        startActivity(
-            Intent(this, MainActivity::class.java)
-                .setAction(Intent.ACTION_MAIN)
-                // Closes a file picker that is on top, instead of starting the
-                // app a second time.
-                .addFlags(
-                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                        Intent.FLAG_ACTIVITY_SINGLE_TOP,
-                ),
-        )
+        startActivity(AddExpense.appIntent(this))
         finish()
     }
 }

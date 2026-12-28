@@ -253,6 +253,14 @@ class HomeWidgetTest {
         assertNull(intent.data)
     }
 
+    /** Or a tap on the icon while a file picker is open starts a second copy. */
+    @Test
+    fun addingStartsTheAppAsItsIconDoes() {
+        val icon = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+            .setPackage(null)
+        assertTrue(AddExpense.appIntent(context).filterEquals(icon))
+    }
+
     @Test
     fun theIconOffersToAdd() {
         assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1)
