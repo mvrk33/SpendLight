@@ -2977,5 +2977,125 @@
         "type": "String"
       }
     }
-  }
+  },
+  "updates": "Updates",
+  "updatesNew": "New version",
+  "updatesAsk": "May Spendlight look for updates?",
+  "updatesAskBody": "About once a day it asks GitHub for the newest version. GitHub then sees the internet address of your phone, as with any visit. Nothing about you or your money is sent.",
+  "updatesYes": "Yes",
+  "updatesNo": "No",
+  "updatesAnswered": "You can change this in Settings, under Updates.",
+  "updatesFound": "Version {version} is here",
+  "@updatesFound": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesStays": "An update only replaces the app. Your data stays.",
+  "updatesSee": "What is new",
+  "updatesSkip": "Skip this version",
+  "updatesSkipped": "You skipped this version, so the Month screen does not mention it.",
+  "updatesSize": "You have {version}. The download is {megabytes} MB.",
+  "@updatesSize": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "megabytes": {
+        "type": "int"
+      }
+    }
+  },
+  "updatesGet": "Download and install",
+  "updatesReady": "It is downloaded. Only installing is left.",
+  "updatesInstall": "Install",
+  "updatesNewest": "You have the newest version",
+  "updatesNever": "Spendlight has not looked for a newer one yet.",
+  "updatesLooked": "Last looked: {moment}",
+  "@updatesLooked": {
+    "placeholders": {
+      "moment": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesNotForPhone": "Version {version} has no file for this phone",
+  "@updatesNotForPhone": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesNotForPhoneBody": "You can keep using the one you have.",
+  "updatesCheck": "Check now",
+  "updatesLooking": "Looking for a newer version",
+  "updatesDownloading": "Downloading version {version}",
+  "@updatesDownloading": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesReceived": "{received} of {megabytes} MB",
+  "@updatesReceived": {
+    "placeholders": {
+      "received": {
+        "type": "int"
+      },
+      "megabytes": {
+        "type": "int"
+      }
+    }
+  },
+  "updatesPercent": "{percent} percent downloaded",
+  "@updatesPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "updatesMeanwhile": "You can use Spendlight meanwhile. Keep it open until this is done.",
+  "updatesChecking": "Checking the file",
+  "updatesCheckingBody": "It has to be complete and come from Spendlight.",
+  "updatesAllow": "Your phone has to allow this first",
+  "updatesAllowBody": "On the next page, let Spendlight install apps, which it only does for its own updates, and then come back.",
+  "updatesInstalling": "Installing version {version}",
+  "@updatesInstalling": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesInstallingBody": "Your phone asks you before it installs. Spendlight then closes, and your data stays.",
+  "updatesNews": "New in {version}",
+  "@updatesNews": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesOnGitHub": "More on GitHub",
+  "updatesNoNotes": "There are no notes for this version.",
+  "updatesTurnOn": "Look for updates",
+  "updatesTurnOnHint": "About once a day, while the app is open",
+  "updatesPrivacy": "Updates come from GitHub, which then sees the internet address of your phone, as with any visit. Nothing about you or your money is sent.",
+  "updatesBackup": "Save a backup first",
+  "updatesBackupHint": "There is none from the last week",
+  "updatesElsewhere": "This copy of Spendlight does not look for updates. New versions come from where you installed it.",
+  "updatesOffline": "No connection. Check the internet and try again.",
+  "updatesTooOften": "GitHub has had too many questions from this network. Try again in an hour.",
+  "updatesUnexpected": "That did not work. Try again later.",
+  "updatesWrongFile": "The file was damaged or not from Spendlight, so it was deleted. Nothing was installed. Try again.",
+  "updatesNoRoom": "There is not enough room on this phone. Free some, then try again.",
+  "updatesBlocked": "Your phone did not install it. Try again. If somebody else manages this phone, ask them.",
+  "updatesConflict": "Your phone says that this version does not go with the one you have. Your data is safe. Do not remove the app, because that deletes your data. Please report this from the page About Spendlight.",
+  "updatesIncompatible": "This version does not work on this phone, so its file was deleted. You can keep using the one you have.",
+  "updatesBusy": "Your phone is still busy with the last try. Wait a minute, then try again."
 }

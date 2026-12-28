@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
-import '../../ui/palette.dart';
-import '../../ui/text_styles.dart';
-import '../../ui/balanced_text.dart';
+import '../l10n/app_localizations.dart';
+import 'palette.dart';
+import 'text_styles.dart';
+import 'balanced_text.dart';
 
 /// Turns while something is going on. It stands in the title row, which never
 /// scrolls away, and leaves the rest of the page where it is.
@@ -51,6 +51,7 @@ class PageStart extends StatelessWidget {
     this.picture,
     this.problem,
     this.title,
+    this.isTitleLive = false,
     this.text,
     this.children = const [],
     super.key,
@@ -62,6 +63,9 @@ class PageStart extends StatelessWidget {
   /// as well.
   final String? problem;
   final String? title;
+
+  /// Reads the title out when it changes, for a page that goes on by itself.
+  final bool isTitleLive;
   final String? text;
   final List<Widget> children;
 
@@ -84,6 +88,7 @@ class PageStart extends StatelessWidget {
           if (title case final title?)
             Semantics(
               header: true,
+              liveRegion: isTitleLive,
               child: Balanced(
                 child: Text(
                   title,

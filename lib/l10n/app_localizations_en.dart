@@ -3813,4 +3813,193 @@ class TextsEn extends Texts {
   String comingSaveFor(String name) {
     return 'Save for $name';
   }
+
+  @override
+  String get updates => 'Updates';
+
+  @override
+  String get updatesNew => 'New version';
+
+  @override
+  String get updatesAsk => 'May Spendlight look for updates?';
+
+  @override
+  String get updatesAskBody =>
+      'About once a day it asks GitHub for the newest version. GitHub then sees the internet address of your phone, as with any visit. Nothing about you or your money is sent.';
+
+  @override
+  String get updatesYes => 'Yes';
+
+  @override
+  String get updatesNo => 'No';
+
+  @override
+  String get updatesAnswered =>
+      'You can change this in Settings, under Updates.';
+
+  @override
+  String updatesFound(String version) {
+    return 'Version $version is here';
+  }
+
+  @override
+  String get updatesStays =>
+      'An update only replaces the app. Your data stays.';
+
+  @override
+  String get updatesSee => 'What is new';
+
+  @override
+  String get updatesSkip => 'Skip this version';
+
+  @override
+  String get updatesSkipped =>
+      'You skipped this version, so the Month screen does not mention it.';
+
+  @override
+  String updatesSize(String version, int megabytes) {
+    return 'You have $version. The download is $megabytes MB.';
+  }
+
+  @override
+  String get updatesGet => 'Download and install';
+
+  @override
+  String get updatesReady => 'It is downloaded. Only installing is left.';
+
+  @override
+  String get updatesInstall => 'Install';
+
+  @override
+  String get updatesNewest => 'You have the newest version';
+
+  @override
+  String get updatesNever => 'Spendlight has not looked for a newer one yet.';
+
+  @override
+  String updatesLooked(String moment) {
+    return 'Last looked: $moment';
+  }
+
+  @override
+  String updatesNotForPhone(String version) {
+    return 'Version $version has no file for this phone';
+  }
+
+  @override
+  String get updatesNotForPhoneBody => 'You can keep using the one you have.';
+
+  @override
+  String get updatesCheck => 'Check now';
+
+  @override
+  String get updatesLooking => 'Looking for a newer version';
+
+  @override
+  String updatesDownloading(String version) {
+    return 'Downloading version $version';
+  }
+
+  @override
+  String updatesReceived(int received, int megabytes) {
+    return '$received of $megabytes MB';
+  }
+
+  @override
+  String updatesPercent(int percent) {
+    return '$percent percent downloaded';
+  }
+
+  @override
+  String get updatesMeanwhile =>
+      'You can use Spendlight meanwhile. Keep it open until this is done.';
+
+  @override
+  String get updatesChecking => 'Checking the file';
+
+  @override
+  String get updatesCheckingBody =>
+      'It has to be complete and come from Spendlight.';
+
+  @override
+  String get updatesAllow => 'Your phone has to allow this first';
+
+  @override
+  String get updatesAllowBody =>
+      'On the next page, let Spendlight install apps, which it only does for its own updates, and then come back.';
+
+  @override
+  String updatesInstalling(String version) {
+    return 'Installing version $version';
+  }
+
+  @override
+  String get updatesInstallingBody =>
+      'Your phone asks you before it installs. Spendlight then closes, and your data stays.';
+
+  @override
+  String updatesNews(String version) {
+    return 'New in $version';
+  }
+
+  @override
+  String get updatesOnGitHub => 'More on GitHub';
+
+  @override
+  String get updatesNoNotes => 'There are no notes for this version.';
+
+  @override
+  String get updatesTurnOn => 'Look for updates';
+
+  @override
+  String get updatesTurnOnHint => 'About once a day, while the app is open';
+
+  @override
+  String get updatesPrivacy =>
+      'Updates come from GitHub, which then sees the internet address of your phone, as with any visit. Nothing about you or your money is sent.';
+
+  @override
+  String get updatesBackup => 'Save a backup first';
+
+  @override
+  String get updatesBackupHint => 'There is none from the last week';
+
+  @override
+  String get updatesElsewhere =>
+      'This copy of Spendlight does not look for updates. New versions come from where you installed it.';
+
+  @override
+  String get updatesOffline =>
+      'No connection. Check the internet and try again.';
+
+  @override
+  String get updatesTooOften =>
+      'GitHub has had too many questions from this network. Try again in an hour.';
+
+  @override
+  String get updatesUnexpected => 'That did not work. Try again later.';
+
+  @override
+  String get updatesWrongFile =>
+      'The file was damaged or not from Spendlight, so it was deleted. Nothing was installed. Try again.';
+
+  @override
+  String get updatesNoRoom =>
+      'There is not enough room on this phone. Free some, then try again.';
+
+  @override
+  String get updatesBlocked =>
+      'Your phone did not install it. Try again. If somebody else manages this phone, ask them.';
+
+  @override
+  String get updatesConflict =>
+      'Your phone says that this version does not go with the one you have. Your data is safe. Do not remove the app, because that deletes your data. Please report this from the page About Spendlight.';
+
+  @override
+  String get updatesIncompatible =>
+      'This version does not work on this phone, so its file was deleted. You can keep using the one you have.';
+
+  @override
+  String get updatesBusy =>
+      'Your phone is still busy with the last try. Wait a minute, then try again.';
 }

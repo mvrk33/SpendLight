@@ -6124,6 +6124,312 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Save for {name}'**
   String comingSaveFor(String name);
+
+  /// No description provided for @updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updates;
+
+  /// No description provided for @updatesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New version'**
+  String get updatesNew;
+
+  /// No description provided for @updatesAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'May Spendlight look for updates?'**
+  String get updatesAsk;
+
+  /// No description provided for @updatesAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'About once a day it asks GitHub for the newest version. GitHub then sees the internet address of your phone, as with any visit. Nothing about you or your money is sent.'**
+  String get updatesAskBody;
+
+  /// No description provided for @updatesYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get updatesYes;
+
+  /// No description provided for @updatesNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get updatesNo;
+
+  /// No description provided for @updatesAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this in Settings, under Updates.'**
+  String get updatesAnswered;
+
+  /// No description provided for @updatesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is here'**
+  String updatesFound(String version);
+
+  /// No description provided for @updatesStays.
+  ///
+  /// In en, this message translates to:
+  /// **'An update only replaces the app. Your data stays.'**
+  String get updatesStays;
+
+  /// No description provided for @updatesSee.
+  ///
+  /// In en, this message translates to:
+  /// **'What is new'**
+  String get updatesSee;
+
+  /// No description provided for @updatesSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this version'**
+  String get updatesSkip;
+
+  /// No description provided for @updatesSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'You skipped this version, so the Month screen does not mention it.'**
+  String get updatesSkipped;
+
+  /// No description provided for @updatesSize.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {version}. The download is {megabytes} MB.'**
+  String updatesSize(String version, int megabytes);
+
+  /// No description provided for @updatesGet.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and install'**
+  String get updatesGet;
+
+  /// No description provided for @updatesReady.
+  ///
+  /// In en, this message translates to:
+  /// **'It is downloaded. Only installing is left.'**
+  String get updatesReady;
+
+  /// No description provided for @updatesInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updatesInstall;
+
+  /// No description provided for @updatesNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the newest version'**
+  String get updatesNewest;
+
+  /// No description provided for @updatesNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Spendlight has not looked for a newer one yet.'**
+  String get updatesNever;
+
+  /// No description provided for @updatesLooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last looked: {moment}'**
+  String updatesLooked(String moment);
+
+  /// No description provided for @updatesNotForPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} has no file for this phone'**
+  String updatesNotForPhone(String version);
+
+  /// No description provided for @updatesNotForPhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep using the one you have.'**
+  String get updatesNotForPhoneBody;
+
+  /// No description provided for @updatesCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get updatesCheck;
+
+  /// No description provided for @updatesLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for a newer version'**
+  String get updatesLooking;
+
+  /// No description provided for @updatesDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading version {version}'**
+  String updatesDownloading(String version);
+
+  /// No description provided for @updatesReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {megabytes} MB'**
+  String updatesReceived(int received, int megabytes);
+
+  /// No description provided for @updatesPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} percent downloaded'**
+  String updatesPercent(int percent);
+
+  /// No description provided for @updatesMeanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'You can use Spendlight meanwhile. Keep it open until this is done.'**
+  String get updatesMeanwhile;
+
+  /// No description provided for @updatesChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the file'**
+  String get updatesChecking;
+
+  /// No description provided for @updatesCheckingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It has to be complete and come from Spendlight.'**
+  String get updatesCheckingBody;
+
+  /// No description provided for @updatesAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone has to allow this first'**
+  String get updatesAllow;
+
+  /// No description provided for @updatesAllowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On the next page, let Spendlight install apps, which it only does for its own updates, and then come back.'**
+  String get updatesAllowBody;
+
+  /// No description provided for @updatesInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing version {version}'**
+  String updatesInstalling(String version);
+
+  /// No description provided for @updatesInstallingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone asks you before it installs. Spendlight then closes, and your data stays.'**
+  String get updatesInstallingBody;
+
+  /// No description provided for @updatesNews.
+  ///
+  /// In en, this message translates to:
+  /// **'New in {version}'**
+  String updatesNews(String version);
+
+  /// No description provided for @updatesOnGitHub.
+  ///
+  /// In en, this message translates to:
+  /// **'More on GitHub'**
+  String get updatesOnGitHub;
+
+  /// No description provided for @updatesNoNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no notes for this version.'**
+  String get updatesNoNotes;
+
+  /// No description provided for @updatesTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for updates'**
+  String get updatesTurnOn;
+
+  /// No description provided for @updatesTurnOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'About once a day, while the app is open'**
+  String get updatesTurnOnHint;
+
+  /// No description provided for @updatesPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates come from GitHub, which then sees the internet address of your phone, as with any visit. Nothing about you or your money is sent.'**
+  String get updatesPrivacy;
+
+  /// No description provided for @updatesBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a backup first'**
+  String get updatesBackup;
+
+  /// No description provided for @updatesBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'There is none from the last week'**
+  String get updatesBackupHint;
+
+  /// No description provided for @updatesElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy of Spendlight does not look for updates. New versions come from where you installed it.'**
+  String get updatesElsewhere;
+
+  /// No description provided for @updatesOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check the internet and try again.'**
+  String get updatesOffline;
+
+  /// No description provided for @updatesTooOften.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub has had too many questions from this network. Try again in an hour.'**
+  String get updatesTooOften;
+
+  /// No description provided for @updatesUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Try again later.'**
+  String get updatesUnexpected;
+
+  /// No description provided for @updatesWrongFile.
+  ///
+  /// In en, this message translates to:
+  /// **'The file was damaged or not from Spendlight, so it was deleted. Nothing was installed. Try again.'**
+  String get updatesWrongFile;
+
+  /// No description provided for @updatesNoRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough room on this phone. Free some, then try again.'**
+  String get updatesNoRoom;
+
+  /// No description provided for @updatesBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone did not install it. Try again. If somebody else manages this phone, ask them.'**
+  String get updatesBlocked;
+
+  /// No description provided for @updatesConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone says that this version does not go with the one you have. Your data is safe. Do not remove the app, because that deletes your data. Please report this from the page About Spendlight.'**
+  String get updatesConflict;
+
+  /// No description provided for @updatesIncompatible.
+  ///
+  /// In en, this message translates to:
+  /// **'This version does not work on this phone, so its file was deleted. You can keep using the one you have.'**
+  String get updatesIncompatible;
+
+  /// No description provided for @updatesBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is still busy with the last try. Wait a minute, then try again.'**
+  String get updatesBusy;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

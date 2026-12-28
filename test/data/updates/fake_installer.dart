@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:spendlight/data/updates/installer.dart';
 import 'package:spendlight/domain/updates.dart';
 
@@ -22,6 +24,9 @@ class FakeInstaller implements UpdateInstaller {
 
   /// Run while Android's own question is on the screen.
   Future<void> Function()? whileInstalling;
+
+  /// Holds the answer to `check` back until it is done.
+  Completer<void>? checking;
 
   final calls = <String>[];
 
@@ -48,6 +53,7 @@ class FakeInstaller implements UpdateInstaller {
   @override
   Future<String?> check(String path) async {
     calls.add('check');
+    await checking?.future;
     if (error case final error?) throw error;
     return checkCode;
   }

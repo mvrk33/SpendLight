@@ -11,6 +11,7 @@ import '../../domain/calendar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
+import '../../state/updates.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
 import '../../ui/icons.dart';
@@ -35,6 +36,8 @@ class _Decision extends StatelessWidget {
     this.details,
     this.other,
     this.onOther,
+    this.last,
+    this.onLast,
   });
 
   final AppIcon icon;
@@ -47,6 +50,10 @@ class _Decision extends StatelessWidget {
   /// A second answer. The buttons then stand below the words.
   final String? other;
   final VoidCallback? onOther;
+
+  /// A third one, softer than the others.
+  final String? last;
+  final VoidCallback? onLast;
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +102,8 @@ class _Decision extends StatelessWidget {
                   children: [
                     button,
                     if (other != null) LinkButton(other, onPressed: onOther),
+                    if (last case final last?)
+                      LinkButton(last, isQuiet: true, onPressed: onLast),
                   ],
                 ),
               ],
@@ -196,4 +205,63 @@ class CoverDecision extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// What there is to say about updates of the app. It only comes when nothing
+/// above is waiting.
+class UpdateDecision extends ConsumerWidget {
+  const UpdateDecision({required this.card, required this.isNew, super.key});
+
+  final UpdateCard card;
+
+  /// Whether it has only just come. What is tapped then was meant for something
+  /// else.
+  final bool Function() isNew;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final updates = ref.read(updatesProvider.notifier);
+
+    VoidCallback after(VoidCallback answer) => () {
+      if (!isNew()) answer();
+    };
+    void tell(ScaffoldMessengerState messenger, String text) => messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+
+    Future<void> answer({required bool isYes}) async {
+      final messenger = ScaffoldMessenger.of(context);
+      // Looking for an update can take a while, so this does not wait for it.
+      tell(messenger, texts.updatesAnswered);
+      try {
+        await updates.turn(on: isYes, isCard: true);
+      } on Object {
+        tell(messenger, texts.saveFailed);
+      }
+    }
+
+    return switch (card) {
+      AskAboutUpdates() => _Decision(
+        icon: AppIcon.repeat,
+        text: texts.updatesAsk,
+        details: texts.updatesAskBody,
+        action: texts.updatesYes,
+        onAction: after(() => answer(isYes: true)),
+        other: texts.updatesNo,
+        onOther: after(() => answer(isYes: false)),
+      ),
+      UpdateWaiting(:final release) => _Decision(
+        icon: AppIcon.repeat,
+        text: texts.updatesFound('${release.version}'),
+        details: texts.updatesStays,
+        action: texts.updatesSee,
+        onAction: after(() => context.push('/settings/updates')),
+        other: texts.notNow,
+        onOther: after(updates.notNow),
+        last: texts.updatesSkip,
+        onLast: after(() => updates.skip(isCard: true)),
+      ),
+    };
+  }
 }

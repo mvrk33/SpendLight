@@ -34,6 +34,9 @@ class FakeUpdateDownload implements UpdateDownload {
   UpdateProblem? problem;
   Completer<void>? gate;
   int fetched = 0;
+
+  /// Tells how many bytes are there, while it waits.
+  void Function(int received)? report;
   int cleared = 0;
 
   @override
@@ -45,6 +48,7 @@ class FakeUpdateDownload implements UpdateDownload {
     void Function(int received)? onProgress,
   }) async {
     fetched++;
+    report = onProgress;
     onProgress?.call(file.size ~/ 2);
     if (gate case final gate?) {
       await Future.any([gate.future, cancel.whenCancelled]);

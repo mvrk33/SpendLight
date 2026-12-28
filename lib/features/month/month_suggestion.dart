@@ -9,19 +9,22 @@ import '../../state/month_hints.dart';
 import '../../state/providers.dart';
 import '../../state/suggestion_texts.dart';
 import '../../state/suggestions.dart';
+import '../../state/updates.dart';
 import '../../ui/category_look.dart';
 import '../../ui/icons.dart';
 import '../../ui/money_tint.dart';
 import '../../ui/sheet.dart';
 import '../../ui/suggestion_card.dart';
+import 'decisions.dart';
 
 /// Decides when the one question of the Month screen shows, and gives it to
-/// [builder]. A new one never comes while a finger is on the page, where it
-/// would move what is about to be tapped.
+/// [builder], or else what there is to say about updates. A new one never comes
+/// while a finger is on the page, where it would move what is about to be tapped.
 class SuggestionPlace extends ConsumerStatefulWidget {
   const SuggestionPlace({required this.builder, super.key});
 
-  final Widget Function(BuildContext context, Widget? card) builder;
+  final Widget Function(BuildContext context, Widget? card, Widget? update)
+  builder;
 
   @override
   ConsumerState<SuggestionPlace> createState() => _SuggestionPlaceState();
@@ -30,6 +33,7 @@ class SuggestionPlace extends ConsumerStatefulWidget {
 class _SuggestionPlaceState extends ConsumerState<SuggestionPlace> {
   final _fingers = <int>{};
   MonthCard? _shown;
+  UpdateCard? _update;
 
   /// Runs while a card is new. What is tapped then was meant for something else.
   Timer? _isNew;
@@ -39,7 +43,9 @@ class _SuggestionPlaceState extends ConsumerState<SuggestionPlace> {
   void _released(PointerEvent event) {
     _fingers.remove(event.pointer);
     // Something may have waited for this.
-    if (_fingers.isEmpty && ref.read(monthCardProvider)?.id != _shown?.id) {
+    if (_fingers.isEmpty &&
+        (ref.read(monthCardProvider)?.id != _shown?.id ||
+            ref.read(updateCardProvider)?.id != _update?.id)) {
       setState(() {});
     }
   }
@@ -50,28 +56,41 @@ class _SuggestionPlaceState extends ConsumerState<SuggestionPlace> {
     super.dispose();
   }
 
+  /// [card], unless it is another one than [shown] and has to wait.
+  T? _next<T extends Object>(T? card, T? shown, String Function(T card) idOf) {
+    if (card == null) return null;
+    if (shown != null && idOf(card) == idOf(shown)) return card;
+    if (_fingers.isNotEmpty) return null;
+    _isNew?.cancel();
+    _isNew = Timer(const Duration(milliseconds: 300), () {});
+    return card;
+  }
+
+  bool _isTooSoon() => _isNew?.isActive ?? false;
+
   @override
   Widget build(BuildContext context) {
-    final card = ref.watch(monthCardProvider);
-    if (card == null) {
-      _shown = null;
-    } else if (card.id == _shown?.id) {
-      _shown = card;
-    } else if (_fingers.isEmpty) {
-      _shown = card;
-      _isNew?.cancel();
-      _isNew = Timer(const Duration(milliseconds: 300), () {});
-    } else {
-      _shown = null;
-    }
+    _shown = _next(ref.watch(monthCardProvider), _shown, (card) => card.id);
+    _update = _next(ref.watch(updateCardProvider), _update, (card) => card.id);
     return Listener(
       onPointerDown: _touched,
       onPointerUp: _released,
       onPointerCancel: _released,
-      child: widget.builder(context, switch (_shown) {
-        final card? => _card(card),
-        null => null,
-      }),
+      child: widget.builder(
+        context,
+        switch (_shown) {
+          final card? => _card(card),
+          null => null,
+        },
+        switch (_update) {
+          final card? => UpdateDecision(
+            key: ValueKey(card.id),
+            card: card,
+            isNew: _isTooSoon,
+          ),
+          null => null,
+        },
+      ),
     );
   }
 
@@ -84,7 +103,7 @@ class _SuggestionPlaceState extends ConsumerState<SuggestionPlace> {
       YearlyCard() => null,
     };
     VoidCallback after(VoidCallback answer) => () {
-      if (!(_isNew?.isActive ?? false)) answer();
+      if (!_isTooSoon()) answer();
     };
     return SuggestionCard(
       key: ValueKey(card.id),

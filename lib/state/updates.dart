@@ -59,10 +59,14 @@ final updateMemoryProvider = StreamProvider<UpdateMemory>(
 /// Where an update stands. It outlives a lock, so it holds only what everybody
 /// can read at GitHub.
 sealed class UpdatesState {
-  const UpdatesState({this.release});
+  const UpdatesState({this.release, this.isDownloaded = false});
 
   /// The newer version, if one is known.
   final UpdateRelease? release;
+
+  /// The file is there already, such as after "Cancel" in Android's question or
+  /// when the app was away as the download ended. Only installing is left.
+  final bool isDownloaded;
 }
 
 /// This copy does not look for updates, or that is not known yet. Then no page
@@ -84,12 +88,8 @@ final class UpdatesLooking extends UpdatesState {
 }
 
 final class UpdatesFound extends UpdatesState {
-  const UpdatesFound(UpdateRelease release, {this.isDownloaded = false})
+  const UpdatesFound(UpdateRelease release, {super.isDownloaded})
     : super(release: release);
-
-  /// The file is there already, such as after "Cancel" in Android's question or
-  /// when the app was away as the download ended. Only installing is left.
-  final bool isDownloaded;
 
   @override
   UpdateRelease get release => super.release!;
@@ -126,7 +126,7 @@ final class UpdatesInstalling extends UpdatesState {
 
 /// Something that the user had asked for did not work.
 final class UpdatesFailed extends UpdatesState {
-  const UpdatesFailed(this.problem, {super.release});
+  const UpdatesFailed(this.problem, {super.release, super.isDownloaded});
 
   final UpdateProblem problem;
 }
@@ -224,10 +224,15 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
 
   UpdatesState _resting(UpdateRelease? release) => release == null
       ? const UpdatesIdle()
-      : UpdatesFound(
-          release,
-          isDownloaded: _ready?.sha256 == release.file.sha256,
-        );
+      : UpdatesFound(release, isDownloaded: _isReady(release));
+
+  UpdatesFailed _failed(Object error, UpdateRelease? release) => UpdatesFailed(
+    error is UpdateException ? error.problem : UpdateProblem.unexpected,
+    release: release,
+    isDownloaded: release != null && _isReady(release),
+  );
+
+  bool _isReady(UpdateRelease release) => _ready?.sha256 == release.file.sha256;
 
   /// The app may lock at any moment. What is not kept then is looked up again.
   Future<void> _remember(UpdateMemory Function(UpdateMemory) change) async {
@@ -300,16 +305,9 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
     } on UpdateCancelled {
       _show(_resting(before));
     } on Object catch (e) {
-      _show(
-        _isAsked
-            ? UpdatesFailed(_problemOf(e), release: before)
-            : _resting(before),
-      );
+      _show(_isAsked ? _failed(e, before) : _resting(before));
     }
   }
-
-  static UpdateProblem _problemOf(Object error) =>
-      error is UpdateException ? error.problem : UpdateProblem.unexpected;
 
   // What the card on the Month screen offers
 
@@ -362,7 +360,7 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
       final isAllowed = await _duringSystemScreen(_installer.allow);
       if (!ref.mounted || state != now || !isAllowed) return;
     } on Object catch (e) {
-      _show(UpdatesFailed(_problemOf(e), release: now.release));
+      _show(_failed(e, now.release));
       return;
     } finally {
       _isAllowing = false;
@@ -373,7 +371,7 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
   Future<void> _install(UpdateRelease release) async {
     final cancel = _cancel = Cancel();
     final sha256 = release.file.sha256;
-    state = _ready?.sha256 == sha256
+    state = _isReady(release)
         ? UpdatesChecking(release)
         : UpdatesDownloading(release);
     try {
@@ -408,12 +406,11 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
     } on UpdateCancelled {
       _show(_resting(release));
     } on Object catch (e) {
-      final problem = _problemOf(e);
-      if (problem == UpdateProblem.wrongFile ||
-          problem == UpdateProblem.incompatible) {
+      if (_failed(e, release).problem
+          case UpdateProblem.wrongFile || UpdateProblem.incompatible) {
         await _forget();
       }
-      _show(UpdatesFailed(problem, release: release));
+      _show(_failed(e, release));
     }
   }
 
@@ -464,11 +461,17 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
 /// What the Month screen says about updates.
 sealed class UpdateCard {
   const UpdateCard();
+
+  /// Stays the same as long as it says the same.
+  String get id;
 }
 
 /// "May Spendlight look for updates?" Asked once.
 final class AskAboutUpdates extends UpdateCard {
   const AskAboutUpdates();
+
+  @override
+  String get id => 'ask';
 }
 
 /// There is a new version. The card leads to the page about updates.
@@ -476,6 +479,9 @@ final class UpdateWaiting extends UpdateCard {
   const UpdateWaiting(this.release);
 
   final UpdateRelease release;
+
+  @override
+  String get id => 'version ${release.version}';
 }
 
 /// Null when there is nothing to say, or when anything about money is waiting.

@@ -188,6 +188,9 @@ final class UpdateSource {
   }
 }
 
+/// Where everybody can read about [version] on the web.
+String releasePage(AppVersion version) => '$sourceUrl/releases/tag/v$version';
+
 /// The file of a release that fits this phone.
 final class UpdateFile {
   const UpdateFile({
@@ -220,7 +223,7 @@ final class UpdateRelease {
   final UpdateFile file;
 
   /// The same on the web.
-  String get pageUrl => '$sourceUrl/releases/tag/v$version';
+  String get pageUrl => releasePage(version);
 
   /// In the shape of GitHub's answer, so that [newestUpdate] checks it again
   /// when it is read back.

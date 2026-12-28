@@ -14,6 +14,9 @@ import 'package:spendlight/data/backup/cloud/cloud_config.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/steady_clock.dart';
+import 'package:spendlight/data/updates/installer.dart';
+import 'package:spendlight/data/updates/update_download.dart';
+import 'package:spendlight/data/updates/update_feed.dart';
 import 'package:spendlight/ui/keypad.dart';
 
 import '../../test/app/pump_app.dart';
@@ -98,14 +101,14 @@ void scene(
 }
 
 class Stage {
-  Stage._(this.tester, this.look, this._scene, this._folder);
+  Stage._(this.tester, this.look, this._scene, this.folder);
 
   final WidgetTester tester;
   final Look look;
   final String _scene;
 
-  /// Holds what a restore can be undone with.
-  final Directory _folder;
+  /// Holds what a restore can be undone with, and a downloaded update.
+  final Directory folder;
 
   final files = FakeFiles();
   final device = FakeDevice();
@@ -117,11 +120,17 @@ class Stage {
     bool isSetUp = true,
     CloudConfig? cloud,
     SteadyClock? steadyClock,
+    UpdateInstaller? installer,
+    UpdateFeed? updateFeed,
+    UpdateDownload? updateDownload,
   }) => show(
     DatabaseOpened(db, isNew: !isSetUp),
     isSetUp: isSetUp,
     cloud: cloud,
     steadyClock: steadyClock,
+    installer: installer,
+    updateFeed: updateFeed,
+    updateDownload: updateDownload,
   );
 
   Future<void> show(
@@ -129,6 +138,9 @@ class Stage {
     bool isSetUp = true,
     CloudConfig? cloud,
     SteadyClock? steadyClock,
+    UpdateInstaller? installer,
+    UpdateFeed? updateFeed,
+    UpdateDownload? updateDownload,
   }) async {
     await tester.pumpWidget(const SizedBox());
     _makeRoom(keyboard: 0);
@@ -142,9 +154,12 @@ class Stage {
       vault: vault,
       device: device,
       files: files,
-      safetyFolder: _folder,
+      safetyFolder: folder,
       cloud: cloud,
       steadyClock: steadyClock,
+      installer: installer,
+      updateFeed: updateFeed,
+      updateDownload: updateDownload,
       clock: () => DateTime(2027, 4, 12, 9, 41),
     );
     await rest();
@@ -282,13 +297,20 @@ class Stage {
   // Drawing
 
   /// Draws what is on the screen now to `build/previews`, and with [readme] to
-  /// the pictures of the README when those are asked for.
-  Future<void> shoot(String name, {String? readme}) async {
+  /// the pictures of the README when those are asked for. While something on the
+  /// page never stops moving, [isStill] is false.
+  Future<void> shoot(String name, {String? readme, bool isStill = true}) async {
     final keyboard = tester.testTextInput.isVisible
         ? look.size.height * 0.36
         : 0.0;
     _makeRoom(keyboard: keyboard);
-    await tester.pumpAndSettle();
+    if (isStill) {
+      await tester.pumpAndSettle();
+    } else {
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
     final problem = tester.takeException();
     if (problem != null) fail('$_scene, $name: $problem');
 

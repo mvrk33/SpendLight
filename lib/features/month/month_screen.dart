@@ -75,7 +75,7 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
           );
 
     return SuggestionPlace(
-      builder: (context, suggestion) => HeroPage(
+      builder: (context, suggestion, update) => HeroPage(
         title: monthName(context, period),
         shortTitle: monthNameInShort(context, period),
         note: dates,
@@ -127,7 +127,7 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
           if (data != null)
             SliverIgnorePointer(
               ignoring: isOld,
-              sliver: _MonthBody(data: data, layout: layout!),
+              sliver: _MonthBody(data: data, layout: layout!, update: update),
             ),
         ],
       ),
@@ -245,10 +245,17 @@ class _MonthLedger extends ConsumerWidget {
 /// Everything below the lamp: what needs a decision, then the sections in the
 /// order the user gave them.
 class _MonthBody extends ConsumerWidget {
-  const _MonthBody({required this.data, required this.layout});
+  const _MonthBody({
+    required this.data,
+    required this.layout,
+    required this.update,
+  });
 
   final MonthData data;
   final MonthLayout layout;
+
+  /// About the app and not about money, so it only comes when nothing else does.
+  final Widget? update;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -282,6 +289,7 @@ class _MonthBody extends ConsumerWidget {
           CarryDecision(data: data, left: left, format: format),
         if (isNow && _canCover(ref, summary)) const CoverDecision(),
       ],
+      ?update,
     ];
 
     return SliverMainAxisGroup(

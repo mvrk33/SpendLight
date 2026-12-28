@@ -47,6 +47,7 @@ import '../features/settings/reminders_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/suggestions_screen.dart';
 import '../features/settings/tabs_screen.dart';
+import '../features/settings/updates_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../state/layout.dart';
 import '../ui/app_page.dart';
@@ -102,6 +103,7 @@ GoRouter createRouter() => GoRouter(
       ],
     ),
     _page('/settings/suggestions', (_) => const SuggestionsScreen()),
+    _page('/settings/updates', (_) => const UpdatesScreen()),
     _page('/settings/about', (_) => const AboutScreen()),
     _page('/settings/tabs', (_) => const TabsScreen()),
     _page('/settings/month', (_) => const MonthLayoutScreen()),

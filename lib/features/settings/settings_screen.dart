@@ -15,6 +15,7 @@ import '../../state/lock.dart';
 import '../../state/providers.dart';
 import '../../state/reminders.dart';
 import '../../state/suggestions.dart';
+import '../../state/updates.dart';
 import '../../ui/cards.dart';
 import '../../ui/colour_names.dart';
 import '../../ui/dates.dart';
@@ -52,6 +53,7 @@ class SettingsScreen extends ConsumerWidget {
     final isBlocked =
         hasReminders &&
         !(ref.watch(reminderStatusProvider).value?.allowed ?? true);
+    final updates = ref.watch(updatesProvider);
 
     Widget group(List<Widget> rows) =>
         GroupedList(lineStart: GroupedList.settingLine, children: rows);
@@ -179,10 +181,22 @@ class SettingsScreen extends ConsumerWidget {
             ]),
             const SizedBox(height: 22),
             group([
+              // Not where something else brings the updates.
+              if (updates is! UpdatesOff)
+                SettingRow(
+                  icon: AppIcon.repeat,
+                  title: texts.updates,
+                  value: updates.release == null
+                      ? texts.aboutVersion(appVersion)
+                      : texts.updatesNew,
+                  onTap: () => context.push('/settings/updates'),
+                ),
               SettingRow(
                 icon: AppIcon.info,
                 title: texts.about,
-                value: texts.aboutVersion(appVersion),
+                value: updates is UpdatesOff
+                    ? texts.aboutVersion(appVersion)
+                    : null,
                 onTap: () => context.push('/settings/about'),
               ),
               SettingRow(

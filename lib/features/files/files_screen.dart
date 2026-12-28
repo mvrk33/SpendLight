@@ -21,7 +21,7 @@ import '../../ui/list_row.dart';
 import '../../ui/money_tint.dart';
 import '../../ui/text_styles.dart';
 import 'confirm.dart';
-import 'page_parts.dart';
+import '../../ui/page_start.dart';
 
 /// Ways to take the data out and bring it back.
 class FilesScreen extends ConsumerStatefulWidget {

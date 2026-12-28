@@ -13,7 +13,7 @@ import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
 import '../../ui/text_styles.dart';
 import 'backup_path.dart';
-import 'page_parts.dart';
+import '../../ui/page_start.dart';
 import '../../ui/balanced_text.dart';
 
 /// Shows what is in a backup that was opened, next to what is on this phone, and

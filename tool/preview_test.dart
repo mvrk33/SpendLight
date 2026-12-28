@@ -8,6 +8,7 @@
 /// Add --dart-define=README=true to renew the pictures in the README as well.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -21,11 +22,15 @@ import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/layout_prefs.dart';
 import 'package:spendlight/domain/models.dart';
-import 'package:spendlight/features/files/page_parts.dart';
+import 'package:spendlight/domain/updates.dart';
+import 'package:spendlight/ui/page_start.dart';
 
 import '../test/app/pump_app.dart';
 import '../test/data/cloud/fake_google.dart';
 import '../test/data/memory_key_vault.dart';
+import '../test/data/updates/fake_github.dart';
+import '../test/data/updates/fake_installer.dart';
+import '../test/data/updates/fake_updates.dart';
 import 'preview/household.dart';
 import 'preview/stage.dart';
 
@@ -33,6 +38,34 @@ export 'preview/stage.dart' show loadFonts;
 
 const _pin = '135790';
 const _password = 'seven quiet lamps';
+
+/// A newer version with notes like those of a real one.
+Map<String, Object?> _release({
+  void Function(Map<String, Object?> asset)? changeAsset,
+}) => releaseJson(
+  '1.3.0',
+  changeAsset: (asset) {
+    asset['size'] = 24868490;
+    changeAsset?.call(asset);
+  },
+  change: (release) => release['body'] = '''
+**It is still a pre-release:** keep a backup of anything you cannot lose.
+
+## New
+
+- **Faster entry.** What you often buy is ready to tap, and a note you used before brings its category along.
+- **Search** through everything you logged.
+- [Insights](https://example.com) show the month day by day.
+
+### Smaller things
+
+All of this is worked out on your phone, and nothing is sent anywhere for it.
+
+## Install it
+
+1. Download the file.
+''',
+);
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -621,6 +654,113 @@ void main() {
       await stage.back();
     }
   });
+
+  scene('updates', (stage) async {
+    final home = Household();
+    await home.live();
+    final settings = SettingsStore(home.db);
+    await settings.declineCheck(testToday);
+    final phone = FakeInstaller(stage.folder.path);
+    final feed = FakeUpdateFeed();
+    final download = FakeUpdateDownload();
+    Future<void> open() => stage.open(
+      home.db,
+      installer: phone,
+      updateFeed: feed,
+      updateDownload: download,
+    );
+    Future<void> start(String text) async {
+      await stage.tester.tap(find.text(text).hitTestable().last);
+      await stage.tester.pump();
+    }
+
+    await open();
+    await stage.shoot('question');
+    await stage.scroll(360);
+    await stage.shoot('question-scrolled');
+    await stage.scroll(-360);
+    await stage.go('/settings/updates');
+    await stage.shoot('never-looked');
+    await stage.shootEnd('never-looked-end');
+    await stage.tap('Check now');
+    await stage.shoot('up-to-date');
+    feed.releases = [_release(changeAsset: (asset) => asset.remove('digest'))];
+    await stage.tap('Check now');
+    await stage.shoot('not-for-this-phone');
+    feed.problem = UpdateProblem.offline;
+    await stage.tap('Check now');
+    await stage.shoot('no-connection');
+    feed
+      ..problem = null
+      ..releases = [_release()]
+      ..gate = Completer();
+    await start('Try again');
+    await stage.shoot('looking', isStill: false);
+    feed.gate!.complete();
+    feed.gate = null;
+    await stage.rest();
+    await stage.shoot('found');
+    await stage.shootEnd('found-end');
+    await stage.scroll(-4000);
+
+    phone.canInstall = false;
+    await stage.tap('Download and install');
+    await stage.shoot('permission');
+    await stage.tap('Not now');
+    phone.canInstall = true;
+    download.gate = Completer();
+    await stage.tap('Download and install');
+    await stage.shoot('downloading');
+    download.gate!.complete();
+    download.gate = null;
+    final question = Completer<void>();
+    phone
+      ..checking = Completer()
+      ..whileInstalling = () => question.future;
+    await stage.tester.pump();
+    await stage.shoot('checking', isStill: false);
+    phone.checking!.complete();
+    phone.checking = null;
+    await stage.tester.pump();
+    await stage.shoot('installing', isStill: false);
+    question.complete();
+    phone.whileInstalling = null;
+    await stage.rest();
+    await stage.shoot('downloaded');
+
+    for (final (code, name) in [
+      ('blocked', 'blocked'),
+      ('storage', 'no-room'),
+      ('conflict', 'conflict'),
+      ('busy', 'busy'),
+      ('failed', 'unexpected'),
+      ('incompatible', 'incompatible'),
+      ('wrongFile', 'wrong-file'),
+    ]) {
+      phone.installCode = code;
+      // The file is gone after some of these.
+      final install = find.text('Install').hitTestable();
+      await stage.tap(
+        install.evaluate().isEmpty ? 'Download and install' : 'Install',
+      );
+      await stage.shoot(name);
+    }
+    await stage.tap('Skip this version');
+    await stage.shoot('skipped');
+    await stage.back();
+    await stage.go('/settings');
+    await stage.shootEnd('settings');
+
+    // The next day, with a yes and another version.
+    await settings.setUpdates(true);
+    await settings.changeUpdateMemory((_) => const UpdateMemory());
+    await open();
+    await stage.tester.pump(const Duration(seconds: 9));
+    await stage.rest();
+    await stage.shoot('new-version');
+    await stage.scroll(360);
+    await stage.shoot('new-version-scrolled');
+  }, looks: Look.all);
 
   scene('categories', (stage) async {
     final home = Household();
