@@ -104,6 +104,25 @@ class FakeHome implements DatabaseHome {
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Opens [first], and after it was erased, which takes a while, an empty one.
+class ErasingHome extends FakeHome {
+  ErasingHome(this.first);
+
+  final AppDatabase first;
+  var isErased = false;
+
+  @override
+  Future<OpenResult> open() async => isErased
+      ? DatabaseOpened(memoryDatabase(), isNew: true)
+      : DatabaseOpened(first, isNew: false);
+
+  @override
+  Future<void> eraseEverything() async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    isErased = true;
+  }
+}
+
 class FakeDevice implements DeviceAuth {
   bool biometrics = false;
   bool screenLock = true;
@@ -359,6 +378,7 @@ Future<FakeOpen> pumpApp(
   UpdateInstaller? installer,
   UpdateFeed? updateFeed,
   UpdateDownload? updateDownload,
+  DatabaseHome? home,
   Size size = const Size(1080, 2400),
 }) async {
   tester.platformDispatcher
@@ -379,8 +399,9 @@ Future<FakeOpen> pumpApp(
     ProviderScope(
       retry: (_, _) => null,
       overrides: [
-        openResultProvider.overrideWith(() => open),
-        databaseHomeProvider.overrideWith((ref) async => FakeHome()),
+        // With a home of its own, a test opens and erases like the app does.
+        if (home == null) openResultProvider.overrideWith(() => open),
+        databaseHomeProvider.overrideWith((ref) async => home ?? FakeHome()),
         keyVaultProvider.overrideWithValue(secrets),
         appLockProvider.overrideWithValue(quickLock(secrets)),
         deviceAuthProvider.overrideWithValue(device ?? FakeDevice()),

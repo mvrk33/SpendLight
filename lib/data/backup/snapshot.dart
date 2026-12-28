@@ -40,6 +40,18 @@ final class Snapshot {
       // Not what is only kept of a bill for the month in which it comes again.
       _count('fixed_items', (row) => row['occurrence'] != 0);
 
+  int get loans => _count('loans');
+
+  /// With how many people there is something in Lent and borrowed.
+  int get people => {
+    for (final row in tables['debt_moves'] ?? const <Map<String, Object?>>[])
+      if (row['deleted_at'] == null) row['person_id'],
+  }.length;
+  int get occasions => _count('occasions');
+
+  /// How much there is in all, to notice when a lot of it is gone.
+  int get size => months + entries + loans + _count('debt_moves') + occasions;
+
   // Years of entries take long enough to make a page freeze.
   Future<Uint8List> packed() => _apart(this, (it) => it.toBytes());
 

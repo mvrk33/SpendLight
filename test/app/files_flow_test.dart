@@ -9,9 +9,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/backup/sealed_box.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/stores/debt_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/models.dart';
 
 import '../data/memory_key_vault.dart';
 import '../data/sample_data.dart';
@@ -154,6 +156,53 @@ void main() {
     await settleForReal(tester, () => shows('Restore undone'));
     expect((await db.select(db.entries).get()).single.note, 'Only here');
     expect(find.text('Undo the restore'), findsNothing);
+  });
+
+  testWidgets('what is added while a backup is open can come back too', (
+    tester,
+  ) async {
+    final old = memoryDatabase();
+    await whilePumping(tester, fillSample(old));
+    final backup = await makeBackup(tester, old);
+    await tester.pumpWidget(const SizedBox());
+
+    final db = memoryDatabase();
+    final calendar = MonthCalendar(const StartDay(1));
+    await DebtStore(db).add(
+      name: 'Ravi',
+      kind: DebtMoveKind.lent,
+      amount: 100,
+      day: testToday,
+      calendar: calendar,
+    );
+    await open(tester, db);
+    await openFiles(tester);
+    files.next = (name: 'my.slbackup', bytes: backup);
+    await tapText(tester, 'Check or restore a file');
+    await tapText(tester, 'Choose a file');
+    await tester.enterText(find.byType(TextField), password);
+    await start(tester, 'Open');
+    await settleForReal(tester, () => shows('On this phone now'));
+    // Only one of the two has it, so both say how much.
+    expect(find.text('0 people in Lent and borrowed'), findsOneWidget);
+    expect(find.text('1 person in Lent and borrowed'), findsOneWidget);
+    expect(shows('loan'), isFalse);
+
+    // As from the widget, on a page above this one.
+    await LedgerStore(db).addEntry(
+      amount: 7700,
+      day: testToday,
+      calendar: calendar,
+      categoryId: 'builtin-fun',
+      note: 'Meanwhile',
+    );
+    await start(tester, 'Restore');
+    await settleForReal(tester, () => shows('Undo the restore'));
+    await reachAndTap(tester, find.text('Undo the restore'));
+    await start(tester, 'Undo the restore');
+    await settleForReal(tester, () => shows('Restore undone'));
+    expect((await db.select(db.entries).get()).single.note, 'Meanwhile');
+    expect(await DebtStore(db).all(), hasLength(1));
   });
 
   testWidgets('other files are refused politely', (tester) async {

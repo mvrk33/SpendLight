@@ -44,20 +44,21 @@ final safetyListProvider =
     );
 
 /// Replaces everything on the phone with [found]. What was there before is kept
-/// first, so that it can be undone. During the first setup there is nothing yet.
+/// first, so that it can be undone. During the first setup there is nothing yet,
+/// and [hasData] is false.
 ///
 /// Takes the container, because the page that asked may be gone before it ends.
 Future<void> restore(
   ProviderContainer container,
   Snapshot found, {
-  required Snapshot? before,
+  required bool hasData,
 }) async {
   final store = container.read(backupStoreProvider);
   final settings = container.read(settingsStoreProvider);
-  if (before != null) {
-    await (await container.read(safetyCopyProvider.future)).save(before);
-  }
-  await store.replaceWith(found);
+  final copies = hasData
+      ? await container.read(safetyCopyProvider.future)
+      : null;
+  await store.replaceWith(found, keep: copies?.save);
   await settings.markSetUp();
   container.invalidate(safetyListProvider);
 }

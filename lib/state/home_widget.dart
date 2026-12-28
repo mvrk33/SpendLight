@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/db/database_home.dart';
 import '../data/home_widget/home_widget.dart';
 import '../domain/home_widget_plan.dart';
 import '../l10n/app_localizations.dart';
@@ -53,10 +52,9 @@ final homeWidgetDaysProvider = Provider.autoDispose<List<HomeWidgetDay>?>((
 /// What may be kept for the widget. Null means that this is not known right now,
 /// such as while the app is locked, and that nothing may change.
 final homeWidgetPlanProvider = Provider.autoDispose<HomeWidgetPlan?>((ref) {
-  if (ref.watch(openResultProvider).value is! DatabaseOpened) return null;
-  final needsSetup = ref.watch(needsSetupProvider).value;
-  if (needsSetup == null) return null;
-  if (needsSetup) return const NothingForHome();
+  final mayTell = ref.watch(mayTellPhoneProvider);
+  if (mayTell == null) return null;
+  if (!mayTell) return const NothingForHome();
   final isUsed = ref.watch(homeWidgetStatusProvider).value?.isUsed;
   final isWanted = ref.watch(homeAmountsProvider).value;
   final isHidden = ref.watch(hideAmountsProvider).value;

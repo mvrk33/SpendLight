@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/db/database_home.dart';
 import '../data/reminders/reminder_scheduler.dart';
 import '../data/stores/ledger_store.dart';
 import '../domain/calendar.dart';
@@ -37,10 +36,9 @@ final reminderInputProvider = StreamProvider.autoDispose<ReminderInput>((ref) {
 final reminderPlanProvider = Provider.autoDispose<List<PlannedReminder>?>((
   ref,
 ) {
-  if (ref.watch(openResultProvider).value is! DatabaseOpened) return null;
-  final needsSetup = ref.watch(needsSetupProvider).value;
-  if (needsSetup == null) return null;
-  if (needsSetup) return const [];
+  final mayTell = ref.watch(mayTellPhoneProvider);
+  if (mayTell == null) return null;
+  if (!mayTell) return const [];
   final settings = ref.watch(reminderSettingsProvider);
   if (!settings.hasValue) return null;
   if (!(settings.value?.isOn ?? false)) return const [];

@@ -8,11 +8,13 @@ import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/reminder_plan.dart';
 import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
 import 'package:spendlight/features/month/month_screen.dart';
 import 'package:spendlight/features/setup/setup_screen.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
+import 'package:spendlight/state/language.dart';
 import 'package:spendlight/state/providers.dart';
 import 'package:spendlight/ui/keypad.dart';
 
@@ -21,6 +23,28 @@ import 'pump_app.dart';
 
 final calendar = MonthCalendar(const StartDay(1));
 final april = calendar.containing(testToday);
+
+/// Tells the app at once when it has changed, as Android does.
+class ReportedLanguage extends FakeLanguage {
+  ReportedLanguage(super.chosen);
+
+  void Function()? onWrite;
+
+  @override
+  Future<void> write(String? language) async {
+    await super.write(language);
+    onWrite?.call();
+  }
+}
+
+/// Takes its time to clean up, as a phone may.
+class SlowFiles extends FakeFiles {
+  @override
+  Future<void> clean() async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    await super.clean();
+  }
+}
 
 void main() {
   late AppDatabase db;
@@ -284,6 +308,62 @@ void main() {
     expect(find.byType(SetupScreen), findsOneWidget);
     expect(phone.replaced, before);
     expect(phone.notes, isNull);
+  });
+
+  testWidgets('nor while it is erased, when the language goes with it', (
+    tester,
+  ) async {
+    phone.isUsed = true;
+    await salary();
+    await store.addFixed(
+      period: april,
+      calendar: calendar,
+      name: 'Private landlord',
+      planned: 2000000,
+      categoryId: 'builtin-home',
+      dueDay: 20,
+    );
+    await settings.setHomeAmounts(true);
+    await settings.setReminders(
+      const ReminderSettings(isOn: true, detail: ReminderDetail.amounts),
+    );
+    final reminders = FakeReminders();
+    final language = ReportedLanguage('hi');
+    await pumpApp(
+      tester,
+      DatabaseOpened(db, isNew: false),
+      home: ErasingHome(db),
+      files: SlowFiles(),
+      homeWidget: phone,
+      reminders: reminders,
+      language: language,
+    );
+    expect(phone.notes, isNotNull);
+    expect(reminders.notes, isNotNull);
+    final told = (phone.replaced, reminders.replaced);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MonthScreen)),
+    );
+    // Android says at once that the language has changed.
+    language.onWrite = () => container
+      ..invalidate(phoneLocalesProvider)
+      ..invalidate(chosenLanguageProvider);
+
+    final erasing = container
+        .read(openResultProvider.notifier)
+        .eraseEverything();
+    await tester.pump();
+    expect((phone.notes, reminders.notes), (null, null));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect((phone.notes, reminders.notes), (null, null));
+    }
+    await erasing;
+    await tester.pumpAndSettle();
+    expect(language.chosen, null);
+    expect(find.byType(SetupScreen), findsOneWidget);
+    expect((phone.replaced, reminders.replaced), told);
+    expect((phone.notes, reminders.notes), (null, null));
   });
 
   testWidgets('a month without a salary has no amount to show', (tester) async {
