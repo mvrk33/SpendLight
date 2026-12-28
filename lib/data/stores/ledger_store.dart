@@ -11,6 +11,7 @@ import '../../domain/month_range.dart';
 import '../../domain/month_rules.dart';
 import '../../domain/note_key.dart';
 import '../../domain/note_memory.dart';
+import '../../domain/occasions.dart';
 import '../../domain/reminder_plan.dart';
 import '../../domain/spending_history.dart';
 import '../../domain/what_it_leaves.dart';
@@ -18,6 +19,7 @@ import '../db/app_database.dart';
 import '../db/reloading.dart';
 import '../db/tables.dart' show nowMillis;
 import 'goal_store.dart';
+import 'occasion_store.dart';
 import 'settings_store.dart';
 
 /// Everything saved for one month.
@@ -1803,6 +1805,7 @@ class LedgerStore {
     String? goalId,
     int fromGoal = 0,
     String? toGoal,
+    OccasionPlace? occasion,
   }) => _db.transaction(() async {
     final period = calendar.containing(day);
     await _ensureMonth(period);
@@ -1823,6 +1826,7 @@ class LedgerStore {
             fromGoal: Value(fromGoal),
           ),
         );
+    if (occasion != null) await OccasionStore(_db).place([id], occasion);
     if (fromGoal > 0) await GoalStore(_db).expectEnoughIn({goalId});
     if (toGoal != null) {
       await GoalStore(_db).addMove(
@@ -1862,6 +1866,7 @@ class LedgerStore {
 
   /// Changes an entry. Money that came back for it keeps the same category.
   /// Refuses an amount smaller than what already came back.
+  /// Without [occasion] it stays with the one it has.
   Future<void> updateEntry(
     String id, {
     required int amount,
@@ -1871,6 +1876,7 @@ class LedgerStore {
     required String note,
     String? goalId,
     int fromGoal = 0,
+    OccasionPlace? occasion,
   }) => _db.transaction(() async {
     if (amount < await cameBackFor(id)) {
       throw const MoreCameBackException();
@@ -1889,6 +1895,7 @@ class LedgerStore {
         fromGoal: Value(fromGoal),
       ),
     );
+    if (occasion != null) await OccasionStore(_db).place([id], occasion);
     await _shareMoneyBack(id);
     if (fromGoal > 0) await GoalStore(_db).expectEnoughIn({goalId});
     if (await moveOfIncome(id) case final move?) {

@@ -1,0 +1,298 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/stores/occasion_store.dart';
+import '../../domain/calendar.dart';
+import '../../domain/models.dart';
+import '../../domain/occasions.dart';
+import '../../l10n/app_localizations.dart';
+import '../../state/occasions.dart';
+import '../../state/providers.dart';
+import '../../ui/amount_field.dart';
+import '../../ui/balanced_text.dart';
+import '../../ui/buttons.dart';
+import '../../ui/day_field.dart';
+import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
+import '../../ui/occasion_look.dart';
+import '../../ui/palette.dart';
+import '../../ui/sheet.dart';
+import '../../ui/text_styles.dart';
+import 'occasion_texts.dart';
+
+/// Makes an occasion, or changes one. What it costs is added on its own page,
+/// apart from a first list of names.
+class OccasionSheet extends ConsumerStatefulWidget {
+  const OccasionSheet({this.occasionId, this.likeId, super.key});
+
+  final String? occasionId;
+
+  /// The one that a new one begins as a copy of, such as that of last year.
+  final String? likeId;
+
+  @override
+  ConsumerState<OccasionSheet> createState() => _OccasionSheetState();
+}
+
+class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
+  static const _longestName = 40;
+
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _budget = TextEditingController();
+  late final Day _today = ref.read(todayProvider);
+
+  /// Null until it is chosen. Nobody plans a wedding for today.
+  Day? _start;
+  Day? _end;
+  OccasionView? _view;
+  OccasionView? _like;
+  Starter? _starter;
+
+  /// Costs of [_starter] that are not wanted.
+  final _leftOut = <StarterCost>{};
+  var _isReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final id = widget.occasionId ?? widget.likeId;
+    if (id != null) {
+      final view = await ref.read(occasionStoreProvider).one(id);
+      if (!mounted) return;
+      if (view == null) return closeSheet(context);
+      final row = view.row;
+      if (row.budget case final budget?) {
+        _budget.text = ref.read(moneyFormatProvider).plain(budget);
+      }
+      if (widget.occasionId != null) {
+        _view = view;
+        _name.text = row.name;
+        _start = row.startDay;
+        _end = row.endDay ?? row.startDay;
+      } else {
+        _like = view;
+        final next = nextOccasion(
+          name: row.name,
+          start: row.startDay,
+          end: row.endDay,
+          today: _today,
+        );
+        _name.text = next.name;
+        _start = next.start;
+        _end = next.end ?? next.start;
+      }
+    }
+    setState(() => _isReady = true);
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _budget.dispose();
+    super.dispose();
+  }
+
+  void _choose(Starter starter) {
+    final texts = Texts.of(context);
+    final before = _starter;
+    final name = _name.text.trim();
+    setState(() {
+      // A name that was typed stays.
+      if (name.isEmpty ||
+          before != null && name == starterName(texts, before)) {
+        _name.text = starter == Starter.other
+            ? ''
+            : starterName(texts, starter);
+      }
+      _starter = starter;
+      _leftOut.clear();
+    });
+  }
+
+  /// The one that was made, to be opened next.
+  String? _added;
+
+  Future<void> _save() async {
+    final texts = Texts.of(context);
+    final format = ref.read(moneyFormatProvider);
+    final store = ref.read(occasionStoreProvider);
+    final name = _name.text.trim();
+    final start = _start!;
+    final budget = _budget.text.trim().isEmpty
+        ? null
+        : format.parse(_budget.text);
+    if (budget != null) {
+      await ref.read(settingsStoreProvider).setCurrency(format.currency);
+    }
+    if (_view case final view?) {
+      return store.update(
+        view.id,
+        name: name,
+        kind: view.row.kind,
+        start: start,
+        end: _end,
+        budget: budget,
+      );
+    }
+    _added = await store.add(
+      name: name,
+      kind: _like?.row.kind ?? _starter?.kind ?? OccasionKind.other,
+      start: start,
+      end: _end,
+      budget: budget,
+      like: _like?.id,
+      costs: [
+        for (final cost in _starter?.costs ?? const <StarterCost>[])
+          if (!_leftOut.contains(cost))
+            (
+              name: starterCostName(texts, cost),
+              categoryId: cost.categoryId,
+              planned: 0,
+            ),
+      ],
+    );
+  }
+
+  Future<void> _press() async {
+    if (!isComplete(_form)) return;
+    final router = GoRouter.of(context);
+    await saveOnce(_save);
+    if (_added case final id?) router.push('/occasions/item/$id').ignore();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_isReady) return const SizedBox(height: 200);
+    final texts = Texts.of(context);
+    final styles = TextStyles.of(context);
+    final palette = Palette.of(context);
+    final format = ref.watch(moneyFormatProvider);
+    final runSpacing = hasLargeText(context) ? 8.0 : 0.0;
+    final costs = _starter?.costs ?? const <StarterCost>[];
+    final isNew = _view == null && _like == null;
+
+    Widget title(String text) => Padding(
+      padding: const EdgeInsets.only(top: 4, left: 2, right: 2),
+      child: Semantics(header: true, child: Text(text, style: styles.section)),
+    );
+    Widget note(String text) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Balanced(child: Text(text, style: styles.rowDetail)),
+    );
+
+    return Form(
+      key: _form,
+      child: SheetBody(
+        title: _view == null
+            ? _like == null
+                  ? texts.occasionAdd
+                  : texts.occasionNext
+            : texts.occasionEdit,
+        problem: saveError,
+        button: MainButton(texts.save, onPressed: isSaving ? null : _press),
+        children: [
+          if (isNew) ...[
+            title(texts.occasionWhat),
+            Wrap(
+              spacing: 8,
+              runSpacing: runSpacing,
+              children: [
+                for (final starter in Starter.values)
+                  ChoiceChip(
+                    avatar: LineIcon(
+                      occasionIcon(starter.kind),
+                      size: 20,
+                      color: starter == _starter
+                          ? palette.onChosen
+                          : palette.link,
+                    ),
+                    label: Text(starterName(texts, starter)),
+                    selected: starter == _starter,
+                    showCheckmark: false,
+                    onSelected: (_) => _choose(starter),
+                  ),
+              ],
+            ),
+          ],
+          TextFormField(
+            controller: _name,
+            maxLength: _longestName,
+            // Keyboards learn from what is typed.
+            enableIMEPersonalizedLearning: false,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(labelText: texts.name, counterText: ''),
+            validator: (text) =>
+                (text ?? '').trim().isEmpty ? texts.nameMissing : null,
+          ),
+          FormField<Day>(
+            validator: (_) =>
+                _start == null ? texts.occasionStartMissing : null,
+            builder: (field) => DayField(
+              label: texts.occasionStart,
+              day: _start,
+              from: _today,
+              first: Day(_today.year - 10, 1, 1),
+              last: Day(_today.year + 10, 12, 31),
+              problem: _start == null ? field.errorText : null,
+              onChanged: (day) => setState(() {
+                // It keeps its length.
+                _end = switch ((_start, _end)) {
+                  (final start?, final end?) => day.addDays(
+                    end.daysSince(start),
+                  ),
+                  _ => day,
+                };
+                _start = day;
+              }),
+            ),
+          ),
+          if (_start case final start?)
+            DayField(
+              label: texts.occasionEnd,
+              day: _end,
+              first: start,
+              last: Day(_today.year + 11, 12, 31),
+              onChanged: (day) => setState(() => _end = day),
+            ),
+          if (_like?.row.kind == OccasionKind.festival)
+            note(texts.occasionDateMoves),
+          AmountField(
+            controller: _budget,
+            format: format,
+            label: texts.occasionBudget,
+            isOptional: true,
+            allowZero: false,
+          ),
+          if (costs.isNotEmpty) ...[
+            title(texts.occasionCostsPick),
+            note(texts.occasionCostsPickHint),
+            Wrap(
+              spacing: 8,
+              runSpacing: runSpacing,
+              children: [
+                for (final cost in costs)
+                  FilterChip(
+                    label: Text(starterCostName(texts, cost)),
+                    selected: !_leftOut.contains(cost),
+                    onSelected: (isWanted) => setState(
+                      () =>
+                          isWanted ? _leftOut.remove(cost) : _leftOut.add(cost),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          if (_like case final like? when like.costs.isNotEmpty)
+            note(texts.occasionCostsCopied(like.costs.length)),
+          note(texts.occasionOnlyGroups),
+        ],
+      ),
+    );
+  }
+}

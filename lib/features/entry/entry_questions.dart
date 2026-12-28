@@ -3,6 +3,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/stores/occasion_store.dart';
+import '../../domain/occasions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/balanced_text.dart';
@@ -14,6 +16,7 @@ import '../../ui/list_row.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
 import '../../ui/money_tint.dart';
+import '../../ui/occasion_look.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
@@ -143,6 +146,68 @@ Future<Payer?> askPayer(
                   available: goal.available,
                 ),
             ],
+          ),
+        ],
+      );
+    },
+  ),
+);
+
+/// Asks what an expense is for: an occasion as a whole, one of its costs, or
+/// none. A cost that is settled is left out unless it is [chosen].
+Future<OccasionPlace?> askOccasion(
+  BuildContext context, {
+  required List<OccasionView> choices,
+  required OccasionPlace chosen,
+}) => _ask(
+  context,
+  Builder(
+    builder: (context) {
+      final texts = Texts.of(context);
+      Widget row(OccasionPlace place, String name, {AppIcon? icon}) =>
+          Semantics(
+            inMutuallyExclusiveGroup: true,
+            selected: place == chosen,
+            child: ListRow(
+              // The costs of an occasion stand below its name.
+              leading: icon == null
+                  ? const SizedBox(width: 38)
+                  : IconTile(icon),
+              title: name,
+              trailing: SizedBox(
+                width: 22,
+                child: place == chosen
+                    ? LineIcon(
+                        AppIcon.check,
+                        size: 22,
+                        stroke: 2.4,
+                        color: Palette.of(context).link,
+                      )
+                    : null,
+              ),
+              onTap: () => Navigator.pop(context, place),
+            ),
+          );
+      return SheetBody(
+        title: texts.occasionAsk,
+        children: [
+          for (final view in choices)
+            GroupedList(
+              margin: EdgeInsets.zero,
+              children: [
+                row(
+                  (id: view.id, costId: null),
+                  view.name,
+                  icon: occasionIcon(view.row.kind),
+                ),
+                for (final cost in view.costs)
+                  if (!cost.sum.isSettled || cost.id == chosen.costId)
+                    row((id: view.id, costId: cost.id), cost.name),
+              ],
+            ),
+          GroupedList(
+            margin: EdgeInsets.zero,
+            children: [row(nowhere, texts.occasionNotFor, icon: AppIcon.close)],
           ),
         ],
       );

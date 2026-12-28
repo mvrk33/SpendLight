@@ -1252,6 +1252,441 @@
       }
     }
   },
+  "occasionsTitle": "Festivals and events",
+  "occasionAdd": "Add event",
+  "occasionEdit": "Edit event",
+  "occasionsEmpty": "Plan a festival or a wedding",
+  "occasionsEmptyBody": "One budget with its own list of costs.",
+  "occasionsFinished": "{count, plural, =1{1 finished event} other{{count} finished events}}",
+  "@occasionsFinished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "occasionGone": "This event is no longer here.",
+  "occasionDiwali": "Diwali",
+  "occasionEid": "Eid",
+  "occasionChristmas": "Christmas",
+  "occasionDurgaPuja": "Durga Puja",
+  "occasionOnam": "Onam",
+  "occasionPongal": "Pongal",
+  "occasionWedding": "Wedding",
+  "occasionHousewarming": "Housewarming",
+  "occasionBirthday": "Birthday",
+  "occasionTrip": "Trip",
+  "occasionOther": "Something else",
+  "occasionWhat": "What is it?",
+  "occasionBudget": "Budget, if you have one",
+  "occasionStart": "First day",
+  "occasionStartMissing": "Choose the day it begins.",
+  "occasionEnd": "Last day",
+  "occasionCostsPick": "Costs to begin with",
+  "occasionCostsPickHint": "Tap one to leave it out. You can add your own later, and amounts too.",
+  "occasionCostsCopied": "{count, plural, =1{1 cost comes along, as you planned it last time.} other{{count} costs come along, as you planned them last time.}} You see beside each one what you really paid.",
+  "@occasionCostsCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "occasionDateMoves": "Many festivals fall on another day each year, so check the date.",
+  "occasionOnlyGroups": "This only groups what you spend. It never changes what is left this month.",
+  "costClothes": "Clothes",
+  "costSweets": "Sweets and snacks",
+  "costGifts": "Gifts",
+  "costLights": "Lights and decorations",
+  "costDecorations": "Decorations",
+  "costFlowers": "Flowers",
+  "costPujaItems": "Puja items",
+  "costCrackers": "Crackers",
+  "costCleaning": "Cleaning and painting",
+  "costHelpers": "Gifts for house help",
+  "costTravel": "Travel",
+  "costFeast": "Festive meal",
+  "costEidi": "Eidi",
+  "costCharity": "Charity",
+  "costTree": "Tree and decorations",
+  "costCake": "Cake",
+  "costPandal": "Puja contribution",
+  "costEatingOut": "Eating out",
+  "costPotAndRice": "Pot, rice and sugarcane",
+  "costHall": "Hall",
+  "costCatering": "Food and catering",
+  "costJewellery": "Jewellery",
+  "costPhotos": "Photos and video",
+  "costInvitations": "Invitations",
+  "costPriest": "Priest and ceremony",
+  "costMusic": "Music",
+  "costMakeUp": "Make-up and mehndi",
+  "costGuestStay": "Rooms and travel for guests",
+  "costReturnGifts": "Return gifts",
+  "costFurniture": "Things for the new home",
+  "costTickets": "Tickets",
+  "costStay": "Hotel or stay",
+  "costLocalTravel": "Getting around",
+  "costSights": "Things to do",
+  "costSouvenirs": "Shopping and souvenirs",
+  "occasionDaysToGo": "{count, plural, =1{Tomorrow} other{{count} days to go}}",
+  "@occasionDaysToGo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "occasionDayOf": "Day {day} of {count}",
+  "@occasionDayOf": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "occasionDaysAgo": "{count, plural, =1{Ended yesterday} other{Ended {count} days ago}}",
+  "@occasionDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "occasionSpent": "Spent so far",
+  "occasionSpentAll": "Spent in all",
+  "occasionOfBudget": "of {amount} budget",
+  "@occasionOfBudget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionOfPlanned": "of {amount} planned",
+  "@occasionOfPlanned": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionSpentOf": "{amount} spent of {total}",
+  "@occasionSpentOf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionSpentOnly": "{amount} spent",
+  "@occasionSpentOnly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionWillSpare": "If the rest costs what you planned, {amount} of the budget will be free.",
+  "@occasionWillSpare": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionWillFit": "If the rest costs what you planned, it fits the budget exactly.",
+  "occasionWillOver": "If the rest costs what you planned, it will be {amount} over the budget.",
+  "@occasionWillOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionSpare": "{amount} of the budget is still free",
+  "@occasionSpare": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionIsOver": "{amount} over the budget",
+  "@occasionIsOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionUnder": "{amount} under the budget",
+  "@occasionUnder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionExact": "Exactly the budget",
+  "occasionPlanned": "Planned in all",
+  "occasionStillOpen": "Still open",
+  "occasionElsewhere": "Other expenses",
+  "occasionElsewhereHint": "Not for one of the costs above",
+  "occasionCosts": "Costs",
+  "occasionCostAdd": "Add cost",
+  "occasionCostNew": "New cost",
+  "occasionCostEdit": "Edit cost",
+  "occasionCostsNone": "List what you will need, such as clothes or food. Amounts can wait.",
+  "occasionCostSettle": "{name}: nothing more to pay",
+  "@occasionCostSettle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionCostSpend": "Add an expense for {name}",
+  "@occasionCostSpend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionCostPlan": "Planned",
+  "occasionCostNoAmount": "No amount yet",
+  "occasionCostOpen": "{amount} still open",
+  "@occasionCostOpen": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionCostOver": "{amount} more than planned",
+  "@occasionCostOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionCostUnder": "{amount} less than planned",
+  "@occasionCostUnder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionCostExact": "As planned",
+  "occasionCostPaid": "Paid",
+  "occasionCostNothing": "Nothing paid",
+  "occasionCostLast": "{amount} last time",
+  "@occasionCostLast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionCostLastPaid": "Last time you paid {amount} for it.",
+  "@occasionCostLastPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionCostUseLast": "Plan the same",
+  "occasionCostSoFar": "Paid so far: {amount}",
+  "@occasionCostSoFar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionCostSettled": "{name}: settled",
+  "@occasionCostSettled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionCostReopened": "{name}: open again",
+  "@occasionCostReopened": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionCostDeleted": "{name} removed. What you paid for it still counts here.",
+  "@occasionCostDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionCostRemoved": "{name} removed",
+  "@occasionCostRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionExpenses": "Expenses",
+  "occasionExpensesNone": "No expenses yet",
+  "occasionExpensesNoneBody": "What you add from here is found again below its cost.",
+  "occasionPick": "Choose earlier ones",
+  "occasionPickTitle": "Choose expenses",
+  "occasionPickFor": "What were they for?",
+  "occasionPickHint": "You can search for notes, categories and amounts.",
+  "occasionPickNone": "Every expense belongs to an event already, or there is none yet.",
+  "occasionPickAdd": "{count, plural, =0{Choose expenses} =1{Add 1 expense} other{Add {count} expenses}}",
+  "@occasionPickAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "occasionPicked": "{count, plural, =1{1 expense added} other{{count} expenses added}} to {name}",
+  "@occasionPicked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionWhole": "The event as a whole",
+  "occasionSaving": "Saving up",
+  "occasionSave": "Save up for it",
+  "occasionSaveBody": "A goal gets a little each month and can pay for these expenses.",
+  "occasionGoalNew": "Make a new goal",
+  "occasionGoalNone": "No goal",
+  "occasionGoalChange": "Choose another goal",
+  "occasionGoalSet": "{goal} now saves for {name}",
+  "@occasionGoalSet": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionGoalUnset": "No goal saves for {name} any more",
+  "@occasionGoalUnset": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionGoalLeft": "{amount} is still in the goal {name}. You decide on its page what happens with it.",
+  "@occasionGoalLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionFinish": "Finish this event",
+  "occasionFinishShort": "Finish",
+  "occasionFinishTitle": "Finish {name}",
+  "@occasionFinishTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionFinishBody": "It stays here to look at, and helps you plan the next one.",
+  "occasionFinishOpen": "{count, plural, =1{1 cost is not settled yet.} other{{count} costs are not settled yet.}}",
+  "@occasionFinishOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "occasionMost": "Most of it went to",
+  "occasionDone": "{name}: finished",
+  "@occasionDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionReopen": "Open again",
+  "occasionReopened": "{name}: open again",
+  "@occasionReopened": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionNext": "Plan the next one",
+  "occasionDelete": "Remove this event",
+  "occasionDeleted": "{name} removed. Its expenses are still there.",
+  "@occasionDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionForOne": "For {name}?",
+  "@occasionForOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionForAny": "For an event?",
+  "occasionFor": "For {name}",
+  "@occasionFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionForCost": "For {name}: {cost}",
+  "@occasionForCost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionAsk": "What is it for?",
+  "occasionNotFor": "Not for an event",
   "goalCover": "Cover this from a goal",
   "goalTarget": "How much do you need?",
   "goalOpening": "Already saved, if any",

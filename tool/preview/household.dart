@@ -4,6 +4,7 @@ library;
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/occasion_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/copy_plan.dart';
 import 'package:spendlight/domain/models.dart';
@@ -17,6 +18,7 @@ class Household {
   final AppDatabase db;
   late final ledger = LedgerStore(db);
   late final goals = GoalStore(db);
+  late final occasions = OccasionStore(db);
   final calendar = MonthCalendar(const StartDay(1));
   late final april = calendar.containing(testToday);
 
@@ -221,5 +223,67 @@ class Household {
       'want': 1800000,
       'builtin-groceries': 400000,
     }, period: april);
+  }
+
+  /// A festival in a week, half of it paid, with the one before it.
+  Future<String> planDiwali() async {
+    Future<String> plan(
+      String name,
+      Day start,
+      List<(String name, String category, int planned, int paid)> costs,
+    ) async {
+      final id = await occasions.add(
+        name: name,
+        kind: OccasionKind.festival,
+        start: start,
+        end: start.addDays(2),
+        budget: 2500000,
+        costs: [
+          for (final (name, category, planned, _) in costs)
+            (name: name, categoryId: 'builtin-$category', planned: planned),
+        ],
+      );
+      final places = (await occasions.one(id))!.costs;
+      for (final (index, (name, category, _, paid)) in costs.indexed) {
+        if (paid == 0) continue;
+        final expense = await spend(
+          paid,
+          start.addDays(-9 - index),
+          category,
+          note: name,
+        );
+        await occasions.place([expense], (id: id, costId: places[index].id));
+      }
+      return id;
+    }
+
+    final before = await plan('Diwali 2026', Day(2026, 4, 28), [
+      ('Clothes', 'shopping', 700000, 745000),
+      ('Sweets and snacks', 'groceries', 300000, 280000),
+      ('Gifts', 'gifts', 400000, 510000),
+      ('Travel', 'transport', 600000, 625000),
+    ]);
+    await occasions.setDone(before, isDone: true);
+    final now = await plan('Diwali 2027', Day(2027, 4, 19), [
+      ('Clothes', 'shopping', 800000, 540000),
+      ('Sweets and snacks', 'groceries', 300000, 345000),
+      ('Gifts', 'gifts', 500000, 0),
+      ('Lights and decorations', 'home', 200000, 164000),
+      ('Puja items', 'family', 0, 0),
+      ('Travel', 'transport', 600000, 0),
+    ]);
+    final lights = (await occasions.one(now))!.costs[3];
+    await occasions.setSettled(lights.id, isSettled: true);
+    await occasions.addGoal(now, () async {
+      final id = await goals.add(
+        name: 'Diwali',
+        type: GoalType.want,
+        target: 2500000,
+        opening: 1800000,
+        date: Day(2027, 4, 19),
+      );
+      return goalIds['Diwali'] = id;
+    });
+    return now;
   }
 }

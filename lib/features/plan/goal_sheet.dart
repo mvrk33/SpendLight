@@ -5,19 +5,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/goal_store.dart';
 import '../../data/stores/history_store.dart';
+import '../../data/stores/occasion_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/goal_plan.dart';
 import '../../domain/models.dart';
 import '../../domain/yearly_costs.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
+import '../../state/occasions.dart';
 import '../../state/providers.dart';
 import '../../state/suggestions.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
 import '../../ui/choice_field.dart';
 import '../../ui/dates.dart';
-import '../../ui/day_choice.dart';
+import '../../ui/day_field.dart';
 import '../../ui/goal_art.dart';
 import '../../ui/goal_look.dart';
 import '../../ui/goal_picture.dart';
@@ -34,13 +36,17 @@ enum _Pace { date, monthly, later }
 
 /// Makes a goal, or changes one.
 class GoalSheet extends ConsumerStatefulWidget {
-  const GoalSheet({this.goalId, this.costId, super.key});
+  const GoalSheet({this.goalId, this.costId, this.occasionId, super.key});
 
   final String? goalId;
 
   /// The payment a new goal is filled in from. It counts as answered once the
   /// goal is saved, and not when the sheet is closed.
   final String? costId;
+
+  /// The festival or wedding that a new goal is filled in from. The goal saves
+  /// for it from then on.
+  final String? occasionId;
 
   @override
   ConsumerState<GoalSheet> createState() => _GoalSheetState();
@@ -56,6 +62,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
   late final Period _period = ref.read(currentPeriodProvider);
   GoalView? _view;
   YearlyCost? _cost;
+  OccasionView? _occasion;
   var _type = GoalType.trip;
   var _pace = _Pace.date;
   late Day _date = Day.clamped(_today.year, _today.month + 6, _today.day);
@@ -106,6 +113,23 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
         _date = cost.next(_today);
         _isDateChosen = false;
       }
+    } else if (widget.occasionId case final id?) {
+      final occasion = _occasion = await ref
+          .read(occasionStoreProvider)
+          .one(id);
+      if (!mounted) return;
+      if (occasion == null) return closeSheet(context);
+      _type = switch (occasion.row.kind) {
+        OccasionKind.trip => GoalType.trip,
+        OccasionKind.party => GoalType.gift,
+        _ => GoalType.want,
+      };
+      _name.text = occasion.name.characters.take(_longestName).string;
+      final target = occasion.sum.budget ?? occasion.sum.planned;
+      if (target > 0) {
+        _target.text = ref.read(moneyFormatProvider).plain(target);
+      }
+      if (occasion.row.startDay > _today) _date = occasion.row.startDay;
     }
     setState(() => _isReady = true);
   }
@@ -146,7 +170,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
         repeatMonths: repeat,
       );
     } else {
-      await store.add(
+      Future<String> add() => store.add(
         name: name,
         type: _type,
         target: target,
@@ -157,6 +181,11 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
         // The 31st stays the 31st, also when it comes first in a short month.
         dueDay: _isDateChosen ? null : _cost?.paidOn.day,
       );
+      if (_occasion case final occasion?) {
+        await ref.read(occasionStoreProvider).addGoal(occasion.id, add);
+      } else {
+        await add();
+      }
       if (_cost case final cost?) {
         try {
           await ref.read(suggestionActionsProvider).settleYearly(cost);
@@ -342,7 +371,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
             onChanged: (pace) => setState(() => _pace = pace),
           ),
           if (_pace == _Pace.date)
-            _DateField(
+            DayField(
               label: texts.goalDate,
               day: _date,
               first: Day(_today.year - 1, 1, 1),
@@ -400,47 +429,4 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
       ),
     );
   }
-}
-
-/// A day that looks like the other fields and opens the calendar.
-class _DateField extends StatelessWidget {
-  const _DateField({
-    required this.label,
-    required this.day,
-    required this.first,
-    required this.last,
-    required this.onChanged,
-  });
-
-  final String label;
-  final Day day;
-  final Day first;
-  final Day last;
-  final ValueChanged<Day> onChanged;
-
-  Future<void> _choose(BuildContext context) async {
-    final picked = await pickDay(context, from: day, first: first, last: last);
-    if (picked != null && context.mounted) onChanged(picked);
-  }
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Semantics(
-      button: true,
-      child: InkWell(
-        onTap: () => _choose(context),
-        borderRadius: const BorderRadius.all(Radius.circular(Radii.field)),
-        child: InputDecorator(
-          decoration: InputDecoration(
-            labelText: label,
-            suffixIcon: const LineIcon(AppIcon.calendar, size: 22),
-          ),
-          child: Text(
-            fullDate(context, day),
-            style: TextStyles.of(context).body,
-          ),
-        ),
-      ),
-    ),
-  );
 }

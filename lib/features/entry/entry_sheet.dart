@@ -9,15 +9,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db/app_database.dart';
 import '../../data/stores/goal_store.dart';
 import '../../data/stores/ledger_store.dart';
+import '../../data/stores/occasion_store.dart';
 import '../../data/stores/settings_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/layout_prefs.dart';
 import '../../domain/money.dart';
+import '../../domain/occasions.dart';
 import '../../domain/suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/entry_hints.dart';
 import '../../state/goals.dart';
 import '../../state/layout.dart';
+import '../../state/occasions.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../state/search.dart';
@@ -43,19 +46,28 @@ import 'entry_layout.dart';
 import 'entry_questions.dart';
 import 'hint_row.dart';
 import 'note_field.dart';
+import 'occasion_choice.dart';
 
 enum _Field { date, note, goal }
 
 /// Type an amount, tap a category, done. An existing expense is saved with a
 /// button instead, so that looking at it cannot change it.
 class EntrySheet extends ConsumerStatefulWidget {
-  const EntrySheet({this.entryId, this.likeId, super.key});
+  const EntrySheet({
+    this.entryId,
+    this.likeId,
+    this.occasion = nowhere,
+    super.key,
+  });
 
   /// The expense to change.
   final String? entryId;
 
   /// The expense to add once more, today. Nothing is saved before Save.
   final String? likeId;
+
+  /// The festival or wedding, and its cost, that a new expense is for.
+  final OccasionPlace occasion;
 
   @override
   ConsumerState<EntrySheet> createState() => _EntrySheetState();
@@ -95,6 +107,35 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
 
   /// While a tap is being dealt with, which can take a question or two.
   var _isBusy = false;
+
+  late OccasionPlace _occasion = widget.occasion;
+
+  /// The goal that was chosen because it saves for [_occasion].
+  String? _goalOfOccasion;
+
+  static OccasionPlace _placeOf(EntryRow entry) =>
+      (id: entry.occasionId, costId: entry.occasionItemId);
+
+  /// Changes what it is for. The goal that saves for that pays, unless somebody
+  /// chose otherwise.
+  Future<void> _setOccasion(OccasionPlace place, OccasionView? view) async {
+    _change(() {
+      _occasion = place;
+      if (_goalOfOccasion != null && _goalId == _goalOfOccasion) _goalId = null;
+      _goalOfOccasion = null;
+    });
+    final id = view?.goalId;
+    if (id == null || _entry != null || _goalId != null) return;
+    final goal = await ref
+        .read(goalStoreProvider)
+        .one(id, ref.read(currentPeriodProvider));
+    if (!mounted || _occasion != place || _goalId != null) return;
+    if (goal == null || goal.balance <= 0) return;
+    _change(() {
+      _goalId = _goalOfOccasion = id;
+      _isGoalNew = true;
+    });
+  }
 
   /// How high the keyboard of the phone was last.
   var _keyboard = 0.0;
@@ -221,6 +262,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       'note': _note.text,
       'goal': _goalId,
       'category': _categoryId,
+      'occasion': _occasion.id,
+      'cost': _occasion.costId,
     }).ignore();
   }
 
@@ -259,6 +302,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       _note.text = entry.note;
       _goalId = entry.goalId;
       _goalUsed = max(entry.fromGoal - _cameBack, 0);
+      _occasion = _placeOf(entry);
     } else if (widget.likeId case final id?) {
       final like = await ref.read(activityStoreProvider).toAddAgain(id);
       if (!mounted) return;
@@ -279,6 +323,22 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         _note.text = draft['note']! as String;
         _goalId = draft['goal'] as String?;
         _categoryId = draft['category'] as String?;
+        if (draft['occasion'] case final String id) {
+          _occasion = (id: id, costId: draft['cost'] as String?);
+        }
+      }
+      if (_occasion.id case final id?) {
+        final view = await ref.read(occasionStoreProvider).one(id);
+        if (!mounted) return;
+        // Gone meanwhile.
+        if (view == null) _occasion = nowhere;
+        _categoryId ??= view?.costs
+            .where((c) => c.id == _occasion.costId)
+            .firstOrNull
+            ?.row
+            .categoryId;
+        await _setOccasion(_occasion, view);
+        if (!mounted) return;
       }
     }
     _change(() => _ready = true);
@@ -460,6 +520,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       recordedAt: recordedAt,
       goalId: _goalId,
       fromGoal: _fromGoal(amount),
+      occasion: _occasion.id == null ? null : _occasion,
     );
     HapticFeedback.lightImpact();
     if (!mounted) return;
@@ -524,6 +585,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
           note: _note.text.trim(),
           goalId: _goalId,
           fromGoal: _fromGoal(amount),
+          occasion: _occasion == _placeOf(entry) ? null : _occasion,
         );
     final MoreToMove? more;
     try {
@@ -734,13 +796,21 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
                   ? null
                   : NoteField(controller: _note, focus: _noteFocus),
             ),
-          if (goal != null)
+          // On a small phone the lamp and the flag say it, when it pays by itself.
+          if (goal != null && !(isCompact && goal.id == _goalOfOccasion))
             _GoalRow(
               icon: _goalIcons[goal.id] ?? AppIcon.flag,
               title: texts.paidFrom(goal.name),
               // Said before saving, because the rest comes out of the month.
               details: _shareText(texts, format),
               onTap: () => _pickPayer(format),
+            ),
+          if (_ready)
+            OccasionChoice(
+              place: _occasion,
+              isNew: entry == null,
+              padding: EdgeInsets.symmetric(horizontal: isCompact ? 12 : 16),
+              onChanged: isSaving ? null : _setOccasion,
             ),
           SizedBox(height: isCompact ? 1 : 3),
           if (!_ready)
