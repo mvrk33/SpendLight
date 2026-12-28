@@ -219,6 +219,7 @@ void main() {
     await stage.tester.tap(find.text('Got back').first);
     await stage.rest();
     await stage.shoot('got-back');
+    await stage.shootEnd('got-back-end');
     await stage.back();
     await stage.tapPart('Got back all');
     await stage.shoot('settled');
@@ -621,6 +622,17 @@ void main() {
     await stage.shoot('expense-for');
     await stage.tap('Clothes');
     await stage.shoot('expense-chosen');
+    await stage.back();
+
+    // One that is over, but was never finished.
+    final holi = await home.occasions.add(
+      name: 'Holi',
+      kind: OccasionKind.festival,
+      start: Day(2027, 3, 22),
+      budget: 500000,
+    );
+    await stage.go('/occasions/item/$holi');
+    await stage.shoot('over');
   }, looks: Look.all);
 
   scene('occasion-more', (stage) async {
@@ -925,6 +937,30 @@ void main() {
     await stage.shoot('new-whole');
     await stage.shootEnd('new-end');
     await stage.back();
+
+    // Two that could pay it, so nothing is chosen.
+    final home2 = Household();
+    await home2.live();
+    await home2.ledger.addFixed(
+      period: home2.april,
+      calendar: home2.calendar,
+      name: 'Home loan',
+      planned: 1500000,
+      categoryId: LoanStore.loanCategory,
+      dueDay: 20,
+    );
+    await stage.open(home2.db);
+    await stage.go('/loans/new');
+    await stage.tap('Save');
+    await stage.closeKeyboard();
+    await stage.shoot('new-which');
+    await reachAndTap(stage.tester, find.text('Bill for the EMI'));
+    await stage.tap('Make a new bill');
+    await stage.write('Home loan', field: 0);
+    await stage.closeKeyboard();
+    await stage.shoot('new-twin');
+    await stage.back();
+    await stage.open(home.db);
 
     final id = await home.addLoans();
     await stage.rest();
@@ -1310,6 +1346,16 @@ void main() {
     await stage.closeKeyboard();
     await stage.start('Open', until: 'In this backup');
     await stage.shoot('restore-found');
+    await stage.back();
+    await home.shareWithFriends();
+    await stage.tester.pump(const Duration(seconds: 1));
+    await stage.go('/files/restore');
+    stage.files.next = (name: 'spendlight-2027-04-12.slbackup', bytes: backup);
+    await stage.tapPart('Choose');
+    await stage.write(_password);
+    await stage.closeKeyboard();
+    await stage.start('Open', until: 'In this backup');
+    await stage.shoot('restore-less');
     await stage.start('Restore', until: 'Undo the restore');
     await stage.shoot('restored');
   });

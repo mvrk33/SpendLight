@@ -23,6 +23,11 @@
 - Money for a goal counts once, when it is set aside. What the goal then pays for
   takes nothing more from the month. A goal never pays more than it holds, and
   every store method that could break this checks it in its own transaction.
+- Whatever is entered for the day of a balance check asks whether it was before the
+  check, when the check found money missing, or too much for money that came in.
+  Without that it would count twice. A bill that was paid after the check of the
+  month after its own stays a bill, because only a bill tells that check that its
+  money was still in hand.
 - Money lent or borrowed is neither spending nor income. It changes what is left
   through `MonthSummary.lent`, and only when the move counts in that month. Moves
   with `countsInMonth` false say what is owed and change no month. Wherever a sum
@@ -30,8 +35,10 @@
   add up.
 - Of a split bill only the user's own share is an expense. The parts of others are
   debt moves with its `entryId`. `LedgerStore` saves, moves, deletes and restores
-  them in the same transaction, and they change only through the expense. Whoever
-  was taken out of the list comes back as soon as something is open with them.
+  them in the same transaction, and they change only through the expense. A person
+  is known by ID wherever there is a page of them, and by name only when typed: a
+  file can bring in two with the same one. Whoever was taken out of the list comes
+  back as soon as something is open with them.
 - An occasion or a loan only groups expenses and never changes what is left. What
   was spent on an occasion is worked out each time, after money back, and the link
   stands only on the expense. Its goal pays for a new expense by itself only until
@@ -51,6 +58,8 @@
   leave it out. It can also stand beside payments, when something was changed after
   the last one was settled, and then says how the bill goes on. Another rhythm
   changes only open payments. `RhythmChange` decides which.
+- A bill that ended and goes on again gets its payments back, but never in a month
+  that is over.
 - The planner in `goal_plan.dart` only suggests. A goal with a date can also have
   a monthly amount, which makes it ready early and never late. Limits only warn.
   Neither ever changes what is left to spend.
@@ -129,7 +138,12 @@
   when the phone asks for less movement.
 - Pages of the bar live under `/tab/`. Only the bar opens those. Everything else
   links to the plain path, which has a back button.
-- A backup is rebuilt in full, in memory, before anything on the phone changes.
+- A backup is rebuilt in full, in memory, before anything on the phone changes. What
+  a restore can be undone with is read in the same transaction that replaces it, or
+  something added while the page was open would be lost.
+- What was read before everything is erased stays in memory until the new database is
+  open. `mayTellPhoneProvider` keeps it away from reminders and the widget, which
+  are outside the encrypted database.
 - What a page of money needs is watched with `reloading`. When a read fails, it
   waits for the next change or for "Try again", and what was read before stays on
   the page.

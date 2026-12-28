@@ -50,6 +50,9 @@ No test can put a widget on a real home screen, so look at these by hand:
   after adding it. Amounts on, off, and *Hide amounts* in the app.
 - Each way to add an expense: the plus, the app icon and the quick settings. Try
   each with the app closed, in the background, locked, and with a file picker open.
+- After the plus, and after a tap on a reminder: open a file picker in the app, press
+  Home, and tap the icon. The picker comes back, and no second copy of the app. Try
+  an old and a new Android version.
 - With Hindi chosen in the app: the widget, the menu of the icon, the tile, and
   what TalkBack says on the plus. On a phone in Hindi without that choice, all of
   them stay English.
