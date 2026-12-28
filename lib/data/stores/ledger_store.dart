@@ -777,33 +777,46 @@ class LedgerStore {
         ],
         () => _db.transaction(() async {
           final [before, ...months] = await _loadMonths(last, 7, calendar);
-          final first = await _db
-              .customSelect(
-                'SELECT m.start_day AS start FROM budget_months m WHERE '
-                'EXISTS(SELECT 1 FROM entries x WHERE x.month_id = m.id '
-                'AND x.deleted_at IS NULL) OR '
-                'EXISTS(SELECT 1 FROM fixed_items x WHERE x.month_id = m.id '
-                'AND x.deleted_at IS NULL) OR '
-                'EXISTS(SELECT 1 FROM goal_moves x WHERE x.month_id = m.id '
-                'AND x.deleted_at IS NULL) OR '
-                'EXISTS(SELECT 1 FROM debt_moves x WHERE x.month_id = m.id '
-                'AND x.counts_in_month AND x.deleted_at IS NULL) OR '
-                'EXISTS(SELECT 1 FROM balance_checks x WHERE x.month_id = m.id '
-                'AND x.deleted_at IS NULL) ORDER BY m.id LIMIT 1',
-              )
-              .getSingleOrNull();
           return InsightsData(
             months: months,
             before: before,
-            oldest: first == null
-                ? null
-                : calendar.containing(Day.parse(first.read<String>('start'))),
-            firstLogged: await _firstLogged(),
+            oldest: await oldest(calendar),
+            firstLogged: await firstLogged(),
           );
         }),
       );
 
-  Future<Day?> _firstLogged() async {
+  /// [count] months that end with [last], oldest first, without watching them.
+  Future<List<MonthData>> months(
+    Period last,
+    int count,
+    MonthCalendar calendar,
+  ) => _db.transaction(() => _loadMonths(last, count, calendar));
+
+  /// The first month with anything in it. Null when nothing was ever saved.
+  Future<Period?> oldest(MonthCalendar calendar) async {
+    final first = await _db
+        .customSelect(
+          'SELECT m.start_day AS start FROM budget_months m WHERE '
+          'EXISTS(SELECT 1 FROM entries x WHERE x.month_id = m.id '
+          'AND x.deleted_at IS NULL) OR '
+          'EXISTS(SELECT 1 FROM fixed_items x WHERE x.month_id = m.id '
+          'AND x.deleted_at IS NULL) OR '
+          'EXISTS(SELECT 1 FROM goal_moves x WHERE x.month_id = m.id '
+          'AND x.deleted_at IS NULL) OR '
+          'EXISTS(SELECT 1 FROM debt_moves x WHERE x.month_id = m.id '
+          'AND x.counts_in_month AND x.deleted_at IS NULL) OR '
+          'EXISTS(SELECT 1 FROM balance_checks x WHERE x.month_id = m.id '
+          'AND x.deleted_at IS NULL) ORDER BY m.id LIMIT 1',
+        )
+        .getSingleOrNull();
+    return first == null
+        ? null
+        : calendar.containing(Day.parse(first.read<String>('start')));
+  }
+
+  /// The day of the first expense ever logged.
+  Future<Day?> firstLogged() async {
     final logged = await _db
         .customSelect(
           'SELECT day FROM entries WHERE deleted_at IS NULL '
@@ -842,7 +855,7 @@ class LedgerStore {
         keptState = state;
         return kept = EarlierMonths(
           months: months,
-          firstLogged: await _firstLogged(),
+          firstLogged: await firstLogged(),
         );
       }),
     ).distinct(identical);

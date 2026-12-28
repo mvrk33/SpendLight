@@ -59,6 +59,34 @@ String tinyMonthName(BuildContext context, Period period) =>
     DateFormat.MMM(_locale(context))
         .format(DateTime.utc(period.label.year, period.label.month));
 
+/// One letter or two, for the foot of a chart with twelve months.
+String monthLetter(BuildContext context, int month) =>
+    DateFormat('LLLLL', _locale(context)).format(DateTime.utc(2000, month));
+
+String yearName(BuildContext context, int year) =>
+    DateFormat.y(_locale(context)).format(DateTime.utc(year));
+
+/// Months of one year in a few words, such as "Jan\u2013Mar, Jun". [months] are
+/// in their order.
+String monthList(BuildContext context, List<Period> months) {
+  final runs = <List<Period>>[];
+  for (final month in months) {
+    if (runs.isNotEmpty && runs.last.last.end == month.start) {
+      runs.last.add(month);
+    } else {
+      runs.add([month]);
+    }
+  }
+  String name(Period month) => tinyMonthName(context, month);
+  return [
+    for (final run in runs)
+      if (run.length > 2)
+        '${name(run.first)}\u2013${name(run.last)}'
+      else
+        ...run.map(name),
+  ].join(', ');
+}
+
 String monthOfYear(BuildContext context, int year, int month) =>
     DateFormat.yMMMM(_locale(context)).format(DateTime.utc(year, month));
 

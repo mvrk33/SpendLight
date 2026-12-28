@@ -24,7 +24,7 @@ import '../../ui/palette.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'backup_path.dart';
-import 'confirm.dart';
+import '../../ui/confirm.dart';
 import 'found_backup.dart';
 import '../../ui/page_start.dart';
 import 'password_field.dart';

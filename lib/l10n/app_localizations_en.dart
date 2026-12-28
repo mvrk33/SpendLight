@@ -2492,6 +2492,161 @@ class TextsEn extends Texts {
   }
 
   @override
+  String get yearReview => 'Year in review';
+
+  @override
+  String get yearReviewHint =>
+      'A whole year on one page, which you can save as a PDF';
+
+  @override
+  String get yearPrevious => 'Previous year';
+
+  @override
+  String get yearNext => 'Next year';
+
+  @override
+  String get yearCost => 'Bills and spending';
+
+  @override
+  String get yearCostSoFar => 'Bills and spending so far';
+
+  @override
+  String yearEmptyTitle(String year) {
+    return 'Nothing to show for $year yet';
+  }
+
+  @override
+  String get yearEmptyBody =>
+      'Once a month of this year has bills or spending, it is added up here.';
+
+  @override
+  String get yearMoneyIn => 'Money in';
+
+  @override
+  String get yearSetAside => 'Set aside';
+
+  @override
+  String get yearTakenOut => 'Taken back out of goals';
+
+  @override
+  String get yearLeft => 'Left over';
+
+  @override
+  String get yearLeftSoFar => 'Left so far';
+
+  @override
+  String get yearShort => 'More than came in';
+
+  @override
+  String get yearCarry =>
+      'What one month passed on to the next is counted only once.';
+
+  @override
+  String yearBroughtIn(String amount) {
+    return '$amount of the money in was left over from before.';
+  }
+
+  @override
+  String yearOverspentBefore(String amount) {
+    return 'The money in is $amount lower, because that was overspent before.';
+  }
+
+  @override
+  String yearUntracked(String amount) {
+    return '$amount of the spending was not logged. Balance checks found it.';
+  }
+
+  @override
+  String yearLeftOut(int count, String months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$months are not counted, because their bills were not added.',
+      one: '$months is not counted, because its bills were not added.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearPartial(int count, String months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$months are not complete, because not all spending was logged.',
+      one: '$months is not complete, because not all spending was logged.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yearMonths => 'Month by month';
+
+  @override
+  String yearMostExpensive(String month, String amount) {
+    return 'Most expensive month: $month with $amount.';
+  }
+
+  @override
+  String get yearCategories => 'Where it went';
+
+  @override
+  String get yearExpenses => 'Biggest single expenses';
+
+  @override
+  String get yearExpensesHint => 'Bills are not in this list.';
+
+  @override
+  String yearCompared(String year) {
+    return 'Compared with $year';
+  }
+
+  @override
+  String yearComparedMonths(String months) {
+    return 'Only the months that are complete in both years: $months.';
+  }
+
+  @override
+  String get yearNotCompared =>
+      'Not yet possible in a fair way. It needs three months that are complete in both years.';
+
+  @override
+  String yearWas(String now, String before) {
+    return '$now, was $before';
+  }
+
+  @override
+  String get yearSame => 'No change';
+
+  @override
+  String get yearDearer => 'Bills that went up';
+
+  @override
+  String get yearDearerHint =>
+      'Only bills with a fixed price. Those that change every time are left out.';
+
+  @override
+  String yearDearerLine(String now, String month, String before) {
+    return '$now since $month, was $before';
+  }
+
+  @override
+  String get yearGoals => 'Goals that got all their money';
+
+  @override
+  String get yearTotal => 'Total';
+
+  @override
+  String get yearPdf => 'Save as PDF';
+
+  @override
+  String get yearPdfHint => 'To print or to keep, in light colours';
+
+  @override
+  String yearPdfPage(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
   String chartBillsOpen(String amount) {
     return 'Bills not paid yet, $amount';
   }

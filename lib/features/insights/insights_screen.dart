@@ -7,7 +7,6 @@ import '../../l10n/app_localizations.dart';
 import '../../state/insights.dart';
 import '../../state/providers.dart';
 import '../../ui/big_amount.dart';
-import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
 import '../../ui/category_look.dart';
 import '../../ui/charts/chart_parts.dart';
@@ -17,6 +16,7 @@ import '../../ui/charts/six_months.dart';
 import '../../ui/dates.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/hero_page.dart';
+import '../../ui/hidden_card.dart';
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
@@ -95,7 +95,10 @@ class InsightsScreen extends ConsumerWidget {
       overlap: 66,
       cardGap: 6,
       overlapping: format.isHidden
-          ? const _Hidden()
+          ? HiddenCard(
+              onShow: () =>
+                  ref.read(settingsStoreProvider).setHideAmounts(false),
+            )
           : _hasBlocks(month)
           ? _Categories(shown: shown, month: month, asTable: asTables)
           : null,
@@ -133,20 +136,27 @@ class InsightsScreen extends ConsumerWidget {
                 ),
               ),
             ],
-            if (!hasTableAbove && canHaveTables)
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: GroupedList(
-                  children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: GroupedList(
+                lineStart: GroupedList.settingLine,
+                children: [
+                  SettingRow(
+                    icon: AppIcon.calendar,
+                    title: texts.yearReview,
+                    details: texts.yearReviewHint,
+                    onTap: () => context.push('/year'),
+                  ),
+                  if (!hasTableAbove && canHaveTables)
                     SwitchRow(
                       icon: AppIcon.table,
                       title: texts.insightsTables,
                       isOn: asTables,
                       onChanged: showTables,
                     ),
-                  ],
-                ),
+                ],
               ),
+            ),
           ],
         ),
       ],
@@ -252,35 +262,6 @@ class _Total extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Blocks and the order of categories would give away what the dots hide.
-class _Hidden extends ConsumerWidget {
-  const _Hidden();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => SurfaceCard(
-    padding: const EdgeInsets.all(22),
-    child: Column(
-      children: [
-        // As wide as the other cards.
-        const SizedBox(width: double.infinity),
-        const IconTile.category(AppIcon.eye),
-        const SizedBox(height: 12),
-        Text(
-          Texts.of(context).insightsHidden,
-          style: TextStyles.of(context).body,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 14),
-        PillButton(
-          Texts.of(context).showAmounts,
-          onPressed: () =>
-              ref.read(settingsStoreProvider).setHideAmounts(false),
-        ),
-      ],
-    ),
-  );
 }
 
 class _Categories extends ConsumerWidget {

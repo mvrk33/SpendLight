@@ -49,6 +49,7 @@ import '../features/settings/settings_screen.dart';
 import '../features/settings/suggestions_screen.dart';
 import '../features/settings/tabs_screen.dart';
 import '../features/settings/updates_screen.dart';
+import '../features/year/year_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../state/layout.dart';
 import '../ui/app_page.dart';
@@ -120,6 +121,7 @@ GoRouter createRouter() => GoRouter(
       (state) =>
           CategoryMonthSheet(categoryId: state.id == 'none' ? null : state.id),
     ),
+    _page('/year', (_) => const YearScreen()),
     _page('/erase', (_) => const EraseScreen()),
     _page(
       '/files',
