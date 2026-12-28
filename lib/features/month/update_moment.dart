@@ -9,7 +9,9 @@ import '../../state/updates.dart';
 /// Lets the large card about updates come by itself, in the one moment when it
 /// is in nobody's way: right after the app was opened or unlocked, on the Month
 /// page, and before anything was touched. The first touch, any other page and a
-/// few seconds end that moment until the app is opened again.
+/// few seconds end that moment until the app is opened again. It lies around all
+/// pages of the bar and the bar itself: the Month page is built only when it is
+/// opened, which can be long after the app was.
 class UpdateMoment extends ConsumerStatefulWidget {
   const UpdateMoment({required this.child, super.key});
 
@@ -45,6 +47,7 @@ class _UpdateMomentState extends ConsumerState<UpdateMoment> {
   void _opened() {
     _timer?.cancel();
     _timer = Timer(_wait, () {
+      if (!_isOnMonth) return _over();
       setState(() => _isMoment = true);
       _timer = Timer(_end, _over);
     });
@@ -61,20 +64,21 @@ class _UpdateMomentState extends ConsumerState<UpdateMoment> {
     ref.read(hasBegunProvider.notifier).set();
   }
 
+  bool get _isOnMonth => GoRouter.of(context).state.matchedLocation == '/month';
+
   void _greet(UpdateGreeting greeting) {
     if (!mounted ||
         !_isMoment ||
         ref.read(updateGreetingProvider) != greeting) {
       return;
     }
-    final router = GoRouter.of(context);
     final isAlone =
-        router.state.matchedLocation == '/month' &&
+        _isOnMonth &&
         // Also no dialog, which the router knows nothing of.
         !Navigator.of(context, rootNavigator: true).canPop();
     _over();
     if (!isAlone) return;
-    router.push(switch (greeting) {
+    GoRouter.of(context).push(switch (greeting) {
       UpdateGreeting.offer => '/update',
       UpdateGreeting.welcome => '/updated',
     }).ignore();
@@ -82,8 +86,9 @@ class _UpdateMomentState extends ConsumerState<UpdateMoment> {
 
   @override
   Widget build(BuildContext context) {
-    final greeting = ref.watch(updateGreetingProvider);
-    if (_isMoment && greeting != null) {
+    // It reads past expenses, so it is only asked while that matters.
+    final greeting = _isMoment ? ref.watch(updateGreetingProvider) : null;
+    if (greeting != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _greet(greeting));
     }
     return Listener(onPointerDown: (_) => _over(), child: widget.child);

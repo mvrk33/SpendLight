@@ -54,6 +54,7 @@ void main() {
   late LedgerStore store;
   late FakeInstaller phone;
   late FakeUpdateDownload download;
+  late FakeUpdateFeed feed;
   late FakeReminders reminders;
   late FakeHomeWidget homeWidget;
   late MemoryKeyVault vault;
@@ -85,6 +86,8 @@ void main() {
       Directory.systemTemp.createTempSync('spendlight_updates').path,
     );
     download = FakeUpdateDownload();
+    // What was remembered has to do.
+    feed = FakeUpdateFeed()..problem = UpdateProblem.offline;
     reminders = FakeReminders();
     homeWidget = FakeHomeWidget();
     vault = MemoryKeyVault();
@@ -114,8 +117,7 @@ void main() {
     tester,
     DatabaseOpened(db, isNew: false),
     installer: phone,
-    // What was remembered has to do.
-    updateFeed: FakeUpdateFeed()..problem = UpdateProblem.offline,
+    updateFeed: feed,
     updateDownload: download,
     reminders: reminders,
     homeWidget: homeWidget,
@@ -363,6 +365,35 @@ void main() {
       expect(card, findsNothing);
     });
 
+    testWidgets('not when the Month page is opened later', (tester) async {
+      await quickLock(vault).setPin(
+        pin,
+        const LockSettings(useBiometrics: false, delay: Duration.zero),
+      );
+      await open(tester);
+      await typePin(tester, pin);
+      await tester.tap(find.text('Plan'));
+      await tester.pumpAndSettle();
+      // The app opens again where it was left.
+      reopen(tester);
+      await tester.pumpAndSettle();
+      await typePin(tester, pin);
+      await wait(tester);
+      expect(routerOf(tester).state.uri.path, '/tab/plan');
+      await tester.tap(find.text('Month'));
+      await wait(tester);
+      expect(routerOf(tester).state.uri.path, '/month');
+      expect(find.text(waiting), findsOneWidget);
+      expect(card, findsNothing);
+    });
+
+    testWidgets('not when the bar was touched first', (tester) async {
+      await open(tester);
+      await tester.tap(find.text('Month'));
+      await wait(tester);
+      expect(card, findsNothing);
+    });
+
     testWidgets('not where something else brings the updates', (tester) async {
       phone.isForPlay = true;
       await remember(appVersion);
@@ -403,6 +434,53 @@ void main() {
       expect(find.text('Install'), findsOneWidget);
       expect(find.text(found), findsOneWidget);
       expect(find.text('One thing. It is better.'), findsOneWidget);
+    });
+
+    testWidgets('a look that goes on does not hold it up', (tester) async {
+      feed
+        ..problem = null
+        ..gate = Completer();
+      await openCard(tester);
+      now = now.add(const Duration(days: 2));
+      final container = containerOf(tester);
+      container.read(updatesProvider.notifier).lookIfDue().ignore();
+      await tester.pumpAndSettle();
+      expect(stateOf(tester), isA<UpdatesLooking>());
+      await tester.tap(find.text('Update now'));
+      await tester.pumpAndSettle();
+      expect(download.fetched, 1);
+      expect(installs(), hasLength(1));
+      expect(find.text('Ready to install'), findsOneWidget);
+
+      // Nor when it is there already.
+      now = now.add(const Duration(days: 2));
+      container.read(updatesProvider.notifier).lookIfDue().ignore();
+      await tester.pumpAndSettle();
+      expect(stateOf(tester), isA<UpdatesLooking>());
+      expect(find.text('Ready to install'), findsOneWidget);
+      await tester.tap(find.text('Install'));
+      await tester.pumpAndSettle();
+      expect(download.fetched, 1);
+      expect(installs(), hasLength(2));
+    });
+
+    testWidgets('a tap never gets another version than it was for', (
+      tester,
+    ) async {
+      feed
+        ..problem = null
+        ..isDeaf = true
+        ..releases = [release('9.1.0')]
+        ..gate = Completer();
+      await openCard(tester);
+      now = now.add(const Duration(days: 2));
+      containerOf(tester).read(updatesProvider.notifier).lookIfDue().ignore();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Update now'));
+      feed.gate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Spendlight 9.1.0'), findsOneWidget);
+      expect(download.fetched, 0);
     });
 
     testWidgets('Cancel stops the download and leaves the offer', (
@@ -584,6 +662,25 @@ void main() {
       await open(tester);
       await wait(tester);
       expect(card, findsNothing);
+    });
+
+    testWidgets('a newer version does not take it away while it is read', (
+      tester,
+    ) async {
+      await remember(appVersion);
+      feed
+        ..problem = null
+        ..releases = [release('9.0.0')];
+      await openCard(tester);
+      now = now.add(const Duration(days: 2));
+      await whilePumping(
+        tester,
+        containerOf(tester).read(updatesProvider.notifier).lookIfDue(),
+      );
+      await wait(tester);
+      expect(stateOf(tester).release?.version, version);
+      expect(find.text(justNow), findsOneWidget);
+      expect(find.text('One thing. It is better.'), findsOneWidget);
     });
 
     testWidgets('a lock while it is open does not take it away', (

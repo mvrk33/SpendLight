@@ -81,15 +81,14 @@ GoRouter createRouter() => GoRouter(
     StatefulShellRoute.indexedStack(
       pageBuilder: (context, state, shell) => AppPage(
         key: state.pageKey,
-        child: _TabShell(shell: shell),
+        child: UpdateMoment(child: _TabShell(shell: shell)),
       ),
       branches: [
         StatefulShellBranch(
           routes: [
             GoRoute(
               path: '/month',
-              builder: (context, state) =>
-                  const UpdateMoment(child: MonthScreen()),
+              builder: (context, state) => const MonthScreen(),
             ),
           ],
         ),

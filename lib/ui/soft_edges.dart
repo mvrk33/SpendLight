@@ -17,7 +17,9 @@ class _SoftEdgesState extends State<SoftEdges> {
   var _above = false;
   var _below = false;
 
-  bool _check(ScrollMetrics metrics) {
+  bool _check(ScrollMetrics metrics, int depth) {
+    // Something inside that scrolls by itself has edges of its own.
+    if (depth != 0) return false;
     final above = metrics.extentBefore > 1;
     final below = metrics.extentAfter > 1;
     if (above != _above || below != _below) {
@@ -32,9 +34,9 @@ class _SoftEdgesState extends State<SoftEdges> {
   @override
   Widget build(BuildContext context) =>
       NotificationListener<ScrollMetricsNotification>(
-        onNotification: (moved) => _check(moved.metrics),
+        onNotification: (moved) => _check(moved.metrics, moved.depth),
         child: NotificationListener<ScrollUpdateNotification>(
-          onNotification: (moved) => _check(moved.metrics),
+          onNotification: (moved) => _check(moved.metrics, moved.depth),
           child: ShaderMask(
             blendMode: BlendMode.dstIn,
             shaderCallback: (place) {

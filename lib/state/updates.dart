@@ -84,7 +84,7 @@ final class UpdatesIdle extends UpdatesState {
 }
 
 final class UpdatesLooking extends UpdatesState {
-  const UpdatesLooking({super.release});
+  const UpdatesLooking({super.release, super.isDownloaded});
 }
 
 final class UpdatesFound extends UpdatesState {
@@ -147,6 +147,9 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
 
   /// Of what is going on now.
   Cancel? _cancel;
+
+  /// The look that is going on, or the last one.
+  Future<void>? _looking;
 
   /// Whether the user waits for the look that is going on.
   var _isAsked = false;
@@ -297,14 +300,14 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
       // The app was locked in between.
       return;
     }
-    if (ref.mounted && _isResting) await _look(isAsked: false);
+    if (ref.mounted && _isResting) await (_looking = _look(isAsked: false));
   }
 
   /// "Check now". Also when the switch is off, because this is asking for it.
   Future<void> checkNow() async {
     // One that goes on already then also says how it went.
     if (state is UpdatesLooking) _isAsked = true;
-    if (_isResting) await _look(isAsked: true);
+    if (_isResting) await (_looking = _look(isAsked: true));
   }
 
   /// Nothing is going on, and nothing waits for the user.
@@ -315,7 +318,10 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
     final before = state.release;
     final cancel = _cancel = Cancel();
     _isAsked = isAsked;
-    state = UpdatesLooking(release: before);
+    state = UpdatesLooking(
+      release: before,
+      isDownloaded: before != null && _isReady(before),
+    );
     // First, so that an app that is closed meanwhile does not ask at each start.
     await _remember((memory) => memory.trying(_now));
     if (!ref.mounted) return;
@@ -390,7 +396,16 @@ class UpdatesNotifier extends Notifier<UpdatesState> {
   /// ends the app with whatever was being typed.
   Future<void> update({bool Function() isOnPage = _always}) async {
     final release = state.release;
-    if (release != null && _isResting) await _install(release, isOnPage);
+    if (release == null) return;
+    if (state is UpdatesLooking) {
+      // It can take more than a minute where the connection is bad, and nobody
+      // has to wait for it.
+      _cancel?.cancel();
+      await _looking;
+      // It may just have brought another version, which nobody has said yes to.
+      if (!ref.mounted || state.release?.version != release.version) return;
+    }
+    if (_isResting) await _install(release, isOnPage);
   }
 
   static bool _always() => true;

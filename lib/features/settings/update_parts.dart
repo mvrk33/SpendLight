@@ -309,9 +309,9 @@ class UpdateSteps extends ConsumerWidget {
       ),
       child: KeyedSubtree(
         key: ValueKey(switch (state) {
-          UpdatesFound(:final isDownloaded) => 'found $isDownloaded',
           // Nothing moves for a look that nobody has asked for.
-          UpdatesLooking() => 'found false',
+          UpdatesFound(:final isDownloaded) ||
+          UpdatesLooking(:final isDownloaded) => 'found $isDownloaded',
           UpdatesFailed(:final problem) => problem,
           _ => state.runtimeType,
         }),
@@ -348,16 +348,14 @@ class UpdateSteps extends ConsumerWidget {
     final skip = isSkipped ? null : quiet(texts.updatesSkip, onSkip);
 
     return switch (state) {
-      UpdatesFound(isDownloaded: true) => _Step(
+      UpdatesFound(isDownloaded: true) ||
+      UpdatesLooking(isDownloaded: true) => _Step(
         lead: _Said(texts.updatesDone, icon: AppIcon.check),
         main: MainButton(texts.updatesInstall, onPressed: update),
         others: [?later, ?skip],
       ),
       UpdatesFound() || UpdatesLooking() => _Step(
-        main: MainButton(
-          texts.updatesNow,
-          onPressed: state is UpdatesFound ? update : null,
-        ),
+        main: MainButton(texts.updatesNow, onPressed: update),
         others: [?later, ?skip],
       ),
       UpdatesDownloading() => _Step(

@@ -38,6 +38,10 @@ class _UpdateCardScreenState extends ConsumerState<UpdateCardScreen> {
   final _foot = GlobalKey();
   Timer? _moving;
 
+  /// What is new in this version. Kept, because a look for the next one can
+  /// take its place in the memory while this is being read.
+  String? _news;
+
   UpdatesNotifier get _updates => ref.read(updatesProvider.notifier);
 
   @override
@@ -112,10 +116,10 @@ class _UpdateCardScreenState extends ConsumerState<UpdateCardScreen> {
       final release = ref.watch(updatesProvider).release;
       return release == null ? _leave() : _card(_offer(release));
     }
-    // Still being read, right after the app was unlocked.
-    if (memory == null) return const SizedBox.shrink();
     final running = ref.watch(runningVersionProvider);
-    final notes = memory.notesOf(running);
+    final notes = _news ??= memory?.notesOf(running);
+    // Still being read, right after the app was unlocked.
+    if (notes == null && memory == null) return const SizedBox.shrink();
     return notes == null ? _leave() : _card(_welcome(running, notes));
   }
 
@@ -231,41 +235,53 @@ class _Surface extends StatelessWidget {
           type: MaterialType.transparency,
           child: HeroColours(
             child: LayoutBuilder(
-              builder: (context, size) => SingleChildScrollView(
-                child: _Stacked(
-                  room: size.maxHeight,
-                  // Large text needs all of the room, so everything scrolls.
-                  leastNotes: isLarge ? double.infinity : 110,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(_side, 30, _side, 18),
-                      child: content.head,
-                    ),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border.symmetric(
-                          horizontal: BorderSide(color: hero.line),
+              builder: (context, size) => SoftEdges(
+                child: SingleChildScrollView(
+                  child: _Stacked(
+                    room: size.maxHeight,
+                    // Large text needs all of the room, so everything scrolls.
+                    leastNotes: isLarge ? double.infinity : 110,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          _side,
+                          30,
+                          _side,
+                          18,
                         ),
+                        child: content.head,
                       ),
-                      child: SoftEdges(
-                        child: SingleChildScrollView(
-                          primary: false,
-                          padding: const EdgeInsets.fromLTRB(
-                            _side,
-                            16,
-                            _side,
-                            6,
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          border: Border.symmetric(
+                            horizontal: BorderSide(color: hero.line),
                           ),
-                          child: content.notes,
+                        ),
+                        child: SoftEdges(
+                          child: SingleChildScrollView(
+                            primary: false,
+                            padding: const EdgeInsets.fromLTRB(
+                              _side,
+                              16,
+                              _side,
+                              6,
+                            ),
+                            child: content.notes,
+                          ),
                         ),
                       ),
-                    ),
-                    Padding(
-                      key: foot,
-                      padding: const EdgeInsets.fromLTRB(_side, 16, _side, 10),
-                      child: content.foot,
-                    ),
-                  ],
+                      Padding(
+                        key: foot,
+                        padding: const EdgeInsets.fromLTRB(
+                          _side,
+                          16,
+                          _side,
+                          10,
+                        ),
+                        child: content.foot,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
