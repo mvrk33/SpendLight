@@ -3129,14 +3129,14 @@ class TextsEn extends Texts {
 
   @override
   String get cloudShrunk =>
-      'This phone has far fewer records than your last backup, so it was not backed up. If something is missing, open a backup below. If this is right, back up as it is.';
+      'This phone has far fewer records than your last backup, so it was not backed up. If something is missing, open an earlier backup. If this is right, back up as it is.';
 
   @override
   String get cloudShrunkGo => 'Back up as it is';
 
   @override
   String get cloudOtherPhone =>
-      'The latest backup is not from this phone. Open it below to restore it here, or keep what is on this phone and back that up. They cannot be combined.';
+      'The latest backup is not from this phone. Open it to restore it here, or keep what is on this phone and back that up. They cannot be combined.';
 
   @override
   String get cloudOtherPhoneGo => 'Keep what is on this phone';

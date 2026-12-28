@@ -5115,7 +5115,7 @@ abstract class Texts {
   /// No description provided for @cloudShrunk.
   ///
   /// In en, this message translates to:
-  /// **'This phone has far fewer records than your last backup, so it was not backed up. If something is missing, open a backup below. If this is right, back up as it is.'**
+  /// **'This phone has far fewer records than your last backup, so it was not backed up. If something is missing, open an earlier backup. If this is right, back up as it is.'**
   String get cloudShrunk;
 
   /// No description provided for @cloudShrunkGo.
@@ -5127,7 +5127,7 @@ abstract class Texts {
   /// No description provided for @cloudOtherPhone.
   ///
   /// In en, this message translates to:
-  /// **'The latest backup is not from this phone. Open it below to restore it here, or keep what is on this phone and back that up. They cannot be combined.'**
+  /// **'The latest backup is not from this phone. Open it to restore it here, or keep what is on this phone and back that up. They cannot be combined.'**
   String get cloudOtherPhone;
 
   /// No description provided for @cloudOtherPhoneGo.
