@@ -151,9 +151,11 @@ CountedTwice? countedTwice(
       if (expense.monthId == month.period.id &&
           expense.fromGoal == 0 &&
           !expense.hasMoneyBack)
-        for (final bill in open)
-          if (_isPaymentOf(bill, expense))
-            CountedTwice(bill: bill, expense: expense),
+        for (final bill in _nearest([
+          for (final bill in open)
+            if (_isPaymentOf(bill, expense)) bill,
+        ], expense.day))
+          CountedTwice(bill: bill, expense: expense),
   ];
   // How many others each bill and each expense fits, by ID.
   final fits = <String, int>{};
@@ -172,6 +174,20 @@ CountedTwice? countedTwice(
     }
   }
   return null;
+}
+
+/// Without the payments of a bill that lie further from [day] than another one of
+/// it. Those of a weekly bill are close together.
+Iterable<FixedItem> _nearest(List<FixedItem> bills, Day day) {
+  int away(FixedItem bill) => bill.dueDate?.daysSince(day).abs() ?? 0;
+  return bills.where(
+    (bill) => !bills.any(
+      (other) =>
+          other.seriesId != null &&
+          other.seriesId == bill.seriesId &&
+          away(other) < away(bill),
+    ),
+  );
 }
 
 bool _isPaymentOf(FixedItem bill, PastExpense expense) {

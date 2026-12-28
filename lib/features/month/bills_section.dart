@@ -69,6 +69,22 @@ class _BillsSectionState extends ConsumerState<BillsSection> {
         if (item.status == FixedStatus.open) item,
   ];
 
+  /// What gets a tile: of a weekly bill only the next payment, with how many
+  /// follow it in this month.
+  List<({FixedItemRow item, int more})> get _tiles => [
+    if (widget.hasBills)
+      for (final bill in widget.data.bills)
+        if (bill.next case final next?)
+          (
+            item: next,
+            more:
+                bill.payments
+                    .where((item) => item.status == FixedStatus.open)
+                    .length -
+                1,
+          ),
+  ];
+
   @override
   void didUpdateWidget(BillsSection old) {
     super.didUpdateWidget(old);
@@ -164,7 +180,12 @@ class _BillsSectionState extends ConsumerState<BillsSection> {
     onTap: () => context.push('/salary/status'),
   );
 
-  Widget _billTile(Texts texts, MoneyFormat format, FixedItemRow item) {
+  Widget _billTile(
+    Texts texts,
+    MoneyFormat format,
+    FixedItemRow item, {
+    required int more,
+  }) {
     final category = widget.data.categories[item.categoryId];
     return ComingUpTile(
       key: ValueKey(item.id),
@@ -176,6 +197,10 @@ class _BillsSectionState extends ConsumerState<BillsSection> {
       tint: categoryTint(bucket: category?.bucket, builtIn: category?.builtIn),
       name: item.name,
       details: switch (item.dueDate) {
+        final due? when more > 0 => texts.billMore(
+          shortDate(context, due),
+          more,
+        ),
         final due? => shortDate(context, due),
         null => texts.dueThisMonth,
       },
@@ -217,7 +242,7 @@ class _BillsSectionState extends ConsumerState<BillsSection> {
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
     final data = widget.data;
-    final open = _open;
+    final open = _tiles;
     final hasSalary = BillsSection.hasSalaryTile(data, widget.summary, today);
     final most = hasLargeText(context) ? _mostRows : open.length;
     final toStart = widget.hasBills && data.fixed.isEmpty;
@@ -257,8 +282,8 @@ class _BillsSectionState extends ConsumerState<BillsSection> {
             empty: widget.hasBills && !toStart ? _note(texts) : null,
             children: [
               if (hasSalary) _salaryTile(texts, format),
-              for (final item in open.take(most))
-                _billTile(texts, format, item),
+              for (final (:item, :more) in open.take(most))
+                _billTile(texts, format, item, more: more),
             ],
           ),
           if (open.length > most)

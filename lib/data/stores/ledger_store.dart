@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/bill_habits.dart';
+import '../../domain/bill_rhythm.dart';
 import '../../domain/calendar.dart';
 import '../../domain/copy_plan.dart';
 import '../../domain/models.dart';
@@ -43,6 +44,8 @@ final class MonthData {
     this.debtMoves = const [],
     this.goalAmount,
     this.limits = const {},
+    this.rhythms = const {},
+    this.hasBillsToCopy = true,
   });
 
   final Period period;
@@ -86,6 +89,34 @@ final class MonthData {
   /// Limits that apply in this month, by `need`, `want` or category ID.
   final Map<String, int> limits;
 
+  /// How often a bill comes that has a rhythm of its own, by its series.
+  /// Ordinary monthly bills are not here.
+  final Map<String, BillRhythm> rhythms;
+
+  /// Whether the latest of [copySources] has bills that come every month, or any
+  /// other bill is due now. A yearly bill that is not due is not missing.
+  final bool hasBillsToCopy;
+
+  /// [fixed] as it stands on a page: all payments of a weekly bill together, in
+  /// the place of the first one.
+  late final List<MonthBill> bills = _together();
+
+  List<MonthBill> _together() {
+    final all = <MonthBill>[];
+    final several = <String, MonthBill>{};
+    for (final item in fixed) {
+      if (several[item.seriesId] case final bill?) {
+        bill.payments.add(item);
+        continue;
+      }
+      final rhythm = rhythms[item.seriesId];
+      final bill = MonthBill([item], rhythm);
+      all.add(bill);
+      if (rhythm != null) several[item.seriesId] = bill;
+    }
+    return all;
+  }
+
   /// The latest balance check in this month.
   final BalanceCheckRow? check;
 
@@ -125,7 +156,8 @@ final class MonthData {
 
   /// Until this month's fixed expenses are known, "left to spend" would look
   /// far too good, so screens ask for them first.
-  bool get needsSetup => !isSetUp && fixed.isEmpty && copySources.isNotEmpty;
+  bool get needsSetup =>
+      !isSetUp && fixed.isEmpty && copySources.isNotEmpty && hasBillsToCopy;
 
   /// What the finished month before has left over, or is short. Null while
   /// there is nothing to decide.
@@ -287,6 +319,41 @@ final class MonthData {
   );
 }
 
+extension SeriesRhythm on FixedSeriesRow {
+  BillRhythm get rhythm => BillRhythm(repeat, every, firstDue, dueDay: dueDay);
+}
+
+/// A bill with its payments in one month: mostly one, and four or five of a
+/// weekly bill.
+final class MonthBill {
+  MonthBill(this.payments, this.rhythm);
+
+  /// By due date.
+  final List<FixedItemRow> payments;
+
+  /// Null for an ordinary monthly bill.
+  final BillRhythm? rhythm;
+
+  FixedItemRow get first => payments.first;
+
+  bool get isSeveral => payments.length > 1;
+
+  /// What to pay next.
+  FixedItemRow? get next =>
+      payments.where((item) => item.status == FixedStatus.open).firstOrNull;
+
+  /// Those that were not skipped.
+  Iterable<FixedItemRow> get counted =>
+      payments.where((item) => item.status != FixedStatus.skipped);
+
+  int get paid =>
+      payments.where((item) => item.status == FixedStatus.paid).length;
+
+  /// What all of them make in this month.
+  int get total =>
+      counted.fold(0, (sum, item) => sum + (item.actual ?? item.planned));
+}
+
 /// Everything the Insights screen looks at.
 final class InsightsData {
   const InsightsData({
@@ -414,6 +481,18 @@ final class FixedMove {
   final String itemId;
 }
 
+/// What [LedgerStore.undoEndBill] needs.
+final class BillEnd {
+  const BillEnd._(this._seriesId, this._before, this._lastDay, this._removed);
+
+  final String _seriesId;
+  final Day? _before;
+  final Day _lastDay;
+
+  /// Open payments that went with it.
+  final List<String> _removed;
+}
+
 /// What [LedgerStore.undoPayWithEntry] needs.
 final class PaidWithEntry {
   const PaidWithEntry._(this._billId, this._entries);
@@ -459,14 +538,21 @@ final class StartDayAllowed extends StartDayChange {
 }
 
 final class ExtraPayment {
-  const ExtraPayment._(this._item, this._occurrence, this.date);
+  const ExtraPayment._({
+    required this.name,
+    required this.amount,
+    required this.date,
+    required this._seriesId,
+    required this._categoryId,
+    required this._occurrence,
+  });
 
-  final FixedItemRow _item;
+  final String _seriesId;
+  final String _categoryId;
   final int _occurrence;
+  final String name;
+  final int amount;
   final Day date;
-
-  String get name => _item.name;
-  int get amount => _item.planned;
 }
 
 /// Reads and changes months. Every change is one transaction.
@@ -482,6 +568,7 @@ class LedgerStore {
         _db.budgetMonths,
         _db.salaryRates,
         _db.fixedItems,
+        _db.fixedSeries,
         _db.entries,
         _db.categories,
         _db.balanceChecks,
@@ -603,7 +690,7 @@ class LedgerStore {
     final fixed = <String, List<FixedItemRow>>{};
     for (final item
         in await (_db.select(_db.fixedItems)
-              ..where((i) => i.monthId.isIn(ids) & i.deletedAt.isNull())
+              ..where((i) => i.monthId.isIn(ids) & _isPayment(i))
               ..orderBy([
                 (i) =>
                     OrderingTerm(expression: i.dueDate, nulls: NullsOrder.last),
@@ -667,26 +754,9 @@ class LedgerStore {
       for (final category in await _db.select(_db.categories).get())
         category.id: category,
     };
-    final withBills =
-        await (_db.selectOnly(_db.budgetMonths, distinct: true)
-              ..join([
-                innerJoin(
-                  _db.fixedItems,
-                  _db.fixedItems.monthId.equalsExp(_db.budgetMonths.id) &
-                      _db.fixedItems.deletedAt.isNull(),
-                  useColumns: false,
-                ),
-              ])
-              ..addColumns([_db.budgetMonths.startDay, _db.budgetMonths.endDay])
-              ..where(_db.budgetMonths.id.isSmallerThanValue(last.id))
-              ..orderBy([OrderingTerm.desc(_db.budgetMonths.id)]))
-            .map(
-              (row) => Period(
-                row.readWithConverter(_db.budgetMonths.startDay)!,
-                row.readWithConverter(_db.budgetMonths.endDay)!,
-              ),
-            )
-            .get();
+    final withBills = await _monthsWithBills(before: last.id);
+    final known = await _billsWithRhythm();
+    final rhythms = {for (final bill in known) bill.seriesId: bill.rhythm};
     final cameBack = {
       for (final row
           in await _db
@@ -707,6 +777,9 @@ class LedgerStore {
       final month = months[id];
       bool applies(String from) => from.compareTo(id) <= 0;
       final before = loaded.lastOrNull;
+      final days = month == null
+          ? period
+          : Period(month.startDay, month.endDay);
       final limits = <String, int>{};
       for (final limit in limitRows) {
         if (!applies(limit.fromMonth)) continue;
@@ -715,9 +788,13 @@ class LedgerStore {
             ? limits.remove(limit.subject)
             : limits[limit.subject] = amount;
       }
+      final sources = [
+        for (final source in withBills)
+          if (source.period.id.compareTo(id) < 0) source,
+      ];
       loaded.add(
         MonthData(
-          period: month == null ? period : Period(month.startDay, month.endDay),
+          period: days,
           salaryIsForThisMonthOnly: month?.salaryOverride != null,
           salaryReceivedAt: month?.salaryReceivedAt,
           check: checks[id],
@@ -744,10 +821,18 @@ class LedgerStore {
                       month?.carryDecidedOn != null)
               ? before
               : null,
-          copySources: [
-            for (final source in withBills)
-              if (source.id.compareTo(id) < 0) source,
-          ],
+          copySources: [for (final source in sources) source.period],
+          rhythms: rhythms,
+          hasBillsToCopy:
+              (sources.firstOrNull?.hasMonthly ?? false) ||
+              known.any(
+                (bill) => paymentsIn(
+                  days,
+                  calendar: calendar,
+                  rhythm: bill.rhythm,
+                  lastDay: bill.lastDay,
+                ).isNotEmpty,
+              ),
           salary:
               month?.salaryOverride ??
               rates.where((r) => applies(r.fromMonth)).lastOrNull?.amount,
@@ -783,7 +868,7 @@ class LedgerStore {
                 'EXISTS(SELECT 1 FROM entries x WHERE x.month_id = m.id '
                 'AND x.deleted_at IS NULL) OR '
                 'EXISTS(SELECT 1 FROM fixed_items x WHERE x.month_id = m.id '
-                'AND x.deleted_at IS NULL) OR '
+                'AND x.occurrence > $_kept AND x.deleted_at IS NULL) OR '
                 'EXISTS(SELECT 1 FROM goal_moves x WHERE x.month_id = m.id '
                 'AND x.deleted_at IS NULL) OR '
                 'EXISTS(SELECT 1 FROM debt_moves x WHERE x.month_id = m.id '
@@ -954,6 +1039,9 @@ class LedgerStore {
 
   // Starting a month
 
+  /// The bills of [from], and all that do not come every month, whichever month
+  /// they were in last. An older month is copied with its own monthly bills, but
+  /// of the others there is only what is known of them now.
   Future<List<CopySource>> copySources(Period from) async {
     final rows =
         await (_db.select(_db.fixedItems).join([
@@ -964,7 +1052,8 @@ class LedgerStore {
               ])
               ..where(
                 _db.fixedItems.monthId.equals(from.id) &
-                    _db.fixedItems.deletedAt.isNull(),
+                    _db.fixedSeries.firstDue.isNull() &
+                    _isPayment(_db.fixedItems),
               )
               ..orderBy([
                 OrderingTerm(
@@ -975,65 +1064,150 @@ class LedgerStore {
                 OrderingTerm.asc(_db.fixedItems.rowId),
               ]))
             .get();
-    return [
+    // There twice in a longer month, or because it came every week before. The
+    // last one is how it goes on.
+    final latest = {
       for (final row in rows)
-        () {
-          final item = row.readTable(_db.fixedItems);
-          final series = row.readTable(_db.fixedSeries);
-          return CopySource(
-            seriesId: series.id,
-            name: item.name,
-            planned: item.planned,
-            actual: item.status == FixedStatus.paid ? item.actual : null,
-            categoryId: item.categoryId,
-            dueDay: series.dueDay,
-            lastDay: series.lastDay,
-            reminder: series.reminder,
-          );
-        }(),
+        row.readTable(_db.fixedSeries): row.readTable(_db.fixedItems),
+    };
+    return [
+      for (final MapEntry(key: series, value: item) in latest.entries)
+        _sourceOf(series, item),
+      for (final (:source, :paidIn) in await _latestWithRhythm())
+        // What ended in that month is said once, in the month after it.
+        if (paidIn == from.id || !source.isOver(from.end)) source,
+    ];
+  }
+
+  Stream<List<CopySource>> watchCopySources(Period from) =>
+      _reload([_db.fixedItems, _db.fixedSeries], () => copySources(from));
+
+  static CopySource _sourceOf(FixedSeriesRow series, FixedItemRow item) =>
+      CopySource(
+        seriesId: series.id,
+        name: item.name,
+        planned: item.planned,
+        actual: item.status == FixedStatus.paid ? item.actual : null,
+        categoryId: item.categoryId,
+        dueDay: series.dueDay,
+        rhythm: series.rhythm,
+        lastDay: series.lastDay,
+        reminder: series.reminder,
+      );
+
+  /// Every bill that does not come each month, as it was last. Also those that
+  /// have ended.
+  Future<List<CopySource>> _billsWithRhythm() async => [
+    for (final (:source, paidIn: _) in await _latestWithRhythm()) source,
+  ];
+
+  Stream<List<CopySource>> watchBillsWithRhythm() =>
+      _reload([_db.fixedItems, _db.fixedSeries], _billsWithRhythm);
+
+  /// With the month of the last payment, unless it was not due since then.
+  Future<List<({CopySource source, String? paidIn})>>
+  _latestWithRhythm() async {
+    final rows =
+        await (_db.select(_db.fixedItems).join([
+                innerJoin(
+                  _db.fixedSeries,
+                  _db.fixedSeries.id.equalsExp(_db.fixedItems.seriesId),
+                ),
+              ])
+              ..where(
+                _db.fixedSeries.firstDue.isNotNull() &
+                    _db.fixedItems.deletedAt.isNull(),
+              )
+              ..orderBy([
+                OrderingTerm.desc(_db.fixedItems.monthId),
+                // What is kept of it is brought up to date by every change.
+                OrderingTerm.desc(_db.fixedItems.occurrence.equals(_kept)),
+                OrderingTerm.desc(_db.fixedItems.dueDate),
+                OrderingTerm.desc(_db.fixedItems.rowId),
+              ]))
+            .get();
+    final latest = <String, ({CopySource source, String? paidIn})>{};
+    for (final row in rows) {
+      final item = row.readTable(_db.fixedItems);
+      latest[item.seriesId] ??= (
+        source: _sourceOf(row.readTable(_db.fixedSeries), item),
+        paidIn: item.occurrence == _kept ? null : item.monthId,
+      );
+    }
+    return [...latest.values];
+  }
+
+  /// The months before one that hold bills, latest first, and whether some of
+  /// those come every month. Months that only keep a bill for later count when
+  /// there are no others.
+  Future<List<({Period period, bool hasMonthly})>> _monthsWithBills({
+    required String before,
+  }) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT m.start_day AS start, m.end_day AS end, '
+          'max(i.occurrence) > $_kept AS has_payment, '
+          'max(s.first_due IS NULL AND i.occurrence > $_kept) AS has_monthly '
+          'FROM budget_months m '
+          'JOIN fixed_items i ON i.month_id = m.id AND i.deleted_at IS NULL '
+          'JOIN fixed_series s ON s.id = i.series_id '
+          'WHERE m.id < ?1 GROUP BY m.id ORDER BY m.id DESC',
+          variables: [Variable(before)],
+        )
+        .get();
+    final paid = rows.where((row) => row.read<bool>('has_payment'));
+    return [
+      for (final row in paid.isEmpty ? rows : paid)
+        (
+          period: Period(
+            Day.parse(row.read<String>('start')),
+            Day.parse(row.read<String>('end')),
+          ),
+          hasMonthly: row.read<bool>('has_monthly'),
+        ),
     ];
   }
 
   /// How the bills were paid in the 13 months before [to], by series and newest
   /// first. Payments with goal money are left out, and of two in one long month
-  /// the second one.
+  /// the second one, unless the bill has a rhythm of its own.
   ///
-  /// Empty unless [from] is the latest month with bills. Whoever copies an older
-  /// month wants that one, not what came after it.
+  /// Only of bills with a rhythm unless [from] is the latest month with bills.
+  /// Whoever copies an older month wants that one, not what came after it.
   Future<Map<String, List<BillPayment>>> billPayments({
     required Period from,
     required Period to,
     required MonthCalendar calendar,
   }) => _db.transaction(() async {
-    final latest =
-        await (_db.selectOnly(_db.fixedItems)
-              ..addColumns([_db.fixedItems.monthId])
-              ..where(
-                _db.fixedItems.deletedAt.isNull() &
-                    _db.fixedItems.monthId.isSmallerThanValue(to.id),
-              )
-              ..orderBy([OrderingTerm.desc(_db.fixedItems.monthId)])
-              ..limit(1))
-            .getSingleOrNull();
-    if (latest?.read(_db.fixedItems.monthId) != from.id) return const {};
+    final latest = (await _monthsWithBills(before: to.id)).firstOrNull;
+    final hasRhythm = _db.fixedSeries.firstDue.isNotNull();
     final rows =
         await (_db.select(_db.fixedItems).join([
                 innerJoin(
                   _db.budgetMonths,
                   _db.budgetMonths.id.equalsExp(_db.fixedItems.monthId),
                 ),
+                innerJoin(
+                  _db.fixedSeries,
+                  _db.fixedSeries.id.equalsExp(_db.fixedItems.seriesId),
+                ),
               ])
               ..where(
                 _db.fixedItems.deletedAt.isNull() &
                     _db.fixedItems.status.equalsValue(FixedStatus.paid) &
                     _db.fixedItems.fromGoal.equals(0) &
-                    _db.fixedItems.occurrence.equals(1) &
+                    (latest?.period.id == from.id
+                        ? hasRhythm | _db.fixedItems.occurrence.equals(1)
+                        : hasRhythm) &
                     _db.fixedItems.monthId.isSmallerThanValue(to.id) &
                     _db.fixedItems.monthId.isBiggerOrEqualValue(
                       calendar.step(to, -13).id,
                     ),
               )
-              ..orderBy([OrderingTerm.desc(_db.fixedItems.monthId)]))
+              ..orderBy([
+                OrderingTerm.desc(_db.fixedItems.monthId),
+                OrderingTerm.desc(_db.fixedItems.dueDate),
+              ]))
             .get();
     final payments = <String, List<BillPayment>>{};
     for (final row in rows) {
@@ -1081,6 +1255,17 @@ class LedgerStore {
     }) async {
       added++;
       names.add(noteKey(name));
+      if (dueDates.isEmpty) {
+        await _keep(
+          seriesId,
+          monthId: period.id,
+          name: name,
+          categoryId: categoryId,
+          planned: planned,
+          batchId: batchId,
+          at: now,
+        );
+      }
       for (final (index, dueDate) in dueDates.indexed) {
         await _insertFixed(
           FixedItemsCompanion.insert(
@@ -1116,7 +1301,7 @@ class LedgerStore {
       if (!bill.isTyped && names.contains(noteKey(bill.name))) continue;
       await add(
         await _addSeries(
-          dueDay: bill.dueDay,
+          rhythm: bill.rhythm ?? BillRhythm.monthly(bill.dueDay),
           lastDay: bill.lastDay,
           reminder: bill.reminder,
         ),
@@ -1231,29 +1416,12 @@ class LedgerStore {
             );
           }
 
-          final before =
-              await (_db.selectOnly(_db.fixedItems)
-                    ..addColumns([_db.fixedItems.monthId])
-                    ..where(
-                      _db.fixedItems.deletedAt.isNull() &
-                          _db.fixedItems.monthId.isSmallerThanValue(now.id),
-                    )
-                    ..orderBy([OrderingTerm.desc(_db.fixedItems.monthId)])
-                    ..limit(1))
-                  .getSingleOrNull();
-          final beforeId = before?.read(_db.fixedItems.monthId);
-          final beforeRow = beforeId == null
-              ? null
-              : await (_db.select(
-                  _db.budgetMonths,
-                )..where((m) => m.id.equals(beforeId))).getSingle();
+          final before = (await _monthsWithBills(before: now.id)).firstOrNull;
           return ReminderInput(
             saved: await _reminderBills(
               _db.fixedItems.status.equalsValue(FixedStatus.open),
             ),
-            before: beforeRow == null
-                ? null
-                : await month(Period(beforeRow.startDay, beforeRow.endDay)),
+            before: before == null ? null : await month(before.period),
             months: [
               for (final period in [now, next, calendar.after(next)])
                 await month(period),
@@ -1269,7 +1437,7 @@ class LedgerStore {
         _db.fixedSeries,
         _db.fixedSeries.id.equalsExp(_db.fixedItems.seriesId),
       ),
-    ])..where(_db.fixedItems.deletedAt.isNull() & filter)).get())
+    ])..where(_isPayment(_db.fixedItems) & filter)).get())
       ReminderBill(
         seriesId: row.readTable(_db.fixedItems).seriesId,
         name: row.readTable(_db.fixedItems).name,
@@ -1350,6 +1518,34 @@ class LedgerStore {
     for (final item in items) {
       (bySeries[item.seriesId] ??= []).add(item);
     }
+    final isInUse =
+        items.isNotEmpty || (await _monthRow(now.id))?.isSetUp == true;
+    for (final (:source, paidIn: _) in await _latestWithRhythm()) {
+      final group = bySeries.remove(source.seriesId) ?? const [];
+      final days = {for (final item in group) item.dueDate};
+      var last = group.fold(_kept, (most, i) => max(most, i.occurrence));
+      // Only the days that are new. One before them may have been deleted.
+      for (final date in paymentsIn(
+        next,
+        calendar: changed,
+        rhythm: source.rhythm,
+        lastDay: source.lastDay,
+      )) {
+        if (!isInUse || date! < now.end || days.contains(date)) continue;
+        extra.add(
+          ExtraPayment._(
+            seriesId: source.seriesId,
+            name: source.name,
+            categoryId: source.categoryId,
+            amount: source.planned,
+            occurrence: ++last,
+            date: date,
+          ),
+        );
+      }
+      // They come back when the month they are in now is set up.
+      dropped.addAll(group.where((i) => isOutside(i.dueDate)));
+    }
     for (final group in bySeries.values) {
       final series = await seriesOf(group.first);
       final dates = paymentsIn(
@@ -1360,7 +1556,16 @@ class LedgerStore {
       );
       final model = group.reduce((a, b) => a.occurrence > b.occurrence ? a : b);
       for (var i = model.occurrence; i < dates.length; i++) {
-        extra.add(ExtraPayment._(model, i + 1, dates[i]!));
+        extra.add(
+          ExtraPayment._(
+            seriesId: model.seriesId,
+            name: model.name,
+            categoryId: model.categoryId,
+            amount: model.planned,
+            occurrence: i + 1,
+            date: dates[i]!,
+          ),
+        );
       }
       dropped.addAll(
         group.where((i) => i.occurrence > 1 && isOutside(i.dueDate)),
@@ -1418,11 +1623,11 @@ class LedgerStore {
         FixedItemsCompanion.insert(
           id: _uuid.v4(),
           monthId: plan.month.id,
-          seriesId: payment._item.seriesId,
+          seriesId: payment._seriesId,
           occurrence: Value(payment._occurrence),
-          name: payment._item.name,
-          categoryId: payment._item.categoryId,
-          planned: payment._item.planned,
+          name: payment.name,
+          categoryId: payment._categoryId,
+          planned: payment.amount,
           dueDate: Value(payment.date),
         ),
       );
@@ -1433,17 +1638,68 @@ class LedgerStore {
 
   Future<List<FixedItemRow>> _liveItems(String monthId) => (_db.select(
     _db.fixedItems,
-  )..where((i) => i.monthId.equals(monthId) & i.deletedAt.isNull())).get();
+  )..where((i) => i.monthId.equals(monthId) & _isPayment(i))).get();
+
+  /// The occurrence of what is kept of a bill in a month in which it is not due:
+  /// its name, amount and category, for when it is. It is skipped, so it counts
+  /// nowhere, and it is on no page. Payments are counted from 1.
+  static const _kept = 0;
+
+  static Expression<bool> _isPayment($FixedItemsTable item) =>
+      item.deletedAt.isNull() & item.occurrence.isBiggerThanValue(_kept);
+
+  Future<String> _keep(
+    String seriesId, {
+    required String monthId,
+    required String name,
+    required String categoryId,
+    required int planned,
+    String? batchId,
+    int? at,
+  }) async {
+    final now = at ?? nowMillis();
+    await _insertFixed(
+      FixedItemsCompanion.insert(
+        id: _uuid.v4(),
+        monthId: monthId,
+        seriesId: seriesId,
+        occurrence: const Value(_kept),
+        name: name,
+        categoryId: categoryId,
+        planned: planned,
+        batchId: Value(batchId),
+        createdAt: Value(now),
+        updatedAt: Value(now),
+      ),
+      status: FixedStatus.skipped,
+    );
+    final kept =
+        await (_db.select(_db.fixedItems)..where(
+              (i) =>
+                  i.monthId.equals(monthId) &
+                  i.seriesId.equals(seriesId) &
+                  i.occurrence.equals(_kept),
+            ))
+            .getSingle();
+    return kept.id;
+  }
+
+  Future<MonthRow?> _monthRow(String id) => (_db.select(
+    _db.budgetMonths,
+  )..where((m) => m.id.equals(id))).getSingleOrNull();
 
   /// Adds an item, or brings back one that was removed, with new values.
-  Future<void> _insertFixed(FixedItemsCompanion item) => _db
+  Future<void> _insertFixed(
+    FixedItemsCompanion item, {
+    FixedStatus status = FixedStatus.open,
+  }) => _db
       .into(_db.fixedItems)
       .insert(
-        item,
+        item.status.present ? item : item.copyWith(status: Value(status)),
         onConflict: DoUpdate(
           (_) => item.copyWith(
             id: const Value.absent(),
-            status: const Value(FixedStatus.open),
+            status: Value(status),
             actual: const Value(null),
             paidAt: const Value(null),
             goalId: item.goalId.present ? item.goalId : const Value(null),
@@ -1471,25 +1727,28 @@ class LedgerStore {
     required int planned,
     required String categoryId,
     int? dueDay,
+    BillRhythm? rhythm,
     Day? lastDay,
     BillReminder reminder = BillReminder.toPay,
     String? goalId,
     int fromGoal = 0,
   }) => _db.transaction(() async {
     await _ensureMonth(period);
+    final comes = rhythm ?? BillRhythm.monthly(dueDay);
     final seriesId = await _addSeries(
-      dueDay: dueDay,
+      rhythm: comes,
       lastDay: lastDay,
       reminder: reminder,
     );
     final dates = paymentsIn(
       period,
       calendar: calendar,
-      dueDay: dueDay,
+      rhythm: comes,
       lastDay: lastDay,
     );
     String? first;
-    for (final (index, date) in (dates.isEmpty ? [null] : dates).indexed) {
+    for (final (index, date)
+        in (dates.isEmpty && comes.isOrdinary ? [null] : dates).indexed) {
       final id = _uuid.v4();
       first ??= id;
       await _insertFixed(
@@ -1508,12 +1767,31 @@ class LedgerStore {
         ),
       );
     }
+    first ??= await _keep(
+      seriesId,
+      monthId: period.id,
+      name: name,
+      categoryId: categoryId,
+      planned: planned,
+    );
+    if (!comes.isOrdinary) {
+      await _applyRhythm(
+        seriesId,
+        rhythm: comes,
+        lastDay: lastDay,
+        calendar: calendar,
+        from: calendar.after(period),
+        name: name,
+        categoryId: categoryId,
+        planned: planned,
+      );
+    }
     if (fromGoal > 0) await GoalStore(_db).expectEnoughIn({goalId});
-    return first!;
+    return first;
   });
 
   Future<String> _addSeries({
-    int? dueDay,
+    required BillRhythm rhythm,
     Day? lastDay,
     BillReminder reminder = BillReminder.toPay,
   }) async {
@@ -1523,7 +1801,10 @@ class LedgerStore {
         .insert(
           FixedSeriesCompanion.insert(
             id: id,
-            dueDay: Value(dueDay),
+            dueDay: Value(rhythm.dueDay),
+            repeat: Value(rhythm.repeat),
+            every: Value(rhythm.every),
+            firstDue: Value(rhythm.firstDue),
             lastDay: Value(lastDay),
             reminder: Value(reminder),
           ),
@@ -1531,13 +1812,223 @@ class LedgerStore {
     return id;
   }
 
-  Future<FixedSeriesRow> seriesOf(FixedItemRow item) => (_db.select(
-    _db.fixedSeries,
-  )..where((s) => s.id.equals(item.seriesId))).getSingle();
+  Future<FixedSeriesRow> seriesOf(FixedItemRow item) => _series(item.seriesId);
+
+  Future<FixedSeriesRow> _series(String id) =>
+      (_db.select(_db.fixedSeries)..where((s) => s.id.equals(id))).getSingle();
+
+  Future<void> _writeSeries(String id, FixedSeriesCompanion change) =>
+      (_db.update(_db.fixedSeries)..where((s) => s.id.equals(id))).write(
+        change.copyWith(updatedAt: Value(nowMillis())),
+      );
+
+  Future<void> _setRhythm(String seriesId, BillRhythm rhythm) => _writeSeries(
+    seriesId,
+    FixedSeriesCompanion(
+      dueDay: Value(rhythm.dueDay),
+      repeat: Value(rhythm.repeat),
+      every: Value(rhythm.every),
+      firstDue: Value(rhythm.firstDue),
+    ),
+  );
+
+  /// A bill that does not come every month, as it was last. Null when there is
+  /// none, or it comes every month by now.
+  Future<CopySource?> billWithRhythm(String seriesId) async =>
+      (await _billsWithRhythm())
+          .where((bill) => bill.seriesId == seriesId)
+          .firstOrNull;
+
+  /// Gives the open payments of a bill the days of its new [rhythm], in [from]
+  /// and in later months that are set up already. All other months get theirs
+  /// when they are set up. The change begins on [day], in the first month.
+  Future<void> _applyRhythm(
+    String seriesId, {
+    required BillRhythm rhythm,
+    required Day? lastDay,
+    required MonthCalendar calendar,
+    required Period from,
+    required String name,
+    required String categoryId,
+    required int planned,
+    Day? day,
+    bool isSettled = true,
+  }) async {
+    final months =
+        await (_db.select(_db.budgetMonths)
+              ..where((m) => m.id.isBiggerOrEqualValue(from.id))
+              ..orderBy([(m) => OrderingTerm.asc(m.id)]))
+            .get();
+    for (final month in months) {
+      final items = await _liveItems(month.id);
+      if (!month.isSetUp && items.isEmpty) continue;
+      final isFirst = month.id == from.id;
+      final mine = items.where((item) => item.seriesId == seriesId).toList();
+      final change = RhythmChange.of(
+        [
+          for (final item in mine)
+            (
+              id: item.id,
+              dueDate: item.dueDate,
+              isOpen: item.status == FixedStatus.open,
+            ),
+        ],
+        dates: paymentsIn(
+          Period(month.startDay, month.endDay),
+          calendar: calendar,
+          rhythm: rhythm,
+          lastDay: lastDay,
+        ),
+        isMonthly: rhythm.isOrdinary,
+        from: isFirst ? day : null,
+        isSettled: !isFirst || isSettled,
+      );
+      for (final MapEntry(key: id, value: date) in change.moved.entries) {
+        await _writeFixed(id, FixedItemsCompanion(dueDate: Value(date)));
+      }
+      await _remove(change.removed);
+      final taken = {
+        for (final item in mine)
+          if (!change.removed.contains(item.id)) item.occurrence,
+      };
+      var occurrence = _kept;
+      for (final date in change.added) {
+        while (!taken.add(++occurrence)) {}
+        await _insertFixed(
+          FixedItemsCompanion.insert(
+            id: _uuid.v4(),
+            monthId: month.id,
+            seriesId: seriesId,
+            occurrence: Value(occurrence),
+            name: name,
+            categoryId: categoryId,
+            planned: planned,
+            dueDate: Value(date),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _remove(Iterable<String> ids) async {
+    for (final id in ids) {
+      await _writeFixed(id, FixedItemsCompanion(deletedAt: Value(nowMillis())));
+    }
+  }
+
+  /// Open payments of a bill in any month that are due on [day] or later.
+  Future<List<String>> _openFrom(String seriesId, Day day) async => [
+    for (final item
+        in await (_db.select(_db.fixedItems)..where(
+              (i) =>
+                  i.seriesId.equals(seriesId) &
+                  i.status.equalsValue(FixedStatus.open) &
+                  _isPayment(i),
+            ))
+            .get())
+      if (item.dueDate case final due? when due >= day) item.id,
+  ];
+
+  /// Changes a bill in a month in which it is not due. What is due already, or
+  /// was paid, stays as it is.
+  Future<void> updateBillWithRhythm(
+    String seriesId, {
+    required Period period,
+    required MonthCalendar calendar,
+    required String name,
+    required int planned,
+    required String categoryId,
+    required BillRhythm rhythm,
+    required Day? lastDay,
+    required BillReminder reminder,
+  }) => _db.transaction(() async {
+    await _ensureMonth(period);
+    final series = await _series(seriesId);
+    await _writeSeries(
+      seriesId,
+      FixedSeriesCompanion(lastDay: Value(lastDay), reminder: Value(reminder)),
+    );
+    if (rhythm != series.rhythm) {
+      await _setRhythm(seriesId, rhythm);
+      await _applyRhythm(
+        seriesId,
+        rhythm: rhythm,
+        lastDay: lastDay,
+        calendar: calendar,
+        from: period,
+        name: name,
+        categoryId: categoryId,
+        planned: planned,
+      );
+    }
+    if (lastDay != null) {
+      await _remove(await _openFrom(seriesId, lastDay.addDays(1)));
+    }
+    final months =
+        await (_db.selectOnly(_db.fixedItems)
+              ..addColumns([_db.fixedItems.monthId])
+              ..where(
+                _db.fixedItems.seriesId.equals(seriesId) &
+                    _db.fixedItems.deletedAt.isNull(),
+              ))
+            .map((row) => row.read(_db.fixedItems.monthId)!)
+            .get();
+    await _keep(
+      seriesId,
+      // In the latest month, or something older would seem to be newer.
+      monthId: months.fold(
+        period.id,
+        (latest, id) => id.compareTo(latest) > 0 ? id : latest,
+      ),
+      name: name,
+      categoryId: categoryId,
+      planned: planned,
+    );
+  });
+
+  /// Ends a bill for good. Nothing of it is due on [from] or later any more, and
+  /// it is not copied again. What was paid or skipped stays.
+  Future<BillEnd> endBill(String seriesId, {required Day from}) =>
+      _db.transaction(() async {
+        final before = (await _series(seriesId)).lastDay;
+        final removed = await _openFrom(seriesId, from);
+        await _remove(removed);
+        final left = await (_db.select(
+          _db.fixedItems,
+        )..where((i) => i.seriesId.equals(seriesId) & _isPayment(i))).get();
+        var lastDay = from.addDays(-1);
+        for (final item in left) {
+          if (item.dueDate case final due? when due > lastDay) lastDay = due;
+        }
+        if (before != null && before < lastDay) lastDay = before;
+        await _writeSeries(
+          seriesId,
+          FixedSeriesCompanion(lastDay: Value(lastDay)),
+        );
+        return BillEnd._(seriesId, before, lastDay, removed);
+      });
+
+  Future<void> undoEndBill(BillEnd end) => _db.transaction(() async {
+    for (final id in end._removed) {
+      await restoreFixed(id);
+    }
+    // Another end chosen since then is not part of what is being undone.
+    if ((await _series(end._seriesId)).lastDay != end._lastDay) return;
+    await _writeSeries(
+      end._seriesId,
+      FixedSeriesCompanion(lastDay: Value(end._before)),
+    );
+  });
 
   /// Changes this month only. The due day and last month belong to the expense
   /// itself, so they also apply to later copies, but never to other saved
   /// months.
+  ///
+  /// Another [rhythm] also changes later months that are set up already. Without
+  /// one a bill keeps its own, and an ordinary one comes on [dueDay]. Payments
+  /// that are paid or skipped keep their day in any case. A new name, amount or
+  /// category also goes to the payments of a weekly bill that are still open
+  /// after this one.
   Future<void> updateFixed(
     FixedItemRow item, {
     required MonthCalendar calendar,
@@ -1546,6 +2037,7 @@ class LedgerStore {
     required String categoryId,
     required int? dueDay,
     required Day? lastDay,
+    BillRhythm? rhythm,
     BillReminder? reminder,
     String? goalId,
     int fromGoal = 0,
@@ -1554,28 +2046,27 @@ class LedgerStore {
     int? paidAt,
   }) => _db.transaction(() async {
     final series = await seriesOf(item);
-    if (dueDay != series.dueDay ||
-        lastDay != series.lastDay ||
+    final before = series.rhythm;
+    final comes =
+        rhythm ?? (before.isOrdinary ? BillRhythm.monthly(dueDay) : before);
+    if (comes != before) await _setRhythm(item.seriesId, comes);
+    if (lastDay != series.lastDay ||
         (reminder ?? series.reminder) != series.reminder) {
-      await (_db.update(
-        _db.fixedSeries,
-      )..where((s) => s.id.equals(item.seriesId))).write(
+      await _writeSeries(
+        item.seriesId,
         FixedSeriesCompanion(
-          dueDay: Value(dueDay),
           lastDay: Value(lastDay),
           reminder: Value.absentIfNull(reminder),
-          updatedAt: Value(nowMillis()),
         ),
       );
     }
-    if (dueDay != series.dueDay) {
-      // The month the item is in, whichever one is on the screen.
-      final month = await (_db.select(
-        _db.budgetMonths,
-      )..where((m) => m.id.equals(item.monthId))).getSingle();
-      final dates = dueDay == null
+    // The month the item is in, whichever one is on the screen.
+    final month = await periodOf(item.monthId);
+    final wasOrdinary = before.isOrdinary;
+    if (comes != before && wasOrdinary && comes.isOrdinary) {
+      final dates = comes.dueDay == null
           ? const <Day>[]
-          : calendar.dueDatesIn(Period(month.startDay, month.endDay), dueDay);
+          : calendar.dueDatesIn(month, comes.dueDay!);
       final date = dates.isEmpty
           ? null
           : dates[min(item.occurrence, dates.length) - 1];
@@ -1599,7 +2090,105 @@ class LedgerStore {
         FixedStatus.paid => markPaid(item.id, actual: actual, paidAt: paidAt),
       };
     }
+    if (wasOrdinary && comes.isOrdinary) return;
+    if (!wasOrdinary) {
+      await _passOn(
+        item,
+        FixedItemsCompanion(
+          name: name == item.name ? const Value.absent() : Value(name),
+          planned: planned == item.planned
+              ? const Value.absent()
+              : Value(planned),
+          categoryId: categoryId == item.categoryId
+              ? const Value.absent()
+              : Value(categoryId),
+        ),
+      );
+    }
+    if (comes != before) {
+      await _applyRhythm(
+        item.seriesId,
+        rhythm: comes,
+        lastDay: lastDay,
+        calendar: calendar,
+        from: month,
+        name: name,
+        categoryId: categoryId,
+        planned: planned,
+        day: item.dueDate,
+        isSettled: (status ?? item.status) != FixedStatus.open,
+      );
+    }
+    if (lastDay != null && lastDay != series.lastDay) {
+      await _remove(await _openFrom(item.seriesId, lastDay.addDays(1)));
+    }
+    final dueDayNow = comes.dueDay;
+    if (comes.isOrdinary &&
+        dueDayNow != null &&
+        !await _isOpenFrom(item.seriesId, item.monthId)) {
+      // Nothing is left that the next month could be copied from, or only what
+      // was paid as it was before. So it is counted from its next day on.
+      await _setRhythm(
+        item.seriesId,
+        BillRhythm(
+          BillRepeat.month,
+          1,
+          comes.nextFrom(month.end),
+          dueDay: dueDayNow,
+        ),
+      );
+    } else if (await fixedItem(item.id) != null) {
+      return;
+    }
+    // Not due in this month any more.
+    await _keep(
+      item.seriesId,
+      monthId: item.monthId,
+      name: name,
+      categoryId: categoryId,
+      planned: planned,
+    );
   });
+
+  /// Whether a bill is still to be paid in this month or a later one.
+  Future<bool> _isOpenFrom(String seriesId, String monthId) async =>
+      (await (_db.select(_db.fixedItems)..where(
+                (i) =>
+                    i.seriesId.equals(seriesId) &
+                    i.monthId.isBiggerOrEqualValue(monthId) &
+                    i.status.equalsValue(FixedStatus.open) &
+                    _isPayment(i),
+              ))
+              .get())
+          .isNotEmpty;
+
+  /// Gives [change] to the open payments after [item] in its month, and to what
+  /// is kept of the bill there.
+  Future<void> _passOn(FixedItemRow item, FixedItemsCompanion change) async {
+    if (!change.name.present &&
+        !change.planned.present &&
+        !change.categoryId.present) {
+      return;
+    }
+    for (final other
+        in await (_db.select(_db.fixedItems)..where(
+              (i) =>
+                  i.monthId.equals(item.monthId) &
+                  i.seriesId.equals(item.seriesId) &
+                  i.id.equals(item.id).not() &
+                  i.deletedAt.isNull(),
+            ))
+            .get()) {
+      final (due, begins) = (other.dueDate, item.dueDate);
+      final isLater =
+          other.status == FixedStatus.open &&
+          due != null &&
+          (begins == null || due > begins);
+      if (isLater || other.occurrence == _kept) {
+        await _writeFixed(other.id, change);
+      }
+    }
+  }
 
   /// [paidAt] is now unless it is known to have been earlier.
   Future<void> markPaid(String id, {int? actual, int? paidAt}) => _writeFixed(
@@ -1629,8 +2218,28 @@ class LedgerStore {
     ),
   );
 
-  Future<void> deleteFixed(String id) =>
-      _writeFixed(id, FixedItemsCompanion(deletedAt: Value(nowMillis())));
+  /// A bill that comes again in another month is kept in mind for that, until it
+  /// is ended with [endBill].
+  Future<void> deleteFixed(String id) => _db.transaction(() async {
+    await _remove([id]);
+    final item = await (_db.select(
+      _db.fixedItems,
+    )..where((i) => i.id.equals(id))).getSingle();
+    if ((await seriesOf(item)).rhythm.isOrdinary) return;
+    final others =
+        await (_db.select(_db.fixedItems)..where(
+              (i) => i.seriesId.equals(item.seriesId) & i.deletedAt.isNull(),
+            ))
+            .get();
+    if (others.isNotEmpty) return;
+    await _keep(
+      item.seriesId,
+      monthId: item.monthId,
+      name: item.name,
+      categoryId: item.categoryId,
+      planned: item.planned,
+    );
+  });
 
   Future<void> restoreFixed(String id) =>
       _writeFixed(id, const FixedItemsCompanion(deletedAt: Value(null)));
@@ -1697,7 +2306,7 @@ class LedgerStore {
       FixedItemsCompanion.insert(
         id: itemId,
         monthId: expense.monthId,
-        seriesId: await _addSeries(dueDay: dueDay),
+        seriesId: await _addSeries(rhythm: BillRhythm.monthly(dueDay)),
         occurrence: Value(nearest + 1),
         name: name,
         categoryId: categoryId,

@@ -236,6 +236,150 @@
   },
   "skipped": "Skipped this month",
   "noDueDay": "No due day",
+  "billRepeat": "How often",
+  "repeatWeeks": "{count, plural, =1{Every week} other{Every {count} weeks}}",
+  "@repeatWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatMonths": "{count, plural, =1{Every month} other{Every {count} months}}",
+  "@repeatMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatYear": "Every year",
+  "nextPayment": "Next payment",
+  "amountEach": "Amount each time",
+  "billTogether": "{count} payments in {month}, {amount} together",
+  "@billTogether": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billThen": "After that on {date}",
+  "@billThen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billNotIn": "Not due in {month}. It shows up in the month it is due.",
+  "@billNotIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentOf": "Payment of {date}",
+  "@paymentOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePayment": "Delete this payment",
+  "deletedPayment": "{name} of {date} deleted",
+  "@deletedPayment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "endBill": "End this bill",
+  "billEnded": "{name} has ended",
+  "@billEnded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billsLater": "Not due in {month}",
+  "@billsLater": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "billEach": "{amount} each",
+  "@billEach": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billPaidOf": "{paid} of {count} paid",
+  "@billPaidOf": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billNext": "next on {date}",
+  "@billNext": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billMore": "{date}, {count} more",
+  "@billMore": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billCopies": "{count} payments, {amount} together",
+  "@billCopies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "endedOthers": "{names} ended.",
+  "@endedOthers": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "statusOpen": "To pay",
   "statusPaid": "Paid",
   "statusSkipped": "Skipped",
@@ -647,7 +791,7 @@
       }
     }
   },
-  "extraPayments": "These fall once more in the longer month and will be added:",
+  "extraPayments": "These also fall in the longer month and will be added:",
   "monthStartWait": "This month is already longer because of an earlier change. You can change the start day again from {date}.",
   "@monthStartWait": {
     "placeholders": {

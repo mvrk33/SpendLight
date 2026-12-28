@@ -324,6 +324,6 @@ class _PageTile extends ConsumerWidget {
     if (calendar == null) return '';
     final now = calendar.containing(ref.watch(todayProvider));
     final month = ref.watch(monthDataProvider(now)).value;
-    return month == null ? '' : texts.settingsBills(month.fixed.length);
+    return month == null ? '' : texts.settingsBills(month.bills.length);
   }
 }

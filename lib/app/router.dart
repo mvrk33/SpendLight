@@ -171,6 +171,8 @@ GoRouter createRouter() => GoRouter(
           BillSheet(isForLater: state.uri.queryParameters.containsKey('later')),
     ),
     _sheet('/bills/item/:id', (state) => BillSheet(itemId: state.id)),
+    // A bill that is not due in the month on the screen.
+    _sheet('/bills/series/:id', (state) => BillSheet(seriesId: state.id)),
     // Adding and changing an expense takes the whole screen.
     _sheet(
       '/entry/new',

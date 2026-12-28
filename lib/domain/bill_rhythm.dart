@@ -14,6 +14,25 @@ final class BillRhythm {
     : assert(every >= 1 && every <= 12),
       assert(dueDay == null || (dueDay >= 1 && dueDay <= 31));
 
+  /// Every month on [dueDay], or without any day.
+  const BillRhythm.monthly(this.dueDay)
+    : repeat = BillRepeat.month,
+      every = 1,
+      firstDue = null;
+
+  /// What can be chosen for a bill, the usual one first.
+  static const choices = [
+    (BillRepeat.month, 1),
+    (BillRepeat.week, 1),
+    (BillRepeat.week, 2),
+    (BillRepeat.week, 3),
+    (BillRepeat.week, 4),
+    (BillRepeat.month, 2),
+    (BillRepeat.month, 3),
+    (BillRepeat.month, 6),
+    (BillRepeat.month, 12),
+  ];
+
   final BillRepeat repeat;
 
   /// Every so many months or weeks.
@@ -26,6 +45,10 @@ final class BillRhythm {
   /// The day of the month as it was chosen. A bill for the 31st that is first
   /// due on 30 June looks like one for the 30th without it.
   final int? dueDay;
+
+  /// Whether it is there every month, and so is copied from the month before.
+  /// Any other bill can be missing there without having ended.
+  bool get isOrdinary => firstDue == null;
 
   /// The day of the month to aim for. [firstDue] decides, unless it is only
   /// earlier because its month is short.

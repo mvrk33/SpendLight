@@ -4,8 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
+import '../../data/stores/ledger_store.dart';
 import '../../domain/bill_habits.dart';
+import '../../domain/bill_rhythm.dart';
 import '../../domain/calendar.dart';
+import '../../domain/copy_plan.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/category_look_of.dart';
@@ -18,18 +21,30 @@ import '../../ui/buttons.dart';
 import '../../ui/category_name.dart';
 import '../../ui/choice_field.dart';
 import '../../ui/dates.dart';
+import '../../ui/day_choice.dart';
 import '../../ui/goal_field.dart';
+import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
+import '../../ui/money_text.dart';
 import '../../ui/palette.dart';
+import '../../ui/rhythm_name.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 
 /// Adds a bill, or edits one in the month being shown.
 class BillSheet extends ConsumerStatefulWidget {
-  const BillSheet({this.itemId, this.isForLater = false, super.key});
+  const BillSheet({
+    this.itemId,
+    this.seriesId,
+    this.isForLater = false,
+    super.key,
+  });
 
   final String? itemId;
+
+  /// A bill that is not due in the month being shown.
+  final String? seriesId;
 
   /// Hands a new bill to the page that sets up a month, which saves it.
   final bool isForLater;
@@ -54,8 +69,94 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
   var _status = FixedStatus.open;
   var _categoryId = 'builtin-home';
   int? _dueDay;
+
+  /// How often it comes, as it was when the sheet opened and as chosen now.
+  var _before = const BillRhythm.monthly(null);
+  var _often = BillRhythm.choices.first;
+
+  /// The next payment, once somebody has chosen it.
+  Day? _pickedNext;
   Day? _lastDay;
   var _reminder = BillReminder.toPay;
+
+  /// Whether this is about a bill that is not due in this month.
+  bool get _isResting => widget.seriesId != null;
+
+  bool get _isOften => _often == (_before.repeat, _before.every);
+
+  /// An ordinary monthly bill has a due day. Any other is counted from the day
+  /// of its next payment.
+  bool get _hasDueDay =>
+      !_isResting &&
+      _often == BillRhythm.choices.first &&
+      (_before.isOrdinary || !_isOften);
+
+  /// Where counting begins as long as no day was chosen.
+  Day get _usualNext {
+    final today = ref.read(todayProvider);
+    final (repeat, every) = _often;
+    if (_isResting) return _before.nextFrom(_period.end)!;
+    final item = _item;
+    final start = _period.contains(today) ? today : _period.start;
+    if (item == null) {
+      return BillRhythm.monthly(_dueDay).nextFrom(start) ?? start;
+    }
+    final due = item.dueDate ?? start;
+    if (_status == FixedStatus.open) return due;
+    // This one is settled, so it is about the one after it.
+    final rhythm = _isOften && !_before.isOrdinary
+        ? _before
+        : BillRhythm(repeat, every, due, dueDay: _monthDay(repeat));
+    return rhythm.nextFrom(due.addDays(1))!;
+  }
+
+  int? _monthDay(BillRepeat repeat) =>
+      repeat == BillRepeat.month ? _dueDay : null;
+
+  Day get _next => _pickedNext ?? _usualNext;
+
+  BillRhythm get _rhythm {
+    if (_hasDueDay) return BillRhythm.monthly(_dueDay);
+    final picked = _pickedNext;
+    if (_isOften &&
+        !_before.isOrdinary &&
+        (picked == null || picked == _usualNext)) {
+      return _before;
+    }
+    final (repeat, every) = _often;
+    return BillRhythm(
+      repeat,
+      every,
+      _next,
+      dueDay: repeat == BillRepeat.week
+          ? null
+          : picked?.day ?? _dueDay ?? _next.day,
+    );
+  }
+
+  void _setOften((BillRepeat, int) often) => setState(() {
+    final next = _next;
+    final picked = _pickedNext;
+    _often = often;
+    // The day that was there goes on, now as a day of the month.
+    if (_hasDueDay && (picked != null || !_before.isOrdinary)) {
+      _dueDay = picked == null ? _dueDay ?? next.day : picked.day;
+    }
+  });
+
+  /// What is due in this month. Of a bill that is there already only what is
+  /// still to come is known here.
+  List<Day?> get _payments => paymentsIn(
+    _period,
+    calendar:
+        ref.read(calendarProvider).value ?? MonthCalendar(const StartDay(1)),
+    rhythm: _rhythm,
+    lastDay: _lastDay,
+  );
+
+  /// Nothing has to be paid in this month, so no goal can pay it.
+  bool get _isLater =>
+      _isResting || (_item == null && !_hasDueDay && _payments.isEmpty);
 
   /// The goal that pays this month's payment, as far as it can.
   String? _goalId;
@@ -81,7 +182,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
   /// also when the goal has more by now, unless it paid everything.
   int _fromGoal(int amount) {
     final item = _item;
-    if (_goalId == null) return 0;
+    if (_goalId == null || _isLater) return 0;
     final goal = _choices.where((g) => g.id == _goalId).firstOrNull;
     final most = min(amount, max(goal?.available ?? 0, 0));
     return item != null &&
@@ -114,6 +215,22 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
 
   Future<void> _load() async {
     final id = widget.itemId;
+    if (widget.seriesId case final seriesId?) {
+      final bill = await ref.read(ledgerStoreProvider).billWithRhythm(seriesId);
+      if (!mounted) return;
+      // Ended meanwhile, or due in this month by now.
+      if (bill == null || bill.nextFrom(_period.end) == null) {
+        closeSheet(context);
+        return;
+      }
+      final format = ref.read(moneyFormatProvider);
+      _name.text = bill.name;
+      _planned.text = format.plain(bill.planned);
+      _categoryId = bill.categoryId;
+      _setRhythm(bill.rhythm);
+      _lastDay = bill.lastDay;
+      _reminder = bill.reminder;
+    }
     if (id != null) {
       final store = ref.read(ledgerStoreProvider);
       final item = await store.fixedItem(id);
@@ -132,13 +249,19 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       _actual.text = format.plain(item.actual ?? item.planned);
       _status = item.status;
       _categoryId = item.categoryId;
-      _dueDay = series!.dueDay;
+      _setRhythm(series!.rhythm);
       _lastDay = series.lastDay;
       _reminder = series.reminder;
       _hasOwnActual = item.actual != null;
       _goalId = item.goalId;
     }
     setState(() => _ready = true);
+  }
+
+  void _setRhythm(BillRhythm rhythm) {
+    _before = rhythm;
+    _often = (rhythm.repeat, rhythm.every);
+    _dueDay = rhythm.dueDay;
   }
 
   @override
@@ -198,11 +321,26 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
               categoryId: _categoryId,
               planned: planned,
               dueDay: _dueDay,
+              rhythm: _rhythm,
               lastDay: _lastDay,
               reminder: _reminder,
               isTyped: true,
             ),
           );
+      return;
+    }
+    if (widget.seriesId case final seriesId?) {
+      await store.updateBillWithRhythm(
+        seriesId,
+        period: _period,
+        calendar: calendar,
+        name: name,
+        planned: planned,
+        categoryId: _categoryId,
+        rhythm: _rhythm,
+        lastDay: _lastDay,
+        reminder: _reminder,
+      );
       return;
     }
     if (item == null) {
@@ -213,7 +351,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
         name: name,
         planned: planned,
         categoryId: _categoryId,
-        dueDay: _dueDay,
+        rhythm: _rhythm,
         lastDay: _lastDay,
         reminder: _reminder,
         goalId: _goalId,
@@ -228,6 +366,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       planned: planned,
       categoryId: _categoryId,
       dueDay: _dueDay,
+      rhythm: _rhythm,
       lastDay: _lastDay,
       reminder: _reminder,
       goalId: _goalId,
@@ -297,13 +436,74 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(ledgerStoreProvider);
+    final done = switch (item.dueDate) {
+      // Others of it are still there, or come later.
+      final due? when !_before.isOrdinary => texts.deletedPayment(
+        item.name,
+        shortDate(context, due),
+      ),
+      _ => texts.deletedFixed(item.name),
+    };
     await store.deleteFixed(item.id);
+    showUndo(messenger, texts, done, () => store.restoreFixed(item.id));
+  }
+
+  /// Ends a bill for good, from the payment that is open here on.
+  Future<void> _end() async {
+    final texts = Texts.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final store = ref.read(ledgerStoreProvider);
+    final item = _item;
+    final today = ref.read(todayProvider);
+    final end = await store.endBill(
+      item?.seriesId ?? widget.seriesId!,
+      // Payments of an earlier month are still owed.
+      from: item?.dueDate ?? (_period.start > today ? _period.start : today),
+    );
     showUndo(
       messenger,
       texts,
-      texts.deletedFixed(item.name),
-      () => store.restoreFixed(item.id),
+      texts.billEnded(_name.text.trim()),
+      () => store.undoEndBill(end),
     );
+  }
+
+  Future<void> _pickNext() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final next = _next;
+    final picked = await pickDay(
+      context,
+      from: next,
+      first: _period.start,
+      // A yearly bill of next month was perhaps just paid.
+      last: Day.clamped(_period.start.year + 2, _period.start.month, 31),
+    );
+    if (picked != null && mounted) setState(() => _pickedNext = picked);
+  }
+
+  /// What the rhythm means: how much a weekly bill makes in this month, or when
+  /// a bill comes after the next time.
+  String? _meaning(BuildContext context) {
+    final texts = Texts.of(context);
+    final month = shortMonthName(context, _period);
+    final payments = _payments;
+    final rhythm = _rhythm;
+    // Of a bill that is changed, some payments keep their old days.
+    if ((_item == null || rhythm == _before) && payments.length > 1) {
+      final format = ref.read(moneyFormatProvider);
+      final amount = format.parse(_planned.text) ?? 0;
+      return texts.billTogether(
+        payments.length,
+        month,
+        format(amount * payments.length),
+      );
+    }
+    if (_isLater && payments.isEmpty) return texts.billNotIn(month);
+    final after = rhythm.nextFrom(_next.addDays(1))!;
+    return switch (_lastDay) {
+      final last? when after > last => null,
+      _ => texts.billThen(fullDate(context, after)),
+    };
   }
 
   /// The months that can hold the last payment: the one shown and the ten years
@@ -315,7 +515,11 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     var period = _period;
     final months = <(Day, String)>[];
     for (var i = 0; i < 120; i++) {
-      months.add((period.lastDay, monthName(context, period)));
+      // A bill can end within a month.
+      final last = chosen != null && period.contains(chosen)
+          ? chosen
+          : period.lastDay;
+      months.add((last, monthName(context, period)));
       period = calendar.after(period);
     }
     if (chosen != null && !months.any((m) => m.$1 == chosen)) {
@@ -338,6 +542,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     final choices = _choices;
     final fromGoal = _fromGoal(_charge);
     final item = _item;
+    final isRhythm = !_before.isOrdinary;
     // The usual suggestion may have been archived or deleted.
     if (item == null && !categories.any((c) => c.id == _categoryId)) {
       _categoryId = categories.first.id;
@@ -346,7 +551,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     return Form(
       key: _form,
       child: SheetBody(
-        title: item == null ? texts.addBill : texts.editBill,
+        title: item == null && !_isResting ? texts.addBill : texts.editBill,
         problem: saveError,
         button: MainButton(
           texts.save,
@@ -355,6 +560,13 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
         children: [
           // What an open bill is opened for most often comes first.
           if (item != null) ...[
+            // Which one of a weekly bill, for example.
+            if (item.dueDate case final due? when isRhythm)
+              Text(
+                texts.paymentOf(shortDate(context, due)),
+                textAlign: TextAlign.center,
+                style: TextStyles.of(context).bodySoft,
+              ),
             _StatusChoice(
               status: _status,
               onChanged: (status) => setState(() => _status = status),
@@ -369,7 +581,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
           ],
           TextFormField(
             controller: _name,
-            autofocus: item == null,
+            autofocus: item == null && !_isResting,
             // Keyboards learn from what is typed.
             enableIMEPersonalizedLearning: false,
             textCapitalization: TextCapitalization.sentences,
@@ -390,7 +602,9 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
             // Two amounts stand here once the bill is paid.
             label: _status == FixedStatus.paid
                 ? texts.plannedAmount
-                : texts.amount,
+                : _often == BillRhythm.choices.first
+                ? texts.amount
+                : texts.amountEach,
             onChanged: (_) => setState(() {}),
           ),
           ChoiceField<String?>(
@@ -409,16 +623,33 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
                 style: TextStyles.of(context).bodySoft,
               ),
             ),
-          ChoiceField<int?>(
-            label: texts.dueDay,
-            chosen: _dueDay,
+          ChoiceField<(BillRepeat, int)>(
+            label: texts.billRepeat,
+            chosen: _often,
             choices: [
-              (null, Text(texts.noDueDay)),
-              for (var day = 1; day <= 31; day++) (day, Text('$day')),
+              for (final (repeat, every) in {...BillRhythm.choices, _often})
+                ((repeat, every), Text(rhythmName(texts, repeat, every))),
             ],
-            onChanged: (day) => setState(() => _dueDay = day),
+            onChanged: _setOften,
           ),
-          if (_dueDay != null)
+          if (_hasDueDay)
+            ChoiceField<int?>(
+              label: texts.dueDay,
+              chosen: _dueDay,
+              choices: [
+                (null, Text(texts.noDueDay)),
+                for (var day = 1; day <= 31; day++) (day, Text('$day')),
+              ],
+              onChanged: (day) => setState(() => _dueDay = day),
+            )
+          else
+            _DayField(
+              label: texts.nextPayment,
+              day: _next,
+              helper: _meaning(context),
+              onTap: _pickNext,
+            ),
+          if (_dueDay != null || !_hasDueDay)
             ChoiceField<BillReminder>(
               label: texts.reminder,
               helper: _reminder == BillReminder.automatic
@@ -444,7 +675,8 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
           // What a goal has can change until the month is started.
           if (choices.isNotEmpty &&
               _status != FixedStatus.skipped &&
-              !widget.isForLater)
+              !widget.isForLater &&
+              !_isLater)
             GoalField(
               label: texts.payFrom,
               none: texts.payFromMonth,
@@ -464,18 +696,82 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
                     )
                   : texts.goalPaysOnce,
             ),
-          if (item != null)
-            Center(
-              child: LinkButton(
-                texts.delete,
-                color: Palette.of(context).over,
-                onPressed: isSaving ? null : () => _delete(item),
-              ),
+          if (item != null || _isResting)
+            Column(
+              children: [
+                if (item != null)
+                  LinkButton(
+                    isRhythm ? texts.deletePayment : texts.delete,
+                    color: Palette.of(context).over,
+                    onPressed: isSaving ? null : () => _delete(item),
+                  ),
+                // One that comes every month is not copied once it is deleted.
+                if (isRhythm)
+                  LinkButton(
+                    texts.endBill,
+                    color: Palette.of(context).over,
+                    onPressed: isSaving ? null : () => saveOnce(_end),
+                  ),
+              ],
             ),
         ],
       ),
     );
   }
+}
+
+/// A field that opens the calendar, with what follows from the day below it.
+class _DayField extends StatelessWidget {
+  const _DayField({
+    required this.label,
+    required this.day,
+    required this.helper,
+    required this.onTap,
+  });
+
+  final String label;
+  final Day day;
+  final String? helper;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Radii.field),
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: label,
+            helper: switch (helper) {
+              final helper? => MoneyText(
+                helper,
+                style: TextStyles.of(context).rowDetail,
+              ),
+              null => null,
+            },
+          ),
+          child: Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: Text(
+                  fullDate(context, day),
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+              LineIcon(
+                AppIcon.calendar,
+                size: 20,
+                color: Palette.of(context).muted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Whether a bill is still to pay, paid or skipped. With large text they stand

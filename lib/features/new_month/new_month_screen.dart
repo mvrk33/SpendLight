@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/stores/ledger_store.dart';
 import '../../data/stores/settings_store.dart';
 import '../../domain/bill_habits.dart';
+import '../../domain/bill_rhythm.dart';
 import '../../domain/calendar.dart';
 import '../../domain/copy_plan.dart';
 import '../../domain/models.dart';
@@ -32,6 +33,7 @@ import '../../ui/list_row.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
 import '../../ui/money_tint.dart';
+import '../../ui/rhythm_name.dart';
 import '../../ui/section_header.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
@@ -116,6 +118,11 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
             'category': bill.categoryId,
             'planned': bill.planned,
             'dueDay': bill.dueDay,
+            if (bill.rhythm case final rhythm? when !rhythm.isOrdinary) ...{
+              'repeat': rhythm.repeat.name,
+              'every': rhythm.every,
+              'firstDue': rhythm.firstDue.toString(),
+            },
             'lastDay': bill.lastDay?.toString(),
             'reminder': bill.reminder.name,
             'isOn': !_skippedTyped.contains(bill),
@@ -133,6 +140,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
       final typed = ref.read(typedBillsProvider.notifier);
       for (final stored in kept) {
         final lastDay = stored['lastDay'] as String?;
+        final firstDue = stored['firstDue'] as String?;
         final bill = NewBill(
           _period,
           calendar: calendar,
@@ -140,6 +148,14 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
           categoryId: stored['category']! as String,
           planned: stored['planned']! as int,
           dueDay: stored['dueDay'] as int?,
+          rhythm: firstDue == null
+              ? null
+              : BillRhythm(
+                  BillRepeat.values.byName(stored['repeat']! as String),
+                  stored['every']! as int,
+                  Day.parse(firstDue),
+                  dueDay: stored['dueDay'] as int?,
+                ),
           lastDay: lastDay == null ? null : Day.parse(lastDay),
           reminder: BillReminder.values.byName(stored['reminder']! as String),
           isTyped: true,
@@ -420,10 +436,13 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
       for (final id in {...extra.keys, if (_setAside) ...suggested.keys})
         id: (extra[id] ?? 0) + (_setAside ? suggested[id] ?? 0 : 0),
     };
-    final ended = [
-      for (final row in plan.rows)
-        if (row.state == CopyState.ended) row.source.name,
-    ];
+    // Only what came every month says what is free from now on.
+    String namesOf(Iterable<CopyRow> rows) =>
+        rows.map((row) => row.source.name).join(', ');
+    final ended = namesOf(plan.ended.where((row) => row.source.isMonthly));
+    final endedOthers = namesOf(
+      plan.ended.where((row) => !row.source.isMonthly),
+    );
     final summary = summaryWith(setAside.values.fold(0, (a, b) => a + b));
     final count = chosen.length + newBills.length;
     final hasOffers =
@@ -574,23 +593,8 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                   header: SectionHeader(title: texts.billsAlready(month)),
                   child: GroupedList(
                     children: [
-                      for (final item in data.fixed)
-                        ListRow(
-                          key: ValueKey(item.id),
-                          leading: IconTile(
-                            _iconOf(data, item.name, item.categoryId),
-                            tint: _tintOf(data, item.categoryId),
-                          ),
-                          title: item.name,
-                          details: item.status == FixedStatus.skipped
-                              ? texts.skipped
-                              : item.dueDate == null
-                              ? null
-                              : shortDate(context, item.dueDate!),
-                          amount: format(item.actual ?? item.planned),
-                          isQuiet: item.status == FixedStatus.skipped,
-                          onTap: () => context.push('/bills/item/${item.id}'),
-                        ),
+                      for (final bill in data.bills)
+                        _savedRow(data, bill, format),
                     ],
                   ),
                 ),
@@ -603,7 +607,12 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                     BillRow(
                       key: ObjectKey(bill),
                       name: bill.name,
-                      details: _dates(bill.dueDates),
+                      details: _when(
+                        bill.dueDates,
+                        bill.rhythm,
+                        bill.planned,
+                        format,
+                      ),
                       icon: _iconOf(data, bill.name, bill.categoryId),
                       tint: _tintOf(data, bill.categoryId),
                       amount: format(bill.planned),
@@ -687,7 +696,12 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                 ],
               ),
             if (ended.isNotEmpty)
-              _EndedNote(names: ended.join(', '), freed: format(plan.freed)),
+              _EndedNote(
+                texts.endedNote(ended, format(plan.freed)),
+                freed: format(plan.freed),
+              ),
+            if (endedOthers.isNotEmpty)
+              _EndedNote(texts.endedOthers(endedOthers)),
           ],
         ),
       ],
@@ -725,7 +739,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     return BillRow(
       key: ValueKey(id),
       name: row.source.name,
-      details: _dates(row.dueDates),
+      details: _when(row.dueDates, row.source.rhythm, _amountOf(row), format),
       icon: _iconOf(data, row.source.name, row.source.categoryId),
       tint: _tintOf(data, row.source.categoryId),
       amount: format(_amountOf(row)),
@@ -738,6 +752,55 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
       }),
       offer: isOn ? offer : null,
     );
+  }
+
+  /// A bill that is in the month already. All payments of a weekly one stand in
+  /// one row.
+  Widget _savedRow(MonthData data, MonthBill bill, MoneyFormat format) {
+    final item = bill.next ?? bill.payments.last;
+    final isSkipped = bill.counted.isEmpty;
+    return ListRow(
+      key: ValueKey(bill.first.id),
+      leading: IconTile(
+        _iconOf(data, item.name, item.categoryId),
+        tint: _tintOf(data, item.categoryId),
+      ),
+      title: item.name,
+      details: isSkipped
+          ? Texts.of(context).skipped
+          : bill.isSeveral
+          ? Texts.of(context).billPaidOf(bill.paid, bill.counted.length)
+          : item.dueDate == null
+          ? null
+          : shortDate(context, item.dueDate!),
+      amount: format(
+        isSkipped || !bill.isSeveral ? item.actual ?? item.planned : bill.total,
+      ),
+      isQuiet: isSkipped,
+      onTap: () => context.push('/bills/item/${item.id}'),
+    );
+  }
+
+  /// When a bill is due, how often if not every month, and what several payments
+  /// make together.
+  String _when(
+    List<Day?> dates,
+    BillRhythm? rhythm,
+    int planned,
+    MoneyFormat format,
+  ) {
+    final texts = Texts.of(context);
+    if (rhythm == null || rhythm.isOrdinary) return _dates(dates);
+    if (dates.isEmpty) {
+      final next = rhythm.nextFrom(_period.end);
+      return [
+        rhythm.nameIn(texts),
+        if (next != null) texts.billNext(fullDate(context, next)),
+      ].join(', ');
+    }
+    return dates.length == 1
+        ? '${rhythm.nameIn(texts)}, ${_dates(dates)}'
+        : texts.billCopies(dates.length, format(planned * dates.length));
   }
 
   String _dates(List<Day?> dates) => [
@@ -856,10 +919,12 @@ class _FromMonth extends StatelessWidget {
 
 /// Good news: what has been paid off, and what that frees.
 class _EndedNote extends StatelessWidget {
-  const _EndedNote({required this.names, required this.freed});
+  const _EndedNote(this.text, {this.freed});
 
-  final String names;
-  final String freed;
+  final String text;
+
+  /// The amount in [text].
+  final String? freed;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -876,8 +941,8 @@ class _EndedNote extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               heightFactor: 1,
               child: MoneyText(
-                Texts.of(context).endedNote(names, freed),
-                strong: [freed],
+                text,
+                strong: [?freed],
                 style: TextStyles.of(context).bodySoft,
               ),
             ),

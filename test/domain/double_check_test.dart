@@ -494,6 +494,26 @@ void main() {
       expect(pairOn(Day(2027, 4, 25)), isNull);
     });
 
+    test('means the nearest payment of a weekly bill', () {
+      FixedItem maid(int due) => FixedItem(
+        id: 'maid $due',
+        seriesId: 'maid',
+        name: 'Maid',
+        planned: 500,
+        dueDate: today.addDays(due),
+      );
+      final bills = [maid(-6), maid(1), maid(8)];
+      final pair = countedTwice(
+        month(bills),
+        history([spent(500, note: 'Maid')]),
+        today: today,
+        choices: all,
+      );
+      expect(pair!.bill.id, 'maid 1');
+      // Halfway between two nobody can tell.
+      expect(found([maid(-3), maid(3)], [spent(500, note: 'Maid')]), isNull);
+    });
+
     test('stays quick with 24,000 expenses, even when all of them fit', () {
       final many = history([for (var i = 0; i < 24000; i++) spent(2500)]);
       final bills = [for (var i = 0; i < 20; i++) bill('Bill $i', 2500)];

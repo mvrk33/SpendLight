@@ -590,6 +590,46 @@ void main() {
     await stage.shoot('all-paid');
   });
 
+  scene('bills-seldom', (stage) async {
+    final home = Household();
+    await home.live();
+    await home.addSeldomBills();
+    await stage.open(home.db);
+    await stage.shoot('month');
+    await stage.go('/bills');
+    await stage.shoot('list');
+    await stage.tap('Maid');
+    await stage.shoot('unfolded');
+    await stage.shootEnd('later');
+    await stage.tap('Water tax');
+    await stage.shoot('not-due');
+    await stage.shootEnd('not-due-end');
+    await stage.back();
+    await stage.go('/bills/new');
+    await stage.write('Cook', field: 0);
+    await stage.write('700', field: 1);
+    await stage.closeKeyboard();
+    await stage.tap('Every month');
+    await stage.shoot('how-often');
+    await stage.tap('Every 2 weeks');
+    await stage.shoot('new');
+    await stage.shootEnd('new-end');
+    await stage.back();
+    final maid = (await home.ledger.month(
+      home.april,
+      home.calendar,
+    )).fixed.lastWhere((bill) => bill.name == 'Maid');
+    await stage.go('/bills/item/${maid.id}');
+    await stage.shoot('edit');
+    await stage.shootEnd('edit-end');
+    await stage.back();
+    await stage.open(home.db);
+    await stage.tapIcon('Next month');
+    await stage.tap('Set up May');
+    await stage.shoot('copy');
+    await stage.shootEnd('copy-end');
+  }, looks: Look.all);
+
   scene('new-month', (stage) async {
     final home = Household();
     await home.liveBefore();
