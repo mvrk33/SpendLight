@@ -23,6 +23,7 @@ import 'package:spendlight/state/search.dart';
 import 'package:spendlight/state/suggestions.dart';
 
 import '../app/pump_app.dart';
+import '../data/settle.dart';
 
 final calendar = MonthCalendar(const StartDay(1));
 final april = calendar.containing(testToday);
@@ -73,8 +74,7 @@ void main() {
   });
 
   /// Lets every stream say what it has to say.
-  Future<void> settle() =>
-      Future<void>.delayed(const Duration(milliseconds: 60));
+  Future<void> settle() => settleStreams();
 
   /// Keeps [provider] in use, as a page would, and returns how to read it.
   Future<T Function()> show<T>(ProviderListenable<T> provider) async {

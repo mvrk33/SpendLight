@@ -4,6 +4,9 @@ import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
+
+import 'settle.dart';
+
 import 'package:spendlight/domain/reminder_plan.dart';
 
 final calendar = MonthCalendar(const StartDay(1));
@@ -92,8 +95,7 @@ void main() {
     var seen = 0;
     final looking = store.watchInsights(april, calendar).listen((_) => seen++);
     addTearDown(looking.cancel);
-    Future<void> settle() =>
-        Future<void>.delayed(const Duration(milliseconds: 60));
+    Future<void> settle() => settleStreams();
     await settle();
     expect(seen, 1);
     looking.pause();

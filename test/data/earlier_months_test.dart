@@ -5,13 +5,15 @@ import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 
+import 'settle.dart';
+
 final calendar = MonthCalendar(const StartDay(1));
 final april = calendar.containing(Day(2027, 4, 1));
 final march = calendar.before(april);
 final today = Day(2027, 4, 12);
 
 /// Longer than two changes need to get different times.
-Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 60));
+Future<void> settle() => settleStreams();
 
 void main() {
   late AppDatabase db;
