@@ -101,6 +101,49 @@ void main() {
     expect(contrast, greaterThan(9));
   });
 
+  /// Thin letters in [ink] on a wide gradient: few whole dots of the colour, and
+  /// edges in many shades of it.
+  List<int> thinOn(Color ink, {required int width, required int height}) {
+    final dots = <int>[];
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        final along = (x + y) / (width + height);
+        final back = Color.lerp(night.first, night.last, along)!;
+        final part = x < 60 && y > 6 && y < height - 6 ? x % 12 : 12;
+        final colour = switch (part) {
+          0 => ink,
+          1 || 11 => Color.lerp(back, ink, 0.2 + (y * 7 % 10) / 14)!,
+          _ => back,
+        };
+        dots.addAll([
+          (colour.r * 255).round(),
+          (colour.g * 255).round(),
+          (colour.b * 255).round(),
+          255,
+        ]);
+      }
+    }
+    return dots;
+  }
+
+  test('few thin letters are measured by their own colour', () {
+    // As "2027" stands above the year, on Linux.
+    const area = Rect.fromLTWH(0, 0, 300, 60);
+    double contrast(Color ink, {Color? told}) => ReadableText.contrastIn(
+      thinOn(ink, width: 300, height: 60),
+      width: 300,
+      area: area,
+      ink: told,
+    )!;
+    // Two shades of what is behind them.
+    expect(contrast(white), lessThan(3));
+    expect(contrast(white, told: white), greaterThan(9));
+    // Letters that are really faint stay so, whatever colour is claimed.
+    const faint = Color(0xFF4A5684);
+    expect(contrast(faint, told: faint), lessThan(3));
+    expect(contrast(faint, told: white), lessThan(3));
+  });
+
   testWidgets('what is hard to read is still found', (tester) async {
     final semantics = tester.ensureSemantics();
     for (final (ink, back, size, isFine) in [

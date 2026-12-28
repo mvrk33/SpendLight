@@ -12,7 +12,8 @@ import 'package:material_ui/material_ui.dart';
 /// dot has a shade of its own, so the soft edge of the letters can be the most
 /// frequent dark colour. Whether it is depends on how a computer draws letters.
 /// So a text that fails is measured again, with shades that are nearly the same
-/// counted as one, and only fails when it is hard to read both ways.
+/// counted as one, and then by the colour that it is drawn in. It only fails when
+/// it is hard to read every way.
 class ReadableText extends AccessibilityGuideline {
   const ReadableText();
 
@@ -92,6 +93,7 @@ class ReadableText extends AccessibilityGuideline {
       final contrast = contrastIn(
         dots,
         width: image.width,
+        ink: style.color,
         area: MatrixUtils.transformRect(toScreen, box.paintBounds.inflate(4))
             .intersect(
               Rect.fromLTWH(
@@ -111,23 +113,56 @@ class ReadableText extends AccessibilityGuideline {
     return result;
   }
 
-  /// The contrast between the most frequent light and dark colour of [area]. Null
-  /// when nothing of it is in sight.
+  /// The contrast between the most frequent light and dark colour of [area], or
+  /// between [ink] and what is behind it. Null when nothing of it is in sight.
   @visibleForTesting
   static double? contrastIn(
     List<int> dots, {
     required int width,
     required Rect area,
+    Color? ink,
   }) {
     if (area.width <= 0 || area.height <= 0) return null;
     // Neighbours of a gradient differ by one or two steps of 256.
-    return max(
+    final byShades = max(
       _contrast(dots, width: width, area: area, step: 1),
       _contrast(dots, width: width, area: area, step: 16),
     );
+    if (ink == null || ink.a < 1) return byShades;
+    return max(byShades, _contrastOf(ink, dots, width: width, area: area));
   }
 
-  static double _contrast(
+  /// Between [ink] and the least different of all shades that fill a good part of
+  /// [area]. Few letters in a wide place are not frequent enough for the other
+  /// way: two shades of what is behind them are then compared instead. Counts
+  /// for nothing when [ink] is not really there.
+  static double _contrastOf(
+    Color ink,
+    List<int> dots, {
+    required int width,
+    required Rect area,
+  }) {
+    final groups = _shadesIn(dots, width: width, area: area, step: 16);
+    final count = groups.values.fold(0, (sum, group) => sum + group.count);
+    bool isInk(_Shades group) =>
+        (group.colour.r - ink.r).abs() < 0.07 &&
+        (group.colour.g - ink.g).abs() < 0.07 &&
+        (group.colour.b - ink.b).abs() < 0.07;
+    if (!groups.values.any(isInk)) return 1;
+    var least = double.infinity;
+    for (final group in groups.values) {
+      if (isInk(group) || group.count < count * 0.05) continue;
+      least = min(least, _between(ink, group.colour));
+    }
+    return least.isFinite ? least : 1;
+  }
+
+  static double _between(Color a, Color b) {
+    final (one, other) = (a.computeLuminance(), b.computeLuminance());
+    return (max(one, other) + 0.05) / (min(one, other) + 0.05);
+  }
+
+  static Map<int, _Shades> _shadesIn(
     List<int> dots, {
     required int width,
     required Rect area,
@@ -142,6 +177,16 @@ class ReadableText extends AccessibilityGuideline {
         (groups[key] ??= _Shades()).add(r, g, b);
       }
     }
+    return groups;
+  }
+
+  static double _contrast(
+    List<int> dots, {
+    required int width,
+    required Rect area,
+    required int step,
+  }) {
+    final groups = _shadesIn(dots, width: width, area: area, step: step);
     final count = groups.values.fold(0, (sum, group) => sum + group.count);
     final average =
         groups.values.fold(0.0, (sum, g) => sum + g.lightness * g.count) /
