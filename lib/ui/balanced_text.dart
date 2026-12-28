@@ -29,6 +29,7 @@ class _RenderBalanced extends RenderShiftedBox {
       return room;
     }
     final height = heightIn(room);
+    if (!height.isFinite) return room;
     var most = whole;
     // Below this, words would be broken.
     var least = child.getMinIntrinsicWidth(double.infinity);

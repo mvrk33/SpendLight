@@ -1491,7 +1491,7 @@ abstract class Texts {
   /// No description provided for @confirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter your PIN to continue'**
+  /// **'Enter your PIN to continue'**
   String get confirmTitle;
 
   /// No description provided for @hideAmounts.

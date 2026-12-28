@@ -7,6 +7,10 @@ It starts in rupees and follows where your phone is, and other currencies work
 too. Plan the month from your salary and bills, log what you spend, and
 see what is left.
 
+Version 1.1.0 has a completely new look, built around one light that shows what
+is left. It also suggests bills, categories and better amounts, all worked out on
+the phone, and changes nothing until you tap.
+
 **[Download the first pre-release for Android](https://github.com/mvrk33/spendlight/releases/tag/v1.0.0).**
 It is new, so keep a backup of anything you cannot lose.
 
@@ -37,21 +41,21 @@ It is new, so keep a backup of anything you cannot lose.
     <td align="center" width="33%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/month-dark.png">
-        <img src="docs/images/screens/month-light.png" alt="The month: ₹23,410.50 left to spend, bills and spending" width="240">
+        <img src="docs/images/screens/month-light.png" alt="The month: ₹23,410.50 left to spend, a suggestion, bills and spending" width="240">
       </picture>
       <br>See what is left
     </td>
     <td align="center" width="33%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/add-dark.png">
-        <img src="docs/images/screens/add-light.png" alt="Adding an expense: an amount and a category" width="240">
+        <img src="docs/images/screens/add-light.png" alt="Adding an expense: ₹180 for petrol, what it leaves, and the suggested category" width="240">
       </picture>
       <br>Add an expense in seconds
     </td>
     <td align="center" width="33%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/new-month-dark.png">
-        <img src="docs/images/screens/new-month-light.png" alt="Setting up May with the bills of April" width="240">
+        <img src="docs/images/screens/new-month-light.png" alt="Setting up May with the bills of April and a better amount for one" width="240">
       </picture>
       <br>Copy the bills to a new month
     </td>

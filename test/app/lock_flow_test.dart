@@ -257,7 +257,7 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await reachAndTap(tester, find.text('Delete everything'));
-    expect(find.text('Enter your PIN to continue'), findsOneWidget);
+    expect(find.text('Enter your PIN to\u00a0continue'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Delete everything?'), findsNothing);

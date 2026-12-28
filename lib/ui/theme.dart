@@ -259,7 +259,8 @@ ThemeData themeFor(Palette palette) {
       shape: palette.cardShape(),
       headerForegroundColor: palette.ink,
       headerHelpStyle: styles.rowDetail,
-      headerHeadlineStyle: styles.monthTitle,
+      // Smaller than other titles, so that large text does not cut off the date.
+      headerHeadlineStyle: styles.section,
       weekdayStyle: styles.rowDetail,
       dayStyle: styles.body,
       dayForegroundColor: _day(palette, palette.ink),

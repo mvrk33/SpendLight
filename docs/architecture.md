@@ -50,7 +50,12 @@
   nothing on it can be pressed meanwhile. A suggestion never appears under a
   finger, and ignores taps for a moment after it came.
 - What a shared widget looks like is drawn by `flutter test tool/gallery_test.dart`
-  to `build/gallery`, in dark and light. Look there after a change in `lib/ui`.
+  to `build/gallery`, in dark and light, and every page by
+  `flutter test tool/preview_test.dart` to `build/previews`. Look there after a
+  change in the look. See [testing.md](testing.md).
+- Sentences are wrapped in `Balanced`, so that no word is left alone on the last
+  line. Names and amounts are not. Icons beside words grow with large text by
+  `iconSizeBeside`.
 - How the app is arranged is read forgivingly: what is unknown or damaged is left
   out. What money is counted by, such as the calendar, is read strictly.
 - Dates and times are only written in `lib/ui/dates.dart`. They follow the region

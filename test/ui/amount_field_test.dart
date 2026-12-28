@@ -13,8 +13,9 @@ void main() {
     String currency = 'INR',
     Locale locale = const Locale('en', 'IN'),
     bool isLarge = false,
+    String text = '',
   }) async {
-    amount = TextEditingController();
+    amount = TextEditingController(text: text);
     addTearDown(amount.dispose);
     final format = MoneyFormat(currency, locale);
     await show(
@@ -105,6 +106,16 @@ void main() {
       expect(format.parse(amount.text), 1234567 * format.wholeUnit);
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('no handle hangs below an amount that is there already', (
+    tester,
+  ) async {
+    await pump(tester, text: '60,000');
+    final field = tester.state<EditableTextState>(find.byType(EditableText));
+    expect(field.widget.focusNode.hasFocus, isTrue);
+    expect(amount.selection, const TextSelection.collapsed(offset: 6));
+    expect(field.widget.showSelectionHandles, isFalse);
   });
 
   testWidgets('a screen reader hears whose amount it is', (tester) async {

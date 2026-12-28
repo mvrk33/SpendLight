@@ -305,6 +305,33 @@ void main() {
     );
   });
 
+  testWidgets('a setting says what it is below its name on a narrow phone', (
+    tester,
+  ) async {
+    for (final (width, isBelow) in [(390.0, false), (290.0, true)]) {
+      await show(
+        tester,
+        width: width,
+        Scaffold(
+          body: GroupedList(
+            children: [
+              SettingRow(
+                icon: AppIcon.gauge,
+                title: 'Month screen',
+                value: 'Usual layout',
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+      final name = tester.getRect(find.text('Month screen'));
+      final value = tester.getRect(find.text('Usual layout'));
+      expect(value.top >= name.bottom, isBelow, reason: '$width');
+      expect(value.left == name.left, isBelow, reason: '$width');
+    }
+  });
+
   testWidgets('a switch works all over its row', (tester) async {
     final semantics = tester.ensureSemantics();
     final changes = <bool>[];

@@ -683,7 +683,7 @@
   "lockNow": "Immediately",
   "lockMinute": "1 minute",
   "lockFive": "5 minutes",
-  "confirmTitle": "Enter your PIN to continue",
+  "confirmTitle": "Enter your PIN to continue",
   "hideAmounts": "Hide amounts",
   "hideAmountsHint": "Shows dots instead of amounts",
   "categories": "Categories",

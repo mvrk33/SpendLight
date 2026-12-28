@@ -881,7 +881,7 @@ class TextsEn extends Texts {
   String get lockFive => '5 minutes';
 
   @override
-  String get confirmTitle => 'Enter your PIN to continue';
+  String get confirmTitle => 'Enter your PIN to continue';
 
   @override
   String get hideAmounts => 'Hide amounts';

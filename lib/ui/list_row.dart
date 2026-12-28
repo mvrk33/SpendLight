@@ -200,11 +200,8 @@ class RowArrow extends StatelessWidget {
   const RowArrow({super.key});
 
   @override
-  Widget build(BuildContext context) => LineIcon(
-    AppIcon.next,
-    size: iconSizeBeside(context, 20),
-    color: Palette.of(context).quiet,
-  );
+  Widget build(BuildContext context) =>
+      LineIcon(AppIcon.next, size: 20, color: Palette.of(context).quiet);
 }
 
 class _SettingIcon extends StatelessWidget {
