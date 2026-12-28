@@ -112,7 +112,8 @@ final class ReminderMonth {
   final bool isSetUp;
   final List<ReminderBill> bills;
 
-  /// The same bills, as they would be copied into another month.
+  /// The same bills, as they would be copied into another month, with all that
+  /// do not come every month.
   final List<CopySource> sources;
 }
 
@@ -132,8 +133,10 @@ final class ReminderMonth {
   final toSetUp = <Period>[];
   var from = before?.sources ?? const <CopySource>[];
   for (final month in months) {
+    // Not every bill is in every month, so those are looked for further back.
+    final seldom = from.where((source) => !source.rhythm.isOrdinary);
     if (month.isSetUp) {
-      from = month.sources;
+      from = [...month.sources, ...seldom];
       continue;
     }
     final ready = CopyPlan.of(
@@ -168,7 +171,7 @@ final class ReminderMonth {
       }
     }
     if (month.bills.isEmpty && expected.isNotEmpty) toSetUp.add(month.period);
-    from = [...month.sources, ...expected];
+    from = [...month.sources, ...expected, ...seldom];
   }
   return (bills: bills, toSetUp: toSetUp);
 }

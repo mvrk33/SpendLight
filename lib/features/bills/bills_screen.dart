@@ -8,10 +8,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db/app_database.dart';
 import '../../data/stores/ledger_store.dart';
 import '../../domain/calendar.dart';
+import '../../domain/copy_plan.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
 import '../../domain/reminder_plan.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/month_hints.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../state/reminders.dart';
@@ -28,6 +30,8 @@ import '../../ui/list_row.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
 import '../../ui/money_tint.dart';
+import '../../ui/palette.dart';
+import '../../ui/rhythm_name.dart';
 import '../../ui/section_header.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
@@ -47,6 +51,9 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
   /// Stays on the page while another month is read, or everything would vanish
   /// for a moment.
   MonthData? _last;
+
+  /// Weekly bills whose payments are shown one by one, by their series.
+  final _unfolded = <String>{};
 
   Future<void> _setPaid(
     MonthData data,
@@ -86,6 +93,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final today = ref.watch(todayProvider);
     final reminders = ref.watch(reminderSettingsProvider);
     final hasBills = data != null && data.fixed.isNotEmpty;
+    final rows = hasBills ? _rows(data) : const <_BillsRow>[];
     // Asked once, where it matters. Either answer is the last word.
     final offersReminders =
         hasBills &&
@@ -142,7 +150,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
             child: Padding(
               padding: const EdgeInsets.only(top: 8),
               child: SectionHeader(
-                title: texts.billsCount(data.fixed.length),
+                title: texts.billsCount(data.bills.length),
                 link: texts.addBill,
                 linkIcon: AppIcon.plus,
                 onLink: () => context.push('/bills/new'),
@@ -150,23 +158,40 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
             ),
           ),
           SliverGroupedList(
-            count: data.fixed.length,
+            count: rows.length,
             // The lines start under the names.
             lineStart: _Leading.hasTile(context) ? 106 : 65,
             itemBuilder: (context, index) {
-              final item = data.fixed[index];
+              final (:bill, :item) = rows[index];
+              if (item == null) return _together(data, bill, format, today);
+              final isPart = bill.isSeveral;
               return ListRow(
                 key: ValueKey(item.id),
                 padding: const EdgeInsetsDirectional.only(start: 5, end: 17),
                 leading: _Leading(
                   item: item,
                   category: data.categories[item.categoryId],
+                  label: isPart
+                      ? '${item.name}, ${shortDate(context, item.dueDate!)}'
+                      : item.name,
+                  hasIcon: !isPart,
                   onChanged: item.status == FixedStatus.skipped
                       ? null
                       : (isPaid) => _setPaid(data, item, isPaid: isPaid),
                 ),
-                title: item.name,
-                details: _details(context, item, format, today: today),
+                title: isPart ? shortDate(context, item.dueDate!) : item.name,
+                details: [
+                  _details(
+                    context,
+                    item,
+                    format,
+                    today: today,
+                    hasDate: !isPart,
+                  ),
+                  // On one line, wherever that is.
+                  if (!isPart)
+                    ?bill.rhythm?.nameIn(texts).replaceAll(' ', '\u00A0'),
+                ].join(' \u00B7 '),
                 amount: format(
                   item.status == FixedStatus.paid
                       ? item.actual ?? item.planned
@@ -192,8 +217,132 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
               ),
             ),
         ],
+        if (data != null && !data.needsSetup) _Later(data: data),
         if (data != null) const LoansSection(),
       ],
+    );
+  }
+
+  /// A row for each bill, and below one that is unfolded its payments.
+  List<_BillsRow> _rows(MonthData data) => [
+    for (final bill in data.bills)
+      if (!bill.isSeveral)
+        (bill: bill, item: bill.first)
+      else ...[
+        (bill: bill, item: null),
+        if (_unfolded.contains(bill.first.seriesId))
+          for (final item in bill.payments) (bill: bill, item: item),
+      ],
+  ];
+
+  /// All payments of a weekly bill in one row, which unfolds.
+  Widget _together(
+    MonthData data,
+    MonthBill bill,
+    MoneyFormat format,
+    Day today,
+  ) {
+    final texts = Texts.of(context);
+    final id = bill.first.seriesId;
+    final isUnfolded = _unfolded.contains(id);
+    final counted = bill.counted.toList();
+    final next = bill.next?.dueDate;
+    final item = bill.next ?? bill.payments.last;
+    return MergeSemantics(
+      key: ValueKey(id),
+      child: Semantics(
+        expanded: isUnfolded,
+        child: ListRow(
+          padding: const EdgeInsetsDirectional.only(start: 5, end: 17),
+          leading: _Leading(
+            item: item,
+            category: data.categories[item.categoryId],
+            label: item.name,
+            unfolded: isUnfolded,
+            onChanged: null,
+          ),
+          title: item.name,
+          details: counted.isEmpty
+              ? texts.skipped
+              : [
+                  if ({for (final item in counted) item.planned}.length == 1)
+                    texts.billEach(format(counted.first.planned)),
+                  texts.billPaidOf(bill.paid, counted.length),
+                  if (next != null) texts.billNext(shortDate(context, next)),
+                ].join(', '),
+          amount: format(bill.total),
+          isQuiet: counted.isEmpty,
+          onTap: () => setState(
+            () => isUnfolded ? _unfolded.remove(id) : _unfolded.add(id),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Without an item it stands for all payments of the bill together.
+typedef _BillsRow = ({MonthBill bill, FixedItemRow? item});
+
+/// Bills that come again, but not in this month. They are not missing, and here
+/// they can be changed or ended.
+class _Later extends ConsumerWidget {
+  const _Later({required this.data});
+
+  final MonthData data;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final format = ref.watch(moneyFormatProvider);
+    final here = {for (final item in data.fixed) item.seriesId};
+    final later =
+        <({CopySource bill, Day next})>[
+          for (final bill
+              in ref.watch(billsWithRhythmProvider).value ??
+                  const <CopySource>[])
+            if (bill.nextFrom(data.period.end) case final next?
+                when !here.contains(bill.seriesId))
+              (bill: bill, next: next),
+        ]..sort((a, b) {
+          final byDay = a.next.compareTo(b.next);
+          return byDay != 0 ? byDay : a.bill.name.compareTo(b.bill.name);
+        });
+    if (later.isEmpty) return const SliverToBoxAdapter();
+    String date(Day day) => day.year == data.period.start.year
+        ? shortDate(context, day)
+        : fullDate(context, day);
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: Section(
+          header: SectionHeader(
+            title: texts.billsLater(shortMonthName(context, data.period)),
+          ),
+          child: GroupedList(
+            children: [
+              for (final (:bill, :next) in later)
+                ListRow(
+                  key: ValueKey(bill.seriesId),
+                  leading: IconTile(
+                    billIcon(
+                      bill.name,
+                      icon: data.categories[bill.categoryId]?.icon,
+                      builtIn: data.categories[bill.categoryId]?.builtIn,
+                    ),
+                    tint: MoneyTint.neutral,
+                  ),
+                  title: bill.name,
+                  details:
+                      '${bill.rhythm.nameIn(texts)}, '
+                      '${texts.billNext(date(next))}',
+                  amount: format(bill.planned),
+                  onTap: () => context.push('/bills/series/${bill.seriesId}'),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -203,6 +352,7 @@ String _details(
   FixedItemRow item,
   MoneyFormat format, {
   required Day today,
+  bool hasDate = true,
 }) {
   final texts = Texts.of(context);
   final state = switch (item.status) {
@@ -210,6 +360,7 @@ String _details(
     FixedStatus.paid when item.actual != null && item.actual != item.planned =>
       texts.paidPlanned(format(item.planned)),
     FixedStatus.paid => texts.paid,
+    FixedStatus.open when !hasDate => texts.statusOpen,
     FixedStatus.open when item.dueDate != null =>
       item.dueDate! < today
           ? texts.wasDue(shortDate(context, item.dueDate!))
@@ -296,11 +447,23 @@ class _Leading extends StatelessWidget {
   const _Leading({
     required this.item,
     required this.category,
+    required this.label,
     required this.onChanged,
+    this.hasIcon = true,
+    this.unfolded,
   });
 
   final FixedItemRow item;
   final CategoryRow? category;
+
+  /// What the check is for.
+  final String label;
+
+  /// The payments of a weekly bill stand below its row, which has the icon.
+  final bool hasIcon;
+
+  /// Set for a row that unfolds. It has an arrow in place of the check.
+  final bool? unfolded;
   final ValueChanged<bool>? onChanged;
 
   /// Small phones and large text need its room for the name.
@@ -309,12 +472,31 @@ class _Leading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final check = CheckCircle(
-      isOn: item.status == FixedStatus.paid,
-      label: Texts.of(context).markPaid(item.name),
-      onChanged: onChanged,
-    );
+    final check = switch (unfolded) {
+      final unfolded? => SizedBox.square(
+        dimension: 48,
+        child: Center(
+          child: LineIcon(
+            unfolded ? AppIcon.down : AppIcon.next,
+            size: 20,
+            color: Palette.of(context).muted,
+          ),
+        ),
+      ),
+      null => CheckCircle(
+        isOn: item.status == FixedStatus.paid,
+        label: Texts.of(context).markPaid(label),
+        onChanged: onChanged,
+      ),
+    };
     if (!hasTile(context)) return check;
+    if (!hasIcon) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 3,
+        children: [check, const SizedBox(width: 38)],
+      );
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 3,

@@ -5,6 +5,7 @@ import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/stores/debt_store.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/domain/bill_rhythm.dart';
 import 'package:spendlight/data/stores/loan_store.dart';
 import 'package:spendlight/data/stores/occasion_store.dart';
 import 'package:spendlight/domain/calendar.dart';
@@ -145,6 +146,32 @@ class Household {
       calendar: calendar,
     );
     return id;
+  }
+
+  /// A maid who is paid every week, school fees that are due this month, and two
+  /// bills that are not.
+  Future<void> addSeldomBills() async {
+    for (final (name, amount, category, repeat, every, first) in [
+      ('Maid', 50000, 'home', BillRepeat.week, 1, Day(2027, 4, 2)),
+      ('School fees', 1200000, 'family', BillRepeat.month, 3, Day(2027, 4, 14)),
+      ('Water tax', 90000, 'utilities', BillRepeat.month, 6, Day(2027, 6, 1)),
+      ('Insurance', 1480000, 'other', BillRepeat.month, 12, Day(2028, 1, 20)),
+    ]) {
+      await ledger.addFixed(
+        period: april,
+        calendar: calendar,
+        name: name,
+        planned: amount,
+        categoryId: 'builtin-$category',
+        rhythm: BillRhythm(repeat, every, first),
+      );
+    }
+    final maid = (await ledger.month(
+      april,
+      calendar,
+    )).fixed.where((bill) => bill.name == 'Maid').toList();
+    await ledger.markPaid(maid[0].id);
+    await ledger.markPaid(maid[1].id, actual: 60000);
   }
 
   /// Money lent to a friend this month.

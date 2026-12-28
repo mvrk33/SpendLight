@@ -9,6 +9,7 @@ import 'package:spendlight/data/stores/category_store.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
+import 'package:spendlight/domain/bill_rhythm.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/double_check.dart';
 import 'package:spendlight/domain/models.dart';
@@ -733,6 +734,39 @@ void main() {
     // Only a card of the Month screen makes that one wait.
     expect((await settings.suggestions()).answeredOn, isNull);
     expect(container.read(hasAnsweredProvider), isFalse);
+  });
+
+  test('a cost that is a yearly bill is no surprise', () async {
+    await salary();
+    for (final day in [Day(2026, 6, 12), testToday]) {
+      await store.addEntry(
+        amount: 1420000,
+        day: day,
+        calendar: calendar,
+        categoryId: 'builtin-transport',
+        note: day == testToday ? 'Property tax' : 'Car insurance',
+      );
+    }
+    final coming = await show(comingUpProvider);
+    final card = await show(monthCardProvider);
+    expect(coming(), hasLength(1));
+    expect(card(), isA<YearlyCard>());
+    for (final (name, first) in [
+      ('Car insurance', Day(2027, 6, 12)),
+      ('Property tax', Day(2028, 4, 12)),
+    ]) {
+      await store.addFixed(
+        period: april,
+        calendar: calendar,
+        name: name,
+        planned: 1420000,
+        categoryId: 'builtin-transport',
+        rhythm: BillRhythm(BillRepeat.month, 12, first),
+      );
+    }
+    await settle();
+    expect(coming(), isEmpty);
+    expect(card(), isNull);
   });
 
   test(

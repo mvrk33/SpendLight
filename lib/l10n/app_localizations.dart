@@ -568,6 +568,138 @@ abstract class Texts {
   /// **'No due day'**
   String get noDueDay;
 
+  /// No description provided for @billRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'How often'**
+  String get billRepeat;
+
+  /// No description provided for @repeatWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Every week} other{Every {count} weeks}}'**
+  String repeatWeeks(int count);
+
+  /// No description provided for @repeatMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Every month} other{Every {count} months}}'**
+  String repeatMonths(int count);
+
+  /// No description provided for @repeatYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Every year'**
+  String get repeatYear;
+
+  /// No description provided for @nextPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payment'**
+  String get nextPayment;
+
+  /// No description provided for @amountEach.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount each time'**
+  String get amountEach;
+
+  /// No description provided for @billTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} payments in {month}, {amount} together'**
+  String billTogether(int count, String month, String amount);
+
+  /// No description provided for @billThen.
+  ///
+  /// In en, this message translates to:
+  /// **'After that on {date}'**
+  String billThen(String date);
+
+  /// No description provided for @billNotIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not due in {month}. It shows up in the month it is due.'**
+  String billNotIn(String month);
+
+  /// No description provided for @billOver.
+  ///
+  /// In en, this message translates to:
+  /// **'The last payment is before this day, so nothing more is due.'**
+  String get billOver;
+
+  /// No description provided for @paymentOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment of {date}'**
+  String paymentOf(String date);
+
+  /// No description provided for @deletePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this payment'**
+  String get deletePayment;
+
+  /// No description provided for @deletedPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} of {date} deleted'**
+  String deletedPayment(String name, String date);
+
+  /// No description provided for @endBill.
+  ///
+  /// In en, this message translates to:
+  /// **'End this bill'**
+  String get endBill;
+
+  /// No description provided for @billEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has ended'**
+  String billEnded(String name);
+
+  /// No description provided for @billsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in {month}'**
+  String billsLater(String month);
+
+  /// No description provided for @billEach.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} each'**
+  String billEach(String amount);
+
+  /// No description provided for @billPaidOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {count} paid'**
+  String billPaidOf(int paid, int count);
+
+  /// No description provided for @billNext.
+  ///
+  /// In en, this message translates to:
+  /// **'next on {date}'**
+  String billNext(String date);
+
+  /// No description provided for @billMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {count} more'**
+  String billMore(String date, int count);
+
+  /// No description provided for @billCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} payments, {amount} together'**
+  String billCopies(int count, String amount);
+
+  /// No description provided for @endedOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} ended.'**
+  String endedOthers(String names);
+
   /// No description provided for @statusOpen.
   ///
   /// In en, this message translates to:
@@ -1825,7 +1957,7 @@ abstract class Texts {
   /// No description provided for @extraPayments.
   ///
   /// In en, this message translates to:
-  /// **'These fall once more in the longer month and will be added:'**
+  /// **'These also fall in the longer month and will be added:'**
   String get extraPayments;
 
   /// No description provided for @monthStartWait.
@@ -6727,7 +6859,7 @@ abstract class Texts {
   /// No description provided for @settingsBills.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Add your first} other{{count} each month}}'**
+  /// **'{count, plural, =0{Add your first} other{{count} this month}}'**
   String settingsBills(int count);
 
   /// No description provided for @settingsActivity.

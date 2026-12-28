@@ -14,6 +14,25 @@ final class BillRhythm {
     : assert(every >= 1 && every <= 12),
       assert(dueDay == null || (dueDay >= 1 && dueDay <= 31));
 
+  /// Every month on [dueDay], or without any day.
+  const BillRhythm.monthly(this.dueDay)
+    : repeat = BillRepeat.month,
+      every = 1,
+      firstDue = null;
+
+  /// What can be chosen for a bill, the usual one first.
+  static const choices = [
+    (BillRepeat.month, 1),
+    (BillRepeat.week, 1),
+    (BillRepeat.week, 2),
+    (BillRepeat.week, 3),
+    (BillRepeat.week, 4),
+    (BillRepeat.month, 2),
+    (BillRepeat.month, 3),
+    (BillRepeat.month, 6),
+    (BillRepeat.month, 12),
+  ];
+
   final BillRepeat repeat;
 
   /// Every so many months or weeks.
@@ -27,15 +46,19 @@ final class BillRhythm {
   /// due on 30 June looks like one for the 30th without it.
   final int? dueDay;
 
+  /// Whether it is there every month, and so is copied from the month before.
+  /// Any other bill can be missing there without having ended.
+  bool get isOrdinary => firstDue == null;
+
   /// The day of the month to aim for. [firstDue] decides, unless it is only
-  /// earlier because its month is short.
+  /// earlier because its month is short, or because months start on their last
+  /// day, which moves the 30th of April to the 29th.
   int _dueDayFrom(Day first) {
     final chosen = dueDay;
-    return chosen != null &&
-            chosen > first.day &&
-            first.day == daysInMonth(first.year, first.month)
-        ? chosen
-        : first.day;
+    if (chosen == null || chosen <= first.day) return first.day;
+    final last = daysInMonth(first.year, first.month);
+    final isMoved = chosen < 31 && chosen >= last && first.day == last - 1;
+    return first.day == last || isMoved ? chosen : first.day;
   }
 
   static int _monthOf(Day day) => day.year * 12 + day.month;
@@ -55,9 +78,11 @@ final class BillRhythm {
     switch (repeat) {
       case BillRepeat.month:
         return [
+          // As it was chosen, also where another month would have it earlier.
+          if (period.contains(first)) first,
           for (final date in calendar.dueDatesIn(period, _dueDayFrom(first)))
             if (_monthOf(date) - _monthOf(first) case final months
-                when months >= 0 && months % every == 0)
+                when months > 0 && months % every == 0)
               date,
         ];
       case BillRepeat.week:
@@ -95,7 +120,7 @@ final class BillRhythm {
         Day after(int rounds) =>
             Day.clamped(first.year, first.month + rounds * every, dueDay);
         final date = after(rounds);
-        return date >= day ? date : after(rounds + 1);
+        return rounds > 0 && date >= day ? date : after(rounds + 1);
     }
   }
 

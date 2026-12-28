@@ -78,7 +78,7 @@ void main() {
       );
     }
     await openSettings(tester);
-    expect(find.text('2 each month'), findsOneWidget);
+    expect(find.text('2 this month'), findsOneWidget);
     expect(find.text('Find anything'), findsOneWidget);
     expect(find.text('Goals and limits'), findsNothing);
     await tapText(tester, 'Bills');

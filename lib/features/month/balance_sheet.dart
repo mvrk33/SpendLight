@@ -96,8 +96,13 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
 
     // Bills that may have been paid without being ticked, also early.
     List<FixedItemRow> openIn(MonthData? month) => [
-      for (final item in month?.fixed ?? const <FixedItemRow>[])
-        if (item.status == FixedStatus.open) item,
+      for (final bill in month?.bills ?? const <MonthBill>[])
+        for (final item in bill.payments)
+          // Of a weekly bill the next one is early enough.
+          if (item.status == FixedStatus.open &&
+              (item == bill.next ||
+                  (item.dueDate != null && item.dueDate! <= _today)))
+            item,
     ];
     final open = openIn(data);
     final openBefore = openIn(data.previous);

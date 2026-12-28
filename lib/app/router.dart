@@ -244,6 +244,8 @@ GoRouter createRouter() => GoRouter(
           BillSheet(isForLater: state.uri.queryParameters.containsKey('later')),
     ),
     _sheet('/bills/item/:id', (state) => BillSheet(itemId: state.id)),
+    // A bill that is not due in the month on the screen.
+    _sheet('/bills/series/:id', (state) => BillSheet(seriesId: state.id)),
     _sheet(
       '/loans/new',
       // With `?bill` for a bill that is there. Only its ID, as for a goal.

@@ -5,6 +5,7 @@ library;
 
 import 'dart:math';
 
+import 'bill_rhythm.dart';
 import 'calendar.dart';
 import 'copy_plan.dart';
 import 'models.dart';
@@ -112,6 +113,7 @@ final class NewBill {
     required this.categoryId,
     required this.planned,
     this.dueDay,
+    this.rhythm,
     this.lastDay,
     this.reminder = BillReminder.toPay,
     this.isTyped = false,
@@ -119,8 +121,11 @@ final class NewBill {
          period,
          calendar: calendar,
          dueDay: dueDay,
+         rhythm: rhythm,
          lastDay: lastDay,
        ) {
+    // It comes later, and is kept until then.
+    if (!(rhythm?.isOrdinary ?? true)) return;
     // A month cut short by a new start day can have no such date. What was
     // chosen must be there all the same.
     if (dueDates.isEmpty) dueDates.add(null);
@@ -132,6 +137,9 @@ final class NewBill {
   /// Can still be changed until the bill is added.
   int planned;
   final int? dueDay;
+
+  /// Null when it comes every month on [dueDay].
+  final BillRhythm? rhythm;
   final Day? lastDay;
   final BillReminder reminder;
 
@@ -139,7 +147,8 @@ final class NewBill {
   /// the same name too.
   final bool isTyped;
 
-  /// One payment for each, as in [CopyRow.dueDates].
+  /// One payment for each, as in [CopyRow.dueDates]. Empty for a bill that is
+  /// first due in a later month.
   final List<Day?> dueDates;
 }
 

@@ -112,6 +112,34 @@ void main() {
       expect(rhythm.datesIn(salaryMonths.after(period), salaryMonths), isEmpty);
     });
 
+    test('the 30th that begins a day early there does not stay early', () {
+      final last = MonthCalendar(StartDay.last);
+      final april = last.containing(Day(2027, 4, 10));
+      final first = last.dueDatesIn(april, 30).single;
+      expect(first, Day(2027, 4, 29));
+      final rhythm = BillRhythm(month, 3, first, dueDay: 30);
+      expect(texts(datesFrom(rhythm, first, 7, last)), [
+        '2027-04-29',
+        '2027-07-30',
+        '2027-10-30',
+      ]);
+      expect(rhythm.nextFrom(Day(2027, 5, 1)), Day(2027, 7, 30));
+    });
+
+    test('the first day is never lost where months start on the last day', () {
+      final last = MonthCalendar(StartDay.last);
+      final first = Day(2027, 4, 30);
+      final rhythm = BillRhythm(month, 2, first, dueDay: 30);
+      expect(texts(datesFrom(rhythm, first, 5, last)), [
+        '2027-04-30',
+        '2027-06-29',
+        '2027-08-30',
+      ]);
+      // Begun a day early, it does not come on the 30th as well.
+      final early = BillRhythm(month, 2, Day(2027, 4, 29), dueDay: 30);
+      expect(early.nextFrom(first), Day(2027, 6, 30));
+    });
+
     test('months that start on the last day keep the 30th', () {
       final last = MonthCalendar(StartDay.last);
       final rhythm = BillRhythm(month, 1, Day(2027, 1, 30));

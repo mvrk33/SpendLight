@@ -69,6 +69,12 @@ final class YearlyCard extends MonthCard {
   String get id => 'yearly ${cost.about}';
 }
 
+/// Every bill that does not come each month, as it was last. Also those that
+/// have ended.
+final billsWithRhythmProvider = StreamProvider.autoDispose<List<CopySource>>(
+  (ref) => ref.watch(ledgerStoreProvider).watchBillsWithRhythm(),
+);
+
 /// Whether the Month screen asks for something else already: a backup that
 /// stopped, a balance check, last month's money, or covering what was
 /// overspent. True as long as that is not known, or a card would show and
@@ -92,17 +98,19 @@ final _hasOtherRowProvider = Provider.autoDispose<bool>((ref) {
   return goals == null || goals.any((goal) => goal.balance > 0);
 });
 
-/// Names of the goals that are not done and of this month's bills. Null while
-/// loading.
+/// Names of the goals that are not done, of this month's bills, and of all that
+/// do not come every month: a yearly bill is no surprise. Null while loading.
 final _plannedNamesProvider = Provider.autoDispose<List<String>?>((ref) {
   final period = ref.watch(currentPeriodProvider);
   final goals = ref.watch(goalsProvider(period)).value;
   final data = ref.watch(monthDataProvider(period)).value;
-  if (goals == null || data == null) return null;
+  final seldom = ref.watch(billsWithRhythmProvider).value;
+  if (goals == null || data == null || seldom == null) return null;
   return [
     for (final view in goals)
       if (view.goal.state != GoalState.done) view.goal.name,
     for (final bill in data.fixed) bill.name,
+    for (final bill in seldom) bill.name,
   ];
 });
 
@@ -138,13 +146,15 @@ final monthCardProvider = Provider.autoDispose<MonthCard?>((ref) {
   }
 
   MonthCard? monthlyCard() {
+    final seldom = ref.watch(billsWithRhythmProvider).value;
+    if (seldom == null) return null;
     for (final expense in monthlyExpenses(
       history,
       last: period,
       calendar: calendar,
       salary: data.salary,
       offered: {...ref.watch(suggestedCategoriesProvider).keys},
-      bills: _knownBills(data),
+      bills: [..._knownBills(data), ..._asKnown(seldom)],
     )) {
       if (!choices.saidNo(SuggestionKind.monthly, expense.key)) {
         return MonthlyCard(expense);
@@ -212,6 +222,11 @@ List<KnownBill> _knownBills(MonthData data) => [
     (name: bill.name, categoryId: bill.categoryId, amount: bill.planned),
 ];
 
+List<KnownBill> _asKnown(List<CopySource> bills) => [
+  for (final bill in bills)
+    (name: bill.name, categoryId: bill.categoryId, amount: bill.planned),
+];
+
 typedef _Earlier = ({List<InsightMonth> months, Day? firstLogged});
 
 final _earlierMonthsProvider = StreamProvider.autoDispose
@@ -263,10 +278,10 @@ final monthRangeProvider = Provider.autoDispose<MonthRange?>((ref) {
 /// A month that is being planned by copying another one.
 typedef Copying = ({Period from, Period to});
 
-/// The bills of a month, to copy.
-final copySourcesProvider = FutureProvider.autoDispose
+/// The bills of a month, to copy, and all that do not come every month.
+final copySourcesProvider = StreamProvider.autoDispose
     .family<List<CopySource>, Period>(
-      (ref, from) => ref.watch(ledgerStoreProvider).copySources(from),
+      (ref, from) => ref.watch(ledgerStoreProvider).watchCopySources(from),
     );
 
 /// Bills that were typed while a month is being set up. Nothing is saved before
@@ -329,15 +344,7 @@ final alsoPaidProvider = Provider.autoDispose
           calendar: calendar,
           salary: data.salary,
           offered: {...ref.watch(suggestedCategoriesProvider).keys},
-          bills: [
-            ..._knownBills(data),
-            for (final source in sources)
-              (
-                name: source.name,
-                categoryId: source.categoryId,
-                amount: source.planned,
-              ),
-          ],
+          bills: [..._knownBills(data), ..._asKnown(sources)],
         ))
           if (!choices!.saidNo(SuggestionKind.monthly, expense.key)) expense,
       ];
