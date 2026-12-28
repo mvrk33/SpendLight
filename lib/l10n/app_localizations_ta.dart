@@ -3633,7 +3633,7 @@ class TextsTa extends Texts {
 
   @override
   String get splitDeletedPaid =>
-      'செலவு நீக்கப்பட்டது. அதற்குத் திருப்பிக் கொடுத்தது இன்னும் “கொடுக்கல் வாங்கல்” பகுதியில் உள்ளது.';
+      'செலவு நீக்கப்பட்டது. அதற்குத் திரும்ப வந்த அல்லது திருப்பிக் கொடுத்த பணம் இன்னும் “கொடுக்கல் வாங்கல்” பகுதியில் உள்ளது.';
 
   @override
   String get splitMoneyBack =>
@@ -4264,7 +4264,7 @@ class TextsTa extends Texts {
 
   @override
   String get homeWidgetAppHides =>
-      'அமைப்புகளில் “தொகைகளை மறை” ஆனில் உள்ளது, அதனால் விட்ஜெட்டும் அவற்றை மறைக்கிறது.';
+      '“மேலும்” பகுதியில் “தொகைகளை மறை” ஆனில் உள்ளது, அதனால் விட்ஜெட்டும் அவற்றை மறைக்கிறது.';
 
   @override
   String get quickAddMore => 'செலவு சேர்க்க மேலும் சில வழிகள்';
@@ -4302,7 +4302,7 @@ class TextsTa extends Texts {
 
   @override
   String get welcomeGoogle =>
-      'புதிய ஃபோனுக்காக Google பூட்டிய நகலை வைத்திருக்கும். ஆப்பைப் பயன்படுத்த கணக்கு தேவையில்லை.';
+      'புதிய ஃபோனுக்காக Google லாக் செய்யப்பட்ட நகலை வைத்திருக்கும். ஆப்பைப் பயன்படுத்த கணக்கு தேவையில்லை.';
 
   @override
   String get haveBackupFile => 'என்னிடம் பேக்கப் ஃபைல் உள்ளது';
@@ -4311,13 +4311,13 @@ class TextsTa extends Texts {
   String get safeNone => 'இன்னும் பேக்கப் இல்லை';
 
   @override
-  String get safeLater => 'ஒரு வாரத்தில் ஒருமுறை நினைவூட்டப்படும்.';
+  String get safeLater => 'ஒரு வாரம் கழித்து, ஒரே ஒருமுறை நினைவூட்டப்படும்.';
 
   @override
   String get goalGiveMore => 'அதிகம் கொடு';
 
   @override
-  String get safeTitle => 'உங்கள் தரவைப் பாதுகாப்பாக வைத்திருங்கள்';
+  String get safeTitle => 'உங்கள் டேட்டாவைப் பாதுகாப்பாக வைத்திருங்கள்';
 
   @override
   String get safeBody =>
@@ -4327,7 +4327,7 @@ class TextsTa extends Texts {
   String get safeGoogle => 'Google-இல் பேக்கப் எடு';
 
   @override
-  String get safeLocked => 'அனுப்பும் முன் இந்த ஃபோனிலேயே பூட்டப்படும்';
+  String get safeLocked => 'அனுப்பும் முன் இந்த ஃபோனிலேயே லாக் செய்யப்படும்';
 
   @override
   String get safePassword =>
@@ -4337,7 +4337,7 @@ class TextsTa extends Texts {
   String get safeFile => 'அல்லது நீங்களே ஃபைலாகச் சேமியுங்கள்';
 
   @override
-  String get safeFileHint => 'எப்போது வேண்டுமானாலும், அமைப்புகளில்';
+  String get safeFileHint => 'எப்போது வேண்டுமானாலும், “மேலும்” பகுதியில்';
 
   @override
   String get shortcutSplit => 'பிரி';
@@ -4497,7 +4497,7 @@ class TextsTa extends Texts {
 
   @override
   String get quickEntryFieldsHint =>
-      'மறைத்தவை “மேலும்” என்பதன் கீழ் இருக்கும், தேவைப்படும்போது தானாகத் தெரியும்.';
+      'மறைத்தவை மூன்று புள்ளிகளைத் தட்டினால் தெரியும், தேவைப்படும்போது தானாகவும் தெரியும்.';
 
   @override
   String get date => 'தேதி';
@@ -5677,7 +5677,7 @@ class TextsTa extends Texts {
 
   @override
   String get updatesAnswered =>
-      'இதை அமைப்புகளில் “அப்டேட்கள்” பகுதியில் மாற்றலாம்.';
+      'இதை “மேலும்” பகுதியில் “அப்டேட்கள்” என்பதில் மாற்றலாம்.';
 
   @override
   String updatesFound(String version) {

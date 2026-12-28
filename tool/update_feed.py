@@ -21,7 +21,7 @@ def main(version, path):
     releases = [{
         "tag_name": f"v{version}",
         "draft": False,
-        "prerelease": True,
+        "prerelease": False,
         "body": "## New\n\n- **An update to try.** Nothing else is new.",
         "assets": [{
             "name": name,

@@ -77,6 +77,8 @@ import '../ui/tab_look.dart';
 
 GoRouter createRouter() => GoRouter(
   initialLocation: '/month',
+  // Android passes on a first page that another app has asked for.
+  overridePlatformDefaultLocation: true,
   routes: [
     StatefulShellRoute.indexedStack(
       pageBuilder: (context, state, shell) => AppPage(

@@ -76,7 +76,7 @@ class PeopleScreen extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.only(top: 40),
               child: EmptyState(
-                icon: AppIcon.people,
+                icon: AppIcon.split,
                 title: texts.debtEmptyTitle,
                 body: texts.debtEmptyBody,
               ),

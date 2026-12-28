@@ -4232,7 +4232,7 @@ class TextsKn extends Texts {
 
   @override
   String get homeWidgetAppHides =>
-      'ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ “ಮೊತ್ತಗಳನ್ನು ಮರೆಮಾಡಿ” ಆನ್ ಇದೆ, ಆದ್ದರಿಂದ ವಿಜೆಟ್ ಕೂಡ ಅವುಗಳನ್ನು ಮರೆಮಾಡುತ್ತದೆ.';
+      '“ಇನ್ನಷ್ಟು” ಟ್ಯಾಬ್‌ನಲ್ಲಿ “ಮೊತ್ತಗಳನ್ನು ಮರೆಮಾಡಿ” ಆನ್ ಇದೆ, ಆದ್ದರಿಂದ ವಿಜೆಟ್ ಕೂಡ ಅವುಗಳನ್ನು ಮರೆಮಾಡುತ್ತದೆ.';
 
   @override
   String get quickAddMore => 'ಖರ್ಚು ಸೇರಿಸಲು ಇನ್ನಷ್ಟು ದಾರಿಗಳು';
@@ -4279,7 +4279,7 @@ class TextsKn extends Texts {
   String get safeNone => 'ಇನ್ನೂ ಬ್ಯಾಕಪ್ ಇಲ್ಲ';
 
   @override
-  String get safeLater => 'ಒಂದು ವಾರದಲ್ಲಿ ಒಮ್ಮೆ ನೆನಪಿಸಲಾಗುತ್ತದೆ.';
+  String get safeLater => 'ಒಂದು ವಾರದ ನಂತರ ಒಮ್ಮೆ ಮಾತ್ರ ನೆನಪಿಸಲಾಗುತ್ತದೆ.';
 
   @override
   String get goalGiveMore => 'ಹೆಚ್ಚು ಕೊಡಿ';
@@ -4301,10 +4301,10 @@ class TextsKn extends Texts {
   String get safePassword => 'ಇದನ್ನು ಯಾರೂ ಮರಳಿ ಪಡೆಯಲಾರರು, ಬರೆದಿಟ್ಟುಕೊಳ್ಳಿ';
 
   @override
-  String get safeFile => 'ಅಥವಾ ನೀವೇ ಒಂದು ಫೈಲ್ ಉಳಿಸಿ';
+  String get safeFile => 'ಅಥವಾ ನೀವೇ ಒಂದು ಫೈಲ್ ಸೇವ್ ಮಾಡಿ';
 
   @override
-  String get safeFileHint => 'ಯಾವಾಗ ಬೇಕಾದರೂ, ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ';
+  String get safeFileHint => 'ಯಾವಾಗ ಬೇಕಾದರೂ, “ಇನ್ನಷ್ಟು” ಟ್ಯಾಬ್‌ನಲ್ಲಿ';
 
   @override
   String get shortcutSplit => 'ಹಂಚಿಕೆ';
@@ -4462,7 +4462,7 @@ class TextsKn extends Texts {
 
   @override
   String get quickEntryFieldsHint =>
-      'ಮರೆಮಾಡಿದ ಫೀಲ್ಡ್ “ಇನ್ನಷ್ಟು” ಒಳಗೆ ಇರುತ್ತದೆ, ಅಗತ್ಯವಿದ್ದಾಗ ತಾನಾಗಿಯೇ ಕಾಣಿಸುತ್ತದೆ.';
+      'ಮರೆಮಾಡಿದ ಫೀಲ್ಡ್ ಮೂರು ಚುಕ್ಕಿಗಳ ಹಿಂದೆ ಇರುತ್ತದೆ, ಅಗತ್ಯವಿದ್ದಾಗ ತಾನಾಗಿಯೇ ಕಾಣಿಸುತ್ತದೆ.';
 
   @override
   String get date => 'ದಿನಾಂಕ';
@@ -5639,7 +5639,7 @@ class TextsKn extends Texts {
 
   @override
   String get updatesAnswered =>
-      'ಇದನ್ನು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ “ಅಪ್‌ಡೇಟ್‌ಗಳು” ಅಡಿಯಲ್ಲಿ ಬದಲಿಸಬಹುದು.';
+      'ಇದನ್ನು “ಇನ್ನಷ್ಟು” ಟ್ಯಾಬ್‌ನಲ್ಲಿ “ಅಪ್‌ಡೇಟ್‌ಗಳು” ಅಡಿಯಲ್ಲಿ ಬದಲಿಸಬಹುದು.';
 
   @override
   String updatesFound(String version) {

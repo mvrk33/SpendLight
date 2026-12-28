@@ -95,12 +95,21 @@ class _ReminderKeeperState extends ConsumerState<ReminderKeeper> {
           calendar,
         );
     if (!mounted) return;
+    // The bills of a month that was not started are offered for copying.
+    final page = data.needsSetup ? '/new-month' : '/bills';
+    // Something may be half typed in what is open. It waits below.
+    final open = widget.router.routerDelegate.currentConfiguration.matches;
+    if (open.length > 1) {
+      if (open.last.matchedLocation != page) {
+        unawaited(widget.router.push(page));
+      }
+      return;
+    }
     widget.router.go('/month');
     // Once the month is there to go back to.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      // The bills of a month that was not started are offered for copying.
-      unawaited(widget.router.push(data.needsSetup ? '/new-month' : '/bills'));
+      unawaited(widget.router.push(page));
     });
     WidgetsBinding.instance.scheduleFrame();
   }

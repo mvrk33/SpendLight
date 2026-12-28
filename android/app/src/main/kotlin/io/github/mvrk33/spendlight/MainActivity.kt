@@ -34,6 +34,11 @@ class MainActivity : FlutterFragmentActivity() {
     private val updates = UpdatesChannel(this)
     private val home by lazy { HomeWidgetChannel(applicationContext) }
 
+    /** The app starts where it wants to, whatever another app asks for. */
+    override fun getInitialRoute() = "/"
+
+    override fun getCachedEngineId(): String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // An activity keeps the intent it was started with. Coming back from the
         // list of recent apps is not another tap on the reminder.

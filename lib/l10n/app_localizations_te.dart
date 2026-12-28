@@ -926,7 +926,7 @@ class TextsTe extends Texts {
 
   @override
   String loanOwedUnpaid(String amount) {
-    return 'ఈ లెక్క ప్రకారం ఇంకా $amount చెల్లించాల్సి ఉంది.';
+    return 'ఈ లెక్క ప్రకారం ఇంకా $amount చెల్లించాల్సి ఉండేది.';
   }
 
   @override
@@ -4240,7 +4240,7 @@ class TextsTe extends Texts {
 
   @override
   String get homeWidgetAppHides =>
-      'సెట్టింగ్స్‌లో “అమౌంట్‌లు దాచండి” ఆన్‌లో ఉంది, కాబట్టి విడ్జెట్ కూడా వాటిని దాచిపెడుతుంది.';
+      '“మరిన్ని”లో “అమౌంట్‌లు దాచండి” ఆన్‌లో ఉంది, కాబట్టి విడ్జెట్ కూడా వాటిని దాచిపెడుతుంది.';
 
   @override
   String get quickAddMore => 'ఖర్చు జోడించడానికి మరిన్ని మార్గాలు';
@@ -4278,7 +4278,7 @@ class TextsTe extends Texts {
 
   @override
   String get welcomeGoogle =>
-      'కొత్త ఫోన్ కోసం Google లాక్ చేసిన కాపీని ఉంచుతుంది. యాప్ వాడటానికి ఖాతా అవసరం లేదు.';
+      'కొత్త ఫోన్ కోసం Google లాక్ చేసిన కాపీని ఉంచుతుంది. యాప్ వాడటానికి అకౌంట్ అక్కర్లేదు.';
 
   @override
   String get haveBackupFile => 'నా దగ్గర బ్యాకప్ ఫైల్ ఉంది';
@@ -4287,7 +4287,7 @@ class TextsTe extends Texts {
   String get safeNone => 'ఇంకా బ్యాకప్ లేదు';
 
   @override
-  String get safeLater => 'ఒక వారంలో ఒకసారి గుర్తు చేస్తాం.';
+  String get safeLater => 'వారం తర్వాత ఒక్కసారి మాత్రమే గుర్తు చేస్తాం.';
 
   @override
   String get goalGiveMore => 'ఎక్కువ ఇవ్వండి';
@@ -4300,7 +4300,7 @@ class TextsTe extends Texts {
       'ఈ ఫోన్ పోతే అందులోని అంతా పోతుంది. బ్యాకప్ దాన్ని తిరిగి తెస్తుంది.';
 
   @override
-  String get safeGoogle => 'Google తో బ్యాకప్ చేయండి';
+  String get safeGoogle => 'Googleతో బ్యాకప్ చేయండి';
 
   @override
   String get safeLocked => 'పంపే ముందు ఈ ఫోన్‌లోనే లాక్ అవుతుంది';
@@ -4312,7 +4312,7 @@ class TextsTe extends Texts {
   String get safeFile => 'లేదా మీరే ఒక ఫైల్ సేవ్ చేసుకోండి';
 
   @override
-  String get safeFileHint => 'ఎప్పుడైనా, సెట్టింగ్స్‌లో';
+  String get safeFileHint => 'ఎప్పుడైనా, “మరిన్ని”లో';
 
   @override
   String get shortcutSplit => 'పంచుకోండి';
@@ -4393,7 +4393,7 @@ class TextsTe extends Texts {
   String get layoutUsual => 'మామూలు లేఅవుట్‌కు మార్చండి';
 
   @override
-  String get layoutReset => 'మామూలు లేఅవుట్‌కు మార్చండి';
+  String get layoutReset => 'మామూలు లేఅవుట్‌కు మారింది';
 
   @override
   String get layoutIsUsual => 'మామూలు లేఅవుట్';
@@ -4470,7 +4470,7 @@ class TextsTe extends Texts {
 
   @override
   String get quickEntryFieldsHint =>
-      'దాచినవి “మరిన్ని”లో ఉంటాయి, అవసరమైనప్పుడు వాటంతట అవే కనిపిస్తాయి.';
+      'దాచినవి మూడు చుక్కలను నొక్కితే కనిపిస్తాయి, అవసరమైనప్పుడు వాటంతట అవే కనిపిస్తాయి.';
 
   @override
   String get date => 'తేదీ';
@@ -5650,7 +5650,7 @@ class TextsTe extends Texts {
 
   @override
   String get updatesAnswered =>
-      'దీన్ని సెట్టింగ్స్‌లో “అప్‌డేట్‌లు” కింద మార్చవచ్చు.';
+      'దీన్ని “మరిన్ని”లో “అప్‌డేట్‌లు” కింద మార్చవచ్చు.';
 
   @override
   String updatesFound(String version) {

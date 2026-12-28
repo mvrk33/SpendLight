@@ -749,7 +749,7 @@ abstract class Texts {
   /// No description provided for @spendingNoneHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap Add when you spend something.'**
+  /// **'Tap + when you spend something.'**
   String get spendingNoneHint;
 
   /// No description provided for @today.
@@ -6551,7 +6551,7 @@ abstract class Texts {
   /// No description provided for @homeWidgetAppHides.
   ///
   /// In en, this message translates to:
-  /// **'\"Hide amounts\" is on in the settings, so the widget hides them as well.'**
+  /// **'\"Hide amounts\" is on under More, so the widget hides them as well.'**
   String get homeWidgetAppHides;
 
   /// No description provided for @quickAddMore.
@@ -6677,7 +6677,7 @@ abstract class Texts {
   /// No description provided for @safeFileHint.
   ///
   /// In en, this message translates to:
-  /// **'Any time, in Settings'**
+  /// **'Any time, in More'**
   String get safeFileHint;
 
   /// No description provided for @shortcutSplit.
@@ -6815,7 +6815,7 @@ abstract class Texts {
   /// No description provided for @layoutReset.
   ///
   /// In en, this message translates to:
-  /// **'Back to the usual layout'**
+  /// **'The usual layout is back'**
   String get layoutReset;
 
   /// No description provided for @layoutIsUsual.
@@ -6959,7 +6959,7 @@ abstract class Texts {
   /// No description provided for @quickEntryFieldsHint.
   ///
   /// In en, this message translates to:
-  /// **'A hidden field is behind More, and shows by itself when it matters.'**
+  /// **'A hidden field is behind the three dots, and shows by itself when it matters.'**
   String get quickEntryFieldsHint;
 
   /// No description provided for @date.
@@ -6989,7 +6989,7 @@ abstract class Texts {
   /// No description provided for @leftHandedHint.
   ///
   /// In en, this message translates to:
-  /// **'Puts Add and the erase key on the left'**
+  /// **'Puts + and the erase key on the left'**
   String get leftHandedHint;
 
   /// No description provided for @more.
@@ -8824,7 +8824,7 @@ abstract class Texts {
   /// No description provided for @updatesAnswered.
   ///
   /// In en, this message translates to:
-  /// **'You can change this in Settings, under Updates.'**
+  /// **'You can change this in More, under Updates.'**
   String get updatesAnswered;
 
   /// No description provided for @updatesFound.

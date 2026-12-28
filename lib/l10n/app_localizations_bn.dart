@@ -306,7 +306,7 @@ class TextsBn extends Texts {
 
   @override
   String paidPlanned(String amount) {
-    return 'মেটানো হয়েছে, ঠিক ছিল $amount';
+    return 'মেটানো হয়েছে, প্ল্যান ছিল $amount';
   }
 
   @override
@@ -1244,7 +1244,7 @@ class TextsBn extends Texts {
       'এই বিল দিয়ে একটি লোন শোধ হয়, তাই এটি প্রতি মাসে আসে।';
 
   @override
-  String get noLastPayment => 'শেষের তারিখ নেই';
+  String get noLastPayment => 'শেষ পেমেন্ট ঠিক করা নেই';
 
   @override
   String endedEven(String month) {
@@ -4190,7 +4190,7 @@ class TextsBn extends Texts {
 
   @override
   String get homeWidgetAppHides =>
-      'সেটিংসে “টাকার অঙ্ক লুকান” চালু আছে, তাই উইজেটেও সেগুলো লুকানো থাকে।';
+      '“আরও”-তে “টাকার অঙ্ক লুকান” চালু আছে, তাই উইজেটেও সেগুলো লুকানো থাকে।';
 
   @override
   String get quickAddMore => 'খরচ যোগ করার আরও উপায়';
@@ -4262,7 +4262,7 @@ class TextsBn extends Texts {
   String get safeFile => 'অথবা নিজেই একটি ফাইল সেভ করুন';
 
   @override
-  String get safeFileHint => 'যেকোনো সময়, সেটিংসে';
+  String get safeFileHint => 'যেকোনো সময়, “আরও” থেকে';
 
   @override
   String get shortcutSplit => 'ভাগ';
@@ -4343,7 +4343,7 @@ class TextsBn extends Texts {
   String get layoutUsual => 'সাধারণ লেআউটে ফিরুন';
 
   @override
-  String get layoutReset => 'সাধারণ লেআউটে ফিরুন';
+  String get layoutReset => 'সাধারণ লেআউটে ফেরানো হয়েছে';
 
   @override
   String get layoutIsUsual => 'সাধারণ লেআউট';
@@ -4419,7 +4419,7 @@ class TextsBn extends Texts {
 
   @override
   String get quickEntryFieldsHint =>
-      'লুকানো ঘর “আরও”-এর মধ্যে থাকে, আর দরকার হলে নিজে থেকেই দেখা যায়।';
+      'লুকানো ঘর তিনটি ফুটকির পিছনে থাকে, আর দরকার হলে নিজে থেকেই দেখা যায়।';
 
   @override
   String get date => 'তারিখ';
@@ -5349,7 +5349,7 @@ class TextsBn extends Texts {
   String get searchHint => 'নোট, বিল বা টাকার অঙ্ক খুঁজুন';
 
   @override
-  String get searchOften => 'প্রায়ই খোঁজা';
+  String get searchOften => 'প্রায়ই';
 
   @override
   String searchFound(int count) {
@@ -5582,7 +5582,7 @@ class TextsBn extends Texts {
   String get updatesNo => 'না';
 
   @override
-  String get updatesAnswered => 'সেটিংসে “আপডেট”-এ গিয়ে এটা বদলাতে পারবেন।';
+  String get updatesAnswered => '“আরও”-তে “আপডেট”-এ গিয়ে এটা বদলাতে পারবেন।';
 
   @override
   String updatesFound(String version) {

@@ -1254,7 +1254,7 @@ class TextsPa extends Texts {
       'ਇਸ ਬਿੱਲ ਨਾਲ ਲੋਨ ਭਰਿਆ ਜਾਂਦਾ ਹੈ, ਇਸ ਲਈ ਇਹ ਹਰ ਮਹੀਨੇ ਆਉਂਦਾ ਹੈ।';
 
   @override
-  String get noLastPayment => 'ਕੋਈ ਆਖਰੀ ਤਾਰੀਖ ਨਹੀਂ';
+  String get noLastPayment => 'ਆਖਰੀ ਭੁਗਤਾਨ ਤੈਅ ਨਹੀਂ';
 
   @override
   String endedEven(String month) {
@@ -4232,7 +4232,7 @@ class TextsPa extends Texts {
 
   @override
   String get homeWidgetAppHides =>
-      'ਸੈਟਿੰਗਾਂ ਵਿੱਚ “ਰਕਮਾਂ ਲੁਕਾਓ” ਚਾਲੂ ਹੈ, ਇਸ ਲਈ ਵਿਜੇਟ ਵੀ ਉਹਨਾਂ ਨੂੰ ਲੁਕਾਉਂਦਾ ਹੈ।';
+      '“ਹੋਰ” ਵਿੱਚ “ਰਕਮਾਂ ਲੁਕਾਓ” ਚਾਲੂ ਹੈ, ਇਸ ਲਈ ਵਿਜੇਟ ਵੀ ਉਹਨਾਂ ਨੂੰ ਲੁਕਾਉਂਦਾ ਹੈ।';
 
   @override
   String get quickAddMore => 'ਖਰਚਾ ਜੋੜਨ ਦੇ ਹੋਰ ਤਰੀਕੇ';
@@ -4279,7 +4279,7 @@ class TextsPa extends Texts {
   String get safeNone => 'ਅਜੇ ਕੋਈ ਬੈਕਅੱਪ ਨਹੀਂ';
 
   @override
-  String get safeLater => 'ਇੱਕ ਹਫ਼ਤੇ ਵਿੱਚ ਇੱਕ ਵਾਰ ਯਾਦ ਕਰਾਇਆ ਜਾਵੇਗਾ।';
+  String get safeLater => 'ਇੱਕ ਹਫ਼ਤੇ ਬਾਅਦ ਸਿਰਫ਼ ਇੱਕ ਵਾਰ ਯਾਦ ਕਰਾਇਆ ਜਾਵੇਗਾ।';
 
   @override
   String get goalGiveMore => 'ਵੱਧ ਦਿਓ';
@@ -4304,7 +4304,7 @@ class TextsPa extends Texts {
   String get safeFile => 'ਜਾਂ ਆਪ ਇੱਕ ਫ਼ਾਈਲ ਸੇਵ ਕਰੋ';
 
   @override
-  String get safeFileHint => 'ਕਦੇ ਵੀ, ਸੈਟਿੰਗਾਂ ਵਿੱਚ';
+  String get safeFileHint => 'ਕਦੇ ਵੀ, “ਹੋਰ” ਵਿੱਚ';
 
   @override
   String get shortcutSplit => 'ਵੰਡੋ';
@@ -4385,7 +4385,7 @@ class TextsPa extends Texts {
   String get layoutUsual => 'ਆਮ ਲੇਆਊਟ ’ਤੇ ਵਾਪਸ ਜਾਓ';
 
   @override
-  String get layoutReset => 'ਆਮ ਲੇਆਊਟ ’ਤੇ ਵਾਪਸ ਜਾਓ';
+  String get layoutReset => 'ਆਮ ਲੇਆਊਟ ਵਾਪਸ ਆ ਗਿਆ';
 
   @override
   String get layoutIsUsual => 'ਆਮ ਲੇਆਊਟ';
@@ -4462,7 +4462,7 @@ class TextsPa extends Texts {
 
   @override
   String get quickEntryFieldsHint =>
-      'ਲੁਕਿਆ ਖਾਨਾ “ਹੋਰ” ਦੇ ਪਿੱਛੇ ਹੁੰਦਾ ਹੈ, ਅਤੇ ਲੋੜ ਪੈਣ ’ਤੇ ਆਪਣੇ-ਆਪ ਦਿਸਦਾ ਹੈ।';
+      'ਲੁਕਿਆ ਖਾਨਾ ਤਿੰਨ ਬਿੰਦੀਆਂ ਦੇ ਪਿੱਛੇ ਹੁੰਦਾ ਹੈ, ਅਤੇ ਲੋੜ ਪੈਣ ’ਤੇ ਆਪਣੇ-ਆਪ ਦਿਸਦਾ ਹੈ।';
 
   @override
   String get date => 'ਤਾਰੀਖ';
@@ -5631,7 +5631,7 @@ class TextsPa extends Texts {
 
   @override
   String get updatesAnswered =>
-      'ਤੁਸੀਂ ਇਸ ਨੂੰ ਸੈਟਿੰਗਾਂ ਵਿੱਚ “ਅੱਪਡੇਟ” ਹੇਠ ਬਦਲ ਸਕਦੇ ਹੋ।';
+      'ਤੁਸੀਂ ਇਸ ਨੂੰ “ਹੋਰ” ਵਿੱਚ “ਅੱਪਡੇਟ” ਹੇਠ ਬਦਲ ਸਕਦੇ ਹੋ।';
 
   @override
   String updatesFound(String version) {

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/domain/look.dart';
+import 'package:spendlight/features/month/month_screen.dart';
 
 import 'pump_app.dart';
 
@@ -107,5 +108,14 @@ void main() {
         handle.dispose();
       });
     }
+  }
+
+  for (final page in ['/erase', '/settings/lock', '/nowhere']) {
+    testWidgets('no other app chooses the first page: $page', (tester) async {
+      tester.platformDispatcher.defaultRouteNameTestValue = page;
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      await pumpApp(tester, opened());
+      expect(find.byType(MonthScreen), findsOneWidget);
+    });
   }
 }

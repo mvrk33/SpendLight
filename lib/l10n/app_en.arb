@@ -386,7 +386,7 @@
   "statusSkipped": "Skipped",
   "spending": "Spending",
   "spendingNone": "Nothing logged this month",
-  "spendingNoneHint": "Tap Add when you spend something.",
+  "spendingNoneHint": "Tap + when you spend something.",
   "today": "Today",
   "yesterday": "Yesterday",
   "pickDate": "Choose date",
@@ -1585,6 +1585,14 @@
   },
   "importBadAmount": "Line {line}: no readable amount",
   "@importBadAmount": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "importNoAmount": "Line {line}: no amount in this column",
+  "@importNoAmount": {
     "placeholders": {
       "line": {
         "type": "int"
@@ -3467,7 +3475,7 @@
   "homeWidgetShowHint": "What is left to spend, and how much that is a day",
   "homeWidgetHiddenNote": "Without amounts, the widget shows only the name and a plus to add an expense.",
   "homeWidgetWarning": "With amounts on, anybody who sees your home screen sees them, also while Spendlight is locked. They are then kept outside your encrypted data.",
-  "homeWidgetAppHides": "\"Hide amounts\" is on in the settings, so the widget hides them as well.",
+  "homeWidgetAppHides": "\"Hide amounts\" is on under More, so the widget hides them as well.",
   "quickAddMore": "More ways to add an expense",
   "quickAddIcon": "From the app icon",
   "quickAddIconHint": "Hold the Spendlight icon and choose \"Add expense\".",
@@ -3502,7 +3510,7 @@
   "safeLocked": "It is locked on this phone before it is sent",
   "safePassword": "Nobody can recover it, so write it down",
   "safeFile": "Or save a file yourself",
-  "safeFileHint": "Any time, in Settings",
+  "safeFileHint": "Any time, in More",
   "shortcutSplit": "Split",
   "shortcutEvents": "Events",
   "tabBills": "Bills",
@@ -3566,7 +3574,7 @@
   "tabsOthersHint": "You can still open these from More.",
   "tabsFull": "Two fit between Month and More. Take one out to add another. You can always open these from More.",
   "layoutUsual": "Back to the usual layout",
-  "layoutReset": "Back to the usual layout",
+  "layoutReset": "The usual layout is back",
   "layoutIsUsual": "The usual layout",
   "layoutIsOwn": "Your own layout",
   "monthLayout": "Month screen",
@@ -3597,12 +3605,12 @@
   "quickEntryTwoFit": "With your text size, two categories fit side by side.",
   "quickEntryOrder": "Change their order",
   "quickEntryFields": "Fields",
-  "quickEntryFieldsHint": "A hidden field is behind More, and shows by itself when it matters.",
+  "quickEntryFieldsHint": "A hidden field is behind the three dots, and shows by itself when it matters.",
   "date": "Date",
   "payFromGoal": "Pay from a goal",
   "quickEntryHand": "One hand",
   "leftHanded": "For the left hand",
-  "leftHandedHint": "Puts Add and the erase key on the left",
+  "leftHandedHint": "Puts + and the erase key on the left",
   "more": "More",
   "pickCategory": "Choose a category",
   "amountLeft": "{amount} left",
@@ -4552,7 +4560,7 @@
   "updatesAskBody": "About once a day it asks GitHub for the newest version. GitHub then sees the internet address of your phone, as with any visit. Nothing about you or your money is sent.",
   "updatesYes": "Yes",
   "updatesNo": "No",
-  "updatesAnswered": "You can change this in Settings, under Updates.",
+  "updatesAnswered": "You can change this in More, under Updates.",
   "updatesFound": "Version {version} is here",
   "@updatesFound": {
     "placeholders": {

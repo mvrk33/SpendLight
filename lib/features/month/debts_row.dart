@@ -35,7 +35,7 @@ class DebtsRow extends ConsumerWidget {
       child: GroupedList(
         children: [
           ListRow(
-            leading: const IconTile(AppIcon.people),
+            leading: const IconTile(AppIcon.split),
             title: totals.toGetBack > 0 ? gets : owes,
             details: totals.toGetBack > 0 && totals.toPayBack > 0
                 ? owes

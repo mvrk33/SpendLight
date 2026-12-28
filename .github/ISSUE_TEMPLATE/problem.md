@@ -11,4 +11,4 @@ What I expected:
 
 What happened:
 
-Version of Spendlight (Settings, About), phone and Android or iOS version:
+Version of Spendlight (More, About Spendlight), phone and Android or iOS version:

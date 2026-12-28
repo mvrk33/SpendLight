@@ -3,7 +3,7 @@
 Spendlight keeps track of your money on your phone. It has no ads, no analytics,
 no tracking and no crash reporting. You do not need an account.
 
-*Last changed: 28 December 2026. Applies to the Spendlight app
+*Last changed: 29 December 2026. Applies to the Spendlight app
 (`io.github.mvrk33.spendlight`), published by mvrk33 on GitHub.*
 
 ## What stays on your phone
@@ -38,7 +38,7 @@ Nobody else gets this data, including the people who make Spendlight.
 - **Language:** the one you choose is kept outside the encrypted database, so that
   the lock screen and the widget can use it. It is not part of a backup.
 - **Suggestions:** the app works them out on your phone, from what you entered.
-  Nothing is sent anywhere for them. Each kind can be turned off in Settings,
+  Nothing is sent anywhere for them. Each kind can be turned off in More,
   Suggestions. If you say No to one, the app keeps a note of that without the
   words you typed.
 - **Country:** to suggest a currency, the app reads the time zone and the country
@@ -66,12 +66,12 @@ with anyone else and not used for ads.
 the backup is where the database of the project was set up. See
 [Privacy and Security in Firebase](https://firebase.google.com/support/privacy).
 
-**How long:** until you delete it. The four latest backups are kept, and older
-ones are replaced.
+**How long:** until you delete it. Up to four backups are kept: the two
+latest and two older ones.
 
 ### Deleting it
 
-- **In the app:** Settings, Backup and files, Google backup, *Delete the cloud
+- **In the app:** More, Backup and files, Google backup, *Delete the cloud
   backup*. This removes every backup and the account at Firebase at once. Google
   removes it from its own systems within 180 days, and keeps the internet address
   of a sign-in for a few weeks.
@@ -83,7 +83,7 @@ there for exactly that case.
 ## Updates, only if you want them
 
 Spendlight asks once whether it may look for updates. Until you say Yes, or tap
-*Check now* in Settings, Updates, it does not contact anybody for them.
+*Check now* in More, Updates, it does not contact anybody for them.
 
 - **Looking:** about once a day, while the app is open, it asks GitHub for the
   list of versions. The app does not send which version or phone you have, who
@@ -97,7 +97,7 @@ Spendlight that asks. See the
 The people who make Spendlight do not learn who looked. GitHub only shows them how
 often the list and each file were downloaded, by everybody together.
 
-You can turn this off at any time in Settings, Updates. Your answer on this phone
+You can turn this off at any time in More, Updates. Your answer on this phone
 stays when you restore a backup. A copy from Google Play
 gets its updates there and has no such page.
 
@@ -112,7 +112,7 @@ it to.
 
 ## Deleting what is on the phone
 
-Settings, *Delete everything*, or remove the app.
+More, *Delete everything*, or remove the app.
 
 ## Permissions
 

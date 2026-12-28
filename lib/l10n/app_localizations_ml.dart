@@ -4255,7 +4255,7 @@ class TextsMl extends Texts {
 
   @override
   String get homeWidgetAppHides =>
-      'സെറ്റിംഗ്‌സിൽ “തുകകൾ മറയ്ക്കുക” ഓണാണ്, അതിനാൽ വിജറ്റും അവ മറയ്ക്കും.';
+      '“കൂടുതൽ” എന്നതിൽ “തുകകൾ മറയ്ക്കുക” ഓണാണ്, അതിനാൽ വിജറ്റും അവ മറയ്ക്കും.';
 
   @override
   String get quickAddMore => 'ചെലവ് ചേർക്കാൻ കൂടുതൽ വഴികൾ';
@@ -4302,7 +4302,7 @@ class TextsMl extends Texts {
   String get safeNone => 'ഇതുവരെ ബാക്കപ്പ് ഇല്ല';
 
   @override
-  String get safeLater => 'ഒരാഴ്ചയ്ക്കുള്ളിൽ ഒരിക്കൽ ഓർമ്മിപ്പിക്കും.';
+  String get safeLater => 'ഒരാഴ്ച കഴിഞ്ഞ് ഒരു തവണ മാത്രം ഓർമ്മിപ്പിക്കും.';
 
   @override
   String get goalGiveMore => 'കൂടുതൽ നൽകുക';
@@ -4327,7 +4327,7 @@ class TextsMl extends Texts {
   String get safeFile => 'അല്ലെങ്കിൽ സ്വയം ഒരു ഫയൽ സേവ് ചെയ്യുക';
 
   @override
-  String get safeFileHint => 'എപ്പോൾ വേണമെങ്കിലും, ക്രമീകരണങ്ങളിൽ';
+  String get safeFileHint => 'എപ്പോൾ വേണമെങ്കിലും, “കൂടുതൽ” എന്നതിൽ';
 
   @override
   String get shortcutSplit => 'പങ്കിടുക';
@@ -4408,7 +4408,7 @@ class TextsMl extends Texts {
   String get layoutUsual => 'സാധാരണ ലേഔട്ടിലേക്ക് മടങ്ങുക';
 
   @override
-  String get layoutReset => 'സാധാരണ ലേഔട്ടിലേക്ക് മടങ്ങുക';
+  String get layoutReset => 'സാധാരണ ലേഔട്ടിലേക്ക് മടങ്ങി';
 
   @override
   String get layoutIsUsual => 'സാധാരണ ലേഔട്ട്';
@@ -4485,7 +4485,7 @@ class TextsMl extends Texts {
 
   @override
   String get quickEntryFieldsHint =>
-      'മറച്ച ഫീൽഡ് “കൂടുതൽ” എന്നതിലുണ്ട്, ആവശ്യമുള്ളപ്പോൾ തനിയെ കാണിക്കും.';
+      'മറച്ച ഫീൽഡ് മൂന്ന് കുത്തുകളിൽ ടാപ്പ് ചെയ്താൽ കാണാം, ആവശ്യമുള്ളപ്പോൾ തനിയെ കാണിക്കും.';
 
   @override
   String get date => 'തീയതി';
@@ -5662,7 +5662,7 @@ class TextsMl extends Texts {
 
   @override
   String get updatesAnswered =>
-      'സെറ്റിംഗ്‌സിൽ “അപ്ഡേറ്റുകൾ” എന്നതിൽ ഇത് മാറ്റാം.';
+      '“കൂടുതൽ” എന്നതിലെ “അപ്ഡേറ്റുകൾ” തുറന്ന് ഇത് മാറ്റാം.';
 
   @override
   String updatesFound(String version) {

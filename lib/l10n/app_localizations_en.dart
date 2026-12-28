@@ -440,7 +440,7 @@ class TextsEn extends Texts {
   String get spendingNone => 'Nothing logged this month';
 
   @override
-  String get spendingNoneHint => 'Tap Add when you spend something.';
+  String get spendingNoneHint => 'Tap + when you spend something.';
 
   @override
   String get today => 'Today';
@@ -4195,7 +4195,7 @@ class TextsEn extends Texts {
 
   @override
   String get homeWidgetAppHides =>
-      '\"Hide amounts\" is on in the settings, so the widget hides them as well.';
+      '\"Hide amounts\" is on under More, so the widget hides them as well.';
 
   @override
   String get quickAddMore => 'More ways to add an expense';
@@ -4267,7 +4267,7 @@ class TextsEn extends Texts {
   String get safeFile => 'Or save a file yourself';
 
   @override
-  String get safeFileHint => 'Any time, in Settings';
+  String get safeFileHint => 'Any time, in More';
 
   @override
   String get shortcutSplit => 'Split';
@@ -4348,7 +4348,7 @@ class TextsEn extends Texts {
   String get layoutUsual => 'Back to the usual layout';
 
   @override
-  String get layoutReset => 'Back to the usual layout';
+  String get layoutReset => 'The usual layout is back';
 
   @override
   String get layoutIsUsual => 'The usual layout';
@@ -4425,7 +4425,7 @@ class TextsEn extends Texts {
 
   @override
   String get quickEntryFieldsHint =>
-      'A hidden field is behind More, and shows by itself when it matters.';
+      'A hidden field is behind the three dots, and shows by itself when it matters.';
 
   @override
   String get date => 'Date';
@@ -4440,7 +4440,7 @@ class TextsEn extends Texts {
   String get leftHanded => 'For the left hand';
 
   @override
-  String get leftHandedHint => 'Puts Add and the erase key on the left';
+  String get leftHandedHint => 'Puts + and the erase key on the left';
 
   @override
   String get more => 'More';
@@ -5596,8 +5596,7 @@ class TextsEn extends Texts {
   String get updatesNo => 'No';
 
   @override
-  String get updatesAnswered =>
-      'You can change this in Settings, under Updates.';
+  String get updatesAnswered => 'You can change this in More, under Updates.';
 
   @override
   String updatesFound(String version) {

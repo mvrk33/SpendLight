@@ -9,7 +9,9 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/domain/reminder_plan.dart';
 import 'package:spendlight/features/bills/bills_screen.dart';
+import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/features/month/month_screen.dart';
+import 'package:spendlight/ui/keypad.dart';
 
 import '../data/memory_key_vault.dart';
 import 'pump_app.dart';
@@ -297,5 +299,25 @@ void main() {
     await tester.pumpAndSettle();
     await openMore(tester);
     expect(find.text('On, but blocked by your phone'), findsOneWidget);
+  });
+
+  testWidgets('a tapped reminder keeps an expense that is being typed', (
+    tester,
+  ) async {
+    await bill('Rent', 20);
+    await turnOn();
+    await open(tester);
+    await tester.tap(find.byTooltip('Add expense'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(Keypad), matching: find.text('7')),
+    );
+    phone.tapNow('bills/2027-04');
+    await tester.pumpAndSettle();
+    expect(find.byType(BillsScreen), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(EntrySheet), findsOneWidget);
+    expect(find.textContaining('₹7', findRichText: true), findsWidgets);
   });
 }

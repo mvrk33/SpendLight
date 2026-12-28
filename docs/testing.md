@@ -14,7 +14,7 @@
 ## Pictures of the pages
 
 `tool/preview_test.dart` walks through the app with a made-up household and draws
-each page and state in dark and light. Month, Add expense, Plan and Settings are
+each page and state in dark and light. Month, Add expense, Plan and More are
 also drawn with text at 200 percent, on a phone 320 wide, and with both. There is
 a folder for each part of the app, such as `build/previews/month`. A single part
 takes a few seconds:
@@ -78,7 +78,7 @@ updates only where `UPDATES_FROM` says. Build the newer one first, because both
 get the same file name:
 
 ```
-flutter build apk --release --split-per-abi -P checkApp=true --build-name=9.0.0 --build-number=9
+flutter build apk --release --split-per-abi -P checkApp=true --build-name=9.0.0 --build-number=999
 cp build/app/outputs/flutter-apk/app-x86_64-release.apk build/newer.apk
 flutter build apk --release --split-per-abi -P checkApp=true --dart-define=UPDATES_FROM=http://10.0.2.2:8000/releases
 adb install -r build/app/outputs/flutter-apk/app-x86_64-release.apk

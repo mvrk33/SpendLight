@@ -1255,7 +1255,7 @@ class TextsMr extends Texts {
       'या बिलातून कर्ज भरले जाते, त्यामुळे ते दर महिन्याला येते.';
 
   @override
-  String get noLastPayment => 'शेवटची तारीख नाही';
+  String get noLastPayment => 'शेवटचा भरणा ठरलेला नाही';
 
   @override
   String endedEven(String month) {
@@ -4232,7 +4232,7 @@ class TextsMr extends Texts {
 
   @override
   String get homeWidgetAppHides =>
-      'सेटिंग्जमध्ये “रकमा लपवा” चालू आहे, त्यामुळे विजेटही त्या लपवते.';
+      '“आणखी” मध्ये “रकमा लपवा” चालू आहे, त्यामुळे विजेटही त्या लपवते.';
 
   @override
   String get quickAddMore => 'खर्च जोडण्याचे आणखी मार्ग';
@@ -4304,7 +4304,7 @@ class TextsMr extends Texts {
   String get safeFile => 'किंवा स्वतः एक फाइल सेव्ह करा';
 
   @override
-  String get safeFileHint => 'कधीही, सेटिंग्जमध्ये';
+  String get safeFileHint => 'कधीही, “आणखी” मध्ये';
 
   @override
   String get shortcutSplit => 'वाटणी';
@@ -4385,7 +4385,7 @@ class TextsMr extends Texts {
   String get layoutUsual => 'नेहमीच्या लेआउटवर परत जा';
 
   @override
-  String get layoutReset => 'नेहमीच्या लेआउटवर परत जा';
+  String get layoutReset => 'नेहमीचा लेआउट परत आला';
 
   @override
   String get layoutIsUsual => 'नेहमीचा लेआउट';
@@ -4461,7 +4461,7 @@ class TextsMr extends Texts {
 
   @override
   String get quickEntryFieldsHint =>
-      'लपवलेली गोष्ट “आणखी” मध्ये असते, आणि गरज असेल तेव्हा आपोआप दिसते.';
+      'लपवलेली गोष्ट तीन ठिपक्यांवर टॅप केल्यावर मिळते, आणि गरज असेल तेव्हा आपोआप दिसते.';
 
   @override
   String get date => 'तारीख';
@@ -5394,7 +5394,7 @@ class TextsMr extends Texts {
   String get searchHint => 'नोट, बिल किंवा रक्कम शोधा';
 
   @override
-  String get searchOften => 'नेहमी शोधलेले';
+  String get searchOften => 'नेहमीचे';
 
   @override
   String searchFound(int count) {
@@ -5628,8 +5628,7 @@ class TextsMr extends Texts {
   String get updatesNo => 'नाही';
 
   @override
-  String get updatesAnswered =>
-      'हे तुम्ही सेटिंग्जमध्ये “अपडेट” इथे बदलू शकता.';
+  String get updatesAnswered => 'हे तुम्ही “आणखी” मध्ये “अपडेट” इथे बदलू शकता.';
 
   @override
   String updatesFound(String version) {

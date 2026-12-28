@@ -1252,7 +1252,7 @@ class TextsGu extends Texts {
   String get billPaysLoan => 'આ બિલથી લોન ચૂકવાય છે, એટલે તે દર મહિને આવે છે.';
 
   @override
-  String get noLastPayment => 'છેલ્લી તારીખ નથી';
+  String get noLastPayment => 'છેલ્લી ચુકવણી નક્કી નથી';
 
   @override
   String endedEven(String month) {
@@ -4226,7 +4226,7 @@ class TextsGu extends Texts {
 
   @override
   String get homeWidgetAppHides =>
-      'સેટિંગ્સમાં “રકમ છુપાવો” ચાલુ છે, એટલે વિજેટ પણ રકમ છુપાવે છે.';
+      '“વધુ” માં “રકમ છુપાવો” ચાલુ છે, એટલે વિજેટ પણ રકમ છુપાવે છે.';
 
   @override
   String get quickAddMore => 'ખર્ચ ઉમેરવાની બીજી રીતો';
@@ -4264,16 +4264,16 @@ class TextsGu extends Texts {
 
   @override
   String get welcomeGoogle =>
-      'નવા ફોન માટે Google એક લૉક કરેલી કૉપિ રાખે છે. ઍપ વાપરવા ખાતું જરૂરી નથી.';
+      'નવા ફોન માટે Google એક લૉક કરેલી કૉપિ રાખે છે. એપ વાપરવા એકાઉન્ટ જરૂરી નથી.';
 
   @override
-  String get haveBackupFile => 'મારી પાસે બૅકઅપ ફાઇલ છે';
+  String get haveBackupFile => 'મારી પાસે બેકઅપ ફાઇલ છે';
 
   @override
-  String get safeNone => 'હજી કોઈ બૅકઅપ નથી';
+  String get safeNone => 'હજી કોઈ બેકઅપ નથી';
 
   @override
-  String get safeLater => 'એક અઠવાડિયામાં એક વાર યાદ અપાશે.';
+  String get safeLater => 'એક અઠવાડિયા પછી ફક્ત એક વાર યાદ કરાવાશે.';
 
   @override
   String get goalGiveMore => 'વધુ આપો';
@@ -4283,10 +4283,10 @@ class TextsGu extends Texts {
 
   @override
   String get safeBody =>
-      'આ ફોન ખોવાઈ જાય, તો બધું જતું રહે. બૅકઅપ તેને પાછું લાવે છે.';
+      'આ ફોન ખોવાઈ જાય, તો બધું જતું રહે. બેકઅપ તેને પાછું લાવે છે.';
 
   @override
-  String get safeGoogle => 'Google સાથે બૅકઅપ લો';
+  String get safeGoogle => 'Google સાથે બેકઅપ લો';
 
   @override
   String get safeLocked => 'મોકલતાં પહેલાં આ ફોન પર જ લૉક થાય છે';
@@ -4298,7 +4298,7 @@ class TextsGu extends Texts {
   String get safeFile => 'અથવા જાતે એક ફાઇલ સેવ કરો';
 
   @override
-  String get safeFileHint => 'ગમે ત્યારે, સેટિંગ્સમાં';
+  String get safeFileHint => 'ગમે ત્યારે, “વધુ” માં';
 
   @override
   String get shortcutSplit => 'વહેંચો';
@@ -4379,7 +4379,7 @@ class TextsGu extends Texts {
   String get layoutUsual => 'મૂળ ગોઠવણી પર પાછા જાઓ';
 
   @override
-  String get layoutReset => 'મૂળ ગોઠવણી પર પાછા જાઓ';
+  String get layoutReset => 'મૂળ ગોઠવણી પાછી આવી ગઈ';
 
   @override
   String get layoutIsUsual => 'મૂળ ગોઠવણી';
@@ -4455,7 +4455,7 @@ class TextsGu extends Texts {
 
   @override
   String get quickEntryFieldsHint =>
-      'છુપાવેલું ખાનું “વધુ” માં હોય છે, અને જરૂર પડે ત્યારે આપોઆપ દેખાય છે.';
+      'છુપાવેલું ખાનું ત્રણ ટપકાં પર ટેપ કરવાથી મળે છે, અને જરૂર પડે ત્યારે આપોઆપ દેખાય છે.';
 
   @override
   String get date => 'તારીખ';
@@ -5621,8 +5621,7 @@ class TextsGu extends Texts {
   String get updatesNo => 'ના';
 
   @override
-  String get updatesAnswered =>
-      'આ તમે સેટિંગ્સમાં “અપડેટ” માં જઈને બદલી શકો છો.';
+  String get updatesAnswered => 'આ તમે “વધુ” માં “અપડેટ” માં જઈને બદલી શકો છો.';
 
   @override
   String updatesFound(String version) {

@@ -36,8 +36,9 @@ flutter test
 - Money is always a whole number of the smallest unit, and every total comes from
   `MonthSummary`.
 - Add a test that fails without your change.
-- Texts live in `lib/l10n/app_en.arb`. Keep them short and plain, and run
-  `flutter gen-l10n` after a change.
+- Texts live in `lib/l10n/app_en.arb`. Keep them short and plain. A new
+  text is needed in the nine other languages too. Run `flutter gen-l10n` after a
+  change.
 - After a change to the tables, follow the steps in the architecture page.
 - Say how you checked it, and add a picture when a screen changes.
 

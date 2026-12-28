@@ -7,7 +7,7 @@ It starts in rupees and follows where your phone is, and other currencies work
 too. Plan the month from your salary and bills, log what you spend, and
 see what is left.
 
-Version 1.5.0 has a new look, with cards like those in a wallet, pictures for every
+Version 1.5 has a new look, with cards like those in a wallet, pictures for every
 category, and fewer taps for what you do most. It speaks English and nine Indian languages, and has a home screen
 widget, bills that are not monthly, and a whole year on one page.
 Since version 1.2.0 it can update itself: if you say yes, it looks at GitHub once

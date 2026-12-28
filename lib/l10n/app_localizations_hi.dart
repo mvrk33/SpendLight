@@ -926,7 +926,7 @@ class TextsHi extends Texts {
 
   @override
   String loanOwedUnpaid(String amount) {
-    return 'इस हिसाब से $amount अभी चुकाने बाकी थे।';
+    return 'इस हिसाब से तब $amount चुकाने बाकी थे।';
   }
 
   @override
@@ -1256,7 +1256,7 @@ class TextsHi extends Texts {
       'इस बिल से लोन चुकाया जाता है, इसलिए यह हर महीने आता है।';
 
   @override
-  String get noLastPayment => 'कोई आखिरी तारीख नहीं';
+  String get noLastPayment => 'आखिरी भुगतान तय नहीं';
 
   @override
   String endedEven(String month) {
@@ -4227,7 +4227,7 @@ class TextsHi extends Texts {
 
   @override
   String get homeWidgetAppHides =>
-      'सेटिंग में \"रकम छिपाएँ\" चालू है, इसलिए विजेट भी रकम छिपाता है।';
+      '“और” में “रकम छिपाएँ” चालू है, इसलिए विजेट भी रकम छिपाता है।';
 
   @override
   String get quickAddMore => 'खर्च जोड़ने के और तरीके';
@@ -4265,7 +4265,7 @@ class TextsHi extends Texts {
 
   @override
   String get welcomeGoogle =>
-      'नए फ़ोन के लिए Google एक लॉक की हुई कॉपी रखता है। ऐप चलाने के लिए अकाउंट ज़रूरी नहीं है।';
+      'नए फ़ोन के लिए Google एक लॉक की हुई कॉपी रखता है। ऐप चलाने के लिए खाता ज़रूरी नहीं है।';
 
   @override
   String get haveBackupFile => 'मेरे पास बैकअप फ़ाइल है';
@@ -4274,7 +4274,7 @@ class TextsHi extends Texts {
   String get safeNone => 'अभी कोई बैकअप नहीं है';
 
   @override
-  String get safeLater => 'एक हफ़्ते में एक बार याद दिलाया जाएगा।';
+  String get safeLater => 'एक हफ़्ते बाद सिर्फ़ एक बार याद दिलाया जाएगा।';
 
   @override
   String get goalGiveMore => 'ज़्यादा दें';
@@ -4299,7 +4299,7 @@ class TextsHi extends Texts {
   String get safeFile => 'या खुद एक फ़ाइल सेव करें';
 
   @override
-  String get safeFileHint => 'कभी भी, सेटिंग में';
+  String get safeFileHint => 'कभी भी, “और” में';
 
   @override
   String get shortcutSplit => 'बाँटें';
@@ -4348,7 +4348,7 @@ class TextsHi extends Texts {
   String get tabMore => 'और';
 
   @override
-  String get tabsRoom => 'महीना, और, और उनके बीच दो तक';
+  String get tabsRoom => '“महीना”, “और”, तथा उनके बीच दो तक';
 
   @override
   String get tabsMonthHint => 'हमेशा सबसे पहले';
@@ -4380,7 +4380,7 @@ class TextsHi extends Texts {
   String get layoutUsual => 'सामान्य लेआउट पर लौटें';
 
   @override
-  String get layoutReset => 'सामान्य लेआउट पर लौटें';
+  String get layoutReset => 'सामान्य लेआउट वापस आ गया';
 
   @override
   String get layoutIsUsual => 'सामान्य लेआउट';
@@ -4457,7 +4457,7 @@ class TextsHi extends Texts {
 
   @override
   String get quickEntryFieldsHint =>
-      'जो छिपा हो, वह \'और\' के अंदर मिलता है, और ज़रूरत होने पर खुद दिखता है।';
+      'जो छिपा हो, वह तीन बिंदुओं पर टैप करने से मिलता है, और ज़रूरत होने पर खुद दिखता है।';
 
   @override
   String get date => 'तारीख';
@@ -5625,7 +5625,7 @@ class TextsHi extends Texts {
 
   @override
   String get updatesAnswered =>
-      'इसे आप सेटिंग में \'अपडेट\' में जाकर बदल सकते हैं।';
+      'इसे आप “और” में “अपडेट” में जाकर बदल सकते हैं।';
 
   @override
   String updatesFound(String version) {

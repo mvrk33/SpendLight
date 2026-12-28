@@ -190,7 +190,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(phone.notes, isNull);
     await openPage(tester);
-    expect(find.textContaining('is on in the settings'), findsOneWidget);
+    expect(find.textContaining('is on under More'), findsOneWidget);
     expect(find.text('Amounts are hidden'), findsOneWidget);
     // The row that leads here does not say otherwise.
     await tester.binding.handlePopRoute();
