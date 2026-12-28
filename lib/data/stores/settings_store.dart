@@ -29,6 +29,9 @@ class SettingsStore {
   static const _typedBills = 'typedBills';
   static const _reminders = 'reminders';
   static const _insightTables = 'insightTables';
+
+  /// Left out of backups, because it is about this phone's home screen.
+  static const _homeAmounts = 'homeAmounts';
   static const _suggestions = 'suggestions';
   static const _updates = 'updates';
 
@@ -158,6 +161,13 @@ class SettingsStore {
 
   Future<void> setReminders(ReminderSettings settings) =>
       _write(_reminders, settings.toStored());
+
+  /// Whether the widget on the home screen may show amounts, which anybody can
+  /// see there. Not unless the user said so on this phone.
+  Stream<bool> watchHomeAmounts() =>
+      _watchKindly(_homeAmounts).map((value) => value == true);
+
+  Future<void> setHomeAmounts(bool show) => _write(_homeAmounts, show);
 
   /// Whether Insights shows tables instead of charts.
   Stream<bool> watchInsightTables() =>

@@ -4104,6 +4104,126 @@ abstract class Texts {
   /// **'On, but blocked by your phone'**
   String get remindersOnBlocked;
 
+  /// No description provided for @homeWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen widget'**
+  String get homeWidget;
+
+  /// No description provided for @homeWidgetAmountsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows amounts'**
+  String get homeWidgetAmountsOn;
+
+  /// No description provided for @homeWidgetAmountsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts hidden'**
+  String get homeWidgetAmountsOff;
+
+  /// All that the widget says once a new month has begun and the app was not opened yet
+  ///
+  /// In en, this message translates to:
+  /// **'Open Spendlight'**
+  String get homeWidgetLater;
+
+  /// No description provided for @homeWidgetHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts are hidden'**
+  String get homeWidgetHidden;
+
+  /// No description provided for @homeWidgetAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to home screen'**
+  String get homeWidgetAdd;
+
+  /// No description provided for @homeWidgetIsThere.
+  ///
+  /// In en, this message translates to:
+  /// **'It is on your home screen. Hold it there to change its size.'**
+  String get homeWidgetIsThere;
+
+  /// No description provided for @homeWidgetByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'To add it, hold an empty place on your home screen, choose Widgets, and then Spendlight.'**
+  String get homeWidgetByHand;
+
+  /// No description provided for @homeWidgetShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show amounts'**
+  String get homeWidgetShow;
+
+  /// No description provided for @homeWidgetShowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is left to spend, and how much that is a day'**
+  String get homeWidgetShowHint;
+
+  /// No description provided for @homeWidgetHiddenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Without amounts, the widget shows only the name and a plus to add an expense.'**
+  String get homeWidgetHiddenNote;
+
+  /// No description provided for @homeWidgetWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'With amounts on, anybody who sees your home screen sees them, also while Spendlight is locked. They are then kept outside your encrypted data.'**
+  String get homeWidgetWarning;
+
+  /// No description provided for @homeWidgetAppHides.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Hide amounts\" is on in the settings, so the widget hides them as well.'**
+  String get homeWidgetAppHides;
+
+  /// No description provided for @quickAddMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More ways to add an expense'**
+  String get quickAddMore;
+
+  /// No description provided for @quickAddIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'From the app icon'**
+  String get quickAddIcon;
+
+  /// No description provided for @quickAddIconHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the Spendlight icon and choose \"Add expense\".'**
+  String get quickAddIconHint;
+
+  /// No description provided for @quickAddTile.
+  ///
+  /// In en, this message translates to:
+  /// **'From the quick settings'**
+  String get quickAddTile;
+
+  /// No description provided for @quickAddTileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull down the quick settings of your phone, edit the tiles, and add \"Add expense\".'**
+  String get quickAddTileHint;
+
+  /// No description provided for @quickAddLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN still comes first'**
+  String get quickAddLock;
+
+  /// No description provided for @quickAddLockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If Spendlight is locked, unlock it and the page for the expense opens.'**
+  String get quickAddLockHint;
+
   /// No description provided for @insightsNoSpending.
   ///
   /// In en, this message translates to:

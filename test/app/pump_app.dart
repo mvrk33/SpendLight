@@ -16,6 +16,7 @@ import 'package:spendlight/data/backup/sealed_box.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/files/file_exchange.dart';
+import 'package:spendlight/data/home_widget/home_widget.dart';
 import 'package:spendlight/data/reminders/reminder_scheduler.dart';
 import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/security/device_auth.dart';
@@ -28,6 +29,7 @@ import 'package:spendlight/data/updates/update_feed.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/state/cloud.dart';
 import 'package:spendlight/state/files.dart';
+import 'package:spendlight/state/home_widget.dart';
 
 import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/state/providers.dart';
@@ -227,6 +229,74 @@ class FakeReminders implements ReminderScheduler {
   }
 }
 
+/// A phone that remembers what its widget may say.
+class FakeHomeWidget implements HomeWidget {
+  bool isUsed = false;
+  bool canAdd = true;
+  bool isAsked = false;
+
+  /// Null until something was handed over, or after it was taken back.
+  List<HomeWidgetNote>? notes;
+  String? later;
+  int replaced = 0;
+  int cleared = 0;
+  int added = 0;
+  void Function()? _onAsked;
+  void Function()? _onChanged;
+
+  /// As with a tap on the plus.
+  void askNow() {
+    isAsked = true;
+    _onAsked?.call();
+  }
+
+  /// The first widget was added, or the last one removed.
+  void change({required bool isUsed}) {
+    this.isUsed = isUsed;
+    if (!isUsed) notes = null;
+    _onChanged?.call();
+  }
+
+  @override
+  void listen({
+    required void Function() onAsked,
+    required void Function() onChanged,
+  }) {
+    _onAsked = onAsked;
+    _onChanged = onChanged;
+  }
+
+  @override
+  Future<HomeWidgetStatus> status() async => (isUsed: isUsed, canAdd: canAdd);
+
+  @override
+  Future<void> replace(
+    List<HomeWidgetNote> notes, {
+    required String later,
+  }) async {
+    replaced++;
+    if (!isUsed) return;
+    this.notes = notes;
+    this.later = later;
+  }
+
+  @override
+  Future<void> clear() async {
+    notes = null;
+    cleared++;
+  }
+
+  @override
+  Future<void> add() async => added++;
+
+  @override
+  Future<bool> takeAsked() async {
+    final result = isAsked;
+    isAsked = false;
+    return result;
+  }
+}
+
 /// The real rules with a hash that is quick enough for tests.
 AppLock quickLock(KeyVault vault) => AppLock(
   vault,
@@ -252,6 +322,7 @@ Future<FakeOpen> pumpApp(
   FileExchange? files,
   Directory? safetyFolder,
   FakeReminders? reminders,
+  FakeHomeWidget? homeWidget,
   CloudConfig? cloud,
   FakeGoogleAccount? account,
   SteadyClock? steadyClock,
@@ -287,6 +358,7 @@ Future<FakeOpen> pumpApp(
         reminderSchedulerProvider.overrideWithValue(
           reminders ?? FakeReminders(),
         ),
+        homeWidgetProvider.overrideWithValue(homeWidget),
         if (files != null) fileExchangeProvider.overrideWithValue(files),
         safetyFolderProvider.overrideWith(
           (ref) async => safetyFolder ?? Directory('build/no-such-folder'),

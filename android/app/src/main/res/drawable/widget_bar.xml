@@ -1,0 +1,22 @@
+<!-- What is left glows at the end of the bar, as in the app. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape>
+            <solid android:color="@color/widget_track" />
+            <corners android:radius="3dp" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <scale
+            android:scaleWidth="100%"
+            android:scaleGravity="right">
+            <shape>
+                <gradient
+                    android:centerColor="#FFB51F"
+                    android:endColor="#FFA311"
+                    android:startColor="#FFC955" />
+                <corners android:radius="3dp" />
+            </shape>
+        </scale>
+    </item>
+</layer-list>

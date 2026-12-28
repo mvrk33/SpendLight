@@ -1,0 +1,300 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/security/app_lock.dart';
+import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/settings_store.dart';
+import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/features/entry/entry_sheet.dart';
+import 'package:spendlight/features/lock/lock_screen.dart';
+import 'package:spendlight/features/month/month_screen.dart';
+import 'package:spendlight/features/setup/setup_screen.dart';
+import 'package:spendlight/ui/keypad.dart';
+
+import '../data/memory_key_vault.dart';
+import 'pump_app.dart';
+
+final calendar = MonthCalendar(const StartDay(1));
+final april = calendar.containing(testToday);
+
+void main() {
+  late AppDatabase db;
+  late LedgerStore store;
+  late SettingsStore settings;
+  late FakeHomeWidget phone;
+
+  setUp(() {
+    db = memoryDatabase();
+    store = LedgerStore(db);
+    settings = SettingsStore(db);
+    phone = FakeHomeWidget();
+  });
+
+  Future<void> open(
+    WidgetTester tester, {
+    double textScale = 1,
+    MemoryKeyVault? vault,
+    bool isSetUp = true,
+  }) => pumpApp(
+    tester,
+    DatabaseOpened(db, isNew: false),
+    homeWidget: phone,
+    textScale: textScale,
+    vault: vault,
+    isSetUp: isSetUp,
+  );
+
+  Future<void> salary() =>
+      store.setSalary(6000000, period: april, onlyThisMonth: false);
+
+  Future<MemoryKeyVault> locked() async {
+    final vault = MemoryKeyVault();
+    await quickLock(vault).setPin(
+      '135790',
+      const LockSettings(useBiometrics: false, delay: Duration.zero),
+    );
+    return vault;
+  }
+
+  Future<void> openPage(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Home screen widget'));
+  }
+
+  testWidgets('nothing leaves the app before the user wants it', (
+    tester,
+  ) async {
+    phone.isUsed = true;
+    await salary();
+    await open(tester);
+    expect(phone.replaced, 0);
+    await openPage(tester);
+    expect(find.text('Amounts are hidden'), findsOneWidget);
+    // Said before the switch is touched.
+    expect(find.textContaining('also while Spendlight is'), findsOneWidget);
+    expect(phone.notes, isNull);
+
+    await reachAndTap(tester, find.text('Show amounts'));
+    expect(phone.notes!.length, 19);
+    final first = phone.notes!.first;
+    expect(first.day, '2027-04-12');
+    expect(first.label, 'Left to spend');
+    expect(first.amount, '₹60,000');
+    expect(first.line, '₹3,157 a day for 19 days');
+    expect(first.lit, 1000);
+    expect(phone.notes!.last.day, '2027-04-30');
+    expect(phone.notes!.last.line, 'Today is the last day of this month');
+    expect(phone.later, 'Open Spendlight');
+    // The page shows the same as the home screen.
+    expect(find.text('₹60,000'), findsOneWidget);
+
+    await reachAndTap(tester, find.text('Show amounts'));
+    expect(phone.notes, isNull);
+  });
+
+  testWidgets('without a widget nothing is written down', (tester) async {
+    await salary();
+    await settings.setHomeAmounts(true);
+    await open(tester);
+    expect(phone.replaced, 0);
+    // It is put there while the app is open.
+    phone.change(isUsed: true);
+    await tester.pumpAndSettle();
+    expect(phone.notes, isNotNull);
+    // The phone throws it away with the last one.
+    phone.change(isUsed: false);
+    await tester.pumpAndSettle();
+    expect(phone.notes, isNull);
+    // One that is removed and added again starts with nothing.
+    phone.change(isUsed: true);
+    await tester.pumpAndSettle();
+    phone.notes = null;
+    phone.change(isUsed: true);
+    await tester.pumpAndSettle();
+    expect(phone.notes, isNotNull);
+  });
+
+  testWidgets('hiding amounts in the app hides them there', (tester) async {
+    phone.isUsed = true;
+    await salary();
+    await settings.setHomeAmounts(true);
+    await open(tester);
+    expect(phone.notes, isNotNull);
+    await settings.setHideAmounts(true);
+    await tester.pumpAndSettle();
+    expect(phone.notes, isNull);
+    await openPage(tester);
+    expect(find.textContaining('is on in the settings'), findsOneWidget);
+    expect(find.text('Amounts are hidden'), findsOneWidget);
+  });
+
+  testWidgets('every change of the month is told, and nothing else', (
+    tester,
+  ) async {
+    phone.isUsed = true;
+    await salary();
+    await settings.setHomeAmounts(true);
+    await open(tester);
+    final before = phone.replaced;
+    await settings.setInsightTables(true);
+    await tester.pumpAndSettle();
+    expect(phone.replaced, before);
+    await store.addEntry(
+      amount: 6100000,
+      day: testToday,
+      calendar: calendar,
+      categoryId: 'builtin-fun',
+    );
+    await tester.pumpAndSettle();
+    final first = phone.notes!.first;
+    expect(first.label, 'Over your plan');
+    expect((first.amount, first.line, first.lit), ('₹1,000', '', 0));
+    expect(first.isOver, isTrue);
+  });
+
+  testWidgets('a month without a salary has no amount to show', (tester) async {
+    phone.isUsed = true;
+    await settings.setHomeAmounts(true);
+    await open(tester);
+    expect(phone.notes, isEmpty);
+    expect(phone.later, 'Open Spendlight');
+  });
+
+  testWidgets('locking leaves the widget alone, and the PIN comes first', (
+    tester,
+  ) async {
+    phone.isUsed = true;
+    await salary();
+    await settings.setHomeAmounts(true);
+    await open(tester, vault: await locked());
+    expect((phone.replaced, phone.cleared), (0, 0));
+    phone.askNow();
+    await tester.pumpAndSettle();
+    expect(find.byType(LockScreen), findsOneWidget);
+    expect(find.byType(EntrySheet), findsNothing);
+    await typePin(tester, '135790');
+    // The wish waited for the PIN, and the month is below the page.
+    expect(find.byType(EntrySheet), findsOneWidget);
+    expect(phone.replaced, 1);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(MonthScreen), findsOneWidget);
+
+    leaveApp(tester);
+    await tester.pump();
+    returnToApp(tester);
+    phone.askNow();
+    await tester.pumpAndSettle();
+    expect(find.byType(LockScreen), findsOneWidget);
+    expect((phone.replaced, phone.cleared), (1, 0));
+    await typePin(tester, '135790');
+    expect(find.byType(EntrySheet), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(MonthScreen), findsOneWidget);
+  });
+
+  testWidgets('a wish that was not followed by the PIN is forgotten', (
+    tester,
+  ) async {
+    await open(tester, vault: await locked());
+    phone.askNow();
+    await tester.pumpAndSettle();
+    leaveApp(tester);
+    await tester.pump();
+    returnToApp(tester);
+    await tester.pumpAndSettle();
+    await typePin(tester, '135790');
+    expect(find.byType(EntrySheet), findsNothing);
+  });
+
+  testWidgets('a start from the widget opens the page once', (tester) async {
+    phone.isAsked = true;
+    await open(tester);
+    expect(find.byType(EntrySheet), findsOneWidget);
+    // What is being typed is not covered by a second one.
+    await tester.tap(
+      find.descendant(of: find.byType(Keypad), matching: find.text('7')),
+    );
+    await tester.pumpAndSettle();
+    phone.askNow();
+    await tester.pumpAndSettle();
+    expect(find.byType(EntrySheet, skipOffstage: false), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(EntrySheet), findsNothing);
+    expect(find.byType(MonthScreen), findsOneWidget);
+    // It also opens above any other page, which stays.
+    await openPage(tester);
+    phone.askNow();
+    await tester.pumpAndSettle();
+    expect(find.byType(EntrySheet), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Home screen widget'), findsOneWidget);
+  });
+
+  testWidgets('before the app is set up it only opens', (tester) async {
+    phone
+      ..isAsked = true
+      ..isUsed = true;
+    await open(tester, isSetUp: false);
+    expect(find.byType(SetupScreen), findsOneWidget);
+    expect(find.byType(EntrySheet), findsNothing);
+    expect(phone.notes, isNull);
+    // Nor does it come up after the last question.
+    await salary();
+    await settings.markSetUp();
+    phone.change(isUsed: true);
+    await tester.pumpAndSettle();
+    expect(find.byType(EntrySheet), findsNothing);
+  });
+
+  testWidgets('offers to add it only where the phone can', (tester) async {
+    await open(tester);
+    await openPage(tester);
+    await tester.tap(find.text('Add to home screen'));
+    await tester.pumpAndSettle();
+    expect(phone.added, 1);
+    phone.change(isUsed: true);
+    await tester.pumpAndSettle();
+    expect(find.text('Add to home screen'), findsNothing);
+    expect(find.textContaining('It is on your home screen'), findsOneWidget);
+    phone
+      ..canAdd = false
+      ..change(isUsed: false);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('choose Widgets'), findsOneWidget);
+  });
+
+  testWidgets('where there are no widgets, nothing speaks of them', (
+    tester,
+  ) async {
+    await pumpApp(tester, DatabaseOpened(db, isNew: false));
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(1080, 7000);
+    await tester.pumpAndSettle();
+    expect(find.text('Adding expenses'), findsOneWidget);
+    expect(find.text('Home screen widget'), findsNothing);
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('the page is accessible at $scale', (tester) async {
+      final handle = tester.ensureSemantics();
+      await salary();
+      await open(tester, textScale: scale);
+      await openPage(tester);
+      tester.view.physicalSize = const Size(1080, 7000);
+      await tester.pumpAndSettle();
+      await expectAccessible(tester);
+      await settings.setHomeAmounts(true);
+      phone.change(isUsed: true);
+      await tester.pumpAndSettle();
+      await expectAccessible(tester);
+      handle.dispose();
+    });
+  }
+}

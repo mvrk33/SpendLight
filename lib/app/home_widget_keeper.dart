@@ -1,0 +1,160 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../data/db/database_home.dart';
+import '../domain/home_widget_plan.dart';
+import '../l10n/app_localizations.dart';
+import '../state/home_widget.dart';
+import '../state/providers.dart';
+
+/// Keeps the widget on the home screen the same as the month, and opens the page
+/// for an expense when one is asked for from outside the app: by the widget, the
+/// icon of the app or the quick settings. It sits above every page, because what
+/// is left can change on any of them.
+class HomeWidgetKeeper extends ConsumerStatefulWidget {
+  const HomeWidgetKeeper({
+    required this.router,
+    required this.child,
+    super.key,
+  });
+
+  final GoRouter router;
+  final Widget child;
+
+  @override
+  ConsumerState<HomeWidgetKeeper> createState() => _HomeWidgetKeeperState();
+}
+
+class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
+  static const _addPage = '/entry/new';
+
+  late final AppLifecycleListener _lifecycle;
+
+  /// What the phone was told last, to leave it alone when nothing changed.
+  Object? _told;
+
+  /// Waits until the app is unlocked.
+  var _isAsked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref
+        .read(homeWidgetProvider)
+        ?.listen(onAsked: _takeAsked, onChanged: _onChanged);
+    // Asking without unlocking the app afterwards is forgotten.
+    _lifecycle = AppLifecycleListener(onHide: () => _isAsked = false);
+    widget.router.routerDelegate.addListener(_followSoon);
+    _takeAsked();
+  }
+
+  @override
+  void dispose() {
+    widget.router.routerDelegate.removeListener(_followSoon);
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// The phone has thrown away what it was told with the last widget.
+  void _onChanged() {
+    if (!mounted) return;
+    ref.invalidate(homeWidgetStatusProvider);
+    setState(() => _told = null);
+  }
+
+  Future<void> _takeAsked() async {
+    try {
+      final isAsked = await ref.read(homeWidgetProvider)?.takeAsked() ?? false;
+      if (!isAsked || !mounted) return;
+      _isAsked = true;
+      _follow();
+    } on Object {
+      // The app has opened, and adding is one tap away.
+    }
+  }
+
+  /// The first page has just been put there, in the middle of a frame.
+  void _followSoon() {
+    if (!_isAsked) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _follow();
+    });
+  }
+
+  void _follow() {
+    if (!_isAsked || ref.read(openResultProvider).value is! DatabaseOpened) {
+      return;
+    }
+    final needsSetup = ref.read(needsSetupProvider).value;
+    if (needsSetup == null) return;
+    // The first questions come first, and the page must not follow them later.
+    if (needsSetup) {
+      _isAsked = false;
+      return;
+    }
+    // Right after the start there is no page yet. Without one below it, this
+    // one could never be closed.
+    final pages = widget.router.routerDelegate.currentConfiguration.matches;
+    if (pages.isEmpty) return;
+    _isAsked = false;
+    // One that is being typed is not covered with an empty one.
+    final isOpen = pages.any((page) => page.matchedLocation == _addPage);
+    if (!isOpen) unawaited(widget.router.push(_addPage));
+  }
+
+  Future<void> _tell(HomeWidgetPlan plan) async {
+    final phone = ref.read(homeWidgetProvider);
+    if (phone == null) return;
+    final texts = Texts.of(context);
+    final format = ref.read(moneyFormatProvider);
+    final notes = switch (plan) {
+      NothingForHome() => null,
+      DaysForHome(:final days) => [
+        for (final day in days) homeWidgetNote(texts, day, format),
+      ],
+    };
+    final all = notes == null
+        ? ''
+        : [
+            texts.homeWidgetLater,
+            for (final n in notes)
+              '${n.day} ${n.label} ${n.amount} ${n.line} ${n.lit}',
+          ].join('\n');
+    if (all == _told) return;
+    _told = all;
+    try {
+      if (notes == null) {
+        await phone.clear();
+      } else {
+        await phone.replace(notes, later: texts.homeWidgetLater);
+      }
+    } on Object {
+      // Tried again with the next change, or when the app starts.
+      if (_told == all) _told = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (ref.watch(homeWidgetProvider) == null) return widget.child;
+    // Looked at again after each change, because either can be ready before
+    // anybody listens to it.
+    if (ref.watch(openResultProvider).value is DatabaseOpened) {
+      ref.watch(needsSetupProvider);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _follow();
+      });
+    }
+    ref.watch(moneyFormatProvider);
+    final plan = ref.watch(homeWidgetPlanProvider);
+    if (plan != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _tell(plan);
+      });
+    }
+    return widget.child;
+  }
+}

@@ -10,6 +10,7 @@ import '../../domain/look.dart';
 import '../../domain/suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/cloud.dart';
+import '../../state/home_widget.dart';
 import '../../state/layout.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
@@ -168,6 +169,20 @@ class SettingsScreen extends ConsumerWidget {
                     : texts.quickEntryTap,
                 onTap: () => context.push('/settings/adding'),
               ),
+              if (ref.watch(homeWidgetProvider) != null)
+                SettingRow(
+                  icon: AppIcon.home,
+                  title: texts.homeWidget,
+                  value: switch ((
+                    ref.watch(homeWidgetStatusProvider).value?.isUsed,
+                    ref.watch(homeAmountsProvider).value,
+                  )) {
+                    (true, true) => texts.homeWidgetAmountsOn,
+                    (true, false) => texts.homeWidgetAmountsOff,
+                    _ => null,
+                  },
+                  onTap: () => context.push('/settings/widget'),
+                ),
               SettingRow(
                 icon: AppIcon.sliders,
                 title: texts.tabs,

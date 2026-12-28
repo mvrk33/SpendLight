@@ -57,6 +57,42 @@
         <receiver
             android:name=".UpdateReceiver"
             android:exported="false"/>
+        <!-- The widget on the home screen. Only Android itself calls it. -->
+        <receiver
+            android:name=".HomeWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.LOCALE_CHANGED"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/home_widget"/>
+        </receiver>
+        <!-- The only way to the page for an expense from outside the app. It
+             shows nothing itself, and no other app can start it. -->
+        <activity
+            android:name=".AddExpenseActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay"/>
+        <!-- The permission is one that only Android itself has. -->
+        <service
+            android:name=".AddExpenseTile"
+            android:exported="true"
+            android:icon="@drawable/ic_add"
+            android:label="@string/add_expense"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+        </service>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

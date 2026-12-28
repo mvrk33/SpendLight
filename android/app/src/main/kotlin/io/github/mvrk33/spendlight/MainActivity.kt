@@ -32,6 +32,7 @@ class MainActivity : FlutterFragmentActivity() {
             asked = null
         }
     private val updates = UpdatesChannel(this)
+    private val home by lazy { HomeWidgetChannel(applicationContext) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // An activity keeps the intent it was started with. Coming back from the
@@ -39,6 +40,7 @@ class MainActivity : FlutterFragmentActivity() {
         val isOld = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !isOld) takeTap(intent)
         super.onCreate(savedInstanceState)
+        AddExpense.offerShortcut(this)
         // Keeps amounts out of the app switcher. Older versions can only do
         // that by blocking screenshots as well.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -51,6 +53,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (takeTap(intent)) reminders?.invokeMethod("tapped", null)
+        home.tellAsked()
     }
 
     private fun takeTap(intent: Intent): Boolean {
@@ -110,6 +113,11 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        home.detach()
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     private fun openPage(url: String): Boolean {
         if (!url.startsWith("https://")) return false
         return try {
@@ -126,6 +134,7 @@ class MainActivity : FlutterFragmentActivity() {
         KeyVault(applicationContext).attach(messenger)
         attachReminders(messenger)
         updates.attach(messenger)
+        home.attach(messenger)
         device = MethodChannel(messenger, "spendlight/device").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
