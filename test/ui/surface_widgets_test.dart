@@ -471,4 +471,40 @@ void main() {
     await tester.tap(find.byTooltip('More'));
     expect(steps, 1);
   });
+
+  testWidgets('words on two lines stay clear of the card below', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: Texts.localizationsDelegates,
+        supportedLocales: Texts.supportedLocales,
+        theme: themeFor(Palette.night),
+        home: const Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 340,
+              child: Section(
+                header: SectionHeader(
+                  title: 'What will come up',
+                  note: '6,210 rupees are to be paid',
+                  link: 'All of the bills',
+                  onLink: _nothing,
+                ),
+                child: SizedBox(key: ValueKey('card'), height: 50),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final note = tester.getRect(find.text('6,210 rupees are to be paid'));
+    final title = tester.getRect(find.text('What will come up'));
+    expect(note.top, greaterThanOrEqualTo(title.bottom));
+    expect(
+      note.bottom,
+      lessThan(tester.getRect(find.byKey(const ValueKey('card'))).top),
+    );
+  });
 }

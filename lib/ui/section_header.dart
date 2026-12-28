@@ -65,8 +65,14 @@ class SectionHeader extends StatelessWidget {
           runAlignment: WrapAlignment.center,
           children: [
             Padding(
-              // So that a link below the title stands right under it.
-              padding: const EdgeInsetsDirectional.only(start: 8),
+              // So that a link below the title stands right under it, and a note
+              // on a second line does not touch the card.
+              padding: EdgeInsetsDirectional.fromSTEB(
+                8,
+                hasLargeText(context) ? 0 : 5,
+                0,
+                hasLargeText(context) ? 0 : 5,
+              ),
               child: Wrap(
                 spacing: 9,
                 crossAxisAlignment: WrapCrossAlignment.center,
