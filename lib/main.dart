@@ -21,6 +21,7 @@ void main() {
     for (final (name, file) in [
       ('SQLite3 Multiple Ciphers', 'sqlite3mc'),
       ('Anek Latin', 'anek-latin'),
+      ('Anek Devanagari', 'anek-devanagari'),
     ]) {
       yield LicenseEntryWithLineBreaks([
         name,

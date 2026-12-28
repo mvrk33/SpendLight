@@ -6,9 +6,9 @@ import 'surfaces.dart';
 import 'text_styles.dart';
 
 /// Dresses every widget of Flutter in the look of the app, so that a page looks
-/// right before anyone has worked on it.
-ThemeData themeFor(Palette palette) {
-  final styles = TextStyles(palette);
+/// right before anyone has worked on it. See [TextStyles.isTall].
+ThemeData themeFor(Palette palette, {bool isTall = false}) {
+  final styles = TextStyles(palette, isTall: isTall);
   final hero = palette.hero;
   const pill = StadiumBorder();
   // On a pressed button, a tenth of a shade of its own text.
@@ -59,9 +59,14 @@ ThemeData themeFor(Palette palette) {
   return ThemeData(
     colorScheme: scheme,
     fontFamily: fontName,
+    fontFamilyFallback: otherFonts,
     scaffoldBackgroundColor: palette.background,
     canvasColor: palette.background,
-    extensions: [palette, styles, _HeroTheme(hero)],
+    extensions: [
+      palette,
+      styles,
+      _HeroTheme(hero, isTall: isTall),
+    ],
     textTheme: styles.theme,
     iconTheme: IconThemeData(color: palette.ink),
     splashColor: pressed(palette.ink),
@@ -400,10 +405,11 @@ WidgetStateProperty<Color> _day(Palette palette, Color color) =>
 
 /// The theme inside a hero, made once and only when a hero is shown.
 class _HeroTheme extends ThemeExtension<_HeroTheme> {
-  _HeroTheme(this.palette);
+  _HeroTheme(this.palette, {required this.isTall});
 
   final Palette palette;
-  late final ThemeData data = themeFor(palette);
+  final bool isTall;
+  late final ThemeData data = themeFor(palette, isTall: isTall);
 
   @override
   _HeroTheme copyWith() => this;

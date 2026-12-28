@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart' show builtInCategories;
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/indian_letters.dart';
 import 'package:spendlight/domain/note_memory.dart';
 import 'package:spendlight/domain/spending_history.dart';
 import 'package:spendlight/domain/starter_words.dart';
@@ -209,6 +210,7 @@ void main() {
       expect(found([], 'chai')!.categoryId, 'food');
       expect(found([], 'chai')!.reason, MemoryReason.word);
       expect(found([], 'petrol lunch'), isNull);
+      expect(found([], 'दो चाय')!.categoryId, 'food');
       expect(found([], 'carpet'), isNull);
       expect(found([], 'metro'), isNull);
       // Renamed or archived categories are not meant by them.
@@ -216,6 +218,35 @@ void main() {
       expect(found([], 'chai', offered: const {}), isNull);
       final keys = {for (final (key, _) in builtInCategories) key};
       expect(starterWords.values.toSet().difference(keys), isEmpty);
+    });
+
+    test('know clear words of Hindi, however they are typed', () {
+      for (final (note, category) in [
+        ('दूध', 'groceries'),
+        ('Doodh', 'groceries'),
+        ('सब्\u095Bी', 'groceries'),
+        ('सब्ज\u093Cी', 'groceries'),
+        ('सब्जी', 'groceries'),
+        ('दवाइयाँ', 'health'),
+        ('bijli', 'utilities'),
+        ('कपड़े', 'shopping'),
+      ]) {
+        String? id;
+        found(
+          [],
+          note,
+          builtIn: (key) {
+            id = key;
+            return null;
+          },
+        );
+        expect(id, category, reason: note);
+      }
+      // They are looked up without the dots that many people leave out.
+      for (final word in starterWords.keys) {
+        expect(plainLetters(word), word);
+      }
+      expect(starterWords, isNot(contains('किराया')));
     });
 
     test('complete themselves', () {

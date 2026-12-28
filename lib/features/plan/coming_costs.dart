@@ -91,7 +91,7 @@ class _Cost extends ConsumerWidget {
                       const SizedBox(height: 2),
                       MoneyText(
                         words.reason,
-                        style: styles.rowDetail.copyWith(height: 18 / 14),
+                        style: styles.sized(styles.rowDetail, 14, line: 18),
                       ),
                     ],
                   ),

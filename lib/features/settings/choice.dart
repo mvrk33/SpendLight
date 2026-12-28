@@ -11,10 +11,18 @@ class ChoiceRow extends StatelessWidget {
     required this.name,
     required this.isChosen,
     required this.onTap,
+    this.details,
+    this.language,
     super.key,
   });
 
   final String name;
+
+  /// Below the name.
+  final String? details;
+
+  /// Of the [name], for a screen reader, if that is not the one of the page.
+  final String? language;
   final bool isChosen;
   final VoidCallback onTap;
 
@@ -35,7 +43,18 @@ class ChoiceRow extends StatelessWidget {
             children: [
               ChoiceDot(isChosen: isChosen),
               Expanded(
-                child: Text(name, style: TextStyles.of(context).settingTitle),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      locale: language == null ? null : Locale(language!),
+                      style: TextStyles.of(context).settingTitle,
+                    ),
+                    if (details case final details?)
+                      Text(details, style: TextStyles.of(context).rowDetail),
+                  ],
+                ),
               ),
             ],
           ),

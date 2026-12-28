@@ -82,7 +82,7 @@ class SuggestionCard extends StatelessWidget {
                         Balanced(
                           child: MoneyText(
                             reason,
-                            style: styles.rowDetail.copyWith(height: 18 / 14),
+                            style: styles.sized(styles.rowDetail, 14, line: 18),
                           ),
                         ),
                       ],

@@ -12,7 +12,34 @@ import '../../test/app/pump_app.dart';
 
 /// Five bills, two of them paid, and a few purchases in April 2027.
 class Household {
-  Household() : db = memoryDatabase();
+  Household({this.isHindi = false}) : db = memoryDatabase();
+
+  /// Whether its people write in Hindi.
+  final bool isHindi;
+
+  static const _hindi = {
+    'Rent': 'किराया',
+    'Car loan': 'कार लोन',
+    'Internet': 'इंटरनेट',
+    'Electricity': 'बिजली',
+    'Parents': 'माँ-पापा',
+    'Chai': 'चाय',
+    'Auto': 'ऑटो',
+    'Monthly groceries': 'महीने का राशन',
+    'Petrol': 'पेट्रोल',
+    'Dinner with friends': 'दोस्तों के साथ खाना',
+    'Clothes': 'कपड़े',
+    'Medicines': 'दवाइयाँ',
+    'Cinema': 'फ़िल्म',
+    'Running shoes': 'जूते',
+    'Coffee with Anu': 'अनु के साथ कॉफ़ी',
+    'Rainy day': 'मुश्किल समय',
+    'Goa trip': 'गोवा यात्रा',
+    "Mum's birthday": 'माँ का जन्मदिन',
+    'New phone': 'नया फ़ोन',
+  };
+
+  String written(String name) => isHindi ? _hindi[name] ?? name : name;
 
   final AppDatabase db;
   late final ledger = LedgerStore(db);
@@ -42,7 +69,7 @@ class Household {
     day: day,
     calendar: calendar,
     categoryId: 'builtin-$category',
-    note: note,
+    note: written(note),
     recordedAt: DateTime(
       day.year,
       day.month,
@@ -57,7 +84,7 @@ class Household {
       await ledger.addFixed(
         period: month,
         calendar: calendar,
-        name: name,
+        name: written(name),
         planned: amount,
         categoryId: 'builtin-$category',
         dueDay: day,
@@ -120,7 +147,7 @@ class Household {
       for (final bill in (await ledger.month(month, calendar)).fixed) {
         await ledger.markPaid(
           bill.id,
-          actual: bill.name == 'Internet' && ago < 3 ? 109900 : null,
+          actual: bill.name == written('Internet') && ago < 3 ? 109900 : null,
         );
       }
       Day on(int day) => month.start.addDays(day - 1);
@@ -197,7 +224,7 @@ class Household {
       ('New phone', GoalType.want, 4500000, 0, null, 500000),
     ]) {
       goalIds[name] = await goals.add(
-        name: name,
+        name: written(name),
         type: type,
         target: target,
         opening: opening,

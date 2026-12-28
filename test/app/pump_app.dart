@@ -17,6 +17,7 @@ import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/files/file_exchange.dart';
 import 'package:spendlight/data/home_widget/home_widget.dart';
+import 'package:spendlight/data/language_store.dart';
 import 'package:spendlight/data/reminders/reminder_scheduler.dart';
 import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/security/device_auth.dart';
@@ -30,6 +31,7 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/state/cloud.dart';
 import 'package:spendlight/state/files.dart';
 import 'package:spendlight/state/home_widget.dart';
+import 'package:spendlight/state/language.dart';
 
 import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/state/providers.dart';
@@ -118,6 +120,7 @@ class FakeDevice implements DeviceAuth {
   Future<DeviceAuthResult> ask(
     String reason, {
     required bool biometricOnly,
+    required DeviceAuthWords words,
   }) async {
     asked.add(biometricOnly);
     return answer;
@@ -301,6 +304,19 @@ class FakeHomeWidget implements HomeWidget {
   }
 }
 
+/// Remembers the language, as a phone does.
+class FakeLanguage implements LanguageStore {
+  FakeLanguage([this.chosen]);
+
+  String? chosen;
+
+  @override
+  Future<String?> read() async => chosen;
+
+  @override
+  Future<void> write(String? language) async => chosen = language;
+}
+
 /// The real rules with a hash that is quick enough for tests.
 AppLock quickLock(KeyVault vault) => AppLock(
   vault,
@@ -320,6 +336,8 @@ Future<FakeOpen> pumpApp(
   double textScale = 1,
   Brightness brightness = Brightness.light,
   Locale locale = const Locale('en', 'IN'),
+  LanguageStore? language,
+  List<Locale>? phoneLocales,
   KeyVault? vault,
   FakeDevice? device,
   bool isSetUp = true,
@@ -386,6 +404,8 @@ Future<FakeOpen> pumpApp(
         todayProvider.overrideWith(FixedToday.new),
         if (clock != null) clockProvider.overrideWithValue(clock),
         deviceLocaleProvider.overrideWithValue(locale),
+        phoneLocalesProvider.overrideWithValue(phoneLocales ?? [locale]),
+        languageStoreProvider.overrideWithValue(language ?? FakeLanguage()),
       ],
       child: const SpendlightApp(),
     ),

@@ -11,6 +11,7 @@ import '../../domain/suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/cloud.dart';
 import '../../state/home_widget.dart';
+import '../../state/language.dart';
 import '../../state/layout.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
@@ -22,6 +23,7 @@ import '../../ui/colour_names.dart';
 import '../../ui/dates.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
+import '../../ui/languages.dart';
 import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
 import '../../ui/money_tint.dart';
@@ -134,6 +136,14 @@ class SettingsScreen extends ConsumerWidget {
             ]),
             GroupTitle(texts.settingsLook),
             group([
+              SettingRow(
+                icon: AppIcon.globe,
+                title: texts.language,
+                value: ref.watch(chosenLanguageProvider).value == null
+                    ? texts.themeSystem
+                    : languageNames[texts.localeName],
+                onTap: () => context.push('/settings/language'),
+              ),
               SettingRow(
                 icon: AppIcon.contrast,
                 title: texts.look,

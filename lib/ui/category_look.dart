@@ -1,3 +1,4 @@
+import '../domain/indian_letters.dart';
 import '../domain/models.dart';
 import '../domain/note_key.dart';
 import '../l10n/app_localizations.dart';
@@ -92,10 +93,36 @@ const _billWords = {
   'netflix': AppIcon.subscriptions,
   'hotstar': AppIcon.subscriptions,
   'spotify': AppIcon.subscriptions,
+  'गाडी': AppIcon.car,
+  'कार': AppIcon.car,
+  'gaadi': AppIcon.car,
+  'इंटरनेट': AppIcon.wifi,
+  'वाईफाई': AppIcon.wifi,
+  'ब्रॉडबैंड': AppIcon.wifi,
+  'पानी': AppIcon.drop,
+  'paani': AppIcon.drop,
+  'pani': AppIcon.drop,
+  'फोन': AppIcon.phone,
+  'मोबाइल': AppIcon.phone,
+  'रिचार्ज': AppIcon.phone,
+  'बीमा': AppIcon.umbrella,
+  'bima': AppIcon.umbrella,
+  'beema': AppIcon.umbrella,
+  'इंश्योरेंस': AppIcon.umbrella,
+  'स्कूल': AppIcon.cap,
+  'कॉलेज': AppIcon.cap,
+  'ट्यूशन': AppIcon.cap,
+  'जिम': AppIcon.dumbbell,
   // Last, because the internet at home is still the internet.
   'rent': AppIcon.home,
   'house': AppIcon.home,
   'home': AppIcon.home,
+  'किराया': AppIcon.home,
+  'kiraya': AppIcon.home,
+  'घर': AppIcon.home,
+  'ghar': AppIcon.home,
+  'मकान': AppIcon.home,
+  'makan': AppIcon.home,
 };
 
 /// The icon of a bill: by its name when that is clear, or else that of its
@@ -103,8 +130,14 @@ const _billWords = {
 AppIcon billIcon(String name, {String? icon, String? builtIn}) {
   if (icon == null) {
     // "Wi-Fi" would be two words.
-    final words = noteKey(name.toLowerCase().replaceAll('wi-fi', 'wifi'))
-        .split(' ');
+    final words = plainLetters(
+      noteKey(
+        name
+            .toLowerCase()
+            .replaceAll('wi-fi', 'wifi')
+            .replaceAll('वाई-फ', 'वाईफ'),
+      ),
+    ).split(' ');
     for (final MapEntry(key: word, value: icon) in _billWords.entries) {
       if (words.contains(word)) return icon;
     }

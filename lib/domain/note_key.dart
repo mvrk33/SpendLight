@@ -2,14 +2,15 @@
 /// guessing, no list of names.
 library;
 
+import 'indian_letters.dart';
+
 final _joiners = RegExp('[\u200C\u200D]');
 final _between = RegExp(r'[^\p{L}\p{M}\p{N}]+', unicode: true);
 final _digitsOnly = RegExp(r'^\p{N}+$', unicode: true);
 
 /// Notes with the same key are the same: "Chai!", "chai " and "CHAI 2". Empty
 /// when the note says nothing.
-String noteKey(String note) => note
-    .toLowerCase()
+String noteKey(String note) => dotsApart(note.toLowerCase())
     // Invisible, and used inside words of Hindi, Malayalam and others.
     .replaceAll(_joiners, '')
     .split(_between)
@@ -19,10 +20,12 @@ String noteKey(String note) => note
 const _fillers = {
   'bill', 'bills', 'payment', 'paid', 'monthly', 'month', 'fee', 'fees', //
   'charges', 'expense', 'the', 'for', 'and', 'to', 'of',
+  'बिल', 'भुगतान', 'फीस', 'शुल्क', 'खर्च', 'महीने', 'मासिक', 'का', 'की', 'के',
+  'और', 'bhugtan', 'kharch', 'kharcha', 'mahine', 'ka', 'ki', 'ke', 'aur',
 };
 
 Set<String> _plainWords(String text) =>
-    noteKey(text)
+    plainLetters(noteKey(text))
         .split(' ')
         .where((word) => word.isNotEmpty && !_fillers.contains(word))
         .toSet();

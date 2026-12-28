@@ -69,9 +69,26 @@ void main() {
         ('April 12, 2027', DateOrder.dayFirst),
         ('12 April 2027', DateOrder.dayFirst),
         ('2027-04-12T08:00:00Z', DateOrder.yearFirst),
+        ('12 अप्रैल 2027', DateOrder.dayFirst),
+        ('12-अप्रै॰-27', DateOrder.dayFirst),
+        ('१२/०४/२०२७', DateOrder.dayFirst),
       ]) {
         expect(readDate(text, order), day, reason: text);
       }
+    });
+
+    test('with every month in Hindi', () {
+      for (final (index, name) in [
+        'जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', //
+        'जुलाई', 'अगस्त', 'सितंबर', 'अक्तूबर', 'नवंबर', 'दिसंबर',
+      ].indexed) {
+        final day = Day(2027, index + 1, 5);
+        expect(readDate('5 $name 2027', DateOrder.dayFirst), day, reason: name);
+      }
+      for (final short in ['जन॰', 'फ\u093Cर॰', 'जुल॰', 'अक्टू॰']) {
+        expect(readDate('5 $short 2027', DateOrder.dayFirst), isNotNull);
+      }
+      expect(readDate('5 किराना 2027', DateOrder.dayFirst), isNull);
     });
 
     test('impossible ones are refused', () {
@@ -185,6 +202,9 @@ void main() {
       expect(amount('1,250.00 Dr'), -125000);
       expect(amount('60,000.00 Cr'), 6000000);
       expect(amount('60,000.00CR.'), 6000000);
+      expect(amount('रु. 500'), -50000);
+      expect(amount('१,२५० रुपये'), -125000);
+      expect(amount('12 अप्रैल 202'), isNull);
       expect(hasBankMark('60,000.00 Cr'), isTrue);
       expect(hasBankMark('Rs. 500'), isFalse);
     });

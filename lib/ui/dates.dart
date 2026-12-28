@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/calendar.dart';
 import '../l10n/app_localizations.dart';
 
-/// How dates are written follows the region of the phone, while the words of the
-/// app are English. The first one, with the day before the month, is for every
-/// region that is not here.
+/// How dates are written follows the region of the phone. The first one of each
+/// language, with the day before the month, is for every region that is not here.
+/// A new language of the app needs a line here.
 const dateRegions = [
   Locale('en', 'IN'),
   Locale('en', 'US'),
@@ -17,6 +17,7 @@ const dateRegions = [
   Locale('en', 'SG'),
   Locale('en', 'AU'),
   Locale('en', 'NZ'),
+  Locale('hi', 'IN'),
 ];
 
 String _locale(BuildContext context) =>

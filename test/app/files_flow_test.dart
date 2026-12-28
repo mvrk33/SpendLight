@@ -322,6 +322,31 @@ void main() {
     });
   }
 
+  testWidgets('a file in Hindi is understood in an app in English', (
+    tester,
+  ) async {
+    final db = memoryDatabase();
+    await open(tester, db);
+    await openFiles(tester);
+    files.next = (
+      name: 'hindi.csv',
+      bytes: utf8.encode(
+        'तारीख़,राशि,श्रेणी,विवरण\n'
+        '12 अप्रैल 2027,250,राशन,दूध\n'
+        '11 अप्रैल 2027,80,Transport,ऑटो\n',
+      ),
+    );
+    await tapText(tester, 'Import a CSV file');
+    await tapText(tester, 'Choose a file');
+    await tester.scrollUntilVisible(find.text('Import 2 entries'), 200);
+    await tapText(tester, 'Import 2 entries');
+    final entries = await db.select(db.entries).get();
+    expect(
+      {for (final e in entries) e.note: (e.amount, e.categoryId)},
+      {'दूध': (25000, 'builtin-groceries'), 'ऑटो': (8000, 'builtin-transport')},
+    );
+  });
+
   testWidgets('columns that were guessed wrong can be changed', (tester) async {
     await open(tester, memoryDatabase());
     await openFiles(tester);

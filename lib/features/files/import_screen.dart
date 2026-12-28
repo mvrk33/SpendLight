@@ -7,6 +7,7 @@ import '../../data/files/csv_store.dart';
 import '../../data/files/file_exchange.dart';
 import '../../domain/csv_codec.dart';
 import '../../domain/csv_import.dart';
+import '../../domain/indian_letters.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/files.dart';
@@ -121,11 +122,13 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
 
   /// Suggests what each column is, from its name and content.
   void _guess() {
-    final names = [for (final c in _rows.first.cells) c.trim().toLowerCase()];
+    final names = [
+      for (final c in _rows.first.cells) plainLetters(c.trim().toLowerCase()),
+    ];
     // A date in the first row means that there are no column names, whatever
     // words the row contains.
     _hasHeader = _rows.first.cells.every((c) => guessDateOrder([c]) == null);
-    const date = r'date|datum|fecha|\bday\b';
+    const date = r'date|datum|fecha|\bday\b|तारीख|दिनांक|तिथि';
     int? named(String pattern) {
       if (!_hasHeader) return null;
       final index = names.indexWhere(
@@ -148,9 +151,12 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     _decimal = '.';
     _date = named(date);
     _amount =
-        named('amount|debit|withdraw|betrag|importe') ?? named('value|sum');
-    _note = named('note|descr|narrat|detail|payee|merchant|memo|title|name');
-    _category = named('categ|type');
+        named('amount|debit|withdraw|betrag|importe|राशि|रकम|निकासी') ??
+        named('value|sum');
+    _note = named(
+      'note|descr|narrat|detail|payee|merchant|memo|title|name|विवरण|नोट|नाम',
+    );
+    _category = named('categ|type|श्रेणी|कैटेगरी|कैटेगिरी');
     for (var i = 0; i < names.length && _date == null; i++) {
       if (guessDateOrder(column(i)) != null) _date = i;
     }
@@ -226,9 +232,15 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       plan.entries,
       calendar: await ref.read(settingsStoreProvider).calendar(),
       categoryIds: {
-        for (final c in categories)
-          categoryName(texts, name: c.name, builtIn: c.builtIn).toLowerCase():
-              c.id,
+        // The file can come from a phone in another language. The names that are
+        // shown here come last, so that they count.
+        for (final texts in [
+          for (final locale in Texts.supportedLocales) lookupTexts(locale),
+          texts,
+        ])
+          for (final c in categories)
+            categoryName(texts, name: c.name, builtIn: c.builtIn).toLowerCase():
+                c.id,
       },
       otherwise: categories
           .firstWhere(

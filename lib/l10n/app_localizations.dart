@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
+import 'app_localizations_hi.dart';
 
 // ignore_for_file: type=lint
 
@@ -88,7 +89,10 @@ abstract class Texts {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('hi'),
+  ];
 
   /// No description provided for @appName.
   ///
@@ -5712,6 +5716,60 @@ abstract class Texts {
   /// **'Opens the browser'**
   String get opensBrowser;
 
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @languageOfPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the phone'**
+  String get languageOfPhone;
+
+  /// No description provided for @languageIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The app speaks the language you choose, also on the lock screen and in reminders. What you typed yourself stays as it is.'**
+  String get languageIntro;
+
+  /// No description provided for @languageIsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'The translations are new, and no native speaker has checked them yet. Some words may sound odd or be wrong. Dates and amounts follow the region of your phone.'**
+  String get languageIsNew;
+
+  /// No description provided for @languageReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a wrong word'**
+  String get languageReport;
+
+  /// On what sets money aside. What was set aside is goalSetAside, which is another word in most languages.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside'**
+  String get setAsideNow;
+
+  /// No description provided for @twoSentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}. {second}.'**
+  String twoSentences(String first, String second);
+
+  /// No description provided for @deviceAuthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show that it is you'**
+  String get deviceAuthTitle;
+
+  /// No description provided for @deviceAuthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With your fingerprint, face or screen lock'**
+  String get deviceAuthHint;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:
@@ -6796,7 +6854,7 @@ class _TextsDelegate extends LocalizationsDelegate<Texts> {
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+      <String>['en', 'hi'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_TextsDelegate old) => false;
@@ -6807,6 +6865,8 @@ Texts lookupTexts(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return TextsEn();
+    case 'hi':
+      return TextsHi();
   }
 
   throw FlutterError(

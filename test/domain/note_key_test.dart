@@ -17,8 +17,16 @@ void main() {
     expect(noteKey('क्\u200Dषेत्र'), noteKey('क्षेत्र'));
   });
 
+  test('a dot below is the same on every keyboard', () {
+    expect(noteKey('स\u095Eर'), noteKey('स\u092B\u093Cर'));
+  });
+
   test('names of bills are found in notes', () {
     for (final (a, b, expected) in [
+      ('बिजली का बिल', 'बिजली', NameMatch.exact),
+      ('Bijli ka bill', 'bijli', NameMatch.exact),
+      ('स्कूल की फ़ीस', 'स्कूल फीस', NameMatch.exact),
+      ('जियो इंटरनेट', 'इंटरनेट', NameMatch.partly),
       ('Internet bill', 'internet', NameMatch.exact),
       ('School fees', 'Paid school', NameMatch.exact),
       ('Jio internet', 'Internet', NameMatch.partly),

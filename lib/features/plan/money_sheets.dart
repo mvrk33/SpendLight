@@ -120,14 +120,14 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
     return Form(
       key: _form,
       child: SheetBody(
-        title: _isTaking ? texts.goalTakeOut : texts.goalSetAside,
+        title: _isTaking ? texts.goalTakeOut : texts.setAsideNow,
         problem: saveError,
         button: MainButton(
           switch ((_isTaking, amount > 0)) {
             (true, true) => texts.takeOutAmount(format(amount)),
             (true, false) => texts.goalTakeOutShort,
             (false, true) => texts.setAsideAmount(format(amount)),
-            (false, false) => texts.goalSetAside,
+            (false, false) => texts.setAsideNow,
           },
           kind: _isTaking ? MainButtonKind.primary : MainButtonKind.setAside,
           onPressed: isSaving

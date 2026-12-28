@@ -1,8 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'palette.dart';
 
 const fontName = 'Anek';
+
+/// For letters that the first one does not have. Other scripts are shown in the
+/// font of the phone.
+const otherFonts = ['AnekDevanagari'];
 
 /// A text in the font of the app. All texts are made here, because its weight
 /// and width can be anything in between.
@@ -22,6 +28,7 @@ TextStyle anek(
   bool isNumber = false,
 }) => TextStyle(
   fontFamily: fontName,
+  fontFamilyFallback: otherFonts,
   fontSize: size,
   height: line / size,
   leadingDistribution: TextLeadingDistribution.even,
@@ -51,13 +58,17 @@ extension StyleParts on TextStyle {
 /// the [TextTheme], where the widgets of Flutter look for them.
 @immutable
 class TextStyles extends ThemeExtension<TextStyles> {
-  TextStyles(Palette palette)
+  TextStyles(Palette palette, {this.isTall = false})
     : ink = palette.ink,
       muted = palette.muted,
       link = palette.link;
 
   static TextStyles of(BuildContext context) =>
       Theme.of(context).extension<TextStyles>()!;
+
+  /// For languages whose letters carry marks above and below. Two lines would
+  /// touch, and a line that is cut off would lose the marks.
+  final bool isTall;
 
   final Color ink;
   final Color muted;
@@ -147,6 +158,14 @@ class TextStyles extends ThemeExtension<TextStyles> {
   late final chart = _text(13.5, 17, 500, color: muted);
   late final chartNow = _text(13.5, 17, 620);
 
+  double _lineOf(double size, double line) =>
+      isTall ? math.max(line, size * 1.34) : line;
+
+  /// [style] in another size or with other lines. Never set these by hand: some
+  /// languages need higher lines, see [isTall].
+  TextStyle sized(TextStyle style, double size, {required double line}) =>
+      style.copyWith(fontSize: size, height: _lineOf(size, line) / size);
+
   TextStyle _text(
     double size,
     double line,
@@ -156,7 +175,7 @@ class TextStyles extends ThemeExtension<TextStyles> {
     Color? color,
   }) => anek(
     size,
-    line: line,
+    line: _lineOf(size, line),
     weight: weight,
     stretch: stretch,
     spacing: spacing,

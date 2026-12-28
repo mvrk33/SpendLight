@@ -49,6 +49,11 @@ import UserNotifications
           let schemes = (types as? [[String: Any]] ?? [])
             .flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }
           result(schemes.contains(call.arguments as? String ?? ""))
+        case "language":
+          result(Self.chosenLanguage())
+        case "setLanguage":
+          Self.setLanguage(call.arguments as? String)
+          result(nil)
         case "place":
           // iOS no longer tells the country of the network.
           result(["timeZone": TimeZone.current.identifier])
@@ -56,6 +61,28 @@ import UserNotifications
           result(FlutterMethodNotImplemented)
         }
       }
+  }
+
+  /// The settings of iOS keep the language of each app under this name as well.
+  private static let languages = "AppleLanguages"
+
+  /// Only what was chosen for this app. Everybody else's are the phone's.
+  private static func chosenLanguage() -> String? {
+    guard let id = Bundle.main.bundleIdentifier,
+      let own = UserDefaults.standard.persistentDomain(forName: id)?[languages] as? [String],
+      let first = own.first
+    else { return nil }
+    return Locale(identifier: first).languageCode
+  }
+
+  private static func setLanguage(_ language: String?) {
+    guard let language = language else {
+      UserDefaults.standard.removeObject(forKey: languages)
+      return
+    }
+    // With the region, or dates and money would lose it at the next start.
+    let region = Locale.current.regionCode.map { "-\($0)" } ?? ""
+    UserDefaults.standard.set([language + region], forKey: languages)
   }
 
   /// Counts while the phone sleeps, and no setting changes it.

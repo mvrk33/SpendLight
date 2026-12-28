@@ -23,6 +23,7 @@ import '../data/backup/cloud/cloud_backup.dart';
 import 'cloud.dart';
 import 'files.dart';
 import 'home_widget.dart';
+import 'language.dart';
 import 'lock.dart';
 
 final keyVaultProvider = Provider<KeyVault>((ref) => const PlatformKeyVault());
@@ -85,6 +86,9 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
     try {
       await ref.read(homeWidgetProvider)?.clear();
     } on Object catch (_) {}
+    try {
+      await ref.read(languageStoreProvider).write(null);
+    } on Object catch (_) {}
     // Google's library keeps a sign-in of its own. It is only asked when there
     // was one, so that nothing of Google starts without a reason.
     try {
@@ -100,6 +104,7 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
     await ref.read(fileExchangeProvider).clean();
     ref
       ..invalidate(lockProvider)
+      ..invalidate(chosenLanguageProvider)
       ..invalidate(monthOffsetProvider)
       ..invalidate(insightsOffsetProvider)
       ..invalidateSelf();
@@ -163,11 +168,22 @@ class TodayNotifier extends Notifier<Day> {
   DateTime clock() => ref.read(clockProvider)();
 }
 
-final deviceLocaleProvider = Provider<Locale>((ref) {
+/// The languages of the phone, the one it prefers first. Android puts the
+/// language that was chosen for this app in front of them.
+final phoneLocalesProvider = Provider<List<Locale>>((ref) {
   final observer = _LocaleObserver(ref.invalidateSelf);
   WidgetsBinding.instance.addObserver(observer);
   ref.onDispose(() => WidgetsBinding.instance.removeObserver(observer));
-  return PlatformDispatcher.instance.locale;
+  return PlatformDispatcher.instance.locales;
+});
+
+/// Decides how money and dates are written. A language that was chosen for this
+/// app says nothing about where the phone is, and has no region.
+final deviceLocaleProvider = Provider<Locale>((ref) {
+  final locales = ref.watch(phoneLocalesProvider);
+  return locales.where((l) => l.countryCode?.isNotEmpty ?? false).firstOrNull ??
+      locales.firstOrNull ??
+      const Locale('en', 'IN');
 });
 
 class _LocaleObserver with WidgetsBindingObserver {

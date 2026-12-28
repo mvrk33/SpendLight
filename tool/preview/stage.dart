@@ -59,6 +59,7 @@ Future<void> loadFonts() async {
   final folder = '$root/bin/cache/artifacts/material_fonts';
   for (final (family, files) in [
     ('Anek', ['assets/fonts/AnekLatin.ttf']),
+    ('AnekDevanagari', ['assets/fonts/AnekDevanagari.ttf']),
     // For letters that the font of the app does not have.
     (
       'Roboto',
@@ -113,6 +114,7 @@ class Stage {
   final files = FakeFiles();
   final device = FakeDevice();
   final homeWidget = FakeHomeWidget();
+  final language = FakeLanguage();
   var vault = MemoryKeyVault();
   var _count = 0;
 
@@ -153,6 +155,7 @@ class Stage {
       size: look.size * _density,
       isSetUp: isSetUp,
       vault: vault,
+      language: language,
       device: device,
       files: files,
       homeWidget: homeWidget,

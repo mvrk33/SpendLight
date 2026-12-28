@@ -3,6 +3,7 @@ import 'dart:ui' show Locale;
 import 'package:intl/intl.dart';
 import 'package:intl/number_symbols.dart';
 
+import '../domain/indian_letters.dart';
 import '../domain/money.dart';
 
 /// Shown in place of every amount while they are hidden.
@@ -20,8 +21,14 @@ class MoneyFormat {
   factory MoneyFormat(String currency, Locale locale, {bool isHidden = false}) {
     var name = Intl.canonicalizedLocale(locale.toLanguageTag());
     // English phones in India are often set to US English, but people still
-    // expect 1,00,000 for rupees.
-    if (currency == 'INR' && locale.languageCode == 'en') name = 'en_IN';
+    // expect 1,00,000 for rupees. The languages of India have the same marks and
+    // the sign in front, although their own data says otherwise for some.
+    if (_ofIndia.contains(locale.languageCode)) {
+      name = 'en_${locale.countryCode ?? 'IN'}';
+      if (currency == 'INR' || !NumberFormat.localeExists(name)) name = 'en_IN';
+    } else if (currency == 'INR' && locale.languageCode == 'en') {
+      name = 'en_IN';
+    }
     if (!NumberFormat.localeExists(name)) {
       name = NumberFormat.localeExists(locale.languageCode)
           ? locale.languageCode
@@ -131,6 +138,10 @@ class MoneyFormat {
     return withMarks(plain) ?? plain;
   }
 
+  static const _ofIndia = {
+    'hi', 'mr', 'bn', 'ta', 'te', 'gu', 'kn', 'ml', 'pa', //
+  };
+
   int get _zero => _symbols.ZERO_DIGIT.codeUnitAt(0);
 
   String _localDigits(String digits) => _zero == 0x30
@@ -140,7 +151,7 @@ class MoneyFormat {
         ]);
 
   String _westernDigits(String text) => _zero == 0x30
-      ? text
+      ? plainDigits(text)
       : String.fromCharCodes([
           for (final unit in text.codeUnits)
             unit >= _zero && unit <= _zero + 9 ? unit - _zero + 0x30 : unit,

@@ -40,6 +40,7 @@ import '../features/plan/plan_screen.dart';
 import '../features/settings/about_screen.dart';
 import '../features/settings/colour_screen.dart';
 import '../features/settings/home_widget_screen.dart';
+import '../features/settings/language_screen.dart';
 import '../features/settings/look_screen.dart';
 import '../features/settings/month_layout_screen.dart';
 import '../features/settings/month_start_sheet.dart';
@@ -107,6 +108,7 @@ GoRouter createRouter() => GoRouter(
     _page('/settings/suggestions', (_) => const SuggestionsScreen()),
     _page('/settings/updates', (_) => const UpdatesScreen()),
     _page('/settings/about', (_) => const AboutScreen()),
+    _page('/settings/language', (_) => const LanguageScreen()),
     _page('/settings/tabs', (_) => const TabsScreen()),
     _page('/settings/month', (_) => const MonthLayoutScreen()),
     _page('/settings/adding', (_) => const QuickEntryScreen()),

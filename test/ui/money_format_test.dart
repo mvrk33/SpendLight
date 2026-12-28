@@ -16,6 +16,24 @@ void main() {
     expect(format('KWD', 'en', 'US').plain(1234), '1.234');
   });
 
+  test('is the same in every language of India', () {
+    for (final language in [
+      'en', 'hi', 'mr', 'bn', 'ta', 'te', 'gu', 'kn', 'ml', 'pa', //
+    ]) {
+      final f = format('INR', language, 'IN');
+      expect(f(12345650), '₹1,23,456.50', reason: language);
+      expect(f(-5000), '\u2212₹50', reason: language);
+      expect(f.whileTyping('1234.5'), '1,234.5', reason: language);
+      expect(f.parse('1,23,456.50'), 12345650, reason: language);
+    }
+    // Some keyboards for Hindi, Bengali and Tamil type their own digits.
+    final f = format('INR', 'hi', 'IN');
+    expect(f.parse('१,२३४'), 123400);
+    expect(f.withMarks('১২৩৪'), '1,234');
+    expect(f.parse('௧௨'), 1200);
+    expect(format('USD', 'hi', 'US')(12345600), r'$123,456');
+  });
+
   test('rounds a daily guide down, never up', () {
     final f = format('INR', 'en', 'IN');
     expect(f.roughly(44799), '₹447');

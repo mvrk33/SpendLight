@@ -76,7 +76,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       // The PIN stays available whatever the outcome.
       await ref
           .read(lockProvider.notifier)
-          .unlockWithBiometrics(Texts.of(context).unlockReason);
+          .unlockWithBiometrics(Texts.of(context));
     } finally {
       _isAsking = false;
     }
@@ -96,7 +96,11 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     final texts = Texts.of(context);
     final device = ref.read(deviceAuthProvider);
     if (await device.hasScreenLock()) {
-      final result = await device.ask(texts.resetReason, biometricOnly: false);
+      final result = await device.ask(
+        texts.resetReason,
+        biometricOnly: false,
+        words: deviceAuthWords(texts),
+      );
       if (result == DeviceAuthResult.success && mounted) {
         setState(() {
           _isChoosing = true;

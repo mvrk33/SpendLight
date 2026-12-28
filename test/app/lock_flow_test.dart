@@ -29,8 +29,12 @@ class _LateDevice extends FakeDevice {
   var now = Completer<DeviceAuthResult>();
 
   @override
-  Future<DeviceAuthResult> ask(String reason, {required bool biometricOnly}) {
-    super.ask(reason, biometricOnly: biometricOnly);
+  Future<DeviceAuthResult> ask(
+    String reason, {
+    required bool biometricOnly,
+    required DeviceAuthWords words,
+  }) {
+    super.ask(reason, biometricOnly: biometricOnly, words: words);
     return now.future;
   }
 }

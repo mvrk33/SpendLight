@@ -245,7 +245,7 @@ class _Preview extends StatelessWidget {
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.3,
               child: Theme(
-                data: themeFor(palette),
+                data: themeFor(palette, isTall: TextStyles.of(context).isTall),
                 child: DecoratedBox(
                   position: DecorationPosition.foreground,
                   decoration: BoxDecoration(

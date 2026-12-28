@@ -157,6 +157,18 @@ class MainActivity : FlutterFragmentActivity() {
                             mapOf("timeZone" to TimeZone.getDefault().id, "country" to country),
                         )
                     }
+                    "language", "setLanguage" ->
+                        try {
+                            val language = AppLanguage(applicationContext)
+                            if (call.method == "language") {
+                                result.success(language.read())
+                            } else {
+                                language.write(call.arguments as String?)
+                                result.success(null)
+                            }
+                        } catch (e: Exception) {
+                            result.error("failed", e.javaClass.simpleName, null)
+                        }
                     "openPage" -> result.success(openPage(call.arguments as String))
                     "isSplit" -> result.success(isInMultiWindowMode)
                     else -> result.notImplemented()

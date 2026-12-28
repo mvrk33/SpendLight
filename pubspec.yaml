@@ -41,6 +41,8 @@ dependencies:
   google_sign_in: ^7.2.0
   intl: ^0.20.3
   local_auth: ^3.0.4
+  # A part of the one above, for the words of its question.
+  local_auth_android: ^2.4.0
   material_ui: ^1.1.0
   path: ^1.9.1
   path_provider: ^2.1.7
@@ -81,6 +83,10 @@ flutter:
     - family: Anek
       fonts:
         - asset: assets/fonts/AnekLatin.ttf
+    # Its sister, for Hindi and Marathi.
+    - family: AnekDevanagari
+      fonts:
+        - asset: assets/fonts/AnekDevanagari.ttf
 
 
 # Builds SQLite with SQLite3MultipleCiphers, so the database is encrypted.
