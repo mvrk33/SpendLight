@@ -1,14 +1,11 @@
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/about.dart';
-import '../../domain/release_notes.dart';
-import '../../domain/updates.dart';
+import '../../domain/updates.dart' show releasePage;
 import '../../l10n/app_localizations.dart';
 import '../../state/device.dart';
-import '../../state/lock.dart';
 import '../../state/providers.dart';
 import '../../state/updates.dart';
 import '../../ui/balanced_text.dart';
@@ -20,29 +17,12 @@ import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
 import '../../ui/page_start.dart';
-import '../../ui/palette.dart';
-import '../../ui/section_header.dart';
-import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'app_sign.dart';
+import 'update_parts.dart';
 
-String updateProblemText(Texts texts, UpdateProblem problem) =>
-    switch (problem) {
-      UpdateProblem.offline => texts.updatesOffline,
-      UpdateProblem.tooOften => texts.updatesTooOften,
-      UpdateProblem.unexpected => texts.updatesUnexpected,
-      UpdateProblem.wrongFile => texts.updatesWrongFile,
-      UpdateProblem.noRoom => texts.updatesNoRoom,
-      UpdateProblem.blocked => texts.updatesBlocked,
-      UpdateProblem.conflict => texts.updatesConflict,
-      UpdateProblem.incompatible => texts.updatesIncompatible,
-      UpdateProblem.stillInstalling => texts.updatesBusy,
-    };
-
-/// The way phones and GitHub count them.
-int _megabytes(int bytes) => (bytes / 1e6).round();
-
-/// Whether there is a newer version, what is new in it, and the way to it.
+/// Whether there is a newer version, and the way to it. One that was found looks
+/// like on the large card, which tells what is new in it.
 class UpdatesScreen extends ConsumerStatefulWidget {
   const UpdatesScreen({super.key});
 
@@ -66,10 +46,6 @@ class _UpdatesScreenState extends ConsumerState<UpdatesScreen> {
     showStart(context, _scroll);
     _updates.checkNow();
   }
-
-  bool _isOnPage() => mounted && (ModalRoute.of(context)?.isCurrent ?? false);
-
-  void _update() => _updates.update(isOnPage: _isOnPage);
 
   void _tell(ScaffoldMessengerState messenger, String text) => messenger
     ..hideCurrentSnackBar()
@@ -125,12 +101,7 @@ class _UpdatesScreenState extends ConsumerState<UpdatesScreen> {
 
     return HeroPage(
       title: texts.updates,
-      actions: [
-        if (state is UpdatesLooking ||
-            state is UpdatesChecking ||
-            state is UpdatesInstalling)
-          const WorkingSign(),
-      ],
+      actions: [if (state is UpdatesLooking) const WorkingSign()],
       controller: _scroll,
       space: 26,
       hero: _start(state),
@@ -140,23 +111,20 @@ class _UpdatesScreenState extends ConsumerState<UpdatesScreen> {
             if (release == null)
               const SizedBox(height: 18)
             else ...[
-              if (!isBusy && ref.watch(offersBackupFirstProvider)) ...[
-                const SizedBox(height: 18),
-                GroupedList(
-                  children: [
-                    SettingRow(
-                      icon: AppIcon.cloud,
-                      title: texts.updatesBackup,
-                      details: texts.updatesBackupHint,
-                      onTap: () =>
-                          openAfterConfirming(context, ref, '/files/cloud'),
-                    ),
-                  ],
-                ),
-              ],
-              GroupTitle(texts.updatesNews('${release.version}')),
-              _Notes(release: release, onOpen: _open),
-              const SizedBox(height: 12),
+              const SizedBox(height: 18),
+              GroupedList(
+                lineStart: GroupedList.settingLine,
+                children: [
+                  if (!isBusy && ref.watch(offersBackupFirstProvider))
+                    const BackupFirstRow(),
+                  SettingRow(
+                    icon: AppIcon.info,
+                    title: texts.updatesSee,
+                    onTap: () => context.push('/update'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
             ],
             GroupedList(
               lineStart: GroupedList.settingLine,
@@ -237,34 +205,34 @@ class _UpdatesScreenState extends ConsumerState<UpdatesScreen> {
         child: LinkButton(text, isQuiet: true, onPressed: onPressed),
       ),
     );
-    Widget found(
-      UpdateRelease release, {
-      String? problem,
-      MainButtonKind kind = MainButtonKind.primary,
-    }) {
+    if (state.release case final release? when state is! UpdatesLooking) {
       final isSkipped =
           ref.watch(updateMemoryProvider).value?.skipped == release.version;
-      return page(
-        problem: problem,
-        title: texts.updatesFound('${release.version}'),
-        text: [
-          if (state.isDownloaded)
-            texts.updatesReady
-          else
-            texts.updatesSize(appVersion, _megabytes(release.file.size)),
-          if (isSkipped) texts.updatesSkipped else texts.updatesStays,
-        ].join('\n'),
-        children: [
-          main(
-            state.isDownloaded ? texts.updatesInstall : texts.updatesGet,
-            _update,
-            kind,
-          ),
-          if (!isSkipped) link(texts.updatesSkip, _updates.skip),
-        ],
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            UpdateHead(
+              sign: texts.updatesNewSign,
+              version: release.version,
+              text: [
+                texts.updatesHave(appVersion, megabytes(release.file.size)),
+                if (isSkipped)
+                  texts.updatesSkipped
+                else if (state is UpdatesFound)
+                  texts.updatesStays,
+              ].join('\n'),
+              // Large text needs all of the room.
+              hasPicture: !hasLargeText(context),
+              isLive: true,
+            ),
+            const SizedBox(height: 20),
+            UpdateSteps(onSkip: _updates.skip, onOpen: _open),
+          ],
+        ),
       );
     }
-
     return switch (state) {
       UpdatesOff() => const SizedBox.shrink(),
       UpdatesIdle(:final passedOver?) => page(
@@ -294,158 +262,14 @@ class _UpdatesScreenState extends ConsumerState<UpdatesScreen> {
         text: texts.aboutVersion(appVersion),
         children: [main(texts.updatesCheck, null)],
       ),
-      UpdatesFound(:final release) => found(release),
-      UpdatesDownloading(:final release) => page(
-        title: texts.updatesDownloading('${release.version}'),
-        text: texts.updatesMeanwhile,
-        children: [
-          const SizedBox(height: 18),
-          _Progress(state),
-          main(texts.cancel, _updates.cancel, MainButtonKind.outline),
-        ],
-      ),
-      UpdatesChecking() => page(
-        title: texts.updatesChecking,
-        text: texts.updatesCheckingBody,
-      ),
-      UpdatesNeedPermission() => page(
-        title: texts.updatesAllow,
-        text: texts.updatesAllowBody,
-        children: [
-          main(
-            texts.openPhoneSettings,
-            () => _updates.allow(isOnPage: _isOnPage),
-          ),
-          link(texts.notNow, _updates.leavePermission),
-        ],
-      ),
-      UpdatesInstalling(:final release) => page(
-        title: texts.updatesInstalling('${release!.version}'),
-        text: texts.updatesInstallingBody,
-      ),
-      UpdatesFailed(:final problem, :final release?) => found(
-        release,
-        problem: updateProblemText(texts, problem),
-        kind: switch (problem) {
-          // Once more is possible, but will hardly help.
-          UpdateProblem.conflict ||
-          UpdateProblem.incompatible => MainButtonKind.outline,
-          _ => MainButtonKind.primary,
-        },
-      ),
       UpdatesFailed(:final problem) => page(
         problem: updateProblemText(texts, problem),
         title: texts.aboutVersion(appVersion),
         text: _lastLook(),
         children: [main(texts.tryAgain, _checkNow)],
       ),
+      // With a version, which is above.
+      _ => const SizedBox.shrink(),
     };
-  }
-}
-
-/// How much of the file is there. A screen reader hears of each quarter, because
-/// every percent would leave it no time for anything else.
-class _Progress extends StatelessWidget {
-  const _Progress(this.state);
-
-  final UpdatesDownloading state;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    final palette = Palette.of(context);
-    final size = _megabytes(state.release.file.size);
-    final part = state.part.clamp(0.0, 1.0);
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      label: texts.updatesPercent((part * 4).floor() * 25),
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          LinearProgressIndicator(
-            value: part,
-            minHeight: 8,
-            borderRadius: BorderRadius.circular(4),
-            color: palette.link,
-            backgroundColor: palette.line,
-          ),
-          Text(
-            texts.updatesReceived(
-              math.min(_megabytes(state.received), size),
-              size,
-            ),
-            textAlign: TextAlign.center,
-            style: TextStyles.of(context).bodySoft,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// What is new, in plain words, and the way to the rest of it.
-class _Notes extends StatelessWidget {
-  const _Notes({required this.release, required this.onOpen});
-
-  final UpdateRelease release;
-  final void Function(String url) onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    final styles = TextStyles.of(context);
-    final notes = ReleaseNotes.of(release.notes);
-    return SurfaceCard(
-      radius: Radii.list,
-      padding: const EdgeInsets.fromLTRB(17, 14, 17, 5),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (notes.lines.isEmpty)
-            Text(texts.updatesNoNotes, style: styles.body),
-          for (final (index, (:kind, :text)) in notes.lines.indexed)
-            Padding(
-              padding: EdgeInsets.only(
-                top: index == 0
-                    ? 0
-                    : kind == NoteKind.heading
-                    ? 14
-                    : 8,
-              ),
-              child: switch (kind) {
-                NoteKind.heading => Semantics(
-                  header: true,
-                  child: Text(text, style: styles.rowTitle),
-                ),
-                NoteKind.text => Balanced(
-                  child: Text(text, style: styles.body),
-                ),
-                NoteKind.point => Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  spacing: 9,
-                  children: [
-                    ExcludeSemantics(child: Text('•', style: styles.body)),
-                    Expanded(
-                      child: Balanced(child: Text(text, style: styles.body)),
-                    ),
-                  ],
-                ),
-              },
-            ),
-          if (notes.isCut)
-            ExcludeSemantics(child: Text('…', style: styles.body)),
-          LinkButton(
-            texts.updatesOnGitHub,
-            icon: AppIcon.openLink,
-            start: 0,
-            onPressed: () => onOpen(release.pageUrl),
-          ),
-        ],
-      ),
-    );
   }
 }

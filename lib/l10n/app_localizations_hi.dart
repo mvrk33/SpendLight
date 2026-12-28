@@ -320,6 +320,115 @@ class TextsHi extends Texts {
   String get noDueDay => 'तारीख तय नहीं';
 
   @override
+  String get billRepeat => 'How often';
+
+  @override
+  String repeatWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count weeks',
+      one: 'Every week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeatMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count months',
+      one: 'Every month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeatYear => 'Every year';
+
+  @override
+  String get nextPayment => 'Next payment';
+
+  @override
+  String get amountEach => 'Amount each time';
+
+  @override
+  String billTogether(int count, String month, String amount) {
+    return '$count payments in $month, $amount together';
+  }
+
+  @override
+  String billThen(String date) {
+    return 'After that on $date';
+  }
+
+  @override
+  String billNotIn(String month) {
+    return 'Not due in $month. It shows up in the month it is due.';
+  }
+
+  @override
+  String get billOver =>
+      'The last payment is before this day, so nothing more is due.';
+
+  @override
+  String paymentOf(String date) {
+    return 'Payment of $date';
+  }
+
+  @override
+  String get deletePayment => 'Delete this payment';
+
+  @override
+  String deletedPayment(String name, String date) {
+    return '$name of $date deleted';
+  }
+
+  @override
+  String get endBill => 'End this bill';
+
+  @override
+  String billEnded(String name) {
+    return '$name has ended';
+  }
+
+  @override
+  String billsLater(String month) {
+    return 'Not in $month';
+  }
+
+  @override
+  String billEach(String amount) {
+    return '$amount each';
+  }
+
+  @override
+  String billPaidOf(int paid, int count) {
+    return '$paid of $count paid';
+  }
+
+  @override
+  String billNext(String date) {
+    return 'next on $date';
+  }
+
+  @override
+  String billMore(String date, int count) {
+    return '$date, $count more';
+  }
+
+  @override
+  String billCopies(int count, String amount) {
+    return '$count payments, $amount together';
+  }
+
+  @override
+  String endedOthers(String names) {
+    return '$names ended.';
+  }
+
+  @override
   String get statusOpen => 'चुकाना है';
 
   @override
@@ -5327,6 +5436,29 @@ class TextsHi extends Texts {
   String get updates => 'अपडेट';
 
   @override
+  String get updatesNewSign => 'नया वर्शन';
+
+  @override
+  String get updatesJustNow => 'अभी अपडेट हुआ';
+
+  @override
+  String get updatesChanged => 'यह सब बदला है';
+
+  @override
+  String get updatesContinue => 'आगे बढ़ें';
+
+  @override
+  String updatesHave(String version, int megabytes) {
+    return 'आपके पास $version है · $megabytes MB';
+  }
+
+  @override
+  String get updatesNow => 'अभी अपडेट करें';
+
+  @override
+  String get updatesDone => 'इंस्टॉल के लिए तैयार';
+
+  @override
   String get updatesNew => 'नया वर्शन';
 
   @override
@@ -5366,18 +5498,6 @@ class TextsHi extends Texts {
       'आपने यह वर्शन छोड़ दिया था, इसलिए महीने की स्क्रीन पर इसका ज़िक्र नहीं है।';
 
   @override
-  String updatesSize(String version, int megabytes) {
-    return 'आपके पास $version है। डाउनलोड $megabytes MB का है।';
-  }
-
-  @override
-  String get updatesGet => 'डाउनलोड करके इंस्टॉल करें';
-
-  @override
-  String get updatesReady =>
-      'डाउनलोड हो गया है। अब सिर्फ़ इंस्टॉल करना बाकी है।';
-
-  @override
   String get updatesInstall => 'इंस्टॉल करें';
 
   @override
@@ -5405,11 +5525,6 @@ class TextsHi extends Texts {
 
   @override
   String get updatesLooking => 'नया वर्शन खोजा जा रहा है';
-
-  @override
-  String updatesDownloading(String version) {
-    return 'वर्शन $version डाउनलोड हो रहा है';
-  }
 
   @override
   String updatesReceived(int received, int megabytes) {
@@ -5447,11 +5562,6 @@ class TextsHi extends Texts {
   @override
   String get updatesInstallingBody =>
       'इंस्टॉल करने से पहले आपका फ़ोन आपसे पूछेगा। फिर Spendlight बंद होगा, और आपका डेटा बना रहेगा।';
-
-  @override
-  String updatesNews(String version) {
-    return '$version में नया';
-  }
 
   @override
   String get updatesOnGitHub => 'GitHub पर और देखें';

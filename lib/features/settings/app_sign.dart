@@ -6,11 +6,13 @@ import '../../ui/svg_path.dart';
 /// The icon of the app: a rupee sign with one bar still lit. The name of the app
 /// or the page beside it says the same.
 class AppSign extends StatelessWidget {
-  const AppSign({super.key});
+  const AppSign({this.size = 64, super.key});
+
+  final double size;
 
   @override
-  Widget build(BuildContext context) => const ExcludeSemantics(
-    child: CustomPaint(size: Size.square(64), painter: _Sign()),
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: Size.square(size), painter: const _Sign()),
   );
 }
 

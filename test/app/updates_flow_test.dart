@@ -17,6 +17,8 @@ import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/about.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/updates.dart';
+import 'package:spendlight/features/settings/update_card.dart';
+import 'package:spendlight/features/settings/update_parts.dart';
 import 'package:spendlight/features/settings/updates_screen.dart';
 import 'package:spendlight/l10n/app_localizations_en.dart';
 import 'package:spendlight/state/updates.dart';
@@ -44,6 +46,9 @@ const _cloud = CloudConfig(
 
 const question = 'May Spendlight look for updates?';
 const waiting = 'Version 9.0.0 is here';
+
+/// The same on the page and on the large card.
+const found = 'Spendlight 9.0.0';
 
 /// What people see of updates: the card on the Month screen and the page.
 void main() {
@@ -177,7 +182,8 @@ void main() {
       expect(find.text(waiting), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 310));
       await tap(tester, 'What is new');
-      expect(find.byType(UpdatesScreen), findsOneWidget);
+      expect(find.byType(UpdateCardScreen), findsOneWidget);
+      expect(find.text(found), findsOneWidget);
       expect(find.text('One thing'), findsOneWidget);
     });
 
@@ -246,7 +252,7 @@ void main() {
       await tap(tester, 'Look for updates');
       expect(await whilePumping(tester, settings.updates()), isTrue);
       expect(feed.asked, 1);
-      expect(find.text(waiting), findsOneWidget);
+      expect(find.text(found), findsOneWidget);
       await tap(tester, 'Look for updates');
       expect(await whilePumping(tester, settings.updates()), isFalse);
     });
@@ -254,7 +260,10 @@ void main() {
     testWidgets('says the size before anything is downloaded', (tester) async {
       await openPage(tester);
       await tap(tester, 'Check now');
-      expect(find.textContaining('The download is 25\u00A0MB'), findsOneWidget);
+      expect(
+        find.textContaining('You have $appVersion · 25\u00A0MB'),
+        findsOneWidget,
+      );
       expect(find.textContaining('Your data stays'), findsOneWidget);
       expect(download.fetched, 0);
     });
@@ -265,7 +274,7 @@ void main() {
         ..allows = false;
       await openPage(tester);
       await tap(tester, 'Check now');
-      await tap(tester, 'Download and install');
+      await tap(tester, 'Update now');
       expect(find.text('Your phone has to allow this first'), findsOneWidget);
       expect(download.fetched, 0);
 
@@ -276,7 +285,7 @@ void main() {
       await tap(tester, 'Open phone settings');
       expect(phone.calls.last, startsWith('install '));
       // Android's question was closed without a yes. That is no problem.
-      expect(find.textContaining('It is downloaded'), findsOneWidget);
+      expect(find.text('Ready to install'), findsOneWidget);
       await tap(tester, 'Install');
       expect(download.fetched, 1);
     });
@@ -286,8 +295,9 @@ void main() {
       download.gate = Completer();
       await openPage(tester);
       await tap(tester, 'Check now');
-      await tap(tester, 'Download and install');
+      await tap(tester, 'Update now');
       expect(find.text('12 of 25\u00A0MB'), findsOneWidget);
+      expect(find.text('50%'), findsOneWidget);
       final bar = tester.widget<LinearProgressIndicator>(
         find.byType(LinearProgressIndicator),
       );
@@ -311,8 +321,8 @@ void main() {
       }
       await expectAccessible(tester);
       await tap(tester, 'Cancel');
-      expect(find.text(waiting), findsOneWidget);
-      expect(find.text('Download and install'), findsOneWidget);
+      expect(find.text(found), findsOneWidget);
+      expect(find.text('Update now'), findsOneWidget);
       semantics.dispose();
     });
 
@@ -324,7 +334,7 @@ void main() {
       download.gate = Completer();
       await openPage(tester);
       await tap(tester, 'Check now');
-      await tap(tester, 'Download and install');
+      await tap(tester, 'Update now');
 
       // Another page is on top of it as the download ends.
       final router = GoRouter.of(tester.element(find.byType(UpdatesScreen)));
@@ -359,12 +369,15 @@ void main() {
         ..whileInstalling = () => answer.future;
       await openPage(tester);
       await tap(tester, 'Check now');
-      await tapOnly(tester, 'Download and install');
+      await tapOnly(tester, 'Update now');
       expect(find.text('Checking the file'), findsOneWidget);
       phone.checking!.complete();
       await tester.pump();
       await tester.pump();
       expect(find.text('Installing version 9.0.0'), findsOneWidget);
+      // What stood there before has faded away.
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump();
       expect(find.byType(MainButton), findsNothing);
       answer.complete();
       await tester.pumpAndSettle();
@@ -383,7 +396,7 @@ void main() {
       );
       feed.problem = null;
       await tap(tester, 'Try again');
-      expect(find.text(waiting), findsOneWidget);
+      expect(find.text(found), findsOneWidget);
     });
 
     testWidgets('has words for each thing that can go wrong', (tester) async {
@@ -401,19 +414,15 @@ void main() {
         'otherKey',
       ]) {
         phone.installCode = code;
-        await tap(
-          tester,
-          find.text('Install').evaluate().isEmpty
-              ? 'Download and install'
-              : 'Install',
-        );
+        final isFirst = find.text('Try again').evaluate().isEmpty;
+        await tap(tester, isFirst ? 'Update now' : 'Try again');
         final words = updateProblemText(texts, problemOfCode(code));
         expect(find.text(words), findsOneWidget, reason: code);
         seen.add(words);
       }
       expect(seen, hasLength(7));
       // Nothing of a bad file is kept.
-      expect(find.text('Download and install'), findsOneWidget);
+      expect(stateOf(tester).isDownloaded, isFalse);
     });
 
     testWidgets('says when there is no file for this phone', (tester) async {
@@ -432,7 +441,7 @@ void main() {
       await tap(tester, 'Skip this version');
       expect(find.text('Skip this version'), findsNothing);
       expect(find.textContaining('You skipped this version'), findsOneWidget);
-      expect(find.text('Download and install'), findsOneWidget);
+      expect(find.text('Update now'), findsOneWidget);
     });
 
     testWidgets('shows notes as plain words and opens only our own page', (
@@ -455,6 +464,8 @@ void main() {
       ];
       await openPage(tester);
       await tap(tester, 'Check now');
+      await tap(tester, 'What is new');
+      await tester.pump(const Duration(seconds: 1));
       expect(find.text('Bold words'), findsOneWidget);
       expect(find.textContaining('Nobody needs'), findsNothing);
       expect(find.textContaining('example.com'), findsNothing);
@@ -468,8 +479,8 @@ void main() {
       await openPage(tester, textScale: 2, size: const Size(840, 1680));
       await tap(tester, 'Check now');
       phone.installCode = 'blocked';
-      await tap(tester, 'Download and install');
-      await tap(tester, 'Install');
+      await tap(tester, 'Update now');
+      await tap(tester, 'Try again');
       expect(
         find.textContaining('did not install it').hitTestable(),
         findsOneWidget,
@@ -505,7 +516,7 @@ void main() {
           isOffered ? findsOneWidget : findsNothing,
         );
         // It is an offer. The way to the update stays open.
-        expect(find.text('Download and install'), findsOneWidget);
+        expect(find.text('Update now'), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
         await settings.changeUpdateMemory((_) => const UpdateMemory());
       }
@@ -524,7 +535,7 @@ void main() {
         await tap(tester, 'Check now');
         await expectAccessible(tester);
         phone.canInstall = false;
-        await tap(tester, 'Download and install');
+        await tap(tester, 'Update now');
         await expectAccessible(tester);
         semantics.dispose();
       });

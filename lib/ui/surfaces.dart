@@ -274,6 +274,12 @@ extension Surfaces on Palette {
           ],
   );
 
+  /// The ground of a large card over a page. Without any light behind the page,
+  /// it is that of a card, or it would not be seen.
+  LinearGradient get dialogGradient => hero.page.length == 5
+      ? heroGradient
+      : _down(hero.litCard, hero.litCardEnd);
+
   /// The hero on its own, as in the light theme. Darkest at the bottom.
   LinearGradient get heroGradient {
     final room = hero.page;

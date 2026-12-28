@@ -347,6 +347,8 @@ final class UpdateMemory {
     this.laterAt,
     this.found,
     this.passedOver,
+    this.offered,
+    this.welcomed,
   });
 
   /// Never fails. What cannot be read is as if it had never been.
@@ -373,6 +375,8 @@ final class UpdateMemory {
       laterAt: time('laterAt'),
       found: stored['found'],
       passedOver: version('passedOver'),
+      offered: version('offered'),
+      welcomed: version('welcomed'),
     );
   }
 
@@ -397,6 +401,27 @@ final class UpdateMemory {
   /// would call itself the newest after a restart.
   final AppVersion? passedOver;
 
+  /// The version that the large card was opened for. It comes by itself only
+  /// once for each.
+  final AppVersion? offered;
+
+  /// The version whose arrival was told, which also happens only once.
+  final AppVersion? welcomed;
+
+  /// What is new in [running], if this phone had found it before it was
+  /// installed. Only versions above the one before are ever found, so this is
+  /// never there on a new phone.
+  String? notesOf(AppVersion running) {
+    final found = this.found;
+    if (found is! Map || found['tag_name'] != 'v$running') return null;
+    final notes = _notes(found['body']);
+    return notes.isEmpty ? null : notes;
+  }
+
+  /// Whether to tell once that [running] has arrived.
+  bool mayWelcome(AppVersion running) =>
+      running != welcomed && notesOf(running) != null;
+
   /// Whether to look without being asked. A clock that was wrong for a while must
   /// not put it off for years.
   bool isLookDue(DateTime now) =>
@@ -412,15 +437,23 @@ final class UpdateMemory {
 
   UpdateMemory trying(DateTime now) => _with(triedAt: now);
 
-  /// After an answer, which replaces the one before.
-  UpdateMemory looked(DateTime now, NewestUpdate answer) => UpdateMemory(
+  /// After an answer, which replaces the one before. What is new in [running]
+  /// stays, because it may not have been told yet.
+  UpdateMemory looked(
+    DateTime now,
+    NewestUpdate answer, {
+    required AppVersion running,
+  }) => UpdateMemory(
     lookedAt: now,
     triedAt: now,
     skipped: skipped,
     later: later,
     laterAt: laterAt,
-    found: answer.release?.toStored(),
+    found:
+        answer.release?.toStored() ?? (notesOf(running) == null ? null : found),
     passedOver: answer.passedOver,
+    offered: offered,
+    welcomed: welcomed,
   );
 
   UpdateMemory skipping(AppVersion version) => _with(skipped: version);
@@ -428,11 +461,17 @@ final class UpdateMemory {
   UpdateMemory notNow(AppVersion version, DateTime now) =>
       _with(later: version, laterAt: now);
 
+  UpdateMemory offering(AppVersion version) => _with(offered: version);
+
+  UpdateMemory welcoming(AppVersion version) => _with(welcomed: version);
+
   UpdateMemory _with({
     DateTime? triedAt,
     AppVersion? skipped,
     AppVersion? later,
     DateTime? laterAt,
+    AppVersion? offered,
+    AppVersion? welcomed,
   }) => UpdateMemory(
     lookedAt: lookedAt,
     triedAt: triedAt ?? this.triedAt,
@@ -441,6 +480,8 @@ final class UpdateMemory {
     laterAt: laterAt ?? this.laterAt,
     found: found,
     passedOver: passedOver,
+    offered: offered ?? this.offered,
+    welcomed: welcomed ?? this.welcomed,
   );
 
   Object toStored() => {
@@ -451,5 +492,7 @@ final class UpdateMemory {
     if (laterAt case final at?) 'laterAt': at.millisecondsSinceEpoch,
     'found': ?found,
     if (passedOver case final version?) 'passedOver': '$version',
+    if (offered case final version?) 'offered': '$version',
+    if (welcomed case final version?) 'welcomed': '$version',
   };
 }

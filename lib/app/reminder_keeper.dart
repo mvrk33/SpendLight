@@ -9,6 +9,7 @@ import '../domain/reminder_plan.dart';
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
 import '../state/reminders.dart';
+import '../state/updates.dart';
 
 /// Keeps the phone's reminders the same as the plan, and opens the right page
 /// when one is tapped. It sits above every page, because a bill can change on
@@ -52,6 +53,7 @@ class _ReminderKeeperState extends ConsumerState<ReminderKeeper> {
       final tap = await ref.read(reminderSchedulerProvider).takeTap();
       if (tap == null || tap.isEmpty || !mounted) return;
       _tap = tap;
+      ref.read(hasBegunProvider.notifier).set();
       _follow();
     } on Object {
       // The app has opened. That is most of what a tap is for.

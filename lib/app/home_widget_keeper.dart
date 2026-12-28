@@ -10,6 +10,7 @@ import '../domain/home_widget_plan.dart';
 import '../l10n/app_localizations.dart';
 import '../state/home_widget.dart';
 import '../state/providers.dart';
+import '../state/updates.dart';
 
 /// Keeps the widget on the home screen the same as the month, and opens the page
 /// for an expense when one is asked for from outside the app: by the widget, the
@@ -71,6 +72,7 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
       final isAsked = await ref.read(homeWidgetProvider)?.takeAsked() ?? false;
       if (!isAsked || !mounted) return;
       _isAsked = true;
+      ref.read(hasBegunProvider.notifier).set();
       _follow();
     } on Object {
       // The app has opened, and adding is one tap away.

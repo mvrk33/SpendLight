@@ -3,7 +3,7 @@ import 'package:spendlight/domain/release_notes.dart';
 
 void main() {
   List<String> read(String markdown) => [
-    for (final (:kind, :text) in ReleaseNotes.of(markdown).lines)
+    for (final (:kind, :text, lead: _) in ReleaseNotes.of(markdown).lines)
       switch (kind) {
         NoteKind.heading => '# $text',
         NoteKind.point => '- $text',
@@ -37,6 +37,26 @@ All of this is worked out on your phone.
         'All of this is worked out on your phone.',
       ],
     );
+  });
+
+  test('of how words look, only what a line is about is kept', () {
+    String? leadOf(String markdown) {
+      final (kind: _, :text, :lead) = ReleaseNotes.of(markdown).lines.single;
+      return lead == 0 ? null : text.substring(0, lead);
+    }
+
+    expect(leadOf('- **Faster entry.** What you buy'), 'Faster entry.');
+    expect(leadOf('**A [link](https://a.b) here.** More'), 'A link here.');
+    // Not without a full stop, not further on, not alone, not in a heading.
+    for (final other in [
+      '- **Search** through everything',
+      '- Now **faster.** And more',
+      '- **Faster entry.**',
+      '## **Faster.** Entry',
+      '- *Faster.* Entry',
+    ]) {
+      expect(leadOf(other), isNull, reason: other);
+    }
   });
 
   test('other names of that part', () {
