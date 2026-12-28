@@ -7,6 +7,8 @@ import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/cards.dart';
 import 'package:spendlight/ui/dates.dart';
 import 'package:spendlight/ui/hero_page.dart';
+import 'package:spendlight/ui/icons.dart';
+import 'package:spendlight/ui/nav_bar.dart';
 import 'package:spendlight/ui/palette.dart';
 import 'package:spendlight/ui/theme.dart';
 
@@ -221,20 +223,35 @@ void main() {
     );
   });
 
-  testWidgets(
-    'a light page does not lie like fog on a hero that reaches down',
-    (tester) async {
+  for (final hasBar in [false, true]) {
+    final where = hasBar ? 'behind the bar' : 'at the end';
+    testWidgets('no light lies like fog on a tall hero $where', (tester) async {
       final picture = GlobalKey();
+      final page = HeroPage(
+        title: 'April',
+        leading: hasBar ? null : const SizedBox(width: 48),
+        hero: const SizedBox(height: 900),
+        slivers: [rows(30)],
+      );
       await pump(
         tester,
         RepaintBoundary(
           key: picture,
-          child: HeroPage(
-            title: 'April',
-            leading: const SizedBox(width: 48),
-            hero: const SizedBox(height: 900),
-            slivers: [rows(30)],
-          ),
+          child: !hasBar
+              ? page
+              : Scaffold(
+                  extendBody: true,
+                  body: page,
+                  bottomNavigationBar: NavBar(
+                    tabs: const [
+                      (icon: AppIcon.gauge, name: 'Month'),
+                      (icon: AppIcon.flag, name: 'Plan'),
+                    ],
+                    selected: 0,
+                    onSelected: (_) {},
+                    onAdd: () {},
+                  ),
+                ),
         ),
       );
       Future<double> lowest() async {
@@ -259,8 +276,8 @@ void main() {
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
       await tester.pumpAndSettle();
       expect(await lowest(), greaterThan(0.7));
-    },
-  );
+    });
+  }
 
   testWidgets('buttons in front of the hero wear its colours', (tester) async {
     await pump(

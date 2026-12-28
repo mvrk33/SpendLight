@@ -21,7 +21,8 @@ double roomBelow(BuildContext context) =>
 /// is not a tab.
 ///
 /// Belongs in a [Scaffold] with `extendBody`, because the pages scroll beneath
-/// it and fade out. Its height includes that fade.
+/// it. Its height includes [fade], where a `HeroPage` fades out: only the
+/// page knows whether its light or its dark part has come to lie there.
 class NavBar extends StatelessWidget {
   const NavBar({
     required this.tabs,
@@ -42,45 +43,37 @@ class NavBar extends StatelessWidget {
   static const _height = 64.0;
 
   /// Where the page fades out, above the bar.
-  static const _fade = 20.0;
+  static const fade = 20.0;
+
+  static double _edge(double padding) => math.max(18, padding);
+
+  /// From the end of the screen up to where a page begins to fade. Add can stand
+  /// higher, with the page in sight beside it.
+  static double heightOf(BuildContext context) =>
+      _edge(MediaQuery.viewPaddingOf(context).bottom) + _height + fade;
 
   /// On a tablet the tabs would otherwise lie far apart.
   static const _widest = 480.0;
 
   @override
   Widget build(BuildContext context) {
-    final palette = Palette.of(context);
-    final edge = math.max(18.0, MediaQuery.paddingOf(context).bottom);
-    final solid = edge + _height;
+    final edge = _edge(MediaQuery.paddingOf(context).bottom);
 
     return Stack(
       children: [
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: solid + _fade,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: palette.bottomFade(solidAt: _fade / (solid + _fade)),
-              ),
-            ),
-          ),
-        ),
         // Nobody should press what the fade hides.
         Positioned(
           left: 0,
           right: 0,
           bottom: 0,
-          height: solid,
+          height: edge + _height,
           child: const AbsorbPointer(child: SizedBox.expand()),
         ),
         SafeArea(
           top: false,
           bottom: false,
           child: Padding(
-            padding: EdgeInsets.only(top: _fade, bottom: edge),
+            padding: EdgeInsets.only(top: fade, bottom: edge),
             child: Center(
               heightFactor: 1,
               child: LayoutBuilder(builder: _content),

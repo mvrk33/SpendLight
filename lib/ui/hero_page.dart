@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import 'icons.dart';
+import 'nav_bar.dart';
 import 'palette.dart';
 import 'surfaces.dart';
 import 'text_styles.dart';
@@ -239,8 +240,17 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
             body: LayoutBuilder(
               builder: (context, box) {
                 final side = _sideOf(context, box.maxWidth);
+                final below = MediaQuery.paddingOf(context).bottom;
+                // Without a way back it is a page of the bar, and nothing of it
+                // shows behind the tabs.
+                final behindBar = NavBar.heightOf(context);
+                final isAboveBar = !hasBack && below > behindBar - 1;
+                final (fade, solidAt) = isAboveBar
+                    ? (behindBar, NavBar.fade / behindBar)
+                    : (60.0, 0.8);
                 // The keyboard ends the page, and a fade would lie on the field.
-                final fades = footer == null && hasBack && !isTyping;
+                final fades =
+                    footer == null && !isTyping && (hasBack || isAboveBar);
                 final page = Stack(
                   fit: StackFit.expand,
                   children: [
@@ -262,8 +272,7 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
                                 side,
                                 0,
                                 side,
-                                MediaQuery.paddingOf(context).bottom +
-                                    (fades ? 52 : 24),
+                                below + (fades && hasBack ? 52 : 24),
                               ),
                               // What is in it need not keep clear of the bar
                               // a second time.
@@ -284,9 +293,10 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
                         alignment: Alignment.bottomCenter,
                         child: IgnorePointer(
                           child: CustomPaint(
-                            size: Size(box.maxWidth, _LowFade.height),
+                            size: Size(box.maxWidth, fade),
                             painter: _LowFade(
                               palette: palette,
+                              solidAt: solidAt,
                               pageBelowHero: () =>
                                   _pageBelowHero(box.maxHeight),
                               repaint: Listenable.merge([_offset, _cardSize]),
@@ -767,35 +777,58 @@ class _Footer extends StatelessWidget {
   );
 }
 
-/// Lets the page end softly. On a low screen the hero can reach down here. It
-/// then fades into the dark, because a light page would lie on it like fog.
+/// Lets the page end softly. On a low screen the hero can reach down here. Its
+/// part then fades into the dark, because a light page would lie on it like fog.
 class _LowFade extends CustomPainter {
   _LowFade({
     required this.palette,
+    required this.solidAt,
     required this.pageBelowHero,
     required Listenable repaint,
   }) : super(repaint: repaint);
 
-  static const height = 60.0;
-
   final Palette palette;
+
+  /// Where nothing of the page can be seen any more, from 0 at the top.
+  final double solidAt;
 
   /// How much of the page shows between the hero and the end of the screen.
   final ValueGetter<double> pageBelowHero;
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Gone halfway, where the end of the hero passes through.
-    final light = (pageBelowHero() / (height / 2) - 1).clamp(-1.0, 1.0);
-    final ends = light < 0 ? palette.hero : palette;
-    canvas.drawRect(
-      Offset.zero & size,
+    final whole = Offset.zero & size;
+    void fade(Palette palette) => canvas.drawRect(
+      whole,
       Paint()
-        ..color = Color.fromRGBO(0, 0, 0, light.abs())
-        ..shader = ends
-            .bottomFade(solidAt: 0.8)
-            .createShader(Offset.zero & size),
+        ..shader = palette.bottomFade(solidAt: solidAt).createShader(whole),
     );
+
+    final end = size.height - pageBelowHero();
+    if (end <= 0 || palette.isDark) return fade(palette);
+    const corner = Radius.circular(Radii.hero);
+    final hero = RRect.fromLTRBAndCorners(
+      0,
+      -2 * Radii.hero,
+      size.width,
+      end,
+      bottomLeft: corner,
+      bottomRight: corner,
+    );
+    canvas
+      ..clipRect(whole)
+      ..save()
+      ..clipPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(hero.outerRect.expandToInclude(whole))
+          ..addRRect(hero),
+      );
+    fade(palette);
+    canvas
+      ..restore()
+      ..clipRRect(hero);
+    fade(palette.hero);
   }
 
   @override
