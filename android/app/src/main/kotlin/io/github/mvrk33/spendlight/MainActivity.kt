@@ -143,6 +143,9 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Android can still get here while that one closes. It must not take what
+        // the phone reports away from the one that is used.
+        if (isSecondCopy) return
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         KeyVault(applicationContext).attach(messenger)
         attachReminders(messenger)

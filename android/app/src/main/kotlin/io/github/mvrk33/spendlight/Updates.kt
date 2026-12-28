@@ -337,6 +337,8 @@ class UpdatesChannel(private val activity: ComponentActivity) {
         current = this
         activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onResume(owner: LifecycleOwner) {
+                // Whoever is in sight hears from Android, whatever came between.
+                current = this@UpdatesChannel
                 ask()
                 if (isAnswered) main.postDelayed(giveUp, PATIENCE)
             }
