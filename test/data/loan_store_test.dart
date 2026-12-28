@@ -291,6 +291,24 @@ void main() {
       expect(await free(loan), ['Bike', 'Long ago', 'Ant']);
     });
 
+    test('typed anew each month is offered once, as the latest', () async {
+      for (final offset in [-2, -1]) {
+        await bill(name: 'Car loan', period: calendar.step(april, offset));
+      }
+      final latest = await seriesOf(await bill(name: 'Car loan'));
+      Future<List<String>> free() async => [
+        for (final bill in await loans.freeBills(
+          since: calendar.step(april, -2),
+          today: today,
+        ))
+          bill.seriesId,
+      ];
+      expect(await free(), [latest]);
+      // Two of them side by side are really two.
+      final second = await seriesOf(await bill(name: 'Car loan'));
+      expect(await free(), unorderedEquals([latest, second]));
+    });
+
     test('should end with the loan, once somebody agrees', () async {
       final series = await seriesOf(await bill());
       final loan = await add(series: series);

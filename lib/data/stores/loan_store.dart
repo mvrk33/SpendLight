@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../domain/calendar.dart';
 import '../../domain/loan_plan.dart';
 import '../../domain/models.dart';
+import '../../domain/note_key.dart';
 import '../db/app_database.dart';
 import '../db/reloading.dart';
 import '../db/tables.dart' show nowMillis;
@@ -297,7 +298,8 @@ class LoanStore {
   ];
 
   /// Monthly bills since [since] that pay no loan yet, loans first. [loanId]
-  /// also gets its own, however old it is.
+  /// also gets its own, however old it is. Somebody who types the same bill anew
+  /// each month has one for every month, and only the latest ever comes again.
   Future<List<LoanBill>> freeBills({
     required Period since,
     required Day today,
@@ -334,9 +336,19 @@ class LoanStore {
       }
       (items[series] ??= []).add(row.readTable(_db.fixedItems));
     }
+    String last(List<FixedItemRow> of) => of
+        .map((item) => item.monthId)
+        .reduce((a, b) => a.compareTo(b) > 0 ? a : b);
+    final latest = <String, String>{};
+    for (final of in items.values) {
+      final name = nameKey(of.last.name);
+      final month = last(of);
+      if (month.compareTo(latest[name] ?? '') > 0) latest[name] = month;
+    }
     final bills = [
       for (final MapEntry(key: series, :value) in items.entries)
-        _billOf(series, value),
+        if (series.id == own || last(value) == latest[nameKey(value.last.name)])
+          _billOf(series, value),
     ];
     int rank(LoanBill bill) => bill.categoryId == loanCategory ? 0 : 1;
     return bills..sort((a, b) {
