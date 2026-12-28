@@ -8,7 +8,9 @@ import 'dart:typed_data';
 final class PdfPicture {
   const PdfPicture._(this.width, this.height, this._data);
 
-  /// [rgba] has four bytes for each point, and nothing in it may be see-through.
+  /// [rgba] has four bytes for each point, as Flutter gives them. What can be
+  /// seen through lies on white paper, such as the last points of a page that
+  /// does not end on a whole one.
   /// Compressing takes a while, so it does not hold up the app.
   static Future<PdfPicture> of(
     Uint8List rgba, {
@@ -36,12 +38,14 @@ final class PdfPicture {
       ),
     );
     final line = width * 4;
+    // The colours are already as strong as the point is.
+    int onWhite(int part) => rgba[part] + 255 - rgba[part | 3];
     for (var y = 0; y < height; y++) {
       final row = Uint8List(1 + width * 3)..[0] = 2;
       var to = 1;
       for (var from = y * line; from < (y + 1) * line; from += 4) {
         for (var part = from; part < from + 3; part++) {
-          row[to++] = rgba[part] - (y == 0 ? 0 : rgba[part - line]);
+          row[to++] = onWhite(part) - (y == 0 ? 0 : onWhite(part - line));
         }
       }
       input.add(row);

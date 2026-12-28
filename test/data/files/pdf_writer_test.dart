@@ -72,6 +72,24 @@ void main() {
     expect(pdf.object(pdf.pages.single), contains('/StructParents 0'));
   });
 
+  test('what can be seen through lies on white', () async {
+    final writer = PdfWriter(title: 'Edge', language: 'en')
+      ..addPage(
+        await PdfPicture.of(
+          Uint8List.fromList([10, 20, 30, 255, 0, 0, 0, 0, 40, 0, 64, 128]),
+          width: 1,
+          height: 3,
+        ),
+        words: '',
+      );
+    final pdf = ReadPdf(writer.finish());
+    expect(pdf.picture(pdf.pages.single).rgb, [
+      ...[10, 20, 30],
+      ...[255, 255, 255],
+      ...[167, 127, 191],
+    ]);
+  });
+
   test('an even page takes little room', () async {
     final white = Uint8List(1654 * 2340 * 4)
       ..fillRange(0, 1654 * 2340 * 4, 255);

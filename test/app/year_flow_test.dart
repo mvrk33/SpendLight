@@ -179,7 +179,12 @@ void main() {
     ]) {
       expect(words, contains(part));
     }
-    final (:width, :height, rgb: _) = pdf.picture(pdf.pages.first);
+    final (:width, :height, :rgb) = pdf.picture(pdf.pages.first);
+    // No line along the edges of the paper.
+    expect(rgb.skip(rgb.length - width * 3), everyElement(255));
+    expect([
+      for (var y = 1; y <= height; y++) rgb[y * width * 3 - 1],
+    ], everyElement(255));
     // 200 points to an inch, on paper of 210 by 297 millimetres.
     expect(width, closeTo(210 / 25.4 * 200, 3));
     expect(height, closeTo(297 / 25.4 * 200, 3));
