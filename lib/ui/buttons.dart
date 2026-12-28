@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'icons.dart';
@@ -35,16 +37,38 @@ class MainButton extends StatelessWidget {
   /// 56 when it stays at the bottom of a page.
   final double height;
 
+  // Little, so that two of them fit beside each other on a small phone.
+  static const _side = 12.0;
+
+  /// As wide as its longest word.
+  double _leastWidth(BuildContext context) =>
+      widthOfLongestWord(
+        context,
+        text,
+        TextStyles.of(context).mainButton,
+      ).ceilToDouble() +
+      2 * _side;
+
   @override
   Widget build(BuildContext context) {
     final size = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(64, height)),
       padding: WidgetStatePropertyAll(
-        // Little, so that two of them fit beside each other on a small phone.
-        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        const EdgeInsets.symmetric(horizontal: _side, vertical: 8),
       ),
     );
-    final label = Text(text, textAlign: TextAlign.center);
+    final label = Text(
+      text,
+      textAlign: TextAlign.center,
+      // With the margins of a page. A button beside another one has room for
+      // its words, see [TwoButtons].
+      textScaler: scalerForWholeWords(
+        context,
+        text,
+        TextStyles.of(context).mainButton,
+        width: MediaQuery.widthOf(context) - 2 * 22 - 2 * _side,
+      ),
+    );
     return SizedBox(
       width: double.infinity,
       child: switch (kind) {
@@ -69,26 +93,57 @@ class MainButton extends StatelessWidget {
 }
 
 /// A smaller choice beside the main one, as at the bottom of a goal. With large
-/// text the main one goes on top.
+/// text the main one goes on top, and so it does where a long word of some
+/// language would be broken.
 class TwoButtons extends StatelessWidget {
-  const TwoButtons({required this.other, required this.main, super.key});
+  const TwoButtons({
+    required this.other,
+    required this.main,
+    this.sharesWhenLarge,
+    super.key,
+  });
 
-  final Widget other;
-  final Widget main;
+  final MainButton other;
+  final MainButton main;
+
+  /// How much of the width each one gets with large text, for short words that
+  /// have room beside each other even then.
+  final ({int other, int main})? sharesWhenLarge;
+
+  static const _gap = 10.0;
 
   @override
-  Widget build(BuildContext context) => hasLargeText(context)
-      ? Column(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final shares = hasLargeText(context)
+          ? sharesWhenLarge
+          : (other: 124, main: 216);
+      final room = constraints.maxWidth - _gap;
+      final first = other._leastWidth(context);
+      final second = main._leastWidth(context);
+      if (shares == null || first + second > room) {
+        return Column(
           mainAxisSize: MainAxisSize.min,
-          children: [main, const SizedBox(height: 10), other],
-        )
-      : Row(
           children: [
-            Expanded(flex: 124, child: other),
-            const SizedBox(width: 10),
-            Expanded(flex: 216, child: main),
+            main,
+            const SizedBox(height: _gap),
+            other,
           ],
         );
+      }
+      final usual = room * shares.other / (shares.other + shares.main);
+      return Row(
+        spacing: _gap,
+        children: [
+          SizedBox(
+            width: usual.clamp(first, math.max(first, room - second)),
+            child: other,
+          ),
+          Expanded(child: main),
+        ],
+      );
+    },
+  );
 }
 
 /// A small button on a card, such as "Mark paid". Once it [isDone] it shows a

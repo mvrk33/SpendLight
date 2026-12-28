@@ -5,7 +5,10 @@
 /// shop), gas (cooking or fuel), card, prime and premium.
 library;
 
+import 'starter_words_of_india.dart';
+
 const starterWords = {
+  ...wordsOfIndia,
   // groceries
   'grocery': 'groceries',
   'groceries': 'groceries',
@@ -107,6 +110,7 @@ const starterWords = {
   'bookmyshow': 'fun',
   // family
   'tuition': 'family',
+  'school': 'family',
   'diapers': 'family',
   'babysitter': 'family',
   // gifts
@@ -215,6 +219,7 @@ const starterWords = {
   'सिनेमा': 'fun',
   'मूवी': 'fun',
   'ट्यूशन': 'family',
+  'स्कूल': 'family',
   'डायपर': 'family',
   'तोहफा': 'gifts',
   'tohfa': 'gifts',

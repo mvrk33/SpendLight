@@ -12,15 +12,19 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/copy_plan.dart';
 import 'package:spendlight/domain/debts.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/l10n/app_localizations.dart';
 
 import '../../test/app/pump_app.dart';
 
 /// Five bills, two of them paid, and a few purchases in April 2027.
 class Household {
-  Household({this.isHindi = false}) : db = memoryDatabase();
+  Household({this.isHindi = false, this.texts}) : db = memoryDatabase();
 
   /// Whether its people write in Hindi.
   final bool isHindi;
+
+  /// Of another language, for people who name their bills and purchases in it.
+  final Texts? texts;
 
   static const _hindi = {
     'Rent': 'किराया',
@@ -44,7 +48,25 @@ class Household {
     'New phone': 'नया फ़ोन',
   };
 
-  String written(String name) => isHindi ? _hindi[name] ?? name : name;
+  static String? _inWordsOf(Texts texts, String name) => switch (name) {
+    'Rent' => texts.billRent,
+    'Car loan' => texts.billLoan,
+    'Internet' => texts.billInternet,
+    'Electricity' => texts.billElectricity,
+    'Parents' => texts.billFamily,
+    'Monthly groceries' => texts.categoryGroceries,
+    'Petrol' || 'Auto' => texts.categoryTransport,
+    'Dinner with friends' || 'Chai' => texts.categoryEatingOut,
+    'Clothes' => texts.categoryShopping,
+    'Medicines' => texts.categoryHealth,
+    'Cinema' => texts.categoryFun,
+    _ => null,
+  };
+
+  String written(String name) =>
+      (isHindi ? _hindi[name] : null) ??
+      (texts == null ? null : _inWordsOf(texts!, name)) ??
+      name;
 
   final AppDatabase db;
   late final ledger = LedgerStore(db);

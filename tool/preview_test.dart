@@ -15,7 +15,7 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show TextFormField;
+import 'package:material_ui/material_ui.dart' show Locale, TextFormField;
 import 'package:spendlight/data/backup/cloud/cloud_backup.dart';
 import 'package:spendlight/data/backup/cloud/cloud_config.dart';
 import 'package:spendlight/data/db/database_home.dart';
@@ -26,7 +26,9 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/layout_prefs.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/domain/updates.dart';
+import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/day_field.dart';
+import 'package:spendlight/ui/languages.dart';
 import 'package:spendlight/ui/page_start.dart';
 
 import '../test/app/pump_app.dart';
@@ -1450,4 +1452,27 @@ void main() {
       await stage.back();
     }
   }, looks: [Look.dark, Look.large]);
+
+  // The other languages, as far as their texts are there. Hindi stands above
+  // for all of them, so these show what differs: letters and long words.
+  for (final language in spokenLanguages) {
+    if (language == 'en' || language == 'hi') continue;
+    scene('language-$language', (stage) async {
+      stage.language.chosen = language;
+      final texts = lookupTexts(Locale(language));
+      final home = Household(texts: texts);
+      await home.liveBefore();
+      await home.live();
+      await home.addGoals();
+      await stage.open(home.db);
+      await stage.shoot('month');
+      await stage.shootEnd('month-end');
+      await stage.go('/entry/new');
+      await stage.typeAmount('180');
+      await stage.shoot('add');
+      await stage.back();
+      await stage.go('/settings/language');
+      await stage.shoot('language');
+    }, looks: [Look.dark, Look.large, Look.smallLarge, Look.small]);
+  }
 }

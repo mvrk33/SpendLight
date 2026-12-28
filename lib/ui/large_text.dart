@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 /// Whether text is so large that things no longer fit beside each other.
@@ -23,6 +25,31 @@ double widthOfText(
   scaler: scaler,
   read: (painter) => painter.width,
 );
+
+/// How wide the longest word of [text] is.
+double widthOfLongestWord(BuildContext context, String text, TextStyle style) =>
+    _measured(
+      context,
+      text,
+      style,
+      read: (painter) => painter.minIntrinsicWidth,
+    );
+
+/// Text that is a little smaller where [width] would break its longest word, which
+/// is common in the south of India. Null where all is well. A word that would
+/// become too small to read is broken after all.
+TextScaler? scalerForWholeWords(
+  BuildContext context,
+  String text,
+  TextStyle style, {
+  required double width,
+}) {
+  final longest = widthOfLongestWord(context, text, style).ceilToDouble();
+  if (longest <= width || width <= 0) return null;
+  final size = style.fontSize!;
+  final usual = MediaQuery.textScalerOf(context).scale(size) / size;
+  return TextScaler.linear(usual * math.max(width / longest, 0.7));
+}
 
 /// Whether a name still reads well in [width]: on two lines at most, and without
 /// a break inside a word. Where it does not, the amount goes below it.

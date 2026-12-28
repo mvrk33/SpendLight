@@ -257,6 +257,36 @@ void main() {
         );
         expect(id, category, reason: note);
       }
+      // And of every other language of the app.
+      for (final (note, category) in [
+        ('भाजीपाला', 'groceries'),
+        ('तांदूळ', 'groceries'),
+        ('ওষুধ', 'health'),
+        ('oshudh', 'health'),
+        ('கே.எஃப்.சி பால்', 'groceries'),
+        ('வாடகை', 'home'),
+        ('కూరగాయలు', 'groceries'),
+        ('శ్రీ మందులు', 'health'),
+        ('વીજળી', 'utilities'),
+        ('ಶಾಲೆ', 'family'),
+        // The l at the end, on a new and on an old keyboard.
+        ('പാൽ', 'groceries'),
+        ('പാല്\u200D', 'groceries'),
+        ('ਦੁੱਧ', 'groceries'),
+        ('ਦੁਧ', 'groceries'),
+        ('ਸਬਜ\u0A3Cੀ', 'groceries'),
+      ]) {
+        String? id;
+        found(
+          [],
+          note,
+          builtIn: (key) {
+            id = key;
+            return null;
+          },
+        );
+        expect(id, category, reason: note);
+      }
       // They are looked up without the dots that many people leave out.
       for (final word in starterWords.keys) {
         expect(plainLetters(word), word);

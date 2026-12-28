@@ -26,7 +26,21 @@ const _fillers = {
   'bill', 'bills', 'payment', 'paid', 'monthly', 'month', 'fee', 'fees', //
   'charges', 'expense', 'the', 'for', 'and', 'to', 'of',
   'बिल', 'भुगतान', 'फीस', 'शुल्क', 'खर्च', 'महीने', 'मासिक', 'का', 'की', 'के',
-  'और', 'bhugtan', 'kharch', 'kharcha', 'mahine', 'ka', 'ki', 'ke', 'aur',
+  'और', 'फी', 'বিল', 'ফি', 'பில்', 'கட்டணம்', 'బిల్లు', 'ఫీజు', 'બિલ', 'ફી', //
+  'ಬಿಲ್',
+  'ಶುಲ್ಕ',
+  'ബില്',
+  'ഫീസ്',
+  'ਬਿਲ',
+  'ਫੀਸ',
+  'bhugtan',
+  'kharch',
+  'kharcha',
+  'mahine',
+  'ka',
+  'ki',
+  'ke',
+  'aur',
 };
 
 Set<String> _plainWords(String text) =>

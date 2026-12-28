@@ -8,8 +8,10 @@ import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/reminder_plan.dart';
 import 'package:spendlight/features/settings/choice.dart';
+import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/languages.dart';
 import 'package:spendlight/ui/list_row.dart';
+import 'package:spendlight/ui/scripts.dart';
 import 'package:spendlight/ui/text_styles.dart';
 
 import '../data/memory_key_vault.dart';
@@ -126,6 +128,19 @@ void main() {
     expect(language.chosen, isNull);
   });
 
+  testWidgets('every language is worn in its own letters', (tester) async {
+    for (final chosen in spokenLanguages) {
+      language.chosen = chosen;
+      await tester.pumpWidget(const SizedBox());
+      await open(tester);
+      final title = lookupTexts(Locale(chosen)).tabMonth;
+      final styles = TextStyles.of(tester.element(find.text(title).first));
+      expect(styles.script, Script.of(chosen));
+      // Only this one is read at the start.
+      expect(styles.body.fontFamilyFallback, Script.of(chosen).fonts);
+    }
+  });
+
   testWidgets('the lock speaks it before anything is open', (tester) async {
     language.chosen = 'hi';
     final vault = MemoryKeyVault();
@@ -222,12 +237,15 @@ void main() {
       for (final chosen in spokenLanguages) {
         language.chosen = chosen;
         await tester.pumpWidget(const SizedBox());
-        await open(tester, textScale: scale);
-        await tester.tap(
-          find.byTooltip(chosen == 'hi' ? 'सेटिंग' : 'Settings'),
-        );
+        // High enough for all of them: at the edge of the page they fade.
+        await open(tester, textScale: scale, size: const Size(1080, 5200));
+        final texts = lookupTexts(Locale(chosen));
+        await tester.tap(find.byTooltip(texts.settings));
         await tester.pumpAndSettle();
-        await tapText(tester, chosen == 'hi' ? 'भाषा' : 'Language');
+        await tapText(tester, texts.language);
+        for (final language in spokenLanguages) {
+          expect(find.text(languageNames[language]!), findsOneWidget);
+        }
         await expectAccessible(tester);
       }
       handle.dispose();

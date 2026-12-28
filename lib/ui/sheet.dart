@@ -7,6 +7,7 @@ import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 import 'app_page.dart';
 import 'icons.dart';
+import 'large_text.dart';
 import 'palette.dart';
 import 'surfaces.dart';
 import 'text_styles.dart';
@@ -299,6 +300,16 @@ class SheetTitle extends StatelessWidget {
           child: Text(
             text,
             textAlign: TextAlign.center,
+            textScaler: scalerForWholeWords(
+              context,
+              text,
+              TextStyles.of(context).sheetTitle,
+              // Both sides hold as many buttons, and a sheet has edges.
+              width:
+                  MediaQuery.widthOf(context) -
+                  2 * 48 * math.max(actions.length, 1) -
+                  16,
+            ),
             style: TextStyles.of(context).sheetTitle,
           ),
         ),

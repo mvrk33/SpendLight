@@ -13,6 +13,7 @@ import '../state/layout.dart';
 import '../ui/dates.dart';
 import '../ui/languages.dart';
 import '../ui/palette_for.dart';
+import '../ui/scripts.dart';
 import '../ui/theme.dart';
 import '../features/erase/erase_screen.dart';
 import '../features/files/restore_screen.dart';
@@ -43,8 +44,8 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
   /// database is open.
   late Look _look;
 
-  /// Letters of India need higher lines.
-  late bool _isTall;
+  /// Letters of India have a font of their own and need higher lines.
+  late Script _script;
   late ThemeData _light;
   late ThemeData _dark;
 
@@ -52,16 +53,16 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
   void initState() {
     super.initState();
     writePlainDigits();
-    _wear(const Look(), isTall: false);
+    _wear(const Look(), script: Script.latin);
   }
 
-  void _wear(Look look, {required bool isTall}) {
+  void _wear(Look look, {required Script script}) {
     _look = look;
-    _isTall = isTall;
-    _light = themeFor(paletteFor(look, PaletteBase.day), isTall: isTall);
+    _script = script;
+    _light = themeFor(paletteFor(look, PaletteBase.day), script: script);
     _dark = themeFor(
       paletteFor(look, look.trueBlack ? PaletteBase.black : PaletteBase.night),
-      isTall: isTall,
+      script: script,
     );
   }
 
@@ -93,7 +94,7 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
     ref.listen(needsSetupProvider, (_, needsSetup) {
       if (needsSetup.value ?? false) {
         // Nothing of the erased one stays, neither here nor in the bar.
-        setState(() => _wear(const Look(), isTall: _isTall));
+        setState(() => _wear(const Look(), script: _script));
         _router.go('/month');
       }
     });
@@ -105,11 +106,11 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
         : null;
     final language = ref.watch(chosenLanguageProvider);
     final locale = ref.watch(appLocaleProvider);
-    final isTall = locale.languageCode != 'en';
-    if (isTall != _isTall) _wear(_look, isTall: isTall);
+    final script = Script.of(locale.languageCode);
+    if (script != _script) _wear(_look, script: script);
     if (result is DatabaseOpened) {
       final look = ref.watch(lookProvider).value;
-      if (look != null && look != _look) _wear(look, isTall: isTall);
+      if (look != null && look != _look) _wear(look, script: script);
       // The bar would otherwise change right after the app has opened.
       ref.watch(tabLayoutProvider);
     }

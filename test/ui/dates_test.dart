@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/dates.dart';
+import 'package:spendlight/ui/languages.dart';
 
 void main() {
   /// A place in an app on a phone of [region].
@@ -69,6 +70,32 @@ void main() {
     expect(dayName(context, day, day), 'आज');
     expect(monthOfYear(context, 2027, 4), 'अप्रैल 2027');
     expect(timeName(context, hour: 18, minute: 5), '6:05\u00A0pm');
+  });
+
+  testWidgets('dates in every language have its words and 0 to 9', (
+    tester,
+  ) async {
+    final day = Day(2027, 4, 15);
+    writePlainDigits();
+    for (final language in languageNames.keys) {
+      if (!spokenLanguages.contains(language)) continue;
+      final context = await open(tester, Locale(language, 'IN'));
+      for (final date in [
+        shortDate(context, day),
+        fullDate(context, day),
+        dayName(context, day, Day(2027, 4, 30)),
+        monthOfYear(context, 2027, 4),
+        timeName(context, hour: 18, minute: 5),
+      ]) {
+        expect(
+          date,
+          isNot(contains(RegExp(r'(?![0-9])\p{Nd}', unicode: true))),
+        );
+        if (language != 'en') expect(date, isNot(contains('Apr')));
+      }
+      expect(fullDate(context, day), allOf(contains('15'), contains('2027')));
+      expect(shortDate(context, day), contains('15'));
+    }
   });
 
   for (final (is24, time) in [(false, '6:05\u00A0pm'), (true, '18:05')]) {

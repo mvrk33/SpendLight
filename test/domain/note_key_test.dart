@@ -19,6 +19,9 @@ void main() {
 
   test('a dot below is the same on every keyboard', () {
     expect(noteKey('स\u095Eर'), noteKey('स\u092B\u093Cर'));
+    // A vowel around its letter, in one sign or two.
+    expect(noteKey('ப\u0BC7\u0BBEன்'), noteKey('ப\u0BCBன்'));
+    expect(noteKey('தேநீர் 2'), 'தேநீர்');
   });
 
   test('names of bills are found in notes', () {

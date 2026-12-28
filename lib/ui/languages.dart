@@ -23,9 +23,11 @@ const languageNames = {
   'pa': 'ਪੰਜਾਬੀ',
 };
 
-/// Those that the app speaks now, English first.
+/// Those that the app speaks now, in the order of [languageNames]. Flutter lists
+/// them by the alphabet, which has Bengali before English.
 final spokenLanguages = [
-  for (final locale in Texts.supportedLocales) locale.languageCode,
+  for (final language in languageNames.keys)
+    if (Texts.supportedLocales.contains(Locale(language))) language,
 ];
 
 /// The language of the words, together with the region that dates are written

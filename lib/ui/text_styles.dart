@@ -3,12 +3,9 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'palette.dart';
+import 'scripts.dart';
 
 const fontName = 'Anek';
-
-/// For letters that the first one does not have. Other scripts are shown in the
-/// font of the phone.
-const otherFonts = ['AnekDevanagari'];
 
 /// A text in the font of the app. All texts are made here, because its weight
 /// and width can be anything in between.
@@ -26,9 +23,10 @@ TextStyle anek(
   double spacing = 0,
   Color? color,
   bool isNumber = false,
+  Script script = Script.latin,
 }) => TextStyle(
   fontFamily: fontName,
-  fontFamilyFallback: otherFonts,
+  fontFamilyFallback: script.fonts,
   fontSize: size,
   height: line / size,
   leadingDistribution: TextLeadingDistribution.even,
@@ -52,13 +50,19 @@ extension StyleParts on TextStyle {
   /// What comes after the decimal point of a large amount.
   TextStyle get cents =>
       copyWith(fontSize: fontSize! * 0.54, letterSpacing: -0.2);
+
+  /// For a word of another language, such as its name.
+  TextStyle writtenIn(Script script) => copyWith(
+    fontFamilyFallback: script.fonts,
+    height: math.max(height ?? 0, script.line),
+  );
 }
 
 /// The texts of the app by what they are for. The most common ones are also in
 /// the [TextTheme], where the widgets of Flutter look for them.
 @immutable
 class TextStyles extends ThemeExtension<TextStyles> {
-  TextStyles(Palette palette, {this.isTall = false})
+  TextStyles(Palette palette, {this.script = Script.latin})
     : ink = palette.ink,
       muted = palette.muted,
       link = palette.link;
@@ -66,9 +70,17 @@ class TextStyles extends ThemeExtension<TextStyles> {
   static TextStyles of(BuildContext context) =>
       Theme.of(context).extension<TextStyles>()!;
 
-  /// For languages whose letters carry marks above and below. Two lines would
-  /// touch, and a line that is cut off would lose the marks.
-  final bool isTall;
+  /// The letters of the language of the app.
+  final Script script;
+
+  /// Whether those carry marks above and below. Two lines would touch, and a
+  /// line that is cut off would lose the marks.
+  bool get isTall => script != Script.latin;
+
+  /// What [lines] lines of small text need more than in English, for the few
+  /// parts whose height is fixed.
+  double moreFor(double lines) =>
+      isTall ? lines * (2 + 16 * (script.line - 1.34)) : 0;
 
   final Color ink;
   final Color muted;
@@ -159,7 +171,7 @@ class TextStyles extends ThemeExtension<TextStyles> {
   late final chartNow = _text(13.5, 17, 620);
 
   double _lineOf(double size, double line) =>
-      isTall ? math.max(line, size * 1.34) : line;
+      math.max(line, size * script.line);
 
   /// [style] in another size or with other lines. Never set these by hand: some
   /// languages need higher lines, see [isTall].
@@ -180,6 +192,7 @@ class TextStyles extends ThemeExtension<TextStyles> {
     stretch: stretch,
     spacing: spacing,
     color: color ?? ink,
+    script: script,
   );
 
   TextStyle _number(
@@ -196,6 +209,7 @@ class TextStyles extends ThemeExtension<TextStyles> {
     spacing: spacing,
     color: ink,
     isNumber: true,
+    script: script,
   );
 
   TextStyle _money(double size, double line, {double spacing = -1}) =>

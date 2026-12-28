@@ -119,6 +119,24 @@ void main() {
       }
     });
 
+    test('with a vowel in two parts are the same on every keyboard', () {
+      for (final (one, two) in [
+        ('দো', 'দো'),
+        ('கோ', 'கோ'),
+        ('ಹೋ', 'ಹೋ'),
+        ('കൊ', 'കൊ'),
+      ]) {
+        for (final typed in [one, two]) {
+          expect(
+            parse(typed, categories: {'a': one}).words.single.categoryIds,
+            {'a'},
+          );
+          expect(parse(typed).words.single.spellings, contains(one));
+        }
+        expect(parse(one).words.single.spellings, contains(two));
+      }
+    });
+
     test('may be any sign', () {
       for (var code = 0x21; code < 0x7F; code++) {
         final sign = String.fromCharCode(code);
@@ -174,6 +192,31 @@ void main() {
           amountOf: int.tryParse,
         );
         expect(search.over, 500);
+      }
+    });
+
+    test('over and under follow in every language of India', () {
+      for (final (text, over) in [
+        ('500 पेक्षा जास्त', 'जास्त'),
+        ('500 এর বেশি', 'বেশি'),
+        ('500-এর বেশি', 'বেশি'),
+        ('500க்கு மேல்', 'மேல்'),
+        ('500 కంటే ఎక్కువ', 'ఎక్కువ'),
+        ('500 કરતાં વધુ', 'વધુ'),
+        ('500ಕ್ಕಿಂತ ಹೆಚ್ಚು', 'ಹೆಚ್ಚು'),
+        ('500ൽ കൂടുതൽ', 'കൂടുതൽ'),
+        ('500 ਤੋਂ ਵੱਧ', 'ਵੱਧ'),
+      ]) {
+        final search = parseSearch(
+          text,
+          categories: const {},
+          months: months,
+          over: {over},
+          under: const {},
+          amountOf: int.tryParse,
+        );
+        expect(search.over, 500, reason: text);
+        expect(search.words, isEmpty, reason: text);
       }
     });
 

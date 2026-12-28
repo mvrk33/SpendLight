@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../ui/cards.dart';
 import '../../ui/icons.dart';
 import '../../ui/palette.dart';
+import '../../ui/scripts.dart';
 import '../../ui/text_styles.dart';
 
 /// One of a few, of which exactly one is chosen, as a row of a [GroupedList].
@@ -27,41 +28,48 @@ class ChoiceRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    inMutuallyExclusiveGroup: true,
-    checked: isChosen,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: GroupedList.cornersOf(context),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 50),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(17, 9, 17, 9),
-          child: Row(
-            spacing: 14,
-            children: [
-              ChoiceDot(isChosen: isChosen),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      locale: language == null ? null : Locale(language!),
-                      style: TextStyles.of(context).settingTitle,
-                    ),
-                    if (details case final details?)
-                      Text(details, style: TextStyles.of(context).rowDetail),
-                  ],
+  Widget build(BuildContext context) {
+    final styles = TextStyles.of(context);
+    return Semantics(
+      container: true,
+      inMutuallyExclusiveGroup: true,
+      checked: isChosen,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: GroupedList.cornersOf(context),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 50),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(17, 9, 17, 9),
+            child: Row(
+              spacing: 14,
+              children: [
+                ChoiceDot(isChosen: isChosen),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        locale: language == null ? null : Locale(language!),
+                        style: language == null
+                            ? styles.settingTitle
+                            : styles.settingTitle.writtenIn(
+                                Script.of(language!),
+                              ),
+                      ),
+                      if (details case final details?)
+                        Text(details, style: styles.rowDetail),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Marks the one that is chosen, by a check as well as by its colour.

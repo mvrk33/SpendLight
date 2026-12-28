@@ -4,8 +4,7 @@
     python tool/cut_font.py "AnekLatin[wdth,wght].ttf"
 
 The original is https://fonts.google.com/specimen/Anek+Latin, under the SIL Open
-Font License. `cut_devanagari.py` makes the one for Hindi. Notes in other scripts
-are shown in the font of the phone.
+Font License. `cut_indian.py` makes those for the languages of India.
 """
 
 import sys

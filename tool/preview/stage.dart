@@ -18,6 +18,8 @@ import 'package:spendlight/data/updates/installer.dart';
 import 'package:spendlight/data/updates/update_download.dart';
 import 'package:spendlight/data/updates/update_feed.dart';
 import 'package:spendlight/ui/keypad.dart';
+import 'package:spendlight/ui/scripts.dart';
+import 'package:spendlight/ui/text_styles.dart';
 
 import '../../test/app/pump_app.dart';
 import '../../test/data/memory_key_vault.dart';
@@ -58,8 +60,9 @@ Future<void> loadFonts() async {
   final root = Platform.environment['FLUTTER_ROOT']!;
   final folder = '$root/bin/cache/artifacts/material_fonts';
   for (final (family, files) in [
-    ('Anek', ['assets/fonts/AnekLatin.ttf']),
-    ('AnekDevanagari', ['assets/fonts/AnekDevanagari.ttf']),
+    (fontName, ['assets/fonts/AnekLatin.ttf']),
+    for (final font in {for (final script in Script.values) ...script.fonts})
+      (font, ['assets/fonts/$font.ttf']),
     // For letters that the font of the app does not have.
     (
       'Roboto',

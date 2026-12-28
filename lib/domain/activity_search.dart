@@ -39,6 +39,7 @@ final class SearchWord {
       text.toUpperCase(),
       dotsApart(text),
       dotsJoined(text),
+      vowelsApart(text),
     ]) {
       final look = spelling.replaceAllMapped(
         _capitals,
@@ -79,8 +80,23 @@ final _spaces = RegExp(r'\s+');
 final _capitals = RegExp('[A-Z]');
 final _joiners = RegExp('[\u200C\u200D]');
 
-/// Stands between an amount and the word after it.
-const _than = {'से', 'se'};
+/// Stands between an amount and the word after it, or at its end: 500 से ज़्यादा,
+/// 500க்கு மேல்.
+final _than = {
+  for (final word in [
+    'से', 'se', //
+    'पेक्षा', 'पेक्षां', 'हून', 'peksha',
+    'এর', 'র', 'থেকে', 'চেয়ে', 'er', 'theke',
+    'க்கு', 'க்கும்', 'விட', 'ku', 'kku',
+    'కంటే', 'కన్నా', 'కి', 'kante',
+    'થી', 'કરતાં', 'કરતા', 'thi',
+    'ಕ್ಕಿಂತ', 'ಗಿಂತ', 'kinta',
+    'ന്', 'ൽ', 'നേക്കാൾ', 'ക്കാൾ',
+    'ਤੋਂ', 'ਨਾਲੋਂ', 'ton',
+  ])
+    dotsApart(word),
+};
+final _amountThan = RegExp('^(.*\\d)-?(${_than.join('|')})\$');
 
 /// How amounts are written in India and elsewhere: ₹500, Rs. 500, 500/-, 500 €.
 final _currencyMarks = RegExp(
@@ -114,6 +130,11 @@ ActivitySearch parseSearch(
       // Invisible, and not typed by everybody.
       .replaceAll(_joiners, '')
       .split(_spaces)
+      .expand(
+        (word) =>
+            _amountThan.firstMatch(dotsApart(word))?.groups([1, 2]) ?? [word],
+      )
+      .nonNulls
       .where((word) => word.isNotEmpty)
       .toList();
   bool isAmount(int index) =>

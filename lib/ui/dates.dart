@@ -18,6 +18,14 @@ const dateRegions = [
   Locale('en', 'AU'),
   Locale('en', 'NZ'),
   Locale('hi', 'IN'),
+  Locale('mr', 'IN'),
+  Locale('bn', 'IN'),
+  Locale('ta', 'IN'),
+  Locale('te', 'IN'),
+  Locale('gu', 'IN'),
+  Locale('kn', 'IN'),
+  Locale('ml', 'IN'),
+  Locale('pa', 'IN'),
 ];
 
 String _locale(BuildContext context) =>

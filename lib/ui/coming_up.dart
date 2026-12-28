@@ -303,7 +303,7 @@ class ComingUpTile extends StatelessWidget {
                   // Somewhat larger text needs somewhat more room.
                   height:
                       _height +
-                      (styles.isTall ? 5 : 0) +
+                      styles.moreFor(2.5) +
                       math.max(MediaQuery.textScalerOf(context).scale(45), 45) -
                       45,
                 ).copyWith(minWidth: _width, maxWidth: _widest),

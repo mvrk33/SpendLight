@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import 'palette.dart';
+import 'scripts.dart';
 import 'theme.dart';
 
 /// A drawn page: four bytes for each point, and what a screen reader would say.
@@ -25,7 +26,10 @@ class OffScreen {
   final ui.FlutterView _view;
   final Locale _locale;
   final TextDirection _direction;
-  late final _theme = themeFor(Palette.day);
+  late final _theme = themeFor(
+    Palette.day,
+    script: Script.of(_locale.languageCode),
+  );
 
   /// How high [child] is on paper as wide as [width].
   double heightOf(Widget child, double width) {

@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
@@ -8,124 +7,130 @@ import 'package:intl/intl.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/dates.dart';
 import 'package:spendlight/ui/languages.dart';
+import 'package:spendlight/ui/scripts.dart';
 
-Map<String, String> _textsOf(String language) => {
-  for (final MapEntry(:key, :value) in (jsonDecode(
-    File('lib/l10n/app_$language.arb').readAsStringSync(),
-  ) as Map<String, Object?>).entries)
-    if (!key.startsWith('@')) key: value! as String,
-};
-
-/// The parts of a text in braces that stand in no other ones.
-List<String> _partsOf(String text) {
-  final parts = <String>[];
-  var depth = 0;
-  var start = 0;
-  for (var i = 0; i < text.length; i++) {
-    if (text[i] == '{' && depth++ == 0) start = i + 1;
-    if (text[i] == '}' && --depth == 0) parts.add(text.substring(start, i));
-  }
-  expect(depth, 0, reason: text);
-  return parts;
-}
-
-final _choice = RegExp(r'^\s*(\w+)\s*,\s*(plural|select)\s*,', dotAll: true);
-
-/// The names that a text fills in, also within its plurals.
-Set<String> _placeholders(String text) => {
-  for (final part in _partsOf(text))
-    if (_choice.firstMatch(part) case final choice?) ...[
-      choice[1]!,
-      for (final form in _partsOf(part.substring(choice.end)))
-        ..._placeholders(form),
-    ] else
-      part.trim(),
-};
-
-/// `count: =0 =1 other` for each plural.
-List<String> _plurals(String text) => [
-  for (final part in _partsOf(text))
-    if (_choice.firstMatch(part) case final choice? when choice[2] == 'plural')
-      '${choice[1]}: ${[for (final form in RegExp(r'(=\d+|\w+)\s*\{').allMatches(_withoutForms(part.substring(choice.end)))) form[1]].join(' ')}',
-];
-
-/// Empties the braces, so that only the names of the forms are left.
-String _withoutForms(String forms) {
-  for (final form in _partsOf(forms)) {
-    forms = forms.replaceFirst('{$form}', '{}');
-  }
-  return forms;
-}
+import 'arb_checks.dart';
 
 void main() {
-  final english = _textsOf('en');
+  final english = textsOf('en');
   final others = spokenLanguages.where((language) => language != 'en');
-
-  test('this test reads texts the right way', () {
-    const text = '{a} {n, plural, =1{1 of {b}} other{{n} of {b}}} {c}';
-    expect(_placeholders(text), {'a', 'n', 'b', 'c'});
-    expect(_plurals(text), ['n: =1 other']);
-  });
 
   for (final language in others) {
     group(language, () {
-      final texts = _textsOf(language)..remove('locale');
+      final texts = textsOf(language)..remove('locale');
+      final script = Script.of(language);
 
       test('has every text, and none that is no longer used', () {
-        expect(english.keys.where((key) => !texts.containsKey(key)), isEmpty);
-        expect(texts.keys.where((key) => !english.containsKey(key)), isEmpty);
-        expect([
-          for (final MapEntry(:key, :value) in texts.entries)
-            if (value.trim() != value || value.isEmpty) key,
-        ], isEmpty);
+        expect(missing(english, texts), isEmpty);
+        expect(notUsed(english, texts), isEmpty);
+        expect(untidy(texts), isEmpty);
       });
 
       test('fills in the same things', () {
-        for (final MapEntry(:key, :value) in texts.entries) {
-          if (english[key] case final original?) {
-            expect(_placeholders(value), _placeholders(original), reason: key);
-          }
-        }
+        expect(otherPlaceholders(english, texts), isEmpty);
       });
 
-      // Hindi and most languages of India count nothing like one thing, so
-      // without a form for it an empty phone would hold "1 month".
       test('has the forms for none, for one and for many', () {
-        for (final MapEntry(:key, :value) in texts.entries) {
-          if (english[key] case final original?) {
-            expect(_plurals(value), [
-              for (final plural in _plurals(original))
-                plural.contains('=0')
-                    ? plural
-                    : plural.replaceFirst(': ', ': =0 '),
-            ], reason: key);
-          }
-        }
+        expect(otherForms(english, texts), isEmpty);
       });
 
-      test('writes 0 to 9', () {
-        final digits = RegExp(r'(?![0-9])\p{Nd}', unicode: true);
-        expect(texts.values.where((text) => text.contains(digits)), isEmpty);
+      test('writes 0 to 9', () => expect(ownDigits(texts), isEmpty));
+
+      test('has only its own letters', () {
+        expect(otherLetters(texts, script), isEmpty);
+      });
+
+      test('has a font with each of its letters', () {
+        expect(notInFonts(texts, script), isEmpty);
       });
     });
   }
 
-  test('Hindi has no English sentence left', () {
-    final names = RegExp(
-      'Spendlight|GitHub|Google|AutoPay|DELETE|UPI|EMI|PIN|CSV|MIT|MB|2F6B5E',
-    );
-    // Read by the search only, which knows both ways to type.
-    const search = {'searchOver', 'searchUnder'};
-    expect([
-      for (final MapEntry(:key, :value) in _textsOf('hi').entries)
-        if (!search.contains(key) &&
-            value
-                .replaceAll(RegExp(r'\{[^{}]*\}|=\d+|\bplural\b|\bother\b'), '')
-                .replaceAll(RegExp(r'\{\w+,'), '')
-                .replaceAll(names, '')
-                .contains(RegExp('[A-Za-z]')))
-          '$key: $value',
-    ], isEmpty);
+  group('the checks', () {
+    const original = {
+      'a': '{a} {n, plural, =1{1 of {b}} other{{n} of {b}}} {c}',
+      'b': '{kind, select, lent{Lent} other{Borrowed}}',
+      'c': 'Open Spendlight',
+    };
+    const good = {
+      'a': '{c} {n, plural, =0{கே {b}} =1{1 {b}} other{{n} {b}}} {a}',
+      'b': '{kind, select, lent{கே} other{க}}',
+      'c': 'Spendlight கே',
+    };
+
+    test('read texts the right way', () {
+      expect(placeholdersOf(original['a']!), {'a', 'n', 'b', 'c'});
+      final choice = choicesOf(original['a']!).single;
+      expect((choice.name, choice.kind), ('n', 'plural'));
+      expect(choice.forms, {'=1', 'other'});
+      expect(wordsOf(good['b']!).trim().split(RegExp(' +')), ['கே', 'க']);
+    });
+
+    test('find nothing in a good text', () {
+      expect(missing(original, good), isEmpty);
+      expect(otherPlaceholders(original, good), isEmpty);
+      expect(otherForms(original, good), isEmpty);
+      expect(ownDigits(good), isEmpty);
+      expect(otherLetters(good, Script.tamil), isEmpty);
+      expect(notInFonts(good, Script.tamil), isEmpty);
+    });
+
+    test('find what is wrong', () {
+      expect(missing(original, {...good}..remove('b')), ['b']);
+      expect(notUsed(original, {...good, 'd': 'க'}), ['d']);
+      expect(untidy({'a': 'க '}), ['a']);
+      expect(otherPlaceholders(original, {'a': '{a} {b} {n}'}), ['a']);
+      expect(
+        otherForms(original, {
+          // Without a form for none, and without "lent".
+          'a': '{c} {n, plural, =1{1 {b}} other{{n} {b}}} {a}',
+          'b': '{kind, select, other{க}}',
+        }),
+        ['a', 'b'],
+      );
+      expect(
+        otherForms(
+          {'a': '{day, select, 1{1st} other{{day}th}}'},
+          {'a': '{day}'},
+        ),
+        isEmpty,
+      );
+      expect(ownDigits({'a': '௧'}), ['a']);
+      // A letter of Malayalam that looks alike, and a word left in English.
+      expect(
+        otherLetters({'a': 'കே', 'b': 'கே open', 'c': 'கே'}, Script.tamil),
+        ['a', 'b'],
+      );
+      expect(notInFonts({'a': 'கேക'}, Script.tamil), {'ക'});
+    });
+  });
+
+  test('each script has a font of its own with its letters', () {
+    const samples = {
+      'hi': 'क़ज़्ज्ञ।',
+      'mr': 'ळऱ्‍हॲऑ',
+      'bn': 'ড়ৎংঃঁ৳।',
+      'pa': 'ੜੰੱਖ਼।',
+      'gu': 'ળૉઁ',
+      'ta': 'ழ்ஜஷஸஹௌ',
+      'te': 'ఱఁౌై',
+      'kn': 'ಳೋೌಂ',
+      'ml': 'ൻൽർൾൺഴ',
+    };
+    expect({...samples.keys, 'en'}, languageNames.keys.toSet());
+    for (final MapEntry(key: language, value: letters) in samples.entries) {
+      final script = Script.of(language);
+      expect(script, isNot(Script.latin));
+      expect(charactersOf(script.fonts), containsAll(letters.runes.toSet()));
+      expect(
+        charactersOf(script.fonts),
+        containsAll(languageNames[language]!.runes.toSet()),
+      );
+    }
+    final built = File('pubspec.yaml').readAsStringSync();
+    for (final font in Script.values.expand((script) => script.fonts)) {
+      expect(built, contains('- family: $font\n'));
+    }
   });
 
   // "किराया" becomes "किराये" before "का" and the like, which no text can do
@@ -135,16 +140,19 @@ void main() {
       r'\{(name|goal|bill|note|category)\} (का|के|की|को|में|से) ',
     );
     expect([
-      for (final MapEntry(:key, :value) in _textsOf('hi').entries)
+      for (final MapEntry(:key, :value) in textsOf('hi').entries)
         if (bent.hasMatch('$value ')) key,
     ], isEmpty);
   });
 
   test('every language has a name and a region for its dates', () {
-    for (final language in spokenLanguages) {
-      expect(languageNames, contains(language));
-      expect(dateRegions.map((r) => r.languageCode), contains(language));
-    }
+    expect(
+      dateRegions.map((region) => region.languageCode).toSet(),
+      languageNames.keys.toSet(),
+    );
+    // None is lost because it has no name here.
+    expect(spokenLanguages, hasLength(Texts.supportedLocales.length));
+    // Also when Bengali is there, which comes first in the alphabet.
     expect(spokenLanguages.first, 'en');
     expect(spokenLanguages, contains('hi'));
   });
@@ -179,8 +187,11 @@ void main() {
       expect(of(null), english);
       expect(of(null, country: 'US'), const Locale('en', 'US'));
       expect(of(null, country: null), english);
-      // From a newer version of the app.
+      // From a newer version of the app, or without its texts.
       expect(of('xx'), english);
+      for (final language in languageNames.keys) {
+        if (!spokenLanguages.contains(language)) expect(of(language), english);
+      }
     });
 
     test('is the chosen one, with the region of the phone', () {

@@ -239,7 +239,9 @@ class _Part extends StatelessWidget {
               children: [
                 Text(
                   amount,
-                  style: styles.rowMoney
+                  // Words in the place of an amount.
+                  style: styles
+                      .sized(styles.rowMoney, 17, line: 21)
                       .stretched(102)
                       .copyWith(color: Palette.of(context).savingInk),
                 ),

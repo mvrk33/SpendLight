@@ -87,6 +87,29 @@ flutter:
     - family: AnekDevanagari
       fonts:
         - asset: assets/fonts/AnekDevanagari.ttf
+    # Those for the other languages. Each is only read when its language is
+    # chosen, see lib/ui/scripts.dart.
+    - family: AnekBangla
+      fonts:
+        - asset: assets/fonts/AnekBangla.ttf
+    - family: AnekGurmukhi
+      fonts:
+        - asset: assets/fonts/AnekGurmukhi.ttf
+    - family: AnekGujarati
+      fonts:
+        - asset: assets/fonts/AnekGujarati.ttf
+    - family: AnekTamil
+      fonts:
+        - asset: assets/fonts/AnekTamil.ttf
+    - family: AnekTelugu
+      fonts:
+        - asset: assets/fonts/AnekTelugu.ttf
+    - family: AnekKannada
+      fonts:
+        - asset: assets/fonts/AnekKannada.ttf
+    - family: AnekMalayalam
+      fonts:
+        - asset: assets/fonts/AnekMalayalam.ttf
 
 
 # Builds SQLite with SQLite3MultipleCiphers, so the database is encrypted.

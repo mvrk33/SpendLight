@@ -5,6 +5,7 @@ import '../../domain/layout_prefs.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/category_look.dart';
 import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
@@ -170,6 +171,13 @@ class _CellState extends State<_Cell> {
       textAlign: widget.isWide ? TextAlign.start : TextAlign.center,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
+      textScaler: scalerForWholeWords(
+        context,
+        widget.name,
+        // As wide as it gets, so that nothing moves when it is chosen.
+        style.copyWith(fontWeight: FontWeight.w700),
+        width: widget.isWide ? double.infinity : widget.width,
+      ),
       style: isChosen
           ? style.copyWith(fontWeight: FontWeight.w700, color: palette.link)
           : style,

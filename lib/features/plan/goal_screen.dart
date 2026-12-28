@@ -455,27 +455,19 @@ class _TryButtons extends StatelessWidget {
     final texts = Texts.of(context);
     // Large words fill the button without the amount, which stands above.
     final isLarge = hasLargeText(context);
-    return Row(
-      children: [
-        Expanded(
-          flex: isLarge ? 158 : 124,
-          child: MainButton(
-            texts.cancel,
-            kind: MainButtonKind.outline,
-            height: 56,
-            onPressed: onCancel,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          flex: isLarge ? 122 : 216,
-          child: MainButton(
-            isLarge ? texts.save : texts.saveAmount(amount),
-            height: 56,
-            onPressed: onSave,
-          ),
-        ),
-      ],
+    return TwoButtons(
+      sharesWhenLarge: (other: 158, main: 122),
+      other: MainButton(
+        texts.cancel,
+        kind: MainButtonKind.outline,
+        height: 56,
+        onPressed: onCancel,
+      ),
+      main: MainButton(
+        isLarge ? texts.save : texts.saveAmount(amount),
+        height: 56,
+        onPressed: onSave,
+      ),
     );
   }
 }

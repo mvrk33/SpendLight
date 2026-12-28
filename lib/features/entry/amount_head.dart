@@ -88,7 +88,7 @@ class AmountHead extends ConsumerStatefulWidget {
   /// The least that the lines below the bar take. They always do, so that
   /// nothing jumps while typing.
   static double wordsHeight(BuildContext context, {required bool isShort}) {
-    final higher = TextStyles.of(context).isTall ? 4.0 : 0.0;
+    final higher = TextStyles.of(context).moreFor(2);
     return MediaQuery.textScalerOf(context).scale(
       isShort
           ? 25

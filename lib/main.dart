@@ -18,14 +18,27 @@ void main() {
   }
   // The packages bring their own. These are built into the app.
   LicenseRegistry.addLicense(() async* {
-    for (final (name, file) in [
-      ('SQLite3 Multiple Ciphers', 'sqlite3mc'),
-      ('Anek Latin', 'anek-latin'),
-      ('Anek Devanagari', 'anek-devanagari'),
+    for (final (names, file) in const [
+      (['SQLite3 Multiple Ciphers'], 'sqlite3mc'),
+      (
+        [
+          'Anek Latin',
+          'Anek Devanagari',
+          'Anek Bangla',
+          'Anek Gurmukhi',
+          'Anek Gujarati',
+          'Anek Tamil',
+          'Anek Telugu',
+          'Anek Kannada',
+          'Anek Malayalam',
+        ],
+        'anek',
+      ),
     ]) {
-      yield LicenseEntryWithLineBreaks([
-        name,
-      ], await rootBundle.loadString('assets/licences/$file.txt'));
+      yield LicenseEntryWithLineBreaks(
+        names,
+        await rootBundle.loadString('assets/licences/$file.txt'),
+      );
     }
   });
   runApp(
