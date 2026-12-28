@@ -46,9 +46,13 @@ class _CategoryLimitSheetState extends ConsumerState<CategoryLimitSheet>
   static MoneyTint _tintOf(CategoryRow category) =>
       categoryTint(bucket: category.bucket, builtIn: category.builtIn);
 
-  Future<void> _save(int? amount) => ref.read(goalStoreProvider).setLimits({
-    _categoryId!: amount,
-  }, period: _period);
+  Future<void> _save(int? amount) async {
+    final store = ref.read(goalStoreProvider);
+    await ref
+        .read(settingsStoreProvider)
+        .setCurrency(ref.read(moneyFormatProvider).currency);
+    await store.setLimits({_categoryId!: amount}, period: _period);
+  }
 
   @override
   Widget build(BuildContext context) {

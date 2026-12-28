@@ -403,6 +403,7 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
                     labelText: texts.name,
                     counterText: '',
                   ),
+                  autovalidateMode: AutovalidateMode.onUserInteractionIfError,
                   validator: (text) =>
                       (text ?? '').trim().isEmpty ? texts.nameMissing : null,
                 ),
@@ -466,10 +467,7 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
             for (final bill in _bills)
               (
                 _ThisBill(bill.seriesId),
-                Text(
-                  texts.goalWithAmount(bill.name, format(bill.planned)),
-                  overflow: TextOverflow.ellipsis,
-                ),
+                Text(texts.goalWithAmount(bill.name, format(bill.planned))),
               ),
             if (_canMakeBill) (const _NewBill(), Text(texts.loanBillNew)),
             (const _NoBill(), Text(texts.loanBillNone)),

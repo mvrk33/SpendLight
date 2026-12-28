@@ -14,6 +14,7 @@ import '../domain/look.dart';
 import '../ui/money_format.dart';
 import '../data/db/app_database.dart';
 import '../data/db/database_home.dart';
+import '../data/db/reloading.dart';
 import '../data/reminders/reminder_scheduler.dart';
 import '../data/security/key_vault.dart';
 import '../data/stores/category_store.dart';
@@ -350,11 +351,26 @@ final monthOffsetProvider = NotifierProvider<MonthOffsetNotifier, int>(
   MonthOffsetNotifier.new,
 );
 
-class MonthOffsetNotifier extends Notifier<int> {
+/// Counts from the month in progress. When a new one begins meanwhile, a page
+/// stays on the month that is being looked at, unless that is the current one.
+mixin _StaysOnMonth on Notifier<int> {
+  void stayOnMonth() => ref.listen(todayProvider, (before, today) {
+    final calendar = ref.read(calendarProvider).value;
+    if (before == null || calendar == null || state == 0) return;
+    final from = calendar.containing(before).label;
+    final to = calendar.containing(today).label;
+    state -= (to.year - from.year) * 12 + to.month - from.month;
+  });
+}
+
+class MonthOffsetNotifier extends Notifier<int> with _StaysOnMonth {
   static const furthestAhead = 12;
 
   @override
-  int build() => 0;
+  int build() {
+    stayOnMonth();
+    return 0;
+  }
 
   void move(int by) {
     if (state + by <= furthestAhead) state += by;
@@ -372,9 +388,12 @@ final insightsOffsetProvider = NotifierProvider<InsightsOffsetNotifier, int>(
   InsightsOffsetNotifier.new,
 );
 
-class InsightsOffsetNotifier extends Notifier<int> {
+class InsightsOffsetNotifier extends Notifier<int> with _StaysOnMonth {
   @override
-  int build() => 0;
+  int build() {
+    stayOnMonth();
+    return 0;
+  }
 
   void show(int offset) => state = offset > 0 ? 0 : offset;
 }
@@ -389,6 +408,18 @@ final shownPeriodProvider = Provider<Period>((ref) {
   );
 });
 
+/// The month with an ID from the address of a page, or without one the month
+/// being looked at.
+final periodOfPageProvider = Provider.autoDispose.family<Period, String?>((
+  ref,
+  id,
+) {
+  if (id == null) return ref.watch(shownPeriodProvider);
+  final calendar =
+      ref.watch(calendarProvider).value ?? MonthCalendar(const StartDay(1));
+  return calendar.withId(id);
+});
+
 final monthDataProvider = StreamProvider.autoDispose.family<MonthData, Period>((
   ref,
   period,
@@ -398,6 +429,27 @@ final monthDataProvider = StreamProvider.autoDispose.family<MonthData, Period>((
   if (calendar == null) return const Stream.empty();
   return ref.watch(ledgerStoreProvider).watchMonth(period, calendar);
 });
+
+/// [count] months that end with [last], oldest first, read together. One by one,
+/// a year takes several times as long. Changed limits do not renew it.
+final monthsDataProvider = StreamProvider.autoDispose
+    .family<List<MonthData>, ({Period last, int count})>((ref, asked) {
+      final calendar = ref.watch(calendarProvider).value;
+      if (calendar == null) return const Stream.empty();
+      final db = ref.watch(databaseProvider);
+      final store = ref.watch(ledgerStoreProvider);
+      return reloading(db, [
+        db.budgetMonths,
+        db.salaryRates,
+        db.fixedItems,
+        db.fixedSeries,
+        db.entries,
+        db.categories,
+        db.balanceChecks,
+        db.goalMoves,
+        db.debtMoves,
+      ], () => store.months(asked.last, asked.count, calendar));
+    });
 
 final shownMonthProvider = Provider.autoDispose<AsyncValue<MonthData>>(
   (ref) => ref.watch(monthDataProvider(ref.watch(shownPeriodProvider))),

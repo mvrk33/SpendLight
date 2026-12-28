@@ -137,6 +137,15 @@ class OccasionStore {
     });
   }
 
+  /// The occasions that are there. An expense of one that was deleted still
+  /// points at it, but is like any other until that is restored.
+  Future<Set<String>> ids() async => {
+    for (final row in await (_db.select(
+      _db.occasions,
+    )..where((o) => o.deletedAt.isNull())).get())
+      row.id,
+  };
+
   Future<List<OccasionView>> all() => _db.transaction(() async {
     final rows = await (_db.select(
       _db.occasions,

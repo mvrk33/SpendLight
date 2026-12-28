@@ -58,6 +58,19 @@ void main() {
   String shown(WidgetTester tester) =>
       tester.widget<BigAmount>(find.byType(BigAmount)).amount.toString();
 
+  testWidgets('a tick that cannot be saved says so', (tester) async {
+    await bill('Rent', 1800000, day: 5);
+    await openBills(tester);
+    await db.customStatement(
+      'CREATE TRIGGER full BEFORE UPDATE ON fixed_items '
+      "BEGIN SELECT RAISE(ABORT, 'full'); END",
+    );
+    await tester.tap(find.byType(CheckCircle));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('could not be saved'), findsOneWidget);
+    expect(shown(tester), '1800000');
+  });
+
   testWidgets('ticking a bill changes what is still to pay', (tester) async {
     await bill('Rent', 1800000, day: 5);
     await bill('Internet', 100000, day: 15);

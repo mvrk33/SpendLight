@@ -47,7 +47,10 @@ import 'plan_sum.dart';
 /// Plans a month in one go: pick what to copy, see what is left, confirm.
 /// Nothing is saved before the button at the bottom.
 class NewMonthScreen extends ConsumerStatefulWidget {
-  const NewMonthScreen({super.key});
+  const NewMonthScreen({this.monthId, super.key});
+
+  /// The month to set up. Without it, the one being shown.
+  final String? monthId;
 
   @override
   ConsumerState<NewMonthScreen> createState() => _NewMonthScreenState();
@@ -55,9 +58,15 @@ class NewMonthScreen extends ConsumerStatefulWidget {
 
 class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
   // The month this was opened for, also if midnight passes meanwhile.
-  late final _period = ref.read(shownPeriodProvider);
+  late final _period = ref.read(periodOfPageProvider(widget.monthId));
+
+  /// For the pages opened from here, which are about the same month.
+  late final _month = 'month=${_period.id}';
   Period? _from;
   var _saving = false;
+
+  /// While the question before saving is open. Nothing is saved yet then.
+  var _isAsking = false;
 
   /// Whether bills are added to a month that has some already. Decided when the
   /// page opens: a bill added from here must not change what the button does.
@@ -108,7 +117,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
 
   /// Locking removes this page. Bills somebody saved on it come back afterwards.
   void _keepTyped() {
-    final typed = ref.read(typedBillsProvider);
+    final typed = ref.read(typedBillsProvider(_period));
     if (typed.isEmpty || _saving) return;
     // Nobody is there any more to be told if it fails.
     _settings.setTypedBills({
@@ -139,7 +148,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
       if (kept.isEmpty) return;
       final calendar = await _settings.calendar();
       if (!mounted) return;
-      final typed = ref.read(typedBillsProvider.notifier);
+      final typed = ref.read(typedBillsProvider(_period).notifier);
       for (final stored in kept) {
         final lastDay = stored['lastDay'] as String?;
         final firstDue = stored['firstDue'] as String?;
@@ -180,8 +189,8 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     required int? leftover,
     required Map<String, int> setAside,
   }) async {
-    if (_saving) return;
-    setState(() => _saving = true);
+    if (_saving || _isAsking) return;
+    _isAsking = true;
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(ledgerStoreProvider);
@@ -203,13 +212,10 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
           GoalMoveKind.setAside,
           carryIn: carryIn,
         );
-        if (!mounted) return;
-        if (!when.go) {
-          setState(() => _saving = false);
-          return;
-        }
+        if (!when.go || !mounted) return;
         setAsideAt = when.at;
       }
+      setState(() => _saving = true);
       final start = await store.startMonth(
         period: data.period,
         copy: [for (final row in copy) (row: row, planned: _amountOf(row))],
@@ -233,6 +239,8 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
       if (!mounted) return;
       setState(() => _saving = false);
       messenger.showSnackBar(SnackBar(content: Text(texts.saveFailed)));
+    } finally {
+      _isAsking = false;
     }
   }
 
@@ -323,7 +331,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     final calendar = ref.watch(calendarProvider).value;
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
-    final typed = ref.watch(typedBillsProvider);
+    final typed = ref.watch(typedBillsProvider(_period));
     final month = shortMonthName(context, _period);
     final title = texts.newMonthTitle(month);
     if (data == null || calendar == null) {
@@ -341,7 +349,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                 title: texts.billsToCopy(0),
                 body: texts.fixedNone,
                 action: FilledButton(
-                  onPressed: () => context.push('/bills/new'),
+                  onPressed: () => context.push('/bills/new?$_month'),
                   child: Text(texts.addBill),
                 ),
               ),
@@ -500,14 +508,14 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
             label: summary.isOver
                 ? texts.shortAfterSetup
                 : texts.leftAfterSetup(month),
-            onAddSalary: () => context.push('/salary'),
+            onAddSalary: () => context.push('/salary?$_month'),
           ),
           if (summary.hasSalary)
             PlanSum(
               summary: summary,
               format: format,
               previousMonth: previous,
-              onSalary: () => context.push('/salary'),
+              onSalary: () => context.push('/salary?$_month'),
             ),
         ],
       ),
@@ -682,7 +690,9 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                     texts.addBill,
                     icon: AppIcon.plus,
                     onPressed: () => context.push(
-                      data.needsSetup ? '/bills/new?later' : '/bills/new',
+                      data.needsSetup
+                          ? '/bills/new?later&$_month'
+                          : '/bills/new?$_month',
                     ),
                   ),
                   if (hasOffers)

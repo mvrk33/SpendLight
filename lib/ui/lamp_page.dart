@@ -510,7 +510,12 @@ class LampBar extends StatelessWidget {
                 ),
               ),
             ),
-          ?action,
+          // Large already, and cut off in some languages if it grew any more.
+          if (action case final action?)
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: action,
+            ),
         ],
       ),
     ),

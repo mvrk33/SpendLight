@@ -206,6 +206,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
                 labelText: texts.name,
                 counterText: '',
               ),
+              autovalidateMode: AutovalidateMode.onUserInteractionIfError,
               validator: (text) =>
                   (text ?? '').trim().isEmpty ? texts.nameMissing : null,
             ),

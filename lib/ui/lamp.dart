@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/calendar.dart';
@@ -64,8 +66,17 @@ class Lamp extends StatelessWidget {
   /// what is left.
   final Widget? unlit;
 
+  /// Of the eye and the wallet, at the end of the first line.
+  static const _eye = 48.0;
+  static const _wallet = 44.0;
+  static const _buttonsEnd = 14.0;
+  static const _side = 22.0;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, box) => _content(context, box.maxWidth));
+
+  Widget _content(BuildContext context, double width) {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
     final number = BigAmount(
@@ -86,10 +97,36 @@ class Lamp extends StatelessWidget {
     };
     final isWide = MediaQuery.widthOf(context) >= 480 && !hasLargeText(context);
     final whole = perDay == null || isWide ? wholeIn(context) : null;
-    final amount = [Text(labelIn(texts), style: labelStyle(context)), number];
+    // The figures reach up to the wallet, which gives way to them. Large words
+    // need its place on a small phone.
+    final hasWallet =
+        (!hasLargeText(context) || MediaQuery.widthOf(context) >= 350) &&
+        _side + number.shownWidthIn(context) + 6 <=
+            width - _buttonsEnd - _wallet;
+    final buttons = _eye + (hasWallet ? _wallet : 0);
+    // It wraps before it comes under them.
+    final forLabel =
+        width - _side - (onHide == null ? _side : _buttonsEnd + buttons);
+    final name = labelIn(texts);
+    final amount = [
+      ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: math.max(forLabel, 0)),
+        child: Text(
+          name,
+          style: labelStyle(context),
+          textScaler: scalerForWholeWords(
+            context,
+            name,
+            labelStyle(context),
+            width: forLabel,
+          ),
+        ),
+      ),
+      number,
+    ];
     final hasBar = inPlace(CrossAxisAlignment.start) == null;
     final page = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 22),
+      padding: const EdgeInsets.symmetric(horizontal: _side),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -111,11 +148,19 @@ class Lamp extends StatelessWidget {
                               children: amount,
                             ),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [?perDay, ?whole],
+                          Flexible(
+                            child: Padding(
+                              // Not under the eye and the wallet either.
+                              padding: EdgeInsetsDirectional.only(
+                                end: onHide == null
+                                    ? 0
+                                    : _buttonsEnd + buttons - _side + 10,
+                                bottom: 8,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [?perDay, ?whole],
+                              ),
                             ),
                           ),
                         ],
@@ -153,7 +198,7 @@ class Lamp extends StatelessWidget {
         page,
         PositionedDirectional(
           top: 0,
-          end: 14,
+          end: _buttonsEnd,
           child: Row(
             children: [
               IconButton(
@@ -166,9 +211,7 @@ class Lamp extends StatelessWidget {
                     ? texts.showAmounts
                     : texts.hideAmounts,
               ),
-              // Large words need its place on a small phone.
-              if (!hasLargeText(context) || MediaQuery.widthOf(context) >= 350)
-                const IconPicture(AppIcon.wallet, size: 44),
+              if (hasWallet) const IconPicture(AppIcon.wallet, size: _wallet),
             ],
           ),
         ),

@@ -66,7 +66,7 @@ class _SetupPromptState extends ConsumerState<SetupPrompt> {
         ),
         const SizedBox(height: 14),
         FilledButton(
-          onPressed: () => context.push('/new-month'),
+          onPressed: () => context.push('/new-month?month=${data.period.id}'),
           child: Text(texts.setUpMonth(shortMonthName(context, data.period))),
         ),
         LinkButton(

@@ -291,6 +291,7 @@ class _Goals extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
+    final today = ref.watch(todayProvider);
     final shares = {for (final s in plan.shares) s.id: s};
     final firstShort = !hasAmount
         ? -1
@@ -328,6 +329,7 @@ class _Goals extends ConsumerWidget {
                   share: shares[view.goal.id],
                   hasAmount: hasAmount,
                   format: format,
+                  today: today,
                   colour:
                       CardColours.several[index % CardColours.several.length],
                   onTap: () => context.push('/goals/item/${view.goal.id}'),
@@ -500,6 +502,12 @@ class _Limits extends StatelessWidget {
     final texts = Texts.of(context);
     final hasLimits =
         data.limits.containsKey('need') || data.limits.containsKey('want');
+    final canAdd = data.categories.values.any(
+      (c) =>
+          c.deletedAt == null &&
+          c.archivedAt == null &&
+          !data.limits.containsKey(c.id),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -533,14 +541,15 @@ class _Limits extends StatelessWidget {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
-          child: LinkButton(
-            texts.budgetCategory,
-            icon: AppIcon.plus,
-            onPressed: () => context.push('/budget/new-category'),
+        if (canAdd)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+            child: LinkButton(
+              texts.budgetCategory,
+              icon: AppIcon.plus,
+              onPressed: () => context.push('/budget/new-category'),
+            ),
           ),
-        ),
       ],
     );
   }

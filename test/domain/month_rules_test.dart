@@ -547,4 +547,29 @@ void main() {
       expect(s.perDay, greaterThanOrEqualTo(0));
     }
   });
+
+  test('a check knows what was settled early for the month after', () {
+    MonthSummary checked(int inHand, List<EarlyMoney> ahead) => MonthSummary.of(
+      MonthInput(
+        period: april,
+        salary: 60000,
+        salaryState: SalaryState.received,
+        ahead: ahead,
+        check: BalanceCheck(inHand: inHand, day: april.lastDay, at: 100),
+      ),
+      today: april.lastDay,
+    );
+    const salary = EarlyMoney(charge: -60000, at: 90);
+    const rent = EarlyMoney(charge: 20000, at: 100);
+    for (final (inHand, ahead) in [
+      (120000, [salary]),
+      (40000, [rent]),
+      (100000, [salary, rent]),
+      // After the check it was not seen.
+      (60000, const [EarlyMoney(charge: 20000, at: 101)]),
+    ]) {
+      final s = checked(inHand, ahead);
+      expect((s.untracked, s.balanceAdjustment, s.left), (0, 0, 60000));
+    }
+  });
 }

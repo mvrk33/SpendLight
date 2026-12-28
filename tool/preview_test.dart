@@ -109,7 +109,7 @@ void main() {
     await stage.shoot('bills');
     await stage.tap('Next');
     await stage.shoot('lock');
-  }, looks: [...Look.usual, Look.smallLarge]);
+  });
 
   scene('lock', (stage) async {
     final home = Household();
@@ -179,7 +179,7 @@ void main() {
     await stage.scroll(180);
     await stage.shoot('scrolled');
     await stage.shootEnd('end');
-  }, looks: Look.all);
+  });
 
   scene('month-lent', (stage) async {
     final home = Household();
@@ -189,7 +189,7 @@ void main() {
     await stage.shoot('month');
     await stage.go('/breakdown');
     await stage.shoot('breakdown');
-  }, looks: Look.all);
+  });
 
   scene('people', (stage) async {
     await stage.open(Household().db);
@@ -241,7 +241,7 @@ void main() {
     await stage.scroll(-4000);
     await stage.tap('Sam');
     await stage.shoot('person-owed');
-  }, looks: Look.all);
+  });
 
   scene('split', (stage) async {
     final home = Household();
@@ -294,7 +294,7 @@ void main() {
     await stage.back();
     await stage.go('/activity');
     await stage.shoot('activity');
-  }, looks: Look.all);
+  });
 
   // Everything that can be on a page at the same time.
   scene('together', (stage) async {
@@ -367,7 +367,7 @@ void main() {
     await stage.shootEnd('emi-end');
     await stage.tap('Delete');
     await stage.shoot('emi-delete');
-  }, looks: Look.all);
+  });
 
   scene('month-usual', (stage) async {
     final home = Household();
@@ -459,7 +459,10 @@ void main() {
     await home.spend(100000, testToday, 'utilities', note: 'Internet');
     await stage.open(home.db);
     await stage.shoot('counted-twice');
-    await reachAndTap(stage.tester, find.byTooltip('My salary has arrived'));
+    await reachAndTap(
+      stage.tester,
+      find.bySemanticsLabel(RegExp('My salary has arrived')),
+    );
     await stage.shoot('undo');
   });
 
@@ -507,7 +510,7 @@ void main() {
     await stage.tester.tap(find.bySemanticsLabel('Choose date'));
     await stage.rest();
     await stage.shoot('day');
-  }, looks: Look.all);
+  });
 
   scene('add-more', (stage) async {
     final home = Household();
@@ -569,7 +572,7 @@ void main() {
     await stage.scroll(420);
     await stage.shoot('scrolled');
     await stage.shootEnd('limits');
-  }, looks: Look.all);
+  });
 
   scene('plan-more', (stage) async {
     await stage.open(Household().db);
@@ -648,7 +651,7 @@ void main() {
     );
     await stage.go('/occasions/item/$holi');
     await stage.shoot('over');
-  }, looks: Look.all);
+  });
 
   scene('occasion-more', (stage) async {
     await stage.open(Household().db);
@@ -699,7 +702,7 @@ void main() {
     await stage.shootEnd('done-end');
     await stage.tap('Plan the next one');
     await stage.shoot('next');
-  }, looks: [...Look.usual, Look.smallLarge]);
+  });
 
   scene('goal', (stage) async {
     final home = Household();
@@ -800,11 +803,21 @@ void main() {
     await stage.shoot('charts', readme: 'insights');
     await stage.shootEnd('end');
     await stage.scroll(-9000);
-    await stage.tapIcon('Show as tables');
-    await stage.shoot('tables');
-    await stage.shootEnd('tables-end');
-    await stage.scroll(-9000);
-    await stage.tapIcon('Show as charts');
+    // On a small phone it is a switch at the end. Large text has only tables.
+    final hasIcon = stage.hasIcon('Show as tables');
+    if (stage.look.textScale == 1) {
+      hasIcon
+          ? await stage.tapIcon('Show as tables')
+          : await stage.tapPart('Show tables');
+      await stage.scroll(-9000);
+      await stage.shoot('tables');
+      await stage.shootEnd('tables-end');
+      await stage.scroll(-9000);
+      hasIcon
+          ? await stage.tapIcon('Show as charts')
+          : await stage.tapPart('Show tables');
+      await stage.scroll(-9000);
+    }
     await stage.tapIcon('Previous month');
     await stage.shoot('march');
     await stage.go('/insights/category/builtin-transport');
@@ -871,7 +884,7 @@ void main() {
     await SettingsStore(home.db).setHideAmounts(true);
     await stage.scroll(-9000);
     await stage.shoot('hidden');
-  }, looks: Look.all);
+  });
 
   scene('activity', (stage) async {
     await stage.open(Household().db);
@@ -1027,7 +1040,7 @@ void main() {
       }
       await stage.back();
     }
-  }, looks: Look.all);
+  });
 
   scene('bills-seldom', (stage) async {
     final home = Household();
@@ -1067,7 +1080,7 @@ void main() {
     await stage.tap('Set up May');
     await stage.shoot('copy');
     await stage.shootEnd('copy-end');
-  }, looks: Look.all);
+  });
 
   scene('new-month', (stage) async {
     final home = Household();
@@ -1113,7 +1126,7 @@ void main() {
     await stage.scroll(480);
     await stage.shoot('middle');
     await stage.shootEnd('end');
-  }, looks: Look.all);
+  });
 
   scene('settings-pages', (stage) async {
     final home = Household();
@@ -1166,7 +1179,7 @@ void main() {
       ..change(isUsed: false);
     await stage.rest();
     await stage.shoot('app-hides');
-  }, looks: Look.all);
+  });
 
   scene('updates', (stage) async {
     final home = Household();
@@ -1326,7 +1339,7 @@ void main() {
     await stage.back();
     await stage.go('/settings/updates');
     await stage.shoot('page-backup-first');
-  }, looks: Look.all);
+  });
 
   scene('categories', (stage) async {
     final home = Household();
@@ -1361,8 +1374,7 @@ void main() {
     await stage.write('01011990');
     await stage.write('other', field: 1);
     await stage.closeKeyboard();
-    await stage.tester.tap(find.text('Save a backup file').hitTestable().last);
-    await stage.rest();
+    await stage.tap('Save a backup file');
     await stage.shoot('backup-wrong');
     for (final field in [0, 1]) {
       await stage.write(_password, field: field);
@@ -1379,7 +1391,7 @@ void main() {
     await stage.tap('Choose a file');
     await stage.shoot('restore-refused');
     stage.files.next = (name: 'spendlight-2027-04-12.slbackup', bytes: backup);
-    await stage.tapPart('Choose');
+    await stage.tap('Choose a file');
     await stage.shoot('restore-password');
     await stage.write('wrong password');
     await stage.start('Open', until: 'does not open this file');
@@ -1393,7 +1405,7 @@ void main() {
     await stage.tester.pump(const Duration(seconds: 1));
     await stage.go('/files/restore');
     stage.files.next = (name: 'spendlight-2027-04-12.slbackup', bytes: backup);
-    await stage.tapPart('Choose');
+    await stage.tap('Choose a file');
     await stage.write(_password);
     await stage.closeKeyboard();
     await stage.start('Open', until: 'In this backup');
@@ -1551,7 +1563,7 @@ void main() {
       await stage.shootEnd('$name-end');
       await stage.back();
     }
-  }, looks: Look.all);
+  });
 
   scene('hindi-more', (stage) async {
     stage.language.chosen = 'hi';
@@ -1608,7 +1620,7 @@ void main() {
       await stage.shootEnd('$name-end');
       await stage.back();
     }
-  }, looks: [Look.dark, Look.large]);
+  });
 
   // The other languages, as far as their texts are there. Hindi stands above
   // for all of them, so these show what differs: letters and long words.
@@ -1630,6 +1642,6 @@ void main() {
       await stage.back();
       await stage.go('/settings/language');
       await stage.shoot('language');
-    }, looks: [Look.dark, Look.large, Look.smallLarge, Look.small]);
+    });
   }
 }

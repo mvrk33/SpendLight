@@ -85,6 +85,7 @@ class _NameSheetState extends ConsumerState<NameSheet> with SavesOnce {
               LengthLimitingTextInputFormatter(PersonField.longest),
             ],
             decoration: InputDecoration(labelText: texts.name),
+            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
             validator: (text) =>
                 (text ?? '').trim().isEmpty ? texts.nameMissing : null,
           ),

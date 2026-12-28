@@ -54,6 +54,7 @@ class Palette extends ThemeExtension<Palette> {
     required this.over,
     this.light = const Color(0xFFFFCB45),
     this._hero,
+    this._coloured,
   });
 
   static const day = Palette(
@@ -327,6 +328,17 @@ class Palette extends ThemeExtension<Palette> {
   /// The colours inside a hero, with light text in both themes.
   Palette get hero => _hero ?? this;
 
+  final Palette? _coloured;
+
+  /// The colours on a card that has a colour of its own, such as the orange one
+  /// of the bills. In true black as well, where the page itself has none. Soft
+  /// text is almost white there: the paler blue of the header would be too faint
+  /// on orange.
+  Palette get coloured => (_coloured ?? header).copyWith(
+    muted: const Color(0xFFF7F8FF),
+    quiet: const Color(0xFFF7F8FF),
+  );
+
   bool get isDark => brightness == Brightness.dark;
 
   /// The colours that never follow a choice cannot be changed here.
@@ -362,6 +374,7 @@ class Palette extends ThemeExtension<Palette> {
     Color? moreBlock,
     Color? over,
     Palette? hero,
+    Palette? coloured,
   }) => Palette(
     brightness: brightness,
     background: background ?? this.background,
@@ -403,6 +416,7 @@ class Palette extends ThemeExtension<Palette> {
     middleBlock: middleBlock,
     light: light,
     hero: hero ?? _hero,
+    coloured: coloured ?? _coloured,
   );
 
   @override

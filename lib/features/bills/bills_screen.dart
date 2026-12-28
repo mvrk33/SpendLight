@@ -65,19 +65,25 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(ledgerStoreProvider);
+    int? paidAt;
     if (isPaid) {
       final when = await whenPaid(context, data, item, ref.read(todayProvider));
       if (!when.go) return;
-      return store.markPaid(item.id, paidAt: when.at);
+      paidAt = when.at;
     }
-    await store.markOpen(item.id);
-    // The amount that was paid goes with it, so offer it back.
-    showUndo(
-      messenger,
-      texts,
-      texts.markedUnpaid(item.name),
-      () => store.markPaid(item.id, actual: item.actual, paidAt: item.paidAt),
-    );
+    try {
+      if (isPaid) return await store.markPaid(item.id, paidAt: paidAt);
+      await store.markOpen(item.id);
+      // The amount that was paid goes with it, so offer it back.
+      showUndo(
+        messenger,
+        texts,
+        texts.markedUnpaid(item.name),
+        () => store.markPaid(item.id, actual: item.actual, paidAt: item.paidAt),
+      );
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(texts.saveFailed)));
+    }
   }
 
   @override
@@ -210,7 +216,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   child: LinkButton(
                     texts.copyFromAnother,
                     hasArrow: true,
-                    onPressed: () => context.push('/new-month'),
+                    onPressed: () =>
+                        context.push('/new-month?month=${data.period.id}'),
                   ),
                 ),
               ),
@@ -537,7 +544,8 @@ class _NoBills extends StatelessWidget {
               // A bill can be added on that page. Added from here, it would stop
               // the app from asking for the others.
               action: FilledButton(
-                onPressed: () => context.push('/new-month'),
+                onPressed: () =>
+                    context.push('/new-month?month=${data.period.id}'),
                 child: Text(
                   texts.setUpMonth(shortMonthName(context, data.period)),
                 ),
@@ -554,7 +562,8 @@ class _NoBills extends StatelessWidget {
                   if (data.copySources.isNotEmpty)
                     LinkButton(
                       texts.copyFromAnother,
-                      onPressed: () => context.push('/new-month'),
+                      onPressed: () =>
+                          context.push('/new-month?month=${data.period.id}'),
                     ),
                 ],
               ),

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/domain/calendar.dart';
 
@@ -205,6 +207,52 @@ void main() {
           );
           last = period.secondLabel ?? period.label;
         }
+      }
+    }
+  });
+
+  test('no day, name or due date is lost, however often the start changes', () {
+    final random = Random(3);
+    final stored = [1, 15, 16, 25, 28, 31];
+    for (var run = 0; run < 150; run++) {
+      StartDay any() =>
+          StartDay.fromStored(stored[random.nextInt(stored.length)]);
+      var calendar = MonthCalendar(any());
+      var day = Day(2023, 1 + random.nextInt(12), 1 + random.nextInt(28));
+      for (var i = random.nextInt(4); i > 0; i--) {
+        final changed = calendar.changedTo(any(), day);
+        // Any other is refused, because it would split a month.
+        if (changed.containing(day).start == calendar.containing(day).start) {
+          calendar = changed;
+        }
+        day = day.addDays(1 + random.nextInt(120));
+      }
+      final reason = '${calendar.toStored()}';
+      final due = {
+        for (final day in [1, 15, 28, 29, 30, 31]) day: <int>[],
+      };
+      int? name;
+      for (
+        var period = calendar.containing(Day(2022, 11, 10));
+        period.start < Day(2028, 4, 1);
+        period = calendar.after(period)
+      ) {
+        expect(calendar.containing(period.lastDay), period, reason: reason);
+        expect(calendar.withId(period.id), period, reason: reason);
+        final label = period.label.year * 12 + period.label.month;
+        if (name != null) expect(label, name + 1, reason: reason);
+        name = period.secondLabel == null ? label : label + 1;
+        for (final MapEntry(:key, :value) in due.entries) {
+          for (final date in calendar.dueDatesIn(period, key)) {
+            expect(period.contains(date), isTrue, reason: reason);
+            value.add(date.year * 12 + date.month);
+          }
+        }
+      }
+      for (final MapEntry(:key, value: months) in due.entries) {
+        expect(months, [
+          for (var i = 0; i < months.length; i++) months.first + i,
+        ], reason: '$reason, due on $key');
       }
     }
   });

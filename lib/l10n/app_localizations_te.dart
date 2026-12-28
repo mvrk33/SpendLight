@@ -557,7 +557,7 @@ class TextsTe extends Texts {
 
   @override
   String deletePaidChecked(String amount) {
-    return 'మీరు $amount బ్యాలెన్స్ చెక్ తర్వాత చెల్లించారు, కాబట్టి వాటిని ఖర్చులో ఉంచడం కుదరదు. చెల్లింపును కూడా తీసేయాలా?';
+    return 'బ్యాలెన్స్ చెక్ లెక్కలో $amount చెల్లింపు కూడా ఉంది, కాబట్టి దాన్ని ఖర్చులో ఉంచడం కుదరదు. చెల్లింపును కూడా తీసేయాలా?';
   }
 
   @override
@@ -2062,6 +2062,11 @@ class TextsTe extends Texts {
   @override
   String importBadAmount(int line) {
     return 'లైన్ $line: అమౌంట్ చదవలేకపోయాం';
+  }
+
+  @override
+  String importNoAmount(int line) {
+    return 'లైన్ $line: ఈ కాలమ్‌లో అమౌంట్ లేదు';
   }
 
   @override
@@ -3736,6 +3741,10 @@ class TextsTe extends Texts {
   @override
   String get remindersCountNote =>
       'Spendlight లాక్ అయి ఉన్నప్పుడు కూడా దీన్ని చూపించడానికి, మీ ఫోన్ బిల్లుల సంఖ్యను, వాటి తేదీలను ఎన్‌క్రిప్ట్ అయిన డేటా బయట ఉంచుతుంది.';
+
+  @override
+  String get remindersAppHides =>
+      '“మరిన్ని”లో “అమౌంట్‌లు దాచండి” ఆన్‌లో ఉంది, కాబట్టి రిమైండర్‌లలో పేర్లు మాత్రమే కనిపిస్తాయి.';
 
   @override
   String get remindersNamesNote =>

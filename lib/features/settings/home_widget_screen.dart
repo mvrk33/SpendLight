@@ -13,6 +13,7 @@ import '../../ui/fact_row.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
 import '../../ui/lamp_colours.dart';
+import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
 import '../../ui/money_text.dart';
 import '../../ui/palette.dart';
@@ -159,6 +160,8 @@ class _Picture extends StatelessWidget {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
     final quiet = styles.rowDetail.copyWith(color: palette.muted);
+    final title = styles.section.copyWith(color: palette.ink);
+    final name = isLater ? texts.homeWidgetLater : texts.appName;
     final note = this.note;
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 14, 12, 14),
@@ -175,11 +178,13 @@ class _Picture extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (note == null) ...[
-                  Text(
-                    isLater ? texts.homeWidgetLater : texts.appName,
-                    style: styles.section.copyWith(color: palette.ink),
-                  ),
-                  if (!isLater) Text(texts.homeWidgetHidden, style: quiet),
+                  WholeWords(name, title, child: Text(name, style: title)),
+                  if (!isLater)
+                    WholeWords(
+                      texts.homeWidgetHidden,
+                      quiet,
+                      child: Text(texts.homeWidgetHidden, style: quiet),
+                    ),
                 ] else ...[
                   Text(note.label, style: quiet),
                   // Smaller rather than cut off, as on the phone.

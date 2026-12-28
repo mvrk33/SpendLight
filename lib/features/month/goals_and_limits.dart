@@ -87,7 +87,7 @@ class LimitsSection extends StatelessWidget {
           ? GroupedList(
               children: [
                 ListRow(
-                  leading: const IconTile(AppIcon.gauge),
+                  leading: const IconTile(AppIcon.flag),
                   title: texts.budgetSet,
                   details: texts.limitsNone,
                   trailing: const RowArrow(),

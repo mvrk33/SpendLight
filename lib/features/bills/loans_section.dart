@@ -74,6 +74,7 @@ class LoansSection extends ConsumerWidget {
       final day = Day.of(DateTime.fromMillisecondsSinceEpoch(at));
       return texts.loanPaidOffOn(monthOfYear(context, day.year, day.month));
     }
+    if (view.isLittleLeft) return texts.loanFinishTitle(view.loan.name);
     final plan = view.schedule(today);
     return switch ((plan.end, plan.last)) {
       (LoanEnd.never, _) => texts.loanNeverEnds,

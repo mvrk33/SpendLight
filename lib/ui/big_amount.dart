@@ -30,6 +30,8 @@ class BigAmount extends StatelessWidget {
   }) : amount = null,
        isShort = false;
 
+  static const _largest = 1.3;
+
   final int? amount;
   final String? typed;
   final MoneyFormat format;
@@ -63,7 +65,8 @@ class BigAmount extends StatelessWidget {
     final text = Text.rich(
       span,
       semanticsLabel: spoken,
-      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+      textScaler: MediaQuery.textScalerOf(context)
+          .clamp(maxScaleFactor: _largest),
       maxLines: 1,
       softWrap: false,
     );
@@ -85,6 +88,14 @@ class BigAmount extends StatelessWidget {
     painter.dispose();
     return width;
   }
+
+  /// The same as it stands there, before it shrinks.
+  double shownWidthIn(BuildContext context) =>
+      widthIn(context) *
+      MediaQuery.textScalerOf(context)
+          .clamp(maxScaleFactor: _largest)
+          .scale(10) /
+      10;
 
   TextSpan _amountSpan(TextStyle style) {
     final unit = format.wholeUnit;

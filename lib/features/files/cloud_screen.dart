@@ -12,6 +12,7 @@ import '../../state/files.dart';
 import '../../state/providers.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
+import '../../ui/chip_label.dart';
 import '../../ui/dates.dart';
 import '../../ui/fact_row.dart';
 import '../../ui/google_button.dart';
@@ -45,7 +46,12 @@ String cloudProblemText(Texts texts, CloudProblem problem) => switch (problem) {
 /// Turns the cloud backup on, shows how it is doing, and gets data back from it.
 /// During the first setup it is only a way to get data back.
 class CloudScreen extends ConsumerStatefulWidget {
-  const CloudScreen({super.key});
+  const CloudScreen({this.signsInAtOnce = false, super.key});
+
+  /// Whether it was opened by a button that says so already. The page then only
+  /// explains it behind the question of Google, and stays when that is
+  /// cancelled.
+  final bool signsInAtOnce;
 
   @override
   ConsumerState<CloudScreen> createState() => _CloudScreenState();
@@ -94,7 +100,12 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
     } on Object {
       return;
     }
-    if (!mounted || view.state == null) return;
+    if (!mounted) return;
+    if (view.state == null) {
+      // Once for this page, which lives as long as it is open.
+      if (widget.signsInAtOnce) await _signIn();
+      return;
+    }
     await _run(() => view.hasKey ? _loadCopies() : _askGoogle());
   }
 
@@ -585,7 +596,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                     (CloudEvery.never, texts.cloudEveryNever),
                   ])
                     ChoiceChip(
-                      label: Text(name),
+                      label: ChipLabel(name),
                       selected: state.every == every,
                       // It would push the others aside.
                       showCheckmark: false,

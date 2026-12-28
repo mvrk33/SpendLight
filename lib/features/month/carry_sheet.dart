@@ -39,7 +39,9 @@ String carrySentence(
 
 /// Decides what happens to the money the month before had left, or was short.
 class CarrySheet extends ConsumerStatefulWidget {
-  const CarrySheet({super.key});
+  const CarrySheet({required this.data, super.key});
+
+  final MonthData data;
 
   @override
   ConsumerState<CarrySheet> createState() => _CarrySheetState();
@@ -47,8 +49,18 @@ class CarrySheet extends ConsumerStatefulWidget {
 
 class _CarrySheetState extends ConsumerState<CarrySheet> with SavesOnce {
   // As it was when this was opened, so it does not change while closing.
-  late final _data = ref.read(shownMonthProvider).value;
-  late final _left = _data?.undecidedCarry(ref.read(todayProvider));
+  late final _left = widget.data.undecidedCarry(ref.read(todayProvider));
+
+  @override
+  void initState() {
+    super.initState();
+    // Decided meanwhile, for example when the sheet comes back after a lock.
+    if (_left == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) closeSheet(context);
+      });
+    }
+  }
 
   Future<void> _decide(
     MonthData data,
@@ -82,9 +94,9 @@ class _CarrySheetState extends ConsumerState<CarrySheet> with SavesOnce {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final data = _data;
+    final data = widget.data;
     final left = _left;
-    if (data == null || left == null) return const SizedBox(height: 120);
+    if (left == null) return const SizedBox(height: 120);
     final month = shortMonthName(context, data.period);
     final all = ref.watch(goalsProvider(data.period)).value ?? const [];
     final types = {for (final view in all) view.goal.id: view.goal.type};

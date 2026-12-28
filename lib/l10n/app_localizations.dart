@@ -929,7 +929,7 @@ abstract class Texts {
   /// No description provided for @deletePaidChecked.
   ///
   /// In en, this message translates to:
-  /// **'You paid the {amount} after a balance check, so it cannot be kept as spending. Remove the payment too?'**
+  /// **'A balance check counts on this payment of {amount}, so it cannot be kept as spending. Remove the payment too?'**
   String deletePaidChecked(String amount);
 
   /// No description provided for @deletePaidLoan.
@@ -3319,6 +3319,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Line {line}: no readable amount'**
   String importBadAmount(int line);
+
+  /// No description provided for @importNoAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}: no amount in this column'**
+  String importNoAmount(int line);
 
   /// No description provided for @importMoreRejected.
   ///
@@ -5821,6 +5827,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'To show this while Spendlight is locked, your phone keeps the number of bills and their dates outside the encrypted data.'**
   String get remindersCountNote;
+
+  /// No description provided for @remindersAppHides.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Hide amounts\" is on under More, so reminders show only the names.'**
+  String get remindersAppHides;
 
   /// No description provided for @remindersNamesNote.
   ///

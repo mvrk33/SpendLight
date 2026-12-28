@@ -178,6 +178,7 @@ class _CellState extends State<_Cell> {
         // As wide as it gets, so that nothing moves when it is chosen.
         style.copyWith(fontWeight: FontWeight.w700),
         width: widget.isWide ? double.infinity : widget.width,
+        isOneLine: true,
       ),
       style: isChosen
           ? style.copyWith(fontWeight: FontWeight.w700, color: palette.link)

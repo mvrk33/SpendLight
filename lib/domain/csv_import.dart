@@ -14,6 +14,9 @@ enum SpentSign {
   all,
   negative,
   positive,
+
+  /// Another column says so, with words such as `DR` and `CR`.
+  column,
 }
 
 final class ImportColumns {
@@ -24,13 +27,17 @@ final class ImportColumns {
     required this.spent,
     this.note,
     this.category,
+    this.direction,
     this.decimal = '.',
-  });
+  }) : assert(spent != SpentSign.column || direction != null);
 
   final int date;
   final int amount;
   final int? note;
   final int? category;
+
+  /// Holds what [readDirection] reads, for [SpentSign.column].
+  final int? direction;
   final DateOrder order;
   final SpentSign spent;
 
@@ -66,7 +73,13 @@ String entryKey(
   required String note,
 }) => '$day|$amount|$isIncome|${note.trim().toLowerCase()}';
 
-enum RejectReason { date, amount }
+enum RejectReason {
+  date,
+  amount,
+
+  /// Empty or zero, as beside a deposit in a column for withdrawals.
+  noAmount,
+}
 
 final class ImportPlan {
   const ImportPlan({
@@ -98,8 +111,25 @@ final class ImportPlan {
         rejected.add((line: row.line, reason: RejectReason.date));
         continue;
       }
-      final amount = _amount(cell(row, columns.amount), columns, exponent);
-      if (amount == null || amount == 0) {
+      final text = cell(row, columns.amount);
+      final amount = _amount(text, columns, exponent);
+      if (text.isEmpty || amount == 0) {
+        rejected.add((line: row.line, reason: RejectReason.noAmount));
+        continue;
+      }
+      final isIncome = amount == null
+          ? null
+          : switch (columns.spent) {
+              SpentSign.all => false,
+              SpentSign.negative => amount > 0,
+              SpentSign.positive => amount < 0,
+              SpentSign.column => _isIncome(
+                cell(row, columns.direction),
+                text,
+                amount,
+              ),
+            };
+      if (amount == null || isIncome == null) {
         rejected.add((line: row.line, reason: RejectReason.amount));
         continue;
       }
@@ -107,12 +137,13 @@ final class ImportPlan {
       final entry = ImportEntry(
         day: day,
         amount: amount.abs(),
-        isIncome: switch (columns.spent) {
-          SpentSign.all => false,
-          SpentSign.negative => amount > 0,
-          SpentSign.positive => amount < 0,
-        },
-        note: note.length > 200 ? note.substring(0, 200) : note,
+        isIncome: isIncome,
+        // Never through the middle of an emoji.
+        note: note.length > 200
+            ? note
+                  .substring(0, 200)
+                  .replaceFirst(RegExp(r'[\uD800-\uDBFF]$'), '')
+            : note,
         category: cell(row, columns.category),
       );
       // Two coffees on one day are two entries. Only as many are taken for
@@ -137,9 +168,50 @@ final class ImportPlan {
   final List<({int line, RejectReason reason})> rejected;
 }
 
+final _direction = RegExp(
+  r'^(?:(cr|credit(?:ed)?)|dr|debit(?:ed)?)\.?$',
+  caseSensitive: false,
+);
+
+/// Whether a cell such as `CR` or `Debit` means money that came in. Null for
+/// anything else.
+bool? readDirection(String text) =>
+    switch (_direction.firstMatch(text.trim())) {
+      final match? => match[1] != null,
+      null => null,
+    };
+
+/// Whether every filled cell of a column is one [readDirection] reads.
+bool isDirectionColumn(Iterable<String> cells) =>
+    cells.isNotEmpty && cells.every((cell) => readDirection(cell) != null);
+
+final _bankMark = RegExp(
+  r'^(cr|dr|credit|debit)(?![a-z])|(?<![a-z])(cr|dr|credit|debit)\.?$',
+  caseSensitive: false,
+);
+
+/// The `Cr` or `Dr` beside an amount, read like [readDirection].
+bool? _markOf(String text) {
+  text = plainDigits(text).trim();
+  final match = _bankMark.firstMatch(text);
+  return match == null || !text.contains(RegExp(r'\d'))
+      ? null
+      : readDirection(match[1] ?? match[2]!);
+}
+
 /// Whether a statement marks money in and out with `Cr` and `Dr`.
-bool hasBankMark(String text) =>
-    RegExp(r'\d\s*(cr|dr)\.?$', caseSensitive: false).hasMatch(text.trim());
+bool hasBankMark(String text) => _markOf(text) != null;
+
+/// What the column for it says. Null when it says nothing, or something else
+/// than the amount itself.
+bool? _isIncome(String direction, String text, int amount) {
+  final isCredit = readDirection(direction);
+  final mark = _markOf(text);
+  final isUnclear = mark == null
+      ? (isCredit ?? false) && amount < 0
+      : mark != isCredit;
+  return isUnclear ? null : isCredit;
+}
 
 /// Without currency signs, codes, `Rs.` and the Indian `/-`.
 String _bare(String text) => text
@@ -160,8 +232,9 @@ bool isNegativeAmount(String text) =>
 
 final _wordBetweenDigits = RegExp('\\d[^\\d]*[A-Za-z\u0900-\u0963][^\\d]*\\d');
 
-/// Negative for `-5`, `5-`, `(5)` and `5 Cr`. Null when it is not clearly an
-/// amount: a date or an account number must never pass for money.
+/// Negative for `-5`, `5-`, `(5)` and `5 Cr`, but not for `-5 Dr`, which is
+/// spent as well. Null when it is not clearly an amount: a date or an account
+/// number must never pass for money.
 int? _amount(String text, ImportColumns columns, int exponent) {
   text = plainDigits(text);
   // Letters between digits, as in `12 Apr 2027`.
@@ -171,10 +244,11 @@ int? _amount(String text, ImportColumns columns, int exponent) {
     r"^([-\u2212(]?)\s*(\d{1,3}(?:[ '\u00A0\u202F]\d{3})+(?:[.,]\d+)?|[\d.,]+)\s*([-)]?)$",
   ).firstMatch(clean);
   if (shape == null) return null;
-  final isNegative =
-      shape.group(1)!.isNotEmpty ||
-      shape.group(3)!.isNotEmpty ||
-      RegExp(r'cr\.?$', caseSensitive: false).hasMatch(text.trim());
+  final hasMinus = shape.group(1)!.isNotEmpty || shape.group(3)!.isNotEmpty;
+  final isCredit = _markOf(text);
+  // Taken back or paid in? Only the bank knows.
+  if (hasMinus && (isCredit ?? false)) return null;
+  final isNegative = isCredit ?? hasMinus;
   clean = shape.group(2)!.replaceAll(RegExp(r"[^\d.,]"), '');
 
   // More decimals than the currency has are fine when they are zeros. Exactly
@@ -298,6 +372,77 @@ DateOrder? guessDateOrder(Iterable<String> dates) {
     }
   }
   return best;
+}
+
+/// Reads a file whose columns are not known. Lines above the names of the
+/// columns, such as the name of the account, are left out.
+List<CsvRow> readTable(String text) {
+  final rows = readCsv(text);
+  if (_dataRow(rows) == null) {
+    // A line above the table can have other separators in it.
+    for (final separator in separators) {
+      final others = readCsv(text, separator: separator);
+      if (_dataRow(others) != null) return _withoutStart(others);
+    }
+  }
+  return _withoutStart(rows);
+}
+
+/// The first row with a date and an amount, near the start.
+int? _dataRow(List<CsvRow> rows) {
+  final index = rows
+      .take(100)
+      .toList()
+      .indexWhere((row) => row.cells.any(_isDate) && row.cells.any(_isAmount));
+  return index < 0 ? null : index;
+}
+
+/// Nothing is left out unless the names of the columns are found, nor when it
+/// could be a payment.
+List<CsvRow> _withoutStart(List<CsvRow> rows) {
+  int filled(CsvRow row) => row.cells.where((c) => c.trim().isNotEmpty).length;
+  final data = _dataRow(rows) ?? 0;
+  final names = rows
+      .take(data)
+      .toList()
+      .indexWhere(
+        (row) =>
+            filled(row) >= filled(rows[data]) &&
+            !row.cells.any((c) => _isDate(c) || _isAmount(c)),
+      );
+  final mayBePayment = rows
+      .take(names < 0 ? 0 : names)
+      .any(
+        (row) => filled(row) >= filled(rows[data]) && row.cells.any(_isAmount),
+      );
+  return names < 0 || mayBePayment ? rows : rows.sublist(names);
+}
+
+bool _isDate(String text) => guessDateOrder([text]) != null;
+
+bool _isAmount(String text) =>
+    !_isDate(text) &&
+    !_wordBetweenDigits.hasMatch(plainDigits(text)) &&
+    RegExp(r"^[-\u2212(]?\s*\d[\d.,'\s]*[-)]?$")
+        .hasMatch(_bare(plainDigits(text)));
+
+/// Reads UTF-16, which Excel calls Unicode text. Null for a file without its
+/// mark.
+String? decodeUtf16(List<int> bytes) {
+  if (bytes.length < 2) return null;
+  final int high;
+  switch ((bytes[0], bytes[1])) {
+    case (0xFF, 0xFE):
+      high = 1;
+    case (0xFE, 0xFF):
+      high = 0;
+    default:
+      return null;
+  }
+  return String.fromCharCodes([
+    for (var i = 2; i + 1 < bytes.length; i += 2)
+      bytes[i + high] << 8 | bytes[i + 1 - high],
+  ]);
 }
 
 /// Reads text from old Windows programs. The bytes between 0x80 and 0x9F are

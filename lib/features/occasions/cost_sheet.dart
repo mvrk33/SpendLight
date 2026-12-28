@@ -145,6 +145,7 @@ class _CostSheetState extends ConsumerState<CostSheet> with SavesOnce {
             enableIMEPersonalizedLearning: false,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(labelText: texts.name, counterText: ''),
+            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
             validator: (text) =>
                 (text ?? '').trim().isEmpty ? texts.nameMissing : null,
           ),

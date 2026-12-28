@@ -19,10 +19,15 @@ class SafetyCopies {
   static const _prefix = 'before_restore_';
   static const _keptFor = Duration(days: 30);
 
+  /// Far longer than writing one takes.
+  static const _unfinishedFor = Duration(days: 1);
+
   final Directory _directory;
   final KeyVault _vault;
 
   File _file(String id) => File(p.join(_directory.path, '$_prefix$id.bin'));
+
+  File _unfinished(String id) => File('${_file(id).path}.tmp');
 
   String _keyName(String id) => 'safety_$id';
 
@@ -37,23 +42,37 @@ class SafetyCopies {
     final sealed = await SealedBox.sealWithKey(await snapshot.packed(), key);
     // The key first: a file without its key would be useless.
     await _vault.create(_keyName(id), key);
-    final temporary = File('${_file(id).path}.tmp');
-    await temporary.writeAsBytes(sealed, flush: true);
-    await temporary.rename(_file(id).path);
+    try {
+      final temporary = _unfinished(id);
+      await temporary.writeAsBytes(sealed, flush: true);
+      await temporary.rename(_file(id).path);
+    } on Object {
+      try {
+        await delete(id);
+      } on Object catch (_) {
+        // [list] tries again.
+      }
+      rethrow;
+    }
     return id;
   }
 
-  /// Latest first. Copies older than a month are deleted.
+  /// Latest first. Copies older than a month are deleted, and what is left of
+  /// one that was never finished.
   Future<List<({String id, DateTime madeAt})>> list() async {
     if (!await _directory.exists()) return const [];
     final found = <({String id, DateTime madeAt})>[];
     await for (final file in _directory.list()) {
       final name = p.basename(file.path);
-      if (file is! File ||
-          !name.startsWith(_prefix) ||
-          !name.endsWith('.bin')) {
+      if (file is! File || !name.startsWith(_prefix)) continue;
+      if (name.endsWith('.bin.tmp')) {
+        final age = DateTime.now().difference(await file.lastModified());
+        if (age > _unfinishedFor) {
+          await delete(name.substring(_prefix.length, name.length - 8));
+        }
         continue;
       }
+      if (!name.endsWith('.bin')) continue;
       final id = name.substring(_prefix.length, name.length - 4);
       final madeAt = await file.lastModified();
       if (DateTime.now().difference(madeAt) > _keptFor) {
@@ -74,7 +93,9 @@ class SafetyCopies {
   }
 
   Future<void> delete(String id) async {
-    if (await _file(id).exists()) await _file(id).delete();
+    for (final file in [_file(id), _unfinished(id)]) {
+      if (await file.exists()) await file.delete();
+    }
     await _vault.delete(_keyName(id));
   }
 }

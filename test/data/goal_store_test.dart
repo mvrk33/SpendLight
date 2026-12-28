@@ -405,6 +405,40 @@ void main() {
     expect((await summary(may)).extraIncome, 5000);
   });
 
+  test('a goal that was deleted comes back with its money', () async {
+    final empty = await goals.add(
+      name: 'Bike',
+      type: GoalType.want,
+      target: 9000,
+    );
+    Future<int?> balance() async => (await goals.one(empty, april))?.balance;
+
+    final income = await ledger.addEntry(
+      kind: EntryKind.income,
+      amount: 5000,
+      day: today,
+      calendar: calendar,
+      toGoal: empty,
+    );
+    final ids = await ledger.deleteEntry(income);
+    expect(await goals.deleteIfUnused(empty), isTrue);
+    await ledger.restoreEntries(ids);
+    expect(await balance(), 5000);
+
+    await ledger.deleteEntry(income);
+    final move = await goals.addMove(
+      empty,
+      kind: GoalMoveKind.setAside,
+      amount: 700,
+      period: april,
+      day: today,
+    );
+    await goals.removeMoves([move]);
+    expect(await goals.deleteIfUnused(empty), isTrue);
+    await goals.restoreMoves([move]);
+    expect(await balance(), 700);
+  });
+
   test('a set-aside taken back by hand stays away', () async {
     final id = await ledger.addEntry(
       kind: EntryKind.income,

@@ -192,25 +192,30 @@ class CloudNotifier extends AsyncNotifier<CloudView> {
   });
 
   /// Backups go on after [copy], one of [seen], was restored.
-  Future<void> restored(CloudCopy copy, List<CloudCopy> seen) =>
-      _alone((backup) async {
-        final here = await ref.read(backupStoreProvider).read();
-        await backup.goOnFrom(
-          copy,
-          seen: seen,
-          print: await here.fingerprint(),
-          count: here.size,
-          canUndo: !(ref.read(needsSetupProvider).value ?? false),
-        );
-      });
+  Future<void> restored(CloudCopy copy, List<CloudCopy> seen) {
+    final canUndo = !(ref.read(needsSetupProvider).value ?? false);
+    final reading = _readNow();
+    return _alone((backup) async {
+      final here = await reading;
+      await backup.goOnFrom(
+        copy,
+        seen: seen,
+        print: await here.fingerprint(),
+        count: here.size,
+        canUndo: canUndo,
+      );
+    });
+  }
+
+  /// Read at once, because the app can lock while its turn has not come. When it
+  /// fails, whoever waits for it is told.
+  Future<Snapshot> _readNow() => ref.read(backupStoreProvider).read()..ignore();
 
   /// A restore was undone, whether it came from here or from a file.
   Future<void> undone() async {
     if (ref.read(cloudBackupProvider) == null) return;
-    await _alone((backup) async {
-      final here = await ref.read(backupStoreProvider).read();
-      await backup.goBack(count: here.size);
-    });
+    final reading = _readNow();
+    await _alone((backup) async => backup.goBack(count: (await reading).size));
   }
 
   /// Backs up now. What went wrong is in [CloudView.problem], and a question to

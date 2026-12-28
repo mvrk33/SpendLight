@@ -152,10 +152,8 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
                 for (final g in choices)
                   (
                     g.goal.id,
-                    Text(
-                      texts.goalWithAmount(g.goal.name, format(g.balance)),
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    // On two lines rather than without its amount.
+                    Text(texts.goalWithAmount(g.goal.name, format(g.balance))),
                   ),
               ],
               onChanged: (id) => setState(() => _goalId = id),

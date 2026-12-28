@@ -104,6 +104,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Enter a name'), findsOneWidget);
     await write(tester, 'Name', 'Bike loan');
+    expect(find.text('Enter a name'), findsNothing);
     await write(tester, 'EMI', '7000');
     await write(tester, 'Interest rate a year', '12');
     await write(tester, 'Still owed', '300000');
@@ -429,6 +430,49 @@ void main() {
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(await end(), null);
+  });
+
+  testWidgets('what rounding leaves after the last EMI brings no other', (
+    tester,
+  ) async {
+    final item = await ledger.addFixed(
+      period: april,
+      calendar: calendar,
+      name: 'Car loan',
+      planned: 700000,
+      categoryId: 'builtin-loans',
+      dueDay: 10,
+    );
+    final id = await loans.add(
+      name: 'Car loan',
+      figure: 710000,
+      asOf: Day(2027, 4, 1),
+      rate: 0,
+      payment: 700000,
+      seriesId: (await ledger.fixedItem(item))!.seriesId,
+    );
+    await open(tester, '/loans/item/$id');
+    expect(find.text('Ends about April 2027'), findsOneWidget);
+    expect(find.text('Is Car loan paid off?'), findsNothing);
+
+    await ledger.markPaid(item);
+    await tester.pumpAndSettle();
+    // The rest stays in sight, and could still be paid.
+    expect(shown(tester), 10000);
+    expect(find.text('Is Car loan paid off?'), findsOneWidget);
+    expect(find.text('Paid extra'), findsOneWidget);
+    expect(find.textContaining('more EMI'), findsNothing);
+    expect(find.textContaining('May 2027'), findsNothing);
+    expect((await loans.all()).single.isClosed, isFalse);
+
+    await reachAndTap(tester, find.text('It is paid off'));
+    await tester.tap(find.text('It is paid off').last);
+    await tester.pumpAndSettle();
+    expect((await loans.all()).single.isClosed, isTrue);
+    expect(
+      (await ledger.seriesOf((await ledger.fixedItem(item))!)).lastDay,
+      april.lastDay,
+    );
   });
 
   testWidgets('takes over the balance of the bank', (tester) async {

@@ -33,9 +33,14 @@ class CheckPin extends ConsumerStatefulWidget {
 }
 
 class _CheckPinState extends ConsumerState<CheckPin> {
+  late final AppLifecycleListener _lifecycle;
   Timer? _ticker;
   Timer? _darkness;
-  DateTime? _waitUntil;
+
+  /// The pause, and how much of it is over. Not by the time of day, which can be
+  /// set back.
+  Duration? _wait;
+  final _waited = Stopwatch();
   String? _message;
 
   /// The whole pause, said once instead of every second.
@@ -44,11 +49,14 @@ class _CheckPinState extends ConsumerState<CheckPin> {
   @override
   void initState() {
     super.initState();
+    // The phone may have slept, and the watch with it.
+    _lifecycle = AppLifecycleListener(onResume: _loadWait);
     _loadWait();
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _ticker?.cancel();
     _darkness?.cancel();
     super.dispose();
@@ -57,7 +65,8 @@ class _CheckPinState extends ConsumerState<CheckPin> {
   /// A pause goes on after closing and opening the app.
   Future<void> _loadWait() async {
     try {
-      _startWait(await ref.read(appLockProvider).currentWait());
+      final wait = await ref.read(appLockProvider).currentWait();
+      wait > Duration.zero ? _startWait(wait) : _endWait();
     } on Object {
       // Reported when a PIN is entered.
     }
@@ -69,20 +78,25 @@ class _CheckPinState extends ConsumerState<CheckPin> {
     _darkness?.cancel();
     widget.onLight(LampSign.off);
     setState(() {
-      _waitUntil = DateTime.now().add(wait);
+      _wait = wait;
+      _waited
+        ..reset()
+        ..start();
       _spokenWait = _waitText(wait.inSeconds);
     });
-    _ticker = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (DateTime.now().isBefore(_waitUntil!)) {
-        setState(() {});
-        return;
-      }
-      timer.cancel();
-      widget.onLight(LampSign.resting);
-      setState(() {
-        _waitUntil = null;
-        _message = Texts.of(context).pinAgain;
-      });
+    _ticker = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => _waited.elapsed < wait ? setState(() {}) : _endWait(),
+    );
+  }
+
+  void _endWait() {
+    if (!mounted || _wait == null) return;
+    _ticker?.cancel();
+    widget.onLight(LampSign.resting);
+    setState(() {
+      _wait = null;
+      _message = Texts.of(context).pinAgain;
     });
   }
 
@@ -94,7 +108,7 @@ class _CheckPinState extends ConsumerState<CheckPin> {
     // The digits of a wrong PIN go by themselves, and the lamp stays off.
     if (digits == 0 && (_darkness?.isActive ?? false)) return;
     _darkness?.cancel();
-    if (_waitUntil == null) widget.onLight(LampSign.lightFor(digits));
+    if (_wait == null) widget.onLight(LampSign.lightFor(digits));
   }
 
   void _goDark() {
@@ -135,17 +149,17 @@ class _CheckPinState extends ConsumerState<CheckPin> {
 
   @override
   Widget build(BuildContext context) {
-    final until = _waitUntil;
+    final wait = _wait;
     var message = _message;
-    if (until != null) {
-      message = _waitText(until.difference(DateTime.now()).inSeconds + 1);
+    if (wait != null) {
+      message = _waitText((wait - _waited.elapsed).inSeconds + 1);
     }
     return PinPad(
       onEntered: _entered,
       onTyped: _typed,
       message: message,
-      spokenMessage: until == null ? null : _spokenWait,
-      isEnabled: until == null,
+      spokenMessage: wait == null ? null : _spokenWait,
+      isEnabled: wait == null,
       onBiometrics: widget.onBiometrics,
     );
   }

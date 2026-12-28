@@ -11,6 +11,7 @@ import '../../domain/models.dart';
 import '../../domain/money.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show nowMillis;
+import '../stores/category_store.dart';
 import '../stores/debt_store.dart';
 import '../stores/goal_store.dart';
 import '../stores/ledger_store.dart';
@@ -140,7 +141,15 @@ class CsvStore {
       row(
         'file',
         name: currency,
-        details: {'version': 3, 'months': calendar.toStored()},
+        details: {
+          'version': 3,
+          'months': calendar.toStored(),
+          // Only told here, which earlier versions of the app read past.
+          'removedCategories': [
+            for (final c in categories.values)
+              if (c.deletedAt != null && c.builtIn != null) c.id,
+          ],
+        },
       ),
       for (final c in categories.values)
         if (c.deletedAt == null && !_isUntouched(c))
@@ -391,7 +400,8 @@ class CsvStore {
         throw const FormatException();
       }
 
-      if (await LedgerStore(_db).hasAmounts()) {
+      final wasEmpty = !await LedgerStore(_db).hasAmounts();
+      if (!wasEmpty) {
         final own = await settings.currency();
         if (own != null && own != currency) {
           throw OtherCurrencyException(currency);
@@ -678,6 +688,7 @@ class CsvStore {
         }
         batch.insertAll(_db.entries, entries);
       });
+      if (wasEmpty) await _removeCategories(about.details['removedCategories']);
       // Somebody whose shares were all left out would only block their name, and
       // who owes something by now is no longer out of the list.
       await DebtStore(_db).tidyAll();
@@ -746,7 +757,8 @@ class CsvStore {
   }
 
   /// A month that was only touched, such as by looking at setup, takes over
-  /// what the file knows about it.
+  /// what the file knows about it. That is something new only when the file knows
+  /// more.
   Future<bool> _addMonth(BudgetMonthsCompanion row) async {
     final id = row.id.value;
     final here = await (_db.select(
@@ -764,10 +776,38 @@ class CsvStore {
             here.carryIn == 0 &&
             here.carryDecidedOn == null);
     if (!isUntouched) return false;
+    final knowsMore =
+        row.startDay.value != here.startDay ||
+        row.endDay.value != here.endDay ||
+        row.salaryOverride.value != null ||
+        row.salaryState.value != SalaryState.expected ||
+        row.isSetUp.value ||
+        row.carryIn.value != 0 ||
+        row.carryDecidedOn.value != null;
+    if (here.deletedAt == null && !knowsMore) return false;
     await (_db.update(_db.budgetMonths)..where((m) => m.id.equals(id))).write(
       row.copyWith(deletedAt: const Value(null), updatedAt: Value(nowMillis())),
     );
     return true;
+  }
+
+  /// Removes the built-in categories that were removed where the file is from.
+  /// Only on a phone that had no amounts, and never one that is used or
+  /// the last one.
+  Future<void> _removeCategories(Object? ids) async {
+    if (ids is! List) return;
+    final store = CategoryStore(_db);
+    for (final category in await store.offered()) {
+      if (!ids.contains(category.id) ||
+          !_isUntouched(category) ||
+          await store.uses(category.id) > 0) {
+        continue;
+      }
+      final other = (await store.offered())
+          .where((c) => c.id != category.id)
+          .firstOrNull;
+      if (other != null) await store.delete(category.id, moveTo: other.id);
+    }
   }
 
   Future<void> _restoreCategory(_Row row) async {
@@ -997,12 +1037,15 @@ class CsvStore {
     return batchId;
   });
 
-  /// Takes back one import. Entries that got money back since then stay.
+  /// Takes back one import. Entries that got money back or were split since then
+  /// stay.
   Future<void> undoImport(String batchId) => _db.customUpdate(
     'UPDATE entries SET deleted_at = ?1, updated_at = ?1 '
     'WHERE batch_id = ?2 AND deleted_at IS NULL AND id NOT IN '
     '(SELECT refers_to FROM entries '
-    'WHERE refers_to IS NOT NULL AND deleted_at IS NULL)',
+    'WHERE refers_to IS NOT NULL AND deleted_at IS NULL) AND id NOT IN '
+    '(SELECT entry_id FROM debt_moves '
+    'WHERE entry_id IS NOT NULL AND deleted_at IS NULL)',
     variables: [Variable(nowMillis()), Variable(batchId)],
     updates: {_db.entries},
   );

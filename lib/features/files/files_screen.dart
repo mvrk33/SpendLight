@@ -91,8 +91,9 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
     final cloud = ref.read(cloudProvider.notifier);
     final copies = await ref.read(safetyCopyProvider.future);
     await store.replaceWith(await copies.load(id));
-    // Backups in the cloud may have gone on from what was restored.
-    await cloud.undone();
+    // Backups in the cloud may have gone on from what was restored. Not waited
+    // for: one that is being made can take minutes.
+    cloud.undone().ignore();
     await copies.delete(id);
     container.invalidate(safetyListProvider);
     return texts.restoreUndone;

@@ -32,42 +32,94 @@ double widthOfLongestWord(BuildContext context, String text, TextStyle style) =>
       context,
       text,
       style,
+      // With one line at most it would be the whole text.
+      maxLines: null,
       read: (painter) => painter.minIntrinsicWidth,
     );
 
 /// Text that is a little smaller where [width] would break its longest word, which
 /// is common in the south of India. Null where all is well. A word that would
 /// become too small to read is broken after all.
+///
+/// With [isOneLine] all of [text] stays on one line where that takes no more than
+/// a little smaller letters, as on buttons and in titles.
 TextScaler? scalerForWholeWords(
   BuildContext context,
   String text,
   TextStyle style, {
   required double width,
+  bool isOneLine = false,
 }) {
-  final longest = widthOfLongestWord(context, text, style).ceilToDouble();
+  final longest =
+      (isOneLine
+              ? widthOfText(context, text, style)
+              : widthOfLongestWord(context, text, style))
+          .ceilToDouble();
   if (longest <= width || width <= 0) return null;
   final size = style.fontSize!;
   final usual = MediaQuery.textScalerOf(context).scale(size) / size;
-  return TextScaler.linear(usual * math.max(width / longest, 0.7));
+  // A single word of large text can give more before it is hard to read.
+  final least = isOneLine ? 0.7 : math.min(0.7, 1.1 / usual);
+  return TextScaler.linear(usual * math.max(width / longest, least));
 }
 
-/// Whether a name still reads well in [width]: on two lines at most, and without
-/// a break inside a word. Where it does not, the amount goes below it.
+/// Makes [child] a little smaller where its place would break the longest word of
+/// [text], which it shows in [style].
+class WholeWords extends StatelessWidget {
+  const WholeWords(
+    this.text,
+    this.style, {
+    required this.child,
+    this.isOneLine = false,
+    super.key,
+  });
+
+  final String text;
+  final TextStyle style;
+  final Widget child;
+
+  /// See [scalerForWholeWords].
+  final bool isOneLine;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final scaler = scalerForWholeWords(
+        context,
+        text,
+        style,
+        width: box.maxWidth,
+        isOneLine: isOneLine,
+      );
+      return scaler == null
+          ? child
+          : MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: scaler),
+              child: child,
+            );
+    },
+  );
+}
+
+/// Whether a name still reads well in [width]: on two lines at most, or on
+/// [lines], and without a break inside a word. Where it does not, the amount goes
+/// below it.
 bool namesFit(
   BuildContext context,
   String name,
   TextStyle style, {
   required double width,
+  int lines = 2,
 }) =>
-    width > 0 &&
+    // Measured on its own: once a word is broken, its parts count.
+    widthOfLongestWord(context, name, style) <= width &&
     _measured(
       context,
       name,
       style,
       width: width,
-      maxLines: 2,
-      read: (painter) =>
-          !painter.didExceedMaxLines && painter.minIntrinsicWidth <= width,
+      maxLines: lines,
+      read: (painter) => !painter.didExceedMaxLines,
     );
 
 T _measured<T>(
@@ -77,7 +129,7 @@ T _measured<T>(
   required T Function(TextPainter painter) read,
   TextScaler? scaler,
   double width = double.infinity,
-  int maxLines = 1,
+  int? maxLines = 1,
 }) {
   final painter = TextPainter(
     text: TextSpan(text: text, style: style),

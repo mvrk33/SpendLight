@@ -60,6 +60,7 @@ class _PasswordFieldState extends State<PasswordField> {
       ],
       textInputAction: widget.action,
       onFieldSubmitted: (_) => widget.onSubmitted?.call(),
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       validator: widget.validator,
       decoration: InputDecoration(
         // Large text gets a little smaller rather than losing its end.

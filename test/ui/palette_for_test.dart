@@ -3,6 +3,7 @@ import 'dart:ui' show Color;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/domain/look.dart';
 import 'package:spendlight/ui/colour_math.dart';
+import 'package:spendlight/ui/money_card.dart';
 import 'package:spendlight/ui/palette.dart';
 import 'package:spendlight/ui/palette_for.dart';
 
@@ -204,6 +205,46 @@ void main() {
       }
     }
   });
+
+  test(
+    'text on a card with its own colour can be read, also in true black',
+    () {
+      for (final look in [
+        const Look(),
+        const Look(strongText: true),
+        for (var hue = 0; hue < 360; hue += 30)
+          Look(accent: Tint((hue * 7) % 360, 100), tint: Tint(hue, 100)),
+      ]) {
+        for (final base in PaletteBase.pages) {
+          final p = paletteFor(look, base).coloured;
+          for (final card in [
+            CardColours.goals,
+            CardColours.bills,
+            CardColours.over,
+            ...CardColours.several,
+          ]) {
+            for (final color in [p.ink, p.muted, p.quiet, p.link]) {
+              expect(
+                contrast(color, card),
+                greaterThanOrEqualTo(4.5),
+                reason: '$base ${hexOf(color)} on ${hexOf(card)}',
+              );
+            }
+          }
+          expect(contrast(p.accent, p.onAccent), greaterThanOrEqualTo(4.5));
+          expect(contrast(p.chosen, p.onChosen), greaterThanOrEqualTo(4.5));
+          // The bar of the month lies on this one when too much was spent.
+          for (final color in [p.fixed, p.want, p.saving, p.light]) {
+            expect(
+              contrast(color, CardColours.over),
+              greaterThanOrEqualTo(3),
+              reason: '$base ${hexOf(color)}',
+            );
+          }
+        }
+      }
+    },
+  );
 
   test('stronger text gets a darker header', () {
     final usual = Palette.header;

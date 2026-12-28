@@ -17,6 +17,7 @@ import '../../state/providers.dart';
 import '../../state/suggestions.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
+import '../../ui/chip_label.dart';
 import '../../ui/choice_field.dart';
 import '../../ui/dates.dart';
 import '../../ui/day_field.dart';
@@ -31,6 +32,7 @@ import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import '../../ui/balanced_text.dart';
+import 'goal_row.dart';
 
 enum _Pace { date, monthly, later }
 
@@ -245,7 +247,8 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
           : texts.goalEffectNoRoom(amount);
     }
     final month = monthName(context, reached);
-    return share.isShort || (date != null && reached.start > date)
+    return share.isShort ||
+            (date != null && isTooLate(date, reached: reached, today: _today))
         ? texts.goalEffectShort(amount, month)
         : texts.goalEffect(amount, month);
   }
@@ -287,7 +290,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
                     size: 20,
                     color: type == _type ? palette.onChosen : palette.link,
                   ),
-                  label: Text(goalTypeName(texts, type)),
+                  label: ChipLabel(goalTypeName(texts, type)),
                   selected: type == _type,
                   showCheckmark: false,
                   onSelected: (_) => setState(() => _type = type),
@@ -312,6 +315,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
                     labelText: texts.name,
                     counterText: '',
                   ),
+                  autovalidateMode: AutovalidateMode.onUserInteractionIfError,
                   validator: (text) =>
                       (text ?? '').trim().isEmpty ? texts.nameMissing : null,
                 ),

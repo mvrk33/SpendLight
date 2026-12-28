@@ -30,6 +30,7 @@ import '../features/month/balance_sheet.dart';
 import '../features/month/breakdown_sheet.dart';
 import '../features/month/carry_sheet.dart';
 import '../features/month/income_sheet.dart';
+import '../features/month/month_of_sheet.dart';
 import '../features/month/month_screen.dart';
 import '../features/month/months_sheet.dart';
 import '../features/month/range_sheet.dart';
@@ -162,7 +163,8 @@ GoRouter createRouter() => GoRouter(
       '/categories/item/:id',
       (state) => CategorySheet(categoryId: state.id),
     ),
-    _page('/new-month', (_) => const NewMonthScreen()),
+    // With `?month` for one that stays the same whatever month is shown.
+    _page('/new-month', (state) => NewMonthScreen(monthId: state.month)),
     _sheet(
       '/goals/new',
       // With `?cost` for a cost that comes once a year. Only its ID: an address
@@ -250,8 +252,10 @@ GoRouter createRouter() => GoRouter(
     // With `?later` it is only saved together with the month being set up.
     _sheet(
       '/bills/new',
-      (state) =>
-          BillSheet(isForLater: state.uri.queryParameters.containsKey('later')),
+      (state) => BillSheet(
+        monthId: state.month,
+        isForLater: state.uri.queryParameters.containsKey('later'),
+      ),
     ),
     _sheet('/bills/item/:id', (state) => BillSheet(itemId: state.id)),
     // A bill that is not due in the month on the screen.
@@ -291,11 +295,29 @@ GoRouter createRouter() => GoRouter(
     _sheet('/entry/:id/back', (state) => MoneyBackSheet(expenseId: state.id)),
     _sheet('/back/:id', (state) => MoneyBackSheet(entryId: state.id)),
     _sheet('/balance', (_) => const BalanceSheet()),
-    _sheet('/salary', (_) => const SalarySheet()),
-    _sheet('/salary/status', (_) => const SalaryStatusSheet()),
+    _sheet(
+      '/salary',
+      (state) => MonthOfSheet(
+        monthId: state.month,
+        builder: (data) => SalarySheet(data: data),
+      ),
+    ),
+    _sheet(
+      '/salary/status',
+      (state) => MonthOfSheet(
+        monthId: state.month,
+        builder: (data) => SalaryStatusSheet(data: data),
+      ),
+    ),
     _sheet('/income/new', (_) => const IncomeSheet()),
     _sheet('/income/:id', (state) => IncomeSheet(entryId: state.id)),
-    _sheet('/carry', (_) => const CarrySheet()),
+    _sheet(
+      '/carry',
+      (state) => MonthOfSheet(
+        monthId: state.month,
+        builder: (data) => CarrySheet(data: data),
+      ),
+    ),
     _sheet('/breakdown', (_) => const BreakdownSheet()),
     _sheet('/range', (_) => const RangeSheet()),
   ],
@@ -303,6 +325,7 @@ GoRouter createRouter() => GoRouter(
 
 extension on GoRouterState {
   String? get id => pathParameters['id'];
+  String? get month => uri.queryParameters['month'];
 }
 
 /// Every page keeps to its own width, so that its hero reaches the edges.

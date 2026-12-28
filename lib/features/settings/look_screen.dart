@@ -13,6 +13,7 @@ import '../../ui/colour_names.dart';
 import '../../ui/colour_swatch.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
+import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
 import '../../ui/palette.dart';
 import '../../ui/palette_for.dart';
@@ -202,17 +203,32 @@ class _Modes extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
       child: LayoutBuilder(
         builder: (context, size) {
-          final width = math.min(size.maxWidth / 3 - 18, 112.0);
-          return Row(
+          final modes = [
+            (LookMode.system, texts.themeSystem, day, night),
+            (LookMode.light, texts.themeLight, day, null),
+            (LookMode.dark, texts.themeDark, night, null),
+          ];
+          final beside = math.min(size.maxWidth / 3 - 18, 112.0);
+          final areBeside = modes.every(
+            (mode) => namesFit(
+              context,
+              mode.$2,
+              TextStyles.of(context).smallButton,
+              width: beside + _Mode.around,
+              lines: 3,
+            ),
+          );
+          final width = areBeside ? beside : 72.0;
+          return Flex(
+            direction: areBeside ? Axis.horizontal : Axis.vertical,
             mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: areBeside
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.stretch,
             children: [
-              for (final (mode, name, palette, other) in [
-                (LookMode.system, texts.themeSystem, day, night),
-                (LookMode.light, texts.themeLight, day, null),
-                (LookMode.dark, texts.themeDark, night, null),
-              ])
+              for (final (mode, name, palette, other) in modes)
                 _Mode(
+                  isRow: !areBeside,
                   name: name,
                   isChosen: look.mode == mode,
                   onTap: () => ref
@@ -238,6 +254,7 @@ class _Mode extends StatelessWidget {
     required this.isChosen,
     required this.onTap,
     required this.phone,
+    required this.isRow,
   });
 
   final String name;
@@ -245,12 +262,43 @@ class _Mode extends StatelessWidget {
   final VoidCallback onTap;
   final SmallPhone phone;
 
+  /// Whether the name stands beside the phone, and not below it.
+  final bool isRow;
+
+  /// Of the frame, beside the phone.
+  static const around = 10.0;
+
   @override
   Widget build(BuildContext context) {
     final palette = Palette.of(context);
     final styles = TextStyles.of(context);
     // The corners of the picture follow its size.
-    final corner = phone.width * 54 / 390;
+    final corner = SmallPhone.cornerFor(phone.width);
+    final frame = Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(corner + 5),
+        border: Border.all(
+          width: 2,
+          color: isChosen ? palette.link : palette.line,
+        ),
+      ),
+      child: phone,
+    );
+    final words = WholeWords(
+      name,
+      styles.smallButton,
+      child: Text(
+        name,
+        textAlign: isRow ? TextAlign.start : TextAlign.center,
+        style: isChosen
+            ? styles.smallButton
+            : styles.smallButton.copyWith(
+                color: palette.muted,
+                fontWeight: FontWeight.w500,
+              ),
+      ),
+    );
     return Semantics(
       button: true,
       inMutuallyExclusiveGroup: true,
@@ -263,37 +311,35 @@ class _Mode extends StatelessWidget {
         borderRadius: BorderRadius.circular(Radii.tile),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-          child: SizedBox(
-            width: phone.width + 10,
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(corner + 5),
-                    border: Border.all(
-                      width: 2,
-                      color: isChosen ? palette.link : palette.line,
+          child: isRow
+              ? Row(
+                  spacing: 12,
+                  children: [
+                    frame,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 4,
+                        children: [
+                          ChoiceDot(isChosen: isChosen),
+                          words,
+                        ],
+                      ),
                     ),
+                  ],
+                )
+              : SizedBox(
+                  width: phone.width + around,
+                  child: Column(
+                    children: [
+                      frame,
+                      const SizedBox(height: 10),
+                      ChoiceDot(isChosen: isChosen),
+                      const SizedBox(height: 4),
+                      words,
+                    ],
                   ),
-                  child: phone,
                 ),
-                const SizedBox(height: 10),
-                ChoiceDot(isChosen: isChosen),
-                const SizedBox(height: 4),
-                Text(
-                  name,
-                  textAlign: TextAlign.center,
-                  style: isChosen
-                      ? styles.smallButton
-                      : styles.smallButton.copyWith(
-                          color: palette.muted,
-                          fontWeight: FontWeight.w500,
-                        ),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );

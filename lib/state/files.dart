@@ -58,7 +58,39 @@ Future<void> restore(
   final copies = hasData
       ? await container.read(safetyCopyProvider.future)
       : null;
-  await store.replaceWith(found, keep: copies?.save);
+  String? id;
+  Snapshot? before;
+  try {
+    await store.replaceWith(
+      found,
+      keep: copies == null
+          ? null
+          : (snapshot) async {
+              id = await copies.save(before = snapshot);
+            },
+    );
+  } on Object {
+    if (id case final id?) await _dropUnused(store, copies!, id, before!);
+    rethrow;
+  }
   await settings.markSetUp();
   container.invalidate(safetyListProvider);
+}
+
+/// Without a restore there is nothing to undo. The copy stays when it is not
+/// certain that nothing was replaced, such as after the app locked in between.
+Future<void> _dropUnused(
+  BackupStore store,
+  SafetyCopies copies,
+  String id,
+  Snapshot before,
+) async {
+  try {
+    final now = await store.read();
+    if (await now.fingerprint() == await before.fingerprint()) {
+      await copies.delete(id);
+    }
+  } on Object catch (_) {
+    // One copy too many does no harm.
+  }
 }

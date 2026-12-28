@@ -286,6 +286,7 @@ class CloudBackup {
         before != null &&
         before.session.email != session.email &&
         (onlySame || await hasKey())) {
+      await _leaveUnused(session);
       _api.forget();
       throw const CloudException(CloudProblem.otherAccount);
     }
@@ -302,6 +303,17 @@ class CloudBackup {
     final hasPassword = await this.hasPassword();
     if (!hasPassword) await _vault.delete(keyName);
     return hasPassword;
+  }
+
+  /// Signing in alone makes an account at Firebase. It goes again, but never when
+  /// it has a backup: nobody could reach that one any more.
+  Future<void> _leaveUnused(CloudSession session) async {
+    try {
+      final [account] = await _api.read(session, [_account(session)]);
+      if (!account.exists) await _api.deleteAccount(session);
+    } on CloudException catch (_) {
+      // What is left is an entry without a backup.
+    }
   }
 
   /// Whether a password was chosen for this account, on any phone.
@@ -421,16 +433,13 @@ class CloudBackup {
   /// Removes every backup, the key and the account at Firebase.
   Future<void> deleteEverything() async {
     final session = (await _stateNow()).session;
-    final slots = await _api.read(session, [
-      for (var slot = 0; slot < cloudSlots; slot++) _slot(session, slot),
-    ]);
+    // Every place, also an empty one: another phone may be filling it just now.
     await _api.commit(session, [
-      for (final (slot, record) in slots.indexed)
-        if (record.exists) ...[
-          for (var part = 0; part < _mostParts; part++)
-            CloudWrite.delete(_part(session, slot, part)),
-          CloudWrite.delete(record.path),
-        ],
+      for (var slot = 0; slot < cloudSlots; slot++) ...[
+        for (var part = 0; part < _mostParts; part++)
+          CloudWrite.delete(_part(session, slot, part)),
+        CloudWrite.delete(_slot(session, slot)),
+      ],
       CloudWrite.delete(_account(session)),
     ]);
     // It holds the name and address. Failing here keeps the sign-in, and all of

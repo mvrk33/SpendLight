@@ -557,7 +557,7 @@ class TextsMr extends Texts {
 
   @override
   String deletePaidChecked(String amount) {
-    return 'तुम्ही $amount बॅलन्स तपासल्यानंतर भरले होते, त्यामुळे ते खर्चात ठेवता येणार नाहीत. भरणाही हटवायचा?';
+    return 'बॅलन्स तपासण्याच्या हिशोबात $amount चा हा भरणा धरलेला आहे, त्यामुळे तो खर्चात ठेवता येणार नाही. भरणाही हटवायचा?';
   }
 
   @override
@@ -2062,6 +2062,11 @@ class TextsMr extends Texts {
   @override
   String importBadAmount(int line) {
     return 'ओळ $line: रक्कम वाचता आली नाही';
+  }
+
+  @override
+  String importNoAmount(int line) {
+    return 'ओळ $line: या कॉलममध्ये रक्कम नाही';
   }
 
   @override
@@ -3734,6 +3739,10 @@ class TextsMr extends Texts {
   @override
   String get remindersCountNote =>
       'Spendlight लॉक असताना हे दाखवण्यासाठी, तुमचा फोन बिलांची संख्या आणि त्यांच्या तारखा एन्क्रिप्टेड डेटाच्या बाहेर ठेवतो.';
+
+  @override
+  String get remindersAppHides =>
+      '“आणखी” मध्ये “रकमा लपवा” चालू आहे, त्यामुळे रिमाइंडरमध्ये फक्त नावे दिसतात.';
 
   @override
   String get remindersNamesNote =>

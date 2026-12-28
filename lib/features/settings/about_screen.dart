@@ -65,7 +65,7 @@ class AboutScreen extends ConsumerWidget {
                 details: texts.aboutPrivacyHint,
               ),
               link(
-                AppIcon.people,
+                AppIcon.file,
                 texts.aboutSource,
                 sourceUrl,
                 details: texts.aboutSourceHint,

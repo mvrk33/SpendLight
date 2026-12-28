@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/stores/ledger_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
 import '../../state/insights.dart';
@@ -62,6 +65,29 @@ class _MonthsSheetState extends ConsumerState<MonthsSheet> {
         : (oldest.year - now.year) * 12 + oldest.month - now.month;
     bool canShow(int offset) =>
         offset <= last && (first == null || offset >= first);
+
+    // Nothing is left yet of a month that is still to come.
+    final begin = max(offsetOf(1), first ?? offsetOf(1));
+    final count = min(offsetOf(12), -1) - begin + 1;
+    final calendar = ref.watch(calendarProvider).value;
+    final past = calendar == null || count <= 0
+        ? null
+        : ref
+              .watch(
+                monthsDataProvider((
+                  last: calendar.step(
+                    ref.watch(currentPeriodProvider),
+                    begin + count - 1,
+                  ),
+                  count: count,
+                )),
+              )
+              .value;
+    MonthData? dataOf(int offset) =>
+        past == null || offset < begin || offset >= begin + count
+        ? null
+        : past[offset - begin];
+
     return SheetBody(
       title: texts.tabMonth,
       children: [
@@ -103,6 +129,7 @@ class _MonthsSheetState extends ConsumerState<MonthsSheet> {
               _Month(
                 key: ValueKey((_year, month)),
                 offset: offsetOf(month),
+                data: dataOf(offsetOf(month)),
                 isShown: offsetOf(month) == shown,
                 isSpent: widget.isForInsights,
                 onTap: canShow(offsetOf(month))
@@ -129,6 +156,7 @@ class _MonthsSheetState extends ConsumerState<MonthsSheet> {
 class _Month extends ConsumerWidget {
   const _Month({
     required this.offset,
+    required this.data,
     required this.isShown,
     required this.isSpent,
     required this.onTap,
@@ -136,6 +164,9 @@ class _Month extends ConsumerWidget {
   });
 
   final int offset;
+
+  /// Null while it is read, and for a month that is not over.
+  final MonthData? data;
   final bool isShown;
 
   /// Says what it cost, and not what was left.
@@ -149,13 +180,7 @@ class _Month extends ConsumerWidget {
     final calendar = ref.watch(calendarProvider).value;
     if (calendar == null) return const SizedBox.shrink();
     final period = calendar.step(ref.watch(currentPeriodProvider), offset);
-    // Nothing is left yet of one that is still to come.
-    final summary = offset >= 0 || onTap == null
-        ? null
-        : ref
-              .watch(monthDataProvider(period))
-              .value
-              ?.summary(ref.watch(todayProvider));
+    final summary = data?.summary(ref.watch(todayProvider));
     final amount = summary == null
         ? null
         : isSpent

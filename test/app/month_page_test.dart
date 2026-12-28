@@ -8,6 +8,7 @@ import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/layout_prefs.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/ui/card_stack.dart';
 import 'package:spendlight/ui/coming_up.dart';
 import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/lamp.dart';
@@ -410,7 +411,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await fillPast();
     await open(tester, size: const Size(840, 1680));
-    final top = tester.getTopLeft(find.byType(Lamp)).dy;
+    final top = tester.getTopLeft(find.byType(CardStack)).dy;
     for (var i = 0; i < 7; i++) {
       await tester.tap(find.byTooltip('Previous month'));
       await tester.pumpAndSettle();
@@ -418,7 +419,7 @@ void main() {
     expect(find.text('Sept 2026'), findsOneWidget);
     // It is still read out in full.
     expect(find.bySemanticsLabel('September 2026'), findsOneWidget);
-    expect(tester.getTopLeft(find.byType(Lamp)).dy, top);
+    expect(tester.getTopLeft(find.byType(CardStack)).dy, top);
     handle.dispose();
   });
 

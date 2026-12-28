@@ -208,6 +208,23 @@ void main() {
       expect((await summary()).spent, 0);
     });
 
+    test('does not return when the expense is smaller by then', () async {
+      final ids = await store.deleteEntry(await back(1600));
+      await store.updateEntry(
+        dinner,
+        amount: 1000,
+        day: today,
+        calendar: calendar,
+        categoryId: 'builtin-eatingOut',
+        note: '',
+      );
+      await expectLater(
+        store.restoreEntries(ids),
+        throwsA(isA<MoreCameBackException>()),
+      );
+      expect((await summary()).spent, 1000);
+    });
+
     test('goes and returns together with its expense', () async {
       await back(1600);
       final ids = await store.deleteEntry(dinner);

@@ -23,6 +23,8 @@
 - Money for a goal counts once, when it is set aside. What the goal then pays for
   takes nothing more from the month. A goal never pays more than it holds, and
   every store method that could break this checks it in its own transaction.
+- What was settled for a later month before a balance check counts in that check
+  (`MonthInput.ahead`), so a salary or a bill that comes early is never counted twice.
 - Whatever is entered for the day of a balance check asks whether it was before the
   check, when the check found money missing, or too much for money that came in.
   Money for goals is asked about as well, but not when it only changes goals.
@@ -169,7 +171,8 @@
 - A bill that is typed while a month is set up waits in `typedBillsProvider` and is
   saved with the month. Saved at once, it would stop the app from asking for the
   other bills. When the app goes away the page keeps these bills in the settings,
-  encrypted, because a lock closes it.
+  encrypted, because a lock closes it. The first questions do the same with
+  everything but the PIN, until they are done.
 - Why a sheet could not save stands in the `problem` of `SheetBody`, right above
   its button, and `isComplete` brings the first wrong field into sight.
 - Only `lib/data/backup/cloud` and `lib/data/updates` may use the internet. See

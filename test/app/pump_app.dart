@@ -360,6 +360,9 @@ AppLock quickLock(KeyVault vault) => AppLock(
 class FixedToday extends TodayNotifier {
   @override
   Day build() => testToday;
+
+  /// As when midnight has passed.
+  set day(Day day) => state = day;
 }
 
 Future<FakeOpen> pumpApp(

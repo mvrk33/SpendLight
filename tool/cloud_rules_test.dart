@@ -104,6 +104,33 @@ void main() {
     expect(await a.hasPassword(), isFalse);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
+  test('everything can be deleted, also where there is nothing', () async {
+    final a = phone();
+    await a.signIn(me);
+    await a.create(password);
+    // One place of four, and one piece of eight.
+    await a.save(snapshot(10));
+    await a.deleteEverything();
+    final b = phone();
+    expect(await b.signIn(me), isFalse);
+    // No place at all.
+    await b.create(password);
+    expect(await b.list(), isEmpty);
+    await b.deleteEverything();
+    final api = CloudApi(config);
+    addTearDown(api.close);
+    final left = await api.read(await api.signIn(me), [
+      'users/$me',
+      for (var slot = 0; slot < 4; slot++) ...[
+        'users/$me/slots/$slot',
+        for (var part = 0; part < 8; part++)
+          'users/$me/slots/$slot/parts/$part',
+      ],
+    ]);
+    expect(left, hasLength(37));
+    expect(left.where((record) => record.exists), isEmpty);
+  });
+
   test('two phones that start at once end with one key', () async {
     final phones = [phone(), phone()];
     for (final phone in phones) {

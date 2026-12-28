@@ -14,9 +14,11 @@ import 'package:spendlight/data/backup/cloud/cloud_config.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/steady_clock.dart';
+import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/data/updates/installer.dart';
 import 'package:spendlight/data/updates/update_download.dart';
 import 'package:spendlight/data/updates/update_feed.dart';
+import 'package:spendlight/domain/look.dart' show LookMode;
 import 'package:spendlight/ui/keypad.dart';
 import 'package:spendlight/ui/scripts.dart';
 import 'package:spendlight/ui/text_styles.dart';
@@ -35,7 +37,10 @@ enum Look {
   light(Brightness.light),
   large(Brightness.light, textScale: 2),
   small(Brightness.dark, size: Size(320, 640), hasButtons: true),
-  smallLarge(Brightness.dark, size: Size(320, 640), textScale: 2);
+  smallLarge(Brightness.dark, size: Size(320, 640), textScale: 2),
+
+  /// Without any light in the page, which a setting does.
+  black(Brightness.dark);
 
   const Look(
     this.brightness, {
@@ -51,9 +56,8 @@ enum Look {
   /// Instead of the thin line at the bottom, which takes less room.
   final bool hasButtons;
 
-  /// What every screen is drawn in.
+  /// What the pictures of the README are drawn in.
   static const usual = [dark, light];
-  static const all = values;
 }
 
 Future<void> loadFonts() async {
@@ -92,7 +96,7 @@ Future<void> loadFonts() async {
 void scene(
   String name,
   Future<void> Function(Stage stage) draw, {
-  List<Look> looks = Look.usual,
+  List<Look> looks = Look.values,
 }) {
   for (final look in looks) {
     testWidgets('$name in ${look.name}', (tester) async {
@@ -136,15 +140,22 @@ class Stage {
     UpdateInstaller? installer,
     UpdateFeed? updateFeed,
     UpdateDownload? updateDownload,
-  }) => show(
-    DatabaseOpened(db, isNew: !isSetUp),
-    isSetUp: isSetUp,
-    cloud: cloud,
-    steadyClock: steadyClock,
-    installer: installer,
-    updateFeed: updateFeed,
-    updateDownload: updateDownload,
-  );
+  }) async {
+    if (look == Look.black) {
+      await SettingsStore(
+        db,
+      ).changeLook((look) => look.change(mode: LookMode.dark, trueBlack: true));
+    }
+    await show(
+      DatabaseOpened(db, isNew: !isSetUp),
+      isSetUp: isSetUp,
+      cloud: cloud,
+      steadyClock: steadyClock,
+      installer: installer,
+      updateFeed: updateFeed,
+      updateDownload: updateDownload,
+    );
+  }
 
   Future<void> show(
     OpenResult result, {
@@ -224,13 +235,19 @@ class Stage {
   Future<void> tapPart(String text) =>
       reachAndTap(tester, find.textContaining(text));
 
+  /// Whether a button with only an icon is in sight.
+  bool hasIcon(String tooltip) =>
+      find.byTooltip(tooltip).hitTestable().evaluate().isNotEmpty;
+
   Future<void> tapIcon(String tooltip) async {
+    await _reach(find.byTooltip(tooltip));
     await tester.tap(find.byTooltip(tooltip).hitTestable().last);
     await rest();
   }
 
   /// Presses a button whose work happens elsewhere, and waits for [until].
   Future<void> start(String text, {required String until}) async {
+    await _reach(find.text(text));
     await tester.tap(find.text(text).hitTestable().last);
     await tester.pump();
     await settleForReal(
@@ -239,15 +256,37 @@ class Stage {
     );
   }
 
-  /// Writes in one of the fields that are in sight, or in the one that has the
-  /// keyboard already.
+  /// Scrolls until [target] can be pressed, if it cannot be yet.
+  Future<void> _reach(Finder target) async {
+    if (target.hitTestable().evaluate().isNotEmpty) return;
+    await tester.ensureVisible(target.last);
+    await rest();
+  }
+
+  /// Writes in one of the fields that are in sight, in the one that has the
+  /// keyboard already, or in one that has to be scrolled to.
   Future<void> write(String text, {int? field}) async {
     final focused = find.byWidgetPredicate(
       (widget) => widget is EditableText && widget.focusNode.hasFocus,
     );
-    final target = field == null && focused.evaluate().isNotEmpty
-        ? focused
-        : find.byType(EditableText).hitTestable().at(field ?? 0);
+    var target = focused;
+    if (field != null || focused.evaluate().isEmpty) {
+      final index = field ?? 0;
+      final inSight = find.byType(EditableText).hitTestable();
+      // Not of the page behind a sheet.
+      final onPage = find.byElementPredicate(
+        (element) =>
+            element.widget is EditableText &&
+            (ModalRoute.of(element)?.isCurrent ?? true),
+      );
+      for (var i = 0; i < 12 && onPage.evaluate().length <= index; i++) {
+        await scroll(240);
+      }
+      target = inSight.evaluate().length > index && field == null
+          ? inSight.at(index)
+          : onPage.at(index);
+      await _reach(target);
+    }
     await tester.enterText(target, text);
     await rest();
   }

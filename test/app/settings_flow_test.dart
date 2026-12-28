@@ -218,9 +218,17 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Rent ₹18,000'), findsOneWidget);
+    // Why the amounts are missing is said where they were chosen.
+    final hidden = find.textContaining('reminders show only the names');
+    expect(hidden, findsNothing);
     await settings.setHideAmounts(true);
     await tester.pumpAndSettle();
     expect(find.textContaining('18,000'), findsNothing);
+    await tester.scrollUntilVisible(
+      hidden,
+      200,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
   });
 
   testWidgets('a reminder that has come today is not the next one', (

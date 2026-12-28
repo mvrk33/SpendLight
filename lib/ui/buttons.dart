@@ -41,9 +41,9 @@ class MainButton extends StatelessWidget {
   // Little, so that two of them fit beside each other on a small phone.
   static const _side = 12.0;
 
-  /// As wide as its longest word.
+  /// As wide as its words on one line.
   double _leastWidth(BuildContext context) =>
-      widthOfLongestWord(
+      widthOfText(
         context,
         text,
         TextStyles.of(context).mainButton,
@@ -68,6 +68,7 @@ class MainButton extends StatelessWidget {
         text,
         TextStyles.of(context).mainButton,
         width: MediaQuery.widthOf(context) - 2 * 22 - 2 * _side,
+        isOneLine: true,
       ),
     );
     return SizedBox(
@@ -168,6 +169,12 @@ class PillButton extends StatelessWidget {
 
   /// For small tiles, where every pixel counts.
   final bool isNarrow;
+
+  /// How wide one with [text] is on one line, to choose a layout that has the
+  /// room.
+  static double widthOf(BuildContext context, String text) =>
+      widthOfText(context, text, TextStyles.of(context).smallButton) +
+      2 * tonalButtonSide;
 
   @override
   Widget build(BuildContext context) {

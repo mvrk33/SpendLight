@@ -168,7 +168,7 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => context.push('/settings/look'),
               ),
               SettingRow(
-                icon: AppIcon.gauge,
+                icon: AppIcon.wallet,
                 title: texts.monthLayout,
                 value: month == const MonthLayout()
                     ? texts.layoutIsUsual

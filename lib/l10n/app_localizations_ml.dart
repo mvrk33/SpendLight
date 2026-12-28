@@ -558,7 +558,7 @@ class TextsMl extends Texts {
 
   @override
   String deletePaidChecked(String amount) {
-    return '$amount അടച്ചത് ബാലൻസ് പരിശോധിച്ചതിന് ശേഷമാണ്, അതിനാൽ അത് ചെലവായി നിലനിർത്താനാവില്ല. അടച്ചതും നീക്കണോ?';
+    return 'ബാലൻസ് പരിശോധിച്ച കണക്കിൽ $amount അടച്ചത് ഉൾപ്പെട്ടിട്ടുണ്ട്, അതിനാൽ അത് ചെലവായി നിലനിർത്താനാവില്ല. അടച്ചതും നീക്കണോ?';
   }
 
   @override
@@ -2069,6 +2069,11 @@ class TextsMl extends Texts {
   @override
   String importBadAmount(int line) {
     return 'വരി $line: തുക വായിക്കാനാവുന്നില്ല';
+  }
+
+  @override
+  String importNoAmount(int line) {
+    return 'വരി $line: ഈ കോളത്തിൽ തുകയില്ല';
   }
 
   @override
@@ -3747,6 +3752,10 @@ class TextsMl extends Texts {
   @override
   String get remindersCountNote =>
       'Spendlight ലോക്ക് ആയിരിക്കുമ്പോഴും ഇത് കാണിക്കാൻ, ബില്ലുകളുടെ എണ്ണവും തീയതികളും ഫോൺ എൻക്രിപ്റ്റ് ചെയ്ത ഡാറ്റയ്ക്ക് പുറത്ത് സൂക്ഷിക്കും.';
+
+  @override
+  String get remindersAppHides =>
+      '“കൂടുതൽ” എന്നതിൽ “തുകകൾ മറയ്ക്കുക” ഓണാണ്, അതിനാൽ റിമൈൻഡറുകളിൽ പേരുകൾ മാത്രം കാണാം.';
 
   @override
   String get remindersNamesNote =>

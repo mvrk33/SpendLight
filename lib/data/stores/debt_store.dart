@@ -174,8 +174,9 @@ class DebtStore {
     final period = calendar.containing(day);
     await LedgerStore(_db).ensureMonth(period);
     final id = _uuid.v4();
-    final who = personId ?? await _personNamed(name);
-    await _revive(who);
+    final now = nowMillis();
+    final who = personId ?? await _personNamed(name, at: now);
+    await _revive(who, at: now);
     await _db
         .into(_db.debtMoves)
         .insert(
@@ -188,7 +189,9 @@ class DebtStore {
             day: day,
             note: Value(note),
             countsInMonth: Value(countsInMonth),
-            createdAt: Value(recordedAt ?? nowMillis()),
+            createdAt: Value(recordedAt ?? now),
+            // How [remove] knows who came back with it.
+            updatedAt: Value(now),
           ),
         );
     await _tidy({who});
@@ -223,13 +226,37 @@ class DebtStore {
     await _tidy({row.personId});
   });
 
+  /// Somebody who came back into the list with it leaves again, unless anything
+  /// else has happened since.
   Future<void> remove(String id) => _db.transaction(() async {
     final row = await move(id);
     if (row == null) return;
     if (row.entryId != null) throw StateError('It belongs to an expense');
     await _write(id, DebtMovesCompanion(deletedAt: Value(nowMillis())));
     await _tidy({row.personId});
+    final data = await one(row.personId);
+    if (data != null &&
+        data.moves.every((move) => move.row.updatedAt < row.updatedAt)) {
+      await _leaveAgain(row.personId, since: row.updatedAt);
+    }
   });
+
+  /// Takes somebody out of the list who was brought back into it at [since], if
+  /// nothing is open.
+  Future<void> _leaveAgain(String personId, {required int since}) async {
+    final data = await one(personId);
+    if (data == null ||
+        data.balance != 0 ||
+        data.person.updatedAt != since ||
+        // Then it is somebody new.
+        data.person.createdAt == since) {
+      return;
+    }
+    await _writePerson(
+      personId,
+      PeopleCompanion(deletedAt: Value(nowMillis())),
+    );
+  }
 
   Future<void> restore(String id) => _db.transaction(() async {
     await _write(id, const DebtMovesCompanion(deletedAt: Value(null)));
@@ -306,9 +333,9 @@ class DebtStore {
   }
 
   /// The person with that name, who is made or brought back when needed.
-  Future<String> _personNamed(String name) async {
+  Future<String> _personNamed(String name, {int? at}) async {
     if (await _named(name) case [final person, ...]) {
-      await _revive(person.id);
+      await _revive(person.id, at: at);
       return person.id;
     }
     final id = _uuid.v4();
@@ -318,10 +345,14 @@ class DebtStore {
     return id;
   }
 
-  Future<void> _revive(String id) async {
+  Future<void> _revive(String id, {int? at}) async {
     final row = await person(id);
     if (row?.deletedAt != null) {
-      await _writePerson(id, const PeopleCompanion(deletedAt: Value(null)));
+      await _writePerson(
+        id,
+        const PeopleCompanion(deletedAt: Value(null)),
+        at: at,
+      );
     }
   }
 
@@ -334,7 +365,7 @@ class DebtStore {
 
   /// Forgets who has nothing in the list any more, and brings back who has
   /// something open again.
-  Future<void> _tidy(Set<String> personIds) async {
+  Future<void> _tidy(Set<String> personIds, {int? at}) async {
     for (final id in personIds) {
       final row = await _db
           .customSelect(
@@ -350,7 +381,7 @@ class DebtStore {
               ..where((p) => p.id.equals(id) & p.deletedAt.isNull()))
             .write(PeopleCompanion(deletedAt: now, updatedAt: now));
       } else if (row.read<int>('balance') != 0) {
-        await _revive(id);
+        await _revive(id, at: at);
       }
     }
   }
@@ -442,9 +473,11 @@ class DebtStore {
     for (final row in rows) {
       await _write(row.id, DebtMovesCompanion(deletedAt: Value(at)));
     }
-    await _tidy({for (final row in rows) row.personId});
+    await _tidy({for (final row in rows) row.personId}, at: at);
   }
 
+  /// Somebody who was only brought back because the expense went, at [removedAt],
+  /// is out of the list again once nothing is open.
   Future<void> restoreShares(String entryId, {required int removedAt}) async {
     final rows =
         await (_db.select(_db.debtMoves)..where(
@@ -454,6 +487,7 @@ class DebtStore {
     for (final row in rows) {
       await _write(row.id, const DebtMovesCompanion(deletedAt: Value(null)));
       await _revive(row.personId);
+      await _leaveAgain(row.personId, since: removedAt);
     }
   }
 
@@ -462,8 +496,8 @@ class DebtStore {
         change.copyWith(updatedAt: Value(nowMillis())),
       );
 
-  Future<void> _writePerson(String id, PeopleCompanion change) =>
+  Future<void> _writePerson(String id, PeopleCompanion change, {int? at}) =>
       (_db.update(_db.people)..where((p) => p.id.equals(id))).write(
-        change.copyWith(updatedAt: Value(nowMillis())),
+        change.copyWith(updatedAt: Value(at ?? nowMillis())),
       );
 }

@@ -6,8 +6,6 @@ abstract final class LampColours {
   /// Money that is left, in the bar.
   static const left = Color(0xFFFFCB45);
 
-  static const goalsPart = Color(0xFF35B57A);
-
   /// Money lent to others, or given back to them.
   static const lentPart = Color(0xFFB79AE0);
 

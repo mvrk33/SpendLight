@@ -50,6 +50,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   int? _amount;
   int? _note;
   int? _category;
+
+  /// Says which amounts were spent, for [SpentSign.column].
+  int? _direction;
   var _order = DateOrder.dayFirst;
   var _spent = SpentSign.negative;
   var _decimal = '.';
@@ -104,12 +107,13 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     if (file == null) return;
     String text;
     try {
-      text = utf8.decode(file.bytes);
+      text = decodeUtf16(file.bytes) ?? utf8.decode(file.bytes);
     } on FormatException {
       // Older programs still write this.
       text = decodeWindows(file.bytes);
     }
-    final rows = readCsv(text);
+    var rows = readCsv(text);
+    if (!CsvStore.isOwnFile(rows)) rows = readTable(text);
     if (rows.isEmpty || rows.first.cells.length < 2) {
       throw const FormatException();
     }
@@ -129,52 +133,97 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     // words the row contains.
     _hasHeader = _rows.first.cells.every((c) => guessDateOrder([c]) == null);
     const date = r'date|datum|fecha|\bday\b|तारीख|दिनांक|तिथि';
-    int? named(String pattern) {
+    int? named(String pattern, {String? not}) {
       if (!_hasHeader) return null;
-      final index = names.indexWhere(
-        (n) =>
-            n.contains(RegExp(pattern)) &&
-            (pattern == date || !n.contains(RegExp(date))),
-      );
-      return index < 0 ? null : index;
+      for (final (index, n) in names.indexed) {
+        if (n.contains(RegExp(pattern)) &&
+            (pattern == date || !n.contains(RegExp(date))) &&
+            (not == null || !n.contains(RegExp(not))) &&
+            // `Type` or `Debit/Credit` with nothing but DR and CR in it.
+            !isDirectionColumn(_column(index))) {
+          return index;
+        }
+      }
+      return null;
     }
 
-    final body = _hasHeader ? _rows.skip(1) : _rows;
-    List<String> column(int index) => [
-      for (final row in body)
-        if (index < row.cells.length && row.cells[index].trim().isNotEmpty)
-          row.cells[index],
-    ];
-
     _order = DateOrder.dayFirst;
-    _spent = SpentSign.negative;
-    _decimal = '.';
     _date = named(date);
+    // Of two columns the one for what was spent.
     _amount =
-        named('amount|debit|withdraw|betrag|importe|राशि|रकम|निकासी') ??
+        named('debit|withdraw|निकासी', not: 'card|acc|a/c') ??
+        named(
+          'amount|betrag|importe|राशि|रकम',
+          not: 'credit|deposit|balance|जमा|शेष',
+        ) ??
         named('value|sum');
     _note = named(
       'note|descr|narrat|detail|payee|merchant|memo|title|name|विवरण|नोट|नाम',
     );
     _category = named('categ|type|श्रेणी|कैटेगरी|कैटेगिरी');
     for (var i = 0; i < names.length && _date == null; i++) {
-      if (guessDateOrder(column(i)) != null) _date = i;
+      if (guessDateOrder(_column(i)) != null) _date = i;
     }
     if (_date case final date?) {
-      _order = guessDateOrder(column(date)) ?? DateOrder.dayFirst;
+      _order = guessDateOrder(_column(date)) ?? DateOrder.dayFirst;
     }
+    _guessAmounts();
+  }
+
+  /// What is filled in below each other, without the name of the column.
+  List<String> _column(int index) => [
+    for (final row in _hasHeader ? _rows.skip(1) : _rows)
+      if (index < row.cells.length && row.cells[index].trim().isNotEmpty)
+        row.cells[index],
+  ];
+
+  bool _isNamed(int index, String pattern) =>
+      _hasHeader &&
+      _rows.first.cells[index].toLowerCase().contains(RegExp(pattern));
+
+  /// How the chosen amounts are written, and which of them were spent.
+  void _guessAmounts() {
+    _spent = SpentSign.negative;
+    _decimal = '.';
+    _direction = null;
     if (_amount case final amount?) {
-      final amounts = column(amount);
+      final amounts = _column(amount);
+      _direction = _directionOf(amount);
       _decimal = guessDecimal(
         amounts,
         exponent: ref.read(moneyFormatProvider).exponent,
       );
-      _spent = amounts.any(hasBankMark)
+      _spent = _direction != null
+          ? SpentSign.column
+          : amounts.any(hasBankMark)
           ? SpentSign.positive
-          : amounts.any(isNegativeAmount)
+          : amounts.any(isNegativeAmount) ||
+                // Whoever chooses the deposits does not want them as spending.
+                _isNamed(amount, 'credit|deposit') &&
+                    !_isNamed(amount, 'debit|withdraw')
           ? SpentSign.negative
           : SpentSign.all;
     }
+  }
+
+  /// The nearest column with DR and CR in it. A balance can have one as well,
+  /// and a column for what was spent needs none.
+  int? _directionOf(int amount) {
+    final names = _rows.first.cells;
+    if (_isNamed(amount, 'debit|withdraw|credit|deposit')) return null;
+    int? nearest;
+    for (var i = 0; i < names.length; i++) {
+      final distance = (i - amount).abs();
+      if (i == amount ||
+          !_hasHeader && distance > 1 ||
+          i > 0 && _isNamed(i - 1, r'\bbal') ||
+          !isDirectionColumn(_column(i))) {
+        continue;
+      }
+      // Mostly it stands behind the amount.
+      if (nearest == null || distance <= (nearest - amount).abs()) nearest = i;
+    }
+    return nearest;
   }
 
   ImportPlan? _lastPlan;
@@ -188,7 +237,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     if (date == null || amount == null) return null;
     final key = (
       _rows, _hasHeader, date, amount, _note, _category, _order, _spent, //
-      _decimal,
+      _decimal, _direction,
     );
     if (key == _planKey) return _lastPlan;
     _planKey = key;
@@ -199,6 +248,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         amount: amount,
         note: _note,
         category: _category,
+        direction: _direction,
         order: _order,
         spent: _spent,
         decimal: _decimal,
@@ -420,6 +470,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                       switch (reason) {
                         RejectReason.date => texts.importBadDate(line),
                         RejectReason.amount => texts.importBadAmount(line),
+                        RejectReason.noAmount => texts.importNoAmount(line),
                       },
                     if (plan.rejected.length > 5)
                       texts.importMoreRejected(plan.rejected.length - 5),
@@ -480,16 +531,14 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     Choice<T> named<T>(T value, String name) =>
         (value: value, name: name, details: null);
 
+    String nameOf(int column) => _hasHeader && first[column].trim().isNotEmpty
+        ? _short(first[column].trim())
+        : texts.importColumn(column + 1);
+
     final columns = <Choice<int?>>[
       named(null, texts.importNone),
       for (var i = 0; i < first.length; i++)
-        (
-          value: i,
-          name: _hasHeader && first[i].trim().isNotEmpty
-              ? _short(first[i].trim())
-              : texts.importColumn(i + 1),
-          details: _sample(i),
-        ),
+        (value: i, name: nameOf(i), details: _sample(i)),
     ];
 
     return [
@@ -505,13 +554,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
               columns,
               (v) => _date = v,
             ),
-            choice(
-              AppIcon.cash,
-              texts.amount,
-              _amount,
-              columns,
-              (v) => _amount = v,
-            ),
+            choice(AppIcon.cash, texts.amount, _amount, columns, (v) {
+              _amount = v;
+              _guessAmounts();
+            }),
             choice(
               AppIcon.pencil,
               texts.note,
@@ -542,6 +588,18 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             named(SpentSign.negative, texts.importNegative),
             named(SpentSign.positive, texts.importPositive),
             named(SpentSign.all, texts.importAll),
+            if (_direction case final direction?)
+              named(
+                SpentSign.column,
+                [
+                  nameOf(direction),
+                  // As this file writes it, such as `Type: DEBIT`.
+                  ?_column(direction)
+                      .where((cell) => readDirection(cell) == false)
+                      .firstOrNull
+                      ?.trim(),
+                ].join(': '),
+              ),
           ], (v) => _spent = v),
           choice(AppIcon.cash, texts.importDecimal, _decimal, [
             named('.', '1,234.56'),

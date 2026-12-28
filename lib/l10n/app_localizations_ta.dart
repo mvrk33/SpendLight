@@ -559,7 +559,7 @@ class TextsTa extends Texts {
 
   @override
   String deletePaidChecked(String amount) {
-    return '$amount கட்டியது இருப்பைச் சரிபார்த்த பிறகு, அதனால் இதைச் செலவாக வைத்திருக்க முடியாது. பேமெண்ட்டையும் அகற்றலாமா?';
+    return 'இருப்பைச் சரிபார்த்த கணக்கில் $amount பேமெண்ட் சேர்ந்துள்ளது, அதனால் இதைச் செலவாக வைத்திருக்க முடியாது. பேமெண்ட்டையும் அகற்றலாமா?';
   }
 
   @override
@@ -2078,6 +2078,11 @@ class TextsTa extends Texts {
   @override
   String importBadAmount(int line) {
     return 'வரி $line: தொகையைப் படிக்க முடியவில்லை';
+  }
+
+  @override
+  String importNoAmount(int line) {
+    return 'வரி $line: இந்த நெடுவரிசையில் தொகை இல்லை';
   }
 
   @override
@@ -3757,6 +3762,10 @@ class TextsTa extends Texts {
   @override
   String get remindersCountNote =>
       'Spendlight லாக் ஆகியிருக்கும்போதும் இதைக் காட்ட, பில்களின் எண்ணிக்கையையும் தேதிகளையும் உங்கள் ஃபோன் என்க்ரிப்ட் செய்யப்பட்ட டேட்டாவுக்கு வெளியே வைத்திருக்கும்.';
+
+  @override
+  String get remindersAppHides =>
+      '“மேலும்” பகுதியில் “தொகைகளை மறை” ஆனில் உள்ளது, அதனால் நினைவூட்டல்களில் பெயர்கள் மட்டுமே காட்டப்படும்.';
 
   @override
   String get remindersNamesNote =>

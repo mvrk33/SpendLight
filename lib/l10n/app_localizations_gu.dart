@@ -556,7 +556,7 @@ class TextsGu extends Texts {
 
   @override
   String deletePaidChecked(String amount) {
-    return 'તમે બેલેન્સ ચેક કર્યા પછી $amount ચૂકવ્યા હતા, એટલે તેને ખર્ચમાં રહેવા દઈ શકાશે નહીં. ચુકવણી પણ કાઢી નાખવી છે?';
+    return 'બેલેન્સ ચેકની ગણતરીમાં $amount ની આ ચુકવણી સામેલ છે, એટલે તેને ખર્ચમાં રહેવા દઈ શકાશે નહીં. ચુકવણી પણ કાઢી નાખવી છે?';
   }
 
   @override
@@ -2057,6 +2057,11 @@ class TextsGu extends Texts {
   @override
   String importBadAmount(int line) {
     return 'લાઇન $line: રકમ વંચાઈ નહીં';
+  }
+
+  @override
+  String importNoAmount(int line) {
+    return 'લાઇન $line: આ કૉલમમાં રકમ નથી';
   }
 
   @override
@@ -3728,6 +3733,10 @@ class TextsGu extends Texts {
   @override
   String get remindersCountNote =>
       'Spendlight લૉક હોય ત્યારે આ બતાવવા માટે, તમારો ફોન બિલની સંખ્યા અને તેમની તારીખો એન્ક્રિપ્ટેડ ડેટાની બહાર રાખે છે.';
+
+  @override
+  String get remindersAppHides =>
+      '“વધુ” માં “રકમ છુપાવો” ચાલુ છે, એટલે રિમાઇન્ડરમાં ફક્ત નામ દેખાય છે.';
 
   @override
   String get remindersNamesNote =>

@@ -556,7 +556,7 @@ class TextsKn extends Texts {
 
   @override
   String deletePaidChecked(String amount) {
-    return 'ನೀವು $amount ಪಾವತಿಸಿದ್ದು ಬ್ಯಾಲೆನ್ಸ್ ತಾಳೆಯ ನಂತರ, ಆದ್ದರಿಂದ ಅದನ್ನು ಖರ್ಚಿನಲ್ಲಿ ಇಟ್ಟುಕೊಳ್ಳಲು ಆಗುವುದಿಲ್ಲ. ಪಾವತಿಯನ್ನೂ ತೆಗೆದುಹಾಕಬೇಕೇ?';
+    return 'ಬ್ಯಾಲೆನ್ಸ್ ತಾಳೆಯ ಲೆಕ್ಕದಲ್ಲಿ $amount ಪಾವತಿ ಸೇರಿದೆ, ಆದ್ದರಿಂದ ಅದನ್ನು ಖರ್ಚಿನಲ್ಲಿ ಇಟ್ಟುಕೊಳ್ಳಲು ಆಗುವುದಿಲ್ಲ. ಪಾವತಿಯನ್ನೂ ತೆಗೆದುಹಾಕಬೇಕೇ?';
   }
 
   @override
@@ -2059,6 +2059,11 @@ class TextsKn extends Texts {
   @override
   String importBadAmount(int line) {
     return 'ಸಾಲು $line: ಮೊತ್ತ ಓದಲು ಆಗಲಿಲ್ಲ';
+  }
+
+  @override
+  String importNoAmount(int line) {
+    return 'ಸಾಲು $line: ಈ ಕಾಲಂನಲ್ಲಿ ಮೊತ್ತ ಇಲ್ಲ';
   }
 
   @override
@@ -3731,6 +3736,10 @@ class TextsKn extends Texts {
   @override
   String get remindersCountNote =>
       'Spendlight ಲಾಕ್ ಆಗಿರುವಾಗಲೂ ಇದನ್ನು ತೋರಿಸಲು, ನಿಮ್ಮ ಫೋನ್ ಬಿಲ್‌ಗಳ ಸಂಖ್ಯೆ ಮತ್ತು ಅವುಗಳ ದಿನಾಂಕಗಳನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆದ ಡೇಟಾದ ಹೊರಗೆ ಇಡುತ್ತದೆ.';
+
+  @override
+  String get remindersAppHides =>
+      '“ಇನ್ನಷ್ಟು” ಟ್ಯಾಬ್‌ನಲ್ಲಿ “ಮೊತ್ತಗಳನ್ನು ಮರೆಮಾಡಿ” ಆನ್ ಇದೆ, ಆದ್ದರಿಂದ ರಿಮೈಂಡರ್‌ಗಳಲ್ಲಿ ಹೆಸರುಗಳು ಮಾತ್ರ ಕಾಣುತ್ತವೆ.';
 
   @override
   String get remindersNamesNote =>

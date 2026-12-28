@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/stores/category_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/loan_store.dart';
 import 'package:spendlight/domain/bill_rhythm.dart';
@@ -133,6 +134,27 @@ void main() {
       await ledger.markPaid(items.firstWhere((i) => i.name == 'Old').id);
       expect(await owed(early), 30000000);
       expect((await view(early)).nextPayment(today), Day(2027, 5, 5));
+    });
+
+    test('is little only when an EMI left it', () async {
+      await loans.correct(loan, figure: 710000, asOf: today);
+      expect((await view(loan)).isLittleLeft, isFalse);
+      await ledger.markPaid(item);
+      // ₹71 of interest came to it.
+      expect(await owed(loan), 17100);
+      expect((await view(loan)).isLittleLeft, isTrue);
+      final it = await view(loan);
+      expect(it.billEnd(it.schedule(today), calendar), isNull);
+      await ledger.markOpen(item);
+
+      // Somebody who pays most of it at once still owes the rest.
+      await extra(loan, 700000);
+      expect(await owed(loan), 10000);
+      expect((await view(loan)).isLittleLeft, isFalse);
+      await loans.correct(loan, figure: 750000, asOf: today);
+      await ledger.markPaid(item);
+      expect(await owed(loan), 57500);
+      expect((await view(loan)).isLittleLeft, isFalse);
     });
 
     test('goes down by all of an extra payment', () async {
@@ -351,6 +373,25 @@ void main() {
       await loans.correct(loan, figure: 14700, asOf: Day(2027, 4, 15));
       expect(await suggested(), null);
     });
+  });
+
+  test('money for it never goes to a category that was deleted', () async {
+    final categories = CategoryStore(db);
+    await categories.delete('builtin-loans', moveTo: 'builtin-home');
+    final loan = await add(
+      newBill: (period: april, calendar: calendar, dueDay: 20),
+    );
+    await extra(loan, 1000);
+    final data = await ledger.month(april, calendar);
+    expect(data.fixed.single.categoryId, 'builtin-other');
+    expect(data.entries.single.categoryId, 'builtin-other');
+
+    await categories.delete('builtin-other', moveTo: 'builtin-home');
+    final id = await extra(loan, 1000);
+    expect(
+      (await ledger.entry(id))!.categoryId,
+      (await categories.offered()).first.id,
+    );
   });
 
   group('the figure of the bank', () {

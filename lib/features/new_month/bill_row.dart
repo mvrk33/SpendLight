@@ -66,7 +66,7 @@ class BillRow extends StatelessWidget {
       !hasLargeText(context) && MediaQuery.widthOf(context) >= 350;
 
   /// Where the names start, and with them the lines between the rows.
-  static double lineStart(BuildContext context) => _hasTile(context) ? 106 : 59;
+  static double lineStart(BuildContext context) => _hasTile(context) ? 112 : 59;
 
   static const lineEnd = 9.0;
 
@@ -317,6 +317,9 @@ class _OfferRow extends StatelessWidget {
 
   final Offer offer;
 
+  static const _aroundWords = 13.0;
+  static const _gap = 10.0;
+
   @override
   Widget build(BuildContext context) {
     final styles = TextStyles.of(context);
@@ -328,35 +331,57 @@ class _OfferRow extends StatelessWidget {
       ),
       null => null,
     };
+    final words = styles.smallButton.copyWith(
+      fontFeatures: styles.inText.fontFeatures,
+    );
     final chip = OutlinedButton(
       onPressed: offer.onTap,
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(48, 38),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
+        padding: const EdgeInsets.symmetric(
+          horizontal: _aroundWords,
+          vertical: 4,
+        ),
         foregroundColor: styles.ink,
         side: BorderSide(color: styles.link, width: 1.5),
-        textStyle: styles.smallButton.copyWith(
-          fontFeatures: styles.inText.fontFeatures,
-        ),
+        textStyle: words,
         tapTargetSize: MaterialTapTargetSize.padded,
         visualDensity: VisualDensity.standard,
       ),
-      child: MoneyText(offer.action),
+      child: WholeWords(offer.action, words, child: MoneyText(offer.action)),
     );
     // Read together, so that the button is about something.
     return MergeSemantics(
-      child: reason == null || hasLargeText(context)
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [?reason, chip],
-            )
-          : Row(
-              spacing: 10,
-              children: [
-                Expanded(child: reason),
-                chip,
-              ],
-            ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final button = math.max(
+            48,
+            widthOfText(context, offer.action, words) + 2 * _aroundWords,
+          );
+          final isBeside =
+              reason != null &&
+              !hasLargeText(context) &&
+              namesFit(
+                context,
+                offer.reason!,
+                styles.rowDetail,
+                width: box.maxWidth - _gap - button,
+                lines: 3,
+              );
+          return isBeside
+              ? Row(
+                  spacing: _gap,
+                  children: [
+                    Expanded(child: reason),
+                    chip,
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [?reason, chip],
+                );
+        },
+      ),
     );
   }
 }

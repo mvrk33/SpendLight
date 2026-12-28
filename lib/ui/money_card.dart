@@ -39,6 +39,7 @@ class MoneyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => HeroColours(
+    isColoured: colour != null,
     child: Builder(
       builder: (context) {
         final shape = BorderRadius.circular(radius);

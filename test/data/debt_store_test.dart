@@ -201,6 +201,28 @@ void main() {
       expect((await store.one(id))!.moves, hasLength(3));
     });
 
+    test('who came back with a line leaves with it', () async {
+      await add(DebtMoveKind.lent, 500);
+      final id = (await store.all()).single.person.id;
+      await store.settle(id, day: today, calendar: calendar);
+      await store.removePerson(id);
+      // Undo tells them apart by the time, and nobody is this quick.
+      Future<void> pause() =>
+          Future<void>.delayed(const Duration(milliseconds: 5));
+      await pause();
+      await store.remove(await add(DebtMoveKind.lent, 200));
+      expect(await store.all(), isEmpty);
+
+      // Not when there was more since.
+      await pause();
+      final first = await add(DebtMoveKind.lent, 200);
+      await pause();
+      await add(DebtMoveKind.lent, 300);
+      await add(DebtMoveKind.gotBack, 300);
+      await store.remove(first);
+      expect(await balances(), {'Ravi': 0});
+    });
+
     test('two of them never get the same name', () async {
       await add(DebtMoveKind.lent, 500);
       await add(DebtMoveKind.lent, 500, name: 'Anu');
@@ -286,6 +308,30 @@ void main() {
       await store.settle(id, day: today, calendar: calendar);
       final after = await month();
       expect((after.left, after.spent, after.lent), (59700, 300, 0));
+    });
+
+    test('leaves a friend out of the list when it comes back', () async {
+      final id = await spend(1200, four);
+      final ravi = (await store.all())
+          .firstWhere((p) => p.person.name == 'Ravi')
+          .person
+          .id;
+      await store.settle(ravi, day: today, calendar: calendar);
+      await store.removePerson(ravi);
+      final before = await balances();
+      expect(before.keys, isNot(contains('Ravi')));
+
+      final removed = await ledger.deleteEntry(id);
+      expect(await balances(), {'Ravi': -300});
+      await ledger.restoreEntries(removed);
+      expect(await balances(), before);
+
+      // Settled, but in the list until somebody takes him out.
+      await store.restorePerson(ravi);
+      // Undo tells them apart by the time, and nobody is this quick.
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      await ledger.restoreEntries(await ledger.deleteEntry(id));
+      expect(await balances(), {...before, 'Ravi': 0});
     });
 
     test('goes and comes back with its shares', () async {

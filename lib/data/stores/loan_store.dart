@@ -10,6 +10,7 @@ import '../../domain/note_key.dart';
 import '../db/app_database.dart';
 import '../db/reloading.dart';
 import '../db/tables.dart' show nowMillis;
+import 'category_store.dart';
 import 'ledger_store.dart';
 import 'settings_store.dart';
 
@@ -66,6 +67,14 @@ final class LoanView {
   /// Still owed now, as far as the payments are known here.
   int get balance => steps.isEmpty ? loan.balance : steps.last.balance;
 
+  /// Whether [balance] is only what rounding left after an EMI. No other EMI
+  /// comes for it, but only the bank knows whether it is settled.
+  bool get isLittleLeft =>
+      balance > 0 &&
+      steps.isNotEmpty &&
+      !steps.last.payment.isExtra &&
+      LoanSchedule.isLittle(balance, loan.payment);
+
   int get dueDay => bill?.dueDay ?? loan.asOf.day;
 
   Day nextPayment(Day today) => nextLoanPayment(
@@ -90,7 +99,8 @@ final class LoanView {
     if (bill == null || last == null || isClosed) return null;
     final now = bill.lastDay;
     // No whole EMI more for the little that rounding leaves.
-    if (now != null && LoanSchedule.isLittle(balance, loan.payment)) {
+    if (isLittleLeft ||
+        now != null && LoanSchedule.isLittle(balance, loan.payment)) {
       return null;
     }
     final end = loanBillEnd(last, dueDay: dueDay, calendar: calendar);
@@ -359,6 +369,17 @@ class LoanStore {
 
   static const loanCategory = 'builtin-loans';
 
+  /// Where money for a loan goes: [loanCategory], or Other when that was
+  /// deleted, or else the first one on offer.
+  Future<String> _categoryForLoans() async {
+    final store = CategoryStore(_db);
+    if ((await store.all()).any((c) => c.id == loanCategory)) {
+      return loanCategory;
+    }
+    final offered = [for (final c in await store.offered()) c.id];
+    return offered.contains('builtin-other') ? 'builtin-other' : offered.first;
+  }
+
   /// The bills of all loans that are still being paid.
   Future<Set<String>> _taken({String? except}) async => {
     for (final loan in await (_db.select(
@@ -399,7 +420,7 @@ class LoanStore {
         calendar: bill.calendar,
         name: name,
         planned: payment,
-        categoryId: loanCategory,
+        categoryId: await _categoryForLoans(),
         dueDay: bill.dueDay,
       );
       final series = (await ledger.fixedItem(id))!.seriesId;
@@ -563,7 +584,7 @@ class LoanStore {
       amount: amount,
       day: day,
       calendar: calendar,
-      categoryId: loanCategory,
+      categoryId: await _categoryForLoans(),
       note: loan.name,
       recordedAt: at,
     );

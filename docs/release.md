@@ -30,8 +30,9 @@ before.
    the thousands that Flutter adds for each kind of phone.
 2. Bring what the app is built with up to date, all at once, and look at the
    security alerts of the repository.
-3. All checks on GitHub are green, and the tests in [testing.md](testing.md) that
-   need a device have passed.
+3. The checks called CI are green on GitHub, and the tests in
+   [testing.md](testing.md) that need a device have passed. The build for iPhone is
+   a check of its own, because it often finds no free computer. It holds up nothing.
 4. If `firebase/firestore.rules` changed, publish it.
 5. On a phone with the last release: update, open, and compare a month. Then back
    up, remove the app, install it, and restore.

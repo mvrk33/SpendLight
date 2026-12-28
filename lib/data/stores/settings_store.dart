@@ -27,6 +27,7 @@ class SettingsStore {
   static const _checkDeclined = 'checkDeclined';
   static const _entryDraft = 'entryDraft';
   static const _typedBills = 'typedBills';
+  static const _setupDraft = 'setupDraft';
   static const _reminders = 'reminders';
   static const _insightTables = 'insightTables';
 
@@ -206,7 +207,29 @@ class SettingsStore {
 
   Future<bool> isSetUp() async => await _read(_setUp) == true;
 
-  Future<void> markSetUp() => _write(_setUp, true);
+  Future<void> markSetUp() => _db.transaction(() async {
+    await _write(_setUp, true);
+    await _forgetSetupDraft();
+  });
+
+  /// What was typed for the first questions when the app went away. Null clears
+  /// it. Once they are done, or a backup was restored, nothing is kept any more.
+  Future<void> setSetupDraft(Map<String, Object?>? draft) =>
+      _db.transaction(() async {
+        if (draft == null) {
+          await _forgetSetupDraft();
+        } else if (!await isSetUp()) {
+          await _write(_setupDraft, draft);
+        }
+      });
+
+  /// Not forgotten by reading it, because it is written anew or cleared each
+  /// time the app goes away.
+  Future<Object?> setupDraft() => _readKindly(_setupDraft);
+
+  Future<void> _forgetSetupDraft() => (_db.delete(
+    _db.settings,
+  )..where((row) => row.key.equals(_setupDraft))).go();
 
   /// An expense that was being typed when the app went away. Null clears it.
   Future<void> setEntryDraft(Map<String, Object?>? draft) =>

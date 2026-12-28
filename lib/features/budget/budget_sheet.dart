@@ -10,6 +10,7 @@ import '../../state/goals.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
+import '../../ui/chip_label.dart';
 import '../../ui/drawing.dart';
 import '../../ui/large_text.dart';
 import '../../ui/money_text.dart';
@@ -60,6 +61,9 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> with SavesOnce {
 
   Future<void> _save(MonthData data) async {
     final store = ref.read(goalStoreProvider);
+    await ref
+        .read(settingsStoreProvider)
+        .setCurrency(ref.read(moneyFormatProvider).currency);
     await store.setLimits({
       for (final (subject, field) in [('need', _needs), ('want', _wants)])
         if (_read(field) != data.limits[subject]) subject: _read(field),
@@ -124,7 +128,7 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> with SavesOnce {
             children: [
               if (before != null && data.previous!.salary != null)
                 ActionChip(
-                  label: Text(texts.budgetFromMine),
+                  label: ChipLabel(texts.budgetFromMine),
                   onPressed: () => _fill(
                     needs: before.needs < 0 ? 0 : before.needs,
                     wants: before.wants < 0 ? 0 : before.wants,
@@ -151,7 +155,7 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> with SavesOnce {
                   },
                 ),
               ActionChip(
-                label: Text(texts.budgetNoLimits),
+                label: ChipLabel(texts.budgetNoLimits),
                 onPressed: () => _fill(savings: data.goalAmount),
               ),
             ],

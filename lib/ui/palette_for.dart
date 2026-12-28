@@ -213,6 +213,7 @@ Palette paletteFor(Look look, PaletteBase base) {
             : original.ink
       : tinted(original.onAccent);
 
+  final header = isHeader ? null : paletteFor(look, PaletteBase.header);
   return room.copyWith(
     ink: kept(
       tinted(original.ink),
@@ -239,9 +240,8 @@ Palette paletteFor(Look look, PaletteBase base) {
     onChosen: accent == null && !isHeader
         ? tinted(original.onChosen)
         : onAccent,
-    hero: base == PaletteBase.black || isHeader
-        ? null
-        : paletteFor(look, PaletteBase.header),
+    hero: base == PaletteBase.black ? null : header,
+    coloured: header,
   );
 }
 

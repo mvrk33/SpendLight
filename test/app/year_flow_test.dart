@@ -195,6 +195,12 @@ void main() {
       inHand: 700000,
       day: Day(2026, 2, 27),
     );
+    // All rents were marked just now, and the check must not know those of 2027.
+    final check = (await store.month(month(2, 2026), calendar)).check!;
+    for (final number in [1, 2, 3, 4]) {
+      final rent = (await store.month(month(number), calendar)).fixed.single;
+      await store.markPaid(rent.id, paidAt: check.checkedAt + 1);
+    }
     await open(tester, size: const Size(1080, 9000));
     expect(find.text('Spending you did not log'), findsOneWidget);
     expect(find.text('₹0, was ₹1,000'), findsOneWidget);

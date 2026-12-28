@@ -48,10 +48,10 @@ String _quote(String cell) =>
 typedef CsvRow = ({int line, List<String> cells});
 
 /// Understands commas, semicolons and tabs, quotes, and line breaks in quotes.
-/// Rows without any text are left out.
-List<CsvRow> readCsv(String text) {
+/// Rows without any text are left out. Without a [separator] it is guessed.
+List<CsvRow> readCsv(String text, {String? separator}) {
   if (text.startsWith('\uFEFF')) text = text.substring(1);
-  final separator = _separatorOf(text);
+  separator ??= _separatorOf(text);
   final rows = <CsvRow>[];
   var cells = <String>[];
   final cell = StringBuffer();
@@ -86,7 +86,9 @@ List<CsvRow> readCsv(String text) {
         if (char == '\n') line++;
         cell.write(char);
       }
-    } else if (char == '"' && cell.isEmpty) {
+    } else if (char == '"' && cell.toString().trim().isEmpty) {
+      // Some programs write a space between the separator and the quote.
+      cell.clear();
       isQuoted = true;
     } else if (char == separator) {
       endCell();
@@ -103,15 +105,19 @@ List<CsvRow> readCsv(String text) {
   return rows;
 }
 
-/// The one used most in the first line, outside quotes.
+const separators = [',', ';', '\t'];
+
+/// The one used most in the first line that has any, outside quotes.
 String _separatorOf(String text) {
-  final counts = {',': 0, ';': 0, '\t': 0};
+  final counts = {for (final separator in separators) separator: 0};
   var isQuoted = false;
   for (var i = 0; i < text.length; i++) {
     final char = text[i];
     if (char == '"') isQuoted = !isQuoted;
     if (isQuoted) continue;
-    if (char == '\n' || char == '\r') break;
+    if ((char == '\n' || char == '\r') && counts.values.any((n) => n > 0)) {
+      break;
+    }
     if (counts[char] case final count?) counts[char] = count + 1;
   }
   return counts.entries.reduce((a, b) => b.value > a.value ? b : a).key;

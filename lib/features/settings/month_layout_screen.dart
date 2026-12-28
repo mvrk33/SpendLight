@@ -136,7 +136,7 @@ class _Preview extends StatelessWidget {
     final phone = Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(width * 54 / 390 + 4),
+        borderRadius: BorderRadius.circular(SmallPhone.cornerFor(width) + 4),
         border: Border.all(color: Palette.of(context).line, width: 2),
       ),
       child: AnimatedSwitcher(

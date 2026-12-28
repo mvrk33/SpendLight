@@ -810,6 +810,14 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final prefs = ref.watch(quickEntryProvider).value ?? const QuickEntry();
     // What is suggested depends on whether a button saves.
     ref.listen(quickEntryProvider, (_, _) => _tell());
+    // A page that was left open for a day is for the new one, as long as nothing
+    // was typed. One to add again is always for today.
+    ref.listen(todayProvider, (before, today) {
+      final isUntouched = widget.likeId != null || _typed.value.isEmpty;
+      if (widget.entryId == null && isUntouched && _day == before) {
+        _change(() => _day = today);
+      }
+    });
     final entry = _entry;
     final title = widget.entryId == null ? texts.add : texts.editExpense;
     if (calendar == null || (!_ready && !_hasDraft)) {
@@ -884,7 +892,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final splitRow = split == null
         ? null
         : _PageRow(
-            icon: AppIcon.people,
+            icon: AppIcon.split,
             tint: MoneyTint.neutral,
             title: switch (split) {
               IPaid(:final names) => texts.splitPaidFor(names.join(', ')),

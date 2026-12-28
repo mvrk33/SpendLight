@@ -40,6 +40,7 @@ class BillSheet extends ConsumerStatefulWidget {
   const BillSheet({
     this.itemId,
     this.seriesId,
+    this.monthId,
     this.isForLater = false,
     super.key,
   });
@@ -48,6 +49,9 @@ class BillSheet extends ConsumerStatefulWidget {
 
   /// A bill that is not due in the month being shown.
   final String? seriesId;
+
+  /// The month of a new bill. Without it, the one being shown.
+  final String? monthId;
 
   /// Hands a new bill to the page that sets up a month, which saves it.
   final bool isForLater;
@@ -66,7 +70,7 @@ final class _NeverDueException implements Exception {
 class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
   // The month this was opened for, also if midnight passes meanwhile. A bill
   // that exists brings its own, wherever it was opened from.
-  late Period _period = ref.read(shownPeriodProvider);
+  late Period _period = ref.read(periodOfPageProvider(widget.monthId));
 
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
@@ -348,7 +352,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
 
     if (widget.isForLater) {
       ref
-          .read(typedBillsProvider.notifier)
+          .read(typedBillsProvider(_period).notifier)
           .add(
             NewBill(
               _period,
@@ -662,6 +666,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
               required isFocused,
               required maxLength,
             }) => null,
+            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
             validator: (text) =>
                 (text ?? '').trim().isEmpty ? texts.nameMissing : null,
           ),

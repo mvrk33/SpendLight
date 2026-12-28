@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,9 +14,11 @@ import 'package:spendlight/data/security/key_vault.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/features/lock/check_pin.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
 import 'package:spendlight/features/plan/goal_sheet.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
+import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/ui/lamp_page.dart';
 import 'package:spendlight/ui/nav_bar.dart';
 import 'package:spendlight/ui/palette.dart';
@@ -112,6 +116,49 @@ void main() {
     await open(tester);
     expect(find.textContaining('Too many tries'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a pause that is over ends when the app comes back', (
+    tester,
+  ) async {
+    await setLock();
+    var elapsed = 0;
+    final lock = AppLock(
+      vault,
+      hasher: (pin, salt) async => utf8.encode('$pin$salt'),
+      clock: () async => (elapsed: elapsed, boot: 'a'),
+    );
+    for (var i = 0; i < 5; i++) {
+      await lock.check('000001');
+    }
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appLockProvider.overrideWithValue(lock)],
+        child: MaterialApp(
+          theme: themeFor(Palette.day),
+          localizationsDelegates: Texts.localizationsDelegates,
+          home: Scaffold(
+            body: CheckPin(check: lock.check, onLight: (_) {}),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Too many tries'), findsOneWidget);
+    leaveApp(tester);
+    elapsed += 10000;
+    returnToApp(tester);
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('Wait 0:20'), findsOneWidget);
+    leaveApp(tester);
+    elapsed += 21000;
+    returnToApp(tester);
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('Too many tries'), findsNothing);
+    final texts = Texts.of(tester.element(find.byType(CheckPin)));
+    expect(find.text(texts.pinAgain), findsOneWidget);
   });
 
   testWidgets('leaving locks after the chosen time, not before', (

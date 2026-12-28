@@ -325,9 +325,9 @@ final copySourcesProvider = StreamProvider.autoDispose
 /// the button of that page: a month with a bill of its own would no longer ask
 /// for the others, and look far too rich. They go when the page closes. Only when
 /// the app goes away does the page keep them, as locking closes it as well.
-final typedBillsProvider =
-    NotifierProvider.autoDispose<TypedBillsNotifier, List<NewBill>>(
-      TypedBillsNotifier.new,
+final typedBillsProvider = NotifierProvider.autoDispose
+    .family<TypedBillsNotifier, List<NewBill>, Period>(
+      (_) => TypedBillsNotifier(),
     );
 
 class TypedBillsNotifier extends Notifier<List<NewBill>> {

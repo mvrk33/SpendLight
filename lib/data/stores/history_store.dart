@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:isolate';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 
 import '../../domain/calendar.dart';
 import '../../domain/note_key.dart';
@@ -10,6 +11,7 @@ import '../../domain/spending_history.dart';
 import '../../domain/yearly_costs.dart';
 import '../db/app_database.dart';
 import '../db/reloading.dart';
+import 'occasion_store.dart';
 
 /// Reads past expenses for suggestions. Keeps what it has read, and after a
 /// change reads only the months that are different.
@@ -25,12 +27,17 @@ class HistoryStore {
   final AppDatabase _db;
   final _read = <String, ({String state, List<PastExpense> expenses})>{};
   Set<String> _refunded = const {};
+  Set<String> _occasions = const {};
 
   /// For tests: the months that the last load had to read.
   Set<String> lastRead = const {};
 
-  Stream<SpendingHistory> watch() =>
-      reloading(_db, [_db.entries, _db.budgetMonths, _db.balanceChecks], load);
+  Stream<SpendingHistory> watch() => reloading(_db, [
+    _db.entries,
+    _db.budgetMonths,
+    _db.balanceChecks,
+    _db.occasions,
+  ], load);
 
   Future<SpendingHistory> load() async {
     // The months first, or every expense there ever was would be counted. A sum
@@ -77,11 +84,12 @@ class HistoryStore {
               .get())
         row.read<String>('id'),
     };
-    if (refunded.length != _refunded.length ||
-        !refunded.containsAll(_refunded)) {
+    final occasions = await OccasionStore(_db).ids();
+    if (!setEquals(refunded, _refunded) || !setEquals(occasions, _occasions)) {
       _read.clear();
     }
     _refunded = refunded;
+    _occasions = occasions;
     _read.removeWhere((id, _) => !wanted.any((month) => month.id == id));
     final changed = {
       for (final month in wanted)
@@ -89,7 +97,7 @@ class HistoryStore {
     };
     lastRead = changed;
     if (changed.isNotEmpty) {
-      final fresh = await _load(changed, refunded);
+      final fresh = await _load(changed, refunded, occasions);
       for (final month in wanted) {
         if (!changed.contains(month.id)) continue;
         _read[month.id] = (
@@ -225,6 +233,7 @@ class HistoryStore {
   Future<Map<String, List<PastExpense>>> _load(
     Set<String> months,
     Set<String> refunded,
+    Set<String> occasions,
   ) async {
     final checks = {
       for (final row
@@ -238,7 +247,7 @@ class HistoryStore {
         .customSelect(
           'SELECT id, month_id, day, amount, note, category_id, created_at, '
           'from_goal, batch_id IS NOT NULL AS imported, '
-          'occasion_id IS NOT NULL AS grouped, '
+          'occasion_id, '
           'loan_id IS NOT NULL AS for_loan, EXISTS (SELECT 1 '
           'FROM debt_moves d WHERE d.entry_id = entries.id '
           'AND d.deleted_at IS NULL) AS split FROM entries '
@@ -249,14 +258,15 @@ class HistoryStore {
         .get();
     final rows = [for (final row in found) row.data];
     return rows.length > _manyRows
-        ? Isolate.run(() => _arrange(rows, checks, refunded))
-        : _arrange(rows, checks, refunded);
+        ? Isolate.run(() => _arrange(rows, checks, refunded, occasions))
+        : _arrange(rows, checks, refunded, occasions);
   }
 
   static Map<String, List<PastExpense>> _arrange(
     List<Map<String, Object?>> rows,
     Set<int> checks,
     Set<String> refunded,
+    Set<String> occasions,
   ) {
     // The same few notes come again and again.
     final keys = <String, String>{};
@@ -288,7 +298,7 @@ class HistoryStore {
           minuteOfDay: isTold ? created.hour * 60 + created.minute : null,
           fromGoal: row['from_goal']! as int,
           hasMoneyBack: refunded.contains(id),
-          isForOccasion: row['grouped'] == 1,
+          isForOccasion: occasions.contains(row['occasion_id']),
           isForLoan: row['for_loan'] == 1,
           isSplit: row['split'] == 1,
         ),

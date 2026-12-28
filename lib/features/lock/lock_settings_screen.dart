@@ -9,6 +9,7 @@ import '../../ui/cards.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
 import '../../ui/lamp_page.dart';
+import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
 import '../../ui/palette.dart';
 import '../../ui/pin_pad.dart';
@@ -202,40 +203,54 @@ class _LockState extends StatelessWidget {
 
   final bool isOn;
 
+  static const _sign = 74.0;
+  static const _gap = 24.0;
+
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(28, 14, 22, 0),
-      child: Row(
-        spacing: 24,
+    final details = isOn ? texts.lockIsOn : texts.lockIsOff;
+    final sign = LampSign(height: _sign, light: isOn ? 1 : LampSign.off);
+    final words = MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 2,
         children: [
-          LampSign(height: 74, light: isOn ? 1 : LampSign.off),
-          Expanded(
-            child: MergeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 2,
-                children: [
-                  MediaQuery.withClampedTextScaling(
-                    maxScaleFactor: 1.4,
-                    child: Text(
-                      isOn ? texts.lockOn : texts.lockOff,
-                      style: styles.lockTitle,
-                    ),
-                  ),
-                  Balanced(
-                    child: Text(
-                      isOn ? texts.lockIsOn : texts.lockIsOff,
-                      style: styles.label,
-                    ),
-                  ),
-                ],
-              ),
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.4,
+            child: Text(
+              isOn ? texts.lockOn : texts.lockOff,
+              style: styles.lockTitle,
             ),
           ),
+          Balanced(child: Text(details, style: styles.label)),
         ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(28, 14, 22, 0),
+      child: LayoutBuilder(
+        builder: (context, box) =>
+            namesFit(
+              context,
+              details,
+              styles.label,
+              width: box.maxWidth - _sign - _gap,
+              lines: 4,
+            )
+            ? Row(
+                spacing: _gap,
+                children: [
+                  sign,
+                  Expanded(child: words),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [sign, words],
+              ),
       ),
     );
   }

@@ -15,6 +15,7 @@ import '../ui/paid_question.dart';
 typedef Moment = ({bool go, int? at});
 
 const Moment _now = (go: true, at: null);
+const Moment _closed = (go: false, at: null);
 
 /// The check whose result depends on when something happened. Without missing
 /// or extra money there is nothing it could explain.
@@ -28,6 +29,46 @@ BalanceCheckRow? _checkThatMatters(
   return data.nextCheck ?? (gap > 0 ? data.check : null);
 }
 
+/// Shortly before a month its first bills are paid, and its salary can come.
+const _early = 7;
+
+/// The last check of the month before, when what it found missing or too much
+/// can be [amount], which belongs to the month of [data].
+BalanceCheckRow? _checkBefore(
+  MonthData data,
+  Day today, {
+  required int amount,
+  required bool isIncome,
+}) {
+  final before = data.monthBefore;
+  final check = before?.check;
+  if (before == null ||
+      check == null ||
+      amount <= 0 ||
+      today.daysSince(check.day) > _early) {
+    return null;
+  }
+  final summary = before.summary(today);
+  // Something that was not logged can hide a part of a salary.
+  final isLikely = isIncome
+      ? summary.balanceAdjustment * 2 >= amount
+      : summary.untracked >= amount;
+  return isLikely ? check : null;
+}
+
+/// Asks about one check after the other, the older one first. What was before
+/// that one was before the other as well.
+Future<Moment> _askInOrder(
+  List<BalanceCheckRow?> checks,
+  Future<Moment> Function(BalanceCheckRow check) ask,
+) async {
+  for (final check in checks.nonNulls) {
+    final when = await ask(check);
+    if (!when.go || when.at != null) return when;
+  }
+  return _now;
+}
+
 /// When [item] was paid, asking only when the answer changes a number.
 Future<Moment> whenPaid(
   BuildContext context,
@@ -35,8 +76,16 @@ Future<Moment> whenPaid(
   FixedItemRow item,
   Day today,
 ) async {
-  final check = _checkThatMatters(data, today, isIncome: false);
-  return check == null ? _now : _whenPaid(context, item.name, check);
+  return _askInOrder(
+    [
+      _checkBefore(data, today, amount: item.planned, isIncome: false),
+      _checkThatMatters(data, today, isIncome: false),
+    ],
+    (check) async {
+      if (!context.mounted) return _closed;
+      return _whenPaid(context, item.name, check);
+    },
+  );
 }
 
 /// The same for the EMI of a bill that is only being made, which was due on
@@ -75,8 +124,19 @@ Future<Moment> whenArrived(
   MonthData data,
   Day today,
 ) async {
-  final check = _checkThatMatters(data, today, isIncome: true);
-  if (check == null) return _now;
+  return _askInOrder(
+    [
+      _checkBefore(data, today, amount: data.salary ?? 0, isIncome: true),
+      _checkThatMatters(data, today, isIncome: true),
+    ],
+    (check) async {
+      if (!context.mounted) return _closed;
+      return _whenArrived(context, check);
+    },
+  );
+}
+
+Future<Moment> _whenArrived(BuildContext context, BalanceCheckRow check) async {
   final texts = Texts.of(context);
   final before = await askBeforeCheck(
     context,

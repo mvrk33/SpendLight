@@ -35,6 +35,18 @@ void main() {
       expect(cells(''), isEmpty);
     });
 
+    test('a space may stand between the separator and a quote', () {
+      expect(
+        readCsv('12/04/2027, "Sofa, blue", "1,00,000.00"\n').single.cells,
+        ['12/04/2027', 'Sofa, blue', '1,00,000.00'],
+      );
+      // Quotes within a text are only text.
+      expect(readCsv('Cable 5" long,20\n').single.cells, [
+        'Cable 5" long',
+        '20',
+      ]);
+    });
+
     test('knows the real line number of every row', () {
       final rows = readCsv('a,b\n"x\ny",1\n\n\nz,2\n');
       expect(rows.map((r) => r.line), [1, 2, 6]);
@@ -207,6 +219,82 @@ void main() {
       expect(amount('12 अप्रैल 202'), isNull);
       expect(hasBankMark('60,000.00 Cr'), isTrue);
       expect(hasBankMark('Rs. 500'), isFalse);
+      expect(amount('Cr 500'), 50000);
+      expect(amount('500 Credit'), 50000);
+      expect(amount('Dr. 500'), -50000);
+      // Spent, said twice. What a credit with a minus is, only the bank knows.
+      expect(amount('-500.00 Dr'), -50000);
+      expect(amount('-500.00 Cr'), isNull);
+    });
+
+    test('another column can say what was spent', () {
+      final result = ImportPlan.of(
+        readCsv(
+          '1/4/2027,250,DR\n1/4/2027,5000,Credit\n1/4/2027,-20,Debit\n'
+          '1/4/2027,30,\n1/4/2027,40,Fee\n1/4/2027,-50,CR\n'
+          '1/4/2027,60 Cr,DR\n1/4/2027,70 Cr,CR\n1/4/2027,,DR\n',
+        ),
+        const ImportColumns(
+          date: 0,
+          amount: 1,
+          direction: 2,
+          order: DateOrder.dayFirst,
+          spent: SpentSign.column,
+        ),
+        exponent: 2,
+      );
+      expect(result.entries.map((e) => (e.amount, e.isIncome)), [
+        (25000, false),
+        (500000, true),
+        (2000, false),
+        (7000, true),
+      ]);
+      expect(result.rejected, [
+        for (final line in [4, 5, 6, 7])
+          (line: line, reason: RejectReason.amount),
+        (line: 9, reason: RejectReason.noAmount),
+      ]);
+      expect(isDirectionColumn(['DR', 'Cr.', 'debited']), isTrue);
+      expect(isDirectionColumn(['DR', 'Food']), isFalse);
+      expect(isDirectionColumn([]), isFalse);
+    });
+
+    test('lines above the names of the columns are left out', () {
+      const table = 'Date,Text,Debit,Credit\n1/4/2027,Tea,20,\n';
+      List<CsvRow> read(String text) => readTable(text);
+      for (final start in [
+        'Account statement\n\n',
+        'Account Name:,RAJ\nFrom,1/4/2027,To,30/4/2027\n',
+        'Statement; April; 2027\n',
+        'Account No,12345,Branch,Pune\nName,Raj\n',
+      ]) {
+        final rows = read('$start$table');
+        // It could be a payment.
+        if (start.contains('12345')) {
+          expect(rows, hasLength(4));
+          continue;
+        }
+        expect(rows.first.cells.first, 'Date', reason: start);
+        expect(rows, hasLength(2));
+        expect(rows.first.line, '\n'.allMatches(start).length + 1);
+      }
+      expect(read('sep=;\nDate;Text;Sum\n1/4/2027;Tea;1,50\n').first.line, 2);
+      // Rows that cannot be read are never left out without a word.
+      expect(read('Date,Sum\nsoon,5\n1/4/2027,20\n'), hasLength(3));
+      expect(read('soon,Tea,5\n1/4/2027,Tea,20\n'), hasLength(2));
+      expect(read('soon,Tea,5\nA,B,C\n1/4/2027,Tea,20\n'), hasLength(3));
+    });
+
+    test('Unicode text from Excel is read', () {
+      const text = 'Date\tचाय\n';
+      List<int> bytes({required bool isBig}) => [
+        for (final unit in [0xFEFF, ...text.codeUnits])
+          ...isBig ? [unit >> 8, unit & 255] : [unit & 255, unit >> 8],
+      ];
+      expect(decodeUtf16(bytes(isBig: false)), text);
+      expect(decodeUtf16(bytes(isBig: true)), text);
+      expect(decodeUtf16('Date'.codeUnits), isNull);
+      expect(decodeUtf16([]), isNull);
     });
 
     test('dates and numbers in words never pass for money', () {
@@ -264,9 +352,15 @@ void main() {
       expect(result.rejected, [
         (line: 2, reason: RejectReason.date),
         (line: 3, reason: RejectReason.amount),
-        (line: 4, reason: RejectReason.amount),
+        (line: 4, reason: RejectReason.noAmount),
         (line: 5, reason: RejectReason.amount),
       ]);
+    });
+
+    test('a long note is never cut through an emoji', () {
+      final start = 'a' * 199;
+      final entry = plan('1/4/2027,-5,$start\u{1F600},\n').entries.single;
+      expect(entry.note, start);
     });
 
     test('only as many duplicates as are really there', () {

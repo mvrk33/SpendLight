@@ -308,6 +308,7 @@ class SheetTitle extends StatelessWidget {
                   MediaQuery.widthOf(context) -
                   2 * 48 * math.max(actions.length, 1) -
                   16,
+              isOneLine: true,
             ),
             style: TextStyles.of(context).sheetTitle,
           ),

@@ -660,11 +660,6 @@ enum AppIcon {
     'M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66'
     ',90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z',
   ),
-  up(
-    'M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16'
-    ',0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72'
-    ',72A8,8,0,0,1,205.66,117.66Z',
-  ),
   incoming(
     'M197.66,69.66,83.31,184H168a8,8,0,0,1,0,16H64a8,8,0,0,1-8-8V88a8,8,0,0'
     ',1,16,0v84.69L186.34,58.34a8,8,0,0,1,11.32,11.32Z',
@@ -921,7 +916,7 @@ class IconTile extends StatelessWidget {
   const IconTile(
     this.icon, {
     this.tint = MoneyTint.neutral,
-    this.size = 44,
+    this.size = usual,
     super.key,
   }) : _isRaised = false;
 
@@ -933,6 +928,9 @@ class IconTile extends StatelessWidget {
     this.size = 56,
     super.key,
   }) : _isRaised = true;
+
+  /// How large it is in a row.
+  static const usual = 44.0;
 
   final AppIcon icon;
 

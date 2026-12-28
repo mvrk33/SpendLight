@@ -17,6 +17,7 @@ class BackupStore {
   static const _leftOut = {
     'entryDraft',
     'typedBills',
+    'setupDraft',
     'checkDeclined',
     'updateMemory',
     'homeAmounts',

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/goal_store.dart';
+import '../../domain/calendar.dart';
 import '../../domain/goal_plan.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -17,6 +18,11 @@ import '../../ui/money_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/text_styles.dart';
 
+/// Whether a goal is only ready after the [date] it is needed on. That day can
+/// also have gone by in the month that is going on.
+bool isTooLate(Day date, {required Period reached, required Day today}) =>
+    reached.start > date || date < today;
+
 /// What the plan means for a goal, in one sentence. The list has only room for a
 /// short one.
 String goalSentence(
@@ -24,6 +30,7 @@ String goalSentence(
   GoalView view,
   GoalShare? share,
   MoneyFormat format, {
+  required Day today,
   bool isShort = false,
 }) {
   final texts = Texts.of(context);
@@ -41,7 +48,9 @@ String goalSentence(
   }
   final month = monthName(context, reached);
   final date = view.goal.date;
-  if (date == null || reached.start <= date) return texts.goalReadyIn(month);
+  if (date == null || !isTooLate(date, reached: reached, today: today)) {
+    return texts.goalReadyIn(month);
+  }
   return isShort
       ? texts.goalTooLateShort(month)
       : texts.goalTooLate(month, fullDate(context, date));
@@ -54,6 +63,7 @@ class GoalRow extends StatelessWidget {
     required this.view,
     required this.share,
     required this.format,
+    required this.today,
     required this.onTap,
     required this.colour,
     this.hasAmount = true,
@@ -69,6 +79,7 @@ class GoalRow extends StatelessWidget {
   /// card only says what the goal needs.
   final bool hasAmount;
   final MoneyFormat format;
+  final Day today;
   final VoidCallback onTap;
   final Color colour;
 
@@ -103,7 +114,14 @@ class GoalRow extends StatelessWidget {
     final sentence = switch (share) {
       GoalShare(reachedIn: null, needed: > 0 && final needed) when !hasAmount =>
         texts.goalNeedsMonthly(format(needed)),
-      _ => goalSentence(context, view, share, format, isShort: true),
+      _ => goalSentence(
+        context,
+        view,
+        share,
+        format,
+        today: today,
+        isShort: true,
+      ),
     };
     return InkWell(
       onTap: onTap,

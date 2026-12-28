@@ -69,6 +69,7 @@ class PersonField extends StatelessWidget {
               onChanged: onChanged,
               // Keeps the keyboard for the next name.
               onEditingComplete: onAdd,
+              autovalidateMode: AutovalidateMode.onUserInteractionIfError,
               validator: validator,
               decoration: InputDecoration(
                 labelText: label,

@@ -11,8 +11,10 @@ no tracking and no crash reporting. You do not need an account.
 Everything you enter: amounts, names, notes, dates, goals, limits, loans, events,
 who owes you or whom you owe, and settings.
 What you delete is hidden at once, and removed for good about 30 days later. Until
-then it is part of backups. The name of a person stays as long as money lent to
-them or borrowed from them is still recorded.
+then it is part of backups. When you restore a backup, what was on the phone
+before is kept there, encrypted, for 30 days, so that you can undo it. The name of
+a person stays as long as money lent to them or borrowed from them is still
+recorded.
 It is kept in an encrypted database. Its key is protected by the security of your
 phone (Android Keystore or iOS Keychain).
 

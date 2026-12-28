@@ -30,7 +30,11 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed lib test tool
       - run: dart analyze --fatal-infos lib test tool
+      # Local runs are mostly in India. This is on the other side of UTC and has
+      # summer time.
       - run: flutter test
+        env:
+          TZ: America/New_York
 
   # The database rules, in Google's emulator. Needs no account.
   rules:

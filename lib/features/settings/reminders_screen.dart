@@ -9,6 +9,7 @@ import '../../state/providers.dart';
 import '../../state/reminders.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
+import '../../ui/chip_label.dart';
 import '../../ui/dates.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/hero_page.dart';
@@ -99,7 +100,7 @@ class RemindersScreen extends ConsumerWidget {
             const SizedBox(height: 18),
             if (!settings.isOn)
               EmptyState(
-                icon: AppIcon.calendar,
+                icon: AppIcon.bell,
                 title: texts.remindersOffTitle,
                 body: texts.remindersOffBody,
               )
@@ -130,7 +131,13 @@ class RemindersScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
               ],
-              ..._choices(context, settings, store, time),
+              ..._choices(
+                context,
+                settings,
+                store,
+                time,
+                isHidden: ref.watch(hideAmountsProvider).value ?? false,
+              ),
               const SizedBox(height: 14),
               _Missing(canTest: status?.allowed ?? false),
             ],
@@ -144,8 +151,9 @@ class RemindersScreen extends ConsumerWidget {
     BuildContext context,
     ReminderSettings settings,
     SettingsStore store,
-    String time,
-  ) {
+    String time, {
+    required bool isHidden,
+  }) {
     final texts = Texts.of(context);
     return [
       GroupTitle(texts.remindersWhen),
@@ -159,7 +167,7 @@ class RemindersScreen extends ConsumerWidget {
           children: [
             for (final days in ReminderSettings.choices)
               FilterChip(
-                label: Text(
+                label: ChipLabel(
                   days == 0 ? texts.onTheDay : texts.daysShort(days),
                   semanticsLabel: days == 0 ? null : texts.daysBefore(days),
                 ),
@@ -224,17 +232,19 @@ class RemindersScreen extends ConsumerWidget {
             ),
         ],
       ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
-        child: Balanced(
-          child: Text(
-            settings.detail == ReminderDetail.count
-                ? texts.remindersCountNote
-                : texts.remindersNamesNote,
-            style: TextStyles.of(context).rowDetail,
+      for (final text in [
+        if (isHidden && settings.detail == ReminderDetail.amounts)
+          texts.remindersAppHides,
+        settings.detail == ReminderDetail.count
+            ? texts.remindersCountNote
+            : texts.remindersNamesNote,
+      ])
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
+          child: Balanced(
+            child: Text(text, style: TextStyles.of(context).rowDetail),
           ),
         ),
-      ),
     ];
   }
 }

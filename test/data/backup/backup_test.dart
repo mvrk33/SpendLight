@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/backup/backup_store.dart';
 import 'package:spendlight/data/backup/safety_copy.dart';
@@ -13,6 +14,8 @@ import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/updates.dart';
+import 'package:spendlight/state/files.dart';
+import 'package:spendlight/state/providers.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 import '../../../tool/dump_schema_test.dart' show currentSchema;
@@ -114,6 +117,37 @@ void main() {
         ...header,
         ...List.filled(64, 0),
       ]);
+    });
+
+    test('refuses more rows than anybody has, or than it says', () {
+      Uint8List made(int counted, int rows) {
+        final packed = gzip.encode(
+          utf8.encode(
+            [
+              jsonEncode({
+                'app': 'spendlight',
+                'format': 1,
+                'schema': 10,
+                'created': '2027-04-12T09:00:00Z',
+                'counts': {'entries': counted},
+              }),
+              for (var i = 0; i < rows; i++) '["entries",{}]',
+            ].join('\n'),
+          ),
+        );
+        final bytes = Uint8List(4 + packed.length)
+          ..setRange(4, 4 + packed.length, packed);
+        ByteData.sublistView(bytes).setUint32(0, packed.length);
+        return bytes;
+      }
+
+      expect(Snapshot.fromBytes(made(3, 3)).tables['entries'], hasLength(3));
+      for (final (counted, rows) in [(500001, 500001), (3, 4), (3, 2)]) {
+        expect(
+          () => Snapshot.fromBytes(made(counted, rows)),
+          throwsA(isA<NotABackupException>()),
+        );
+      }
     });
 
     test('opens with the real cost too', () async {
@@ -405,6 +439,61 @@ void main() {
       await copies.delete(second);
       expect(folder.listSync(), isEmpty);
       expect(vault.secrets, isEmpty);
+    });
+
+    test('a copy that broke off leaves nothing behind', () async {
+      final missing = Directory('${folder.path}/missing');
+      await expectLater(
+        SafetyCopies(missing, vault).save(await BackupStore(db).read()),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(vault.secrets, isEmpty);
+
+      // The app was closed in the middle of it.
+      final copies = SafetyCopies(folder, vault);
+      final id = await copies.save(await BackupStore(db).read());
+      final left = (folder.listSync().single as File).renameSync(
+        '${folder.path}/before_restore_$id.bin.tmp',
+      );
+      expect(await copies.list(), isEmpty);
+      // It might still be at it.
+      expect(left.existsSync(), isTrue);
+      left.setLastModifiedSync(
+        DateTime.now().subtract(const Duration(days: 2)),
+      );
+      expect(await copies.list(), isEmpty);
+      expect(folder.listSync(), isEmpty);
+      expect(vault.secrets, isEmpty);
+    });
+
+    test('only a restore that happened can be undone', () async {
+      final container = ProviderContainer(
+        overrides: [
+          backupStoreProvider.overrideWithValue(BackupStore(db)),
+          settingsStoreProvider.overrideWithValue(SettingsStore(db)),
+          safetyCopyProvider.overrideWith(
+            (ref) async => SafetyCopies(folder, vault),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final good = await BackupStore(db).read();
+      final before = await totals(db);
+      await db.customStatement(
+        'CREATE TRIGGER stop BEFORE INSERT ON balance_checks BEGIN '
+        "SELECT RAISE(ABORT, 'disk full'); END",
+      );
+      await expectLater(
+        restore(container, good, hasData: true),
+        throwsA(anything),
+      );
+      expect(await totals(db), before);
+      expect(folder.listSync(), isEmpty);
+      expect(vault.secrets, isEmpty);
+
+      await db.customStatement('DROP TRIGGER stop');
+      await restore(container, good, hasData: true);
+      expect(await SafetyCopies(folder, vault).list(), hasLength(1));
     });
 
     test('an old copy is not kept forever', () async {

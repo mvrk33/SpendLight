@@ -85,22 +85,19 @@ class _ReminderKeeperState extends ConsumerState<ReminderKeeper> {
     final calendar = isOpen ? ref.read(calendarProvider).value : null;
     if (tap == null || calendar == null) return;
     _tap = null;
-    final offset = monthOffsetOf(tap, calendar, ref.read(todayProvider));
+    final today = ref.read(todayProvider);
+    final offset = monthOffsetOf(tap, calendar, today);
     if (offset == null) return;
     ref.read(monthOffsetProvider.notifier).show(offset);
-    final data = await ref
-        .read(ledgerStoreProvider)
-        .month(
-          calendar.step(calendar.containing(ref.read(todayProvider)), offset),
-          calendar,
-        );
+    final period = calendar.step(calendar.containing(today), offset);
+    final data = await ref.read(ledgerStoreProvider).month(period, calendar);
     if (!mounted) return;
     // The bills of a month that was not started are offered for copying.
-    final page = data.needsSetup ? '/new-month' : '/bills';
+    final page = data.needsSetup ? '/new-month?month=${period.id}' : '/bills';
     // Something may be half typed in what is open. It waits below.
     final open = widget.router.routerDelegate.currentConfiguration.matches;
     if (open.length > 1) {
-      if (open.last.matchedLocation != page) {
+      if ('${widget.router.state.uri}' != page) {
         unawaited(widget.router.push(page));
       }
       return;

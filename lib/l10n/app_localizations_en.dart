@@ -551,7 +551,7 @@ class TextsEn extends Texts {
 
   @override
   String deletePaidChecked(String amount) {
-    return 'You paid the $amount after a balance check, so it cannot be kept as spending. Remove the payment too?';
+    return 'A balance check counts on this payment of $amount, so it cannot be kept as spending. Remove the payment too?';
   }
 
   @override
@@ -2045,6 +2045,11 @@ class TextsEn extends Texts {
   @override
   String importBadAmount(int line) {
     return 'Line $line: no readable amount';
+  }
+
+  @override
+  String importNoAmount(int line) {
+    return 'Line $line: no amount in this column';
   }
 
   @override
@@ -3700,6 +3705,10 @@ class TextsEn extends Texts {
   @override
   String get remindersCountNote =>
       'To show this while Spendlight is locked, your phone keeps the number of bills and their dates outside the encrypted data.';
+
+  @override
+  String get remindersAppHides =>
+      '\"Hide amounts\" is on under More, so reminders show only the names.';
 
   @override
   String get remindersNamesNote =>

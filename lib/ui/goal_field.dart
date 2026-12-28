@@ -47,7 +47,6 @@ class GoalField extends StatelessWidget {
                 ? goal.name
                 : Texts.of(context)
                       .goalWithAmount(goal.name, format!(goal.available)),
-            overflow: TextOverflow.ellipsis,
           ),
         ),
     ],

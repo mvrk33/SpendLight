@@ -456,6 +456,22 @@ void main() {
     expect(google.people, isNotEmpty);
   });
 
+  test('deleting takes a backup made at the same moment along', () async {
+    final backup = await readyPhone();
+    await backup.save(sample);
+    google.beforeCommit = () {
+      // As another phone would, in a place that was empty.
+      for (final path in ['slots/0', 'slots/0/parts/0']) {
+        google.records[google.name(
+              'users/anu/${path.replaceFirst('0', '1')}',
+            )] =
+            google.records[google.name('users/anu/$path')]!;
+      }
+    };
+    await backup.deleteEverything();
+    expect(google.records, isEmpty);
+  });
+
   test('deleting that fails halfway can be done again', () async {
     final backup = await readyPhone();
     await backup.save(sample);
@@ -518,6 +534,45 @@ void main() {
       expect(await backup.list(), hasLength(1));
       await backup.turnOff();
       expect(await backup.signIn('ravi'), isFalse);
+    });
+
+    for (final onlySame in [false, true]) {
+      test(
+        'a refused account is not left behind, onlySame $onlySame',
+        () async {
+          final backup = await readyPhone();
+          await expectLater(
+            backup.signIn('ravi', onlySame: onlySame),
+            problem(CloudProblem.otherAccount),
+          );
+          expect(google.people, ['anu']);
+          await backup.save(sample);
+        },
+      );
+    }
+
+    test('a refused account with a backup keeps it', () async {
+      final other = phone();
+      await other.signIn('ravi');
+      await other.create(password);
+      await other.save(sample);
+      final backup = await readyPhone();
+      await expectLater(
+        backup.signIn('ravi'),
+        problem(CloudProblem.otherAccount),
+      );
+      expect(google.people, containsAll(['anu', 'ravi']));
+      expect(await other.list(), hasLength(1));
+    });
+
+    test('a refused account stays when nobody knows what it has', () async {
+      final backup = await readyPhone();
+      google.nextError = (503, 'UNAVAILABLE');
+      await expectLater(
+        backup.signIn('ravi'),
+        problem(CloudProblem.otherAccount),
+      );
+      expect(google.people, containsAll(['anu', 'ravi']));
     });
 
     test('secrets the phone has lost are asked for again', () async {

@@ -35,7 +35,7 @@ class FoundBackup extends ConsumerStatefulWidget {
   /// Where the backup was.
   final AppIcon from;
 
-  /// Runs after everything was replaced and before the page closes.
+  /// Begins after everything was replaced. The page does not wait for it.
   final Future<void> Function()? onRestored;
 
   @override
@@ -64,6 +64,7 @@ class _FoundBackupState extends ConsumerState<FoundBackup> {
     final container = ProviderScope.containerOf(context);
     final needsSetup = ref.read(needsSetupProvider.notifier);
     final hasData = _hasData;
+    final onRestored = widget.onRestored;
     setState(() {
       _isBusy = true;
       _failed = false;
@@ -80,11 +81,8 @@ class _FoundBackupState extends ConsumerState<FoundBackup> {
       }
       return;
     }
-    try {
-      await widget.onRestored?.call();
-    } on Object catch (_) {
-      // The data is back. The next backup then asks what to do.
-    }
+    // The data is back. If this fails, the next backup asks what to do.
+    onRestored?.call().ignore();
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(texts.restoreDone)));

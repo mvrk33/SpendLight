@@ -68,7 +68,12 @@ class QuickEntryScreen extends ConsumerWidget {
     return HeroPage(
       title: texts.quickEntry,
       space: 26,
-      hero: _Preview(prefs: prefs, columns: columns, categories: categories),
+      hero: _Preview(
+        prefs: prefs,
+        columns: columns,
+        categories: categories,
+        page: Palette.of(context),
+      ),
       slivers: [
         SliverList.list(
           children: [
@@ -262,15 +267,19 @@ class _Preview extends StatelessWidget {
     required this.prefs,
     required this.columns,
     required this.categories,
+    required this.page,
   });
 
   final QuickEntry prefs;
   final int columns;
   final List<CategoryRow> categories;
 
+  /// The colours of the pages. Those of this hero are always dark.
+  final Palette page;
+
   @override
   Widget build(BuildContext context) {
-    final palette = Palette.of(context);
+    final palette = page;
     final isCalm = MediaQuery.disableAnimationsOf(context);
 
     Widget bar({required double height, double radius = 7, Color? color}) =>
@@ -288,7 +297,12 @@ class _Preview extends StatelessWidget {
         child: Container(
           width: 232,
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-          decoration: palette.cardBox(radius: Radii.tile),
+          decoration: BoxDecoration(
+            color: palette.background,
+            borderRadius: BorderRadius.circular(Radii.tile),
+            // True black would not be told from the card around it.
+            border: palette.isDark ? Border.all(color: palette.edge) : null,
+          ),
           child: AnimatedSize(
             duration: isCalm
                 ? Duration.zero
@@ -298,6 +312,24 @@ class _Preview extends StatelessWidget {
             child: Column(
               spacing: 8,
               children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: palette.hero.background,
+                    borderRadius: BorderRadius.circular(9),
+                    border: palette.hero.background == palette.background
+                        ? Border.all(color: palette.edge)
+                        : null,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    child: Center(
+                      child: SizedBox(
+                        width: 64,
+                        child: bar(height: 12, color: palette.hero.ink),
+                      ),
+                    ),
+                  ),
+                ),
                 if (prefs.hasDate || prefs.hasNote)
                   Row(
                     spacing: 6,
@@ -333,7 +365,11 @@ class _Preview extends StatelessWidget {
                           SizedBox(
                             width: width,
                             child: Center(
-                              child: _SmallTile(category, size: size),
+                              child: _SmallTile(
+                                category,
+                                size: size,
+                                page: page,
+                              ),
                             ),
                           ),
                       ],
@@ -372,29 +408,33 @@ class _Preview extends StatelessWidget {
 }
 
 class _SmallTile extends StatelessWidget {
-  const _SmallTile(this.category, {required this.size});
+  const _SmallTile(this.category, {required this.size, required this.page});
 
   final CategoryRow category;
   final double size;
+  final Palette page;
 
   @override
   Widget build(BuildContext context) {
-    final palette = Palette.of(context);
-    final tint = categoryTint(
-      bucket: category.bucket,
-      builtIn: category.builtIn,
-    );
+    final icon = categoryIcon(icon: category.icon, builtIn: category.builtIn);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: tint.tile(palette),
+        color: page.card,
         borderRadius: BorderRadius.circular(size / 3),
       ),
       child: SizedBox.square(
         dimension: size,
-        child: LineIcon(
-          categoryIcon(icon: category.icon, builtIn: category.builtIn),
-          size: size * 0.55,
-          color: tint.ink(palette),
+        child: Center(
+          child: hasPicture(icon)
+              ? IconPicture(icon, size: size * 0.68)
+              : LineIcon(
+                  icon,
+                  size: size * 0.5,
+                  color: categoryTint(
+                    bucket: category.bucket,
+                    builtIn: category.builtIn,
+                  ).ink(page),
+                ),
         ),
       ),
     );

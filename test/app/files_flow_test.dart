@@ -247,6 +247,127 @@ void main() {
     expect(find.textContaining('0 added'), findsOneWidget);
   });
 
+  Future<List<(int, bool)>> importedFrom(
+    WidgetTester tester,
+    List<int> bytes, {
+    required String button,
+    String? seen,
+  }) async {
+    final db = memoryDatabase();
+    await open(tester, db);
+    await openFiles(tester);
+    files.next = (name: 'bank.csv', bytes: Uint8List.fromList(bytes));
+    await tapText(tester, 'Import a CSV file');
+    await tapText(tester, 'Choose a file');
+    if (seen != null) {
+      await tester.scrollUntilVisible(find.text(seen), 200);
+      expect(find.text(seen), findsOneWidget);
+    }
+    await tapText(tester, button);
+    return [
+      for (final entry in await db.select(db.entries).get())
+        (entry.amount, entry.kind == EntryKind.income),
+    ];
+  }
+
+  for (final (name, text, seen) in [
+    (
+      'behind the amount, and one for the balance',
+      'Transaction Date,Description,Amount,Dr / Cr,Balance,Dr / Cr\n'
+          '12-04-2027,UPI/Ravi,250.00,DR,9000.00,CR\n'
+          '13-04-2027,SALARY,"60,000.00",CR,"69,000.00",CR\n',
+      'Dr / Cr: DR',
+    ),
+    (
+      'in front of it, named like a category',
+      'Date,Transaction Details,Type,Amount\n'
+          '12/04/2027,Paid to Ravi,DEBIT,250\n'
+          '13/04/2027,Received from Asha,CREDIT,"60,000"\n',
+      'Type: DEBIT',
+    ),
+    (
+      'beside the amount itself',
+      'Date,Details,Amount\n12/04/2027,Ravi,250.00 Dr\n'
+          '13/04/2027,Salary,"60,000.00 CR"\n',
+      'Positive',
+    ),
+  ]) {
+    testWidgets('DR and CR say what was spent: $name', (tester) async {
+      expect(
+        await importedFrom(
+          tester,
+          utf8.encode(text),
+          button: 'Import 2 entries',
+          seen: seen,
+        ),
+        [(25000, false), (6000000, true)],
+      );
+    });
+  }
+
+  for (final (name, text) in [
+    (
+      'deposits first',
+      'Date,Description,Credit Amount,Debit Amount\n'
+          '12-04-2027,Ravi,,250.00\n13-04-2027,SALARY,"60,000.00",\n',
+    ),
+    (
+      'a balance with DR and CR, below the name of the account',
+      'Account statement\nAccount Name:,RAJ\n'
+          'Date,Description,Debit,Credit,Balance,Dr/Cr\n'
+          '12-04-2027,Ravi,250.00,,900.00,CR\n'
+          '13-04-2027,SALARY,,"60,000.00","60,900.00",CR\n',
+    ),
+  ]) {
+    testWidgets('what was spent has a column of its own: $name', (
+      tester,
+    ) async {
+      final line = '\n'.allMatches(text).length;
+      expect(
+        await importedFrom(
+          tester,
+          utf8.encode(text),
+          button: 'Import 1 entry',
+          seen: 'Line $line: no amount in this column',
+        ),
+        [(25000, false)],
+      );
+    });
+  }
+
+  testWidgets('deposits are money that came in when they are chosen', (
+    tester,
+  ) async {
+    final db = memoryDatabase();
+    await open(tester, db);
+    await openFiles(tester);
+    files.next = (
+      name: 'bank.csv',
+      bytes: Uint8List.fromList(
+        utf8.encode(
+          'Date,Text,Debit,Credit\n12/04/2027,Tea,20,\n13/04/2027,Pay,,500\n',
+        ),
+      ),
+    );
+    await tapText(tester, 'Import a CSV file');
+    await tapText(tester, 'Choose a file');
+    await tapText(tester, 'Debit');
+    await tapText(tester, 'Credit');
+    await tapText(tester, 'Import 1 entry');
+    final entry = (await db.select(db.entries).get()).single;
+    expect((entry.amount, entry.kind), (50000, EntryKind.income));
+  });
+
+  testWidgets('Unicode text from Excel is imported', (tester) async {
+    const text = '\uFEFFDate\tNote\tAmount\r\n12/04/2027\tTea\t20\r\n';
+    expect(
+      await importedFrom(tester, [
+        for (final unit in text.codeUnits) ...[unit & 255, unit >> 8],
+      ], button: 'Import 1 entry'),
+      [(2000, false)],
+    );
+  });
+
   testWidgets('a bank file is understood, shown, imported and undone', (
     tester,
   ) async {

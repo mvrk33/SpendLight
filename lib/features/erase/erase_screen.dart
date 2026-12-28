@@ -39,6 +39,7 @@ class _EraseScreenState extends ConsumerState<EraseScreen> {
       _isErasing = true;
       _failed = false;
     });
+    await _leaveGoogle();
     try {
       // The app then starts again from its first page.
       await ref.read(openResultProvider.notifier).eraseEverything();
@@ -49,6 +50,22 @@ class _EraseScreenState extends ConsumerState<EraseScreen> {
           _failed = true;
         });
       }
+    }
+  }
+
+  /// Whoever signed in but never chose a backup password has an account at
+  /// Firebase and nothing in it. A backup stays, and so does its account.
+  Future<void> _leaveGoogle() async {
+    final cloud = ref.read(cloudProvider).value;
+    if (cloud?.state == null || cloud!.hasKey) return;
+    try {
+      // Without a connection, erasing must not wait for long.
+      await ref
+          .read(cloudProvider.notifier)
+          .leave()
+          .timeout(const Duration(seconds: 10));
+    } on Object catch (_) {
+      // What is on the phone goes in any case.
     }
   }
 

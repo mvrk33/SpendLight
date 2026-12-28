@@ -66,7 +66,7 @@ ThemeData themeFor(Palette palette, {Script script = Script.latin}) {
     extensions: [
       palette,
       styles,
-      _HeroTheme(hero, script: script),
+      _HeroTheme(palette, script: script),
     ],
     textTheme: styles.theme,
     iconTheme: IconThemeData(color: palette.ink),
@@ -334,6 +334,9 @@ SystemUiOverlayStyle barIconsFor(Palette palette) =>
     (palette.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
         .copyWith(statusBarColor: Colors.transparent);
 
+/// Beside the words of a [tonalButton].
+const tonalButtonSide = 16.0;
+
 /// A small button for a [FilledButton], such as "Mark paid". 40 high, and still
 /// 48 to the touch.
 ButtonStyle tonalButton(BuildContext context) {
@@ -343,7 +346,7 @@ ButtonStyle tonalButton(BuildContext context) {
       minimumSize: WidgetStatePropertyAll(Size(48, 38)),
       // The space above and below only shows with large text.
       padding: WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        EdgeInsets.symmetric(horizontal: tonalButtonSide, vertical: 6),
       ),
       tapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
@@ -412,11 +415,12 @@ WidgetStateProperty<Color> _day(Palette palette, Color color) =>
 
 /// The theme inside a hero, made once and only when a hero is shown.
 class _HeroTheme extends ThemeExtension<_HeroTheme> {
-  _HeroTheme(this.palette, {required this.script});
+  _HeroTheme(this.page, {required this.script});
 
-  final Palette palette;
+  final Palette page;
   final Script script;
-  late final ThemeData data = themeFor(palette, script: script);
+  late final ThemeData data = themeFor(page.hero, script: script);
+  late final ThemeData coloured = themeFor(page.coloured, script: script);
 
   @override
   _HeroTheme copyWith() => this;
@@ -429,13 +433,18 @@ class _HeroTheme extends ThemeExtension<_HeroTheme> {
 /// Everything inside wears the colours of the header. For the content of a hero,
 /// which is blue on every page.
 class HeroColours extends StatelessWidget {
-  const HeroColours({required this.child, super.key});
+  const HeroColours({required this.child, this.isColoured = false, super.key});
 
   final Widget child;
 
+  /// Whether it lies on a card with a colour of its own, which it also has in
+  /// true black.
+  final bool isColoured;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).extension<_HeroTheme>()!.data;
+    final themes = Theme.of(context).extension<_HeroTheme>()!;
+    final theme = isColoured ? themes.coloured : themes.data;
     return Theme(
       data: theme,
       child: DefaultTextStyle(style: theme.textTheme.bodyLarge!, child: child),

@@ -495,7 +495,7 @@
       }
     }
   },
-  "deletePaidChecked": "You paid the {amount} after a balance check, so it cannot be kept as spending. Remove the payment too?",
+  "deletePaidChecked": "A balance check counts on this payment of {amount}, so it cannot be kept as spending. Remove the payment too?",
   "@deletePaidChecked": {
     "placeholders": {
       "amount": {
@@ -3041,6 +3041,7 @@
   "remindersNames": "Their names",
   "remindersAmounts": "Names and amounts",
   "remindersCountNote": "To show this while Spendlight is locked, your phone keeps the number of bills and their dates outside the encrypted data.",
+  "remindersAppHides": "\"Hide amounts\" is on under More, so reminders show only the names.",
   "remindersNamesNote": "To show this while Spendlight is locked, your phone keeps it outside the encrypted data. Other people may see it on your screen.",
   "remindersMissing": "Reminders not arriving?",
   "remindersMissingBody": "Some phones stop apps that are not in use, which also stops reminders. In the settings of your phone, let Spendlight start by itself and use the battery without limits. Reminders also need you to open Spendlight at least once every two months.",

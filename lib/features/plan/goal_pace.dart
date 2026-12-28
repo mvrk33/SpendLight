@@ -67,6 +67,7 @@ class GoalPace extends ConsumerWidget {
           view,
           null,
           ref.watch(moneyFormatProvider),
+          today: ref.watch(todayProvider),
         ),
         details: switch (goal.state) {
           GoalState.paused => texts.goalPausedBody,
@@ -130,7 +131,12 @@ class GoalPace extends ConsumerWidget {
             ),
     );
 
-    final outlook = _Outlook(view: view, share: shown, format: format);
+    final outlook = _Outlook(
+      view: view,
+      share: shown,
+      format: format,
+      today: ref.watch(todayProvider),
+    );
     // There is little room between minus and plus on a small phone.
     final isNarrow =
         MediaQuery.widthOf(context) < 350 && !hasLargeText(context);
@@ -191,20 +197,25 @@ class _Outlook extends StatelessWidget {
     required this.view,
     required this.share,
     required this.format,
+    required this.today,
   });
 
   final GoalView view;
   final GoalShare share;
   final MoneyFormat format;
+  final Day today;
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
-    final sentence = goalSentence(context, view, share, format);
+    final sentence = goalSentence(context, view, share, format, today: today);
     final date = view.goal.date;
     final reached = share.reachedIn;
-    final isLate = date != null && reached != null && reached.start > date;
+    final isLate =
+        date != null &&
+        reached != null &&
+        isTooLate(date, reached: reached, today: today);
     final month = reached == null || isLate
         ? null
         : monthName(context, reached);

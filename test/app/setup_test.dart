@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart' show OrderingTerm;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/data/backup/backup_store.dart';
 import 'package:spendlight/data/backup/cloud/cloud_config.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
@@ -12,6 +14,7 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/features/files/cloud_screen.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
+import 'package:spendlight/ui/buttons.dart';
 import 'package:spendlight/ui/nav_bar.dart';
 
 import '../data/memory_key_vault.dart';
@@ -220,6 +223,121 @@ void main() {
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     expect(find.text('Step 2 of 3'), findsOneWidget);
+  });
+
+  group('when the phone ends the app halfway', () {
+    /// Leaves the app, which is then started anew.
+    Future<void> startAgain(WidgetTester tester) async {
+      leaveApp(tester);
+      await tester.pumpAndSettle();
+      returnToApp(tester);
+      await tester.pumpWidget(const SizedBox());
+      await open(tester);
+    }
+
+    Future<Object?> draft(WidgetTester tester) =>
+        whilePumping(tester, SettingsStore(db).setupDraft());
+
+    testWidgets('what was typed is still there, but no PIN', (tester) async {
+      await begin(tester);
+      await tester.enterText(find.byType(TextFormField), '5000');
+      await tester.tap(find.text('Currency'));
+      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('USD'));
+      await tester.tap(find.text('Month starts on'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Day 10'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rent'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '1500');
+      await tester.tap(find.text('None'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Day 5'));
+      await tester.pumpAndSettle();
+
+      await startAgain(tester);
+      expect(find.text('Step 2 of 3'), findsOneWidget);
+      expect(find.text('1,500'), findsOneWidget);
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await typePin(tester, '135790');
+      await startAgain(tester);
+      expect(find.text('Step 3 of 3'), findsOneWidget);
+      expect('${await draft(tester)}', isNot(contains('135790')));
+      // It is of use on this phone only.
+      final copy = await whilePumping(tester, BackupStore(db).read());
+      expect(
+        copy.tables['settings']!.map((row) => row['key']),
+        isNot(contains('setupDraft')),
+      );
+
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+      expect(findLeft(r'$3,500'), findsOneWidget);
+      final settings = SettingsStore(db);
+      expect((await settings.calendar()).current, const StartDay(10));
+      final rent = await db.select(db.fixedItems).getSingle();
+      expect(rent.dueDate?.day, 5);
+      expect(await draft(tester), isNull);
+      // Nor does it come back, as when the app goes away right then.
+      await settings.setSetupDraft({'step': 1});
+      expect(await draft(tester), isNull);
+    });
+
+    testWidgets('a draft that cannot be read is left out', (tester) async {
+      await SettingsStore(db).setSetupDraft({
+        'region': 'en_IN',
+        'step': 2,
+        'currency': 'INR',
+        'startDay': 1,
+        'salary': '5,000',
+        'bills': 'none',
+      });
+      await begin(tester);
+      expect(find.text('Step 1 of 3'), findsOneWidget);
+      expect(find.text('5,000'), findsNothing);
+    });
+
+    testWidgets('nothing is kept when nothing was typed', (tester) async {
+      await open(tester);
+      leaveApp(tester);
+      await tester.pumpAndSettle();
+      expect(await draft(tester), isNull);
+      returnToApp(tester);
+    });
+  });
+
+  testWidgets('a keyboard stops once at each bill', (tester) async {
+    await begin(tester);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 20; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(
+        primaryFocus!.context!.findAncestorWidgetOfExactType<CheckCircle>(),
+        isNull,
+      );
+    }
+  });
+
+  testWidgets('of several bills without an amount the upper one is shown', (
+    tester,
+  ) async {
+    await begin(tester);
+    tester.view.physicalSize = const Size(945, 1680);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Help at home'));
+    await reachAndTap(tester, find.text('Rent'));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rent').hitTestable(), findsOneWidget);
   });
 
   group('in a build with a cloud', () {

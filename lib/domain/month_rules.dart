@@ -16,6 +16,7 @@ final class MonthInput {
     this.salaryReceivedAt,
     this.carryIn = 0,
     this.previous,
+    this.ahead = const [],
     this.check,
     this.fixed = const [],
     this.entries = const [],
@@ -37,6 +38,10 @@ final class MonthInput {
 
   /// What was still open in the month before.
   final PreviousMonth? previous;
+
+  /// What was settled for later months. It counts there, but a balance check of
+  /// this month can have seen it already.
+  final List<EarlyMoney> ahead;
 
   /// The latest balance check. Earlier ones no longer matter, because each one
   /// looks at the whole month so far.
@@ -73,6 +78,10 @@ final class MonthInput {
         expected -= before.salary;
       }
     }
+    // The next salary can come, and the next rent can go, before this month ends.
+    for (final early in ahead) {
+      if (early.at <= moment.at) expected -= early.charge;
+    }
     if (salaryState == SalaryState.received &&
         (salaryReceivedAt ?? 0) <= moment.at) {
       expected += salary ?? 0;
@@ -102,6 +111,17 @@ final class MonthInput {
     }
     return expected;
   }
+}
+
+/// A bill or a salary of a later month, by the moment it was settled.
+final class EarlyMoney {
+  const EarlyMoney({required this.charge, required this.at});
+
+  /// What it took out of the money in hand. Below zero for a salary.
+  final int charge;
+
+  /// In UTC milliseconds.
+  final int at;
 }
 
 /// The part of the month before that matters for the money in hand.

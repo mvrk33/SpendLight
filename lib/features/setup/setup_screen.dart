@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/security/app_lock.dart';
+import '../../data/stores/settings_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
@@ -26,6 +27,7 @@ import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/pin_pad.dart';
 import '../../ui/problem_text.dart';
+import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import '../../ui/theme.dart';
@@ -34,7 +36,8 @@ import 'pickers.dart';
 import '../../ui/balanced_text.dart';
 
 /// A welcome and three short questions, each of which can be skipped. Everything
-/// is saved together at the end.
+/// is saved together at the end. What was typed is kept when the app goes away,
+/// because the phone may end it there.
 class SetupScreen extends ConsumerStatefulWidget {
   const SetupScreen({
     required this.restoreScreen,
@@ -77,13 +80,86 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   var _failed = false;
   var _light = LampSign.off;
 
+  /// Whether what was typed before is back.
+  var _isReady = false;
+  late final SettingsStore _settings;
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _settings = ref.read(settingsStoreProvider);
+    _lifecycle = AppLifecycleListener(onHide: _keepDraft);
+    _load();
     _checkDevice();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _step == 0) setState(() => _light = _welcoming);
     });
+  }
+
+  Future<void> _load() async {
+    try {
+      final draft = await _settings.setupDraft();
+      if (mounted && draft != null) _takeDraft(draft as Map<String, Object?>);
+    } on Object {
+      // Then it all begins anew.
+    }
+    if (mounted) setState(() => _isReady = true);
+  }
+
+  /// Everything is read before anything is changed.
+  void _takeDraft(Map<String, Object?> draft) {
+    // Another region writes amounts in another way.
+    if (draft['region'] != '${ref.read(deviceLocaleProvider)}') return;
+    // The PIN was not kept, so nothing goes on after the step that asks for it.
+    final step = (draft['step']! as int).clamp(0, 3);
+    final currency = draft['currency']! as String;
+    final startDay = StartDay.fromStored(draft['startDay']! as int);
+    final salary = draft['salary']! as String;
+    final stored = draft['bills']! as Map<String, Object?>;
+    final bills = [
+      for (final (:id, name: _, category: _, icon: _) in _commonBills(
+        Texts.of(context),
+      ))
+        if (stored[id] case {
+          'amount': final String amount,
+          'dueDay': final int? dueDay,
+        })
+          (id: id, amount: amount, dueDay: dueDay),
+    ];
+    _currency = currency;
+    _startDay = startDay;
+    _salary.text = salary;
+    for (final bill in bills) {
+      _bills[bill.id] = TextEditingController(text: bill.amount);
+      _dueDays[bill.id] = bill.dueDay;
+    }
+    _go(step);
+  }
+
+  void _keepDraft() {
+    // Not read yet, so it is still there.
+    if (!_isReady) return;
+    final isUntouched = _step == 0 && _salary.text.isEmpty && _bills.isEmpty;
+    // Nobody is there any more to be told if it fails.
+    _settings
+        .setSetupDraft(
+          isUntouched
+              ? null
+              : {
+                  'region': '${ref.read(deviceLocaleProvider)}',
+                  'step': _step,
+                  'currency': _format.currency,
+                  'startDay': _startDay.day,
+                  'salary': _salary.text,
+                  'bills': {
+                    for (final MapEntry(key: id, value: amount)
+                        in _bills.entries)
+                      id: {'amount': amount.text, 'dueDay': _dueDays[id]},
+                  },
+                },
+        )
+        .ignore();
   }
 
   Future<void> _checkDevice() async {
@@ -99,6 +175,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _salary.dispose();
     for (final amount in _bills.values) {
       amount.dispose();
@@ -169,12 +246,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   });
 
   void _next() {
-    final wrong = _form.currentState?.validateGranularly() ?? const {};
-    if (wrong.isEmpty) {
-      _go(_step + 1);
-    } else {
-      Scrollable.ensureVisible(wrong.first.context, alignment: 0.4);
-    }
+    if (isComplete(_form)) _go(_step + 1);
   }
 
   /// With [backsUp] the page for the backup opens as soon as the app is ready.
@@ -239,6 +311,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     final texts = Texts.of(context);
     // The phone answers a moment after the first page is drawn.
     ref.watch(defaultCurrencyProvider);
+    if (!_isReady) return ColoredBox(color: Palette.of(context).background);
     return PopScope(
       canPop: _step == 0,
       onPopInvokedWithResult: (didPop, _) {
@@ -788,11 +861,13 @@ class _BillRow extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 13, end: 8),
               // The whole row can be pressed, and says whether it is on.
               trailing: ExcludeSemantics(
-                child: IgnorePointer(
-                  child: CheckCircle(
-                    isOn: isOn,
-                    label: bill.name,
-                    onChanged: (_) {},
+                child: ExcludeFocus(
+                  child: IgnorePointer(
+                    child: CheckCircle(
+                      isOn: isOn,
+                      label: bill.name,
+                      onChanged: (_) {},
+                    ),
                   ),
                 ),
               ),

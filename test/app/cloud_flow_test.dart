@@ -15,10 +15,12 @@ import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/cloud_rules.dart';
+import 'package:spendlight/features/erase/erase_screen.dart';
 import 'package:spendlight/features/files/cloud_screen.dart';
 import 'package:spendlight/features/month/decisions.dart';
 import 'package:spendlight/ui/page_start.dart';
 import 'package:spendlight/state/cloud.dart';
+import 'package:spendlight/state/files.dart';
 
 import '../data/cloud/fake_google.dart';
 import '../data/memory_key_vault.dart';
@@ -197,7 +199,6 @@ void main() {
     final vault = MemoryKeyVault();
     await open(tester, db, vault, isSetUp: false);
     // The first page leads to Google at once.
-    await reachAndTap(tester, find.text('Continue with Google'));
     await tapFor(tester, 'Continue with Google', 'Enter your backup password');
     await tester.enterText(find.byType(TextFormField), 'seven quiet lamp');
     await tapFor(tester, 'Continue', 'not the right backup password');
@@ -402,9 +403,83 @@ void main() {
     await tester.tap(find.text('Undo the restore').last);
     await tester.pump();
     await settleForReal(tester, () => shows('Restore undone'));
+    await settleForReal(tester, () => stateIn(vault).pause != null);
     expect(stateIn(vault).pause, CloudPause.otherPhone);
     expect(find.text('Your backup needs your attention'), findsOneWidget);
   });
+
+  testWidgets('undoing a restore does not wait for Google', (tester) async {
+    final (_, vault) = await backedUp(tester);
+    final container = containerOf(tester);
+    final found = await whilePumping(
+      tester,
+      container.read(backupStoreProvider).read(),
+    );
+    var isRestored = false;
+    restore(
+      container,
+      found,
+      hasData: true,
+    ).then((_) => isRestored = true).ignore();
+    await settleForReal(tester, () => isRestored);
+    expect(isRestored, isTrue);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    google.isStuck = true;
+    container.read(cloudProvider.notifier).save().ignore();
+    await settleForReal(tester, () => shows('Undo the restore'));
+    await reachAndTap(tester, find.text('Undo the restore'));
+    await tester.tap(find.text('Undo the restore').last);
+    await tester.pump();
+    await settleForReal(tester, () => shows('Restore undone'));
+    expect(find.text('Restore undone'), findsOneWidget);
+    // The page looks again, among real files.
+    await settleForReal(
+      tester,
+      () => find.text('Undo the restore').evaluate().isEmpty,
+    );
+    expect(find.text('Undo the restore'), findsNothing);
+    expect(await vault.names(), isNot(contains(startsWith('safety_'))));
+    google.isStuck = false;
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 6));
+  });
+
+  for (final hasBackup in [false, true]) {
+    testWidgets('erasing leaves an account only with a backup, $hasBackup', (
+      tester,
+    ) async {
+      if (hasBackup) {
+        await backedUp(tester);
+        await tester.pumpWidget(const SizedBox());
+      }
+      final account = FakeGoogleAccount();
+      await open(tester, memoryDatabase(), MemoryKeyVault(), account: account);
+      await openCloud(tester, 'Turn on backup');
+      await tapFor(
+        tester,
+        'Continue with Google',
+        hasBackup ? 'Enter your backup password' : 'Choose a backup password',
+      );
+      expect(google.people, ['anu']);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('Delete everything'));
+      await tester.enterText(find.byType(TextField), 'DELETE');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete everything'));
+      await tester.pump();
+      await settleForReal(
+        tester,
+        () => find.byType(EraseScreen).evaluate().isEmpty,
+      );
+      expect(find.byType(EraseScreen), findsNothing);
+      expect(google.people, hasBackup ? ['anu'] : isEmpty);
+      expect(slots(), hasLength(hasBackup ? 1 : 0));
+    });
+  }
 
   testWidgets('a slow answer does not keep the page open', (tester) async {
     final (db, vault) = await backedUp(tester);
@@ -472,6 +547,44 @@ void main() {
     );
     expect(slots(), hasLength(1));
   });
+
+  testWidgets(
+    'Welcome asks Google once, and the page stays when nobody is chosen',
+    (tester) async {
+      final account = FakeGoogleAccount(null);
+      var asked = 0;
+      account.whileOpen = () async {
+        asked++;
+        // Google's page lies on top of the app.
+        leaveApp(tester);
+        await Future<void>.delayed(Duration.zero);
+        returnToApp(tester);
+      };
+      await open(
+        tester,
+        memoryDatabase(),
+        MemoryKeyVault(),
+        isSetUp: false,
+        account: account,
+      );
+      expect(asked, 0);
+      await tapFor(tester, 'Continue with Google', 'was not finished');
+      expect(asked, 1);
+      expect(find.byType(CloudScreen), findsOneWidget);
+      expect(find.text('Continue with Google').hitTestable(), findsOneWidget);
+
+      // Coming back to the app, or turning the phone, does not ask again.
+      leaveApp(tester);
+      returnToApp(tester);
+      tester.view.physicalSize = tester.view.physicalSize.flipped;
+      await tester.pumpAndSettle();
+      expect(asked, 1);
+
+      account.next = 'anu';
+      await tapFor(tester, 'Continue with Google', 'There is no backup');
+      expect(asked, 2);
+    },
+  );
 
   testWidgets('a sign-in that breaks off is said in sight on a small phone', (
     tester,

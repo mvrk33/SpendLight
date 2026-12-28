@@ -457,8 +457,21 @@ void main() {
     expect(again.entries, isEmpty);
     expect(again.duplicates, hasLength(4));
 
+    // One that was split stays, or the share of the friend would be left alone.
+    await LedgerStore(other).updateEntry(
+      saved.first.id,
+      amount: 300,
+      day: saved.first.day,
+      calendar: calendar,
+      categoryId: saved.first.categoryId,
+      note: saved.first.note,
+      owed: [(name: 'Ravi', kind: DebtMoveKind.lent, amount: 200)],
+    );
     await store.undoImport(batch);
+    expect((await store.existingKeys()).values, [1]);
+    await LedgerStore(other).deleteEntry(saved.first.id);
     expect(await store.existingKeys(), isEmpty);
+    expect(await DebtStore(other).all(), isEmpty);
   });
 
   test('ten thousand rows are quick enough', () async {
@@ -520,6 +533,42 @@ void main() {
     expect(all['builtin-fun']!.name, 'Hobbies');
     expect(all['builtin-shopping']!.bucket, Bucket.need);
     expect(all[pets.id]!.archivedAt, isNotNull);
+  });
+
+  test('built-in categories that were removed stay away', () async {
+    Future<List<String>> ids(AppDatabase from) async => [
+      for (final c in await CategoryStore(from).all()) c.id,
+    ];
+    final store = CategoryStore(db);
+    const gone = 'builtin-gifts';
+    await store.delete(gone, moveTo: 'builtin-other');
+    final rows = readCsv(await export());
+    // Somebody who has used the app before keeps what is there.
+    final used = AppDatabase(NativeDatabase.memory());
+    await fillSample(used);
+    await CsvStore(used).importOwn(rows);
+    expect(await ids(used), contains(gone));
+    await used.close();
+
+    await CsvStore(other).importOwn(rows);
+    expect(await ids(other), await ids(db));
+    expect(await totals(other), await totals(db));
+  });
+
+  test('the own file has nothing new on the same phone', () async {
+    final first = MonthCalendar(const StartDay(1));
+    await SettingsStore(other).setCalendar(first);
+    await LedgerStore(other).addEntry(
+      amount: 100,
+      day: sampleToday,
+      calendar: first,
+      categoryId: 'builtin-fun',
+    );
+    final store = CsvStore(other);
+    final rows = readCsv(
+      await store.export(currency: 'INR', categoryName: (c) => c.builtIn!),
+    );
+    expect(await store.importOwn(rows), (added: 0, skipped: 2));
   });
 
   test('an import completes months that were only touched', () async {

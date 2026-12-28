@@ -229,6 +229,28 @@ void main() {
     });
   });
 
+  group('taking back', () {
+    Future<CopySource> source() async => (await store.billsWithRhythm()).single;
+
+    test('a deleted payment leaves nothing behind', () async {
+      final id = await bill('Fees', 9000, rhythm: months(3, Day(2027, 4, 10)));
+      await store.markPaid(id, actual: 9500);
+      await store.deleteFixed(id);
+      expect((await source()).actual, isNull);
+      await store.restoreFixed(id);
+      expect((await source()).actual, 9500);
+    });
+
+    test('a month never loses a bill that was deleted before it', () async {
+      final id = await bill('Maid', 500, rhythm: weekly(Day(2027, 4, 30)));
+      final started = await start(may);
+      await store.deleteFixed(id);
+      await store.undoStart(started);
+      expect((await month(may)).fixed, isEmpty);
+      expect((await source()).name, 'Maid');
+    });
+  });
+
   group('changing how often', () {
     test('leaves what is paid, and what was due before', () async {
       await bill('Maid', 500, rhythm: weekly(Day(2027, 4, 2)));

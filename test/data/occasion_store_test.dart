@@ -10,6 +10,8 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/domain/occasions.dart';
 
+import 'settle.dart';
+
 final calendar = MonthCalendar(const StartDay(1));
 final today = Day(2027, 4, 12);
 final april = calendar.containing(today);
@@ -376,6 +378,41 @@ void main() {
           expense.id: expense.isForOccasion,
       },
       {id: true, other: false},
+    );
+  });
+
+  test('what was paid for a deleted one is like any other expense', () async {
+    final id = await spend(200000, place: (id: wedding, costId: hall));
+    final history = <bool>[];
+    final sub = HistoryStore(db)
+        .watch()
+        .listen((read) => history.add(read.newestFirst.single.isForOccasion));
+    await settleStreams();
+    await store.delete(wedding);
+    await settleStreams();
+    await store.restore(wedding);
+    await settleStreams();
+    expect(history, [true, false, true]);
+    await sub.cancel();
+
+    await store.delete(wedding);
+    final bill = await ledger.addFixed(
+      period: april,
+      calendar: calendar,
+      name: 'Hall',
+      planned: 200000,
+      categoryId: 'builtin-other',
+    );
+    final paid = await ledger.payWithEntry(billId: bill, entryId: id);
+    await ledger.undoPayWithEntry(paid!);
+    expect(
+      await ledger.moveSpendingToFixed(
+        id,
+        name: 'Hall',
+        dueDay: 5,
+        calendar: calendar,
+      ),
+      isNotNull,
     );
   });
 

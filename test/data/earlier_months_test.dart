@@ -234,4 +234,30 @@ void main() {
     }
     expect(seen, 1);
   });
+
+  test('looks again when a bill of this month was in an old check', () async {
+    await store.setSalary(60000, period: march, onlyThisMonth: false);
+    await store.setSalaryState(SalaryState.received, period: march);
+    final rent = await store.addFixed(
+      period: april,
+      calendar: calendar,
+      name: 'Rent',
+      planned: 20000,
+      categoryId: 'builtin-home',
+    );
+    await store.checkBalance(period: march, day: march.lastDay, inHand: 40000);
+    final seen = <EarlierMonths>[];
+    final looking = store.watchEarlier(april, calendar).listen(seen.add);
+    addTearDown(looking.cancel);
+    int missing() => seen.last.months.last.summary(today).untracked;
+    await settle();
+    expect(missing(), 20000);
+    final at = (await store.month(march, calendar)).check!.checkedAt;
+    await store.markPaid(rent, paidAt: at);
+    await settle();
+    expect(missing(), 0);
+    await store.markOpen(rent);
+    await settle();
+    expect(missing(), 20000);
+  });
 }

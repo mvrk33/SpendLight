@@ -55,11 +55,43 @@ class _Decision extends StatelessWidget {
   final String? last;
   final VoidCallback? onLast;
 
+  static const _side = 13.0;
+  static const _tileGap = 12.0;
+  static const _buttonGap = 10.0;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => _card(
+      context,
+      isTall:
+          other != null ||
+          hasLargeText(context) ||
+          !_fitsBeside(context, box.maxWidth),
+    ),
+  );
+
+  TextStyle _words(BuildContext context) =>
+      TextStyles.of(context).body.copyWith(fontWeight: FontWeight.w600);
+
+  /// Whether the words still read well with the button at their end.
+  bool _fitsBeside(BuildContext context, double width) => namesFit(
+    context,
+    text,
+    _words(context),
+    width:
+        width -
+        cardMargin.horizontal -
+        2 * _side -
+        IconTile.usual -
+        _tileGap -
+        _buttonGap -
+        PillButton.widthOf(context, action),
+    lines: 3,
+  );
+
+  Widget _card(BuildContext context, {required bool isTall}) {
     final styles = TextStyles.of(context);
     final other = this.other;
-    final isTall = other != null || hasLargeText(context);
     final button = PillButton(action, onPressed: onAction);
     final words = Row(
       crossAxisAlignment: isTall
@@ -67,29 +99,26 @@ class _Decision extends StatelessWidget {
           : CrossAxisAlignment.center,
       children: [
         IconTile(icon, tint: tint),
-        const SizedBox(width: 12),
+        const SizedBox(width: _tileGap),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 2,
             children: [
-              MoneyText(
-                text,
-                style: styles.body.copyWith(fontWeight: FontWeight.w600),
-              ),
+              MoneyText(text, style: _words(context)),
               if (details case final details?)
                 Balanced(child: Text(details, style: styles.rowDetail)),
             ],
           ),
         ),
-        if (!isTall) ...[const SizedBox(width: 10), button],
+        if (!isTall) ...[const SizedBox(width: _buttonGap), button],
       ],
     );
     return SurfaceCard(
       radius: Radii.list,
       // With one answer the whole card gives it.
       onTap: other == null ? onAction : null,
-      padding: EdgeInsetsDirectional.fromSTEB(13, isTall ? 13 : 8, 13, 8),
+      padding: EdgeInsetsDirectional.fromSTEB(_side, isTall ? 13 : 8, _side, 8),
       child: !isTall
           ? words
           : Column(

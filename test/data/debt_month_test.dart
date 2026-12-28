@@ -139,6 +139,8 @@ void main() {
       var period = first;
       // What is really in the account, counted along.
       var cash = 0;
+      // Every salary comes after the last check of the month before.
+      var arrivedAt = 1;
       final ends = <String, int>{};
       for (var i = 0; i < 5; i++) {
         final reason = 'months on ${start.day}, ${period.id}';
@@ -147,7 +149,7 @@ void main() {
         await store.setSalaryState(
           SalaryState.received,
           period: period,
-          receivedAt: 1,
+          receivedAt: arrivedAt,
         );
         final carry = (await store.month(
           period,
@@ -203,7 +205,9 @@ void main() {
           day: period.lastDay,
           inHand: cash,
         );
-        final own = (await store.month(period, months)).summary(period.start);
+        final month = await store.month(period, months);
+        arrivedAt = month.check!.checkedAt + 1;
+        final own = month.summary(period.start);
         expect(
           (own.untracked, own.balanceAdjustment, own.left),
           (0, 0, cash),

@@ -187,6 +187,7 @@ class _LoanScreenState extends ConsumerState<LoanScreen> {
     final bill = view.bill;
     final isOpen = !view.isClosed;
     final isDone = view.balance == 0;
+    final isLittleLeft = view.isLittleLeft;
     final billEnd = calendar == null ? null : view.billEnd(plan, calendar);
 
     return HeroPage(
@@ -222,7 +223,16 @@ class _LoanScreenState extends ConsumerState<LoanScreen> {
                 button: texts.loanFinishGo,
                 onPressed: () => _once(() => _finish(view)),
               ),
-            if (isOpen && !isDone) ...[
+            // The amount stays above, in case the bank still wants it.
+            if (isOpen && isLittleLeft)
+              OfferCard(
+                icon: AppIcon.check,
+                title: texts.loanFinishTitle(view.loan.name),
+                body: texts.loanFinishBody,
+                button: texts.loanFinishGo,
+                onPressed: () => _once(() => _finish(view)),
+              ),
+            if (isOpen && !isDone && !isLittleLeft) ...[
               Padding(
                 padding: const EdgeInsets.only(top: 14),
                 child: _Outlook(

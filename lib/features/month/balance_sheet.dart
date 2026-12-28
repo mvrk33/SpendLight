@@ -296,7 +296,10 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
     int leftover,
   ) => SheetBody(
     title: texts.balanceTitle,
-    button: MainButton(texts.decide, onPressed: () => context.push('/carry')),
+    button: MainButton(
+      texts.decide,
+      onPressed: () => context.push('/carry?month=${_period.id}'),
+    ),
     children: [
       MoneyText(
         carrySentence(context, data, leftover, ref.watch(moneyFormatProvider)),

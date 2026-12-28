@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/domain/bill_rhythm.dart';
 import 'package:spendlight/domain/calendar.dart';
@@ -665,5 +667,41 @@ void main() {
         isEmpty,
       );
     });
+  });
+
+  test('a leftover that goes from month to month counts once', () {
+    final random = Random(2);
+    for (var run = 0; run < 200; run++) {
+      var carryIn = 0;
+      final months = <InsightMonth>[];
+      for (var number = 1; number <= 12; number++) {
+        final now = lived(
+          month(number),
+          bills: random.nextInt(900),
+          spent: 1 + random.nextInt(900),
+          saved: 1 + random.nextInt(300),
+          lent: 1 + random.nextInt(300),
+          carryIn: carryIn,
+        );
+        months.add(now);
+        carryIn = random.nextInt(4) == 0 ? 0 : now.summary.left;
+      }
+      final totals = YearReview.of(
+        year: 2027,
+        months: months,
+        before: const [],
+        today: today,
+        firstLogged: null,
+      ).totals;
+      expect((totals.moneyIn, totals.broughtIn), (12000, 0));
+      expect(
+        totals.bills +
+            totals.spending +
+            totals.setAside +
+            totals.lent +
+            totals.left,
+        totals.moneyIn,
+      );
+    }
   });
 }

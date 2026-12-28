@@ -22,6 +22,9 @@ final class Snapshot {
   /// Far more than decades of entries. Stops a file made to fill the memory.
   static const _largest = 64 * 1024 * 1024;
 
+  /// The same for rows, because empty ones take far more memory than room.
+  static const _mostRows = 500000;
+
   /// The version of the tables.
   final int schema;
   final DateTime createdAt;
@@ -105,7 +108,8 @@ final class Snapshot {
   factory Snapshot.fromBytes(Uint8List bytes) {
     try {
       final length = ByteData.sublistView(bytes).getUint32(0);
-      final lines = const LineSplitter().convert(
+      // One at a time, so that no more are made than are counted.
+      final lines = LineSplitter.split(
         utf8.decode(_unpack(Uint8List.sublistView(bytes, 4, 4 + length))),
       );
       final header = jsonDecode(lines.first) as Map<String, Object?>;
@@ -114,10 +118,14 @@ final class Snapshot {
         throw const NewerBackupException();
       }
       final counts = (header['counts']! as Map).cast<String, int>();
+      final total = counts.values.fold(0, (sum, count) => sum + count);
+      if (total > _mostRows) throw const NotABackupException();
       final tables = {
         for (final name in counts.keys) name: <Map<String, Object?>>[],
       };
+      var read = 0;
       for (final line in lines.skip(1)) {
+        if (++read > total) throw const NotABackupException();
         final [name, row] = jsonDecode(line) as List;
         tables[name]!.add((row as Map).cast<String, Object?>());
       }

@@ -394,6 +394,51 @@ void main() {
     expect(find.text('₹0 of ₹4,000'), findsNothing);
   });
 
+  testWidgets('a limit is all it takes to choose the currency', (tester) async {
+    await db.delete(db.salaryRates).go();
+    await open(tester);
+    await tapText(tester, 'Plan');
+    await tapText(tester, 'Set limits');
+    expect(await SettingsStore(db).currency(), isNull);
+    await type(tester, 'Wants', '15,000');
+    await tapText(tester, 'Save');
+    expect(await SettingsStore(db).currency(), 'INR');
+  });
+
+  testWidgets('no limit is offered once every category has one', (
+    tester,
+  ) async {
+    final all = await db.select(db.categories).get();
+    await goals.setLimits({
+      for (final category in all.skip(1)) category.id: 1000,
+    }, period: april);
+    await open(tester);
+    await tapText(tester, 'Plan');
+    await tapText(tester, 'Limit a category');
+    await type(tester, 'Limit a month', '4,000');
+    await tapText(tester, 'Save');
+    expect(find.text('₹0 of ₹4,000'), findsOneWidget);
+    expect(find.text('Limit a category', skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('a goal is late once its day has gone by', (tester) async {
+    await goals.setMonthlyAmount(1000000, period: april);
+    await goals.add(
+      name: 'Goa',
+      type: GoalType.trip,
+      target: 500000,
+      date: Day(2027, 4, 5),
+    );
+    await open(tester);
+    await tapText(tester, 'Plan');
+    expect(find.text('Ready in April 2027, too late'), findsOneWidget);
+    await tapText(tester, 'Goa');
+    expect(
+      find.text('Ready in April 2027, but you need it by 5 Apr 2027'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a yearly cost starts again with what is left over', (
     tester,
   ) async {

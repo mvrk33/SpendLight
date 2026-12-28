@@ -188,7 +188,7 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
         true => _overlay(
           const SetupScreen(
             restoreScreen: RestoreScreen(),
-            cloudScreen: CloudScreen(),
+            cloudScreen: CloudScreen(signsInAtOnce: true),
           ),
         ),
         false =>

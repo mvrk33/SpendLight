@@ -13,6 +13,7 @@ import '../../ui/amount_field.dart';
 import '../../ui/balanced_text.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
+import '../../ui/chip_label.dart';
 import '../../ui/day_field.dart';
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
@@ -223,7 +224,7 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
                           ? palette.onChosen
                           : palette.link,
                     ),
-                    label: Text(starterName(texts, starter)),
+                    label: ChipLabel(starterName(texts, starter)),
                     selected: starter == _starter,
                     showCheckmark: false,
                     onSelected: (_) => _choose(starter),
@@ -238,6 +239,7 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
             enableIMEPersonalizedLearning: false,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(labelText: texts.name, counterText: ''),
+            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
             validator: (text) =>
                 (text ?? '').trim().isEmpty ? texts.nameMissing : null,
           ),
@@ -314,7 +316,7 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
                 children: [
                   for (final cost in costs)
                     FilterChip(
-                      label: Text(starterCostName(texts, cost)),
+                      label: ChipLabel(starterCostName(texts, cost)),
                       selected: !_leftOut.contains(cost),
                       onSelected: (isWanted) => _want(cost, isWanted),
                     ),

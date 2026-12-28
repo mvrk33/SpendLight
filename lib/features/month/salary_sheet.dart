@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/stores/ledger_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
@@ -13,7 +14,9 @@ import '../../ui/text_styles.dart';
 import 'sheet_parts.dart';
 
 class SalarySheet extends ConsumerStatefulWidget {
-  const SalarySheet({super.key});
+  const SalarySheet({required this.data, super.key});
+
+  final MonthData data;
 
   @override
   ConsumerState<SalarySheet> createState() => _SalarySheetState();
@@ -22,11 +25,9 @@ class SalarySheet extends ConsumerStatefulWidget {
 class _SalarySheetState extends ConsumerState<SalarySheet> with SavesOnce {
   final _form = GlobalKey<FormState>();
   final _amount = TextEditingController();
-  // The month this was opened for, also if midnight passes meanwhile.
-  late final _data = ref.read(shownMonthProvider).value;
-  late final _period = ref.read(shownPeriodProvider);
-  late final int? _before = _data?.salary;
-  late var _onlyThisMonth = _data?.salaryIsForThisMonthOnly ?? false;
+  late final _period = widget.data.period;
+  late final int? _before = widget.data.salary;
+  late var _onlyThisMonth = widget.data.salaryIsForThisMonthOnly;
 
   @override
   void initState() {

@@ -552,7 +552,7 @@ class TextsBn extends Texts {
 
   @override
   String deletePaidChecked(String amount) {
-    return 'ব্যালেন্স মেলানোর পরে আপনি এই $amount দিয়েছেন, তাই এটি খরচ হিসেবে রাখা যাবে না। পেমেন্টটিও সরাবেন?';
+    return 'ব্যালেন্স মেলানোর হিসাবে $amount এর এই পেমেন্ট ধরা আছে, তাই এটি খরচ হিসেবে রাখা যাবে না। পেমেন্টটিও সরাবেন?';
   }
 
   @override
@@ -2043,6 +2043,11 @@ class TextsBn extends Texts {
   @override
   String importBadAmount(int line) {
     return 'লাইন $line: টাকার অঙ্ক পড়া যায়নি';
+  }
+
+  @override
+  String importNoAmount(int line) {
+    return 'লাইন $line: এই কলামে টাকার অঙ্ক নেই';
   }
 
   @override
@@ -3698,6 +3703,10 @@ class TextsBn extends Texts {
   @override
   String get remindersCountNote =>
       'Spendlight লক থাকা অবস্থায় এটা দেখাতে আপনার ফোন বিলের সংখ্যা আর তারিখ এনক্রিপ্ট করা ডেটার বাইরে রাখে।';
+
+  @override
+  String get remindersAppHides =>
+      '“আরও”-তে “টাকার অঙ্ক লুকান” চালু আছে, তাই রিমাইন্ডারে শুধু নাম দেখা যায়।';
 
   @override
   String get remindersNamesNote =>

@@ -173,11 +173,21 @@ class SwitchRow extends StatelessWidget {
     // One thing for a screen reader: the name and whether it is on.
     return MergeSemantics(
       child: _Row(
+        fitsTrailing: (width) =>
+            widthOfLongestWord(context, title, styles.settingTitle) <= width &&
+            widthOfLongestWord(context, details ?? '', styles.rowDetail) <=
+                width,
         leading: icon == null ? null : _SettingIcon(icon!),
-        title: Text(title, style: styles.settingTitle),
+        title: WholeWords(
+          title,
+          styles.settingTitle,
+          child: Text(title, style: styles.settingTitle),
+        ),
         details: switch (details) {
-          final details? => Balanced(
-            child: Text(details, style: styles.rowDetail),
+          final details? => WholeWords(
+            details,
+            styles.rowDetail,
+            child: Balanced(child: Text(details, style: styles.rowDetail)),
           ),
           null => null,
         },
@@ -238,6 +248,7 @@ class _Row extends StatelessWidget {
     this.hasRoom,
     this.isEndBelow = false,
     this.trailing,
+    this.fitsTrailing,
     this.trailingGap = 12,
     this.onTap,
     this.isButton = true,
@@ -259,6 +270,10 @@ class _Row extends StatelessWidget {
   /// Where there is no room beside the title, [end] begins below it.
   final bool isEndBelow;
   final Widget? trailing;
+
+  /// Whether the words read well in this width beside [trailing]. Without this
+  /// they always do. It goes below them otherwise.
+  final bool Function(double width)? fitsTrailing;
   final double trailingGap;
   final VoidCallback? onTap;
   final bool isButton;
@@ -273,6 +288,33 @@ class _Row extends StatelessWidget {
                 _words(context, isTight: !hasRoom(box.maxWidth - _endGap)),
           );
 
+    final fitsTrailing = this.fitsTrailing;
+    return fitsTrailing == null
+        ? _row(context, words)
+        : LayoutBuilder(
+            builder: (context, box) => _row(
+              context,
+              words,
+              isTrailingBelow: !fitsTrailing(
+                box.maxWidth -
+                    padding.horizontal -
+                    (leading == null ? 0 : 26 + 12) -
+                    trailingGap -
+                    _switch,
+              ),
+            ),
+          );
+  }
+
+  /// How wide a switch is.
+  static const _switch = 60.0;
+
+  Widget _row(
+    BuildContext context,
+    Widget words, {
+    bool isTrailingBelow = false,
+  }) {
+    final trailing = this.trailing;
     return InkWell(
       onTap: onTap,
       // The words say it, so that what can be pressed beside them stays apart.
@@ -282,7 +324,8 @@ class _Row extends StatelessWidget {
         constraints: BoxConstraints(minHeight: minHeight),
         child: Padding(
           padding: padding,
-          child: Row(
+          child: _around(
+            below: isTrailingBelow ? trailing : null,
             children: [
               if (leading case final leading?) ...[
                 leading,
@@ -299,7 +342,7 @@ class _Row extends StatelessWidget {
                       )
                     : MergeSemantics(child: words),
               ),
-              if (trailing case final trailing?) ...[
+              if (trailing != null && !isTrailingBelow) ...[
                 SizedBox(width: trailingGap),
                 trailing,
               ],
@@ -308,6 +351,19 @@ class _Row extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  static Widget _around({
+    required List<Widget> children,
+    required Widget? below,
+  }) {
+    final row = Row(children: children);
+    return below == null
+        ? row
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [row, below],
+          );
   }
 
   static const _endGap = 12.0;

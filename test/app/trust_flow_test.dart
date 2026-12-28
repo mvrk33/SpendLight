@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/features/month/breakdown_sheet.dart';
@@ -399,5 +400,72 @@ void main() {
     await tester.enterText(find.byType(TextFormField), '7500');
     await tapText(tester, 'Save');
     expect(findLeft('₹58,500'), findsOneWidget);
+  });
+
+  group('before the first day of its month', () {
+    // Months start on the 10th, so the last one ended three days ago.
+    final calendar = MonthCalendar(const StartDay(10));
+    final now = calendar.containing(testToday);
+    final last = calendar.before(now);
+
+    Future<void> checkedLast(int inHand) async {
+      await SettingsStore(db).setCalendar(calendar);
+      await store.setSalary(6000000, period: last, onlyThisMonth: false);
+      await store.setSalaryState(SalaryState.received, period: last);
+      await store.addEntry(
+        amount: 100000,
+        day: last.start,
+        calendar: calendar,
+        categoryId: 'builtin-fun',
+      );
+      await store.startMonth(period: now, copy: const []);
+      await store.checkBalance(period: last, day: last.lastDay, inHand: inHand);
+      final left = (await store.month(last, calendar)).summary(testToday).left;
+      await store.decideCarry(now, decidedOn: left, carryIn: left);
+    }
+
+    testWidgets('a salary asks about the check of the month before', (
+      tester,
+    ) async {
+      // It was there already, and the check could not know what it was.
+      await checkedLast(11900000);
+      await open(tester);
+      expect(findLeft('₹1,79,000'), findsOneWidget);
+      await tapText(tester, 'Not in yet');
+      await tapText(tester, 'Yes, it has arrived');
+      expect(find.text('When did your salary arrive?'), findsOneWidget);
+      await tapText(tester, 'Before the check');
+      final before = (await store.month(last, calendar)).summary(testToday);
+      expect((before.balanceAdjustment, before.left), (0, 5900000));
+      expect(
+        (await store.month(now, calendar)).undecidedCarry(testToday),
+        5900000,
+      );
+    });
+
+    testWidgets('a bill asks only when it can be what was missing', (
+      tester,
+    ) async {
+      await checkedLast(4900000);
+      for (final (name, amount) in [('Rent', 1000000), ('School', 2000000)]) {
+        await store.addFixed(
+          period: now,
+          calendar: calendar,
+          name: name,
+          planned: amount,
+          categoryId: 'builtin-home',
+        );
+      }
+      await open(tester);
+      await tapTile(tester, find.bySemanticsLabel('Mark School as paid'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('When did you pay'), findsNothing);
+      await tapTile(tester, find.bySemanticsLabel('Mark Rent as paid'));
+      await tester.pumpAndSettle();
+      expect(find.text('When did you pay Rent?'), findsOneWidget);
+      await tapText(tester, 'Before the check');
+      final before = (await store.month(last, calendar)).summary(testToday);
+      expect((before.untracked, before.left), (0, 5900000));
+    });
   });
 }

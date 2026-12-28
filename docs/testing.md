@@ -11,11 +11,14 @@
 | Rules of the cloud database, needs Java and the Firebase tools | `cd firebase` then `firebase emulators:exec --only firestore --project demo-spendlight "cd .. && flutter test tool/cloud_rules_test.dart"` |
 | Release build on a device | See below |
 
+`gradlew` is not in git. `flutter build apk --debug` makes it, so run that once in
+a new copy before the tests on a device.
+
 ## Pictures of the pages
 
 `tool/preview_test.dart` walks through the app with a made-up household and draws
-each page and state in dark and light. Month, Add expense, Plan and More are
-also drawn with text at 200 percent, on a phone 320 wide, and with both. There is
+each page and state in dark, light and true black, with text at 200 percent, on a
+phone 320 wide, and with both. There is
 a folder for each part of the app, such as `build/previews/month`. A single part
 takes a few seconds:
 

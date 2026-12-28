@@ -311,8 +311,25 @@ class GoalStore {
   Future<void> removeMoves(List<String> ids) =>
       _writeMoves(ids, Value(nowMillis()));
 
-  Future<void> restoreMoves(List<String> ids) =>
-      _writeMoves(ids, const Value(null));
+  Future<void> restoreMoves(List<String> ids) => _db.transaction(() async {
+    await _writeMoves(ids, const Value(null));
+    final moves = await (_db.select(
+      _db.goalMoves,
+    )..where((m) => m.id.isIn(ids))).get();
+    await bringBack({for (final move in moves) move.goalId});
+  });
+
+  /// Brings back those of the goals that were deleted while nothing was in them,
+  /// because Undo has just put something there again.
+  Future<void> bringBack(Set<String?> ids) =>
+      (_db.update(
+        _db.goals,
+      )..where((g) => g.id.isIn(ids.nonNulls) & g.deletedAt.isNotNull())).write(
+        GoalsCompanion(
+          deletedAt: const Value(null),
+          updatedAt: Value(nowMillis()),
+        ),
+      );
 
   Future<void> _writeMoves(List<String> ids, Value<int?> deletedAt) =>
       _db.transaction(() async {
