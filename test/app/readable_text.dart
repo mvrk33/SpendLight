@@ -12,8 +12,11 @@ import 'package:material_ui/material_ui.dart';
 /// dot has a shade of its own, so the soft edge of the letters can be the most
 /// frequent dark colour. Whether it is depends on how a computer draws letters.
 /// So a text that fails is measured again, with shades that are nearly the same
-/// counted as one, and then by the colour that it is drawn in. It only fails when
-/// it is hard to read every way.
+/// counted as one, and then by the colour it is drawn in against every dot that
+/// has none of it near. It only fails when it is hard to read all three ways.
+///
+/// All look a little beyond the text. What another text has there does not
+/// count, or a title would be compared with the line below it.
 class ReadableText extends AccessibilityGuideline {
   const ReadableText();
 
@@ -93,7 +96,17 @@ class ReadableText extends AccessibilityGuideline {
       final contrast = contrastIn(
         dots,
         width: image.width,
+        own: area,
         ink: style.color,
+        others: [
+          for (final other in find.byType(RichText).evaluate())
+            if (other.renderObject case final RenderBox paragraph
+                when paragraph.hasSize && !_isWithin(other, element))
+              MatrixUtils.transformRect(
+                paragraph.getTransformTo(null),
+                paragraph.paintBounds,
+              ),
+        ],
         area: MatrixUtils.transformRect(toScreen, box.paintBounds.inflate(4))
             .intersect(
               Rect.fromLTWH(
@@ -113,71 +126,105 @@ class ReadableText extends AccessibilityGuideline {
     return result;
   }
 
-  /// The contrast between the most frequent light and dark colour of [area], or
-  /// between [ink] and what is behind it. Null when nothing of it is in sight.
+  static bool _isWithin(Element inner, Element outer) {
+    var isWithin = inner == outer;
+    inner.visitAncestorElements((above) {
+      isWithin = isWithin || above == outer;
+      return !isWithin;
+    });
+    return isWithin;
+  }
+
+  /// The contrast between the most frequent light and dark colour of [area]. Null
+  /// when nothing of it is in sight. Outside of [own], the places of [others] are
+  /// left out. [ink] is the colour of the text.
   @visibleForTesting
   static double? contrastIn(
     List<int> dots, {
     required int width,
     required Rect area,
+    Rect? own,
     Color? ink,
+    List<Rect> others = const [],
   }) {
     if (area.width <= 0 || area.height <= 0) return null;
+    final near = [
+      // One that lies over the text itself, such as the empty hint of a field, is
+      // no neighbour, and leaving it out would leave nothing to compare with.
+      for (final other in others)
+        if (other.overlaps(area) && !(own?.deflate(1).overlaps(other) ?? false))
+          other,
+    ];
+    bool isLeftOut(int x, int y) {
+      final dot = Offset(x + 0.5, y + 0.5);
+      return !(own?.contains(dot) ?? false) &&
+          near.any((other) => other.contains(dot));
+    }
+
     // Neighbours of a gradient differ by one or two steps of 256.
     final byShades = max(
-      _contrast(dots, width: width, area: area, step: 1),
-      _contrast(dots, width: width, area: area, step: 16),
+      _contrast(dots, width: width, area: area, step: 1, isLeftOut: isLeftOut),
+      _contrast(dots, width: width, area: area, step: 16, isLeftOut: isLeftOut),
     );
     if (ink == null || ink.a < 1) return byShades;
-    return max(byShades, _contrastOf(ink, dots, width: width, area: area));
+    return max(
+      byShades,
+      _contrastOf(ink, dots, width: width, area: area, isLeftOut: isLeftOut),
+    );
   }
 
-  /// Between [ink] and the least different of all shades that fill a good part of
-  /// [area]. Few letters in a wide place are not frequent enough for the other
-  /// way: two shades of what is behind them are then compared instead. Counts
-  /// for nothing when [ink] is not really there.
+  /// Between [ink] and what is behind it: every dot that has none of [ink] beside
+  /// it, because the soft edge of a letter is neither, and can be more frequent
+  /// than any single shade of a gradient. One in twenty may be something else,
+  /// such as a line. Counts for nothing when [ink] is not really there.
   static double _contrastOf(
     Color ink,
     List<int> dots, {
     required int width,
     required Rect area,
+    required bool Function(int x, int y) isLeftOut,
   }) {
-    final groups = _shadesIn(dots, width: width, area: area, step: 16);
-    final count = groups.values.fold(0, (sum, group) => sum + group.count);
-    bool isInk(_Shades group) =>
-        (group.colour.r - ink.r).abs() < 0.07 &&
-        (group.colour.g - ink.g).abs() < 0.07 &&
-        (group.colour.b - ink.b).abs() < 0.07;
-    if (!groups.values.any(isInk)) return 1;
-    var least = double.infinity;
-    for (final group in groups.values) {
-      if (isInk(group) || group.count < count * 0.05) continue;
-      least = min(least, _between(ink, group.colour));
+    final (red, green, blue) = (ink.r * 255, ink.g * 255, ink.b * 255);
+    final (left, right) = (area.left.floor(), area.right.ceil());
+    final (top, bottom) = (area.top.floor(), area.bottom.ceil());
+    bool isInk(int x, int y) {
+      if (x < left || x >= right || y < top || y >= bottom) return false;
+      final at = (y * width + x) * 4;
+      return (dots[at] - red).abs() < 12 &&
+          (dots[at + 1] - green).abs() < 12 &&
+          (dots[at + 2] - blue).abs() < 12;
     }
-    return least.isFinite ? least : 1;
-  }
 
-  static double _between(Color a, Color b) {
-    final (one, other) = (a.computeLuminance(), b.computeLuminance());
-    return (max(one, other) + 0.05) / (min(one, other) + 0.05);
-  }
-
-  static Map<int, _Shades> _shadesIn(
-    List<int> dots, {
-    required int width,
-    required Rect area,
-    required int step,
-  }) {
-    final groups = <int, _Shades>{};
-    for (var y = area.top.floor(); y < area.bottom.ceil(); y++) {
-      for (var x = area.left.floor(); x < area.right.ceil(); x++) {
+    final contrasts = <double>[];
+    var hasInk = false;
+    for (var y = top; y < bottom; y++) {
+      for (var x = left; x < right; x++) {
+        if (isLeftOut(x, y)) continue;
+        if (isInk(x, y)) {
+          hasInk = true;
+          continue;
+        }
+        var isNear = false;
+        for (var dy = -1; dy <= 1 && !isNear; dy++) {
+          for (var dx = -1; dx <= 1 && !isNear; dx++) {
+            isNear = isInk(x + dx, y + dy);
+          }
+        }
+        if (isNear) continue;
         final at = (y * width + x) * 4;
-        final (r, g, b) = (dots[at], dots[at + 1], dots[at + 2]);
-        final key = (r ~/ step) << 16 | (g ~/ step) << 8 | b ~/ step;
-        (groups[key] ??= _Shades()).add(r, g, b);
+        final behind = Color.fromARGB(
+          255,
+          dots[at],
+          dots[at + 1],
+          dots[at + 2],
+        ).computeLuminance();
+        final own = ink.computeLuminance();
+        contrasts.add((max(own, behind) + 0.05) / (min(own, behind) + 0.05));
       }
     }
-    return groups;
+    if (!hasInk || contrasts.isEmpty) return 1;
+    contrasts.sort();
+    return contrasts[contrasts.length ~/ 20];
   }
 
   static double _contrast(
@@ -185,8 +232,18 @@ class ReadableText extends AccessibilityGuideline {
     required int width,
     required Rect area,
     required int step,
+    required bool Function(int x, int y) isLeftOut,
   }) {
-    final groups = _shadesIn(dots, width: width, area: area, step: step);
+    final groups = <int, _Shades>{};
+    for (var y = area.top.floor(); y < area.bottom.ceil(); y++) {
+      for (var x = area.left.floor(); x < area.right.ceil(); x++) {
+        if (isLeftOut(x, y)) continue;
+        final at = (y * width + x) * 4;
+        final (r, g, b) = (dots[at], dots[at + 1], dots[at + 2]);
+        final key = (r ~/ step) << 16 | (g ~/ step) << 8 | b ~/ step;
+        (groups[key] ??= _Shades()).add(r, g, b);
+      }
+    }
     final count = groups.values.fold(0, (sum, group) => sum + group.count);
     final average =
         groups.values.fold(0.0, (sum, g) => sum + g.lightness * g.count) /
