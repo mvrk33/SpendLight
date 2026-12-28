@@ -4221,6 +4221,12 @@ class TextsEn extends Texts {
   }
 
   @override
+  String get shortcutSplit => 'Split';
+
+  @override
+  String get shortcutEvents => 'Events';
+
+  @override
   String get tabBills => 'Bills';
 
   @override
@@ -4497,13 +4503,10 @@ class TextsEn extends Texts {
   String get coloursChanged => 'Colours changed';
 
   @override
-  String get colourInk => 'Ink';
+  String get colourInk => 'Blue';
 
   @override
   String get colourTeal => 'Teal';
-
-  @override
-  String get colourSky => 'Sky';
 
   @override
   String get colourViolet => 'Violet';

@@ -199,12 +199,7 @@ class _RangePainter extends CustomPainter {
       final start = at(math.max(low, 0)) + (low < 0 ? 2 : 0);
       final end = math.max(at(high), start + 8);
       final shape = bar(start, end);
-      canvas.drawRRect(
-        shape,
-        Paint()
-          ..shader = const LinearGradient(colors: LampColours.goldBeam)
-              .createShader(shape.outerRect),
-      );
+      canvas.drawRRect(shape, Paint()..color = LampColours.left);
     }
     canvas.restore();
     if (low < 0) {

@@ -205,7 +205,7 @@ class PillButton extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 Opacity(opacity: 0, alwaysIncludeSemantics: true, child: words),
-                const LineIcon(AppIcon.check, size: 18, stroke: 2.6),
+                const LineIcon(AppIcon.check, size: 18),
               ],
             ),
     );
@@ -261,11 +261,7 @@ class LinkButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon case final icon?) ...[
-            LineIcon(
-              icon,
-              size: iconSizeBeside(context, 18),
-              stroke: icon == AppIcon.plus ? 2.2 : null,
-            ),
+            LineIcon(icon, size: iconSizeBeside(context, 18)),
             const SizedBox(width: 4),
           ],
           Flexible(
@@ -337,12 +333,7 @@ class CheckCircle extends StatelessWidget {
                       ),
               ),
               child: isOn
-                  ? LineIcon(
-                      AppIcon.check,
-                      size: 18,
-                      stroke: 2.6,
-                      color: palette.onCheck,
-                    )
+                  ? LineIcon(AppIcon.check, size: 18, color: palette.onCheck)
                   : null,
             ),
           ),

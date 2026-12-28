@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import 'palette.dart';
+import 'surfaces.dart';
 import 'text_styles.dart';
 
 /// Days of a month to choose from, like a calendar without weekdays, and below
@@ -69,7 +70,7 @@ class DayGrid extends StatelessWidget {
       onTap: choose,
       child: InkWell(
         onTap: choose,
-        customBorder: const StadiumBorder(),
+        customBorder: Radii.buttonShape,
         child: day == null
             ? Container(
                 constraints: const BoxConstraints(minHeight: 48),
@@ -80,7 +81,7 @@ class DayGrid extends StatelessWidget {
                 ),
                 decoration: ShapeDecoration(
                   color: isChosen ? palette.chosen : palette.field,
-                  shape: const StadiumBorder(),
+                  shape: Radii.buttonShape,
                 ),
                 child: Text(
                   other,

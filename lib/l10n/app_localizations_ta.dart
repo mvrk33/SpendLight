@@ -4290,6 +4290,12 @@ class TextsTa extends Texts {
   }
 
   @override
+  String get shortcutSplit => 'பிரி';
+
+  @override
+  String get shortcutEvents => 'விசேஷங்கள்';
+
+  @override
   String get tabBills => 'பில்கள்';
 
   @override
@@ -4571,13 +4577,10 @@ class TextsTa extends Texts {
   String get coloursChanged => 'நிறங்கள் மாற்றப்பட்டன';
 
   @override
-  String get colourInk => 'மை';
+  String get colourInk => 'நீலம்';
 
   @override
   String get colourTeal => 'நீலப்பச்சை';
-
-  @override
-  String get colourSky => 'வானம்';
 
   @override
   String get colourViolet => 'வயலட்';

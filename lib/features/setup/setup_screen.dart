@@ -24,6 +24,7 @@ import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/pin_pad.dart';
 import '../../ui/problem_text.dart';
+import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import '../../ui/theme.dart';
 import 'pickers.dart';
@@ -470,7 +471,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       // The lamp shows what each bill leaves, while it is typed.
       answer: salary == null
           ? null
-          : Lamp.half(
+          : Lamp.plan(
               summary: summary,
               format: format,
               label: summary.isOver ? texts.setupOver : texts.setupLeft,
@@ -634,7 +635,7 @@ class _Progress extends StatelessWidget {
             Expanded(
               child: DecoratedBox(
                 decoration: ShapeDecoration(
-                  shape: const StadiumBorder(),
+                  shape: Radii.buttonShape,
                   color: i <= step ? palette.link : palette.track,
                 ),
                 child: const SizedBox(height: 4),

@@ -88,7 +88,7 @@ class TextStyles extends ThemeExtension<TextStyles> {
 
   // Amounts.
 
-  /// What is left, inside the arc. Shrinks to stay within 216 pixels.
+  /// What is left to spend.
   late final heroMoney = _money(44, 51);
 
   /// The amount being typed. 54 on small phones.
@@ -107,14 +107,14 @@ class TextStyles extends ThemeExtension<TextStyles> {
   late final rowMoney = _number(17, 21, 600);
 
   /// The same where a long amount would not fit.
-  late final rowMoneySmall = _number(15, 21, 600, stretch: 100);
+  late final rowMoneySmall = _number(15, 21, 600);
 
   /// In a goal, and in a field for an amount.
   late final fieldMoney = _number(16.5, 20, 600);
 
   /// On small blocks and above bars.
-  late final blockMoney = _number(14.5, 17, 600, stretch: 100, spacing: -0.2);
-  late final stepMoney = _number(13, 18, 600, stretch: 100, spacing: -0.2);
+  late final blockMoney = _number(14.5, 17, 600, spacing: -0.2);
+  late final stepMoney = _number(13, 18, 600, spacing: -0.2);
 
   /// An amount within a sentence. Only its weight and figures differ, so give
   /// it the size of that sentence.
@@ -129,24 +129,23 @@ class TextStyles extends ThemeExtension<TextStyles> {
 
   // Titles.
 
-  late final monthTitle = _text(27, 30, 640, stretch: 110, spacing: -0.2);
-  late final lockTitle = _text(28, 31, 640, stretch: 110, spacing: -0.2);
+  late final monthTitle = _text(27, 30, 640, spacing: -0.2);
+  late final lockTitle = _text(28, 31, 640, spacing: -0.2);
 
   /// Pages with a back button.
-  late final pageTitle = _text(23, 26, 640, stretch: 110, spacing: -0.2);
+  late final pageTitle = _text(23, 26, 640, spacing: -0.2);
 
   /// Add expense, sheets and dialogs.
-  late final sheetTitle = _text(19, 23, 640, stretch: 104);
-  late final section = _text(18.5, 23, 640, stretch: 106);
+  late final sheetTitle = _text(19, 23, 640);
+  late final section = _text(18.5, 23, 640);
 
   /// The version on the card about updates, and the small line above it. Wide
   /// apart only in letters that stand alone: others hang together.
-  late final versionName = _text(34, 39, 660, stretch: 112, spacing: -0.5);
+  late final versionName = _text(34, 39, 660, spacing: -0.5);
   late final signLine = _text(
     13,
     17,
     640,
-    stretch: 106,
     spacing: isTall ? 0 : 2.4,
     color: link,
   );
@@ -173,7 +172,7 @@ class TextStyles extends ThemeExtension<TextStyles> {
 
   // Small parts.
 
-  late final mainButton = _text(18, 22, 640, stretch: 104);
+  late final mainButton = _text(18, 22, 640);
   late final smallButton = _text(15, 19, 600);
   late final categoryName = _text(13.5, 17, 530);
   late final tab = _text(13, 15, 500, color: muted);
@@ -194,14 +193,12 @@ class TextStyles extends ThemeExtension<TextStyles> {
     double size,
     double line,
     int weight, {
-    double stretch = 100,
     double spacing = 0,
     Color? color,
   }) => anek(
     size,
     line: _lineOf(size, line),
     weight: weight,
-    stretch: stretch,
     spacing: spacing,
     color: color ?? ink,
     script: script,
@@ -211,13 +208,11 @@ class TextStyles extends ThemeExtension<TextStyles> {
     double size,
     double line,
     int weight, {
-    double stretch = 110,
     double spacing = 0,
   }) => anek(
     size,
     line: line,
     weight: weight,
-    stretch: stretch,
     spacing: spacing,
     color: ink,
     isNumber: true,
@@ -225,7 +220,7 @@ class TextStyles extends ThemeExtension<TextStyles> {
   );
 
   TextStyle _money(double size, double line, {double spacing = -1}) =>
-      _number(size, line, 670, stretch: 112, spacing: spacing);
+      _number(size, line, 670, spacing: spacing);
 
   TextTheme get theme => TextTheme(
     displayLarge: typedMoney,

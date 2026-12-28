@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
-import 'lamp_colours.dart';
+import 'palette.dart';
 import 'money_format.dart';
-import 'surfaces.dart';
 import 'text_styles.dart';
 
 /// The one large amount of a page. The currency sign and what comes after the
@@ -17,8 +16,6 @@ class BigAmount extends StatelessWidget {
     this.style,
     this.alignment = AlignmentDirectional.centerStart,
     this.isShort = false,
-    this.glows = false,
-    this.counted = 1,
     super.key,
   }) : typed = null;
 
@@ -31,9 +28,7 @@ class BigAmount extends StatelessWidget {
     this.alignment = Alignment.center,
     super.key,
   }) : amount = null,
-       isShort = false,
-       glows = false,
-       counted = 1;
+       isShort = false;
 
   final int? amount;
   final String? typed;
@@ -50,12 +45,6 @@ class BigAmount extends StatelessWidget {
   /// the exact amount. A screen reader always says it exactly.
   final bool isShort;
 
-  /// The warm light behind money that is left.
-  final bool glows;
-
-  /// From 0 to 1 while the number counts up. A screen reader hears the whole.
-  final double counted;
-
   @override
   Widget build(BuildContext context) {
     final style = this.style ?? TextStyles.of(context).screenMoney;
@@ -63,7 +52,7 @@ class BigAmount extends StatelessWidget {
     final (span, spoken) = switch (typed) {
       final typed? => _typedSpan(
         typed,
-        isEmpty ? style.copyWith(color: LampColours.emptyAmount) : style,
+        isEmpty ? style.copyWith(color: Palette.of(context).muted) : style,
       ),
       null when format.isHidden => (
         TextSpan(text: hiddenAmount, style: style),
@@ -78,11 +67,7 @@ class BigAmount extends StatelessWidget {
       maxLines: 1,
       softWrap: false,
     );
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: alignment,
-      child: glows ? DecoratedBox(decoration: _glow, child: text) : text,
-    );
+    return FittedBox(fit: BoxFit.scaleDown, alignment: alignment, child: text);
   }
 
   /// How wide it is at the usual text size before it shrinks, to choose a layout
@@ -101,28 +86,13 @@ class BigAmount extends StatelessWidget {
     return width;
   }
 
-  /// Soft and behind the whole number. The shadow of a text would look
-  /// different on every phone.
-  static final _glow = ShapeDecoration(
-    shape: const StadiumBorder(),
-    shadows: [
-      BoxShadow(
-        color: LampColours.numberGlow.withValues(alpha: 0.14),
-        blurRadius: blurOf(30),
-        spreadRadius: -10,
-      ),
-    ],
-  );
-
   TextSpan _amountSpan(TextStyle style) {
     final unit = format.wholeUnit;
     final size = amount!.abs();
-    final cents = size % unit;
-    final counting = (size ~/ unit * counted).floor() * unit + cents;
     return _span(
       amount! < 0 ? '\u2212' : '',
       format.plain(
-        isShort && size >= 1000000 * unit ? counting - cents : counting,
+        isShort && size >= 1000000 * unit ? size - size % unit : size,
       ),
       style,
     );

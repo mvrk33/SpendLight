@@ -6,6 +6,7 @@ import '../../ui/charts/chart_parts.dart' show Lettering;
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
+import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 
 typedef OftenSearched = ({String key, String label});
@@ -34,7 +35,7 @@ class SearchField extends StatelessWidget {
     final texts = Texts.of(context);
     final palette = Palette.of(context);
     const edge = OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(26)),
+      borderRadius: BorderRadius.all(Radius.circular(Radii.field)),
       borderSide: BorderSide.none,
     );
     final hintWidth = Lettering.of(context)

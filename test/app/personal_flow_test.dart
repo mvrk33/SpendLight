@@ -126,7 +126,8 @@ void main() {
       await settings.changeTabs((_) => const TabLayout([]));
       await open(tester);
       expect(tab('Month'), findsNothing);
-      await tapText(tester, 'Add expense');
+      await tester.tap(find.byTooltip('Add expense'));
+      await tester.pumpAndSettle();
       expect(find.byType(Keypad), findsOneWidget);
     });
 

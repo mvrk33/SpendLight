@@ -131,7 +131,6 @@ Future<Payer?> askPayer(
                 ? LineIcon(
                     AppIcon.check,
                     size: 22,
-                    stroke: 2.4,
                     color: Palette.of(context).link,
                   )
                 : null,
@@ -194,7 +193,6 @@ Future<OccasionPlace?> askOccasion(
                     ? LineIcon(
                         AppIcon.check,
                         size: 22,
-                        stroke: 2.4,
                         color: Palette.of(context).link,
                       )
                     : null,

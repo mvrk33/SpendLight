@@ -90,7 +90,7 @@ class ChoiceDot extends StatelessWidget {
         border: isChosen ? null : Border.all(color: palette.quiet, width: 2),
       ),
       child: isChosen
-          ? LineIcon(AppIcon.check, size: 14, stroke: 3, color: palette.onCheck)
+          ? LineIcon(AppIcon.check, size: 14, color: palette.onCheck)
           : null,
     );
   }

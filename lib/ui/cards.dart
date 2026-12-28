@@ -4,14 +4,15 @@ import 'palette.dart';
 import 'surfaces.dart';
 
 /// How far cards stay away from the sides of the phone.
-const cardMargin = EdgeInsets.symmetric(horizontal: 20);
+const cardMargin = EdgeInsets.symmetric(horizontal: 16);
 
-/// The surface things lie on. A lit one stands in the light of the lamp: the
-/// amounts of the month and the one suggestion.
+/// The same for rows without a card, whose icons then stand below the titles.
+const bareMargin = EdgeInsets.symmetric(horizontal: 9);
+
+/// The surface things lie on.
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     required this.child,
-    this.isLit = false,
     this.radius = Radii.card,
     this.padding = const EdgeInsets.all(15),
     this.margin = cardMargin,
@@ -20,7 +21,6 @@ class SurfaceCard extends StatelessWidget {
   });
 
   final Widget child;
-  final bool isLit;
   final double radius;
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry margin;
@@ -35,9 +35,7 @@ class SurfaceCard extends StatelessWidget {
     return Padding(
       padding: margin,
       child: DecoratedBox(
-        decoration: isLit
-            ? palette.litCardBox(radius: radius)
-            : palette.cardBox(radius: radius),
+        decoration: palette.cardBox(radius: radius),
         child: Material(
           type: MaterialType.transparency,
           child: onTap == null
@@ -63,7 +61,7 @@ class SurfaceCard extends StatelessWidget {
 class GroupedList extends StatelessWidget {
   const GroupedList({
     required this.children,
-    this.isLit = false,
+    this.isBare = false,
     this.lineStart = tileLine,
     this.lineEnd = 17,
     this.margin = cardMargin,
@@ -72,11 +70,14 @@ class GroupedList extends StatelessWidget {
 
   /// Where the lines start, so that they stand under the names: below rows with
   /// an [IconTile], and below settings with their small icon.
-  static const tileLine = 63.0;
+  static const tileLine = 65.0;
   static const settingLine = 51.0;
 
   final List<Widget> children;
-  final bool isLit;
+
+  /// Straight on the page, without a card or lines, for what a page is mostly
+  /// made of.
+  final bool isBare;
   final double lineStart;
   final double lineEnd;
   final EdgeInsetsGeometry margin;
@@ -88,12 +89,8 @@ class GroupedList extends StatelessWidget {
       BorderRadius.zero;
 
   @override
-  Widget build(BuildContext context) => SurfaceCard(
-    isLit: isLit,
-    radius: Radii.list,
-    padding: _ends,
-    margin: margin,
-    child: Column(
+  Widget build(BuildContext context) {
+    final rows = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (index, child) in children.indexed)
@@ -103,11 +100,23 @@ class GroupedList extends StatelessWidget {
             isLast: index == children.length - 1,
             lineStart: lineStart,
             lineEnd: lineEnd,
+            hasLine: !isBare,
             child: child,
           ),
       ],
-    ),
-  );
+    );
+    return isBare
+        ? Padding(
+            padding: bareMargin,
+            child: Material(type: MaterialType.transparency, child: rows),
+          )
+        : SurfaceCard(
+            radius: Radii.list,
+            padding: _ends,
+            margin: margin,
+            child: rows,
+          );
+  }
 }
 
 /// A [GroupedList] of any length, for a page that scrolls.
@@ -117,7 +126,7 @@ class SliverGroupedList extends StatelessWidget {
     required this.itemBuilder,
     this.onMove,
     this.top,
-    this.isLit = false,
+    this.isBare = false,
     this.lineStart = GroupedList.tileLine,
     this.lineEnd = 17,
     this.margin = cardMargin,
@@ -133,7 +142,9 @@ class SliverGroupedList extends StatelessWidget {
 
   /// A row above the others that cannot be moved.
   final Widget? top;
-  final bool isLit;
+
+  /// See [GroupedList.isBare].
+  final bool isBare;
   final double lineStart;
   final double lineEnd;
   final EdgeInsetsGeometry margin;
@@ -151,6 +162,7 @@ class SliverGroupedList extends StatelessWidget {
           isLast: isLast,
           lineStart: lineStart,
           lineEnd: lineEnd,
+          hasLine: !isBare,
           child: Material(type: MaterialType.transparency, child: child),
         );
     Widget row(BuildContext context, int index) => place(
@@ -160,10 +172,10 @@ class SliverGroupedList extends StatelessWidget {
     );
 
     return SliverPadding(
-      padding: margin,
+      padding: isBare ? bareMargin : margin,
       sliver: DecoratedSliver(
-        decoration: isLit
-            ? palette.litCardBox(radius: Radii.list)
+        decoration: isBare
+            ? const BoxDecoration()
             : palette.cardBox(radius: Radii.list),
         sliver: SliverPadding(
           padding: _ends,
@@ -203,6 +215,7 @@ class _Place extends StatelessWidget {
     required this.isLast,
     required this.lineStart,
     required this.lineEnd,
+    required this.hasLine,
     required this.child,
     super.key,
   });
@@ -211,6 +224,7 @@ class _Place extends StatelessWidget {
   final bool isLast;
   final double lineStart;
   final double lineEnd;
+  final bool hasLine;
   final Widget child;
 
   @override
@@ -227,7 +241,7 @@ class _Place extends StatelessWidget {
           child: child,
         ),
         // On top of the row and not between two, so that it takes no room.
-        if (!isFirst)
+        if (!isFirst && hasLine)
           PositionedDirectional(
             start: lineStart,
             end: lineEnd,

@@ -4258,6 +4258,12 @@ class TextsMr extends Texts {
   }
 
   @override
+  String get shortcutSplit => 'वाटणी';
+
+  @override
+  String get shortcutEvents => 'कार्यक्रम';
+
+  @override
   String get tabBills => 'बिले';
 
   @override
@@ -4534,13 +4540,10 @@ class TextsMr extends Texts {
   String get coloursChanged => 'रंग बदलले';
 
   @override
-  String get colourInk => 'शाई';
+  String get colourInk => 'निळा';
 
   @override
   String get colourTeal => 'टील';
-
-  @override
-  String get colourSky => 'आकाशी';
 
   @override
   String get colourViolet => 'निळसर जांभळा';

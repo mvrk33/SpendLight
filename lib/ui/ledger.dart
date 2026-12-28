@@ -23,8 +23,8 @@ typedef Outlook = ({
   VoidCallback onTap,
 });
 
-/// What the salary goes to, right below the lamp: fixed, goals and spent, what
-/// was lent, and how the month will probably end. For the inside of a hero.
+/// What the salary goes to, over the end of the header: fixed, goals and spent, what
+/// was lent, and how the month will probably end.
 class Ledger extends StatelessWidget {
   const Ledger({
     required this.summary,
@@ -79,7 +79,6 @@ class Ledger extends StatelessWidget {
         ? null
         : _LentRow(amount: format(summary.lent));
     return SurfaceCard(
-      isLit: true,
       radius: Radii.tile,
       padding: const EdgeInsets.symmetric(horizontal: 1),
       child: Column(
@@ -242,14 +241,12 @@ class _Part extends StatelessWidget {
                   // Words in the place of an amount.
                   style: styles
                       .sized(styles.rowMoney, 17, line: 21)
-                      .stretched(102)
                       .copyWith(color: Palette.of(context).savingInk),
                 ),
                 if (!isLarge)
                   LineIcon(
                     AppIcon.next,
                     size: 17,
-                    stroke: 2.2,
                     color: Palette.of(context).savingInk,
                   ),
               ],

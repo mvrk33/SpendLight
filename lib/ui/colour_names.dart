@@ -4,7 +4,6 @@ import '../l10n/app_localizations.dart';
 String readyColourName(Texts texts, String key) => switch (key) {
   'ink' => texts.colourInk,
   'teal' => texts.colourTeal,
-  'sky' => texts.colourSky,
   'violet' => texts.colourViolet,
   'plum' => texts.colourPlum,
   'leaf' => texts.colourLeaf,

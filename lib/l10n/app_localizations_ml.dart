@@ -4281,6 +4281,12 @@ class TextsMl extends Texts {
   }
 
   @override
+  String get shortcutSplit => 'പങ്കിടുക';
+
+  @override
+  String get shortcutEvents => 'പരിപാടികൾ';
+
+  @override
   String get tabBills => 'ബില്ലുകൾ';
 
   @override
@@ -4560,13 +4566,10 @@ class TextsMl extends Texts {
   String get coloursChanged => 'നിറങ്ങൾ മാറ്റി';
 
   @override
-  String get colourInk => 'മഷി';
+  String get colourInk => 'നീല';
 
   @override
   String get colourTeal => 'ടീൽ';
-
-  @override
-  String get colourSky => 'ആകാശം';
 
   @override
   String get colourViolet => 'വയലറ്റ്';

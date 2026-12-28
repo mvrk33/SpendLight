@@ -130,7 +130,7 @@ class SheetPanel extends StatelessWidget {
     return DecoratedBox(
       decoration: ShapeDecoration(
         shape: palette.sheetShape,
-        shadows: palette.sheetShadow,
+        color: palette.surface,
       ),
       child: Material(
         color: palette.surface,

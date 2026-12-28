@@ -89,7 +89,6 @@ class _OccasionGoalSheetState extends ConsumerState<OccasionGoalSheet>
                 ? LineIcon(
                     AppIcon.check,
                     size: 22,
-                    stroke: 2.4,
                     color: Palette.of(context).link,
                   )
                 : null,

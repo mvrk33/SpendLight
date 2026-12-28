@@ -6590,6 +6590,18 @@ abstract class Texts {
   /// **'No bills or spending in {month}.'**
   String insightsNoSpending(String month);
 
+  /// No description provided for @shortcutSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get shortcutSplit;
+
+  /// No description provided for @shortcutEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get shortcutEvents;
+
   /// No description provided for @tabBills.
   ///
   /// In en, this message translates to:
@@ -7055,7 +7067,7 @@ abstract class Texts {
   /// No description provided for @colourInk.
   ///
   /// In en, this message translates to:
-  /// **'Ink'**
+  /// **'Blue'**
   String get colourInk;
 
   /// No description provided for @colourTeal.
@@ -7063,12 +7075,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Teal'**
   String get colourTeal;
-
-  /// No description provided for @colourSky.
-  ///
-  /// In en, this message translates to:
-  /// **'Sky'**
-  String get colourSky;
 
   /// No description provided for @colourViolet.
   ///

@@ -9,14 +9,13 @@ import 'lamp_colours.dart';
 import 'money_format.dart';
 import 'money_text.dart';
 import 'palette.dart';
-import 'surfaces.dart';
 import 'text_styles.dart';
 
 /// What the money of a month is used for, always in this order. [typed] is the
 /// expense that is being added right now.
 enum BeamPart { fixed, goals, lent, spent, typed, left }
 
-/// How the money of a month is divided, for the arc and the straight bar.
+/// How the money of a month is divided, for the bar.
 @immutable
 class MoneyParts {
   const MoneyParts._(this._shares, this._presence);
@@ -104,7 +103,7 @@ class MoneyPartsTween extends Tween<MoneyParts> {
 }
 
 /// The money of the month as a straight bar: fixed, goals, lent, spent, and what
-/// is still lit. The arc in `lamp.dart` shows the same.
+/// is still left.
 ///
 /// It says nothing to a screen reader. The amounts stand in the legend, or in
 /// the texts that a page has around the bar.
@@ -114,25 +113,20 @@ class Beam extends StatelessWidget {
     required this.format,
     this.typed = 0,
     this.hasLegend = true,
-    this.hasHalo = false,
     super.key,
   });
 
-  static const height = 20.0;
+  static const height = 12.0;
 
   final MonthSummary summary;
   final MoneyFormat format;
 
-  /// The expense that is being typed, as a white slice before the gold. The
+  /// The expense that is being typed, as a slice before what is left. The
   /// [summary] has it already.
   final int typed;
 
   /// The amounts in words below the bar.
   final bool hasLegend;
-
-  /// The warm haze behind the gold, for the one bar of a hero that has no arc.
-  /// It reaches far beyond the bar.
-  final bool hasHalo;
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +148,7 @@ class Beam extends StatelessWidget {
           curve: Curves.easeOutCubic,
           builder: (context, parts, _) => CustomPaint(
             size: const Size(double.infinity, height),
-            painter: _BeamPainter(parts, palette, direction, hasHalo: hasHalo),
+            painter: _BeamPainter(parts, palette, direction),
           ),
         ),
       ),
@@ -215,7 +209,20 @@ class _Legend extends StatelessWidget {
   }
 }
 
-/// The small square that says which part of the arc or bar a text is about.
+/// The colour of a part, on the blue of a header or on a card.
+Color partColour(BeamPart part, Palette palette) {
+  return switch (part) {
+    BeamPart.fixed => palette.fixed,
+    BeamPart.goals => palette.saving,
+    BeamPart.lent =>
+      palette.isDark ? LampColours.lentPart : const Color(0xFF7A55B5),
+    BeamPart.spent => palette.needInk,
+    BeamPart.typed => LampColours.thisExpense,
+    BeamPart.left => palette.light,
+  };
+}
+
+/// The small square that says which part of the bar a text is about.
 class PartKey extends StatelessWidget {
   const PartKey(this.part, {super.key});
 
@@ -224,7 +231,7 @@ class PartKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: CustomPaint(
-      size: const Size.square(12),
+      size: const Size.square(10),
       painter: _KeyPainter(part, Palette.of(context)),
     ),
   );
@@ -249,25 +256,19 @@ RRect _bar(Rect rect, {required double start, required double end}) =>
     ).scaleRadii();
 
 class _BeamPainter extends CustomPainter {
-  const _BeamPainter(
-    this.parts,
-    this.palette,
-    this.direction, {
-    required this.hasHalo,
-  });
+  const _BeamPainter(this.parts, this.palette, this.direction);
 
-  static const _gap = 3.0;
+  static const _gap = 2.0;
   static const _smallest = 7.0;
 
   final MoneyParts parts;
   final Palette palette;
   final TextDirection direction;
-  final bool hasHalo;
 
   @override
   void paint(Canvas canvas, Size size) {
     _mirror(canvas, size, direction);
-    const round = Beam.height / 2;
+    const round = 3.0;
     if (parts.showsTrack) {
       canvas.drawRRect(
         _bar(Offset.zero & size, start: round, end: round),
@@ -291,52 +292,23 @@ class _BeamPainter extends CustomPainter {
       final width = widths[part.index];
       shapes[part] = _bar(
         Rect.fromLTWH(x, 0, width, size.height),
-        start: part == shown.first ? round : 6,
-        end: part == shown.last ? round : 6,
+        start: part == shown.first ? round : 0,
+        end: part == shown.last ? round : 0,
       );
       x += width + _gap * parts.presenceOf(part);
     }
 
-    // The light first, so that it falls behind the other parts. On a white page
-    // it would only look like dirt.
-    if (shapes[BeamPart.left] case final gold? when palette.isDark) {
-      if (hasHalo) {
-        paintHalo(
-          canvas,
-          Rect.fromCenter(center: gold.center, width: 230, height: 150),
-          strength: parts.presenceOf(BeamPart.left),
-        );
-      }
-      for (final glow in goldBeamGlow) {
-        canvas.drawRRect(gold.inflate(glow.spreadRadius), glow.toPaint());
-      }
-    }
-    shapes.forEach((part, shape) {
-      final along = shape.outerRect;
-      Shader sideways(List<Color> colors) =>
-          LinearGradient(colors: colors).createShader(along);
-      canvas.drawRRect(shape, switch (part) {
-        BeamPart.fixed => Paint()..shader = sideways(LampColours.fixedBeam),
-        BeamPart.goals => Paint()..color = LampColours.goalsPart,
-        BeamPart.lent => Paint()..color = LampColours.lentPart,
-        BeamPart.spent =>
-          Paint()
-            ..shader = stripes(
-              LampColours.spentStripe,
-              LampColours.spentGround,
-            ),
-        BeamPart.typed => Paint()..color = LampColours.thisExpense,
-        BeamPart.left => Paint()..shader = sideways(LampColours.goldBeam),
-      });
-    });
+    shapes.forEach(
+      (part, shape) =>
+          canvas.drawRRect(shape, Paint()..color = partColour(part, palette)),
+    );
   }
 
   @override
   bool shouldRepaint(_BeamPainter old) =>
       old.parts != parts ||
       old.palette != palette ||
-      old.direction != direction ||
-      old.hasHalo != hasHalo;
+      old.direction != direction;
 }
 
 class _KeyPainter extends CustomPainter {
@@ -349,32 +321,9 @@ class _KeyPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final shape = RRect.fromRectAndRadius(
       Offset.zero & size,
-      const Radius.circular(4),
+      const Radius.circular(2),
     );
-    if (part == BeamPart.goals) {
-      canvas.drawRRect(
-        shape.deflate(1),
-        Paint()
-          ..color = palette.savingInk
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      );
-      return;
-    }
-    canvas.drawRRect(shape, switch (part) {
-      BeamPart.spent =>
-        Paint()
-          ..shader = stripes(
-            LampColours.spentStripe,
-            LampColours.spentGround,
-            on: 2,
-            off: 2,
-          ),
-      BeamPart.lent => Paint()..color = LampColours.lentPart,
-      BeamPart.typed => Paint()..color = LampColours.thisExpense,
-      BeamPart.left => Paint()..color = palette.light,
-      _ => Paint()..color = palette.fixed,
-    });
+    canvas.drawRRect(shape, Paint()..color = partColour(part, palette));
   }
 
   @override

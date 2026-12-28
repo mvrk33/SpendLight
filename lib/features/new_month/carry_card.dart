@@ -36,7 +36,6 @@ class CarryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final styles = TextStyles.of(context);
     return SurfaceCard(
-      isLit: true,
       radius: Radii.list,
       padding: const EdgeInsets.fromLTRB(13, 13, 13, 8),
       child: Column(
@@ -84,7 +83,7 @@ class _Choice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = Palette.of(context);
-    final radius = BorderRadius.circular(22);
+    final radius = BorderRadius.circular(Radii.button);
     return MergeSemantics(
       child: Semantics(
         button: true,

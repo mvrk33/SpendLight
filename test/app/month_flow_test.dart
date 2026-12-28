@@ -86,12 +86,13 @@ void main() {
     await open(tester);
     expect(findLeft('₹8,500'), findsOneWidget);
     expect(find.text('₹447 a day for 19 days'), findsOneWidget);
-    // Every unpaid bill in the order it is due, and what they come to.
+    // The next unpaid bills in the order they are due, and what all come to.
     expect(find.text('₹42,000 to pay'), findsOneWidget);
-    double place(String bill) => tester.getTopLeft(find.text(bill)).dx;
+    double place(String bill) => tester.getTopLeft(find.text(bill)).dy;
     expect(place('Rent'), lessThan(place('Loan')));
     expect(place('Loan'), lessThan(place('Internet')));
-    expect(place('Internet'), lessThan(place('Family')));
+    expect(find.text('Family'), findsNothing);
+    expect(find.text('1 more to pay'), findsOneWidget);
   });
 
   testWidgets('an expense is saved with the digits and one tap', (

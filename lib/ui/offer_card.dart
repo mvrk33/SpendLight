@@ -31,7 +31,6 @@ class OfferCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 14),
       child: SurfaceCard(
-        isLit: true,
         radius: Radii.list,
         padding: const EdgeInsets.all(13),
         child: Row(

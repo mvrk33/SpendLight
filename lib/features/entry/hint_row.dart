@@ -18,6 +18,7 @@ import '../../ui/category_look.dart';
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
+import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'entry_questions.dart';
 import 'fading_end.dart';
@@ -512,7 +513,7 @@ class _Chip extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           onLongPress: onMore,
-          customBorder: const StadiumBorder(),
+          customBorder: Radii.buttonShape,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
             child: Center(
@@ -521,7 +522,10 @@ class _Chip extends StatelessWidget {
               child: DecoratedBox(
                 decoration: ShapeDecoration(
                   color: palette.card,
-                  shape: StadiumBorder(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: const BorderRadius.all(
+                      Radius.circular(Radii.button),
+                    ),
                     side: BorderSide(color: palette.need, width: 1.5),
                   ),
                 ),

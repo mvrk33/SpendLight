@@ -3481,6 +3481,8 @@
       }
     }
   },
+  "shortcutSplit": "Split",
+  "shortcutEvents": "Events",
   "tabBills": "Bills",
   "tabActivity": "Activity",
   "activityEmptyTitle": "Nothing here yet",
@@ -3659,9 +3661,8 @@
   "colourOwn": "Your own",
   "coloursOriginal": "Back to the original colours",
   "coloursChanged": "Colours changed",
-  "colourInk": "Ink",
+  "colourInk": "Blue",
   "colourTeal": "Teal",
-  "colourSky": "Sky",
   "colourViolet": "Violet",
   "colourPlum": "Plum",
   "colourLeaf": "Leaf",

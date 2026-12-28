@@ -79,7 +79,7 @@ class PersonField extends StatelessWidget {
                     ? null
                     : IconButton(
                         onPressed: onAdd,
-                        icon: const LineIcon(AppIcon.plus, stroke: 2.2),
+                        icon: const LineIcon(AppIcon.plus),
                         tooltip: texts.splitAdd,
                       ),
               ),

@@ -189,7 +189,6 @@ class _RoundButton extends StatelessWidget {
         child: LineIcon(
           icon,
           size: 18,
-          stroke: 2.2,
           color: onPressed == null ? palette.quiet : palette.ink,
         ),
       ),
@@ -232,7 +231,7 @@ class _Bar extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: corner,
                   child: ColoredBox(
-                    color: Palette.of(context).page.last,
+                    color: Palette.of(context).background,
                     // The bar keeps clear of the edge of the phone, which is
                     // not here.
                     child: MediaQuery.removePadding(

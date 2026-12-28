@@ -14,8 +14,7 @@ import '../../ui/big_amount.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
 import '../../ui/dates.dart';
-import '../../ui/goal_art.dart';
-import '../../ui/goal_scene.dart';
+import '../../ui/goal_page.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
@@ -238,7 +237,6 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
 
     return GoalPage(
       title: goal.name,
-      art: goalArt(goal.type, goal.name),
       saved: view.saved,
       target: goal.target,
       format: format,

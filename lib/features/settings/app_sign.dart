@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../ui/lamp_colours.dart';
 import '../../ui/svg_path.dart';
 
-/// The icon of the app: a rupee sign with one bar still lit. The name of the app
+/// The icon of the app: a rupee sign with one yellow bar. The name of the app
 /// or the page beside it says the same.
 class AppSign extends StatelessWidget {
   const AppSign({this.size = 64, super.key});
@@ -33,9 +33,9 @@ class _Sign extends CustomPainter {
       ..drawRRect(
         RRect.fromRectAndRadius(
           Offset.zero & const Size.square(512),
-          const Radius.circular(140),
+          const Radius.circular(112),
         ),
-        Paint()..color = LampColours.pill,
+        Paint()..color = SignColours.ground,
       )
       ..translate(71, 71)
       ..scale(370 / 512);
@@ -45,18 +45,9 @@ class _Sign extends CustomPainter {
       ..strokeWidth = width
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    for (var i = 0; i < 8; i++) {
-      canvas.drawPath(
-        _bar,
-        line(
-          LockColours.signGlow.withValues(alpha: 0.02 + 0.016 * i),
-          186 - 16.0 * i,
-        ),
-      );
-    }
     canvas
-      ..drawPath(_bar, line(LockColours.signBar, 54))
-      ..drawPath(_letter, line(LockColours.sign, 54))
+      ..drawPath(_bar, line(SignColours.bar, 54))
+      ..drawPath(_letter, line(SignColours.sign, 54))
       ..restore();
   }
 

@@ -26,6 +26,8 @@ import 'package:spendlight/ui/money_tint.dart';
 import '../../tool/preview_test.dart' show loadFonts;
 import 'show.dart';
 
+import '../app/readable_text.dart';
+
 final _today = Day(2027, 4, 12);
 final _money = MoneyFormat('INR', const Locale('en', 'IN'));
 final _hidden = MoneyFormat('INR', const Locale('en', 'IN'), isHidden: true);
@@ -46,7 +48,7 @@ Widget _everything(MoneyFormat money) => HeroPage(
   ],
   hero: Column(
     children: [
-      Pill.lamp('${money(123600)} a day for 19 days', strong: money(123600)),
+      Pill('${money(123600)} a day for 19 days'),
       const LinkButton('Change', icon: AppIcon.pencil, onPressed: _nothing),
       const MainButton(
         'Set aside',
@@ -89,7 +91,6 @@ Widget _everything(MoneyFormat money) => HeroPage(
           ),
         ),
         GroupedList(
-          isLit: true,
           children: [
             ListRow(
               leading: const IconTile(AppIcon.home),
@@ -230,7 +231,7 @@ void main() {
         // It only sees the edges of thin letters, so small text would fail with
         // the colours that pass here.
         if (scale == 2) {
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(const ReadableText()));
         }
         semantics.dispose();
       });

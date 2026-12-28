@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,8 +6,6 @@ import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/cards.dart';
 import 'package:spendlight/ui/dates.dart';
 import 'package:spendlight/ui/hero_page.dart';
-import 'package:spendlight/ui/icons.dart';
-import 'package:spendlight/ui/nav_bar.dart';
 import 'package:spendlight/ui/palette.dart';
 import 'package:spendlight/ui/theme.dart';
 
@@ -53,7 +50,7 @@ void main() {
     slivers: [rows(30)],
   );
 
-  testWidgets('the hero is ink in both themes, and the page is not', (
+  testWidgets('the hero is blue in both themes, and the page is not', (
     tester,
   ) async {
     for (final palette in [Palette.day, Palette.night]) {
@@ -64,7 +61,7 @@ void main() {
       expect(at('April'), palette.hero);
       expect(at('In the hero'), palette.hero);
       expect(at('Row 0'), palette);
-      // The clock stands on ink, so it is light.
+      // The clock stands on blue, so it is light.
       expect(
         SystemChrome.latestStyle!.statusBarIconBrightness,
         Brightness.light,
@@ -124,8 +121,7 @@ void main() {
       tester,
       page(folded: const SizedBox(height: 40, child: Text('S'))),
     );
-    final under = tester.getBottomLeft(find.text('April')).dy;
-    expect(tester.getTopLeft(find.text('S')).dy, lessThan(under));
+    expect(find.text('S'), findsNothing);
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pumpAndSettle();
     // The status bar and the title row are 40 and 52 high.
@@ -146,8 +142,10 @@ void main() {
     for (var offset = 0.0; offset < 400; offset += 20) {
       scroll.position.jumpTo(offset);
       await tester.pumpAndSettle();
-      // Under the title row, or all the way out below it.
-      expect(tester.getTopLeft(find.text('S')).dy, anyOf(52, 92));
+      // Not there at all, or all the way out below the title row.
+      if (find.text('S').evaluate().isNotEmpty) {
+        expect(tester.getTopLeft(find.text('S')).dy, 92);
+      }
     }
   });
 
@@ -223,113 +221,6 @@ void main() {
     );
   });
 
-  testWidgets('a page fades out above the bar, also above phone buttons', (
-    tester,
-  ) async {
-    late double height;
-    await pump(
-      tester,
-      Scaffold(
-        extendBody: true,
-        body: Builder(
-          builder: (context) {
-            height = NavBar.heightOf(context);
-            return const SizedBox();
-          },
-        ),
-        bottomNavigationBar: NavBar(
-          tabs: const [
-            (icon: AppIcon.gauge, name: 'Month'),
-            (icon: AppIcon.flag, name: 'Plan'),
-          ],
-          selected: 0,
-          onSelected: (_) {},
-          onAdd: () {},
-        ),
-      ),
-    );
-    final before = height;
-    tester.view
-      ..padding = const FakeViewPadding(top: 40, bottom: 48)
-      ..viewPadding = const FakeViewPadding(top: 40, bottom: 48);
-    await tester.pumpAndSettle();
-    expect(height, before + 48 - 18);
-  });
-
-  for (final hasBar in [false, true]) {
-    final where = hasBar ? 'behind the bar' : 'at the end';
-    testWidgets('no light lies like fog on a tall hero $where', (tester) async {
-      final picture = GlobalKey();
-      final page = HeroPage(
-        title: 'April',
-        leading: hasBar ? null : const SizedBox(width: 48),
-        hero: const SizedBox(height: 900),
-        slivers: [rows(30)],
-      );
-      await pump(
-        tester,
-        RepaintBoundary(
-          key: picture,
-          child: !hasBar
-              ? page
-              : Scaffold(
-                  extendBody: true,
-                  body: page,
-                  bottomNavigationBar: NavBar(
-                    tabs: const [
-                      (icon: AppIcon.gauge, name: 'Month'),
-                      (icon: AppIcon.flag, name: 'Plan'),
-                    ],
-                    selected: 0,
-                    onSelected: (_) {},
-                    onAdd: () {},
-                  ),
-                ),
-        ),
-      );
-      Future<double> lowest() async {
-        final box =
-            picture.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
-        final bytes = await tester.runAsync(() async {
-          final image = await box.toImage();
-          return image.toByteData();
-        });
-        // The middle of the last row of dots.
-        final at = (639 * 320 + 160) * 4;
-        return Color.fromARGB(
-          255,
-          bytes!.getUint8(at),
-          bytes.getUint8(at + 1),
-          bytes.getUint8(at + 2),
-        ).computeLuminance();
-      }
-
-      expect(await lowest(), lessThan(0.05));
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
-      await tester.pumpAndSettle();
-      expect(await lowest(), greaterThan(0.7));
-    });
-  }
-
-  testWidgets('buttons in front of the hero wear its colours', (tester) async {
-    await pump(
-      tester,
-      HeroPage(
-        title: 'April',
-        hero: const SizedBox(height: 700),
-        footer: FilledButton(onPressed: () {}, child: const Text('Start')),
-        slivers: [rows(30)],
-      ),
-    );
-    await tester.pumpAndSettle();
-    Palette worn() => Palette.of(tester.element(find.text('Start')));
-    expect(worn(), Palette.day.hero);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
-    await tester.pumpAndSettle();
-    expect(worn(), Palette.day);
-  });
-
   testWidgets('a lifted button stays above the keyboard', (tester) async {
     HeroPage page({required bool lifts}) => HeroPage(
       title: 'Colour',
@@ -367,7 +258,7 @@ void main() {
     await finger.moveBy(const Offset(0, 40));
     await finger.moveBy(const Offset(0, 200));
     await tester.pump();
-    // The row with the title is held, so the clock keeps its ink.
+    // The row with the title is held, so the clock keeps its ground.
     expect(tester.getTopLeft(find.byType(HeroColours).first).dy, 0);
     await finger.up();
     await tester.pumpAndSettle();

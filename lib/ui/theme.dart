@@ -11,7 +11,7 @@ import 'text_styles.dart';
 ThemeData themeFor(Palette palette, {Script script = Script.latin}) {
   final styles = TextStyles(palette, script: script);
   final hero = palette.hero;
-  const pill = StadiumBorder();
+  const pill = Radii.buttonShape;
   // On a pressed button, a tenth of a shade of its own text.
   Color pressed(Color color) => color.withValues(alpha: 0.08);
   final edge = BorderSide(color: palette.quiet, width: 1.5);
@@ -340,7 +340,7 @@ ButtonStyle tonalButton(BuildContext context) {
   final palette = Palette.of(context);
   return _coloured(
     const ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(48, 40)),
+      minimumSize: WidgetStatePropertyAll(Size(48, 38)),
       // The space above and below only shows with large text.
       padding: WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -349,14 +349,14 @@ ButtonStyle tonalButton(BuildContext context) {
       visualDensity: VisualDensity.standard,
     ),
     palette,
-    palette.tonal,
-    palette.ink,
+    palette.accent,
+    palette.onAccent,
   ).copyWith(
     textStyle: WidgetStatePropertyAll(TextStyles.of(context).smallButton),
   );
 }
 
-/// The large mint button that puts money away for goals, for a [FilledButton].
+/// The large button that puts money away for goals, for a [FilledButton].
 ButtonStyle setAsideButton(BuildContext context) {
   final palette = Palette.of(context);
   return _coloured(
@@ -420,8 +420,8 @@ class _HeroTheme extends ThemeExtension<_HeroTheme> {
       other == null || t < 0.5 ? this : other;
 }
 
-/// Everything inside wears the dark colours, also in the light theme. For the
-/// content of a hero, which is an ink room on every page.
+/// Everything inside wears the colours of the header. For the content of a hero,
+/// which is blue on every page.
 class HeroColours extends StatelessWidget {
   const HeroColours({required this.child, super.key});
 

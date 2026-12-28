@@ -88,17 +88,15 @@ void main() {
       await show(tester, page(three));
       expect(
         tester.getRect(add),
-        const Rect.fromLTWH(390 - 20 - 64, 844 - 18 - 64, 64, 64),
+        const Rect.fromLTWH(390 - 18 - 58, 844 - 60 - 16 - 58, 58, 58),
       );
       final first = tester.getRect(find.widgetWithText(InkWell, 'Month'));
-      expect(first.top, 844 - 18 - 64 + 5);
-      expect(first.height, 54);
-      expect(first.left, 25);
+      expect(first, const Rect.fromLTWH(0, 844 - 60, 130, 60));
     });
 
     testWidgets('keeps clear of the buttons of the phone', (tester) async {
       await show(tester, page(three), bottom: 48);
-      expect(tester.getRect(add).bottom, 844 - 48);
+      expect(tester.getRect(add).bottom, 844 - 48 - 60 - 16);
     });
 
     testWidgets('says what was tapped, and nothing below it is', (
@@ -118,11 +116,8 @@ void main() {
       );
       await tester.tap(find.text('Insights'));
       await tester.tap(add);
-      // Between the tabs and Add, and below them.
-      await tester.tapAt(const Offset(300, 844 - 50));
-      await tester.tapAt(const Offset(200, 844 - 8));
       expect((chosen.single, added, rows), (2, 1, 0));
-      // Where the page fades out it can still be pressed.
+      // Beside Add the page can still be pressed.
       await tester.tapAt(const Offset(200, 844 - 90));
       expect(rows, 1);
     });
@@ -133,7 +128,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.getRect(find.widgetWithText(InkWell, 'Row 29')).bottom,
-        lessThanOrEqualTo(tester.getRect(add).top - 20),
+        lessThanOrEqualTo(tester.getRect(add).top),
       );
     });
 
@@ -160,21 +155,13 @@ void main() {
         tester.getCenter(find.text('Month')).dx,
         greaterThan(tester.getCenter(find.text('Plan')).dx),
       );
-      // The pill as well.
-      final pill = tester.getRect(
-        find.descendant(
-          of: find.byType(AnimatedAlign),
-          matching: find.byType(DecoratedBox),
-        ),
-      );
-      expect(pill.contains(tester.getCenter(find.text('Month'))), isTrue);
     });
 
     testWidgets('Month alone needs no tabs', (tester) async {
       var added = 0;
       await show(tester, page(['Month'], onAdd: () => added++));
       expect(find.text('Month'), findsNothing);
-      await tester.tap(find.text('Add expense'));
+      await tester.tap(add);
       expect(added, 1);
     });
 

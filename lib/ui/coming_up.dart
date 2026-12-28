@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import 'buttons.dart';
@@ -11,8 +9,7 @@ import 'money_tint.dart';
 import 'surfaces.dart';
 import 'text_styles.dart';
 
-/// What is still to come this month, beside each other and scrolling sideways.
-/// Large text puts the tiles below each other.
+/// What is still to come this month, one below the other.
 class ComingUpStrip extends StatefulWidget {
   const ComingUpStrip({required this.children, this.empty, super.key});
 
@@ -67,14 +64,9 @@ class _ComingUpStripState extends State<ComingUpStrip> {
   Widget build(BuildContext context) {
     if (_slots.isEmpty) return widget.empty ?? const SizedBox.shrink();
     final isLarge = hasLargeText(context);
-    final gap = isLarge ? 10.0 : 9.0;
-    EdgeInsetsGeometry space({bool before = false, bool after = false}) =>
-        isLarge
-        ? EdgeInsets.only(top: before ? gap : 0, bottom: after ? gap : 0)
-        : EdgeInsetsDirectional.only(
-            start: before ? gap : 0,
-            end: after ? gap : 0,
-          );
+    final gap = isLarge ? 10.0 : 0.0;
+    EdgeInsets space({bool before = false, bool after = false}) =>
+        EdgeInsets.only(top: before ? gap : 0, bottom: after ? gap : 0);
 
     final tiles = <Widget>[];
     var hasStarted = false;
@@ -84,7 +76,6 @@ class _ComingUpStripState extends State<ComingUpStrip> {
         _Folding(
           key: slot.child.key ?? ValueKey(index),
           isGone: isGone,
-          axis: isLarge ? Axis.vertical : Axis.horizontal,
           onGone: () => _remove(slot.child.key),
           child: Padding(
             // The space of one that goes away goes with it.
@@ -101,21 +92,13 @@ class _ComingUpStripState extends State<ComingUpStrip> {
       );
       hasStarted = hasStarted || !isGone;
     }
-    return isLarge
-        ? Padding(
-            padding: cardMargin,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: tiles,
-            ),
-          )
-        : SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            // For the shadows of the tiles.
-            clipBehavior: Clip.none,
-            padding: cardMargin,
-            child: Row(children: tiles),
-          );
+    return Padding(
+      padding: isLarge ? cardMargin : bareMargin,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: tiles,
+      ),
+    );
   }
 }
 
@@ -124,14 +107,12 @@ class _ComingUpStripState extends State<ComingUpStrip> {
 class _Folding extends StatefulWidget {
   const _Folding({
     required this.isGone,
-    required this.axis,
     required this.onGone,
     required this.child,
     super.key,
   });
 
   final bool isGone;
-  final Axis axis;
   final VoidCallback onGone;
   final Widget child;
 
@@ -181,14 +162,11 @@ class _FoldingState extends State<_Folding>
         animation: _size,
         builder: (context, child) {
           final size = _size.value;
-          final isSideways = widget.axis == Axis.horizontal;
           return ClipRect(
-            // The shadow lies outside of it.
             clipBehavior: size < 1 ? Clip.hardEdge : Clip.none,
             child: Align(
               alignment: AlignmentDirectional.topStart,
-              widthFactor: isSideways ? size : null,
-              heightFactor: isSideways ? 1 : size,
+              heightFactor: size,
               child: Opacity(opacity: size, child: child),
             ),
           );
@@ -238,12 +216,6 @@ class ComingUpTile extends StatelessWidget {
   /// Opens the bill.
   final VoidCallback? onTap;
 
-  static const _width = 166.0;
-  static const _height = 104.0;
-
-  /// Wide enough for ten lakh beside "Mark paid". A longer amount shrinks.
-  static const _widest = 250.0;
-
   @override
   Widget build(BuildContext context) {
     final styles = TextStyles.of(context);
@@ -273,90 +245,62 @@ class ComingUpTile extends StatelessWidget {
         ),
       ],
     );
-    final money = MoneyText(amount, style: styles.rowMoney.stretched(104));
+    final money = MoneyText(amount, style: styles.rowMoney);
 
-    return SurfaceCard(
-      radius: Radii.tile,
-      margin: EdgeInsets.zero,
-      padding: EdgeInsets.zero,
+    if (isLarge) {
+      return SurfaceCard(
+        margin: EdgeInsets.zero,
+        padding: EdgeInsets.zero,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(Radii.card),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 6,
+              children: [
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 12,
+                  children: [words, money],
+                ),
+                button,
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return Material(
+      type: MaterialType.transparency,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(Radii.tile),
-        child: isLarge
-            ? Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 6,
-                  children: [
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      spacing: 12,
-                      children: [words, money],
-                    ),
-                    button,
-                  ],
+        borderRadius: BorderRadius.circular(Radii.card),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(13, 5, 11, 5),
+          child: Row(
+            children: [
+              IconTile(icon, tint: tint),
+              const SizedBox(width: 12),
+              Expanded(child: words),
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.widthOf(context) * 0.26,
                 ),
-              )
-            : ConstrainedBox(
-                constraints: BoxConstraints.tightFor(
-                  // Somewhat larger text needs somewhat more room.
-                  height:
-                      _height +
-                      styles.moreFor(2.5) +
-                      math.max(MediaQuery.textScalerOf(context).scale(45), 45) -
-                      45,
-                ).copyWith(minWidth: _width, maxWidth: _widest),
-                child: IntrinsicWidth(
-                  child: Padding(
-                    // The button is 38 high, and 48 to the touch.
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      13,
-                      12,
-                      10,
-                      5,
-                    ),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        // The tile is as wide as this needs. A long name is
-                        // cut instead.
-                        Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Row(
-                            spacing: 4,
-                            children: [
-                              Expanded(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: money,
-                                ),
-                              ),
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 114,
-                                ),
-                                child: button,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Positioned.fill(
-                          bottom: null,
-                          child: Row(
-                            spacing: 9,
-                            children: [
-                              IconTile(icon, tint: tint),
-                              Expanded(child: words),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                child: FittedBox(fit: BoxFit.scaleDown, child: money),
               ),
+              const SizedBox(width: 10),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.widthOf(context) * 0.27,
+                ),
+                child: button,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

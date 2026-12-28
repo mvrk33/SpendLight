@@ -94,7 +94,7 @@ class AnswerRow extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   if (isChosen)
-                    LineIcon(AppIcon.check, stroke: 2.4, color: palette.link)
+                    LineIcon(AppIcon.check, color: palette.link)
                   else
                     LineIcon(AppIcon.next, size: 20, color: palette.quiet),
                 ],

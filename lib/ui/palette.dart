@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The colours of the app: a dark ink room with one warm lamp, and in the light
-/// theme cool white cards below it.
+/// The colours of the app: a blue header, and white cards on light grey below it.
+/// All of them are flat. Nothing glows, fades or casts a shadow.
 ///
-/// Every page starts with a hero, and the hero is dark in both themes. Whatever
+/// Every page starts with a hero, and the hero is blue in both themes. Whatever
 /// is drawn inside it takes its colours from [hero], or stands in `HeroColours`.
 ///
 /// Colours that never change, such as the gold of the lamp, are in
@@ -15,18 +15,11 @@ import 'package:material_ui/material_ui.dart';
 class Palette extends ThemeExtension<Palette> {
   const Palette({
     required this.brightness,
-    required this.page,
     required this.background,
-    required this.sky,
     required this.surface,
     required this.card,
-    required this.cardEnd,
-    required this.litCard,
-    required this.litCardEnd,
     required this.edge,
-    required this.edgeEnd,
     required this.bar,
-    required this.barEnd,
     required this.tonal,
     required this.field,
     required this.keyFill,
@@ -65,155 +58,170 @@ class Palette extends ThemeExtension<Palette> {
 
   static const day = Palette(
     brightness: Brightness.light,
-    page: [Color(0xFFEEF2FA), Color(0xFFE8EDF7)],
-    background: Color(0xFFEDF1F8),
-    sky: Color(0x00EEF2FA),
+    background: Color(0xFFF3F5F8),
     surface: Color(0xFFFFFFFF),
     card: Color(0xFFFFFFFF),
-    cardEnd: Color(0xFFFFFFFF),
-    litCard: Color(0xFFFFFFFF),
-    litCardEnd: Color(0xFFFFFFFF),
-    edge: Color(0x1212203A),
-    edgeEnd: Color(0x1A12203A),
+    edge: Color(0xFFDFE3E8),
     bar: Color(0xFFFFFFFF),
-    barEnd: Color(0xFFFFFFFF),
-    tonal: Color(0xFFE0E7F8),
-    // #E9EEF8 on white, and still visible on the page.
-    field: Color(0x1A2355B9),
-    keyFill: Color(0x1A2355B9),
-    ink: Color(0xFF12203A),
-    muted: Color(0xFF46546F),
-    quiet: Color(0xFF5A6883),
-    line: Color(0x1A12203A),
-    track: Color(0x1712203A),
-    need: Color(0xFF3D5BE0),
-    want: Color(0xFFB23AA6),
-    saving: Color(0xFF0B8A72),
-    needInk: Color(0xFF2F49C4),
-    wantInk: Color(0xFF98308E),
-    savingInk: Color(0xFF07705C),
-    needTile: Color(0xFFE1E7FD),
-    wantTile: Color(0xFFF8E1F4),
-    savingTile: Color(0xFFD5F0E9),
-    savingStep: Color(0xFFBFE3DA),
-    accent: Color(0xFF1B2C55),
+    tonal: Color(0xFFDCEAF4),
+    field: Color(0x140A5C8F),
+    keyFill: Color(0x000A5C8F),
+    ink: Color(0xFF17191D),
+    muted: Color(0xFF454A53),
+    quiet: Color(0xFF5A5F69),
+    line: Color(0x1F17191D),
+    track: Color(0x1A17191D),
+    need: Color(0xFF1F78B4),
+    want: Color(0xFFB03A8C),
+    saving: Color(0xFF17804C),
+    needInk: Color(0xFF0A5C8F),
+    wantInk: Color(0xFF9A2C76),
+    savingInk: Color(0xFF116B3E),
+    needTile: Color(0xFFDCEAF4),
+    wantTile: Color(0xFFF6E2EF),
+    savingTile: Color(0xFFDAEFE3),
+    savingStep: Color(0xFFBCDFCB),
+    accent: Color(0xFF0A5C8F),
     onAccent: Color(0xFFFFFFFF),
-    link: Color(0xFF2F49C4),
-    check: Color(0xFF3D5BE0),
+    link: Color(0xFF0A5C8F),
+    check: Color(0xFF0A5C8F),
     onCheck: Color(0xFFFFFFFF),
-    chosen: Color(0xFF1B2C55),
+    chosen: Color(0xFF0A5C8F),
     onChosen: Color(0xFFFFFFFF),
-    setAside: Color(0xFF0A7D67),
+    setAside: Color(0xFF116B3E),
     onSetAside: Color(0xFFFFFFFF),
-    fixed: Color(0xFF5C6D95),
-    secondBlock: Color(0xFFC6D1FB),
-    middleBlock: Color(0xFFDFE6FD),
-    moreBlock: Color(0xFFE8ECF4),
-    over: Color(0xFFA8154F),
-    hero: night,
+    fixed: Color(0xFF5B6B7C),
+    secondBlock: Color(0xFFBFDBEC),
+    middleBlock: Color(0xFFDCEAF4),
+    moreBlock: Color(0xFFE6E9ED),
+    over: Color(0xFFB02A1C),
+    hero: header,
   );
 
   static const night = Palette(
     brightness: Brightness.dark,
-    page: [
-      Color(0xFF17234B),
-      Color(0xFF121B3B),
-      Color(0xFF0E1630),
-      Color(0xFF0C132A),
-      Color(0xFF0A1022),
-    ],
-    background: Color(0xFF0C132A),
-    sky: Color(0x593F5FD2),
-    surface: Color(0xFF141D38),
-    card: Color(0xFF1E294A),
-    cardEnd: Color(0xFF161F3B),
-    litCard: Color(0xFF222D4F),
-    litCardEnd: Color(0xFF18213E),
-    edge: Color(0x738EA6E8),
-    edgeEnd: Color(0x1F8EA6E8),
-    bar: Color(0xFF27345A),
-    barEnd: Color(0xFF1C2747),
-    tonal: Color(0xFF35456F),
-    field: Color(0x1F8FA6E0),
-    keyFill: Color(0x1C8FA6E0),
-    ink: Color(0xFFF4F6FB),
-    muted: Color(0xFFB9C4DB),
-    quiet: Color(0xFF98A6C4),
-    line: Color(0x2BA9BCF0),
-    track: Color(0x1CFFFFFF),
-    need: Color(0xFF6F8BFF),
-    want: Color(0xFFDE6CC5),
-    saving: Color(0xFF1FA585),
-    needInk: Color(0xFFB4C2FF),
-    wantInk: Color(0xFFF5B0E6),
-    savingInk: Color(0xFF6BE3C4),
-    needTile: Color(0xFF2B3970),
-    wantTile: Color(0xFF4A2F66),
-    savingTile: Color(0xFF1A4A52),
-    savingStep: Color(0xFF1F6E62),
-    accent: Color(0xFFF7F9FF),
-    onAccent: Color(0xFF0E1830),
-    link: Color(0xFFB4C2FF),
-    check: Color(0xFF5570D6),
-    onCheck: Color(0xFFFFFFFF),
-    chosen: Color(0xFF35456F),
-    onChosen: Color(0xFFF4F6FB),
-    setAside: Color(0xFF6BE0C0),
+    background: Color(0xFF121315),
+    surface: Color(0xFF1A1B1F),
+    card: Color(0xFF1D1F23),
+    edge: Color(0xFF33363C),
+    bar: Color(0xFF17181B),
+    tonal: Color(0xFF2A3843),
+    field: Color(0x1AFFFFFF),
+    keyFill: Color(0x00FFFFFF),
+    ink: Color(0xFFF1F2F4),
+    muted: Color(0xFFB0B4BC),
+    quiet: Color(0xFF979CA6),
+    line: Color(0x24FFFFFF),
+    track: Color(0x24FFFFFF),
+    need: Color(0xFF4E9ED1),
+    want: Color(0xFFD26CB0),
+    saving: Color(0xFF3BAA74),
+    needInk: Color(0xFF85C8F0),
+    wantInk: Color(0xFFF0A0D6),
+    savingInk: Color(0xFF74D6A3),
+    needTile: Color(0xFF1E3646),
+    wantTile: Color(0xFF412539),
+    savingTile: Color(0xFF1A3A2A),
+    savingStep: Color(0xFF225A3E),
+    accent: Color(0xFF6FC0EE),
+    onAccent: Color(0xFF021A29),
+    link: Color(0xFF85C8F0),
+    check: Color(0xFF6FC0EE),
+    onCheck: Color(0xFF021A29),
+    chosen: Color(0xFF6FC0EE),
+    onChosen: Color(0xFF021A29),
+    setAside: Color(0xFF74D6A3),
     onSetAside: Color(0xFF04231B),
-    fixed: Color(0xFF7C90BE),
-    secondBlock: Color(0xFF33437F),
-    middleBlock: Color(0xFF293565),
-    moreBlock: Color(0xFF2E3754),
-    over: Color(0xFFFF8FB8),
+    fixed: Color(0xFF8796A6),
+    secondBlock: Color(0xFF29485C),
+    middleBlock: Color(0xFF1F3341),
+    moreBlock: Color(0xFF2B2E33),
+    over: Color(0xFFFF9C8C),
+    hero: header,
   );
 
-  /// No light at all behind the page, and darker cards to go with it.
+  /// No light at all behind the page, and not above it either.
   static const black = Palette(
     brightness: Brightness.dark,
-    page: [Color(0xFF000000), Color(0xFF000000)],
     background: Color(0xFF000000),
-    sky: Color(0x003F5FD2),
-    surface: Color(0xFF0E1426),
-    card: Color(0xFF151D36),
-    cardEnd: Color(0xFF0F1528),
-    litCard: Color(0xFF19223D),
-    litCardEnd: Color(0xFF11182D),
-    edge: Color(0x738EA6E8),
-    edgeEnd: Color(0x1F8EA6E8),
-    bar: Color(0xFF1C2645),
-    barEnd: Color(0xFF141C34),
-    tonal: Color(0xFF2E3C63),
-    field: Color(0x1F8FA6E0),
-    keyFill: Color(0x1C8FA6E0),
-    ink: Color(0xFFF4F6FB),
-    muted: Color(0xFFB9C4DB),
-    quiet: Color(0xFF98A6C4),
-    line: Color(0x2BA9BCF0),
-    track: Color(0x1CFFFFFF),
-    need: Color(0xFF6F8BFF),
-    want: Color(0xFFDE6CC5),
-    saving: Color(0xFF1FA585),
-    needInk: Color(0xFFB4C2FF),
-    wantInk: Color(0xFFF5B0E6),
-    savingInk: Color(0xFF6BE3C4),
-    needTile: Color(0xFF26325F),
-    wantTile: Color(0xFF402858),
-    savingTile: Color(0xFF164047),
-    savingStep: Color(0xFF1F6E62),
-    accent: Color(0xFFF7F9FF),
-    onAccent: Color(0xFF0E1830),
-    link: Color(0xFFB4C2FF),
-    check: Color(0xFF5570D6),
-    onCheck: Color(0xFFFFFFFF),
-    chosen: Color(0xFF2E3C63),
-    onChosen: Color(0xFFF4F6FB),
-    setAside: Color(0xFF6BE0C0),
+    surface: Color(0xFF111214),
+    card: Color(0xFF141518),
+    edge: Color(0xFF2C2F34),
+    bar: Color(0xFF0C0D0E),
+    tonal: Color(0xFF2A3843),
+    field: Color(0x1AFFFFFF),
+    keyFill: Color(0x00FFFFFF),
+    ink: Color(0xFFF1F2F4),
+    muted: Color(0xFFB0B4BC),
+    quiet: Color(0xFF979CA6),
+    line: Color(0x24FFFFFF),
+    track: Color(0x24FFFFFF),
+    need: Color(0xFF4E9ED1),
+    want: Color(0xFFD26CB0),
+    saving: Color(0xFF3BAA74),
+    needInk: Color(0xFF85C8F0),
+    wantInk: Color(0xFFF0A0D6),
+    savingInk: Color(0xFF74D6A3),
+    needTile: Color(0xFF1E3646),
+    wantTile: Color(0xFF412539),
+    savingTile: Color(0xFF1A3A2A),
+    savingStep: Color(0xFF225A3E),
+    accent: Color(0xFF6FC0EE),
+    onAccent: Color(0xFF021A29),
+    link: Color(0xFF85C8F0),
+    check: Color(0xFF6FC0EE),
+    onCheck: Color(0xFF021A29),
+    chosen: Color(0xFF6FC0EE),
+    onChosen: Color(0xFF021A29),
+    setAside: Color(0xFF74D6A3),
     onSetAside: Color(0xFF04231B),
-    fixed: Color(0xFF7C90BE),
-    secondBlock: Color(0xFF2D3B71),
-    middleBlock: Color(0xFF232E58),
-    moreBlock: Color(0xFF272F48),
-    over: Color(0xFFFF8FB8),
+    fixed: Color(0xFF8796A6),
+    secondBlock: Color(0xFF29485C),
+    middleBlock: Color(0xFF1F3341),
+    moreBlock: Color(0xFF2B2E33),
+    over: Color(0xFFFF9C8C),
+  );
+
+  /// The blue at the top of every page, and what stands on it.
+  static const header = Palette(
+    brightness: Brightness.dark,
+    background: Color(0xFF0A5C8F),
+    surface: Color(0xFF0A5380),
+    card: Color(0xFF084E79),
+    edge: Color(0x40FFFFFF),
+    bar: Color(0xFF083F62),
+    tonal: Color(0xFF08486F),
+    field: Color(0x40042B45),
+    keyFill: Color(0x00FFFFFF),
+    ink: Color(0xFFFFFFFF),
+    muted: Color(0xFFD6E7F2),
+    quiet: Color(0xFFC2DAE9),
+    line: Color(0x40FFFFFF),
+    track: Color(0x38FFFFFF),
+    need: Color(0xFFA9D6F2),
+    want: Color(0xFFF5B0DD),
+    saving: Color(0xFF7FE0AE),
+    needInk: Color(0xFFFFFFFF),
+    wantInk: Color(0xFFFFD3EE),
+    savingInk: Color(0xFFB9F2D3),
+    needTile: Color(0xFF1E3646),
+    wantTile: Color(0xFF412539),
+    savingTile: Color(0xFF1A3A2A),
+    savingStep: Color(0xFF225A3E),
+    accent: Color(0xFFFFFFFF),
+    onAccent: Color(0xFF0A4C78),
+    link: Color(0xFFFFFFFF),
+    check: Color(0xFFFFFFFF),
+    onCheck: Color(0xFF0A4C78),
+    chosen: Color(0xFFFFFFFF),
+    onChosen: Color(0xFF0A4C78),
+    setAside: Color(0xFFFFFFFF),
+    onSetAside: Color(0xFF0A4C78),
+    fixed: Color(0xFF06304C),
+    secondBlock: Color(0xFF1B6D9F),
+    middleBlock: Color(0xFF13659A),
+    moreBlock: Color(0xFF1B6794),
+    over: Color(0xFFFFD2CB),
   );
 
   static Palette of(BuildContext context) =>
@@ -221,34 +229,23 @@ class Palette extends ThemeExtension<Palette> {
 
   final Brightness brightness;
 
-  /// The colours of the page from top to bottom. `pageGradient` places them.
-  final List<Color> page;
-
   /// The page in one colour: behind plain pages, and for text and holes that
   /// must look like the page.
   final Color background;
-
-  /// The cool light in the top corner of the page and the hero.
-  final Color sky;
 
   /// Sheets, dialogs and menus.
   final Color surface;
 
   /// The top and the bottom of a card.
+  /// Cards, and round tiles behind icons.
   final Color card;
-  final Color cardEnd;
 
-  /// The same for a card the lamp shines on.
-  final Color litCard;
-  final Color litCardEnd;
-
+  /// The thin edge of a card.
   /// The thin edge of a card where light falls on it, and everywhere else.
   final Color edge;
-  final Color edgeEnd;
 
   /// The top and the bottom of the bar with the tabs.
   final Color bar;
-  final Color barEnd;
 
   /// Small buttons, and the tab that is open. Its text is [ink].
   final Color tonal;
@@ -327,7 +324,7 @@ class Palette extends ThemeExtension<Palette> {
 
   final Palette? _hero;
 
-  /// The colours inside a hero. Dark in both themes.
+  /// The colours inside a hero, with light text in both themes.
   Palette get hero => _hero ?? this;
 
   bool get isDark => brightness == Brightness.dark;
@@ -335,18 +332,11 @@ class Palette extends ThemeExtension<Palette> {
   /// The colours that never follow a choice cannot be changed here.
   @override
   Palette copyWith({
-    List<Color>? page,
     Color? background,
-    Color? sky,
     Color? surface,
     Color? card,
-    Color? cardEnd,
-    Color? litCard,
-    Color? litCardEnd,
     Color? edge,
-    Color? edgeEnd,
     Color? bar,
-    Color? barEnd,
     Color? tonal,
     Color? field,
     Color? keyFill,
@@ -374,18 +364,11 @@ class Palette extends ThemeExtension<Palette> {
     Palette? hero,
   }) => Palette(
     brightness: brightness,
-    page: page ?? this.page,
     background: background ?? this.background,
-    sky: sky ?? this.sky,
     surface: surface ?? this.surface,
     card: card ?? this.card,
-    cardEnd: cardEnd ?? this.cardEnd,
-    litCard: litCard ?? this.litCard,
-    litCardEnd: litCardEnd ?? this.litCardEnd,
     edge: edge ?? this.edge,
-    edgeEnd: edgeEnd ?? this.edgeEnd,
     bar: bar ?? this.bar,
-    barEnd: barEnd ?? this.barEnd,
     tonal: tonal ?? this.tonal,
     field: field ?? this.field,
     keyFill: keyFill ?? this.keyFill,

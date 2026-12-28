@@ -41,11 +41,8 @@ void main() {
 
   test('every icon can be read and stays on its square', () {
     for (final icon in AppIcon.values) {
-      for (final (data, room) in [
-        (icon.line, icon.stroke / 2),
-        if (icon.fill case final fill?) (fill, 0.0),
-      ]) {
-        final inside = const Rect.fromLTRB(0, 0, 24, 24).deflate(room);
+      for (final data in [icon.line, ?icon.solid]) {
+        final inside = const Rect.fromLTRB(0, 0, 256, 256);
         final parts = svgPath(data).computeMetrics().toList();
         expect(parts, isNotEmpty, reason: icon.name);
         for (final part in parts) {
@@ -102,10 +99,15 @@ void main() {
   });
 
   test('icons stand out from their tiles', () {
-    for (final palette in _palettes.values) {
+    for (final palette in [..._palettes.values, Palette.header]) {
       for (final tint in MoneyTint.values) {
-        final tile = Color.alphaBlend(tint.tile(palette), palette.card);
-        expect(contrast(tint.ink(palette), tile), greaterThan(4.5));
+        for (final icon in AppIcon.values) {
+          expect(
+            contrast(iconInk(icon, tint, palette), palette.card),
+            greaterThan(4.5),
+            reason: '${icon.name} $tint',
+          );
+        }
       }
     }
   });
@@ -123,59 +125,60 @@ void main() {
       find.byType(LineIcon),
       paints..path(
         color: const Color(0xFF112233).withValues(alpha: 0.5),
-        style: PaintingStyle.stroke,
+        style: PaintingStyle.fill,
       ),
     );
 
     await show(
       tester,
-      const LineIcon(
-        AppIcon.basket,
-        size: 20,
-        color: Color(0xFF445566),
-        stroke: 2.5,
-      ),
+      const LineIcon(AppIcon.basket, size: 20, color: Color(0xFF445566)),
     );
     expect(tester.getSize(find.byType(LineIcon)), const Size.square(20));
-    expect(
-      find.byType(LineIcon),
-      paints
-        ..path(color: const Color(0xFF445566).withValues(alpha: 0.24))
-        ..path(color: const Color(0xFF445566), strokeWidth: 2.5),
-    );
+    expect(find.byType(LineIcon), paints..path(color: const Color(0xFF445566)));
   });
 
   testWidgets('arrows turn around where people read from the right', (
     tester,
   ) async {
-    Future<OffsetLayer> drawn(AppIcon icon, TextDirection direction) async {
+    /// How strong each dot is, row by row.
+    Future<List<List<int>>> drawn(AppIcon icon, TextDirection direction) async {
+      final key = GlobalKey();
       await show(
         tester,
-        RepaintBoundary(key: ValueKey(icon), child: LineIcon(icon)),
+        RepaintBoundary(key: key, child: LineIcon(icon)),
         direction: direction,
       );
-      return tester
-              .renderObject(find.byKey(ValueKey(icon)))
-              // ignore: invalid_use_of_protected_member
-              .layer!
-          as OffsetLayer;
+      final box =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      return (await tester.runAsync(() async {
+        final image = await box.toImage();
+        final bytes = (await image.toByteData())!;
+        final size = image.width;
+        image.dispose();
+        return [
+          for (var y = 0; y < size; y++)
+            [
+              for (var x = 0; x < size; x++)
+                bytes.getUint8((y * size + x) * 4 + 3),
+            ],
+        ];
+      }))!;
     }
 
-    const square = Rect.fromLTRB(0, 0, 24, 24);
-    Future<void> compare(AppIcon turned, AppIcon plain) async {
-      final wanted = await drawn(plain, TextDirection.ltr);
-      final image = await wanted.toImage(square);
-      await drawn(turned, TextDirection.rtl);
-      await expectLater(
-        find.byKey(ValueKey(turned)),
-        matchesReferenceImage(image),
-      );
-      image.dispose();
+    for (final (icon, turns) in [
+      (AppIcon.previous, true),
+      (AppIcon.undo, true),
+      (AppIcon.check, false),
+    ]) {
+      final plain = await drawn(icon, TextDirection.ltr);
+      final turned = await drawn(icon, TextDirection.rtl);
+      for (final (y, row) in plain.indexed) {
+        final wanted = turns ? row.reversed.toList() : row;
+        for (final (x, dot) in wanted.indexed) {
+          expect(turned[y][x], closeTo(dot, 12), reason: '${icon.name} $x $y');
+        }
+      }
     }
-
-    await compare(AppIcon.previous, AppIcon.next);
-    await compare(AppIcon.next, AppIcon.previous);
-    await compare(AppIcon.check, AppIcon.check);
   });
 
   testWidgets('screen readers hear a label once, or nothing', (tester) async {
@@ -230,10 +233,10 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       // Fixed, so that a list of names keeps its room.
-      expect(tester.getSize(find.byType(IconTile).first).width, 38);
-      expect(tester.getSize(find.byType(IconTile).at(1)).width, 46);
+      expect(tester.getSize(find.byType(IconTile).first).width, 40);
+      expect(tester.getSize(find.byType(IconTile).at(1)).width, 48);
       expect(tester.getSize(find.byType(IconTile).last).width, 42);
-      expect(tester.getSize(find.byType(NewTile)).width, 46);
+      expect(tester.getSize(find.byType(NewTile)).width, 48);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));

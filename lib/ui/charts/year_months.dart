@@ -8,7 +8,6 @@ import '../../domain/insight_rules.dart';
 import '../../domain/year_review.dart';
 import '../../l10n/app_localizations.dart';
 import '../dates.dart';
-import '../drawing.dart';
 import '../lamp_colours.dart';
 import '../large_text.dart';
 import '../money_format.dart';
@@ -130,7 +129,7 @@ class YearMonths extends StatelessWidget {
             children: [
               key(_InKey(palette.ink), texts.yearMoneyIn),
               key(ChartKey(palette.fixed), texts.tabBills),
-              key(const _SpentKey(), texts.spending),
+              key(_SpentKey(palette.needInk), texts.spending),
               if (months.any((month) => month.setAside != 0))
                 key(ChartKey(palette.saving), texts.yearSetAside),
               if (months.any((month) => month.lent != 0))
@@ -201,15 +200,6 @@ class YearMonths extends StatelessWidget {
   }
 }
 
-Paint _spent(Offset from) => Paint()
-  ..shader = stripes(
-    LampColours.spentStripe,
-    LampColours.spentGround,
-    on: 2,
-    off: 2,
-    from: from,
-  );
-
 /// The line for money that came in.
 class _InKey extends StatelessWidget {
   const _InKey(this.color);
@@ -222,24 +212,20 @@ class _InKey extends StatelessWidget {
 }
 
 class _SpentKey extends StatelessWidget {
-  const _SpentKey();
+  const _SpentKey(this.color);
+
+  final Color color;
 
   @override
-  Widget build(BuildContext context) =>
-      const CustomPaint(size: Size.square(10), painter: _SpentKeyPainter());
-}
-
-class _SpentKeyPainter extends CustomPainter {
-  const _SpentKeyPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) => canvas.drawRRect(
-    RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(3)),
-    _spent(Offset.zero),
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 10,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(2),
+      ),
+    ),
   );
-
-  @override
-  bool shouldRepaint(_SpentKeyPainter old) => false;
 }
 
 @immutable
@@ -351,7 +337,7 @@ class _YearPainter extends CustomPainter {
         } else {
           canvas.drawRRect(shape, switch (part) {
             0 => Paint()..color = palette.fixed,
-            1 => _spent(box.topLeft),
+            1 => Paint()..color = palette.needInk,
             2 => Paint()..color = palette.saving,
             _ => Paint()..color = LampColours.lentPart,
           });

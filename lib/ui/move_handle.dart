@@ -43,12 +43,7 @@ class MoveHandle extends StatelessWidget {
           index: index,
           child: _menu(
             context,
-            LineIcon(
-              AppIcon.grip,
-              size: 20,
-              stroke: 2.6,
-              color: Palette.of(context).quiet,
-            ),
+            LineIcon(AppIcon.grip, size: 20, color: Palette.of(context).quiet),
           ),
         ),
       );
@@ -63,7 +58,7 @@ class MoveHandle extends StatelessWidget {
             index: index,
             child: SizedBox.square(
               dimension: 48,
-              child: LineIcon(AppIcon.grip, size: 20, stroke: 2.6, color: ink),
+              child: LineIcon(AppIcon.grip, size: 20, color: ink),
             ),
           ),
         ),

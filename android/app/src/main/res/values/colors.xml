@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="icon_background">#12203A</color>
-    <!-- The dark room every start begins in, by day and by night, so that
-         nothing flashes. The same as LockColours.page in the app. -->
-    <color name="start">#0D1530</color>
+    <color name="icon_background">#0A5C8F</color>
+    <!-- The blue every start begins in, by day and by night, so that nothing
+         flashes. The same as Palette.header in the app. -->
+    <color name="start">#0A5C8F</color>
     <!-- The background of the pages. -->
-    <color name="page">#EDF1F8</color>
+    <color name="page">#F3F5F8</color>
 </resources>

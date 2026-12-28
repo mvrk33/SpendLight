@@ -4258,6 +4258,12 @@ class TextsPa extends Texts {
   }
 
   @override
+  String get shortcutSplit => 'ਵੰਡੋ';
+
+  @override
+  String get shortcutEvents => 'ਸਮਾਗਮ';
+
+  @override
   String get tabBills => 'ਬਿੱਲ';
 
   @override
@@ -4536,13 +4542,10 @@ class TextsPa extends Texts {
   String get coloursChanged => 'ਰੰਗ ਬਦਲ ਗਏ';
 
   @override
-  String get colourInk => 'ਸਿਆਹੀ';
+  String get colourInk => 'ਨੀਲਾ';
 
   @override
   String get colourTeal => 'ਫ਼ਿਰੋਜ਼ੀ';
-
-  @override
-  String get colourSky => 'ਅਸਮਾਨੀ';
 
   @override
   String get colourViolet => 'ਬੈਂਗਣੀ';

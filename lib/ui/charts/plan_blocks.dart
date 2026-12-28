@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../drawing.dart';
 import '../icons.dart';
-import '../lamp_colours.dart';
 import '../large_text.dart';
 import '../money_format.dart';
 import '../palette.dart';
+import '../surfaces.dart';
 import '../text_styles.dart';
 import 'chart_parts.dart';
 
@@ -77,7 +77,7 @@ class PlanBlocks extends StatelessWidget {
     }
 
     final letters = Lettering.of(context);
-    final money = styles.blockMoney.copyWith(color: PlanColours.ink);
+    final money = styles.blockMoney.copyWith(color: Palette.header.ink);
     final isHidden = format.isHidden;
     // At least a finger wide, and wide enough for the amount.
     double needs(String text) =>
@@ -133,8 +133,8 @@ class PlanBlocks extends StatelessWidget {
             bool isFree = false,
             VoidCallback? onTap,
           }) {
-            const outer = Radius.circular(18);
-            const inner = Radius.circular(10);
+            const outer = Radius.circular(Radii.button);
+            const inner = Radius.circular(2);
             final corners = BorderRadiusDirectional.horizontal(
               start: index == 0 ? outer : inner,
               end: index == least.length - 1 ? outer : inner,
@@ -151,7 +151,7 @@ class PlanBlocks extends StatelessWidget {
                   borderRadius: corners,
                   child: CustomPaint(
                     painter: _GroundPainter(
-                      color: isFree ? palette.track : PlanColours.fill,
+                      color: isFree ? palette.track : _fill,
                       isStriped: isShort && !isHidden,
                     ),
                     child: InkWell(
@@ -195,7 +195,7 @@ class PlanBlocks extends StatelessWidget {
                     onTap: part.onTap,
                     child: words(
                       format(part.amount),
-                      LineIcon(part.icon, size: 20, color: PlanColours.ink),
+                      LineIcon(part.icon, size: 20, color: Palette.header.ink),
                     ),
                   ),
                 if (rest.isNotEmpty)
@@ -233,6 +233,12 @@ class PlanBlocks extends StatelessWidget {
   }
 }
 
+/// Under white text, on the blue of the header.
+const _fill = Color(0xFF07466D);
+
+/// Stripes on [_fill] for a goal that gets less than it needs.
+const _stripe = Color(0xFF0B5684);
+
 class _GroundPainter extends CustomPainter {
   const _GroundPainter({required this.color, required this.isStriped});
 
@@ -243,7 +249,7 @@ class _GroundPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) => canvas.drawRect(
     Offset.zero & size,
     isStriped
-        ? (Paint()..shader = stripes(color, PlanColours.stripe, on: 5, off: 5))
+        ? (Paint()..shader = stripes(color, _stripe, on: 5, off: 5))
         : (Paint()..color = color),
   );
 

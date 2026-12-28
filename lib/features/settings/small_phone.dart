@@ -1,9 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/layout_prefs.dart';
-import '../../ui/lamp_colours.dart';
 import '../../ui/palette.dart';
 import '../../ui/surfaces.dart';
 
@@ -27,8 +24,7 @@ class SmallPhone extends StatelessWidget {
   final double width;
   final List<MonthSection> sections;
 
-  /// With the straight bar in place of the arc, so that more of the parts below
-  /// can be seen.
+  /// Scrolled down a little, so that more of the parts below can be seen.
   final bool isFolded;
 
   @override
@@ -89,11 +85,23 @@ class _Picture extends CustomPainter {
   }
 
   void _page(Canvas canvas, Palette palette) {
-    PagePainter(palette).paint(canvas, const Size(width, height));
-    final top = phone.isFolded ? 150.0 : 392.0;
-    HeroPainter(palette).paint(canvas, Size(width, top));
-    phone.isFolded ? _bar(canvas, palette) : _arc(canvas, palette);
-    var y = top + 14;
+    final top = phone.isFolded ? 92.0 : 236.0;
+    canvas
+      ..drawRect(
+        const Rect.fromLTWH(0, 0, width, height),
+        Paint()..color = palette.background,
+      )
+      ..drawRect(
+        Rect.fromLTWH(0, 0, width, top),
+        Paint()..color = palette.hero.background,
+      );
+    _title(canvas, palette.hero);
+    if (phone.isFolded) {
+      _line(canvas, 236, 40, 128, palette.hero.ink, 26);
+    } else {
+      _amounts(canvas, palette);
+    }
+    var y = top + (phone.isFolded ? 14 : 56);
     for (final section in phone.sections) {
       y = _section(canvas, palette, section, y);
     }
@@ -123,70 +131,17 @@ class _Picture extends CustomPainter {
   void _title(Canvas canvas, Palette palette) =>
       _line(canvas, 26, 44, 130, palette.ink, 18);
 
-  void _arc(Canvas canvas, Palette page) {
-    final palette = page.hero;
-    _title(canvas, palette);
-    const centre = Offset(195, 218);
-    final around = Rect.fromCircle(center: centre, radius: 138);
-    void part(double from, double to, List<Color> colors, {double wide = 26}) =>
-        canvas.drawArc(
-          around,
-          (168 + 204 * from) * math.pi / 180,
-          204 * (to - from) * math.pi / 180,
-          false,
-          Paint()
-            ..shader = LinearGradient(colors: colors).createShader(around)
-            ..style = PaintingStyle.stroke
-            ..strokeCap = StrokeCap.round
-            ..strokeWidth = wide,
-        );
-    paintHalo(
-      canvas,
-      Rect.fromCircle(center: const Offset(325, 200), radius: 125),
-    );
-    for (var i = 0; i < 6; i++) {
-      final glow = LampColours.arcGlow.withValues(alpha: 0.02 + 0.016 * i);
-      part(0.62, 0.99, [glow, glow], wide: 82 - 10.0 * i);
+  void _amounts(Canvas canvas, Palette page) {
+    final hero = page.hero;
+    _line(canvas, 26, 92, 100, hero.muted, 13);
+    _line(canvas, 26, 116, 190, hero.ink, 38);
+    _line(canvas, 26, 166, 150, hero.muted, 13);
+    _box(canvas, const Rect.fromLTWH(20, 204, 350, 66), page.cardBox());
+    for (final (index, color) in [page.ink, page.savingInk, page.ink].indexed) {
+      final x = 36 + index * 116.0;
+      _line(canvas, x, 220, 52, page.muted, 10);
+      _line(canvas, x, 239, 76, color, 14);
     }
-    part(0.01, 0.52, LampColours.fixedArc);
-    part(0.62, 0.99, LampColours.goldArc);
-    _line(canvas, 145, 166, 100, palette.muted, 14);
-    _line(canvas, 118, 194, 154, LampColours.number, 36);
-    _line(canvas, 125, 246, 140, palette.tonal, 26);
-    _box(
-      canvas,
-      const Rect.fromLTWH(20, 310, 350, 62),
-      palette.litCardBox(radius: Radii.tile),
-    );
-    for (final (index, color) in [
-      palette.ink,
-      palette.savingInk,
-      palette.ink,
-    ].indexed) {
-      final x = 38 + index * 116.0;
-      _line(canvas, x, 326, 52, palette.muted, 10);
-      _line(canvas, x, 344, 76, color, 14);
-    }
-  }
-
-  void _bar(Canvas canvas, Palette page) {
-    final palette = page.hero;
-    _title(canvas, palette);
-    _line(canvas, 236, 40, 128, LampColours.number, 26);
-    void part(double from, double to, List<Color> colors) {
-      final place = Rect.fromLTRB(from, 92, to, 114);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(place, const Radius.circular(9)),
-        Paint()..shader = LinearGradient(colors: colors).createShader(place),
-      );
-    }
-
-    part(22, 220, LampColours.fixedBeam);
-    final gold = RRect.fromLTRBR(228, 92, 368, 114, const Radius.circular(9));
-    for (final glow in goldBeamGlow) {
-      canvas.drawRRect(gold.inflate(glow.spreadRadius), glow.toPaint());
-    }
-    part(228, 368, LampColours.goldBeam);
   }
 
   /// Draws one part and tells where the next one starts.
@@ -194,7 +149,7 @@ class _Picture extends CustomPainter {
     void tile(double x, double y, Color color) => canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(x, y, 38, 38),
-        const Radius.circular(Radii.iconTile),
+        const Radius.circular(19),
       ),
       Paint()..color = color,
     );
@@ -217,20 +172,19 @@ class _Picture extends CustomPainter {
         return y + 82;
       case MonthSection.bills:
         final top = header();
-        for (var i = 0; i < 3; i++) {
-          final x = 20 + i * 175.0;
+        for (var i = 0; i < 2; i++) {
+          final at = top + i * 56.0;
+          tile(26, at + 4, i == 0 ? p.savingTile : p.needTile);
+          _line(canvas, 78, at + 8, 88, p.ink, 13);
+          _line(canvas, 78, at + 28, 56, p.muted, 9);
+          _line(canvas, 222, at + 17, 54, p.ink, 13);
           _box(
             canvas,
-            Rect.fromLTWH(x, top, 166, 100),
-            p.cardBox(radius: Radii.tile),
+            Rect.fromLTWH(290, at + 6, 76, 34),
+            ShapeDecoration(color: p.accent, shape: Radii.buttonShape),
           );
-          tile(x + 13, top + 12, p.needTile);
-          _line(canvas, x + 61, top + 18, 70, p.ink, 12);
-          _line(canvas, x + 61, top + 36, 46, p.muted, 9);
-          _line(canvas, x + 13, top + 68, 50, p.ink, 13);
-          _line(canvas, x + 84, top + 58, 72, p.tonal, 32);
         }
-        return top + 116;
+        return top + 124;
       case MonthSection.limits:
         final top = header();
         _box(
@@ -250,56 +204,49 @@ class _Picture extends CustomPainter {
         return top + 100;
       case MonthSection.spending:
         final top = header();
-        _box(
-          canvas,
-          Rect.fromLTWH(20, top, 350, 182),
-          p.cardBox(radius: Radii.list),
-        );
         for (final (index, color) in [
           p.wantTile,
           p.needTile,
           p.wantTile,
         ].indexed) {
           final at = top + 5 + index * 57.0;
-          tile(33, at + 10, color);
-          _line(canvas, 84, at + 14, 120 - index * 18.0, p.ink, 13);
-          _line(canvas, 84, at + 34, 76, p.muted, 9);
-          _line(canvas, 292, at + 22, 58, p.ink, 13);
+          tile(26, at + 4, color);
+          _line(canvas, 78, at + 8, 120 - index * 18.0, p.ink, 13);
+          _line(canvas, 78, at + 28, 76, p.muted, 9);
+          _line(canvas, 308, at + 17, 58, p.ink, 13);
         }
         return top + 198;
     }
   }
 
   void _tabs(Canvas canvas, Palette p) {
-    const top = height - 82;
-    final fade = Rect.fromLTRB(0, top - 22, width, height);
-    canvas.drawRect(fade, Paint()..shader = p.bottomFade().createShader(fade));
-    _box(canvas, const Rect.fromLTWH(20, top, 274, 64), p.barBox());
-    _line(canvas, 25, top + 5, 86, p.tonal, 54);
+    const top = height - 76;
+    canvas
+      ..drawRect(
+        const Rect.fromLTRB(0, top, width, height),
+        Paint()..color = p.bar,
+      )
+      ..drawRect(
+        const Rect.fromLTWH(0, top, width, 1.5),
+        Paint()..color = p.edge,
+      );
     for (var i = 0; i < 3; i++) {
       final color = i == 0 ? p.ink : p.muted;
       canvas.drawCircle(
-        Offset(68 + i * 89.0, top + 24),
-        8,
+        Offset(65 + i * 130.0, top + 24),
+        9,
         Paint()..color = color,
       );
-      _line(canvas, 49 + i * 89.0, top + 41, 38, color, 8);
+      _line(canvas, 45 + i * 130.0, top + 42, 40, color, 8);
     }
-    canvas.drawCircle(
-      const Offset(338, top + 32),
-      32,
+    const add = Rect.fromLTWH(314, top - 74, 58, 58);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(add, const Radius.circular(16)),
       Paint()..color = p.accent,
     );
-    for (final (w, h) in [(26.0, 5.0), (5.0, 26.0)]) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: const Offset(338, top + 32),
-            width: w,
-            height: h,
-          ),
-          const Radius.circular(3),
-        ),
+    for (final (w, h) in [(24.0, 4.0), (4.0, 24.0)]) {
+      canvas.drawRect(
+        Rect.fromCenter(center: add.center, width: w, height: h),
         Paint()..color = p.onAccent,
       );
     }

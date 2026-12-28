@@ -254,8 +254,8 @@ PlanPart part(
 
 Widget plan(List<PlanPart> parts, {MoneyFormat? money, int unused = 0}) =>
     Builder(
-      builder: (context) => CustomPaint(
-        painter: HeroPainter(Palette.of(context)),
+      builder: (context) => ColoredBox(
+        color: Palette.of(context).hero.background,
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: HeroColours(

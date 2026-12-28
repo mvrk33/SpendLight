@@ -276,7 +276,7 @@ class _DayPainter extends CustomPainter {
             ..strokeWidth = 2.5
             ..strokeJoin = StrokeJoin.round,
         )
-        ..drawCircle(end, 6.5, Paint()..color = palette.cardEnd)
+        ..drawCircle(end, 6.5, Paint()..color = palette.card)
         ..drawCircle(end, 4.5, Paint()..color = palette.need);
     }
     canvas.restore();

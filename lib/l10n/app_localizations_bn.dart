@@ -4216,6 +4216,12 @@ class TextsBn extends Texts {
   }
 
   @override
+  String get shortcutSplit => 'ভাগ';
+
+  @override
+  String get shortcutEvents => 'অনুষ্ঠান';
+
+  @override
   String get tabBills => 'বিল';
 
   @override
@@ -4491,13 +4497,10 @@ class TextsBn extends Texts {
   String get coloursChanged => 'রং বদলানো হয়েছে';
 
   @override
-  String get colourInk => 'কালি';
+  String get colourInk => 'নীল';
 
   @override
   String get colourTeal => 'সবজে নীল';
-
-  @override
-  String get colourSky => 'আকাশি';
 
   @override
   String get colourViolet => 'বেগুনি';

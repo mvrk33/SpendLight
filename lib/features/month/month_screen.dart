@@ -28,6 +28,7 @@ import 'decisions.dart';
 import 'goals_and_limits.dart';
 import 'month_suggestion.dart';
 import 'setup_prompt.dart';
+import 'shortcuts.dart';
 import 'spending_section.dart';
 
 class MonthScreen extends ConsumerStatefulWidget {
@@ -38,9 +39,6 @@ class MonthScreen extends ConsumerStatefulWidget {
 }
 
 class _MonthScreenState extends ConsumerState<MonthScreen> {
-  /// The lamp turns on once each time the app is started.
-  static var _hasLitUp = false;
-
   /// Stays on the page while another month is read, or everything would vanish
   /// for a moment.
   MonthData? _last;
@@ -103,21 +101,28 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
             ? null
             : data == null
             // As high as usual, so that nothing jumps.
-            ? const SizedBox(height: 276)
+            ? const SizedBox(height: 150)
             : IgnorePointer(
                 ignoring: isOld,
                 child: Padding(
-                  // Or the word at the arc would touch the dates.
-                  padding: EdgeInsets.only(top: dates == null ? 0 : 8),
-                  child: _hero(
-                    data,
-                    summary!,
-                    layout!,
-                    hasSuggestion: suggestion != null,
-                  ),
+                  padding: const EdgeInsets.only(top: 6),
+                  child: _hero(data, summary!),
                 ),
               ),
-        overlapping: suggestion,
+        overlapping: !hasAmounts || layout == null
+            ? null
+            : IgnorePointer(
+                ignoring: isOld,
+                child: _MonthLedger(
+                  data: data,
+                  summary: summary!,
+                  offersGoals: layout.shown.contains(MonthSection.goals),
+                  hasSuggestion: suggestion != null,
+                ),
+              ),
+        overlap: 34,
+        cardGap: 14,
+        space: 22,
         slivers: [
           if (hasFailed)
             SliverToBoxAdapter(
@@ -128,53 +133,62 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
           if (data != null)
             SliverIgnorePointer(
               ignoring: isOld,
-              sliver: _MonthBody(data: data, layout: layout!, update: update),
+              sliver: _MonthBody(
+                data: data,
+                layout: layout!,
+                suggestion: suggestion,
+                update: update,
+              ),
             ),
         ],
       ),
     );
   }
 
-  Widget _hero(
-    MonthData data,
-    MonthSummary summary,
-    MonthLayout layout, {
-    required bool hasSuggestion,
-  }) {
+  Widget _hero(MonthData data, MonthSummary summary) {
     final today = ref.watch(todayProvider);
     final format = ref.watch(moneyFormatProvider);
-    final isLit = _hasLitUp;
     // "Left to spend" would look far too good before the bills are known.
-    if (data.needsSetup) {
-      return Lamp(
-        summary: summary,
-        format: format,
-        period: data.period,
-        today: today,
-        unlit: SetupPrompt(data: data, spent: summary.spent),
-      );
-    }
-    _hasLitUp = true;
-    return Column(
-      children: [
-        Lamp(
-          summary: summary,
-          format: format,
-          period: data.period,
-          today: today,
-          lightsUp: !isLit,
-          onTap: () => context.push('/breakdown'),
-          onAddSalary: () => context.push('/salary'),
-        ),
-        _MonthLedger(
-          data: data,
-          summary: summary,
-          offersGoals: layout.shown.contains(MonthSection.goals),
-          hasSuggestion: hasSuggestion,
-        ),
-      ],
-    );
+    return data.needsSetup
+        ? Lamp(
+            summary: summary,
+            format: format,
+            period: data.period,
+            today: today,
+            unlit: SetupPrompt(data: data, spent: summary.spent),
+          )
+        : Lamp(
+            summary: summary,
+            format: format,
+            period: data.period,
+            today: today,
+            onTap: () => context.push('/breakdown'),
+            onAddSalary: () => context.push('/salary'),
+          );
   }
+}
+
+/// The one suggestion, which folds away once it is answered.
+class _Unfolding extends StatelessWidget {
+  const _Unfolding(this.child);
+
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSize(
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 250),
+    curve: Curves.easeInOutCubic,
+    alignment: Alignment.topCenter,
+    child: switch (child) {
+      final child? => Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: child,
+      ),
+      null => const SizedBox(width: double.infinity),
+    },
+  );
 }
 
 /// Fixed, goals and spent, each of which opens its page.
@@ -243,17 +257,19 @@ class _MonthLedger extends ConsumerWidget {
   }
 }
 
-/// Everything below the lamp: what needs a decision, then the sections in the
+/// Everything below the amounts: what needs a decision, then the sections in the
 /// order the user gave them.
 class _MonthBody extends ConsumerWidget {
   const _MonthBody({
     required this.data,
     required this.layout,
+    required this.suggestion,
     required this.update,
   });
 
   final MonthData data;
   final MonthLayout layout;
+  final Widget? suggestion;
 
   /// About the app and not about money, so it only comes when nothing else does.
   final Widget? update;
@@ -301,6 +317,8 @@ class _MonthBody extends ConsumerWidget {
       slivers: [
         SliverList.list(
           children: [
+            const MonthShortcuts(),
+            _Unfolding(suggestion),
             if (decisions.isNotEmpty) const SizedBox(height: 14),
             for (final (index, decision) in decisions.indexed)
               Padding(

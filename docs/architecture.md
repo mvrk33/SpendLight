@@ -99,14 +99,17 @@
   light colours and at the usual text size. `PdfWriter` puts one picture on each A4
   page, with its words as alternative text.
 - Colours that are chosen have no lightness. `paletteFor` works it out, so that
-  no choice can make anything unreadable. Gold only ever means money that is
-  available, and an accent only ever marks what can be pressed or is chosen.
+  no choice can make anything unreadable. Yellow only ever means money that is
+  available. An accent marks what can be pressed or is chosen, and the header
+  takes its hue.
 - On the page for an expense, what it is for, who pays and who shares it stand below
   each other only while there is one of them. Two or three stand in one row that
   scrolls to the side, or the categories would be pushed out of sight.
 - About money the Month screen asks one thing at a time: what the last month left,
   then a balance check, then covering what was overspent.
-- Every page starts with a hero that is dark in both themes. Whatever is inside
+- The look is flat: no gradients, glows or shadows. Icons come from one set, Phosphor,
+  as the outlines in `lib/ui/icons.dart`. Never draw one by hand.
+- Every page starts with a header that is blue in both themes. Whatever is inside
   stands in `HeroColours` and takes its colours from there, never from the page.
   `HeroPage` does this for every page, and `GoalPage` for a goal.
 - `MonthScreen` keeps the last month on the page while the next one is read, but
@@ -126,10 +129,10 @@
 - Digits are always 0 to 9. Lines are higher in languages other than English
   (`TextStyles.isTall`), so sizes are changed with `TextStyles.sized`.
 - What stands before the app itself is a `LampPage`: the welcome, the lock, and
-  data that cannot be opened. It is dark in both themes, like the first picture
+  data that cannot be opened. It is blue in both themes, like the first picture
   Android and iOS show, so nothing flashes at the start. `OpeningLight` keeps
   that room in front until a page is ready, and `PrivacyCover` shows it while
-  something else is in front of the app. The bar of its sign is the only gold
+  something else is in front of the app. The bar of its sign is the only yellow
   that is not money.
 - Pages, and what they hold, only go when a frame is drawn, and a phone asks for
   none while the app is out of sight. So the app draws one itself when it locks

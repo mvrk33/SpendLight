@@ -104,7 +104,7 @@ class _BackupPathState extends State<BackupPath>
                       DecoratedBox(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: palette.cardEnd,
+                          color: palette.card,
                           border: Border.all(color: color, width: 1.5),
                         ),
                         child: Padding(
@@ -151,7 +151,7 @@ class _Place extends StatelessWidget {
         children: [
           Positioned.fill(
             child: DecoratedBox(
-              decoration: palette.cardBox(radius: Radii.hero / 2),
+              decoration: palette.cardBox(radius: Radii.card),
               child: LineIcon(icon, size: 32, color: color),
             ),
           ),
@@ -170,7 +170,6 @@ class _Place extends StatelessWidget {
                   child: LineIcon(
                     AppIcon.check,
                     size: 14,
-                    stroke: 3.2,
                     color: palette.onCheck,
                   ),
                 ),

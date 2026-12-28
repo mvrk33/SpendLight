@@ -93,9 +93,7 @@ void main() {
         dot.decoration! as BoxDecoration,
     ];
 
-    testWidgets('the dots light up in the dark, and only there', (
-      tester,
-    ) async {
+    testWidgets('the dots fill as digits are typed', (tester) async {
       for (final isDark in [true, false]) {
         final counts = <int>[];
         await show(tester, pad(onTyped: counts.add), isDark: isDark);
@@ -106,10 +104,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(counts, [1, 2, 3, 2]);
         expect(dots(tester).where((d) => d.color!.a == 1), hasLength(2));
-        expect(
-          dots(tester).where((d) => d.boxShadow!.isNotEmpty),
-          hasLength(isDark ? 2 : 0),
-        );
         await tester.pumpWidget(const SizedBox());
       }
     });

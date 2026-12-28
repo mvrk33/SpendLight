@@ -17,9 +17,9 @@ import '../../state/providers.dart';
 import '../../state/suggestion_texts.dart';
 import '../../ui/beam.dart';
 import '../../ui/big_amount.dart';
-import '../../ui/lamp_colours.dart';
 import '../../ui/large_text.dart';
 import '../../ui/money_text.dart';
+import '../../ui/palette.dart';
 import '../../ui/text_styles.dart';
 
 /// What is being typed, the money of the month with it, and what it leaves.
@@ -270,8 +270,6 @@ class _AmountHeadState extends ConsumerState<AmountHead>
 
     return Stack(
       children: [
-        // Drawn first, so that its light falls behind the digits and words and
-        // does not tint them.
         Padding(
           padding: EdgeInsets.fromLTRB(side, height, side, 0),
           child: summary == null
@@ -281,7 +279,6 @@ class _AmountHeadState extends ConsumerState<AmountHead>
                   format: format,
                   typed: slice,
                   hasLegend: false,
-                  hasHalo: true,
                 ),
         ),
         Column(
@@ -400,11 +397,8 @@ class _Typed extends ConsumerWidget {
           ),
           const SizedBox(width: 7),
           DecoratedBox(
-            decoration: const ShapeDecoration(
-              color: LampColours.cursor,
-              shape: StadiumBorder(),
-            ),
-            child: SizedBox(width: 3, height: isCompact ? 42 : 54),
+            decoration: BoxDecoration(color: Palette.of(context).ink),
+            child: SizedBox(width: 2.5, height: isCompact ? 42 : 54),
           ),
         ],
       ),

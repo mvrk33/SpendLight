@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models.dart';
 import '../../ui/drawing.dart';
-import '../../ui/lamp_colours.dart';
 import '../../ui/palette.dart';
 
 /// The bills of a month beside each other, each as wide as its amount. Paid ones
@@ -74,8 +73,8 @@ class _Part extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final corners = BorderRadiusDirectional.horizontal(
-      start: Radius.circular(isFirst ? 10 : 6),
-      end: Radius.circular(isLast ? 10 : 6),
+      start: Radius.circular(isFirst ? 3 : 0),
+      end: Radius.circular(isLast ? 3 : 0),
     ).resolve(Directionality.of(context));
     return TweenAnimationBuilder(
       tween: Tween<double>(end: isPaid ? 1 : 0),
@@ -83,8 +82,13 @@ class _Part extends StatelessWidget {
           ? Duration.zero
           : const Duration(milliseconds: 250),
       builder: (context, filled, _) => CustomPaint(
-        size: Size(width, 20),
-        painter: _PartPainter(corners, Palette.of(context).link, filled),
+        size: Size(width, 12),
+        painter: _PartPainter(
+          corners,
+          Palette.of(context).link,
+          Palette.of(context).fixed,
+          filled,
+        ),
       ),
     );
   }
@@ -92,10 +96,11 @@ class _Part extends StatelessWidget {
 
 /// Dashes that give way to the fill.
 class _PartPainter extends CustomPainter {
-  const _PartPainter(this.corners, this.dash, this.filled);
+  const _PartPainter(this.corners, this.dash, this.fill, this.filled);
 
   final BorderRadius corners;
   final Color dash;
+  final Color fill;
 
   /// From 0 to 1.
   final double filled;
@@ -111,20 +116,14 @@ class _PartPainter extends CustomPainter {
       );
     }
     if (filled > 0) {
-      canvas.drawRRect(
-        shape,
-        Paint()
-          ..shader = LinearGradient(
-            colors: [
-              for (final color in LampColours.fixedBeam)
-                color.withValues(alpha: filled),
-            ],
-          ).createShader(Offset.zero & size),
-      );
+      canvas.drawRRect(shape, Paint()..color = fill.withValues(alpha: filled));
     }
   }
 
   @override
   bool shouldRepaint(_PartPainter old) =>
-      old.filled != filled || old.corners != corners || old.dash != dash;
+      old.filled != filled ||
+      old.corners != corners ||
+      old.dash != dash ||
+      old.fill != fill;
 }

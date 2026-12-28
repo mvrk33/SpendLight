@@ -13,7 +13,6 @@ import '../large_text.dart';
 import '../money_format.dart';
 import '../money_text.dart';
 import '../palette.dart';
-import '../surfaces.dart';
 import '../text_styles.dart';
 import 'chart_parts.dart';
 
@@ -435,8 +434,8 @@ class _BlockMap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const outer = Radius.circular(18);
-    const inner = Radius.circular(9);
+    const outer = Radius.circular(6);
+    const inner = Radius.circular(2);
     final hasRows = plan.rows.isNotEmpty;
     return SizedBox(
       height: plan.height,
@@ -513,9 +512,7 @@ class _FirstBlock extends StatelessWidget {
     return _BlockShape(
       block,
       corners: corners,
-      gradient: isCategory
-          ? const AngledGradient(165, colors: LampColours.firstBlock)
-          : null,
+      fill: isCategory ? LampColours.firstBlock : null,
       dashes: ink,
       isFirst: true,
       padding: const EdgeInsets.symmetric(
@@ -534,7 +531,7 @@ class _FirstBlock extends StatelessWidget {
                   block.share ?? '',
                   textAlign: TextAlign.end,
                   maxLines: 1,
-                  style: styles.smallButton.stretched(110).copyWith(color: ink),
+                  style: styles.smallButton.copyWith(color: ink),
                 ),
               ),
             ],
@@ -636,7 +633,7 @@ class _BlockShape extends StatelessWidget {
     required this.dashes,
     required this.child,
     this.color,
-    this.gradient,
+    this.fill,
     this.padding = EdgeInsets.zero,
     this.isFirst = false,
   });
@@ -645,7 +642,7 @@ class _BlockShape extends StatelessWidget {
   final BorderRadiusDirectional corners;
   final Color dashes;
   final Color? color;
-  final Gradient? gradient;
+  final Color? fill;
   final EdgeInsets padding;
 
   /// Then its share of the month is said as well.
@@ -666,9 +663,8 @@ class _BlockShape extends StatelessWidget {
       child: Ink(
         decoration: BoxDecoration(
           borderRadius: shape,
-          gradient: gradient,
           color: switch (block.kind) {
-            _ when gradient != null => null,
+            _ when fill != null => fill,
             _Kind.category => color,
             _Kind.rest => palette.moreBlock,
             _Kind.notLogged => null,

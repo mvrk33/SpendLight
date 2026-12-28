@@ -8,6 +8,7 @@ import 'dates.dart';
 import 'icons.dart';
 import 'large_text.dart';
 import 'palette.dart';
+import 'surfaces.dart';
 import 'text_styles.dart';
 
 /// Today, yesterday, or another day from the calendar.
@@ -91,7 +92,7 @@ class DayChoice extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: Palette.of(context).field,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(Radii.field),
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -188,7 +189,7 @@ class _Part extends StatelessWidget {
       label: label,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(Radii.field),
         // The chosen one is 38 high, and 48 to the touch.
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
@@ -205,7 +206,7 @@ class _Part extends StatelessWidget {
                 color: isChosen
                     ? palette.chosen
                     : palette.chosen.withValues(alpha: 0),
-                shape: const StadiumBorder(),
+                shape: Radii.buttonShape,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,

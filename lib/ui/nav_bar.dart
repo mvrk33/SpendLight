@@ -17,12 +17,11 @@ typedef NavTab = ({AppIcon icon, String name});
 double roomBelow(BuildContext context) =>
     math.max(24, MediaQuery.paddingOf(context).bottom);
 
-/// The floating tabs with Add beside them. Add is an action, not a place, so it
-/// is not a tab.
+/// The tabs over the full width, and Add as a button above their end. Add is an
+/// action, not a place, so it is not a tab.
 ///
 /// Belongs in a [Scaffold] with `extendBody`, because the pages scroll beneath
-/// it. Its height includes [fade], where a `HeroPage` fades out: only the
-/// page knows whether its light or its dark part has come to lie there.
+/// Add.
 class NavBar extends StatelessWidget {
   const NavBar({
     required this.tabs,
@@ -40,110 +39,62 @@ class NavBar extends StatelessWidget {
   final VoidCallback onAdd;
   final bool isLeftHanded;
 
-  static const _height = 64.0;
-
-  /// Where the page fades out, above the bar.
-  static const fade = 20.0;
-
-  static double _edge(double padding) => math.max(18, padding);
-
-  /// From the end of the screen up to where a page begins to fade. Add can stand
-  /// higher, with the page in sight beside it.
-  ///
-  /// Asks the view itself: a [Scaffold] with a bar tells its page nothing about
-  /// the edge of the phone below it.
-  static double heightOf(BuildContext context) {
-    // The view does not say when it changes. The height of the bar does, which is
-    // the padding that the page gets.
-    MediaQuery.paddingOf(context);
-    final view = View.of(context);
-    return _edge(view.padding.bottom / view.devicePixelRatio) + _height + fade;
-  }
+  static const _height = 60.0;
+  static const _add = 58.0;
 
   /// On a tablet the tabs would otherwise lie far apart.
   static const _widest = 480.0;
 
   @override
   Widget build(BuildContext context) {
-    final edge = _edge(MediaQuery.paddingOf(context).bottom);
-
-    return Stack(
-      children: [
-        // Nobody should press what the fade hides.
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: edge + _height,
-          child: const AbsorbPointer(child: SizedBox.expand()),
+    final edge = MediaQuery.paddingOf(context).bottom;
+    final add = Padding(
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+      child: _AddButton(onPressed: onAdd),
+    );
+    if (tabs.length < 2) {
+      return SafeArea(
+        top: false,
+        child: Align(
+          alignment: isLeftHanded
+              ? Alignment.bottomLeft
+              : Alignment.bottomRight,
+          heightFactor: 1,
+          child: add,
         ),
-        SafeArea(
-          top: false,
-          bottom: false,
-          child: Padding(
-            padding: EdgeInsets.only(top: fade, bottom: edge),
-            child: Center(
-              heightFactor: 1,
-              child: LayoutBuilder(builder: _content),
+      );
+    }
+    return Column(
+      textDirection: TextDirection.ltr,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: isLeftHanded
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.end,
+      children: [
+        SafeArea(top: false, bottom: false, child: add),
+        DecoratedBox(
+          decoration: Palette.of(context).barBox,
+          child: SafeArea(
+            top: false,
+            bottom: false,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: edge),
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: _widest),
+                  child: LayoutBuilder(
+                    builder: (context, size) => _Tabs(
+                      bar: this,
+                      nameScale: _nameScale(context, size.maxWidth),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
       ],
-    );
-  }
-
-  Widget _content(BuildContext context, BoxConstraints size) {
-    final side = size.maxWidth < 360 ? 12.0 : 20.0;
-    final width = math.min(size.maxWidth - 2 * side, _widest);
-    if (tabs.length < 2) {
-      return SizedBox(
-        width: width,
-        child: _Shadow(
-          child: FilledButton.icon(
-            style: const ButtonStyle(
-              minimumSize: WidgetStatePropertyAll(Size(64, _height)),
-            ),
-            onPressed: onAdd,
-            icon: const LineIcon(AppIcon.plus, size: 28, stroke: 2.4),
-            label: Text(Texts.of(context).add),
-          ),
-        ),
-      );
-    }
-
-    final add = _Shadow(child: _AddButton(onPressed: onAdd));
-    const gap = 12.0;
-    final beside = _nameScale(context, width - _height - gap);
-    // Never smaller than usual, and for large text not much smaller than wanted.
-    // Add moves above the tabs where that takes too much of their room.
-    final wanted = _wantedScale(context);
-    if (beside >= math.max(1, wanted * 0.8)) {
-      final bar = Expanded(
-        child: _Tabs(bar: this, nameScale: beside),
-      );
-      return SizedBox(
-        width: width,
-        child: Row(
-          textDirection: TextDirection.ltr,
-          spacing: gap,
-          children: isLeftHanded ? [add, bar] : [bar, add],
-        ),
-      );
-    }
-    return SizedBox(
-      width: width,
-      child: Column(
-        textDirection: TextDirection.ltr,
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: isLeftHanded
-            ? CrossAxisAlignment.start
-            : CrossAxisAlignment.end,
-        spacing: gap,
-        children: [
-          add,
-          _Tabs(bar: this, nameScale: _nameScale(context, width)),
-        ],
-      ),
     );
   }
 
@@ -155,8 +106,7 @@ class NavBar extends StatelessWidget {
   /// How large the names can be so that the longest one fits its tab. All get
   /// the same size.
   double _nameScale(BuildContext context, double width) {
-    // Clear of the round corners of the pill as well.
-    final room = (width - 2 * _Tabs.padding) / tabs.length - 2 * _Tabs.gap - 8;
+    final room = width / tabs.length - 10;
     final style = TextStyles.of(context).tabChosen.merge(
       MediaQuery.boldTextOf(context)
           ? const TextStyle(fontWeight: FontWeight.bold)
@@ -178,74 +128,36 @@ class NavBar extends StatelessWidget {
 class _Tabs extends StatelessWidget {
   const _Tabs({required this.bar, required this.nameScale});
 
-  static const padding = 5.0;
-
-  /// Half of what lies between two tabs.
-  static const gap = 1.0;
-
   final NavBar bar;
   final double nameScale;
 
   @override
-  Widget build(BuildContext context) {
-    final palette = Palette.of(context);
-    final count = bar.tabs.length;
-    return Container(
-      height: NavBar._height,
-      padding: const EdgeInsets.all(padding),
-      decoration: palette.barBox(),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          AnimatedAlign(
-            alignment: AlignmentDirectional(
-              -1 + 2 * bar.selected / (count - 1),
-              0,
-            ),
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            child: FractionallySizedBox(
-              widthFactor: 1 / count,
-              heightFactor: 1,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: gap),
-                child: DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: palette.tonal,
-                    shape: const StadiumBorder(),
-                  ),
+  Widget build(BuildContext context) => SizedBox(
+    height: NavBar._height,
+    child: Material(
+      type: MaterialType.transparency,
+      child: Semantics(
+        role: SemanticsRole.tabBar,
+        explicitChildNodes: true,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (index, tab) in bar.tabs.indexed)
+              Expanded(
+                child: _Tab(
+                  tab: tab,
+                  place: MaterialLocalizations.of(context)
+                      .tabLabel(tabIndex: index + 1, tabCount: bar.tabs.length),
+                  isSelected: index == bar.selected,
+                  nameScale: nameScale,
+                  onTap: () => bar.onSelected(index),
                 ),
               ),
-            ),
-          ),
-          Material(
-            type: MaterialType.transparency,
-            child: Semantics(
-              role: SemanticsRole.tabBar,
-              explicitChildNodes: true,
-              child: Row(
-                children: [
-                  for (final (index, tab) in bar.tabs.indexed)
-                    Expanded(
-                      child: _Tab(
-                        tab: tab,
-                        place: MaterialLocalizations.of(context)
-                            .tabLabel(tabIndex: index + 1, tabCount: count),
-                        isSelected: index == bar.selected,
-                        nameScale: nameScale,
-                        onTap: () => bar.onSelected(index),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _Tab extends StatelessWidget {
@@ -275,12 +187,16 @@ class _Tab extends StatelessWidget {
         selected: isSelected,
         child: InkWell(
           onTap: onTap,
-          customBorder: const StadiumBorder(),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 1,
             children: [
-              LineIcon(tab.icon, size: 24, color: style.color),
+              LineIcon(
+                tab.icon,
+                size: 24,
+                color: style.color,
+                isSolid: isSelected,
+              ),
               Text(
                 tab.name,
                 semanticsLabel: '${tab.name}\n$place',
@@ -308,28 +224,25 @@ class _AddButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton.filled(
     onPressed: onPressed,
     style: ButtonStyle(
-      fixedSize: const WidgetStatePropertyAll(Size.square(NavBar._height)),
+      fixedSize: const WidgetStatePropertyAll(Size.square(NavBar._add)),
       padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+      // Or it could not be told from a button it lies over.
+      side: WidgetStatePropertyAll(
+        BorderSide(
+          color: Palette.of(context).background,
+          width: 3,
+          strokeAlign: BorderSide.strokeAlignOutside,
+        ),
+      ),
+      shape: const WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
+      ),
       // Otherwise the colour of icons on a page wins over that of the button.
       foregroundColor: WidgetStatePropertyAll(Palette.of(context).onAccent),
     ),
-    icon: const LineIcon(AppIcon.plus, size: 28, stroke: 2.4),
+    icon: const LineIcon(AppIcon.plus, size: 24),
     tooltip: Texts.of(context).add,
-  );
-}
-
-/// The same shadow as below the tabs.
-class _Shadow extends StatelessWidget {
-  const _Shadow({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ShapeDecoration(
-      shape: const StadiumBorder(),
-      shadows: Palette.of(context).cardShadow,
-    ),
-    child: child,
   );
 }

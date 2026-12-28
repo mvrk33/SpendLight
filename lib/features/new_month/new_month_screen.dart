@@ -37,6 +37,7 @@ import '../../ui/money_tint.dart';
 import '../../ui/rhythm_name.dart';
 import '../../ui/section_header.dart';
 import '../../ui/sheet.dart';
+import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'amount_sheet.dart';
 import 'bill_row.dart';
@@ -493,7 +494,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
       hero: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Lamp.half(
+          Lamp.plan(
             summary: summary,
             format: format,
             label: summary.isOver
@@ -576,7 +577,6 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
             // What the month has already says enough when all of it was copied.
             if (ready.isNotEmpty || data.fixed.isEmpty)
               _section(
-                isLit: true,
                 header: SectionHeader(
                   title: chosen.isEmpty || chosen.length == ready.length
                       ? texts.billsToCopy(ready.length)
@@ -733,7 +733,6 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
   Widget _section({
     required SectionHeader header,
     required List<Widget> rows,
-    bool isLit = false,
   }) => Padding(
     padding: const EdgeInsets.only(top: 10),
     child: rows.isEmpty
@@ -741,7 +740,6 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
         : Section(
             header: header,
             child: GroupedList(
-              isLit: isLit,
               lineStart: BillRow.lineStart(context),
               lineEnd: BillRow.lineEnd,
               children: rows,
@@ -859,7 +857,7 @@ class _SourceMenu extends StatelessWidget {
     tooltip: Texts.of(context).copyFrom,
     position: PopupMenuPosition.under,
     clipBehavior: Clip.antiAlias,
-    borderRadius: BorderRadius.circular(24),
+    borderRadius: BorderRadius.circular(Radii.field),
     onSelected: (period) {
       if (period != chosen) onChosen(period);
     },

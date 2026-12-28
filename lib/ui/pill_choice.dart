@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'large_text.dart';
 import 'money_tint.dart';
 import 'palette.dart';
+import 'surfaces.dart';
 import 'text_styles.dart';
 
 /// One of a few short answers, all to be seen at once. Large words stand below
@@ -41,7 +42,7 @@ class PillChoice<T> extends StatelessWidget {
       explicitChildNodes: true,
       child: Material(
         color: Palette.of(context).field,
-        borderRadius: BorderRadius.circular(isLarge ? 30 : 24),
+        borderRadius: BorderRadius.circular(Radii.field),
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: 5,
@@ -84,7 +85,7 @@ class _Part extends StatelessWidget {
         inMutuallyExclusiveGroup: true,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(Radii.button),
           // The chosen one is 38 high, and 48 to the touch.
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 5),
@@ -98,7 +99,10 @@ class _Part extends StatelessWidget {
               alignment: Alignment.center,
               decoration: ShapeDecoration(
                 color: fill.withValues(alpha: isChosen ? 1 : 0),
-                shape: StadiumBorder(
+                shape: RoundedRectangleBorder(
+                  borderRadius: const BorderRadius.all(
+                    Radius.circular(Radii.button),
+                  ),
                   side: BorderSide(
                     width: 1.5,
                     color: edge.withValues(alpha: isChosen ? 1 : 0),

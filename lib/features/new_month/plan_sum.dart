@@ -7,6 +7,7 @@ import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
+import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 
 /// How the number in the lamp comes about: salary, less bills, and
@@ -40,7 +41,7 @@ class PlanSum extends StatelessWidget {
           hint: '${texts.change}: ${texts.lineSalary}',
           child: InkWell(
             onTap: onSalary,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(Radii.button),
             child: Container(
               constraints: const BoxConstraints(minHeight: 48),
               alignment: isLarge

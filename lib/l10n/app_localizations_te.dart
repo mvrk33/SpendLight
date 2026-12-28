@@ -4266,6 +4266,12 @@ class TextsTe extends Texts {
   }
 
   @override
+  String get shortcutSplit => 'పంచుకోండి';
+
+  @override
+  String get shortcutEvents => 'వేడుకలు';
+
+  @override
   String get tabBills => 'బిల్లులు';
 
   @override
@@ -4543,13 +4549,10 @@ class TextsTe extends Texts {
   String get coloursChanged => 'రంగులు మారాయి';
 
   @override
-  String get colourInk => 'ఇంక్';
+  String get colourInk => 'నీలం';
 
   @override
   String get colourTeal => 'టీల్';
-
-  @override
-  String get colourSky => 'ఆకాశం';
 
   @override
   String get colourViolet => 'వైలెట్';

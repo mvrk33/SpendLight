@@ -600,7 +600,6 @@ class _ReminderOffer extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     return SurfaceCard(
-      isLit: true,
       radius: Radii.list,
       padding: const EdgeInsets.fromLTRB(13, 13, 13, 5),
       child: Column(

@@ -18,7 +18,6 @@ import '../../ui/app_page.dart';
 import '../../ui/balanced_text.dart';
 import '../../ui/buttons.dart';
 import '../../ui/icons.dart';
-import '../../ui/lamp_colours.dart';
 import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
 import '../../ui/page_start.dart';
@@ -84,16 +83,10 @@ class UpdateHead extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // The light reaches further than the sign, but takes no room.
         if (hasPicture)
           const Padding(
             padding: EdgeInsets.only(bottom: 20),
-            child: Center(
-              child: CustomPaint(
-                painter: _SignLight(),
-                child: AppSign(size: 76),
-              ),
-            ),
+            child: Center(child: AppSign(size: 76)),
           ),
         Text(sign, textAlign: TextAlign.center, style: styles.signLine),
         const SizedBox(height: 4),
@@ -121,30 +114,6 @@ class UpdateHead extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Blue, because gold only ever means money.
-class _SignLight extends CustomPainter {
-  const _SignLight();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final place = Rect.fromCircle(
-      center: size.center(Offset.zero),
-      radius: size.width * 1.35,
-    );
-    canvas.drawOval(
-      place,
-      Paint()
-        ..shader = const RadialGradient(
-          colors: LampColours.signLight,
-          stops: LampColours.signLightStops,
-        ).createShader(place),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SignLight old) => false;
 }
 
 /// What is new, in plain words, and the way to the rest of it.
@@ -471,7 +440,7 @@ class _Said extends StatelessWidget {
           spacing: 9,
           children: [
             if (icon case final icon?)
-              LineIcon(icon, size: size, stroke: 2.4, color: palette.savingInk),
+              LineIcon(icon, size: size, color: palette.savingInk),
             if (isWorking)
               SizedBox.square(
                 dimension: size,

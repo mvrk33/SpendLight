@@ -12,14 +12,12 @@ import 'package:spendlight/ui/beam.dart';
 import 'package:spendlight/ui/lamp.dart';
 import 'package:spendlight/ui/money_format.dart';
 import 'package:spendlight/ui/palette.dart';
-import 'package:spendlight/ui/surfaces.dart';
 import 'package:spendlight/ui/theme.dart';
 
 import 'sample_month.dart';
 
 void main() {
-  // The letters of the test font are so wide that every amount would get the
-  // straight bar.
+  // The letters of the test font are much wider than the real ones.
   setUpAll(() async {
     final font = File('assets/fonts/AnekLatin.ttf').readAsBytes();
     await (FontLoader('Anek')..addFont(font.then(ByteData.sublistView))).load();
@@ -34,7 +32,6 @@ void main() {
     MoneyFormat? format,
     Day? on,
     VoidCallback? onTap,
-    bool lightsUp = false,
   }) => Lamp(
     summary: summary,
     format: format ?? rupees,
@@ -42,7 +39,6 @@ void main() {
     today: on ?? today,
     onTap: onTap ?? () {},
     onAddSalary: () {},
-    lightsUp: lightsUp,
   );
 
   /// In a hero, as on a page.
@@ -53,7 +49,6 @@ void main() {
     double width = 390,
     double scale = 1,
     bool settles = true,
-    bool isStill = false,
     TextDirection direction = TextDirection.ltr,
   }) async {
     tester.view
@@ -66,21 +61,16 @@ void main() {
         localizationsDelegates: Texts.localizationsDelegates,
         home: Builder(
           builder: (context) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(scale),
-              disableAnimations: isStill,
-            ),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
             child: Directionality(
               textDirection: direction,
               child: Scaffold(
-                body: CustomPaint(
-                  painter: PagePainter(palette),
-                  child: CustomPaint(
-                    painter: HeroPainter(palette),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.only(top: 96, bottom: 40),
-                      child: HeroColours(child: lamp),
-                    ),
+                body: ColoredBox(
+                  color: palette.hero.background,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.only(top: 96, bottom: 40),
+                    child: HeroColours(child: lamp),
                   ),
                 ),
               ),
@@ -133,13 +123,13 @@ void main() {
       (after(back: 50000), '₹60,500', 'of ₹60,500 this month'),
       (after(), '₹60,000', 'of ₹60,000 salary'),
     ]) {
-      await show(tester, month(summary));
+      await show(tester, month(summary), width: 800);
       expect(find.text(left), findsOneWidget);
       expect(find.text(whole), findsOneWidget);
     }
   });
 
-  testWidgets('shows what is left, for each day and of which salary', (
+  testWidgets('shows what is left, and what that makes for each day', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
@@ -150,14 +140,11 @@ void main() {
     expect(
       tester.getSemantics(find.text('Left to spend')),
       isSemantics(
-        label:
-            'Left to spend\n₹23,410.50\n₹1,236 a day for 19 days\n'
-            'of ₹60,000 salary',
+        label: 'Left to spend\n₹23,410.50\n₹1,236 a day for 19 days',
         isButton: true,
         hasTapAction: true,
       ),
     );
-    expect(tester.getSize(find.byType(Lamp)), const Size(390, 214));
     handle.dispose();
   });
 
@@ -169,12 +156,12 @@ void main() {
     'hidden': month(sampleMonth(), format: hidden),
     'nothing used': month(sampleMonth(fixed: 0, spent: 0)),
     'ten lakh': month(sampleMonth(salary: 126600000)),
-    'half': Lamp.half(
+    'a plan': Lamp.plan(
       summary: sampleMonth(spent: 0),
       format: rupees,
       label: 'Left to spend in May',
     ),
-    'half without salary': Lamp.half(
+    'a plan without salary': Lamp.plan(
       summary: sampleMonth(salary: null),
       format: rupees,
       label: 'Left to spend in May',
@@ -258,29 +245,14 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('large texts and crores get the straight bar', (tester) async {
+  testWidgets('only a plan has a bar', (tester) async {
     await show(tester, month(sampleMonth()));
     expect(find.byType(Beam), findsNothing);
-    await show(tester, month(sampleMonth()), scale: 2);
+    await show(tester, states['a plan']!);
     expect(find.byType(Beam), findsOneWidget);
-    await show(tester, month(sampleMonth(salary: 999999999900)));
-    expect(find.byType(Beam), findsOneWidget);
-  });
-
-  testWidgets('turns on once, and at once without motion', (tester) async {
-    final lamp = month(sampleMonth(), lightsUp: true);
-    await show(tester, lamp, settles: false);
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.binding.hasScheduledFrame, isTrue);
-    expect(find.textContaining('23,410', findRichText: true), findsNothing);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('23,410', findRichText: true), findsOneWidget);
-
-    await tester.pumpWidget(const SizedBox());
-    await show(tester, lamp, settles: false, isStill: true);
-    expect(find.textContaining('23,410', findRichText: true), findsOneWidget);
-    await tester.pump();
-    expect(tester.binding.hasScheduledFrame, isFalse);
+    // An empty one would say nothing.
+    await show(tester, states['a plan without salary']!);
+    expect(find.byType(Beam), findsNothing);
   });
 
   testWidgets('moves when an expense is added, and reads from the right', (

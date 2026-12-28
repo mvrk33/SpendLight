@@ -56,7 +56,6 @@ class SuggestionCard extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       child: SurfaceCard(
-        isLit: true,
         radius: Radii.list,
         margin: margin,
         padding: const EdgeInsetsDirectional.fromSTEB(13, 13, 5, 5),

@@ -57,7 +57,6 @@ class QuickEntryScreen extends ConsumerWidget {
               ? LineIcon(
                   AppIcon.check,
                   size: 22,
-                  stroke: 2.4,
                   color: Palette.of(context).link,
                 )
               : null,
@@ -203,7 +202,7 @@ class _Columns extends StatelessWidget {
         : const Duration(milliseconds: 150);
     return Material(
       color: palette.field,
-      shape: const StadiumBorder(),
+      shape: Radii.buttonShape,
       child: Row(
         children: [
           for (final count in QuickEntry.columnChoices)
@@ -216,7 +215,7 @@ class _Columns extends StatelessWidget {
                   label: texts.sideBySide(count),
                   child: InkWell(
                     onTap: () => onChosen(count),
-                    customBorder: const StadiumBorder(),
+                    customBorder: Radii.buttonShape,
                     child: AnimatedContainer(
                       duration: duration,
                       constraints: const BoxConstraints(minHeight: 48),
@@ -226,7 +225,10 @@ class _Columns extends StatelessWidget {
                         color: palette.chosen.withValues(
                           alpha: count == chosen ? 1 : 0,
                         ),
-                        shape: StadiumBorder(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(Radii.button),
+                          ),
                           side: BorderSide(
                             // Leaves the field to be seen around it.
                             color: palette.field.withValues(alpha: 0),

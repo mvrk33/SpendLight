@@ -254,8 +254,8 @@ class _Preview extends StatelessWidget {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(Radii.card),
-                    child: CustomPaint(
-                      painter: PagePainter(palette),
+                    child: ColoredBox(
+                      color: palette.background,
                       child: Builder(builder: _content),
                     ),
                   ),
@@ -278,7 +278,7 @@ class _Preview extends StatelessWidget {
       DecoratedBox(
         decoration: ShapeDecoration(
           color: palette.chosen,
-          shape: const StadiumBorder(),
+          shape: Radii.buttonShape,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
@@ -293,18 +293,15 @@ class _Preview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CustomPaint(
-          painter: HeroPainter(palette),
+        ColoredBox(
+          color: palette.hero.background,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 34),
             child: Row(
               spacing: 4,
               children: [
-                Expanded(flex: 3, child: _part(LampColours.fixedBeam)),
-                Expanded(
-                  flex: 2,
-                  child: _part(LampColours.goldBeam, glows: true),
-                ),
+                Expanded(flex: 3, child: _part(palette.hero.fixed)),
+                Expanded(flex: 2, child: _part(LampColours.left)),
               ],
             ),
           ),
@@ -332,7 +329,6 @@ class _Preview extends StatelessWidget {
                       child: LineIcon(
                         AppIcon.check,
                         size: 16,
-                        stroke: 2.6,
                         color: palette.onCheck,
                       ),
                     ),
@@ -365,12 +361,11 @@ class _Preview extends StatelessWidget {
     );
   }
 
-  static Widget _part(List<Color> colors, {bool glows = false}) => Container(
-    height: 16,
+  static Widget _part(Color color) => Container(
+    height: 12,
     decoration: BoxDecoration(
-      gradient: LinearGradient(colors: colors),
-      borderRadius: BorderRadius.circular(7),
-      boxShadow: glows ? goldBeamGlow : null,
+      color: color,
+      borderRadius: BorderRadius.circular(3),
     ),
   );
 }

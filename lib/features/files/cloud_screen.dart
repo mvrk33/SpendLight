@@ -21,7 +21,6 @@ import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
 import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
-import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'backup_path.dart';
 import '../../ui/confirm.dart';
@@ -822,7 +821,7 @@ class _CopiesToCome extends StatelessWidget {
               child: Row(
                 spacing: 12,
                 children: [
-                  bar(38, 38, Radii.iconTile),
+                  bar(40, 40, 20),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 7,

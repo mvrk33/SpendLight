@@ -5,6 +5,7 @@ import '../../ui/list_row.dart';
 import '../../ui/money_format.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
+import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import '../../ui/balanced_text.dart';
 import '../../ui/day_grid.dart';
@@ -142,12 +143,7 @@ class _CurrencySheet extends StatelessWidget {
                   ),
                 ),
                 trailing: code == chosen
-                    ? LineIcon(
-                        AppIcon.check,
-                        size: 22,
-                        stroke: 2.4,
-                        color: palette.link,
-                      )
+                    ? LineIcon(AppIcon.check, size: 22, color: palette.link)
                     : null,
                 onTap: () {
                   onChosen(code);
@@ -185,7 +181,7 @@ class PickField extends StatelessWidget {
       button: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(Radii.button),
         child: InputDecorator(
           decoration: InputDecoration(labelText: label),
           child: Text(

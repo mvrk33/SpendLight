@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -14,12 +13,12 @@ import 'text_styles.dart';
 import 'theme.dart';
 import 'balanced_text.dart';
 
-/// The rupee sign of the app. Its second bar is the lamp, and the only gold that
-/// does not stand for money.
+/// The rupee sign of the app. Its second bar is the lamp, and the only yellow
+/// that does not stand for money.
 class LampSign extends StatelessWidget {
   const LampSign({required this.height, this.light = resting, super.key});
 
-  /// Nothing glows and the bar is grey.
+  /// The bar is pale.
   static const off = 0.0;
 
   /// On, and waiting for somebody.
@@ -82,43 +81,19 @@ class _SignPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..color = color;
-    Color lit(Color color) =>
-        color.withValues(alpha: math.min(color.a * light, 1));
-
-    if (light > 0) {
-      const middle = Offset(256, 245);
-      const reach = 465.0;
-      canvas.drawCircle(
-        middle,
-        reach,
-        Paint()
-          ..shader = ui.Gradient.radial(middle, reach, [
-            for (final color in LockColours.glow) lit(color),
-          ], LockColours.glowStops),
-      );
-      for (var i = 0; i < 16; i++) {
-        canvas.drawPath(
-          _bar,
-          line(
-            186.0 - 8 * i,
-            lit(LockColours.signGlow.withValues(alpha: 0.010 + 0.008 * i)),
-          ),
-        );
-      }
-    }
     canvas
       ..drawPath(
         _bar,
         line(
           54,
           Color.lerp(
-            LampColours.fixedArc.first,
-            LockColours.signBar,
+            SignColours.barOff,
+            SignColours.bar,
             (light / LampSign.resting).clamp(0, 1),
           )!,
         ),
       )
-      ..drawPath(_rest, line(54, LockColours.sign))
+      ..drawPath(_rest, line(54, SignColours.sign))
       ..restore();
   }
 
@@ -205,7 +180,7 @@ class LampPlace {
   final bool isBeside;
 }
 
-/// The dark room with nothing but the sign. It lies over the app while something
+/// The blue page with nothing but the sign. It lies over the app while something
 /// else is in front, and until the first page is there.
 class LampRoom extends StatelessWidget {
   const LampRoom({
@@ -225,7 +200,7 @@ class LampRoom extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        _Ground(place.center),
+        ColoredBox(color: Palette.of(context).hero.background),
         Positioned.fromRect(
           rect: place,
           child: FadeTransition(
@@ -238,52 +213,7 @@ class LampRoom extends StatelessWidget {
   }
 }
 
-/// Dark in both themes, like every hero.
-class _Ground extends StatelessWidget {
-  const _Ground(this.light);
-
-  final Offset light;
-
-  @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(painter: _GroundPainter(light), size: Size.infinite),
-  );
-}
-
-class _GroundPainter extends CustomPainter {
-  const _GroundPainter(this.light);
-
-  final Offset light;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final room = Offset.zero & size;
-    canvas
-      ..drawRect(
-        room,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: LockColours.page,
-            stops: LockColours.pageStops,
-          ).createShader(room),
-      )
-      ..drawRect(
-        room,
-        Paint()
-          ..shader = ui.Gradient.radial(light, 420, [
-            LockColours.sky,
-            LockColours.sky.withValues(alpha: 0),
-          ]),
-      );
-  }
-
-  @override
-  bool shouldRepaint(_GroundPainter old) => old.light != light;
-}
-
-/// A page in the dark room: the sign, a few words, and what to do. For whatever
+/// A page of its own: the sign, a few words, and what to do. For whatever
 /// stands before the app itself: the lock, the welcome, and data that cannot be
 /// opened.
 class LampPage extends StatelessWidget {
@@ -479,11 +409,10 @@ class LampPage extends StatelessWidget {
     }
 
     return Material(
-      color: LockColours.page[1],
+      color: Palette.of(context).background,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          _Ground(place.sign.center),
           Padding(
             padding: EdgeInsets.only(left: padding.left, right: padding.right),
             child: page,

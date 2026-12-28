@@ -86,9 +86,9 @@ class SectionHeader extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 2),
                       child: MoneyText(
                         note,
-                        style: styles.sectionNote
-                            .stretched(102)
-                            .copyWith(fontFeatures: styles.inText.fontFeatures),
+                        style: styles.sectionNote.copyWith(
+                          fontFeatures: styles.inText.fontFeatures,
+                        ),
                       ),
                     ),
                 ],

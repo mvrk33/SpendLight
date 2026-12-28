@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -15,7 +14,7 @@ import 'package:spendlight/ui/dates.dart';
 import 'package:spendlight/ui/goal_art.dart';
 import 'package:spendlight/ui/goal_chart.dart';
 import 'package:spendlight/ui/goal_picture.dart';
-import 'package:spendlight/ui/goal_scene.dart';
+import 'package:spendlight/ui/goal_page.dart';
 import 'package:spendlight/ui/money_format.dart';
 import 'package:spendlight/ui/money_text.dart';
 import 'package:spendlight/ui/palette.dart';
@@ -67,8 +66,7 @@ Future<void> _pump(
   );
 }
 
-Widget _scene({
-  GoalArt art = GoalArt.trip,
+Widget _page({
   int saved = 600000,
   int target = 2400000,
   bool isHidden = false,
@@ -77,7 +75,6 @@ Widget _scene({
   final format = _format(isHidden: isHidden);
   return GoalPage(
     title: 'Goa trip',
-    art: art,
     saved: saved,
     target: target,
     format: format,
@@ -101,11 +98,6 @@ Widget _scene({
     ),
   );
 }
-
-/// The painted ground below the title row.
-final _ground = find.byWidgetPredicate(
-  (w) => w is CustomPaint && '${w.painter.runtimeType}' == '_ScrollingGround',
-);
 
 Widget _chart({
   int saved = 600000,
@@ -145,40 +137,6 @@ List<double> _bars(WidgetTester tester) => [
     box.size.height,
 ];
 
-/// The pixels of the scene without its texts.
-Future<({ByteData bytes, int width})> _painting(WidgetTester tester) async {
-  final boundary = tester.renderObject<RenderRepaintBoundary>(
-    find.ancestor(of: _ground, matching: find.byType(RepaintBoundary)).first,
-  );
-  return (await tester.runAsync(() async {
-    final image = await boundary.toImage();
-    final bytes = await image.toByteData(
-      format: ui.ImageByteFormat.rawStraightRgba,
-    );
-    final width = image.width;
-    image.dispose();
-    return (bytes: bytes!, width: width);
-  }))!;
-}
-
-/// The lowest contrast that [ink] has on any pixel of [area].
-double _worst(({ByteData bytes, int width}) image, Rect area, Color ink) {
-  var brightest = 0.0;
-  for (var y = area.top.ceil(); y < area.bottom; y += 2) {
-    for (var x = area.left.ceil(); x < area.right; x += 2) {
-      final at = (y * image.width + x) * 4;
-      final light = Color.fromARGB(
-        255,
-        image.bytes.getUint8(at),
-        image.bytes.getUint8(at + 1),
-        image.bytes.getUint8(at + 2),
-      ).computeLuminance();
-      brightest = math.max(brightest, light);
-    }
-  }
-  return (ink.computeLuminance() + 0.05) / (brightest + 0.05);
-}
-
 Future<void> _expectAccessible(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -210,50 +168,27 @@ void main() {
     });
   });
 
-  group('scene', () {
-    // The guideline of Flutter compares the two most common colours, which says
-    // nothing about a text on a painting. This looks at every pixel instead.
-    for (final art in GoalArt.values) {
-      testWidgets('texts are readable on ${art.name}', (tester) async {
-        for (final (textSize, bottom) in [(1.0, 138.0), (2.0, 270.0)]) {
-          for (final saved in [0, 600000, 1200000, 1800000, 2400000]) {
-            await _pump(
-              tester,
-              _scene(art: art, saved: saved),
-              textSize: textSize,
-              isStill: true,
-            );
-            final place = tester.getRect(_ground);
-            final end = textSize > 1 ? 368.0 : 390 * 0.6615 - 50;
-            final texts = Rect.fromLTRB(22, 14, end, place.height - bottom);
-            final label = Rect.fromLTRB(
-              22,
-              14,
-              math.min(end, 22 + 160 * textSize),
-              14 + 20 * textSize,
-            );
-            final image = await _painting(tester);
-            final ink = Palette.night.ink;
-            expect(_worst(image, texts, ink), greaterThan(4.5));
-            expect(_worst(image, label, Palette.night.muted), greaterThan(4.5));
-            if (textSize == 1) {
-              final mark = tester
-                  .getRect(find.text('₹24,000').first)
-                  .translate(0, -place.top);
-              expect(_worst(image, mark, Colors.white), greaterThan(4.5));
-            }
-          }
+  group('page', () {
+    testWidgets('is accessible', (tester) async {
+      for (final palette in [Palette.night, Palette.day]) {
+        for (final textSize in [1.0, 2.0]) {
+          await _pump(tester, _page(), palette: palette, textSize: textSize);
+          await tester.pumpAndSettle();
+          await _expectAccessible(tester);
         }
-      });
-    }
+      }
+    });
 
-    testWidgets('is as high as in the design', (tester) async {
-      await _pump(
-        tester,
-        _scene(card: const SizedBox(key: Key('card'), height: 100)),
-      );
-      // 344 without the clock, which is 44 high there, and the card covers 38.
-      expect(tester.getRect(find.byKey(const Key('card'))).top, 262);
+    testWidgets('the bar says how far it is', (tester) async {
+      double part() => tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .value!;
+      await _pump(tester, _page());
+      await tester.pumpAndSettle();
+      expect(part(), 0.25);
+      await _pump(tester, _page(isHidden: true));
+      await tester.pumpAndSettle();
+      expect(part(), 0);
     });
 
     for (final direction in TextDirection.values) {
@@ -262,39 +197,17 @@ void main() {
       ) async {
         await _pump(
           tester,
-          _scene(saved: 123456750, target: 987654300),
+          _page(saved: 123456750, target: 987654300),
           textSize: 2,
           width: 320,
           direction: direction,
         );
         expect(tester.takeException(), isNull);
-        // The amount has the full width, and its mark would only repeat it.
-        expect(find.text('₹98,76,543'), findsNothing);
       });
     }
 
-    testWidgets('keeps a long amount beside the light', (tester) async {
-      await _pump(
-        tester,
-        _scene(saved: 123456750, target: 987654300),
-        width: 320,
-      );
-      final amount = tester.getRect(find.byType(FittedBox).last);
-      expect(amount.right, lessThan(320 * 0.6615 - 45));
-      expect(
-        tester.getRect(find.text('₹98,76,543')).left,
-        greaterThan(320 * 0.6615),
-      );
-    });
-
-    testWidgets('screen readers hear the amount once', (tester) async {
-      await _pump(tester, _scene());
-      expect(find.text('₹24,000'), findsOneWidget);
-      expect(find.bySemanticsLabel('₹24,000'), findsNothing);
-    });
-
     testWidgets('gives nothing away while amounts are hidden', (tester) async {
-      await _pump(tester, _scene(isHidden: true));
+      await _pump(tester, _page(isHidden: true));
       expect(find.textContaining('24,000'), findsNothing);
       expect(goalPart(12, 24, _format(isHidden: true)), 0);
       expect(goalPart(12, 24, _format()), 0.5);
@@ -302,16 +215,16 @@ void main() {
       expect(goalPart(0, 0, _format()), 0);
     });
 
-    testWidgets('the light climbs, unless motion is reduced', (tester) async {
-      await _pump(tester, _scene());
-      await _pump(tester, _scene(saved: 1200000));
+    testWidgets('the bar fills, unless motion is reduced', (tester) async {
+      await _pump(tester, _page());
+      await _pump(tester, _page(saved: 1200000));
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.hasRunningAnimations, isTrue);
       await tester.pumpAndSettle();
 
-      await _pump(tester, _scene(), isStill: true);
+      await _pump(tester, _page(), isStill: true);
       await tester.pumpAndSettle();
-      await _pump(tester, _scene(saved: 1200000), isStill: true);
+      await _pump(tester, _page(saved: 1200000), isStill: true);
       await tester.pump();
       expect(tester.hasRunningAnimations, isFalse);
     });

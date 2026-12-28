@@ -7,7 +7,6 @@ import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../ui/buttons.dart';
 import '../../ui/dates.dart';
-import '../../ui/large_text.dart';
 import '../../ui/money_text.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
@@ -55,32 +54,25 @@ class _SetupPromptState extends ConsumerState<SetupPrompt> {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
     final data = widget.data;
-    final isLarge = hasLargeText(context);
     final spent = ref.watch(moneyFormatProvider)(widget.spent);
     return Column(
-      crossAxisAlignment: isLarge
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Balanced(
           child: Text(
             texts.setUpHint(shortMonthName(context, data.copySources.first)),
-            textAlign: isLarge ? null : TextAlign.center,
             style: styles.body,
           ),
         ),
         const SizedBox(height: 14),
         FilledButton(
           onPressed: () => context.push('/new-month'),
-          child: Text(
-            texts.setUpMonth(shortMonthName(context, data.period)),
-            textAlign: TextAlign.center,
-          ),
+          child: Text(texts.setUpMonth(shortMonthName(context, data.period))),
         ),
         LinkButton(
           texts.startEmpty,
           // In line with the words above it.
-          start: isLarge ? 0 : 8,
+          start: 0,
           onPressed: _isStarting ? null : _startEmpty,
         ),
         if (widget.spent != 0)

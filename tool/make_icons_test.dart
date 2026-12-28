@@ -12,11 +12,11 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 
-const _ink = Color(0xFF12203A);
-const _pale = Color(0xFFEEF2F6);
-const _lit = Color(0xFFFFB51F);
+const _blue = Color(0xFF0A5C8F);
+const _pale = Color(0xFFFFFFFF);
+const _lit = Color(0xFFFFB20F);
 
-/// A rupee sign with one bar still lit: what is left of the month. Drawn on 108
+/// A rupee sign with one yellow bar: what is left of the month. Drawn on 108
 /// units, of which a phone shows the middle 72.
 void _drawMark(Canvas canvas) {
   Paint line(Color color) => Paint()
@@ -55,7 +55,7 @@ Future<Uint8List> _icon(int size, {double round = 0, double margin = 0}) async {
   canvas
     ..drawRRect(
       RRect.fromRectAndRadius(box, Radius.circular(box.width * round)),
-      Paint()..color = _ink,
+      Paint()..color = _blue,
     )
     ..translate(box.left, box.top)
     ..scale(box.width / 72)

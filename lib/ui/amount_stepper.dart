@@ -121,7 +121,7 @@ class _StepButton extends StatelessWidget {
     final palette = Palette.of(context);
     return IconButton(
       onPressed: onPressed,
-      icon: LineIcon(icon, size: 22, stroke: 2.2),
+      icon: LineIcon(icon, size: 22),
       tooltip: label,
       style: IconButton.styleFrom(
         fixedSize: const Size.square(50),

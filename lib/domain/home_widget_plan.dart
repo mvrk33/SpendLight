@@ -30,7 +30,7 @@ final class HomeWidgetDay {
   /// Including [day] itself.
   final int daysLeft;
 
-  /// How much of the light bar still glows: what is left, out of [whole] parts
+  /// How much of the bar is yellow: what is left, out of [whole] parts
   /// of all the money of the month.
   final int lit;
 

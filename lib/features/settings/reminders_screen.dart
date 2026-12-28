@@ -79,7 +79,6 @@ class RemindersScreen extends ConsumerWidget {
         children: [
           const SizedBox(height: 8),
           GroupedList(
-            isLit: true,
             children: [
               SwitchRow(
                 icon: AppIcon.bell,

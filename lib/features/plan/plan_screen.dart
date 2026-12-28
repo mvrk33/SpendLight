@@ -259,7 +259,6 @@ class _Amount extends StatelessWidget {
                 LineIcon(
                   AppIcon.check,
                   size: 20,
-                  stroke: 2.4,
                   color: Palette.of(context).savingInk,
                 ),
                 const SizedBox(width: 8),

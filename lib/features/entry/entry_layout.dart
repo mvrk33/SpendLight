@@ -9,14 +9,13 @@ import '../../ui/keypad.dart';
 import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
-import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
 import 'amount_head.dart';
 import 'fading_end.dart';
 
 /// Puts the parts of the page for an expense where there is room for them.
 ///
-/// Usually the amount stands on the ink, and everything to tap in a sheet below
+/// Usually the amount stands on the blue, and everything to tap in a sheet below
 /// it, with the keypad always in reach. Where that is too high, the amount
 /// scrolls along. On its side a phone has the keypad on the left and the rest on
 /// the right.
@@ -99,10 +98,7 @@ class EntryLayout extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // On its own, because it never changes while an amount is typed.
-          RepaintBoundary(
-            child: CustomPaint(painter: PagePainter(palette.hero)),
-          ),
+          ColoredBox(color: palette.hero.background),
           Material(
             type: MaterialType.transparency,
             child: SafeArea(
@@ -189,7 +185,7 @@ class EntryLayout extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 color: Palette.of(context).surface,
-                // Over the seam, where half a pixel of the ink would shine
+                // Over the seam, where half a pixel of the blue would shine
                 // through.
                 boxShadow: [
                   BoxShadow(

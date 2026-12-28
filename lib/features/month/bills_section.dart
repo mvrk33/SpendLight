@@ -19,7 +19,6 @@ import '../../ui/category_look.dart';
 import '../../ui/coming_up.dart';
 import '../../ui/dates.dart';
 import '../../ui/icons.dart';
-import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_tint.dart';
@@ -53,7 +52,7 @@ class BillsSection extends ConsumerStatefulWidget {
 class _BillsSectionState extends ConsumerState<BillsSection> {
   static const _salary = 'salary';
 
-  /// Full rows, with large text, would push everything else far down.
+  /// More would push everything else far down.
   static const _mostRows = 3;
 
   /// Ticked, and not yet gone from the list.
@@ -217,6 +216,7 @@ class _BillsSectionState extends ConsumerState<BillsSection> {
   Widget _note(Texts texts) {
     final data = widget.data;
     return GroupedList(
+      isBare: true,
       children: [
         data.fixed.isEmpty
             ? ListRow(
@@ -244,7 +244,6 @@ class _BillsSectionState extends ConsumerState<BillsSection> {
     final data = widget.data;
     final open = _tiles;
     final hasSalary = BillsSection.hasSalaryTile(data, widget.summary, today);
-    final most = hasLargeText(context) ? _mostRows : open.length;
     final toStart = widget.hasBills && data.fixed.isEmpty;
 
     // Beside a long amount the link would move to a line of its own.
@@ -282,14 +281,14 @@ class _BillsSectionState extends ConsumerState<BillsSection> {
             empty: widget.hasBills && !toStart ? _note(texts) : null,
             children: [
               if (hasSalary) _salaryTile(texts, format),
-              for (final (:item, :more) in open.take(most))
+              for (final (:item, :more) in open.take(_mostRows))
                 _billTile(texts, format, item, more: more),
             ],
           ),
-          if (open.length > most)
+          if (open.length > _mostRows)
             Center(
               child: LinkButton(
-                texts.fixedMore(open.length - most),
+                texts.fixedMore(open.length - _mostRows),
                 hasArrow: true,
                 onPressed: () => context.push('/bills'),
               ),

@@ -14,14 +14,7 @@ void expectReadable(Palette p, {required bool strong, String? reason}) {
   final text = strong ? 7.0 : 4.5;
   final marks = strong ? 4.5 : 3.0;
   Color on(Color above, Color below) => Color.alphaBlend(above, below);
-  for (final paper in [
-    ...p.page,
-    p.background,
-    p.surface,
-    p.card,
-    p.cardEnd,
-    p.litCard,
-  ]) {
+  for (final paper in [p.background, p.surface, p.card]) {
     expect(contrast(p.ink, paper), greaterThanOrEqualTo(7), reason: reason);
     for (final color in [
       p.muted,
@@ -47,9 +40,8 @@ void expectReadable(Palette p, {required bool strong, String? reason}) {
       );
     }
   }
-  // The brightest corner of a hero, the bar, fields and keys.
+  // The bar, fields and keys.
   for (final paper in [
-    on(p.sky, p.page.first),
     p.bar,
     on(p.field, p.card),
     on(p.field, p.surface),
@@ -121,15 +113,10 @@ void main() {
     for (final base in PaletteBase.values) {
       final p = base.palette;
       for (final color in [
-        ...p.page,
         p.background,
         p.surface,
         p.card,
-        p.cardEnd,
-        p.litCard,
-        p.litCardEnd,
         p.bar,
-        p.barEnd,
         p.tonal,
         p.field,
         p.keyFill,
@@ -142,20 +129,29 @@ void main() {
     }
   });
 
-  test('a hero is dark in both themes and wears the same choices', () {
-    expect(Palette.day.hero, same(Palette.night));
-    expect(Palette.night.hero, same(Palette.night));
+  test('a header is the same in both themes and wears the same choices', () {
+    expect(Palette.day.hero, same(Palette.header));
+    expect(Palette.night.hero, same(Palette.header));
     expect(Palette.black.hero, same(Palette.black));
     const look = Look(accent: Tint(205, 85), tint: Tint(150, 40));
     final hero = paletteFor(look, PaletteBase.day).hero;
-    final night = paletteFor(look, PaletteBase.night);
-    expect(hero.isDark, isTrue);
-    expect(hero.page, night.page);
-    expect(hero.link, night.link);
+    expect(hero.background, isNot(Palette.header.background));
+    expect(
+      hero.background,
+      paletteFor(look, PaletteBase.night).hero.background,
+    );
+    // Without an own background it follows the accent.
+    expect(
+      paletteFor(
+        const Look(accent: Tint(205, 85)),
+        PaletteBase.day,
+      ).hero.background,
+      isNot(Palette.header.background),
+    );
   });
 
   test('an own accent is for what can be pressed, and nothing else', () {
-    for (final base in PaletteBase.values) {
+    for (final base in PaletteBase.pages) {
       final original = base.palette;
       final p = paletteFor(const Look(accent: Tint(205, 85)), base);
       for (final color in [p.link, p.check, p.chosen]) {
@@ -174,8 +170,8 @@ void main() {
         ],
       );
       expect(
-        [p.page, p.card, p.ink],
-        [original.page, original.card, original.ink],
+        [p.background, p.card, p.ink],
+        [original.background, original.card, original.ink],
       );
     }
   });
@@ -206,8 +202,20 @@ void main() {
     }
   });
 
+  test('stronger text gets a darker header', () {
+    final usual = Palette.header;
+    final strong = paletteFor(
+      const Look(strongText: true),
+      PaletteBase.day,
+    ).hero;
+    expect(
+      contrast(strong.muted, strong.background),
+      greaterThan(contrast(usual.muted, usual.background) * 1.3),
+    );
+  });
+
   test('stronger text really is stronger, in light and in dark', () {
-    for (final base in PaletteBase.values) {
+    for (final base in PaletteBase.pages) {
       final p = paletteFor(const Look(strongText: true), base);
       expect(p.muted, isNot(base.palette.muted));
       expect(
@@ -222,7 +230,6 @@ void main() {
   test('true black stays black and only sheets take a colour', () {
     final p = paletteFor(const Look(tint: Tint(150, 100)), PaletteBase.black);
     expect(p.background, blackColour);
-    expect(p.page.toSet(), {blackColour});
     expect(p.surface, isNot(Palette.black.surface));
     expect(
       paletteFor(const Look(tint: Tint(150, 100)), PaletteBase.day).surface,
@@ -273,7 +280,7 @@ void main() {
 
   test('more strength is always more colour', () {
     for (var hue = 0; hue < 360; hue += 30) {
-      for (final base in PaletteBase.values) {
+      for (final base in PaletteBase.pages) {
         var last = -1.0;
         for (final strength in [0, 20, 40, 60, 80, 100]) {
           final chroma = toOklch(accentFor(Tint(hue, strength), base)).c;

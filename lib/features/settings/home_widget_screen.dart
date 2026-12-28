@@ -155,7 +155,7 @@ class _Picture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const palette = Palette.night;
+    const palette = Palette.header;
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
     final quiet = styles.rowDetail.copyWith(color: palette.muted);
@@ -163,13 +163,9 @@ class _Picture extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 14, 12, 14),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [palette.page.first, palette.page[3]],
-        ),
-        borderRadius: BorderRadius.circular(Radii.tile),
-        border: Border.all(color: palette.line),
+        color: palette.background,
+        borderRadius: BorderRadius.circular(Radii.sheet),
+        border: Border.all(color: palette.edge),
       ),
       child: Row(
         spacing: 12,
@@ -193,7 +189,7 @@ class _Picture extends StatelessWidget {
                       note.amount,
                       style: styles.section.copyWith(
                         fontSize: 26,
-                        color: note.isOver ? palette.over : LampColours.number,
+                        color: note.isOver ? palette.over : palette.ink,
                       ),
                     ),
                   ),
@@ -215,7 +211,7 @@ class _Picture extends StatelessWidget {
               height: 44,
               decoration: BoxDecoration(
                 color: palette.accent,
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(Radii.key),
               ),
               child: Center(
                 child: LineIcon(
@@ -232,9 +228,13 @@ class _Picture extends StatelessWidget {
   }
 }
 
-/// What is left glows at the end of the bar, as in the app.
+/// What is left, at the end of the bar.
 class _LightBar extends StatelessWidget {
   const _LightBar(this.lit);
+
+  static const _shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(3)),
+  );
 
   final int lit;
 
@@ -243,18 +243,12 @@ class _LightBar extends StatelessWidget {
     child: Container(
       height: 6,
       alignment: AlignmentDirectional.centerEnd,
-      decoration: ShapeDecoration(
-        color: Palette.night.track,
-        shape: const StadiumBorder(),
-      ),
+      decoration: ShapeDecoration(color: Palette.header.track, shape: _shape),
       child: FractionallySizedBox(
         widthFactor: lit / HomeWidgetDay.whole,
         heightFactor: 1,
         child: const DecoratedBox(
-          decoration: ShapeDecoration(
-            gradient: LinearGradient(colors: LampColours.goldBeam),
-            shape: StadiumBorder(),
-          ),
+          decoration: ShapeDecoration(color: LampColours.left, shape: _shape),
         ),
       ),
     ),

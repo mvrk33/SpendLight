@@ -44,7 +44,7 @@ void showStart(BuildContext context, ScrollController scroll) {
   }
 }
 
-/// The start of a page, in its ink room: a picture, what it is about, and what
+/// The start of a page, in its header: a picture, what it is about, and what
 /// can be done.
 class PageStart extends StatelessWidget {
   const PageStart({

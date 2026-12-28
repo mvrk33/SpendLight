@@ -4258,6 +4258,12 @@ class TextsKn extends Texts {
   }
 
   @override
+  String get shortcutSplit => 'ಹಂಚಿಕೆ';
+
+  @override
+  String get shortcutEvents => 'ಕಾರ್ಯಕ್ರಮಗಳು';
+
+  @override
   String get tabBills => 'ಬಿಲ್‌ಗಳು';
 
   @override
@@ -4535,13 +4541,10 @@ class TextsKn extends Texts {
   String get coloursChanged => 'ಬಣ್ಣಗಳು ಬದಲಾಗಿವೆ';
 
   @override
-  String get colourInk => 'ಇಂಕ್';
+  String get colourInk => 'ನೀಲಿ';
 
   @override
   String get colourTeal => 'ಟೀಲ್';
-
-  @override
-  String get colourSky => 'ಆಕಾಶ ನೀಲಿ';
 
   @override
   String get colourViolet => 'ನೇರಳೆ';

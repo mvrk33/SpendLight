@@ -225,8 +225,7 @@ class _Surface extends StatelessWidget {
     final isLarge = hasLargeText(context);
     return DecoratedBox(
       decoration: ShapeDecoration(
-        gradient: hero.dialogGradient,
-        shadows: hero.cardShadow,
+        color: hero.background,
         shape: hero.cardShape(radius: Radii.sheet),
       ),
       child: ClipRRect(

@@ -6,15 +6,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import 'icons.dart';
-import 'nav_bar.dart';
 import 'palette.dart';
 import 'surfaces.dart';
 import 'text_styles.dart';
 import 'theme.dart';
 
-/// A page that starts with an ink room, in both themes, and has its cards below.
+/// A page that starts with a blue header, in both themes, and has its cards
+/// below.
 ///
-/// The title row stays at the top while the rest scrolls, and stays ink, so the
+/// The title row stays at the top while the rest scrolls, and stays blue, so the
 /// clock of the phone is always readable above it. Pages that can be left have a
 /// back button and a smaller title.
 class HeroPage extends StatefulWidget {
@@ -28,7 +28,6 @@ class HeroPage extends StatefulWidget {
     this.leading,
     this.hero,
     this.space = 12,
-    this.scene,
     this.folded,
     this.overlapping,
     this.overlap = 40,
@@ -65,18 +64,14 @@ class HeroPage extends StatefulWidget {
   /// itself.
   final Widget? hero;
 
-  /// Between the end of [hero] and the end of the ink.
+  /// Between the end of [hero] and the end of the blue.
   final double space;
-
-  /// A picture over the whole ink, from the top of the phone, such as the
-  /// sunset of a trip.
-  final HeroScene? scene;
 
   /// The short form of [hero]. It slides out below the title row once most of
   /// the hero has left the screen.
   final Widget? folded;
 
-  /// A card of the page that lies over the end of the ink by [overlap]. It has
+  /// A card of the page that lies over the end of the blue by [overlap]. It has
   /// the colours of the page. Once it is null it folds away, and what is below
   /// moves up.
   final Widget? overlapping;
@@ -107,31 +102,14 @@ class HeroPage extends StatefulWidget {
   State<HeroPage> createState() => _HeroPageState();
 }
 
-/// Paints the ink of a [HeroPage]. The page rounds its corners.
-abstract class HeroScene {
-  const HeroScene();
-
-  /// Tells when to paint again.
-  Listenable? get repaint;
-
-  /// [size] is the whole ink from the top of the phone. The hero begins at
-  /// [top], below the row with the title.
-  void paint(Canvas canvas, Size size, double top);
-}
-
 class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
-  final _page = GlobalKey();
   final _header = GlobalKey();
   final _content = GlobalKey();
   final _folded = GlobalKey();
-  final _footer = GlobalKey();
 
   final _offset = ValueNotifier<double>(0);
   final _pulled = ValueNotifier<double>(0);
   final _fold = ValueNotifier<double>(0);
-
-  /// On a low screen the hero reaches down behind the buttons.
-  final _isFooterOnHero = ValueNotifier(false);
 
   /// How far [HeroPage.folded] is out. Not tied to the finger, or it would stay
   /// half hidden wherever the page comes to rest.
@@ -168,7 +146,6 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
     _offset.dispose();
     _pulled.dispose();
     _fold.dispose();
-    _isFooterOnHero.dispose();
     super.dispose();
   }
 
@@ -183,8 +160,6 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
     _pulled.value = math.max(-metrics.pixels, 0.0);
     final way = _heightOf(_content) + _below - _foldedHeight;
     _fold.value = way <= 0 ? 0 : (metrics.pixels / way).clamp(0.0, 1.0);
-    _isFooterOnHero.value =
-        _pageBelowHero(metrics.viewportDimension) < _heightOf(_footer) / 2;
     final isOut = _fold.value > 0.7;
     if (isOut != _slide.isForwardOrCompleted) {
       isOut ? _slide.forward() : _slide.reverse();
@@ -192,15 +167,7 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
     return false;
   }
 
-  /// How much of the page shows on a screen of this height.
-  double _pageBelowHero(double height) =>
-      height -
-      _heightOf(_header) -
-      _heightOf(_content) -
-      _below +
-      _offset.value;
-
-  /// How far the ink reaches below the hero, under the card.
+  /// How far the blue reaches below the hero, under the card.
   double get _below => widget.overlap * _cardSize.value;
 
   /// A page can lose its short form while it is scrolled down, and what has just
@@ -212,7 +179,7 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
     final palette = Palette.of(context);
     final hasBack =
         widget.leading != null || (ModalRoute.canPopOf(context) ?? false);
-    final ground = _Ground(palette: palette, scene: widget.scene);
+    final ground = palette.hero.background;
     final footer = widget.footer;
     final isTyping = MediaQuery.viewInsetsOf(context).bottom > 0;
     final isLifted = widget.liftsFooter && isTyping;
@@ -222,89 +189,47 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          RepaintBoundary(
-            key: _page,
-            child: CustomPaint(painter: PagePainter(palette)),
-          ),
           Scaffold(
-            backgroundColor: Colors.transparent,
+            backgroundColor: palette.background,
             extendBody: true,
             bottomNavigationBar: footer == null || isLifted
                 ? null
-                : ValueListenableBuilder(
-                    valueListenable: _isFooterOnHero,
-                    builder: (context, isOnHero, child) =>
-                        isOnHero ? HeroColours(child: child!) : child!,
-                    child: _Footer(key: _footer, child: footer),
-                  ),
+                : _Footer(child: footer),
             body: LayoutBuilder(
               builder: (context, box) {
                 final side = _sideOf(context, box.maxWidth);
                 final below = MediaQuery.paddingOf(context).bottom;
-                // Without a way back it is a page of the bar, and nothing of it
-                // shows behind the tabs.
-                final behindBar = NavBar.heightOf(context);
-                final isAboveBar = !hasBack && below > behindBar - 1;
-                final (fade, solidAt) = isAboveBar
-                    ? (behindBar, NavBar.fade / behindBar)
-                    : (60.0, 0.8);
-                // The keyboard ends the page, and a fade would lie on the field.
-                final fades =
-                    footer == null && !isTyping && (hasBack || isAboveBar);
-                final page = Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    _Fold(
-                      fold: _fold,
-                      child: NotificationListener<Notification>(
-                        onNotification: _follow,
-                        child: CustomScrollView(
-                          controller: widget.controller,
-                          slivers: [
-                            PinnedHeaderSliver(
-                              child: HeroColours(
-                                child: _pinned(ground, side, hasBack),
-                              ),
-                            ),
-                            SliverToBoxAdapter(child: _hero(ground, side)),
-                            SliverPadding(
-                              padding: EdgeInsets.fromLTRB(
-                                side,
-                                0,
-                                side,
-                                below + (fades && hasBack ? 52 : 24),
-                              ),
-                              // What is in it need not keep clear of the bar
-                              // a second time.
-                              sliver: MediaQuery.removePadding(
-                                context: context,
-                                removeBottom: true,
-                                child: SliverMainAxisGroup(
-                                  slivers: widget.slivers,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (fades)
-                      Align(
-                        alignment: Alignment.bottomCenter,
-                        child: IgnorePointer(
-                          child: CustomPaint(
-                            size: Size(box.maxWidth, fade),
-                            painter: _LowFade(
-                              palette: palette,
-                              solidAt: solidAt,
-                              pageBelowHero: () =>
-                                  _pageBelowHero(box.maxHeight),
-                              repaint: Listenable.merge([_offset, _cardSize]),
-                            ),
+                final page = _Fold(
+                  fold: _fold,
+                  child: NotificationListener<Notification>(
+                    onNotification: _follow,
+                    child: CustomScrollView(
+                      controller: widget.controller,
+                      slivers: [
+                        PinnedHeaderSliver(
+                          child: HeroColours(
+                            child: _pinned(ground, side, hasBack),
                           ),
                         ),
-                      ),
-                  ],
+                        SliverToBoxAdapter(child: _hero(ground, side)),
+                        SliverPadding(
+                          padding: EdgeInsets.fromLTRB(
+                            side,
+                            0,
+                            side,
+                            below + 24,
+                          ),
+                          // What is in it need not keep clear of the bar
+                          // a second time.
+                          sliver: MediaQuery.removePadding(
+                            context: context,
+                            removeBottom: true,
+                            child: SliverMainAxisGroup(slivers: widget.slivers),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 );
                 // Always in a column, so that the field stays the same one and
                 // keeps the keyboard it has opened.
@@ -323,7 +248,7 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _pinned(_Ground ground, double side, bool hasBack) => Stack(
+  Widget _pinned(Color ground, double side, bool hasBack) => Stack(
     key: _header,
     clipBehavior: Clip.none,
     children: [
@@ -331,7 +256,6 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
         child: CustomPaint(
           painter: _HeaderGround(
             ground: ground,
-            page: _page,
             content: _content,
             folded: () => _foldedHeight,
             below: () => _below,
@@ -363,14 +287,18 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
               child: IgnorePointer(
                 child: ValueListenableBuilder(
                   valueListenable: _slide,
-                  // Not even its light is there before it comes out.
+                  // Not there at all before it comes out.
                   builder: (context, slide, child) => ClipRect(
                     clipper: _FoldedClip(slide),
                     child: Opacity(
                       opacity: slide > 0 ? 1 : 0,
-                      child: FractionalTranslation(
-                        translation: Offset(0, slide - 1),
-                        child: child,
+                      // Laid out all the same, because its height is needed.
+                      child: Offstage(
+                        offstage: slide == 0,
+                        child: FractionalTranslation(
+                          translation: Offset(0, slide - 1),
+                          child: child,
+                        ),
                       ),
                     ),
                   ),
@@ -383,7 +311,7 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
     ],
   );
 
-  Widget _hero(_Ground ground, double side) => AnimatedBuilder(
+  Widget _hero(Color ground, double side) => AnimatedBuilder(
     animation: _cardSize,
     builder: (context, _) {
       final size = _cardSize.value;
@@ -399,7 +327,6 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
                   child: CustomPaint(
                     painter: _ScrollingGround(
                       ground: ground,
-                      header: _header,
                       below: _below,
                       pulled: _pulled,
                     ),
@@ -485,90 +412,42 @@ class _Fold extends InheritedWidget {
   bool updateShouldNotify(_Fold old) => old.fold != fold;
 }
 
-/// What a hero stands on. The part that scrolls and the title row that stays
-/// both draw it, so that no seam shows between them.
-class _Ground {
-  const _Ground({required this.palette, required this.scene});
-
-  final Palette palette;
-  final HeroScene? scene;
-
-  /// [top] is where the hero begins, below the title row. [veil] darkens a
-  /// picture, so that the title is readable on every part of it.
-  void paint(Canvas canvas, Size size, {required double top, double veil = 0}) {
-    HeroPainter(palette).paint(canvas, size);
-    final scene = this.scene;
-    if (scene == null) return;
-    canvas.save();
-    if (!palette.isDark) {
-      const corner = Radius.circular(Radii.hero);
-      canvas.clipRRect(
-        RRect.fromRectAndCorners(
-          Offset.zero & size,
-          bottomLeft: corner,
-          bottomRight: corner,
-        ),
-      );
-    }
-    scene.paint(canvas, size, top);
-    if (veil > 0) {
-      canvas.drawRect(
-        Offset.zero & size,
-        Paint()..color = palette.hero.background.withValues(alpha: veil),
-      );
-    }
-    canvas.restore();
-  }
-}
-
-/// The ground behind the hero. It starts a title row higher than the hero, and
-/// higher still while the page is pulled down.
+/// The ground behind the hero. It reaches up while the page is pulled down.
 class _ScrollingGround extends CustomPainter {
   _ScrollingGround({
     required this.ground,
-    required this.header,
     required this.below,
     required this.pulled,
-  }) : super(repaint: Listenable.merge([pulled, ground.scene?.repaint]));
+  }) : super(repaint: pulled);
 
-  final _Ground ground;
-  final GlobalKey header;
+  final Color ground;
   final double below;
   final ValueListenable<double> pulled;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final above = _heightOf(header) + pulled.value;
-    canvas
-      ..save()
-      ..translate(0, -above);
-    ground.paint(
-      canvas,
-      Size(size.width, above + size.height + below),
-      top: above,
-    );
-    canvas.restore();
-  }
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    // One more, so that no line shows where the title row ends.
+    Rect.fromLTRB(0, -pulled.value - 1, size.width, size.height + below),
+    Paint()..color = ground,
+  );
 
   @override
   bool shouldRepaint(_ScrollingGround old) => true;
 }
 
-/// The same ground again behind the title row, once something scrolls below it.
-/// When the hero has gone, its round lower edge stays here.
+/// The same ground again behind the title row, and behind the short form of the
+/// hero once that has come out.
 class _HeaderGround extends CustomPainter {
   _HeaderGround({
     required this.ground,
-    required this.page,
     required this.content,
     required this.folded,
     required this.below,
     required this.offset,
     required this.slide,
-  }) : super(repaint: Listenable.merge([offset, slide, ground.scene?.repaint]));
+  }) : super(repaint: Listenable.merge([offset, slide]));
 
-  final _Ground ground;
-  final GlobalKey page;
+  final Color ground;
   final GlobalKey content;
   final ValueGetter<double> folded;
   final ValueGetter<double> below;
@@ -577,40 +456,13 @@ class _HeaderGround extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (offset.value <= 0) return;
-    final palette = ground.palette;
-    final whole = size.height + _heightOf(content) + below();
     final folded = this.folded();
-    final left = size.height + folded;
-    final hasGone = whole - offset.value <= left;
-    final shown = size.height + folded * (hasGone ? 1 : slide.value);
-
-    canvas.save();
-    // Past the end only the shadow of the light theme follows.
-    if (palette.isDark || !hasGone) {
-      canvas.clipRect(Rect.fromLTWH(0, 0, size.width, shown));
-    }
-    if (palette.isDark) {
-      PagePainter(palette).paint(canvas, Size(size.width, _heightOf(page)));
-    }
-    canvas.translate(0, -math.min(offset.value, math.max(whole - left, 0.0)));
-    ground.paint(
-      canvas,
-      Size(size.width, math.max(whole, left)),
-      top: size.height,
-      veil: 0.55 * math.min(offset.value / 40, 1),
+    final left = _heightOf(content) + below() - offset.value;
+    final shown = folded * (left <= folded ? 1 : slide.value);
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width, size.height + shown),
+      Paint()..color = ground,
     );
-    canvas.restore();
-
-    // In the dark the ink has no edge of its own.
-    if (palette.isDark) {
-      final line = palette.hero.line;
-      final seen = math.min(offset.value / 24, 1.0);
-      canvas.drawRect(
-        Rect.fromLTWH(0, shown - 1, size.width, 1),
-        Paint()..color = line.withValues(alpha: line.a * seen),
-      );
-    }
   }
 
   @override
@@ -745,9 +597,9 @@ class _BackButton extends StatelessWidget {
   );
 }
 
-/// What scrolls fades out behind the buttons at the bottom.
+/// The buttons that stay at the bottom, on a bar of their own.
 class _Footer extends StatelessWidget {
-  const _Footer({required this.child, this.room = 22, super.key});
+  const _Footer({required this.child, this.room = 22});
 
   final Widget child;
 
@@ -756,81 +608,21 @@ class _Footer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: Palette.of(context).bottomFade(solidAt: 0.3),
-    ),
+    decoration: Palette.of(context).barBox,
     child: SafeArea(
       left: false,
       right: false,
       top: false,
-      minimum: EdgeInsets.only(bottom: room),
+      minimum: EdgeInsets.only(bottom: math.min(room, 12)),
       child: LayoutBuilder(
         builder: (context, box) {
           final side = _sideOf(context, box.maxWidth) + 20;
           return Padding(
-            padding: EdgeInsets.fromLTRB(side, 24, side, 0),
+            padding: EdgeInsets.fromLTRB(side, 12, side, 0),
             child: child,
           );
         },
       ),
     ),
   );
-}
-
-/// Lets the page end softly. On a low screen the hero can reach down here. Its
-/// part then fades into the dark, because a light page would lie on it like fog.
-class _LowFade extends CustomPainter {
-  _LowFade({
-    required this.palette,
-    required this.solidAt,
-    required this.pageBelowHero,
-    required Listenable repaint,
-  }) : super(repaint: repaint);
-
-  final Palette palette;
-
-  /// Where nothing of the page can be seen any more, from 0 at the top.
-  final double solidAt;
-
-  /// How much of the page shows between the hero and the end of the screen.
-  final ValueGetter<double> pageBelowHero;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final whole = Offset.zero & size;
-    void fade(Palette palette) => canvas.drawRect(
-      whole,
-      Paint()
-        ..shader = palette.bottomFade(solidAt: solidAt).createShader(whole),
-    );
-
-    final end = size.height - pageBelowHero();
-    if (end <= 0 || palette.isDark) return fade(palette);
-    const corner = Radius.circular(Radii.hero);
-    final hero = RRect.fromLTRBAndCorners(
-      0,
-      -2 * Radii.hero,
-      size.width,
-      end,
-      bottomLeft: corner,
-      bottomRight: corner,
-    );
-    canvas
-      ..clipRect(whole)
-      ..save()
-      ..clipPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(hero.outerRect.expandToInclude(whole))
-          ..addRRect(hero),
-      );
-    fade(palette);
-    canvas
-      ..restore()
-      ..clipRRect(hero);
-    fade(palette.hero);
-  }
-
-  @override
-  bool shouldRepaint(_LowFade old) => true;
 }

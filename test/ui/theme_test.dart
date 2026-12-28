@@ -37,9 +37,7 @@ void main() {
     expect(style.stretched(110).fontVariations!.single.value, 110);
   });
 
-  testWidgets('a hero wears the dark colours in the light theme', (
-    tester,
-  ) async {
+  testWidgets('a hero wears the colours of the header', (tester) async {
     late BuildContext inside;
     await tester.pumpWidget(
       MaterialApp(
@@ -54,8 +52,8 @@ void main() {
         ),
       ),
     );
-    expect(Palette.of(inside), Palette.night);
-    expect(TextStyles.of(inside).ink, Palette.night.ink);
-    expect(DefaultTextStyle.of(inside).style.color, Palette.night.ink);
+    expect(Palette.of(inside), Palette.header);
+    expect(TextStyles.of(inside).ink, Palette.header.ink);
+    expect(DefaultTextStyle.of(inside).style.color, Palette.header.ink);
   });
 }

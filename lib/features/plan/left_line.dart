@@ -2,10 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../ui/lamp_colours.dart';
 import '../../ui/money_text.dart';
-import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 
-/// What stays to spend after setting money aside, behind a small golden light.
+/// What stays to spend after setting money aside, behind a small yellow dot.
 class LeftLine extends StatelessWidget {
   const LeftLine(
     this.text, {
@@ -35,12 +34,9 @@ class LeftLine extends StatelessWidget {
           height: MediaQuery.textScalerOf(context).scale(19),
           child: Center(
             child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: LampColours.dot,
+              decoration: const BoxDecoration(
+                color: LampColours.left,
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(color: LampColours.dotGlow, blurRadius: blurOf(10)),
-                ],
               ),
               child: const SizedBox.square(dimension: 10),
             ),

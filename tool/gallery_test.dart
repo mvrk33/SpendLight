@@ -30,12 +30,11 @@ import 'package:spendlight/ui/goal_art.dart';
 import 'package:spendlight/ui/fact_row.dart';
 import 'package:spendlight/ui/goal_chart.dart';
 import 'package:spendlight/ui/goal_picture.dart';
-import 'package:spendlight/ui/goal_scene.dart';
+import 'package:spendlight/ui/goal_page.dart';
 import 'package:spendlight/ui/hero_page.dart';
 import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/keypad.dart';
 import 'package:spendlight/ui/lamp.dart';
-import 'package:spendlight/ui/lamp_colours.dart';
 import 'package:spendlight/ui/ledger.dart';
 import 'package:spendlight/ui/limit_bar.dart';
 import 'package:spendlight/ui/list_row.dart';
@@ -232,8 +231,8 @@ Widget _add() => Builder(
     color: Palette.of(context).background,
     child: Material(
       type: MaterialType.transparency,
-      child: CustomPaint(
-        painter: PagePainter(Palette.of(context).hero),
+      child: ColoredBox(
+        color: Palette.of(context).hero.background,
         child: Column(
           children: [
             HeroColours(
@@ -259,12 +258,9 @@ Widget _add() => Builder(
                               ),
                             ),
                             const SizedBox(width: 7),
-                            const DecoratedBox(
-                              decoration: ShapeDecoration(
-                                color: LampColours.cursor,
-                                shape: StadiumBorder(),
-                              ),
-                              child: SizedBox(width: 3, height: 54),
+                            ColoredBox(
+                              color: Palette.of(context).ink,
+                              child: const SizedBox(width: 2.5, height: 54),
                             ),
                           ],
                         ),
@@ -277,7 +273,6 @@ Widget _add() => Builder(
                           format: _money,
                           typed: 18000,
                           hasLegend: false,
-                          hasHalo: true,
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -551,7 +546,6 @@ Widget _plan() => _tab(
                                 child: LineIcon(
                                   AppIcon.grip,
                                   size: 20,
-                                  stroke: 2.6,
                                   color: Palette.of(context).quiet,
                                 ),
                               ),
@@ -653,7 +647,7 @@ Widget _newMonth() => HeroPage(
   title: 'Set up May',
   hero: Column(
     children: [
-      Lamp.half(
+      Lamp.plan(
         summary: sampleMonth(spent: 0),
         format: _money,
         label: 'Left to spend in May',
@@ -697,7 +691,6 @@ Widget _newMonth() => HeroPage(
             onLink: _nothing,
           ),
           child: GroupedList(
-            isLit: true,
             lineStart: 106,
             children: [
               for (final (icon, name, day, amount, isOn) in const [
@@ -729,7 +722,6 @@ Widget _newMonth() => HeroPage(
 
 Widget _goal() => GoalPage(
   title: 'Goa trip',
-  art: GoalArt.trip,
   saved: 600000,
   target: 2400000,
   format: _money,
@@ -955,7 +947,7 @@ Widget _settings() => HeroPage(
 Widget _pin() => Builder(
   builder: (context) => HeroColours(
     child: Material(
-      color: LockColours.page[1],
+      color: Palette.of(context).background,
       child: Center(
         child: PinPad(onEntered: (_) async {}, onBiometrics: _nothing),
       ),

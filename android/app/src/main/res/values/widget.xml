@@ -8,18 +8,16 @@
     <string name="widget_description">What is left to spend, and a plus to add an expense</string>
     <string name="add_expense">Add expense</string>
 
-    <!-- The hero of the app, which is dark by day and by night. The same as in
-         Palette.night and LampColours. -->
-    <color name="widget_top">#17234B</color>
-    <color name="widget_bottom">#0C132A</color>
-    <color name="widget_edge">#2BA9BCF0</color>
-    <color name="widget_ink">#F4F6FB</color>
-    <color name="widget_amount">#FFFDF9</color>
-    <color name="widget_muted">#B9C4DB</color>
-    <color name="widget_over">#FF8FB8</color>
-    <color name="widget_track">#1CFFFFFF</color>
-    <color name="widget_plus">#F7F9FF</color>
-    <color name="widget_on_plus">#0E1830</color>
+    <!-- The header of the app, which is blue by day and by night. The same as in
+         Palette.header. -->
+    <color name="widget_ground">#0A5C8F</color>
+    <color name="widget_ink">#FFFFFF</color>
+    <color name="widget_amount">#FFFFFF</color>
+    <color name="widget_muted">#D6E7F2</color>
+    <color name="widget_over">#FFD2CB</color>
+    <color name="widget_track">#38FFFFFF</color>
+    <color name="widget_plus">#FFFFFF</color>
+    <color name="widget_on_plus">#0A4C78</color>
 
-    <dimen name="widget_corner">22dp</dimen>
+    <dimen name="widget_corner">16dp</dimen>
 </resources>

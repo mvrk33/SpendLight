@@ -6,9 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/lock_rules.dart';
 import '../l10n/app_localizations.dart';
 import 'keypad.dart';
-import 'lamp_colours.dart';
 import 'palette.dart';
-import 'surfaces.dart';
 import 'text_styles.dart';
 
 /// Enters a PIN. [onEntered] runs once every digit is there, and the digits are
@@ -172,8 +170,8 @@ class _PinDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = Palette.of(context);
-    final full = palette.isDark ? LockColours.filledDot : palette.ink;
-    final empty = palette.isDark ? LockColours.emptyDot : palette.quiet;
+    final full = palette.ink;
+    final empty = palette.quiet;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 120),
       width: 17,
@@ -182,14 +180,6 @@ class _PinDot extends StatelessWidget {
         shape: BoxShape.circle,
         color: isFilled ? full : full.withValues(alpha: 0),
         border: Border.all(color: isFilled ? full : empty, width: 2),
-        boxShadow: [
-          if (isFilled && palette.isDark)
-            BoxShadow(
-              color: LockColours.dotGlow,
-              blurRadius: blurOf(16),
-              spreadRadius: 3,
-            ),
-        ],
       ),
     );
   }

@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/goal_plan.dart';
 import 'goal_art.dart';
+import 'icons.dart';
 import 'money_format.dart';
+import 'money_tint.dart';
 import 'palette.dart';
 
 /// The part of a goal that is there, from 0 to 1. Nothing while amounts are
@@ -12,36 +14,18 @@ import 'palette.dart';
 double goalPart(int saved, int target, MoneyFormat format) =>
     format.isHidden || target <= 0 ? 0 : (saved / target).clamp(0, 1);
 
-/// The small round picture of a goal. The name always stands next to it, so
+/// The round icon of a goal. The name always stands next to it, so
 /// screen readers skip it.
 class GoalPicture extends StatelessWidget {
-  const GoalPicture({required this.art, this.size = artSize, super.key});
+  const GoalPicture({required this.art, this.size = 42, super.key});
 
   final GoalArt art;
   final double size;
 
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(size), painter: _PicturePainter(art));
-}
-
-class _PicturePainter extends CustomPainter {
-  const _PicturePainter(this.art);
-
-  final GoalArt art;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas
-      ..save()
-      ..clipPath(Path()..addOval(Offset.zero & size))
-      ..scale(size.width / artSize);
-    paintArt(canvas, art);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_PicturePainter old) => old.art != art;
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: IconTile(art.icon, tint: MoneyTint.need, size: size),
+  );
 }
 
 /// How far a goal is, as a ring around its picture. The amounts stand next to
@@ -86,7 +70,11 @@ class _Ring extends StatelessWidget {
     ),
     child: SizedBox.square(
       dimension: GoalRing.size,
-      child: Center(child: GoalPicture(art: art)),
+      child: LineIcon(
+        art.icon,
+        size: 26,
+        color: iconInk(art.icon, MoneyTint.need, Palette.of(context)),
+      ),
     ),
   );
 }

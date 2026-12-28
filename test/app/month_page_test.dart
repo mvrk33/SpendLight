@@ -8,7 +8,6 @@ import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/layout_prefs.dart';
 import 'package:spendlight/domain/models.dart';
-import 'package:spendlight/ui/beam.dart';
 import 'package:spendlight/ui/coming_up.dart';
 import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/lamp.dart';
@@ -392,7 +391,7 @@ void main() {
     await tester.tap(find.byTooltip('Previous month'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.byType(FoldedLamp), findsOneWidget);
+    expect(find.byType(FoldedLamp, skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('a long month keeps its name on one line', (tester) async {
@@ -421,7 +420,7 @@ void main() {
       ('Not in yet', "It's in"),
       ('15 Apr', 'Mark paid'),
     ]) {
-      expect(place(above).bottom, lessThan(place(button).top));
+      expect(place(above).right, lessThan(place(button).left));
     }
   });
 
@@ -435,11 +434,9 @@ void main() {
     tester.view.padding = const FakeViewPadding(left: 105);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    final bar = tester.getRect(
-      find.descendant(of: find.byType(Lamp), matching: find.byType(Beam)),
-    );
+    final amount = tester.getRect(findLeft('₹59,000'));
     final ledger = tester.getRect(find.byType(Ledger));
-    expect(ledger.top - bar.bottom, greaterThan(8));
+    expect(ledger.top - amount.bottom, greaterThan(8));
     expect(
       tester.getBottomLeft(find.text('Fixed')).dy,
       lessThan(tester.getTopLeft(find.byTooltip('Add expense')).dy),
@@ -507,4 +504,24 @@ void main() {
       );
     });
   }
+
+  testWidgets('the shortcuts lead to bills, people, loans and events', (
+    tester,
+  ) async {
+    await store.setSalary(6000000, period: april, onlyThisMonth: false);
+    await open(tester);
+    for (final (name, there) in [
+      ('Bills', 'No bills in April 2027'),
+      ('Split', 'Nothing lent, nothing borrowed'),
+      ('Loans', 'Add a loan'),
+      ('Events', 'Add event'),
+    ]) {
+      await tester.tap(find.text(name).first);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text(there), findsWidgets);
+      Navigator.of(tester.element(find.byType(Text).last)).pop();
+      await tester.pumpAndSettle();
+    }
+  });
 }

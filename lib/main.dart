@@ -34,6 +34,7 @@ void main() {
         ],
         'anek',
       ),
+      (['Phosphor Icons'], 'phosphor'),
     ]) {
       yield LicenseEntryWithLineBreaks(
         names,

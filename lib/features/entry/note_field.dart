@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/palette.dart';
+import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 
 /// What an expense was for. It looks like a button until it is typed in.
@@ -20,7 +21,7 @@ class NoteField extends StatelessWidget {
     final palette = Palette.of(context);
     final styles = TextStyles.of(context);
     final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(Radii.field),
       borderSide: BorderSide.none,
     );
     return ListenableBuilder(

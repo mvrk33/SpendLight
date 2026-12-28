@@ -142,7 +142,7 @@ class LogRow extends StatelessWidget {
           if (note.isNotEmpty) note,
           if (isFromBefore) texts.debtFromBefore,
         ],
-        const IconTile(AppIcon.people),
+        const IconTile(AppIcon.person),
         isIncoming(DebtMoveKind.values.byName(kind.name)) ? '+' : '',
       ),
     };

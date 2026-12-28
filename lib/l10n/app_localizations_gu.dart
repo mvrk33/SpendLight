@@ -4252,6 +4252,12 @@ class TextsGu extends Texts {
   }
 
   @override
+  String get shortcutSplit => 'વહેંચો';
+
+  @override
+  String get shortcutEvents => 'પ્રસંગો';
+
+  @override
   String get tabBills => 'બિલ';
 
   @override
@@ -4529,13 +4535,10 @@ class TextsGu extends Texts {
   String get coloursChanged => 'રંગો બદલ્યા';
 
   @override
-  String get colourInk => 'શાહી';
+  String get colourInk => 'ભૂરો';
 
   @override
   String get colourTeal => 'મોરપીંછ';
-
-  @override
-  String get colourSky => 'આસમાની';
 
   @override
   String get colourViolet => 'વાયોલેટ';

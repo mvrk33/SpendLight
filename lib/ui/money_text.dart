@@ -28,7 +28,7 @@ class MoneyText extends StatelessWidget {
     final label = text.contains(hiddenAmount)
         ? text.replaceAll(hiddenAmount, Texts.of(context).amountHidden)
         : null;
-    final bold = TextStyles.of(context).inText.stretched(110);
+    final bold = TextStyles.of(context).inText;
     final parts = <TextSpan>[];
     var from = 0;
     for (final amount in strong) {

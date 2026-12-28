@@ -107,12 +107,4 @@ void main() {
       expect(pieces(tester).map((p) => p.$1).join(), shown);
     }
   });
-
-  testWidgets('a screen reader hears the whole while it counts up', (
-    tester,
-  ) async {
-    await show(tester, BigAmount(2341050, format: rupees, counted: 0.5));
-    expect(pieces(tester).map((p) => p.$1).join(), '₹11,705.50');
-    expect(find.bySemanticsLabel('₹23,410.50'), findsOneWidget);
-  });
 }

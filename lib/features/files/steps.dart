@@ -125,7 +125,6 @@ class _Number extends StatelessWidget {
           ? LineIcon(
               AppIcon.check,
               size: 18,
-              stroke: 2.6,
               color: palette.onCheck,
               label: Texts.of(context).done,
             )

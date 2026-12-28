@@ -5,11 +5,16 @@ import '../domain/look.dart';
 import 'colour_math.dart';
 import 'palette.dart';
 
-/// The three palettes the app was drawn with. Everything else starts there.
+/// The palettes the app was drawn with. Everything else starts there.
 enum PaletteBase {
   day(Palette.day),
   night(Palette.night),
-  black(Palette.black);
+  black(Palette.black),
+
+  /// Only at the top of the pages, and never a background to choose.
+  header(Palette.header);
+
+  static const pages = [day, night, black];
 
   const PaletteBase(this.palette);
 
@@ -25,19 +30,11 @@ enum PaletteBase {
 enum Meaning { available, over }
 
 /// What text lies on: the whole page, sheets and every kind of card.
-List<Color> _papers(Palette p) => [
-  p.background,
-  p.page.first,
-  p.page.last,
-  p.surface,
-  p.card,
-  p.litCard,
-];
+List<Color> _papers(Palette p) => [p.background, p.surface, p.card];
 
 /// Where text lies as well, but where nothing has to be stronger than usual:
 /// the brightest corner of a hero, the bar and fields.
 List<Color> _otherPapers(Palette p) => [
-  Color.alphaBlend(p.sky, p.page.first),
   p.bar,
   Color.alphaBlend(p.field, p.card),
   Color.alphaBlend(p.field, p.surface),
@@ -69,7 +66,7 @@ Color accentFor(Tint accent, PaletteBase base) =>
 
 /// What an accent could be mistaken for, in light or dark.
 Meaning? clashOf(Tint accent) {
-  for (final base in PaletteBase.values) {
+  for (final base in PaletteBase.pages) {
     final color = accentFor(accent, base);
     if (colourDistance(color, base.palette.light) < 0.10) {
       return Meaning.available;
@@ -127,17 +124,21 @@ const _nightPage = 0.048;
 /// only made lighter or darker where they could not be read otherwise.
 Palette paletteFor(Look look, PaletteBase base) {
   final original = base.palette;
-  final tint = look.tint;
+  // The header follows an own accent as well, or both would be there at once.
+  final isHeader = base == PaletteBase.header;
+  final tint = look.tint ?? (isHeader ? look.accent : null);
   final isStrong = look.strongText;
   if (!look.hasOwnColours && !isStrong) return original;
 
-  // Full strength is as much colour as the original has. The light theme has
-  // so little of it that its surfaces can take more.
+  // Full strength is as much colour as a page can take. White cards stay white,
+  // and black stays black.
   Color tinted(Color color, {bool isPage = false}) {
     if (tint == null) return color;
     final (:l, :c, h: _) = toOklch(color);
-    final isPale = isPage && !base.isDark && color.a == 1;
-    final most = isPale ? math.min(c * 3, 0.045) : c;
+    final isPlain = isPage && !isHeader && color.a == 1 && c > 0.001;
+    final most = isPlain
+        ? math.max(c, base.isDark ? _nightPage * 0.6 : _dayPage)
+        : c;
     return fromOklch(
       l,
       most * tint.strength / 100,
@@ -145,25 +146,31 @@ Palette paletteFor(Look look, PaletteBase base) {
     ).withValues(alpha: color.a);
   }
 
-  Color paper(Color color) => tinted(color, isPage: true);
+  /// Another hue can be as light as this one and still leave white text less
+  /// clear, and stronger text needs a darker header.
+  Color paper(Color color) {
+    final tinting = tinted(color, isPage: true);
+    if (!isHeader || color.a < 1) return tinting;
+    var (:l, :c, :h) = toOklch(tinting);
+    final least = isStrong ? 10.5 : 7.1;
+    var dark = tinting;
+    while (l > 0 && contrast(original.ink, dark) < least) {
+      l -= 0.01;
+      dark = fromOklch(l, math.min(c, maxChroma(l, h)), h);
+    }
+    return dark;
+  }
 
   final room = original.copyWith(
-    page: [for (final color in original.page) paper(color)],
     background: paper(original.background),
-    sky: paper(original.sky),
     surface: paper(original.surface),
     card: paper(original.card),
-    cardEnd: paper(original.cardEnd),
-    litCard: paper(original.litCard),
-    litCardEnd: paper(original.litCardEnd),
     bar: paper(original.bar),
-    barEnd: paper(original.barEnd),
     tonal: paper(original.tonal),
     field: paper(original.field),
     keyFill: paper(original.keyFill),
     moreBlock: paper(original.moreBlock),
     edge: tinted(original.edge),
-    edgeEnd: tinted(original.edgeEnd),
     line: tinted(original.line),
     track: tinted(original.track),
   );
@@ -186,14 +193,15 @@ Palette paletteFor(Look look, PaletteBase base) {
   final text = isStrong ? 7.0 : 4.5;
   final shape = isStrong ? 4.5 : 3.0;
   // It is well above 7 already, so stronger is measured from there.
-  final soft = isStrong
-      ? contrast(original.muted, original.litCard) * 1.1
-      : text;
+  final soft = isStrong ? contrast(original.muted, original.card) * 1.1 : text;
 
-  final accent = look.accent == null
+  final accent = look.accent == null || isHeader
       ? null
       : _accent(nearestFree(look.accent!), base, room, strong: isStrong);
-  final onAccent = tinted(original.onAccent);
+  // On white buttons it has to be as dark as the header itself.
+  final onAccent = isHeader
+      ? paper(original.onAccent)
+      : tinted(original.onAccent);
 
   return room.copyWith(
     ink: kept(
@@ -218,16 +226,19 @@ Palette paletteFor(Look look, PaletteBase base) {
     check: accent,
     onCheck: accent == null ? null : onAccent,
     chosen: accent ?? tinted(original.chosen),
-    onChosen: accent == null ? tinted(original.onChosen) : onAccent,
-    hero: base.isDark ? null : paletteFor(look, PaletteBase.night),
+    onChosen: accent == null && !isHeader
+        ? tinted(original.onChosen)
+        : onAccent,
+    hero: base == PaletteBase.black || isHeader
+        ? null
+        : paletteFor(look, PaletteBase.header),
   );
 }
 
-/// Ready-made accents. Null is ink for buttons and blue for links.
+/// Ready-made accents. Null is the blue the app was drawn with.
 const readyAccents = <String, Tint?>{
   'ink': null,
   'teal': Tint(205, 85),
-  'sky': Tint(235, 95),
   'violet': Tint(290, 75),
   'plum': Tint(318, 75),
   'leaf': Tint(135, 80),

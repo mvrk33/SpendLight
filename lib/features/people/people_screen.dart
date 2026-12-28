@@ -186,7 +186,7 @@ class _PersonRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListRow(
-    leading: const IconTile(AppIcon.people),
+    leading: const IconTile(AppIcon.person),
     title: view.person.name,
     details: dayName(context, view.lastDay, ref.watch(todayProvider)),
     amount: view.balance == 0 ? null : format(view.balance.abs()),

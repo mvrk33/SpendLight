@@ -22,7 +22,7 @@ final class HomeWidgetNote {
   /// The line below the amount. Only shown where the widget has room for it.
   final String line;
 
-  /// How much of the light bar glows, out of 1000.
+  /// How much of the bar is yellow, out of 1000.
   final int lit;
 
   /// The month is over its plan, by that amount.

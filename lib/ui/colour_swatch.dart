@@ -169,7 +169,7 @@ class _PagePicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(gradient: palette.pageGradient(46)),
+    decoration: BoxDecoration(color: palette.background),
     child: Stack(
       children: [
         Positioned(
@@ -177,14 +177,7 @@ class _PagePicture extends StatelessWidget {
           right: 0,
           top: 0,
           height: 24,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: palette.heroGradient,
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(9),
-              ),
-            ),
-          ),
+          child: ColoredBox(color: palette.hero.background),
         ),
         Positioned(
           left: 8,
@@ -211,9 +204,8 @@ class _Check extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: LineIcon(AppIcon.check, size: 18, stroke: 2.6, color: color),
-  );
+  Widget build(BuildContext context) =>
+      Center(child: LineIcon(AppIcon.check, size: 18, color: color));
 }
 
 class _Plus extends StatelessWidget {

@@ -1,4 +1,4 @@
-<!-- What is left glows at the end of the bar, as in the app. -->
+<!-- What is left, at the end of the bar. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape>
@@ -11,10 +11,7 @@
             android:scaleWidth="100%"
             android:scaleGravity="right">
             <shape>
-                <gradient
-                    android:centerColor="#FFB51F"
-                    android:endColor="#FFA311"
-                    android:startColor="#FFC955" />
+                <solid android:color="#FFB20F" />
                 <corners android:radius="3dp" />
             </shape>
         </scale>

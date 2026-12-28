@@ -48,7 +48,7 @@ const _password = 'seven quiet lamps';
 
 /// A newer version with notes like those of a real one.
 Map<String, Object?> _release({
-  String version = '1.3.0',
+  String version = '9.9.0',
   void Function(Map<String, Object?> asset)? changeAsset,
 }) => releaseJson(
   version,
