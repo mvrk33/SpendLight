@@ -13,13 +13,80 @@ year on one page.
 Since version 1.2.0 it can update itself: if you say yes, it looks at GitHub once
 a day, shows what is new, and installs it once you agree.
 
-**[Download the newest pre-release for Android](https://github.com/mvrk33/spendlight/releases).**
+**[Download Spendlight for Android](https://github.com/mvrk33/spendlight/releases/latest).**
 It is new, so keep a backup of anything you cannot lose.
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/month-dark.png">
+        <img src="docs/images/screens/month-light.png" alt="The month: ₹23,410.50 left to spend, a suggestion, bills and spending" width="190">
+      </picture>
+      <br>See what is left
+    </td>
+    <td align="center" width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/add-dark.png">
+        <img src="docs/images/screens/add-light.png" alt="Adding an expense: ₹180 for petrol, what it leaves, and the suggested category" width="190">
+      </picture>
+      <br>Add an expense in seconds
+    </td>
+    <td align="center" width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/people-dark.png">
+        <img src="docs/images/screens/people-light.png" alt="Three friends who owe money, and one to pay back" width="190">
+      </picture>
+      <br>Lent and borrowed
+    </td>
+    <td align="center" width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/loan-dark.png">
+        <img src="docs/images/screens/loan-light.png" alt="A car loan: about how much is still owed, and when it ends" width="190">
+      </picture>
+      <br>Loans and EMIs
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/event-dark.png">
+        <img src="docs/images/screens/event-light.png" alt="A budget for Diwali with its own list of costs" width="190">
+      </picture>
+      <br>Festivals and weddings
+    </td>
+    <td align="center" width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/year-dark.png">
+        <img src="docs/images/screens/year-light.png" alt="A whole year: money in, bills, spending and what was left, month by month" width="190">
+      </picture>
+      <br>A year on one page
+    </td>
+    <td align="center" width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/insights-dark.png">
+        <img src="docs/images/screens/insights-light.png" alt="Where the money went, by category and over six months" width="190">
+      </picture>
+      <br>See where it went
+    </td>
+    <td align="center" width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/plan-dark.png">
+        <img src="docs/images/screens/plan-light.png" alt="Goals such as a trip and a gift, with when each is ready" width="190">
+      </picture>
+      <br>Plan goals in order
+    </td>
+  </tr>
+</table>
+
+The data is made up. The app has a light, a dark and a true black theme.
 
 | Platform | Status |
 |---|---|
-| Android 7 or later | Pre-release, tested on an emulator |
+| Android 7 or later | Released, tested on an emulator and not yet on many real phones |
 | iOS | Compiles, but not tested on a device. No download |
+
+## What it does
 
 - Copy bills into the next month in one go. They can come every month, every few
   weeks or months, or once a year.
@@ -48,59 +115,6 @@ It is new, so keep a backup of anything you cannot lose.
 - Optional app lock with a PIN, fingerprint or face.
 - Encrypted backup file, and CSV import and export.
 - No ads, analytics or tracking.
-
-## Screens
-
-<table>
-  <tr>
-    <td align="center" width="33%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/month-dark.png">
-        <img src="docs/images/screens/month-light.png" alt="The month: ₹23,410.50 left to spend, a suggestion, bills and spending" width="240">
-      </picture>
-      <br>See what is left
-    </td>
-    <td align="center" width="33%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/add-dark.png">
-        <img src="docs/images/screens/add-light.png" alt="Adding an expense: ₹180 for petrol, what it leaves, and the suggested category" width="240">
-      </picture>
-      <br>Add an expense in seconds
-    </td>
-    <td align="center" width="33%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/new-month-dark.png">
-        <img src="docs/images/screens/new-month-light.png" alt="Setting up May with the bills of April and a better amount for one" width="240">
-      </picture>
-      <br>Copy the bills to a new month
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="33%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/plan-dark.png">
-        <img src="docs/images/screens/plan-light.png" alt="Goals such as a trip and a gift, with when each is ready" width="240">
-      </picture>
-      <br>Plan goals in order
-    </td>
-    <td align="center" width="33%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/insights-dark.png">
-        <img src="docs/images/screens/insights-light.png" alt="Where the money went, by category and over six months" width="240">
-      </picture>
-      <br>See where it went
-    </td>
-    <td align="center" width="33%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/goal-dark.png">
-        <img src="docs/images/screens/goal-light.png" alt="A goal for a trip, with how much is saved and when it is ready" width="240">
-      </picture>
-      <br>Watch a goal grow
-    </td>
-  </tr>
-</table>
-
-The data is made up. The app has a light, a dark and a true black theme.
 
 ## Run it
 

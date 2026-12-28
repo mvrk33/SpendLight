@@ -207,7 +207,7 @@ void main() {
     await stage.open(home.db);
     await stage.shoot('month');
     await stage.go('/people');
-    await stage.shoot('list');
+    await stage.shoot('list', readme: 'people');
     await stage.shootEnd('list-end');
     await stage.go('/people/move/new?kind=borrowed');
     await stage.shoot('borrow');
@@ -617,7 +617,7 @@ void main() {
     final diwali = await home.planDiwali();
     await stage.open(home.db);
     await stage.go('/occasions/item/$diwali');
-    await stage.shoot('page');
+    await stage.shoot('page', readme: 'event');
     await stage.scroll(420);
     await stage.shoot('scrolled');
     await stage.shootEnd('end');
@@ -724,7 +724,7 @@ void main() {
     ];
     await stage.open(home.db);
     await stage.go('/goals/item/${home.goalIds['Goa trip']}');
-    await stage.shoot('trip', readme: 'goal');
+    await stage.shoot('trip');
     await stage.tapIcon('More');
     await stage.shoot('menu');
     await stage.tap('Edit goal');
@@ -833,7 +833,7 @@ void main() {
     await stage.scrollToEnd();
     await stage.shoot('link');
     await stage.go('/year');
-    await stage.shoot('start');
+    await stage.shoot('start', readme: 'year');
     for (final part in ['middle', 'lists', 'more']) {
       if (await stage.scroll(560)) await stage.shoot(part);
     }
@@ -976,7 +976,7 @@ void main() {
     await stage.shootEnd('bill');
     await stage.back();
     await stage.go('/loans/item/$id');
-    await stage.shoot('loan');
+    await stage.shoot('loan', readme: 'loan');
     await stage.scroll(430);
     await stage.shoot('loan-scrolled');
     await stage.scroll(430);
@@ -1074,7 +1074,7 @@ void main() {
     await stage.open(home.db);
     await stage.tapIcon('Next month');
     await stage.tap('Set up May');
-    await stage.shoot('bills', readme: 'new-month');
+    await stage.shoot('bills');
     await stage.tap('Car loan');
     await stage.tap('Use ₹1,099');
     await stage.shoot('changed');

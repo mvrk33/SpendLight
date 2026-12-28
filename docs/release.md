@@ -80,7 +80,7 @@ Apps can see a release the moment it is published, so it has to be complete
 before that. Create it as a draft, with `SHA256SUMS.txt` beside the files:
 
 ```
-gh release create v1.2.0 --draft --prerelease --title "Spendlight 1.2.0" --notes-file notes.md spendlight-1.2.0-arm64.apk spendlight-1.2.0-older-phones.apk spendlight-1.2.0-emulator.apk SHA256SUMS.txt
+gh release create v1.2.0 --draft --title "Spendlight 1.2.0" --notes-file notes.md spendlight-1.2.0-arm64.apk spendlight-1.2.0-older-phones.apk spendlight-1.2.0-emulator.apk SHA256SUMS.txt
 gh release view v1.2.0 --json isDraft,tagName,assets
 ```
 
@@ -114,9 +114,9 @@ gh release create updates --prerelease --latest=false --target <commit of v1.0.0
 Apart from that list, never replace a file of a published release. Publish a higher version instead. To
 take a bad one back, turn it into a draft again and bring the list up to date.
 
-Apps take pre-releases for now, and full releases always. When Spendlight leaves
-that stage, set `takesPreReleases` in `lib/domain/updates.dart` to false in its
-first full release.
+1.3.0 was the first full release. Apps up to that version take pre-releases as
+well, and full releases always. Set `takesPreReleases` in `lib/domain/updates.dart` to
+false in the next one, so that a pre-release reaches only those who fetch it.
 
 ## Google sign-in
 
