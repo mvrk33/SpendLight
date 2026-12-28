@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The words Android shows by itself, while the app is not running. The rest
-         comes from the app. -->
+    <!-- The words Android shows by itself. Here they are only in English, like the
+         app, or they would follow the language of the phone. For widget_hidden and
+         add_expense the app hands over its own words. See AppWords. -->
     <string name="widget_app" translatable="false">Spendlight</string>
     <string name="widget_hidden">Amounts are hidden</string>
     <string name="widget_description">What is left to spend, and a plus to add an expense</string>

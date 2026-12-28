@@ -48,6 +48,7 @@ class HomeWidget(private val context: Context) {
     private val manager: AppWidgetManager? = AppWidgetManager.getInstance(context)
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val provider = ComponentName(context, HomeWidgetProvider::class.java)
+    private val words = AppWords(context)
 
     private fun ids(): IntArray = manager?.getAppWidgetIds(provider) ?: IntArray(0)
 
@@ -221,12 +222,12 @@ class HomeWidget(private val context: Context) {
             content.isLater -> ""
             // Only the wide one has room for it beside an amount.
             hasAmount -> if (layout == R.layout.widget_wide) content.line else ""
-            else -> context.getString(R.string.widget_hidden)
+            else -> words.hidden
         }
         views.setTextViewText(R.id.widget_line, line)
         visible(R.id.widget_line, line.isNotEmpty())
 
-        views.setContentDescription(R.id.widget_add, context.getString(R.string.add_expense))
+        views.setContentDescription(R.id.widget_add, words.add)
         views.setOnClickPendingIntent(R.id.widget_add, AddExpense.pending(context, REQUEST_ADD))
         views.setOnClickPendingIntent(
             android.R.id.background,
@@ -334,7 +335,7 @@ class HomeWidgetProvider : AppWidgetProvider() {
 }
 
 /** What the app itself asks of the widget, and hears from outside. */
-class HomeWidgetChannel(context: Context) {
+class HomeWidgetChannel(private val context: Context) {
     private val widget = HomeWidget(context)
     private var channel: MethodChannel? = null
     private val changed: () -> Unit = { channel?.invokeMethod("changed", null) }
@@ -356,6 +357,13 @@ class HomeWidgetChannel(context: Context) {
                         }
                         "add" -> {
                             widget.add()
+                            result.success(null)
+                        }
+                        "speak" -> {
+                            AppWords(context).write(
+                                add = call.argument<String>("add")!!,
+                                hidden = call.argument<String>("hidden")!!,
+                            )
                             result.success(null)
                         }
                         "takeAsked" -> result.success(AddExpense.take())

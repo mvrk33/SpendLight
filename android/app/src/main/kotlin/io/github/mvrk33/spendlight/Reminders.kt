@@ -41,6 +41,9 @@ class Reminders(private val context: Context) {
     }
 
     private val file = File(context.noBackupFilesDir, "reminders.json")
+
+    /** Left behind when the phone stops the app in the middle of writing. */
+    private val temporary = File(file.path + ".tmp")
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private val alarms = context.getSystemService(AlarmManager::class.java)
 
@@ -79,7 +82,8 @@ class Reminders(private val context: Context) {
         alarms.cancel(alarm(ACTION_SHOW))
         alarms.cancel(alarm(ACTION_TEST))
         notifications.cancelAll()
-        if (file.exists() && !file.delete()) throw IllegalStateException("Could not delete")
+        val kept = listOf(file, temporary).filter { it.exists() && !it.delete() }
+        if (kept.isNotEmpty()) throw IllegalStateException("Could not delete")
     }
 
     /** Shows what is due, also when it is late, and sets the next alarm. */
@@ -213,15 +217,16 @@ class Reminders(private val context: Context) {
     }
 
     private fun write(plan: JSONObject) {
-        val temporary = File(file.path + ".tmp")
-        FileOutputStream(temporary).use { out ->
-            out.write(plan.toString().toByteArray())
-            out.flush()
-            out.fd.sync()
-        }
-        if (!temporary.renameTo(file)) {
+        try {
+            FileOutputStream(temporary).use { out ->
+                out.write(plan.toString().toByteArray())
+                out.flush()
+                out.fd.sync()
+            }
+            if (!temporary.renameTo(file)) throw IllegalStateException("Could not store reminders")
+        } catch (e: Exception) {
             temporary.delete()
-            throw IllegalStateException("Could not store reminders")
+            throw e
         }
     }
 

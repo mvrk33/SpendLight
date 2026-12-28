@@ -48,12 +48,13 @@ internal object AddExpense {
 
     /**
      * For a long press on the icon. Made by the app and not in a file, because
-     * the copy for checks has another name. Done at each start, for the language.
+     * the copy for checks has another name. Done at each start, and again when the
+     * app speaks another language.
      */
     fun offerShortcut(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return
         try {
-            val name = context.getString(R.string.add_expense)
+            val name = AppWords(context).add
             context.getSystemService(ShortcutManager::class.java)?.dynamicShortcuts = listOf(
                 ShortcutInfo.Builder(context, SHORTCUT)
                     .setShortLabel(name)
@@ -94,7 +95,7 @@ class AddExpenseTile : TileService() {
         // for good.
         qsTile?.apply {
             state = Tile.STATE_INACTIVE
-            label = getString(R.string.add_expense)
+            label = AppWords(this@AddExpenseTile).add
             updateTile()
         }
     }

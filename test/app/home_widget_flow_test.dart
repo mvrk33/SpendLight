@@ -12,6 +12,7 @@ import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
 import 'package:spendlight/features/month/month_screen.dart';
 import 'package:spendlight/features/setup/setup_screen.dart';
+import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/state/providers.dart';
 import 'package:spendlight/ui/keypad.dart';
 
@@ -39,6 +40,8 @@ void main() {
     double textScale = 1,
     MemoryKeyVault? vault,
     bool isSetUp = true,
+    FakeLanguage? language,
+    List<Locale>? phoneLocales,
   }) => pumpApp(
     tester,
     DatabaseOpened(db, isNew: false),
@@ -46,6 +49,8 @@ void main() {
     textScale: textScale,
     vault: vault,
     isSetUp: isSetUp,
+    language: language,
+    phoneLocales: phoneLocales,
   );
 
   Future<void> salary() =>
@@ -95,6 +100,40 @@ void main() {
 
     await reachAndTap(tester, find.text('Show amounts'));
     expect(phone.notes, isNull);
+  });
+
+  testWidgets('it speaks English until another language is chosen', (
+    tester,
+  ) async {
+    phone.isUsed = true;
+    await salary();
+    await settings.setHomeAmounts(true);
+    await open(
+      tester,
+      phoneLocales: const [Locale('hi', 'IN'), Locale('en', 'IN')],
+    );
+    expect(phone.words, (add: 'Add expense', hidden: 'Amounts are hidden'));
+    expect(phone.notes!.first.label, 'Left to spend');
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Language'));
+    await reachAndTap(tester, find.text('हिन्दी'));
+    final hindi = lookupTexts(const Locale('hi'));
+    expect(phone.words, (add: hindi.add, hidden: hindi.homeWidgetHidden));
+    expect(phone.words!.add, 'खर्च जोड़ें');
+    // Everything else it shows as well.
+    expect(phone.later, hindi.homeWidgetLater);
+    expect(phone.notes!.first.label, hindi.leftToSpend);
+    expect(phone.notes!.first.label, isNot('Left to spend'));
+    expect(phone.notes!.last.line, hindi.perDayLast);
+  });
+
+  testWidgets('its words change also while the app is locked', (tester) async {
+    phone.isUsed = true;
+    await open(tester, vault: await locked(), language: FakeLanguage('hi'));
+    expect(find.byType(LockScreen), findsOneWidget);
+    expect(phone.words!.add, 'खर्च जोड़ें');
+    expect((phone.replaced, phone.cleared), (0, 0));
   });
 
   testWidgets('without a widget nothing is written down', (tester) async {

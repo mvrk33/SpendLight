@@ -4874,7 +4874,7 @@ class TextsEn extends Texts {
 
   @override
   String get languageIntro =>
-      'The app speaks the language you choose, also on the lock screen and in reminders. What you typed yourself stays as it is.';
+      'The app speaks the language you choose, also on the lock screen, in reminders and on the home screen. What you typed yourself stays as it is.';
 
   @override
   String get languageIsNew =>

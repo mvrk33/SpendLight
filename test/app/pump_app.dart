@@ -245,6 +245,9 @@ class FakeHomeWidget implements HomeWidget {
   int cleared = 0;
   int added = 0;
 
+  /// What Android writes by itself, once it was told.
+  ({String add, String hidden})? words;
+
   /// As on a full phone. What the home screen shows then stays as it was.
   bool isFull = false;
   void Function()? _onAsked;
@@ -292,6 +295,10 @@ class FakeHomeWidget implements HomeWidget {
     notes = null;
     cleared++;
   }
+
+  @override
+  Future<void> speak({required String add, required String hidden}) async =>
+      words = (add: add, hidden: hidden);
 
   @override
   Future<void> add() async => added++;

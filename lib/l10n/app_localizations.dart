@@ -7747,7 +7747,7 @@ abstract class Texts {
   /// No description provided for @languageIntro.
   ///
   /// In en, this message translates to:
-  /// **'The app speaks the language you choose, also on the lock screen and in reminders. What you typed yourself stays as it is.'**
+  /// **'The app speaks the language you choose, also on the lock screen, in reminders and on the home screen. What you typed yourself stays as it is.'**
   String get languageIntro;
 
   /// No description provided for @languageIsNew.

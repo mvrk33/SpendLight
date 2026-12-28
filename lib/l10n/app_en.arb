@@ -3804,7 +3804,7 @@
   "aboutLicences": "Licences of what it is built with",
   "opensBrowser": "Opens the browser",
   "language": "Language",
-  "languageIntro": "The app speaks the language you choose, also on the lock screen and in reminders. What you typed yourself stays as it is.",
+  "languageIntro": "The app speaks the language you choose, also on the lock screen, in reminders and on the home screen. What you typed yourself stays as it is.",
   "languageIsNew": "The translations are new, and no native speaker has checked them yet. Some words may sound odd or be wrong. Dates and amounts follow the region of your phone.",
   "languageReport": "Report a wrong word",
   "setAsideNow": "Set aside",
