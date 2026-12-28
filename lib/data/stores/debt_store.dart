@@ -158,9 +158,11 @@ class DebtStore {
 
   /// Without [countsInMonth] it only says what is owed, and what is left of the
   /// month stays the same. [recordedAt] is now unless it is known to have been
-  /// earlier.
+  /// earlier. [personId] says who it is when that is known. By [name] alone it
+  /// could be somebody else, because a file can bring in two with the same one.
   Future<String> add({
     required String name,
+    String? personId,
     required DebtMoveKind kind,
     required int amount,
     required Day day,
@@ -172,13 +174,14 @@ class DebtStore {
     final period = calendar.containing(day);
     await LedgerStore(_db).ensureMonth(period);
     final id = _uuid.v4();
-    final personId = await _personNamed(name);
+    final who = personId ?? await _personNamed(name);
+    await _revive(who);
     await _db
         .into(_db.debtMoves)
         .insert(
           DebtMovesCompanion.insert(
             id: id,
-            personId: personId,
+            personId: who,
             monthId: period.id,
             kind: kind,
             amount: amount,
@@ -188,7 +191,7 @@ class DebtStore {
             createdAt: Value(recordedAt ?? nowMillis()),
           ),
         );
-    await _tidy({personId});
+    await _tidy({who});
     return id;
   });
 
@@ -247,6 +250,7 @@ class DebtStore {
     if (rest == null) return null;
     return add(
       name: data!.person.name,
+      personId: personId,
       kind: rest.kind,
       amount: rest.amount,
       day: day,
@@ -257,13 +261,24 @@ class DebtStore {
 
   // People
 
+  /// Also refuses the name of somebody who was taken out of the list but still
+  /// has a past, and could come back with it.
   Future<void> rename(String id, String name) => _db.transaction(() async {
-    final others = await _named(name);
-    if (others.any((p) => p.id != id && p.deletedAt == null)) {
-      throw const NameTakenException();
+    for (final other in await _named(name)) {
+      if (other.id == id) continue;
+      if (other.deletedAt == null || await _hasMoves(other.id)) {
+        throw const NameTakenException();
+      }
     }
     await _writePerson(id, PeopleCompanion(name: Value(tidyName(name))));
   });
+
+  Future<bool> _hasMoves(String personId) async =>
+      await (_db.select(_db.debtMoves)
+            ..where((m) => m.personId.equals(personId) & m.deletedAt.isNull())
+            ..limit(1))
+          .getSingleOrNull() !=
+      null;
 
   /// Takes somebody out of the list. What happened stays, because it is a part
   /// of its months.

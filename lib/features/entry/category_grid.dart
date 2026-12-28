@@ -37,7 +37,8 @@ class CategoryGrid extends StatelessWidget {
   final ValueChanged<CategoryRow>? onTap;
   final VoidCallback onNew;
 
-  /// The ID of the category that is chosen, where a button saves.
+  /// The ID of the category that is chosen, where a button saves, or that was
+  /// planned.
   final String? selected;
 
   @override

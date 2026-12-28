@@ -528,6 +528,11 @@ class TextsHi extends Texts {
   String get editExpense => 'खर्च बदलें';
 
   @override
+  String saveAsPlanned(String cost) {
+    return 'Tap to save, as planned for $cost';
+  }
+
+  @override
   String get chooseCategory => 'सेव करने के लिए कैटेगरी पर टैप करें';
 
   @override
@@ -546,6 +551,11 @@ class TextsHi extends Texts {
   @override
   String deletePaidBody(String amount) {
     return '$amount को खर्च में रहने दें, या भुगतान भी हटा दें?';
+  }
+
+  @override
+  String deletePaidChecked(String amount) {
+    return 'You paid the $amount after a balance check, so it cannot be kept as spending. Remove the payment too?';
   }
 
   @override
@@ -1162,7 +1172,7 @@ class TextsHi extends Texts {
   String get loanOriginal => 'First borrowed';
 
   @override
-  String get loanOriginalHint => 'Not needed';
+  String get notNeeded => 'Not needed';
 
   @override
   String get loanBill => 'Bill for the EMI';
@@ -1180,6 +1190,14 @@ class TextsHi extends Texts {
   @override
   String loanBillLater(String month) {
     return 'To make a new bill for it, set up $month first.';
+  }
+
+  @override
+  String get loanBillMissing => 'Choose which bill pays it.';
+
+  @override
+  String loanBillTwin(String name) {
+    return 'You already have the bill $name. If it pays this loan, choose it above, or the EMI counts twice.';
   }
 
   @override
@@ -1828,6 +1846,39 @@ class TextsHi extends Texts {
   String get restoreHere => 'अभी इस फ़ोन पर';
 
   @override
+  String restoreLoans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loans',
+      one: '1 loan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restorePeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people in Lent and borrowed',
+      one: '1 person in Lent and borrowed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restoreEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '1 event',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get restoreReplaces =>
       'रीस्टोर करने पर इस फ़ोन का मौजूदा डेटा हट जाएगा और उसकी जगह बैकअप का डेटा आ जाएगा। 30 दिन तक इसे वापस ले सकते हैं।';
 
@@ -2069,6 +2120,17 @@ class TextsHi extends Texts {
   @override
   String get spentWhenBody =>
       'मिलान के समय कुछ पैसे कम थे। अगर यह खर्च उन्हीं में था, तो यह पहले ही गिना जा चुका है।';
+
+  @override
+  String get gaveWhenTitle =>
+      'Did you give this money before your balance check?';
+
+  @override
+  String get cameWhenTitle => 'Did this money come before your balance check?';
+
+  @override
+  String get cameWhenBody =>
+      'You had more than expected when you checked. If this was part of it, it is already counted.';
 
   @override
   String get spentBefore => 'हाँ, पहले का';
@@ -2322,7 +2384,11 @@ class TextsHi extends Texts {
   String get occasionWhat => 'What is it?';
 
   @override
-  String get occasionBudget => 'Budget, if you have one';
+  String get occasionBudget => 'Budget';
+
+  @override
+  String get occasionBudgetHidden =>
+      'While amounts are hidden, the budget of last time does not come along.';
 
   @override
   String get occasionStart => 'First day';
@@ -2745,6 +2811,14 @@ class TextsHi extends Texts {
   String occasionGoalLeft(String amount, String name) {
     return '$amount is still in the goal $name. You decide on its page what happens with it.';
   }
+
+  @override
+  String occasionOver(String name) {
+    return 'Is $name over?';
+  }
+
+  @override
+  String get occasionOverBody => 'Finish it to see what it cost in the end.';
 
   @override
   String get occasionFinish => 'Finish this event';
@@ -3325,13 +3399,13 @@ class TextsHi extends Texts {
   }
 
   @override
-  String get debtNameTaken => 'Somebody in your list has this name already';
+  String get debtNameTaken => 'Somebody else has this name already';
 
   @override
   String get debtNameHelper => 'Just type it. Your contacts are never read.';
 
   @override
-  String get debtNote => 'What for? (optional)';
+  String get debtNote => 'What for?';
 
   @override
   String get debtWhat => 'What happened';

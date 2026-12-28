@@ -10,6 +10,8 @@ import 'package:spendlight/data/stores/occasion_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/features/entry/category_grid.dart';
+import 'package:spendlight/features/entry/hint_row.dart';
 import 'package:spendlight/features/entry/occasion_choice.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
 import 'package:spendlight/ui/big_amount.dart';
@@ -143,6 +145,98 @@ void main() {
     await tapText(tester, 'Undo');
     expect(find.text('₹2,000 still open'), findsOneWidget);
     expect(await left(), 5700000);
+  });
+
+  testWidgets('the category of a cost is one tap away', (tester) async {
+    final id = await store.add(
+      name: 'Diwali',
+      kind: OccasionKind.festival,
+      start: Day(2027, 4, 20),
+      costs: [
+        (name: 'Lights', categoryId: 'builtin-home', planned: 0),
+        (name: 'Clothes', categoryId: 'builtin-shopping', planned: 0),
+      ],
+    );
+    Finder offer(String cost) =>
+        find.text('Tap to save, as planned for $cost', findRichText: true);
+    bool isMarked(String name) => tester
+        .widgetList<Semantics>(
+          find.ancestor(
+            of: find.descendant(
+              of: find.byType(CategoryGrid),
+              matching: find.text(name),
+            ),
+            matching: find.byType(Semantics),
+          ),
+        )
+        .any((it) => it.properties.selected ?? false);
+
+    await openOccasion(tester, 'Diwali');
+    await tester.tap(find.byTooltip('Add an expense for Lights'));
+    await tester.pumpAndSettle();
+    expect(isMarked('Home'), isTrue);
+    expect(offer('Lights'), findsNothing);
+    await typeAmount(tester, '450');
+    expect(offer('Lights'), findsOneWidget);
+    // It goes with the cost that is chosen on the page itself.
+    await tapText(tester, 'For Diwali: Lights');
+    await tapText(tester, 'Clothes');
+    expect(offer('Clothes'), findsOneWidget);
+    expect((isMarked('Home'), isMarked('Shopping')), (false, true));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(HintRow),
+        matching: find.text('Shopping'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final saved = (await ledger.month(april, calendar)).entries.single;
+    expect((saved.categoryId, saved.amount), ('builtin-shopping', 45000));
+    expect((await view(id)).costs.last.sum.spent, 45000);
+  });
+
+  testWidgets('one that is over makes way, and asks to be finished', (
+    tester,
+  ) async {
+    await store.add(
+      name: 'Holi',
+      kind: OccasionKind.festival,
+      start: Day(2027, 1, 14),
+      budget: 500000,
+    );
+    await diwali();
+    await open(tester);
+    await tapText(tester, 'Plan');
+    await tester.ensureVisible(find.text('Holi'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Diwali')).dy,
+      lessThan(tester.getTopLeft(find.text('Holi')).dy),
+    );
+    await tapText(tester, 'Diwali');
+    expect(find.text('Is Diwali over?'), findsNothing);
+    await reachAndTap(tester, find.byTooltip('Back'));
+    await tapText(tester, 'Holi');
+    expect(find.text('Is Holi over?'), findsOneWidget);
+    expect(find.text('Save up for it'), findsNothing);
+    await tapText(tester, 'Finish');
+    expect(find.text('Finish Holi'), findsOneWidget);
+  });
+
+  testWidgets('no field shows an amount that nobody typed', (tester) async {
+    final id = await diwali();
+    await SettingsStore(db).setHideAmounts(true);
+    await openOccasion(tester, 'Diwali');
+    await choose(tester, 'Plan the next one');
+    expect(find.textContaining('20,000'), findsNothing);
+    expect(find.textContaining('While amounts are hidden'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Save up for it');
+    await tapText(tester, 'Make a new goal');
+    expect(find.textContaining('20,000'), findsNothing);
+    expect((await view(id)).row.budget, 2000000);
   });
 
   testWidgets('the page for an expense only asks while one is near', (

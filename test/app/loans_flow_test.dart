@@ -123,6 +123,39 @@ void main() {
     expect((await ledger.month(april, calendar)).fixed, hasLength(1));
   });
 
+  testWidgets('asks which bill pays it when it could be one of several', (
+    tester,
+  ) async {
+    await bill();
+    final home = await bill(name: 'Home loan');
+    await open(tester, '/loans/new');
+    expect(find.text('Make a new bill'), findsNothing);
+    await write(tester, 'Name', 'Home loan');
+    await write(tester, 'EMI', '7000');
+    await write(tester, 'Interest rate a year', '12');
+    await write(tester, 'Still owed', '300000');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose which bill pays it.'), findsOneWidget);
+    expect(await loans.all(), isEmpty);
+
+    await reachAndTap(tester, find.text('Bill for the EMI'));
+    await tester.tap(find.text('Make a new bill'));
+    await tester.pumpAndSettle();
+    // There is one of that name.
+    const twin = 'You already have the bill Home loan.';
+    expect(find.textContaining(twin), findsOneWidget);
+    await reachAndTap(tester, find.text('Bill for the EMI'));
+    await tester.tap(find.textContaining('Home loan: '));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(twin), findsNothing);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final saved = (await loans.all()).single;
+    expect(saved.bill!.itemId, home);
+    expect((await ledger.month(april, calendar)).fixed, hasLength(2));
+  });
+
   testWidgets('says when an EMI is too small, and what a rate looks like', (
     tester,
   ) async {

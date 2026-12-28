@@ -63,6 +63,8 @@ final class OccasionView {
   OccasionTime time(Day today) =>
       occasionTime(start: row.startDay, end: row.endDay, today: today);
 
+  bool isOver(Day today) => time(today).phase == OccasionPhase.past;
+
   /// Whether the page for a new expense asks about it.
   bool isNear(Day today) =>
       !isDone &&
@@ -111,14 +113,29 @@ class OccasionStore {
 
   final AppDatabase _db;
 
-  /// The ones to come first, by their day, and then the finished ones, the
-  /// latest first.
-  Stream<List<OccasionView>> watch() => reloading(_db, [
+  /// See [inOrder].
+  Stream<List<OccasionView>> watch(Day today) => reloading(_db, [
     _db.occasions,
     _db.occasionItems,
     _db.entries,
     _db.goals,
-  ], all);
+  ], () async => inOrder(await all(), today));
+
+  /// Those that are running or to come first, by their day. Then those that are
+  /// over but not finished, and then the finished ones, the latest first.
+  static List<OccasionView> inOrder(List<OccasionView> views, Day today) {
+    int rank(OccasionView view) => view.isDone
+        ? 2
+        : view.isOver(today)
+        ? 1
+        : 0;
+    return [...views]..sort((a, b) {
+      final byRank = rank(a) - rank(b);
+      if (byRank != 0) return byRank;
+      final byDay = a.row.startDay.compareTo(b.row.startDay);
+      return rank(a) == 0 ? byDay : -byDay;
+    });
+  }
 
   Future<List<OccasionView>> all() => _db.transaction(() async {
     final rows = await (_db.select(

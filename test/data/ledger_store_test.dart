@@ -258,6 +258,45 @@ void main() {
       expect((await summary()).left, 5400);
     });
 
+    test(
+      'a bill that was paid after that of the next month stays a bill',
+      () async {
+        final inMay = Day(2027, 5, 3);
+        Future<int> left() async => (await month(may)).summary(inMay).left;
+        await salary(50000, april);
+        await store.setSalaryState(SalaryState.received, period: april);
+        final water = await store.addFixed(
+          period: april,
+          calendar: calendar,
+          name: 'Water',
+          planned: 1000,
+          categoryId: 'builtin-home',
+          dueDay: 28,
+        );
+        await store.startMonth(
+          period: may,
+          copy: const [],
+          carry: (decidedOn: 49000, carryIn: 49000),
+        );
+        await store.checkBalance(period: may, day: inMay, inHand: 50000);
+        expect(await left(), 99000);
+        final at = (await month(may)).check!.checkedAt;
+
+        await store.markPaid(water, paidAt: at - 1);
+        expect(await store.canBeSpending((await month()).fixed.single), isTrue);
+        await store.markPaid(water, paidAt: at + 1);
+        expect(await left(), 99000);
+        final late = (await month()).fixed.single;
+        expect(await store.canBeSpending(late), isFalse);
+        await expectLater(
+          store.moveFixedToSpending(late, april.lastDay),
+          throwsStateError,
+        );
+        expect(await left(), 99000);
+        expect((await month()).fixed, hasLength(1));
+      },
+    );
+
     test('cash and card bills are neither needs nor wants', () async {
       await store.addEntry(
         amount: 500,

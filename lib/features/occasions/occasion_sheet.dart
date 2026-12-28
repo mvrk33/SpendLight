@@ -54,6 +54,7 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
 
   /// Costs of [_starter] that are not wanted.
   final _leftOut = <StarterCost>{};
+  var _isBudgetLeftOut = false;
   var _isReady = false;
 
   @override
@@ -69,8 +70,13 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
       if (!mounted) return;
       if (view == null) return closeSheet(context);
       final row = view.row;
-      if (row.budget case final budget?) {
-        _budget.text = ref.read(moneyFormatProvider).plain(budget);
+      final format = ref.read(moneyFormatProvider);
+      // Nobody typed it for the next one, so it stays as hidden as on the page
+      // behind.
+      _isBudgetLeftOut =
+          widget.occasionId == null && format.isHidden && row.budget != null;
+      if (row.budget case final budget? when !_isBudgetLeftOut) {
+        _budget.text = format.plain(budget);
       }
       if (widget.occasionId != null) {
         _view = view;
@@ -271,6 +277,9 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
             controller: _budget,
             format: format,
             label: texts.occasionBudget,
+            helper: _isBudgetLeftOut
+                ? texts.occasionBudgetHidden
+                : texts.notNeeded,
             isOptional: true,
             allowZero: false,
           ),

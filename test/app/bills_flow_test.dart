@@ -91,6 +91,7 @@ void main() {
     await store.updateFixed(
       row,
       calendar: calendar,
+      today: testToday,
       name: row.name,
       planned: row.planned,
       categoryId: row.categoryId,
@@ -138,6 +139,29 @@ void main() {
     await tester.pumpAndSettle();
     final series = await store.seriesOf((await store.fixedItem(id))!);
     expect(series.lastDay, Day(2027, 6, 30));
+  });
+
+  testWidgets('a list that goes on below its edge says so', (tester) async {
+    await openBills(tester);
+    await reachAndTap(tester, find.text('Add a bill'));
+    await reachAndTap(tester, find.text('How often'));
+    // The one for insurance is there at once.
+    expect(find.text('Every year').hitTestable(), findsOneWidget);
+    final list = find.ancestor(
+      of: find.text('Every year'),
+      matching: find.byType(Scrollable),
+    );
+    final position = tester.state<ScrollableState>(list.first).position;
+    expect(position.extentAfter, greaterThan(0));
+    final bar = tester.widget<RawScrollbar>(
+      find.ancestor(of: list.first, matching: find.byType(RawScrollbar)).first,
+    );
+    expect(bar.thumbVisibility, isTrue);
+    await reachAndTap(tester, find.text('Every 4 weeks'));
+    expect(find.text('Every 4 weeks'), findsOneWidget);
+    // Opened again, it begins at what was chosen.
+    await reachAndTap(tester, find.text('How often'));
+    expect(find.text('Every 4 weeks').hitTestable(), findsWidgets);
   });
 
   testWidgets('a list opens without the keyboard, which stays away', (

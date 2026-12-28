@@ -217,6 +217,47 @@ void main() {
     });
   });
 
+  group('two people with one name', () {
+    test('cannot come from a new name', () async {
+      await add(DebtMoveKind.lent, 500);
+      final first = (await store.all()).single.person.id;
+      await store.settle(first, day: today, calendar: calendar);
+      await store.removePerson(first);
+      await add(DebtMoveKind.lent, 700, name: 'Ravi Kumar');
+      final second = (await store.all()).single.person.id;
+      await expectLater(
+        store.rename(second, 'Ravi'),
+        throwsA(isA<NameTakenException>()),
+      );
+      // Whoever has no past here never comes back.
+      final gone = await add(DebtMoveKind.lent, 1, name: 'Anu');
+      await store.remove(gone);
+      await store.rename(second, 'Anu');
+      expect(await balances(), {'Anu': 700});
+    });
+
+    test('are kept apart when a file has brought them in', () async {
+      await add(DebtMoveKind.lent, 500);
+      final first = (await store.all()).single.person.id;
+      await db
+          .into(db.people)
+          .insert(PeopleCompanion.insert(id: 'other', name: 'Ravi'));
+      await store.add(
+        name: 'Ravi',
+        personId: 'other',
+        kind: DebtMoveKind.lent,
+        amount: 700,
+        day: today,
+        calendar: calendar,
+      );
+      expect((await store.one(first))!.balance, 500);
+      expect((await store.one('other'))!.balance, 700);
+      await store.settle('other', day: today, calendar: calendar);
+      expect((await store.one(first))!.balance, 500);
+      expect((await store.one('other'))!.balance, 0);
+    });
+  });
+
   group('a bill that was split', () {
     const four = IPaid(['Anu', 'Ravi', 'Sam']);
 

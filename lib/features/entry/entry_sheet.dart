@@ -124,17 +124,31 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   /// The goal that was chosen because it saves for [_occasion].
   String? _goalOfOccasion;
 
+  /// The category of the cost that [_occasion] is about.
+  String? _categoryOfCost;
+
   /// Whether somebody chose who pays. No goal pays by itself after that.
   var _isPayerChosen = false;
 
   static OccasionPlace _placeOf(EntryRow entry) =>
       (id: entry.occasionId, costId: entry.occasionItemId);
 
-  /// Changes what it is for. The goal that saves for that pays, unless somebody
-  /// chose otherwise.
+  /// Changes what it is for. The goal that saves for that pays, and it gets the
+  /// category of the cost, unless somebody chose otherwise.
   Future<void> _setOccasion(OccasionPlace place, OccasionView? view) async {
     _change(() {
       _occasion = place;
+      if (_entry == null) {
+        final category = view?.costs
+            .where((c) => c.id == place.costId)
+            .firstOrNull
+            ?.row
+            .categoryId;
+        if (_categoryId == null || _categoryId == _categoryOfCost) {
+          _categoryId = category;
+        }
+        _categoryOfCost = category;
+      }
       if (_goalOfOccasion != null && _goalId == _goalOfOccasion) _goalId = null;
       _goalOfOccasion = null;
     });
@@ -373,11 +387,6 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         if (!mounted) return;
         // Gone meanwhile.
         if (view == null) _occasion = nowhere;
-        _categoryId ??= view?.costs
-            .where((c) => c.id == _occasion.costId)
-            .firstOrNull
-            ?.row
-            .categoryId;
         await _setOccasion(_occasion, view);
         if (!mounted) return;
       }
@@ -864,6 +873,9 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     // hints then says it, and the button above opens it.
     final isShort = EntryLayout.isShort(context);
     final split = _split;
+    final planned = hasButton || !hasAmount || entry != null
+        ? null
+        : categories.where((c) => c.id == _categoryOfCost).firstOrNull;
     final splitRow = split == null
         ? null
         : _PageRow(
@@ -1021,6 +1033,9 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
                   : hasAmount
                   ? texts.chooseCategory
                   : texts.typeAmount,
+              // The shares are said nowhere else on such a small phone.
+              planned: isShort && split != null ? null : planned,
+              plannedFor: _costName,
               onNote: _takeNote,
               onBill: _payBill,
               onCategory: _tapped,
@@ -1034,7 +1049,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
             columns: prefs.columns,
             isCompact: isCompact,
             isReady: (hasButton || hasAmount) && !isSaving,
-            selected: hasButton ? _categoryId ?? '' : null,
+            selected: hasButton ? _categoryId ?? '' : _categoryOfCost,
             onTap: isSaving ? null : _tapped,
             onNew: () => context.push('/categories/new'),
           ),
@@ -1061,6 +1076,15 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
             ),
     );
   }
+
+  /// The cost it is for, by the name it has on the page of the occasion.
+  String get _costName =>
+      (ref.read(occasionsProvider).value ?? const <OccasionView>[])
+          .expand((view) => view.costs)
+          .where((cost) => cost.id == _occasion.costId)
+          .firstOrNull
+          ?.name ??
+      '';
 
   String? _shareText(Texts texts, MoneyFormat format) {
     final amount = _ownOf(_amount);

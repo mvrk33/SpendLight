@@ -57,6 +57,7 @@ class DayField extends StatelessWidget {
           decoration: InputDecoration(
             labelText: label,
             errorText: problem,
+            errorMaxLines: 3,
             helperText: helper,
             helperMaxLines: 8,
             suffixIcon: const LineIcon(AppIcon.calendar, size: 22),

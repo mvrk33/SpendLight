@@ -370,6 +370,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
         seriesId,
         period: _period,
         calendar: calendar,
+        today: ref.read(todayProvider),
         name: name,
         planned: planned,
         categoryId: _categoryId,
@@ -398,6 +399,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     await store.updateFixed(
       item,
       calendar: calendar,
+      today: ref.read(todayProvider),
       name: name,
       planned: planned,
       categoryId: _categoryId,
@@ -414,10 +416,22 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
   }
 
   Future<void> _delete(FixedItemRow item) async {
+    if (_isAsking) return;
+    _isAsking = true;
+    try {
+      await _askAndDelete(item);
+    } finally {
+      _isAsking = false;
+    }
+  }
+
+  Future<void> _askAndDelete(FixedItemRow item) async {
     final texts = Texts.of(context);
     if (item.status != FixedStatus.paid) {
       return saveOnce(() => _remove(item));
     }
+    final canKeep = await ref.read(ledgerStoreProvider).canBeSpending(item);
+    if (!mounted) return;
     final amount = ref.read(moneyFormatProvider)(item.actual ?? item.planned);
     final loan = _loan;
     final isInLoan =
@@ -429,7 +443,9 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
         title: Text(texts.deletePaidTitle(item.name)),
         content: Text(
           [
-            texts.deletePaidBody(amount),
+            canKeep
+                ? texts.deletePaidBody(amount)
+                : texts.deletePaidChecked(amount),
             // As an expense it is no EMI any more.
             if (isInLoan) texts.deletePaidLoan,
           ].join('\n\n'),
@@ -443,10 +459,11 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
             onPressed: () => Navigator.pop(context, _PaidChoice.remove),
             child: Text(texts.removePayment),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, _PaidChoice.keep),
-            child: Text(texts.keepAsSpending),
-          ),
+          if (canKeep)
+            TextButton(
+              onPressed: () => Navigator.pop(context, _PaidChoice.keep),
+              child: Text(texts.keepAsSpending),
+            ),
         ],
       ),
     );

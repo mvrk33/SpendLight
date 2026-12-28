@@ -20,17 +20,18 @@ final class BillRhythm {
       every = 1,
       firstDue = null;
 
-  /// What can be chosen for a bill, the usual one first.
+  /// What can be chosen for a bill, the usual one first. Not all of them fit into
+  /// a list at once, and more bills come once a year than every few weeks.
   static const choices = [
     (BillRepeat.month, 1),
-    (BillRepeat.week, 1),
-    (BillRepeat.week, 2),
-    (BillRepeat.week, 3),
-    (BillRepeat.week, 4),
     (BillRepeat.month, 2),
     (BillRepeat.month, 3),
     (BillRepeat.month, 6),
     (BillRepeat.month, 12),
+    (BillRepeat.week, 1),
+    (BillRepeat.week, 2),
+    (BillRepeat.week, 3),
+    (BillRepeat.week, 4),
   ];
 
   final BillRepeat repeat;

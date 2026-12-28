@@ -3,9 +3,11 @@ import 'package:flutter/widgets.dart';
 import '../data/db/app_database.dart';
 import '../data/stores/ledger_store.dart';
 import '../domain/calendar.dart';
+import '../domain/models.dart';
 import '../domain/what_it_leaves.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/dates.dart';
+import '../ui/debt_words.dart';
 import '../ui/paid_question.dart';
 
 /// `go` is false when a question was closed without an answer. `at` is null
@@ -66,14 +68,56 @@ Future<Moment> whenArrived(
 }
 
 /// Whether a purchase from the day of a check was part of what was missing.
-Future<Moment> whenSpent(BuildContext context, MonthData data, Day day) async {
+Future<Moment> whenSpent(BuildContext context, MonthData data, Day day) =>
+    _whenOnThatDay(
+      context,
+      data,
+      isAsked: mayBeMissing(data.input(), day),
+      title: Texts.of(context).spentWhenTitle,
+      body: Texts.of(context).spentWhenBody,
+    );
+
+/// Whether money that came on the day of a check was part of what was too much.
+Future<Moment> whenCame(BuildContext context, MonthData data, Day day) =>
+    _whenOnThatDay(
+      context,
+      data,
+      isAsked: mayBeExtra(data.input(), day),
+      title: Texts.of(context).cameWhenTitle,
+      body: Texts.of(context).cameWhenBody,
+    );
+
+/// The same for money between the user and somebody else, which is neither
+/// spending nor income.
+Future<Moment> whenMoved(
+  BuildContext context,
+  MonthData data,
+  Day day,
+  DebtMoveKind kind,
+) => isIncoming(kind)
+    ? whenCame(context, data, day)
+    : _whenOnThatDay(
+        context,
+        data,
+        isAsked: mayBeMissing(data.input(), day),
+        title: Texts.of(context).gaveWhenTitle,
+        body: Texts.of(context).spentWhenBody,
+      );
+
+Future<Moment> _whenOnThatDay(
+  BuildContext context,
+  MonthData data, {
+  required bool isAsked,
+  required String title,
+  required String body,
+}) async {
   final check = data.check;
-  if (check == null || !mayBeMissing(data.input(), day)) return _now;
+  if (check == null || !isAsked) return _now;
   final texts = Texts.of(context);
   final before = await askBeforeCheck(
     context,
-    title: texts.spentWhenTitle,
-    body: texts.spentWhenBody,
+    title: title,
+    body: body,
     before: texts.spentBefore,
     after: texts.spentAfter,
   );

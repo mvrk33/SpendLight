@@ -28,6 +28,7 @@ import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
 import '../../ui/money_tint.dart';
 import '../../ui/occasion_look.dart';
+import '../../ui/offer_card.dart';
 import '../../ui/pill.dart';
 import '../../ui/section_header.dart';
 import '../../ui/sheet.dart';
@@ -151,6 +152,8 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
         ?.where((g) => g.goal.id == view.goalId)
         .firstOrNull;
 
+    final isOver = !view.isDone && view.isOver(ref.watch(todayProvider));
+
     return HeroPage(
       title: view.name,
       actions: [
@@ -174,6 +177,16 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
             )
           : MainButton(texts.add, height: 56, onPressed: _spend),
       slivers: [
+        if (isOver)
+          SliverToBoxAdapter(
+            child: OfferCard(
+              icon: AppIcon.check,
+              title: texts.occasionOver(view.name),
+              body: texts.occasionOverBody,
+              button: texts.occasionFinishShort,
+              onPressed: () => context.push('$_path/finish'),
+            ),
+          ),
         if (view.sum.planned > 0)
           SliverToBoxAdapter(
             child: Padding(
@@ -204,7 +217,8 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
           ),
         ),
         _costs(texts, view, format),
-        if (goal != null || !view.isDone)
+        // Nobody begins to save for what is over.
+        if (goal != null || !view.isDone && !isOver)
           SliverToBoxAdapter(child: _saving(texts, goal, format)),
         ..._expenses(texts, view, format),
         SliverToBoxAdapter(

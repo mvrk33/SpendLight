@@ -874,6 +874,12 @@ abstract class Texts {
   /// **'Edit expense'**
   String get editExpense;
 
+  /// No description provided for @saveAsPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to save, as planned for {cost}'**
+  String saveAsPlanned(String cost);
+
   /// No description provided for @chooseCategory.
   ///
   /// In en, this message translates to:
@@ -903,6 +909,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Keep the {amount} in your spending, or remove the payment too?'**
   String deletePaidBody(String amount);
+
+  /// No description provided for @deletePaidChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'You paid the {amount} after a balance check, so it cannot be kept as spending. Remove the payment too?'**
+  String deletePaidChecked(String amount);
 
   /// No description provided for @deletePaidLoan.
   ///
@@ -1834,11 +1846,11 @@ abstract class Texts {
   /// **'First borrowed'**
   String get loanOriginal;
 
-  /// No description provided for @loanOriginalHint.
+  /// No description provided for @notNeeded.
   ///
   /// In en, this message translates to:
   /// **'Not needed'**
-  String get loanOriginalHint;
+  String get notNeeded;
 
   /// No description provided for @loanBill.
   ///
@@ -1869,6 +1881,18 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'To make a new bill for it, set up {month} first.'**
   String loanBillLater(String month);
+
+  /// No description provided for @loanBillMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which bill pays it.'**
+  String get loanBillMissing;
+
+  /// No description provided for @loanBillTwin.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have the bill {name}. If it pays this loan, choose it above, or the EMI counts twice.'**
+  String loanBillTwin(String name);
 
   /// No description provided for @loanBillTaken.
   ///
@@ -2980,6 +3004,24 @@ abstract class Texts {
   /// **'On this phone now'**
   String get restoreHere;
 
+  /// No description provided for @restoreLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 loan} other{{count} loans}}'**
+  String restoreLoans(int count);
+
+  /// No description provided for @restorePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person in Lent and borrowed} other{{count} people in Lent and borrowed}}'**
+  String restorePeople(int count);
+
+  /// No description provided for @restoreEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event} other{{count} events}}'**
+  String restoreEvents(int count);
+
   /// No description provided for @restoreReplaces.
   ///
   /// In en, this message translates to:
@@ -3333,6 +3375,24 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Money was missing when you checked. If this was part of it, it is already counted.'**
   String get spentWhenBody;
+
+  /// No description provided for @gaveWhenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you give this money before your balance check?'**
+  String get gaveWhenTitle;
+
+  /// No description provided for @cameWhenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did this money come before your balance check?'**
+  String get cameWhenTitle;
+
+  /// No description provided for @cameWhenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You had more than expected when you checked. If this was part of it, it is already counted.'**
+  String get cameWhenBody;
 
   /// No description provided for @spentBefore.
   ///
@@ -3745,8 +3805,14 @@ abstract class Texts {
   /// No description provided for @occasionBudget.
   ///
   /// In en, this message translates to:
-  /// **'Budget, if you have one'**
+  /// **'Budget'**
   String get occasionBudget;
+
+  /// No description provided for @occasionBudgetHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'While amounts are hidden, the budget of last time does not come along.'**
+  String get occasionBudgetHidden;
 
   /// No description provided for @occasionStart.
   ///
@@ -4389,6 +4455,18 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'{amount} is still in the goal {name}. You decide on its page what happens with it.'**
   String occasionGoalLeft(String amount, String name);
+
+  /// No description provided for @occasionOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Is {name} over?'**
+  String occasionOver(String name);
+
+  /// No description provided for @occasionOverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish it to see what it cost in the end.'**
+  String get occasionOverBody;
 
   /// No description provided for @occasionFinish.
   ///
@@ -5281,7 +5359,7 @@ abstract class Texts {
   /// No description provided for @debtNameTaken.
   ///
   /// In en, this message translates to:
-  /// **'Somebody in your list has this name already'**
+  /// **'Somebody else has this name already'**
   String get debtNameTaken;
 
   /// No description provided for @debtNameHelper.
@@ -5293,7 +5371,7 @@ abstract class Texts {
   /// No description provided for @debtNote.
   ///
   /// In en, this message translates to:
-  /// **'What for? (optional)'**
+  /// **'What for?'**
   String get debtNote;
 
   /// No description provided for @debtWhat.

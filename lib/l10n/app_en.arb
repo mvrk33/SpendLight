@@ -461,6 +461,14 @@
     }
   },
   "editExpense": "Edit expense",
+  "saveAsPlanned": "Tap to save, as planned for {cost}",
+  "@saveAsPlanned": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
   "chooseCategory": "Tap a category to save",
   "eraseDigit": "Delete last digit",
   "goesToMonth": "This will be saved in {month}",
@@ -481,6 +489,14 @@
   },
   "deletePaidBody": "Keep the {amount} in your spending, or remove the payment too?",
   "@deletePaidBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePaidChecked": "You paid the {amount} after a balance check, so it cannot be kept as spending. Remove the payment too?",
+  "@deletePaidChecked": {
     "placeholders": {
       "amount": {
         "type": "String"
@@ -1043,7 +1059,7 @@
   },
   "loanRateChanged": "Has your bank changed the rate? Then enter what is owed now as well, so that the months before keep the old rate.",
   "loanOriginal": "First borrowed",
-  "loanOriginalHint": "Not needed",
+  "notNeeded": "Not needed",
   "loanBill": "Bill for the EMI",
   "loanBillNew": "Make a new bill",
   "loanBillNone": "No bill",
@@ -1052,6 +1068,15 @@
   "@loanBillLater": {
     "placeholders": {
       "month": {
+        "type": "String"
+      }
+    }
+  },
+  "loanBillMissing": "Choose which bill pays it.",
+  "loanBillTwin": "You already have the bill {name}. If it pays this loan, choose it above, or the EMI counts twice.",
+  "@loanBillTwin": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }
@@ -1444,6 +1469,30 @@
   "restoreFailed": "The backup could not be restored. Nothing was changed.",
   "restoreFound": "In this backup",
   "restoreHere": "On this phone now",
+  "restoreLoans": "{count, plural, =1{1 loan} other{{count} loans}}",
+  "@restoreLoans": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restorePeople": "{count, plural, =1{1 person in Lent and borrowed} other{{count} people in Lent and borrowed}}",
+  "@restorePeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreEvents": "{count, plural, =1{1 event} other{{count} events}}",
+  "@restoreEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "restoreReplaces": "Restoring replaces what is on this phone. You can undo it for 30 days.",
   "restoreDone": "Backup restored",
   "restoreUndo": "Undo the restore",
@@ -1613,6 +1662,9 @@
   "arrivedAfter": "After it",
   "spentWhenTitle": "Did you spend this before your balance check?",
   "spentWhenBody": "Money was missing when you checked. If this was part of it, it is already counted.",
+  "gaveWhenTitle": "Did you give this money before your balance check?",
+  "cameWhenTitle": "Did this money come before your balance check?",
+  "cameWhenBody": "You had more than expected when you checked. If this was part of it, it is already counted.",
   "spentBefore": "Yes, before",
   "spentAfter": "No, after",
   "cardBillHint": "Enter only what you do not log when you buy it. Logged purchases are already counted.",
@@ -1781,7 +1833,8 @@
   "occasionTrip": "Trip",
   "occasionOther": "Something else",
   "occasionWhat": "What is it?",
-  "occasionBudget": "Budget, if you have one",
+  "occasionBudget": "Budget",
+  "occasionBudgetHidden": "While amounts are hidden, the budget of last time does not come along.",
   "occasionStart": "First day",
   "occasionStartMissing": "Choose the day it begins.",
   "occasionEnd": "Last day",
@@ -2114,6 +2167,15 @@
       }
     }
   },
+  "occasionOver": "Is {name} over?",
+  "@occasionOver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionOverBody": "Finish it to see what it cost in the end.",
   "occasionFinish": "Finish this event",
   "occasionFinishShort": "Finish",
   "occasionFinishTitle": "Finish {name}",
@@ -2696,9 +2758,9 @@
       }
     }
   },
-  "debtNameTaken": "Somebody in your list has this name already",
+  "debtNameTaken": "Somebody else has this name already",
   "debtNameHelper": "Just type it. Your contacts are never read.",
-  "debtNote": "What for? (optional)",
+  "debtNote": "What for?",
   "debtWhat": "What happened",
   "debtBefore": "From before",
   "debtBeforeHint": "It was owed already, so what is left this month stays the same.",

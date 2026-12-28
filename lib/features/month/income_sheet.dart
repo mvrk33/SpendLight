@@ -6,6 +6,7 @@ import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
+import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
@@ -36,6 +37,9 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
   String? _linkedGoal;
 
   var _ready = false;
+
+  /// While a tap on Save is being dealt with, which can take a question.
+  var _isBusy = false;
 
   late Day _day = _firstDay();
 
@@ -79,7 +83,28 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
     super.dispose();
   }
 
-  Future<void> _save() async {
+  Future<void> _submit() async {
+    if (_isBusy || isSaving || !isComplete(_form)) return;
+    _isBusy = true;
+    try {
+      int? recordedAt;
+      if (_entry == null) {
+        final calendar = await ref.read(settingsStoreProvider).calendar();
+        final month = await ref
+            .read(ledgerStoreProvider)
+            .month(calendar.containing(_day), calendar);
+        if (!mounted) return;
+        final when = await whenCame(context, month, _day);
+        if (!when.go || !mounted) return;
+        recordedAt = when.at;
+      }
+      await saveOnce(() => _save(recordedAt));
+    } finally {
+      _isBusy = false;
+    }
+  }
+
+  Future<void> _save(int? recordedAt) async {
     final format = ref.read(moneyFormatProvider);
     final store = ref.read(ledgerStoreProvider);
     final calendar = await ref.read(settingsStoreProvider).calendar();
@@ -101,6 +126,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
         day: _day,
         calendar: calendar,
         note: _note.text.trim(),
+        recordedAt: recordedAt,
         // Money that has not come yet cannot be set aside.
         toGoal: _day > ref.read(todayProvider) ? null : _goalId,
       );
@@ -138,14 +164,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
       child: SheetBody(
         title: entry == null ? texts.addIncome : texts.editIncome,
         problem: saveError,
-        button: MainButton(
-          texts.save,
-          onPressed: isSaving
-              ? null
-              : () {
-                  if (isComplete(_form)) saveOnce(_save);
-                },
-        ),
+        button: MainButton(texts.save, onPressed: isSaving ? null : _submit),
         children: [
           AmountField(
             controller: _amount,

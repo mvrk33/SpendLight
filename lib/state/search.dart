@@ -4,9 +4,11 @@ import 'package:intl/intl.dart';
 
 import '../data/stores/activity_store.dart';
 import '../domain/activity_search.dart';
+import '../domain/models.dart';
 import '../domain/suggestions.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/category_look.dart';
+import '../ui/debt_words.dart';
 import 'language.dart';
 import 'providers.dart';
 import 'suggestions.dart';
@@ -35,6 +37,15 @@ final _searchProvider = Provider.autoDispose.family<ActivitySearch, String>((
           for (final texts in [texts, english])
             categoryName(texts, name: category.name, builtIn: category.builtIn),
         }.join(' '),
+    },
+    kinds: {
+      for (final (kind, move) in const [
+        (LogKind.lent, DebtMoveKind.lent),
+        (LogKind.gotBack, DebtMoveKind.gotBack),
+        (LogKind.borrowed, DebtMoveKind.borrowed),
+        (LogKind.paidBack, DebtMoveKind.paidBack),
+      ])
+        kind: '${debtName(texts, move)} ${debtName(english, move)}',
     },
     months: [
       for (final language in {texts.localeName, english.localeName})

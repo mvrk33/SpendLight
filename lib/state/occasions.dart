@@ -7,9 +7,10 @@ final occasionStoreProvider = Provider(
   (ref) => OccasionStore(ref.watch(databaseProvider)),
 );
 
-/// Every festival, wedding or trip, the next one first and finished ones last.
+/// Every festival, wedding or trip, the next one first, those that are over
+/// after them, and finished ones last.
 final occasionsProvider = StreamProvider.autoDispose<List<OccasionView>>(
-  (ref) => ref.watch(occasionStoreProvider).watch(),
+  (ref) => ref.watch(occasionStoreProvider).watch(ref.watch(todayProvider)),
 );
 
 /// What was spent on one of them, newest first.

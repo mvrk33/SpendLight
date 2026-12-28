@@ -24,9 +24,9 @@ import '../../ui/list_row.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
 import '../../ui/money_tint.dart';
+import '../../ui/offer_card.dart';
 import '../../ui/section_header.dart';
 import '../../ui/sheet.dart';
-import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'loan_history.dart';
 import 'loan_what_if.dart';
@@ -130,14 +130,14 @@ class _LoanScreenState extends ConsumerState<LoanScreen> {
   Future<void> _setBillEnd(LoanBill bill, Day end) async {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final store = ref.read(loanStoreProvider);
+    final store = ref.read(ledgerStoreProvider);
     final month = _monthOf(end);
     final before = await store.setBillEnd(bill.seriesId, end);
     showUndo(
       messenger,
       texts,
       texts.loanBillEndSet(month),
-      () => store.setBillEnd(bill.seriesId, before),
+      () => store.undoEndBill(before),
     );
   }
 
@@ -209,7 +209,7 @@ class _LoanScreenState extends ConsumerState<LoanScreen> {
         SliverList.list(
           children: [
             if (isOpen && isDone)
-              _Suggestion(
+              OfferCard(
                 icon: AppIcon.check,
                 title: texts.loanNothingLeft,
                 body: texts.loanNothingLeftBody,
@@ -227,7 +227,7 @@ class _LoanScreenState extends ConsumerState<LoanScreen> {
                 ),
               ),
               if (bill == null)
-                _Suggestion(
+                OfferCard(
                   icon: AppIcon.receipt,
                   title: texts.loanNoBillTitle,
                   body: texts.loanNoBillBody,
@@ -235,7 +235,7 @@ class _LoanScreenState extends ConsumerState<LoanScreen> {
                   onPressed: () => context.push('/loans/item/$loanId/edit'),
                 )
               else if (billEnd != null)
-                _Suggestion(
+                OfferCard(
                   icon: AppIcon.calendar,
                   title: texts.loanBillEndTitle,
                   body: switch (bill.lastDay) {
@@ -482,55 +482,6 @@ class _Outlook extends StatelessWidget {
                 }),
         ),
       ],
-    );
-  }
-}
-
-/// One thing the app cannot decide by itself, with a button that does it.
-class _Suggestion extends StatelessWidget {
-  const _Suggestion({
-    required this.icon,
-    required this.title,
-    required this.body,
-    required this.button,
-    required this.onPressed,
-  });
-
-  final AppIcon icon;
-  final String title;
-  final String body;
-  final String button;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final styles = TextStyles.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: SurfaceCard(
-        isLit: true,
-        radius: Radii.list,
-        padding: const EdgeInsets.all(13),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
-          children: [
-            IconTile(icon, tint: MoneyTint.need),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: styles.rowTitle),
-                  const SizedBox(height: 2),
-                  Balanced(child: Text(body, style: styles.bodySoft)),
-                  const SizedBox(height: 8),
-                  PillButton(button, onPressed: onPressed),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

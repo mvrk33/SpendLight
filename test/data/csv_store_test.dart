@@ -295,6 +295,7 @@ void main() {
         insurance.seriesId,
         period: may,
         calendar: sampleCalendar,
+        today: sampleToday,
         name: insurance.name,
         planned: 990000,
         categoryId: insurance.categoryId,
