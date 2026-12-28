@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
+import 'package:spendlight/domain/bill_rhythm.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/copy_plan.dart';
 import 'package:spendlight/domain/models.dart';
@@ -240,6 +241,59 @@ void main() {
     );
     expect((await month(june)).undecidedCarry(Day(2027, 6, 2)), 32000);
   });
+
+  test(
+    'a bill for the 30th stays when months will start on the last day',
+    () async {
+      final today = Day(2027, 6, 1);
+      final before = MonthCalendar(const StartDay(25));
+      await SettingsStore(db).setCalendar(before);
+      for (final (name, rhythm) in [
+        ('Rent', const BillRhythm.monthly(30)),
+        ('Maid', BillRhythm(BillRepeat.month, 1, Day(2027, 5, 30), dueDay: 30)),
+        ('Milk', BillRhythm(BillRepeat.week, 1, Day(2027, 5, 26))),
+      ]) {
+        await store.addFixed(
+          period: before.containing(today),
+          calendar: before,
+          name: name,
+          planned: 8000,
+          categoryId: 'builtin-home',
+          rhythm: rhythm,
+        );
+      }
+      Future<Map<String, List<Day>>> after(StartDay day) async {
+        await store.changeStartDay(
+          day,
+          calendar: await SettingsStore(db).calendar(),
+          today: today,
+        );
+        final now = await SettingsStore(db).calendar();
+        final data = await store.month(now.containing(today), now);
+        final dates = <String, List<Day>>{};
+        for (final item in data.fixed) {
+          (dates[item.name] ??= []).add(item.dueDate!);
+        }
+        return dates;
+      }
+
+      final (may30, june29, june30) = (
+        Day(2027, 5, 30),
+        Day(2027, 6, 29),
+        Day(2027, 6, 30),
+      );
+      final first = await after(const StartDay(1));
+      expect(first['Rent'], [may30, june30]);
+      expect(first['Maid'], [may30, june30]);
+      expect(first['Milk'], contains(june30));
+      // The 30th of June is in the next month then, which has one of July.
+      final last = await after(StartDay.last);
+      expect(last['Rent'], [may30, june29]);
+      expect(last['Maid'], [may30, june29]);
+      expect(last['Milk'], isNot(contains(june30)));
+      expect(last['Milk'], hasLength(first['Milk']!.length - 1));
+    },
+  );
 
   group('starting months on another day', () {
     final today = Day(2027, 5, 10);

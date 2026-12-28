@@ -283,6 +283,22 @@ void main() {
     expect(findLeft('₹59,400'), findsOneWidget);
   });
 
+  testWidgets('a refund from the day of the check', (tester) async {
+    await spend(100000);
+    await checked(6000000, state: SalaryState.received);
+    await open(tester);
+    expect(findLeft('₹60,000'), findsOneWidget);
+    await tapText(tester, 'Dinner');
+    await tapText(tester, 'Money back');
+    await tapText(tester, 'Save');
+    expect(
+      find.text('Did this money come before your balance check?'),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Yes, before');
+    expect(findLeft('₹60,000'), findsOneWidget);
+  });
+
   testWidgets('an overdrawn account can be entered', (tester) async {
     await store.setSalaryState(SalaryState.received, period: april);
     await open(tester);

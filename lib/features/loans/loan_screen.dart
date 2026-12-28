@@ -132,7 +132,13 @@ class _LoanScreenState extends ConsumerState<LoanScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(ledgerStoreProvider);
     final month = _monthOf(end);
-    final before = await store.setBillEnd(bill.seriesId, end);
+    final today = ref.read(todayProvider);
+    final before = await store.setBillEnd(
+      bill.seriesId,
+      end,
+      calendar: await ref.read(settingsStoreProvider).calendar(),
+      today: today,
+    );
     showUndo(
       messenger,
       texts,

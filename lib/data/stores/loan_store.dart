@@ -10,6 +10,7 @@ import '../db/app_database.dart';
 import '../db/reloading.dart';
 import '../db/tables.dart' show nowMillis;
 import 'ledger_store.dart';
+import 'settings_store.dart';
 
 /// The bill that pays a loan, or could.
 final class LoanBill {
@@ -368,13 +369,15 @@ class LoanStore {
 
   /// The bill for a loan: one that is there, a new one, or none. EMIs of a new
   /// one that were due up to [asOf] are in the balance of that day, so they are
-  /// paid.
+  /// paid. [recordedAt] is now unless one was paid before a balance check of the
+  /// day it was due on.
   Future<String?> _billFor({
     required String? seriesId,
     required NewLoanBill? newBill,
     required Day asOf,
     required String name,
     required int payment,
+    required int? recordedAt,
     String? loanId,
   }) async {
     if (newBill case final bill?) {
@@ -396,12 +399,11 @@ class LoanStore {
         if (item.dueDate case final due? when due <= asOf) {
           await ledger.markPaid(
             item.id,
-            paidAt: DateTime(
-              due.year,
-              due.month,
-              due.day,
-              12,
-            ).millisecondsSinceEpoch,
+            paidAt: await ledger.paidAtOn(
+              due,
+              monthId: item.monthId,
+              recordedAt: recordedAt ?? nowMillis(),
+            ),
           );
         }
       }
@@ -431,6 +433,7 @@ class LoanStore {
     int? original,
     String? seriesId,
     NewLoanBill? newBill,
+    int? recordedAt,
   }) => _db.transaction(() async {
     final id = _uuid.v4();
     await _db
@@ -451,6 +454,7 @@ class LoanStore {
                 asOf: asOf,
                 name: name,
                 payment: payment,
+                recordedAt: recordedAt,
               ),
             ),
           ),
@@ -469,6 +473,7 @@ class LoanStore {
     required int? original,
     String? seriesId,
     NewLoanBill? newBill,
+    int? recordedAt,
   }) => _db.transaction(() async {
     final before = await _row(id);
     if (before == null) throw StateError('No such loan');
@@ -492,6 +497,7 @@ class LoanStore {
             asOf: asOf,
             name: name,
             payment: payment,
+            recordedAt: recordedAt,
             loanId: id,
           ),
         ),
@@ -574,33 +580,41 @@ class LoanStore {
 
   /// Marks a loan as paid off. Its bill comes no more after [period], or after
   /// the month before when it is not in this one.
-  Future<ClosedLoan> close(
-    String id, {
-    required Period period,
-  }) => _db.transaction(() async {
-    final loan = await _expectOpen(id);
-    await _write(id, LoansCompanion(closedAt: Value(nowMillis())));
-    final seriesId = loan.seriesId;
-    if (seriesId == null) return ClosedLoan._(id, null);
-    final isInMonth =
-        await (_db.select(_db.fixedItems)
-              ..where(
-                (i) =>
-                    i.seriesId.equals(seriesId) &
-                    i.monthId.equals(period.id) &
-                    // Not what is only kept of it for a later month.
-                    i.occurrence.isBiggerThanValue(0) &
-                    i.deletedAt.isNull(),
-              )
-              ..limit(1))
-            .getSingleOrNull();
-    final end = isInMonth == null ? period.start.addDays(-1) : period.lastDay;
-    final series = await _series(seriesId);
-    if (series.lastDay != null && series.lastDay! <= end) {
-      return ClosedLoan._(id, null);
-    }
-    return ClosedLoan._(id, await LedgerStore(_db).setBillEnd(seriesId, end));
-  });
+  Future<ClosedLoan> close(String id, {required Period period}) =>
+      _db.transaction(() async {
+        final loan = await _expectOpen(id);
+        await _write(id, LoansCompanion(closedAt: Value(nowMillis())));
+        final seriesId = loan.seriesId;
+        if (seriesId == null) return ClosedLoan._(id, null);
+        final isInMonth =
+            await (_db.select(_db.fixedItems)
+                  ..where(
+                    (i) =>
+                        i.seriesId.equals(seriesId) &
+                        i.monthId.equals(period.id) &
+                        // Not what is only kept of it for a later month.
+                        i.occurrence.isBiggerThanValue(0) &
+                        i.deletedAt.isNull(),
+                  )
+                  ..limit(1))
+                .getSingleOrNull();
+        final end = isInMonth == null
+            ? period.start.addDays(-1)
+            : period.lastDay;
+        final series = await _series(seriesId);
+        if (series.lastDay != null && series.lastDay! <= end) {
+          return ClosedLoan._(id, null);
+        }
+        return ClosedLoan._(
+          id,
+          await LedgerStore(_db).setBillEnd(
+            seriesId,
+            end,
+            calendar: await SettingsStore(_db).calendar(),
+            today: period.start,
+          ),
+        );
+      });
 
   /// Takes [close] back. An end that was chosen for the bill since then stays.
   Future<void> undoClose(ClosedLoan closed) => _db.transaction(() async {
