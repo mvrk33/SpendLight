@@ -2325,7 +2325,7 @@ abstract class Texts {
   /// No description provided for @csvBody.
   ///
   /// In en, this message translates to:
-  /// **'For use in other programs. It holds your months, bills, entries and goals, but not limits, themes or categories you have not used.'**
+  /// **'For use in other programs. It holds your months, bills, entries, goals, loans, occasions, and money lent or borrowed, but not limits, themes or categories you have not used.'**
   String get csvBody;
 
   /// No description provided for @csvExport.

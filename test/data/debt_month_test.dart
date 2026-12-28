@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -123,6 +125,107 @@ void main() {
     expect((seen.untracked, seen.lent, seen.left), (2000, 10000, 48000));
     final earlier = await store.watchEarlier(april, calendar).first;
     expect(earlier.months.last.summary(today).left, 48000);
+  });
+
+  test('nothing is ever missing when everything was written down', () async {
+    final random = Random(11);
+    for (final start in [
+      const StartDay(25),
+      const StartDay(28),
+      StartDay.last,
+    ]) {
+      final months = MonthCalendar(start);
+      final first = months.containing(Day(2027, 1, 10));
+      var period = first;
+      // What is really in the account, counted along.
+      var cash = 0;
+      final ends = <String, int>{};
+      for (var i = 0; i < 5; i++) {
+        final reason = 'months on ${start.day}, ${period.id}';
+        final later = months.after(period).start;
+        await store.setSalary(60000, period: period, onlyThisMonth: false);
+        await store.setSalaryState(
+          SalaryState.received,
+          period: period,
+          receivedAt: 1,
+        );
+        final carry = (await store.month(
+          period,
+          months,
+        )).undecidedCarry(period.start);
+        expect(carry ?? 0, cash, reason: reason);
+        if (carry != null) {
+          await store.decideCarry(period, decidedOn: carry, carryIn: carry);
+        }
+        cash += 60000;
+        for (var day = period.start; day < later; day = day.addDays(1)) {
+          final amount = 1 + random.nextInt(4000);
+          final id = '${start.day} $day';
+          switch (random.nextInt(4)) {
+            case 0:
+              await store.addEntry(
+                amount: amount,
+                day: day,
+                calendar: months,
+                categoryId: 'builtin-fun',
+                recordedAt: 1,
+              );
+              cash -= amount;
+            case 1:
+              final kind = DebtMoveKind.values[random.nextInt(4)];
+              await move(id, kind, amount, day, months: months, savedAt: 1);
+              cash += switch (kind) {
+                DebtMoveKind.gotBack || DebtMoveKind.borrowed => amount,
+                DebtMoveKind.lent || DebtMoveKind.paidBack => -amount,
+              };
+            case 2:
+              // Owed since long before, so no money moved now.
+              await move(
+                id,
+                DebtMoveKind.borrowed,
+                amount,
+                day,
+                months: months,
+                counts: false,
+              );
+            case _:
+              if (day.day % 9 == 0) {
+                await store.checkBalance(
+                  period: period,
+                  day: day,
+                  inHand: cash,
+                );
+              }
+          }
+        }
+        await store.checkBalance(
+          period: period,
+          day: period.lastDay,
+          inHand: cash,
+        );
+        final own = (await store.month(period, months)).summary(period.start);
+        expect(
+          (own.untracked, own.balanceAdjustment, own.left),
+          (0, 0, cash),
+          reason: reason,
+        );
+        ends[period.id] = own.left;
+        period = months.after(period);
+      }
+      // Each month is the same when seen from a later one.
+      final seen = await store.watchInsights(period, months).first;
+      for (final month in seen.months.where(
+        (m) => ends.containsKey(m.period.id),
+      )) {
+        expect(month.summary(today).left, ends[month.period.id]);
+      }
+      for (final table in [
+        'entries', 'debt_moves', 'balance_checks', //
+        'salary_rates', 'budget_months',
+      ]) {
+        await db.customStatement('DELETE FROM $table');
+      }
+    }
   });
 
   test(

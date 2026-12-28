@@ -948,7 +948,7 @@
   "restoreUndone": "Restore undone",
   "haveBackup": "I have a backup",
   "csv": "Spreadsheet file (CSV)",
-  "csvBody": "For use in other programs. It holds your months, bills, entries and goals, but not limits, themes or categories you have not used.",
+  "csvBody": "For use in other programs. It holds your months, bills, entries, goals, loans, occasions, and money lent or borrowed, but not limits, themes or categories you have not used.",
   "csvExport": "Export as CSV",
   "csvImport": "Import a CSV file",
   "csvWarning": "This file is not encrypted. Anyone who gets it can read it.",

@@ -13,6 +13,7 @@ import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/updates.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 import '../../../tool/dump_schema_test.dart' show currentSchema;
 import '../memory_key_vault.dart';
@@ -259,6 +260,73 @@ void main() {
         notOurs,
       );
     });
+
+    for (final version in backupSchemas.keys) {
+      if (version == AppDatabase.currentVersion) continue;
+      test('a backup from version $version comes back whole', () async {
+        final raw = sqlite.sqlite3.openInMemory();
+        addTearDown(raw.close);
+        backupSchemas[version]!.forEach(raw.execute);
+        // Without the later columns, as that version kept it.
+        final now = await BackupStore(db).read();
+        final tables = <String, List<Map<String, Object?>>>{};
+        for (final table in raw.select(
+          "SELECT name FROM sqlite_master WHERE type = 'table'",
+        )) {
+          final name = table['name'] as String;
+          final columns = {
+            for (final column in raw.select('PRAGMA table_info("$name")'))
+              column['name'],
+          };
+          tables[name] = [
+            for (final row in now.tables[name]!)
+              {
+                for (final MapEntry(:key, :value) in row.entries)
+                  if (columns.contains(key)) key: value,
+              },
+          ];
+        }
+        expect(tables.keys, isNot(contains('loans')));
+        // What makes the sums there, without what only came later.
+        await db.customStatement('DELETE FROM debt_moves');
+        if (version < 7) {
+          await db.customStatement('DELETE FROM goal_moves');
+          await db.customStatement(
+            'UPDATE entries SET goal_id = NULL, from_goal = 0',
+          );
+          await db.customStatement(
+            'UPDATE fixed_items SET goal_id = NULL, from_goal = 0',
+          );
+          await db.customStatement('DELETE FROM goals');
+        }
+        final expected = await totals(db);
+
+        // The phone has loans and people, which go with everything else.
+        final other = AppDatabase(NativeDatabase.memory());
+        addTearDown(other.close);
+        await fillSampleWithNewTables(other);
+        await BackupStore(other).replaceWith(
+          Snapshot(schema: version, createdAt: now.createdAt, tables: tables),
+        );
+        expect(await totals(other), expected);
+        final restored = (await BackupStore(other).read()).tables;
+        for (final name in [
+          'loans',
+          'people',
+          'debt_moves',
+          'occasions',
+          'occasion_items',
+        ]) {
+          expect(restored[name], isEmpty, reason: name);
+        }
+        expect(
+          restored['fixed_series']!.map(
+            (row) => (row['repeat'], row['every'], row['first_due']),
+          ),
+          everyElement(('month', 1, null)),
+        );
+      });
+    }
 
     test('a backup from a newer version is not guessed at', () async {
       final good = await BackupStore(db).read();

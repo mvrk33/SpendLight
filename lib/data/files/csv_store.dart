@@ -102,12 +102,43 @@ class CsvStore {
       GeneratedColumn<int> deletedAt,
     ) => (_db.select(table)..where((_) => deletedAt.isNull())).get();
 
+    final goals = await live(_db.goals, _db.goals.deletedAt);
+    final bills = await live(_db.fixedItems, _db.fixedItems.deletedAt);
+    final entries = await live(_db.entries, _db.entries.deletedAt);
+    final loans = await live(_db.loans, _db.loans.deletedAt);
+    final debts = await live(_db.debtMoves, _db.debtMoves.deletedAt);
+    final occasions = await live(_db.occasions, _db.occasions.deletedAt);
+    final occasionIds = {for (final o in occasions) o.id};
+    final costs = [
+      for (final i in await live(
+        _db.occasionItems,
+        _db.occasionItems.deletedAt,
+      ))
+        if (occasionIds.contains(i.occasionId)) i,
+    ];
+    // Whoever still owes something is needed for it, also when removed.
+    final owing = {for (final m in debts) m.personId};
+    final people = [
+      for (final p in await _db.select(_db.people).get())
+        if (p.deletedAt == null || owing.contains(p.id)) p,
+    ];
+    // What was removed is not in the file, so nothing in it may point there.
+    final written = {
+      ...occasionIds,
+      for (final g in goals) g.id,
+      for (final b in bills) b.seriesId,
+      for (final e in entries) e.id,
+      for (final l in loans) l.id,
+      for (final c in costs) c.id,
+    };
+    String? link(String? id) => written.contains(id) ? id : null;
+
     return writeCsv([
       _header,
       row(
         'file',
         name: currency,
-        details: {'version': 2, 'months': calendar.toStored()},
+        details: {'version': 3, 'months': calendar.toStored()},
       ),
       for (final c in categories.values)
         if (c.deletedAt == null && !_isUntouched(c))
@@ -152,7 +183,7 @@ class CsvStore {
           month: a.fromMonth,
           amount: amount(a.amount),
         ),
-      for (final g in await live(_db.goals, _db.goals.deletedAt))
+      for (final g in goals)
         row(
           'goal',
           id: g.id,
@@ -182,7 +213,7 @@ class CsvStore {
           refersTo: m.goalId,
           details: {'savedAt': m.createdAt, 'income': m.batchId},
         ),
-      for (final i in await live(_db.fixedItems, _db.fixedItems.deletedAt))
+      for (final i in bills)
         row(
           'fixed',
           id: i.id,
@@ -202,12 +233,13 @@ class CsvStore {
               null || BillReminder.toPay => null,
               final reminder => reminder.name,
             },
+            ..._rhythmOf(series[i.seriesId]),
             'paidAt': i.paidAt,
             'goal': i.goalId,
             'fromGoal': i.fromGoal == 0 ? null : i.fromGoal,
           },
         ),
-      for (final e in await live(_db.entries, _db.entries.deletedAt))
+      for (final e in entries)
         row(
           switch (e.kind) {
             EntryKind.expense => 'expense',
@@ -225,7 +257,67 @@ class CsvStore {
             'savedAt': e.createdAt,
             'goal': e.goalId,
             'fromGoal': e.fromGoal == 0 ? null : e.fromGoal,
+            'loan': link(e.loanId),
+            'occasion': link(e.occasionId),
+            'cost': link(e.occasionItemId),
           },
+        ),
+      for (final l in loans)
+        row(
+          'loan',
+          id: l.id,
+          date: '${l.asOf}',
+          name: l.name,
+          amount: amount(l.balance),
+          details: {
+            'rate': l.rate,
+            'payment': l.payment,
+            'series': link(l.seriesId),
+            'original': l.original,
+            'closedAt': l.closedAt,
+          },
+        ),
+      for (final p in people) row('person', id: p.id, name: p.name),
+      for (final m in debts)
+        row(
+          _debtTypes[m.kind]!,
+          id: m.id,
+          month: m.monthId,
+          date: '${m.day}',
+          name: m.note,
+          amount: amount(m.amount),
+          refersTo: m.personId,
+          details: {
+            'savedAt': m.createdAt,
+            // Only said where it is not so.
+            'counts': m.countsInMonth ? null : false,
+            'share': link(m.entryId),
+            'batch': m.batchId,
+          },
+        ),
+      for (final o in occasions)
+        row(
+          'occasion',
+          id: o.id,
+          date: '${o.startDay}',
+          name: o.name,
+          amount: amount(o.budget),
+          status: o.kind.name,
+          details: {
+            'end': o.endDay?.toString(),
+            'goal': link(o.goalId),
+            'doneAt': o.doneAt,
+          },
+        ),
+      for (final i in costs)
+        row(
+          'occasion_cost',
+          id: i.id,
+          name: i.name,
+          amount: amount(i.planned),
+          categoryId: i.categoryId,
+          refersTo: i.occasionId,
+          details: {'rank': i.rank, 'doneAt': i.doneAt},
         ),
       for (final c in await live(
         _db.balanceChecks,
@@ -241,6 +333,28 @@ class CsvStore {
         ),
     ]);
   });
+
+  static const _debtTypes = {
+    DebtMoveKind.lent: 'lent',
+    DebtMoveKind.gotBack: 'got_back',
+    DebtMoveKind.borrowed: 'borrowed',
+    DebtMoveKind.paidBack: 'paid_back',
+  };
+
+  /// Nothing for an ordinary monthly bill.
+  static Map<String, Object?> _rhythmOf(FixedSeriesRow? series) =>
+      series == null
+      ? const {}
+      : {
+          'repeat': series.repeat == BillRepeat.month
+              ? null
+              : series.repeat.name,
+          'every': series.every == 1 ? null : series.every,
+          'firstDue': series.firstDue?.toString(),
+        };
+
+  static Day? _dayIn(Object? text) =>
+      text == null ? null : Day.parse(text as String);
 
   /// Whether a category is as the app made it. Its place in the list does not
   /// matter.
@@ -264,7 +378,7 @@ class CsvStore {
       final currency = about.name;
       final exponent = currencyExponent(currency);
       final calendar = MonthCalendar.fromStored(about.details['months']);
-      if (about.type != 'file' || (about.details['version']! as int) > 2) {
+      if (about.type != 'file' || (about.details['version']! as int) > 3) {
         throw const FormatException();
       }
 
@@ -408,11 +522,80 @@ class CsvStore {
                 refersTo: Value(row.refersTo.isEmpty ? null : row.refersTo),
                 goalId: Value(row.details['goal'] as String?),
                 fromGoal: Value(fromGoal),
+                loanId: Value(row.details['loan'] as String?),
+                occasionId: Value(row.details['occasion'] as String?),
+                occasionItemId: Value(row.details['cost'] as String?),
                 createdAt: Value(row.details['savedAt'] as int? ?? nowMillis()),
               ),
             );
             return true;
           }(),
+          'loan' => await _addNew(
+            _db.loans,
+            _db.loans.id.equals(row.id),
+            LoansCompanion.insert(
+              id: row.id,
+              name: row.name,
+              balance: amount(row.amount),
+              asOf: Day.parse(row.date),
+              rate: row.details['rate']! as int,
+              payment: row.details['payment']! as int,
+              seriesId: Value(row.details['series'] as String?),
+              original: Value(row.details['original'] as int?),
+              closedAt: Value(row.details['closedAt'] as int?),
+            ),
+          ),
+          'person' => await _addNew(
+            _db.people,
+            _db.people.id.equals(row.id),
+            PeopleCompanion.insert(id: row.id, name: row.name),
+          ),
+          'lent' || 'got_back' || 'borrowed' || 'paid_back' => await _addNew(
+            _db.debtMoves,
+            _db.debtMoves.id.equals(row.id),
+            DebtMovesCompanion.insert(
+              id: row.id,
+              personId: row.refersTo,
+              monthId: row.month,
+              kind: _debtTypes.entries
+                  .firstWhere((type) => type.value == row.type)
+                  .key,
+              amount: amount(row.amount),
+              day: Day.parse(row.date),
+              note: Value(row.name),
+              countsInMonth: Value(row.details['counts'] as bool? ?? true),
+              entryId: Value(row.details['share'] as String?),
+              batchId: Value(row.details['batch'] as String?),
+              createdAt: Value(row.details['savedAt'] as int? ?? nowMillis()),
+            ),
+          ),
+          'occasion' => await _addNew(
+            _db.occasions,
+            _db.occasions.id.equals(row.id),
+            OccasionsCompanion.insert(
+              id: row.id,
+              name: row.name,
+              kind: OccasionKind.values.byName(row.status),
+              budget: Value(optional(row.amount)),
+              startDay: Day.parse(row.date),
+              endDay: Value(_dayIn(row.details['end'])),
+              goalId: Value(row.details['goal'] as String?),
+              doneAt: Value(row.details['doneAt'] as int?),
+            ),
+          ),
+          'occasion_cost' => await _addNew(
+            _db.occasionItems,
+            _db.occasionItems.id.equals(row.id),
+            OccasionItemsCompanion.insert(
+              id: row.id,
+              occasionId: row.refersTo,
+              name: row.name,
+              planned: amount(row.amount),
+              categoryId: Value(await _categoryOf(row)),
+              rank: row.details['rank'] as int? ?? 1000,
+              doneAt: Value(row.details['doneAt'] as int?),
+            ),
+          ),
           'balance_check' => await _addNew(
             _db.balanceChecks,
             _db.balanceChecks.id.equals(row.id),
@@ -573,6 +756,13 @@ class CsvStore {
               BillReminder.values.asNameMap()[row.details['reminder']] ??
                   BillReminder.toPay,
             ),
+            repeat: Value(
+              BillRepeat.values.byName(
+                row.details['repeat'] as String? ?? BillRepeat.month.name,
+              ),
+            ),
+            every: Value(row.details['every'] as int? ?? 1),
+            firstDue: Value(_dayIn(row.details['firstDue'])),
           ),
           mode: InsertMode.insertOrIgnore,
         );

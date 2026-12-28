@@ -46,6 +46,131 @@ void main() {
     },
   );
 
+  group('loans, people and occasions', () {
+    Future<void> change(String statement) => db.customStatement(statement);
+
+    setUp(() async {
+      await db.close();
+      db = AppDatabase(NativeDatabase.memory());
+      await fillSampleWithNewTables(db);
+      await change("UPDATE debt_moves SET note = '=trip', batch_id = 'b'");
+      await change(
+        "UPDATE fixed_series SET repeat = 'week', every = 2, "
+        "first_due = '2027-05-07' "
+        "WHERE id = (SELECT series_id FROM loans WHERE id = 'loan')",
+      );
+      await change("UPDATE occasions SET end_day = '2027-11-09', done_at = 7");
+      await change('UPDATE occasions SET goal_id = (SELECT id FROM goals)');
+      await change('UPDATE occasion_items SET done_at = 8');
+      await change('UPDATE loans SET closed_at = 9');
+    });
+
+    /// Everything but when a row was last changed.
+    Future<Map<String, Set<String>>> rowsOf(AppDatabase db) async => {
+      for (final (table, columns) in [
+        (
+          'fixed_series',
+          'id, due_day, last_day, reminder, repeat, every, first_due',
+        ),
+        (
+          'loans',
+          'id, name, balance, as_of, rate, payment, series_id, original, '
+              'closed_at, deleted_at',
+        ),
+        ('people', 'id, name, deleted_at'),
+        (
+          'debt_moves',
+          'id, person_id, month_id, kind, amount, day, note, counts_in_month, '
+              'entry_id, batch_id, created_at, deleted_at',
+        ),
+        (
+          'occasions',
+          'id, name, kind, budget, start_day, end_day, goal_id, done_at, '
+              'deleted_at',
+        ),
+        (
+          'occasion_items',
+          'id, occasion_id, name, planned, category_id, rank, done_at, '
+              'deleted_at',
+        ),
+        ('entries', 'id, loan_id, occasion_id, occasion_item_id'),
+      ])
+        table: {
+          for (final row
+              in await db
+                  .customSelect(
+                    'SELECT $columns FROM $table'
+                    "${table == 'entries' ? ' WHERE deleted_at IS NULL' : ''}",
+                  )
+                  .get())
+            '${row.data}',
+        },
+    };
+
+    test('come back whole', () async {
+      final rows = readCsv(await export());
+      final result = await CsvStore(other).importOwn(rows);
+      expect(result.skipped, 0);
+      expect(await rowsOf(other), await rowsOf(db));
+      expect(await totals(other), await totals(db));
+      expect(await CsvStore(other).importOwn(rows), (
+        added: 0,
+        skipped: result.added,
+      ));
+    });
+
+    test('nothing points at what was removed', () async {
+      final before = await totals(db);
+      for (final table in ['loans', 'occasions', 'people', 'goals']) {
+        await change('UPDATE $table SET deleted_at = 5');
+      }
+      // The money that is still owed keeps its person, but not the own share.
+      await change(
+        'UPDATE entries SET deleted_at = 5 '
+        "WHERE id = (SELECT entry_id FROM debt_moves WHERE id = 'lent')",
+      );
+      await change('DELETE FROM goal_moves');
+      await change('UPDATE entries SET goal_id = NULL, from_goal = 0');
+      await change('UPDATE fixed_items SET goal_id = NULL, from_goal = 0');
+      await CsvStore(other).importOwn(readCsv(await export()));
+      expect(await totals(other), isNot(before));
+      expect(await totals(other), await totals(db));
+      expect(await other.select(other.loans).get(), isEmpty);
+      expect(await other.select(other.occasions).get(), isEmpty);
+      expect(await other.select(other.occasionItems).get(), isEmpty);
+      expect((await other.select(other.people).get()).single.name, 'Ravi');
+      final moves = await other.select(other.debtMoves).get();
+      expect(moves.map((move) => move.entryId), [null, null]);
+    });
+
+    test('a rhythm or a sum that cannot be is refused', () async {
+      final text = await export();
+      for (final (good, bad) in [
+        ('""every"":2', '""every"":13'),
+        ('""repeat"":""week""', '""repeat"":""hour""'),
+        ('""rate"":1050', '""rate"":-1'),
+        ('""payment"":350000', '""payment"":0'),
+      ]) {
+        expect(text, contains(good));
+        await expectLater(
+          CsvStore(other).importOwn(readCsv(text.replaceAll(good, bad))),
+          throwsA(isA<BadFileException>()),
+          reason: bad,
+        );
+      }
+      expect(await other.select(other.loans).get(), isEmpty);
+    });
+  });
+
+  test('a file from before loans and people still comes back', () async {
+    final text = await export();
+    const version = '""version"":3';
+    expect(text, contains(version));
+    await CsvStore(other)
+        .importOwn(readCsv(text.replaceFirst(version, '""version"":2')));
+    expect(await totals(other), await totals(db));
+  });
+
   test('no cell in the export can run as a formula', () async {
     for (final row in readCsv(await export()).skip(1)) {
       for (final (index, cell) in row.cells.indexed) {

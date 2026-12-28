@@ -1365,7 +1365,7 @@ class TextsEn extends Texts {
 
   @override
   String get csvBody =>
-      'For use in other programs. It holds your months, bills, entries and goals, but not limits, themes or categories you have not used.';
+      'For use in other programs. It holds your months, bills, entries, goals, loans, occasions, and money lent or borrowed, but not limits, themes or categories you have not used.';
 
   @override
   String get csvExport => 'Export as CSV';

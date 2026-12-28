@@ -204,7 +204,17 @@ void main() {
     });
 
     test('the costs of an occasion follow a deleted category', () async {
-      await CategoryStore(db).delete('builtin-fun', moveTo: 'builtin-gifts');
+      final store = CategoryStore(db);
+      // Counted, or nobody would be asked where they should go.
+      await db.customStatement("UPDATE occasion_items SET category_id = 'c1'");
+      expect(await store.uses('c1'), 1);
+      await remove('occasions', 'occasion', 5);
+      expect(await store.uses('c1'), 0);
+      await db.customStatement('UPDATE occasions SET deleted_at = NULL');
+      await db.customStatement(
+        "UPDATE occasion_items SET category_id = 'builtin-fun'",
+      );
+      await store.delete('builtin-fun', moveTo: 'builtin-gifts');
       final item = await db.select(db.occasionItems).getSingle();
       expect(item.categoryId, 'builtin-gifts');
     });
