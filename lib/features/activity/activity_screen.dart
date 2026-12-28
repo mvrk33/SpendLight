@@ -454,6 +454,9 @@ class _Log extends ConsumerWidget {
       category: categories[row.categoryId]?.look,
       fromGoal: row.fromGoal,
       cameBack: row.cameBack,
+      note: row.note,
+      isShare: row.isShare,
+      isFromBefore: row.isFromBefore,
       billMonth: row.kind == LogKind.bill && month.id != row.monthId
           ? monthName(context, calendar.withId(row.monthId))
           : null,
@@ -466,6 +469,14 @@ class _Log extends ConsumerWidget {
           row.goalId == null
               ? null
               : () => context.push('/goals/item/${row.goalId}'),
+        LogKind.lent ||
+        LogKind.gotBack ||
+        LogKind.borrowed ||
+        LogKind.paidBack => () => context.push(switch (row.expenseId) {
+          // It is changed with its bill.
+          final expense? => '/entry/$expense',
+          null => '/people/move/${row.id}',
+        }),
       },
     );
   }

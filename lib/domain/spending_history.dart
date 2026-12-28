@@ -16,6 +16,7 @@ final class PastExpense {
     this.minuteOfDay,
     this.fromGoal = 0,
     this.hasMoneyBack = false,
+    this.isSplit = false,
     String? key,
   }) : key = key ?? noteKey(note);
 
@@ -33,6 +34,10 @@ final class PastExpense {
   final int? minuteOfDay;
   final int fromGoal;
   final bool hasMoneyBack;
+
+  /// Then [amount] is only the user's own share of a bill, and the shares of
+  /// others belong to it.
+  final bool isSplit;
 }
 
 final class SpendingHistory {

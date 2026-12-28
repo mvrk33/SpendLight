@@ -84,6 +84,11 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => context.push('/categories'),
               ),
               SettingRow(
+                icon: AppIcon.people,
+                title: texts.lineLent,
+                onTap: () => context.push('/people'),
+              ),
+              SettingRow(
                 icon: AppIcon.bell,
                 title: texts.reminders,
                 details: isBlocked ? texts.remindersOnBlocked : null,

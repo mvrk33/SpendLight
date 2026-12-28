@@ -237,7 +237,9 @@ class HistoryStore {
     final found = await _db
         .customSelect(
           'SELECT id, month_id, day, amount, note, category_id, created_at, '
-          'from_goal, batch_id IS NOT NULL AS imported FROM entries '
+          'from_goal, batch_id IS NOT NULL AS imported, EXISTS (SELECT 1 '
+          'FROM debt_moves d WHERE d.entry_id = entries.id '
+          'AND d.deleted_at IS NULL) AS split FROM entries '
           "WHERE month_id IN ($marks) AND kind = 'expense' "
           'AND deleted_at IS NULL ORDER BY day DESC, created_at DESC',
           variables: [for (final month in months) Variable(month)],
@@ -284,6 +286,7 @@ class HistoryStore {
           minuteOfDay: isTold ? created.hour * 60 + created.minute : null,
           fromGoal: row['from_goal']! as int,
           hasMoneyBack: refunded.contains(id),
+          isSplit: row['split'] == 1,
         ),
       );
     }

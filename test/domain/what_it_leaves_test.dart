@@ -397,6 +397,26 @@ void main() {
       expect(on(Day(2027, 5, 10)), isNull);
     });
 
+    test('of a bill with friends the whole amount leaves, or none', () async {
+      final data = await store.month(april, calendar);
+      WhatItLeaves say({required int lending, int fromGoal = 0}) =>
+          data.whatItLeaves(
+            amount: 300,
+            lending: lending,
+            fromGoal: fromGoal,
+            day: today,
+            today: today,
+            at: now(),
+          )!;
+      final left = data.summary(today).left;
+      expect(say(lending: 900).left, left - 1200);
+      // A friend paid, so nothing has left yet.
+      expect(say(lending: -300).left, left);
+      expect(say(lending: 0, fromGoal: 300).kind, Leaves.goalPays);
+      // The goal pays the own share, and the rest is lent all the same.
+      expect(say(lending: 900, fromGoal: 300).kind, Leaves.enough);
+    });
+
     test('an income that varies needs no fixed salary amount', () async {
       await store.setSalary(0, period: april, onlyThisMonth: true);
       await store.addEntry(

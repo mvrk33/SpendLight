@@ -18,6 +18,7 @@ PastExpense spent(
   String? category = 'utilities',
   int fromGoal = 0,
   bool hasMoneyBack = false,
+  bool isSplit = false,
   String monthId = '2027-04',
 }) => PastExpense(
   id: 'e${_count++}',
@@ -28,6 +29,7 @@ PastExpense spent(
   categoryId: category,
   fromGoal: fromGoal,
   hasMoneyBack: hasMoneyBack,
+  isSplit: isSplit,
 );
 
 /// [due] is in days from today.
@@ -413,6 +415,7 @@ void main() {
         (spent(2500, day: today.addDays(-8)), false),
         (spent(2500, fromGoal: 1), false),
         (spent(2500, hasMoneyBack: true), false),
+        (spent(2500, isSplit: true), false),
         (spent(2500, monthId: '2027-03'), false),
       ]) {
         expect(

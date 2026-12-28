@@ -11,6 +11,7 @@ import '../../data/stores/goal_store.dart';
 import '../../data/stores/ledger_store.dart';
 import '../../data/stores/settings_store.dart';
 import '../../domain/calendar.dart';
+import '../../domain/debts.dart';
 import '../../domain/layout_prefs.dart';
 import '../../domain/money.dart';
 import '../../domain/suggestions.dart';
@@ -19,6 +20,7 @@ import '../../state/entry_hints.dart';
 import '../../state/goals.dart';
 import '../../state/layout.dart';
 import '../../state/pay_bill.dart';
+import '../../state/people.dart';
 import '../../state/providers.dart';
 import '../../state/search.dart';
 import '../../state/suggestion_texts.dart';
@@ -85,6 +87,13 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
 
   /// Everything that came back. It goes to the goal first.
   var _cameBack = 0;
+
+  /// How the bill is shared. What is typed is then the whole bill, or only the
+  /// own share when somebody else paid.
+  BillSplit? _split;
+
+  /// The part of [typed] that is the user's own spending.
+  int _ownOf(int typed) => _split?.of(typed)?.own ?? typed;
 
   /// Everything the app may suggest something about.
   ///
@@ -153,7 +162,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     note: _note.text,
     day: _day,
     categoryId: _categoryId,
-    hasGoal: _goalId != null,
+    hasGoal: _goalId != null || _split != null,
     isNoteOpen: _noteFocus.hasFocus,
     hasButton: _savesWithButton,
   );
@@ -170,8 +179,10 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final before = _amount;
     _typed.value = typed;
     // The rest of the page only depends on whether there is an amount, and on
-    // the share of a goal.
-    if (before > 0 != _amount > 0 || _goalId != null) setState(() {});
+    // the shares of a goal and of others.
+    if (before > 0 != _amount > 0 || _goalId != null || _split != null) {
+      setState(() {});
+    }
     _tell();
   }
 
@@ -221,6 +232,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       'note': _note.text,
       'goal': _goalId,
       'category': _categoryId,
+      'split': _split?.toJson(),
     }).ignore();
   }
 
@@ -244,6 +256,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   Future<void> _load() async {
     if (widget.entryId case final id?) {
       final store = ref.read(ledgerStoreProvider);
+      final debts = ref.read(debtStoreProvider);
       final entry = await store.entry(id);
       if (!mounted) return;
       if (entry == null) {
@@ -251,9 +264,13 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         return;
       }
       _cameBack = await store.cameBackFor(entry.id);
+      final owed = await debts.sharesOf(entry.id);
       if (!mounted) return;
       _entry = entry;
-      _typed.value = _typedFrom(entry.amount);
+      _split = BillSplit.fromSaved(entry.amount, owed);
+      _typed.value = _typedFrom(
+        SplitParts(own: entry.amount, owed: owed).typed,
+      );
       _day = entry.day;
       _categoryId = entry.categoryId;
       _note.text = entry.note;
@@ -279,6 +296,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         _note.text = draft['note']! as String;
         _goalId = draft['goal'] as String?;
         _categoryId = draft['category'] as String?;
+        _split = BillSplit.fromJson(draft['split']);
       }
     }
     _change(() => _ready = true);
@@ -349,6 +367,28 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     });
   }
 
+  Future<void> _pickSplit() async {
+    final answer = await askSplit(
+      context,
+      typed: _amount,
+      split: _split,
+      onOnlyLend: _entry != null
+          ? null
+          : () {
+              Navigator.pop(context);
+              context.pushReplacement('/people/move/new?kind=lent');
+            },
+    );
+    if (answer == null || !mounted) return;
+    _typed.value = _typedFrom(answer.typed);
+    _change(() => _split = answer.split);
+  }
+
+  /// What others owe for a bill of [typed]. Null when it cannot be shared like
+  /// that, because it was made smaller since.
+  List<OwedPart>? _owedFor(int typed) =>
+      _split == null ? const [] : _split!.of(typed)?.owed;
+
   @override
   String? describeError(Object error) =>
       error is MoreCameBackException ? Texts.of(context).expenseTooSmall : null;
@@ -380,7 +420,9 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
 
   void _add(CategoryRow category) => _once(() async {
     var amount = _amount;
-    if (category.builtIn == 'cardBill') {
+    if (_owedFor(amount) == null) return _pickSplit();
+    // A bill with friends is a purchase, whatever it was paid with.
+    if (category.builtIn == 'cardBill' && _split == null) {
       final rest = await _askCard();
       if (rest == null || !mounted) return;
       amount = rest;
@@ -415,7 +457,10 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
 
   void _updateTapped(EntryRow entry) => _once(() async {
     var amount = _amount;
-    if (_categoryId == 'builtin-cardBill' && entry.categoryId != _categoryId) {
+    if (_owedFor(amount) == null) return _pickSplit();
+    if (_categoryId == 'builtin-cardBill' &&
+        entry.categoryId != _categoryId &&
+        _split == null) {
       final rest = await _askCard();
       if (rest == null || !mounted) return;
       if (rest <= 0) {
@@ -429,10 +474,12 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
 
   Future<void> _saveNew(
     CategoryRow category,
-    int amount,
+    int typed,
     MonthData month,
     int? recordedAt,
   ) async {
+    final amount = _ownOf(typed);
+    final owed = _owedFor(typed)!;
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final format = ref.read(moneyFormatProvider);
@@ -460,6 +507,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       recordedAt: recordedAt,
       goalId: _goalId,
       fromGoal: _fromGoal(amount),
+      owed: owed,
     );
     HapticFeedback.lightImpact();
     if (!mounted) return;
@@ -469,7 +517,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       name: category.name,
       builtIn: category.builtIn,
     );
-    final saved = category.builtIn == 'cash'
+    var saved = category.builtIn == 'cash'
         ? texts.cashSaved(format(amount))
         : period == shown
         ? texts.savedExpense(format(amount), name)
@@ -478,6 +526,12 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
             name,
             monthName(context, period),
           );
+    if (owed.isNotEmpty) {
+      final lent = SplitParts(own: amount, owed: owed).lent;
+      saved = lent > 0
+          ? texts.splitSavedLent(saved, format(lent))
+          : texts.splitSavedOwed(saved, owed.first.name, format(-lent));
+    }
     showUndo(
       messenger,
       texts,
@@ -508,7 +562,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     }
   }
 
-  Future<void> _update(EntryRow entry, int amount) async {
+  Future<void> _update(EntryRow entry, int typed) async {
+    final amount = _ownOf(typed);
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(suggestionActionsProvider);
@@ -524,6 +579,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
           note: _note.text.trim(),
           goalId: _goalId,
           fromGoal: _fromGoal(amount),
+          owed: _owedFor(typed),
         );
     final MoreToMove? more;
     try {
@@ -567,11 +623,16 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(ledgerStoreProvider);
+    final wasSplit = await ref.read(debtStoreProvider).isSplit(entry.id);
     final ids = await store.deleteEntry(entry.id);
     showUndo(
       messenger,
       texts,
-      ids.length > 1 ? texts.deletedWithBack : texts.deletedExpense,
+      wasSplit
+          ? texts.splitDeleted
+          : ids.length > 1
+          ? texts.deletedWithBack
+          : texts.deletedExpense,
       () => store.restoreEntries(ids),
     );
   }
@@ -676,9 +737,35 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final isBeside = EntryLayout.isBeside(context);
     final goal = choices.where((g) => g.id == _goalId).firstOrNull;
 
+    // On a small phone it would leave no room for the categories. The row for
+    // hints then says it, and the button above opens it.
+    final isShort = EntryLayout.isShort(context);
+    final split = _split;
+    final splitRow = split == null
+        ? null
+        : _PageRow(
+            icon: AppIcon.people,
+            tint: MoneyTint.neutral,
+            title: switch (split) {
+              IPaid(:final names) => texts.splitPaidFor(names.join(', ')),
+              SomeonePaid(:final name) => texts.splitPaidBy(name),
+            },
+            details: _splitText(texts, format, split),
+            onTap: () => _once(_pickSplit),
+          );
+
     return EntryLayout(
       title: title,
       actions: [
+        // A third button would leave no room for the title of a small phone. The
+        // last one makes way for it.
+        if (!hasGoal || hidden.isEmpty)
+          IconButton(
+            onPressed: isSaving ? null : () => _once(_pickSplit),
+            icon: const LineIcon(AppIcon.people),
+            color: _split == null ? null : Palette.of(context).hero.link,
+            tooltip: texts.splitBill,
+          ),
         if (hasGoal)
           IconButton(
             onPressed: () => _pickPayer(format),
@@ -700,7 +787,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         child: AmountHead(
           typed: _typed,
           amountOf: _amountOf,
-          fromGoalOf: _fromGoal,
+          fromGoalOf: (typed) => _fromGoal(_ownOf(typed)),
+          partsOf: _split?.of,
           day: _day,
           nudge: _nudge,
           entry: entry,
@@ -710,7 +798,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
               ? null
               : texts.goesToMonth(monthName(context, period)),
           isCompact: EntryLayout.hasSmallAmount(context, hasButton: hasButton),
-          isShort: EntryLayout.isShort(context),
+          isShort: isShort,
           amountRoom: isBeside ? 36 : 0,
         ),
       ),
@@ -735,13 +823,15 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
                   : NoteField(controller: _note, focus: _noteFocus),
             ),
           if (goal != null)
-            _GoalRow(
+            _PageRow(
+              tint: MoneyTint.saving,
               icon: _goalIcons[goal.id] ?? AppIcon.flag,
               title: texts.paidFrom(goal.name),
               // Said before saving, because the rest comes out of the month.
               details: _shareText(texts, format),
               onTap: () => _pickPayer(format),
             ),
+          if (!isShort) ?splitRow,
           SizedBox(height: isCompact ? 1 : 3),
           if (!_ready)
             const SizedBox(height: 48)
@@ -757,7 +847,9 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
           else
             HintRow(
               typing: _typing,
-              sentence: hasButton
+              sentence: isShort && hasAmount && split != null
+                  ? _splitText(texts, format, split)!
+                  : hasButton
                   ? texts.pickCategory
                   : hasAmount
                   ? texts.chooseCategory
@@ -767,6 +859,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
               onCategory: _tapped,
               onUsual: _takeUsual,
             ),
+          // What can be done with it comes first where there is hardly room.
+          if (isShort && entry != null) ?splitRow,
           SizedBox(height: isCompact ? 0 : 3),
           CategoryGrid(
             categories: categories,
@@ -802,12 +896,26 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   }
 
   String? _shareText(Texts texts, MoneyFormat format) {
-    final amount = _amount;
+    final amount = _ownOf(_amount);
     if (amount == 0) return null;
     final fromGoal = _fromGoal(amount);
     return fromGoal == amount
         ? texts.goalPaysAll
         : texts.goalPaysShare(format(fromGoal), format(amount - fromGoal));
+  }
+
+  String? _splitText(Texts texts, MoneyFormat format, BillSplit split) {
+    final typed = _amount;
+    if (typed == 0) return null;
+    final parts = split.of(typed);
+    if (parts == null) {
+      return split is IPaid && split.amounts != null
+          ? texts.splitTooMuch
+          : texts.splitTooSmall;
+    }
+    return parts.lent > 0
+        ? texts.splitShares(format(parts.own), format(parts.lent))
+        : texts.debtOweAmount(format(parts.own));
   }
 }
 
@@ -888,16 +996,18 @@ class _DayAndNote extends StatelessWidget {
   }
 }
 
-/// Says that a goal pays, and how much of it.
-class _GoalRow extends StatelessWidget {
-  const _GoalRow({
+/// Says that a goal pays, or that others share it, and how much of it.
+class _PageRow extends StatelessWidget {
+  const _PageRow({
     required this.icon,
+    required this.tint,
     required this.title,
     required this.details,
     required this.onTap,
   });
 
   final AppIcon icon;
+  final MoneyTint tint;
   final String title;
   final String? details;
   final VoidCallback onTap;
@@ -910,7 +1020,7 @@ class _GoalRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(Radii.tile),
       clipBehavior: Clip.antiAlias,
       child: ListRow(
-        leading: IconTile(icon, tint: MoneyTint.saving),
+        leading: IconTile(icon, tint: tint),
         title: title,
         details: details,
         trailing: const RowArrow(),

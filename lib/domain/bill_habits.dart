@@ -235,6 +235,7 @@ List<MonthlyExpense> monthlyExpenses(
           e.categoryId != categoryId ||
           e.fromGoal > 0 ||
           e.hasMoneyBack ||
+          e.isSplit ||
           e.amount * 100 < salary,
     )) {
       continue;

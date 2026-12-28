@@ -18,6 +18,7 @@ PastExpense spent(
   int? at,
   int fromGoal = 0,
   bool hasMoneyBack = false,
+  bool isSplit = false,
 }) => PastExpense(
   id: '${_count++}',
   monthId: '2027-04',
@@ -28,6 +29,7 @@ PastExpense spent(
   minuteOfDay: at,
   fromGoal: fromGoal,
   hasMoneyBack: hasMoneyBack,
+  isSplit: isSplit,
 );
 
 SpendingHistory history(List<PastExpense> expenses) => SpendingHistory(
@@ -114,6 +116,7 @@ void main() {
       for (final odd in [
         () => spent('Hotel', fromGoal: 5),
         () => spent('Shoes', hasMoneyBack: true),
+        () => spent('Dinner', isSplit: true),
         () => spent('ATM', category: 'cash'),
       ]) {
         expect(usual([for (var i = 0; i < 6; i++) odd()]), isEmpty);

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 import 'category_look.dart';
+import 'debt_words.dart';
 import 'icons.dart';
 import 'list_row.dart';
 import 'money_format.dart';
@@ -22,12 +23,15 @@ class LogRow extends StatelessWidget {
     this.fromGoal = 0,
     this.cameBack = 0,
     this.billMonth,
+    this.note = '',
+    this.isShare = false,
+    this.isFromBefore = false,
     super.key,
   });
 
   final LogKind kind;
 
-  /// The note, or the name of a bill or goal.
+  /// The note, or the name of a bill, goal or person.
   final String text;
 
   /// Null for what has none.
@@ -46,6 +50,15 @@ class LogRow extends StatelessWidget {
   /// Named when a bill was paid outside its own month.
   final String? billMonth;
 
+  /// What was lent or borrowed for.
+  final String note;
+
+  /// Whether an expense is only the user's own share of a bill.
+  final bool isShare;
+
+  /// Whether it was owed already, before the app knew of it.
+  final bool isFromBefore;
+
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
@@ -56,6 +69,8 @@ class LogRow extends StatelessWidget {
     String word(String text) => day == null || text.isEmpty
         ? text
         : text[0].toLowerCase() + text.substring(1);
+    // After other words it is one of them as well.
+    String next(String text) => text[0].toLowerCase() + text.substring(1);
     final categoryWord = ownName == null ? word(name) : name;
     final tint = categoryTint(bucket: bucket, builtIn: builtIn);
 
@@ -64,6 +79,10 @@ class LogRow extends StatelessWidget {
         text.isEmpty ? name : text,
         [
           if (text.isNotEmpty) categoryWord,
+          if (isShare)
+            text.isEmpty
+                ? word(texts.splitYourShare)
+                : next(texts.splitYourShare),
           if (fromGoal > 0) texts.fromGoal(format(fromGoal)),
           if (cameBack > 0) texts.cameBack(format(cameBack)),
         ],
@@ -112,6 +131,19 @@ class LogRow extends StatelessWidget {
         ],
         const IconTile(AppIcon.flag, tint: MoneyTint.saving),
         '',
+      ),
+      LogKind.lent ||
+      LogKind.gotBack ||
+      LogKind.borrowed ||
+      LogKind.paidBack => (
+        text,
+        [
+          word(debtName(texts, DebtMoveKind.values.byName(kind.name))),
+          if (note.isNotEmpty) note,
+          if (isFromBefore) texts.debtFromBefore,
+        ],
+        const IconTile(AppIcon.people),
+        isIncoming(DebtMoveKind.values.byName(kind.name)) ? '+' : '',
       ),
     };
     final about = [?day, ...details];

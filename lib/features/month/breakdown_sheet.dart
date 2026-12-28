@@ -74,7 +74,12 @@ class BreakdownSheet extends ConsumerWidget {
             ),
           ),
         if (s.lent != 0)
-          _Line(texts.lineLent, minus(s.lent), part: BeamPart.lent),
+          _Line(
+            texts.lineLent,
+            minus(s.lent),
+            part: BeamPart.lent,
+            onChange: () => open('/people'),
+          ),
         _Line(texts.lineSpent, minus(s.everyday), part: BeamPart.spent),
         if (s.untracked != 0)
           _Line(
@@ -106,6 +111,11 @@ class BreakdownSheet extends ConsumerWidget {
               icon: AppIcon.incoming,
               text: texts.addIncome,
               onTap: () => open('/income/new'),
+            ),
+            AnswerRow(
+              icon: AppIcon.people,
+              text: texts.lineLent,
+              onTap: () => open('/people'),
             ),
             if (s.daysLeft != null)
               AnswerRow(

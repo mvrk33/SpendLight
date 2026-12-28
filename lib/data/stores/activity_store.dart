@@ -19,6 +19,10 @@ final class ActivityRow {
     required this.fromGoal,
     required this.cameBack,
     required this.goalId,
+    this.note = '',
+    this.isShare = false,
+    this.expenseId,
+    this.isFromBefore = false,
   });
 
   final LogKind kind;
@@ -30,7 +34,7 @@ final class ActivityRow {
   final String monthId;
   final int amount;
 
-  /// The note, or the name of the bill or goal.
+  /// The note, or the name of the bill, goal or person.
   final String text;
   final String? categoryId;
   final int fromGoal;
@@ -40,6 +44,18 @@ final class ActivityRow {
 
   /// The goal that money was set aside for. Null when it was deleted.
   final String? goalId;
+
+  /// What was lent or borrowed for.
+  final String note;
+
+  /// Whether an expense is only the user's own share of a bill.
+  final bool isShare;
+
+  /// The expense that a share of somebody else belongs to.
+  final String? expenseId;
+
+  /// Whether something was owed already, so that no month has it.
+  final bool isFromBefore;
 }
 
 /// What a search found.
@@ -76,20 +92,30 @@ class ActivityStore {
       'log AS ('
       'SELECT kind, id, day, created_at AS at, 0 AS source, rowid AS nr, '
       'month_id, amount, note AS text, category_id, from_goal, '
-      'NULL AS goal_id FROM entries WHERE deleted_at IS NULL '
+      "NULL AS goal_id, '' AS about, NULL AS expense_id, 0 AS is_before "
+      'FROM entries WHERE deleted_at IS NULL '
       'UNION ALL '
       "SELECT 'bill', i.id, coalesce(date(i.paid_at / 1000, 'unixepoch', "
       "'localtime'), i.due_date, m.start_day), coalesce(i.paid_at, 0), 1, "
       'i.rowid, i.month_id, coalesce(i.actual, i.planned), i.name, '
-      'i.category_id, min(i.from_goal, coalesce(i.actual, i.planned)), NULL '
+      'i.category_id, min(i.from_goal, coalesce(i.actual, i.planned)), NULL, '
+      "'', NULL, 0 "
       'FROM fixed_items i JOIN budget_months m ON m.id = i.month_id '
       "WHERE i.deleted_at IS NULL AND i.status = 'paid' "
       'UNION ALL '
       'SELECT v.kind, v.id, v.day, v.created_at, 2, v.rowid, v.month_id, '
       'v.amount, g.name, NULL, 0, '
-      'CASE WHEN g.deleted_at IS NULL THEN g.id END '
+      "CASE WHEN g.deleted_at IS NULL THEN g.id END, '', NULL, 0 "
       'FROM goal_moves v JOIN goals g ON g.id = v.goal_id '
-      'WHERE v.deleted_at IS NULL) ';
+      'WHERE v.deleted_at IS NULL '
+      'UNION ALL '
+      // A share has the note of its expense, so that both are found by it.
+      'SELECT d.kind, d.id, d.day, d.created_at, 3, d.rowid, d.month_id, '
+      'd.amount, p.name, NULL, 0, NULL, coalesce(e.note, d.note), e.id, '
+      'NOT d.counts_in_month '
+      'FROM debt_moves d JOIN people p ON p.id = d.person_id '
+      'LEFT JOIN entries e ON e.id = d.entry_id AND e.deleted_at IS NULL '
+      'WHERE d.deleted_at IS NULL) ';
 
   /// The latest [limit] things, newest first.
   Stream<List<ActivityRow>> watch(int limit) => _watch(() => latest(limit));
@@ -166,6 +192,8 @@ class ActivityStore {
     _db.goalMoves,
     _db.goals,
     _db.budgetMonths,
+    _db.debtMoves,
+    _db.people,
   ], load);
 
   Future<_Filter> _filterOf(
@@ -204,9 +232,10 @@ class ActivityStore {
 
     String matches(SearchWord word) => [
       for (final spelling in word.spellings)
-        // Joiners are invisible and used inside words of Hindi and others.
-        "replace(replace(log.text, char(8204), ''), char(8205), '') "
-            "LIKE ${bound('%${_escaped(spelling)}%')} ESCAPE '\\'",
+        for (final column in ['text', 'about'])
+          // Joiners are invisible and used inside words of Hindi and others.
+          "replace(replace(log.$column, char(8204), ''), char(8205), '') "
+              "LIKE ${bound('%${_escaped(spelling)}%')} ESCAPE '\\'",
       if (word.categoryIds.isNotEmpty)
         'log.category_id IN (${word.categoryIds.map(bound).join(', ')})',
       if (word.amount case final amount?) 'log.amount = ${bound(amount)}',
@@ -238,7 +267,10 @@ class ActivityStore {
 
   Future<List<ActivityRow>> _rows(_Filter filter, int limit) => _db
       .customSelect(
-        '$_log SELECT log.*, coalesce(back.total, 0) AS came_back FROM log '
+        '$_log SELECT log.*, coalesce(back.total, 0) AS came_back, '
+        "log.kind = 'expense' AND EXISTS (SELECT 1 FROM debt_moves d "
+        'WHERE d.entry_id = log.id AND d.deleted_at IS NULL) AS is_share '
+        'FROM log '
         'LEFT JOIN back ON back.id = log.id WHERE ${filter.sql} '
         'ORDER BY day DESC, at DESC, source DESC, nr DESC LIMIT ?',
         variables: [...filter.values, Variable(limit)],
@@ -255,6 +287,10 @@ class ActivityStore {
           fromGoal: row.read<int>('from_goal'),
           cameBack: row.read<int>('came_back'),
           goalId: row.readNullable<String>('goal_id'),
+          note: row.read<String>('about'),
+          isShare: row.read<bool>('is_share'),
+          expenseId: row.readNullable<String>('expense_id'),
+          isFromBefore: row.read<bool>('is_before'),
         ),
       )
       .get();

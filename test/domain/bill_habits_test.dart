@@ -186,6 +186,7 @@ void main() {
       String? category = 'health',
       int fromGoal = 0,
       bool hasMoneyBack = false,
+      bool isSplit = false,
       MonthCalendar? months,
     }) => PastExpense(
       id: '${count++}',
@@ -196,6 +197,7 @@ void main() {
       categoryId: category,
       fromGoal: fromGoal,
       hasMoneyBack: hasMoneyBack,
+      isSplit: isSplit,
     );
 
     /// Once each in February, March and April.
@@ -279,6 +281,7 @@ void main() {
       for (final odd in [
         spent(Day(2027, 4, 5), fromGoal: 1),
         spent(Day(2027, 4, 5), hasMoneyBack: true),
+        spent(Day(2027, 4, 5), isSplit: true),
       ]) {
         expect(monthly([...threeTimes().take(2), odd]), isEmpty);
       }

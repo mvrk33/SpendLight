@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/debts.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/balanced_text.dart';
@@ -17,6 +18,7 @@ import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
+import 'split_sheet.dart';
 
 Future<T?> _ask<T>(BuildContext context, Widget sheet) =>
     showModalBottomSheet<T>(
@@ -77,6 +79,18 @@ Future<HintAnswer?> askAboutHint(
       );
     },
   ),
+);
+
+/// Asks who shares a bill of [typed]. Null when the question was closed.
+/// [onOnlyLend] is for money that is lent without a bill.
+Future<SplitAnswer?> askSplit(
+  BuildContext context, {
+  required int typed,
+  required BillSplit? split,
+  VoidCallback? onOnlyLend,
+}) => _ask(
+  context,
+  SplitSheet(typed: typed, split: split, onOnlyLend: onOnlyLend),
 );
 
 /// Which goal pays. Its ID is null for the money of the month.
