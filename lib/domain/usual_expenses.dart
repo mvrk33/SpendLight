@@ -51,6 +51,8 @@ List<UsualExpense> usualExpenses(
   for (final expense in history.newestFirst) {
     final age = today.daysSince(expense.day);
     if (age < 0 || age >= UsualExpense.lookBack) continue;
+    // One tap could not split it again.
+    if (expense.isSplit) continue;
     if (expense.fromGoal > 0 || expense.hasMoneyBack) continue;
     // Added from here, it would not lower the loan.
     if (expense.isForLoan) continue;

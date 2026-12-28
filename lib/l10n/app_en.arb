@@ -2424,6 +2424,332 @@
       }
     }
   },
+  "debtLent": "Lent",
+  "debtGotBack": "Got back",
+  "debtBorrowed": "Borrowed",
+  "debtPaidBack": "Paid back",
+  "debtFromBefore": "from before",
+  "@debtFromBefore": {
+    "description": "In a list, after what was lent or borrowed. It was owed already when the app was first used."
+  },
+  "debtToGetBack": "You get back",
+  "debtToPayBack": "You owe",
+  "debtGetBackAmount": "You get back {amount}",
+  "@debtGetBackAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtOweAmount": "You owe {amount}",
+  "@debtOweAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtWithPeople": "{count, plural, =1{1 person} other{{count} people}}",
+  "@debtWithPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "debtOwesYou": "{name} owes you",
+  "@debtOwesYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debtYouOwe": "You owe {name}",
+  "@debtYouOwe": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debtAllSettled": "Nothing is open",
+  "debtSettled": "Settled",
+  "@debtSettled": {
+    "description": "Above the people with whom nothing is open any more."
+  },
+  "debtEmptyTitle": "Nothing lent, nothing borrowed",
+  "debtEmptyBody": "Write down what you lend to a friend, or borrow from one. You only type a name. Spendlight never looks at your contacts.",
+  "debtRule": "Money you lend is taken from what is left to spend, but it is not spending. When you get it back, it is there again.",
+  "debtRuleBorrowed": "Money you borrow is added to what is left to spend, but it is not income. When you pay it back, it leaves again.",
+  "debtPersonGone": "This person is no longer in your list.",
+  "debtAllBack": "Got back all {amount}",
+  "@debtAllBack": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtAllPaid": "Paid back all {amount}",
+  "@debtAllPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtSettledWith": "Settled with {name}",
+  "@debtSettledWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debtCopy": "Copy a message",
+  "debtCopied": "Copied. Paste it in any chat.",
+  "debtMessage": "You owe me {amount}",
+  "@debtMessage": {
+    "description": "A message to a friend.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtMessageFor": "You owe me {amount} for {reason}",
+  "@debtMessageFor": {
+    "description": "A message to a friend. The reason is a note of the user, such as Dinner.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "debtRename": "Change the name",
+  "debtRemovePerson": "Take out of the list",
+  "debtPersonRemoved": "{name} is no longer in the list",
+  "@debtPersonRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debtNotSettled": "Something is open again, so {name} stays in the list.",
+  "@debtNotSettled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debtNameTaken": "Somebody in your list has this name already",
+  "debtNameHelper": "Just type it. Your contacts are never read.",
+  "debtNote": "What for? (optional)",
+  "debtWhat": "What happened",
+  "debtBefore": "From before",
+  "debtBeforeHint": "It was owed already, so what is left this month stays the same.",
+  "debtLentHint": "{amount} less is left to spend until you get it back. It is not spending.",
+  "@debtLentHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtGotBackHint": "{amount} more is left to spend. It was yours before, so it is not income.",
+  "@debtGotBackHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtBorrowedHint": "{amount} more is left to spend until you pay it back. It is not income.",
+  "@debtBorrowedHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtPaidBackHint": "{amount} less is left to spend. You only had it for a while, so it is not spending.",
+  "@debtPaidBackHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtThenOwesYou": "{name} then owes you {amount}.",
+  "@debtThenOwesYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtThenYouOwe": "You then owe {name} {amount}.",
+  "@debtThenYouOwe": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtThenSettled": "Nothing is open with {name} then.",
+  "@debtThenSettled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debtSaved": "{kind, select, lent{{amount} lent to {name}} gotBack{{amount} back from {name}} borrowed{{amount} borrowed from {name}} other{{amount} paid back to {name}}}",
+  "@debtSaved": {
+    "description": "The kinds are lent, gotBack, borrowed and paidBack. Keep these words as they are.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "splitBill": "Split a bill",
+  "splitYourShare": "Your share",
+  "@splitYourShare": {
+    "description": "In a list, after an expense that is only the user's part of a bill."
+  },
+  "splitWhole": "The whole bill",
+  "splitIPaid": "I paid",
+  "splitSomeonePaid": "A friend paid",
+  "splitWhoPaid": "Who paid?",
+  "splitName": "Name of a friend",
+  "splitAdd": "Add this name",
+  "splitTakeOut": "Take out {name}",
+  "@splitTakeOut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "splitEqual": "Equal parts",
+  "splitOwn": "Own amounts",
+  "splitPeople": "{count, plural, =1{1 person} other{{count} people}}",
+  "@splitPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splitPeopleNote": "You are one of them",
+  "splitFewer": "One person less",
+  "splitMore": "One person more",
+  "splitYourPart": "Your part",
+  "splitLentHint": "Only your {own} is spending. The other {lent} is lent, and is there again when they pay you back.",
+  "@splitLentHint": {
+    "placeholders": {
+      "own": {
+        "type": "String"
+      },
+      "lent": {
+        "type": "String"
+      }
+    }
+  },
+  "splitOwedHint": "Your {own} is spending, and you owe it to {name}. What is left goes down when you pay it back.",
+  "@splitOwedHint": {
+    "placeholders": {
+      "own": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "splitNeedsName": "Add who shares the bill with you.",
+  "splitNeedsPayer": "Enter who paid.",
+  "splitTooMuch": "The parts of the others are too large. Nothing of the bill is left for you.",
+  "splitTooSmall": "This bill is too small to split.",
+  "splitStop": "Do not split",
+  "splitOnlyLend": "Only lend or borrow",
+  "splitPaidFor": "You paid for {names}",
+  "@splitPaidFor": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "splitPaidBy": "{name} paid",
+  "@splitPaidBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "splitShares": "Your share {own}, lent {lent}",
+  "@splitShares": {
+    "placeholders": {
+      "own": {
+        "type": "String"
+      },
+      "lent": {
+        "type": "String"
+      }
+    }
+  },
+  "splitSavedLent": "{saved}. {amount} lent.",
+  "@splitSavedLent": {
+    "description": "The first part is another message, such as: ₹300 for Eating out saved",
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "splitSavedOwed": "{saved}. You owe {name} {amount}.",
+  "@splitSavedOwed": {
+    "description": "The first part is another message, such as: ₹300 for Eating out saved",
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "splitDeleted": "Expense deleted, and what was owed for it",
+  "splitDeletedPaid": "Expense deleted. What was paid back for it is still under “Lent and borrowed”.",
+  "splitMoneyBack": "For a refund of your own share. It lowers your spending. When a friend pays you back, tap their name under “Lent and borrowed” instead.",
   "incomeInGoal": "This was set aside for {goal}. If you change or delete it, the goal changes too.",
   "@incomeInGoal": {
     "placeholders": {

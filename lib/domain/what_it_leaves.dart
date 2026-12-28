@@ -11,7 +11,8 @@ enum Leaves {
   /// It costs more than the month has left.
   tooMuch,
 
-  /// A goal pays all of it, so nothing leaves the month.
+  /// A goal pays all of it, and nothing was lent with it, so nothing leaves the
+  /// month.
   goalPays,
 }
 
@@ -40,12 +41,13 @@ final class WhatItLeaves {
     // The month already says that it is over.
     if (MonthSummary.of(before, today: today).isOver) return null;
 
-    final left = MonthSummary.of(after, today: today).left;
+    final MonthSummary(:left, :lent) = MonthSummary.of(after, today: today);
+    final isShared = lent != MonthSummary.of(before, today: today).lent;
     // The daily figure of the month includes today. This one starts tomorrow,
     // because today's money is what is being spent.
     final perDay = daysLeft > 1 && left > 0 ? left ~/ (daysLeft - 1) : 0;
     return WhatItLeaves._(
-      kind: expense.spent == 0
+      kind: expense.spent == 0 && !isShared
           ? Leaves.goalPays
           : left < 0
           ? Leaves.tooMuch

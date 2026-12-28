@@ -3076,6 +3076,317 @@ class TextsEn extends Texts {
   }
 
   @override
+  String get debtLent => 'Lent';
+
+  @override
+  String get debtGotBack => 'Got back';
+
+  @override
+  String get debtBorrowed => 'Borrowed';
+
+  @override
+  String get debtPaidBack => 'Paid back';
+
+  @override
+  String get debtFromBefore => 'from before';
+
+  @override
+  String get debtToGetBack => 'You get back';
+
+  @override
+  String get debtToPayBack => 'You owe';
+
+  @override
+  String debtGetBackAmount(String amount) {
+    return 'You get back $amount';
+  }
+
+  @override
+  String debtOweAmount(String amount) {
+    return 'You owe $amount';
+  }
+
+  @override
+  String debtWithPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String debtOwesYou(String name) {
+    return '$name owes you';
+  }
+
+  @override
+  String debtYouOwe(String name) {
+    return 'You owe $name';
+  }
+
+  @override
+  String get debtAllSettled => 'Nothing is open';
+
+  @override
+  String get debtSettled => 'Settled';
+
+  @override
+  String get debtEmptyTitle => 'Nothing lent, nothing borrowed';
+
+  @override
+  String get debtEmptyBody =>
+      'Write down what you lend to a friend, or borrow from one. You only type a name. Spendlight never looks at your contacts.';
+
+  @override
+  String get debtRule =>
+      'Money you lend is taken from what is left to spend, but it is not spending. When you get it back, it is there again.';
+
+  @override
+  String get debtRuleBorrowed =>
+      'Money you borrow is added to what is left to spend, but it is not income. When you pay it back, it leaves again.';
+
+  @override
+  String get debtPersonGone => 'This person is no longer in your list.';
+
+  @override
+  String debtAllBack(String amount) {
+    return 'Got back all $amount';
+  }
+
+  @override
+  String debtAllPaid(String amount) {
+    return 'Paid back all $amount';
+  }
+
+  @override
+  String debtSettledWith(String name) {
+    return 'Settled with $name';
+  }
+
+  @override
+  String get debtCopy => 'Copy a message';
+
+  @override
+  String get debtCopied => 'Copied. Paste it in any chat.';
+
+  @override
+  String debtMessage(String amount) {
+    return 'You owe me $amount';
+  }
+
+  @override
+  String debtMessageFor(String amount, String reason) {
+    return 'You owe me $amount for $reason';
+  }
+
+  @override
+  String get debtRename => 'Change the name';
+
+  @override
+  String get debtRemovePerson => 'Take out of the list';
+
+  @override
+  String debtPersonRemoved(String name) {
+    return '$name is no longer in the list';
+  }
+
+  @override
+  String debtNotSettled(String name) {
+    return 'Something is open again, so $name stays in the list.';
+  }
+
+  @override
+  String get debtNameTaken => 'Somebody in your list has this name already';
+
+  @override
+  String get debtNameHelper => 'Just type it. Your contacts are never read.';
+
+  @override
+  String get debtNote => 'What for? (optional)';
+
+  @override
+  String get debtWhat => 'What happened';
+
+  @override
+  String get debtBefore => 'From before';
+
+  @override
+  String get debtBeforeHint =>
+      'It was owed already, so what is left this month stays the same.';
+
+  @override
+  String debtLentHint(String amount) {
+    return '$amount less is left to spend until you get it back. It is not spending.';
+  }
+
+  @override
+  String debtGotBackHint(String amount) {
+    return '$amount more is left to spend. It was yours before, so it is not income.';
+  }
+
+  @override
+  String debtBorrowedHint(String amount) {
+    return '$amount more is left to spend until you pay it back. It is not income.';
+  }
+
+  @override
+  String debtPaidBackHint(String amount) {
+    return '$amount less is left to spend. You only had it for a while, so it is not spending.';
+  }
+
+  @override
+  String debtThenOwesYou(String name, String amount) {
+    return '$name then owes you $amount.';
+  }
+
+  @override
+  String debtThenYouOwe(String name, String amount) {
+    return 'You then owe $name $amount.';
+  }
+
+  @override
+  String debtThenSettled(String name) {
+    return 'Nothing is open with $name then.';
+  }
+
+  @override
+  String debtSaved(String kind, String amount, String name) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'lent': '$amount lent to $name',
+      'gotBack': '$amount back from $name',
+      'borrowed': '$amount borrowed from $name',
+      'other': '$amount paid back to $name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get splitBill => 'Split a bill';
+
+  @override
+  String get splitYourShare => 'Your share';
+
+  @override
+  String get splitWhole => 'The whole bill';
+
+  @override
+  String get splitIPaid => 'I paid';
+
+  @override
+  String get splitSomeonePaid => 'A friend paid';
+
+  @override
+  String get splitWhoPaid => 'Who paid?';
+
+  @override
+  String get splitName => 'Name of a friend';
+
+  @override
+  String get splitAdd => 'Add this name';
+
+  @override
+  String splitTakeOut(String name) {
+    return 'Take out $name';
+  }
+
+  @override
+  String get splitEqual => 'Equal parts';
+
+  @override
+  String get splitOwn => 'Own amounts';
+
+  @override
+  String splitPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get splitPeopleNote => 'You are one of them';
+
+  @override
+  String get splitFewer => 'One person less';
+
+  @override
+  String get splitMore => 'One person more';
+
+  @override
+  String get splitYourPart => 'Your part';
+
+  @override
+  String splitLentHint(String own, String lent) {
+    return 'Only your $own is spending. The other $lent is lent, and is there again when they pay you back.';
+  }
+
+  @override
+  String splitOwedHint(String own, String name) {
+    return 'Your $own is spending, and you owe it to $name. What is left goes down when you pay it back.';
+  }
+
+  @override
+  String get splitNeedsName => 'Add who shares the bill with you.';
+
+  @override
+  String get splitNeedsPayer => 'Enter who paid.';
+
+  @override
+  String get splitTooMuch =>
+      'The parts of the others are too large. Nothing of the bill is left for you.';
+
+  @override
+  String get splitTooSmall => 'This bill is too small to split.';
+
+  @override
+  String get splitStop => 'Do not split';
+
+  @override
+  String get splitOnlyLend => 'Only lend or borrow';
+
+  @override
+  String splitPaidFor(String names) {
+    return 'You paid for $names';
+  }
+
+  @override
+  String splitPaidBy(String name) {
+    return '$name paid';
+  }
+
+  @override
+  String splitShares(String own, String lent) {
+    return 'Your share $own, lent $lent';
+  }
+
+  @override
+  String splitSavedLent(String saved, String amount) {
+    return '$saved. $amount lent.';
+  }
+
+  @override
+  String splitSavedOwed(String saved, String name, String amount) {
+    return '$saved. You owe $name $amount.';
+  }
+
+  @override
+  String get splitDeleted => 'Expense deleted, and what was owed for it';
+
+  @override
+  String get splitDeletedPaid =>
+      'Expense deleted. What was paid back for it is still under “Lent and borrowed”.';
+
+  @override
+  String get splitMoneyBack =>
+      'For a refund of your own share. It lowers your spending. When a friend pays you back, tap their name under “Lent and borrowed” instead.';
+
+  @override
   String incomeInGoal(String goal) {
     return 'This was set aside for $goal. If you change or delete it, the goal changes too.';
   }

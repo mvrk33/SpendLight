@@ -188,6 +188,7 @@ void main() {
       bool hasMoneyBack = false,
       bool isForOccasion = false,
       bool isForLoan = false,
+      bool isSplit = false,
       MonthCalendar? months,
     }) => PastExpense(
       id: '${count++}',
@@ -200,6 +201,7 @@ void main() {
       hasMoneyBack: hasMoneyBack,
       isForOccasion: isForOccasion,
       isForLoan: isForLoan,
+      isSplit: isSplit,
     );
 
     /// Once each in February, March and April.
@@ -293,6 +295,7 @@ void main() {
         spent(Day(2027, 4, 5), fromGoal: 1),
         spent(Day(2027, 4, 5), hasMoneyBack: true),
         spent(Day(2027, 4, 5), isForOccasion: true),
+        spent(Day(2027, 4, 5), isSplit: true),
       ]) {
         expect(monthly([...threeTimes().take(2), odd]), isEmpty);
       }

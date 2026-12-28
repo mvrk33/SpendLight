@@ -24,7 +24,20 @@ enum BillRepeat { month, week }
 enum FixedStatus { open, paid, skipped }
 
 /// What a line in a list of everything that happened is about.
-enum LogKind { expense, moneyBack, income, bill, setAside, takeOut }
+enum LogKind {
+  expense,
+  moneyBack,
+  income,
+  bill,
+  setAside,
+  takeOut,
+
+  // As in [DebtMoveKind].
+  lent,
+  gotBack,
+  borrowed,
+  paidBack,
+}
 
 enum EntryKind { expense, moneyBack, income }
 

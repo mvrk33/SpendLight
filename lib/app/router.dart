@@ -41,6 +41,10 @@ import '../features/occasions/goal_choice_sheet.dart';
 import '../features/occasions/occasion_screen.dart';
 import '../features/occasions/occasion_sheet.dart';
 import '../features/occasions/pick_screen.dart';
+import '../features/people/move_sheet.dart';
+import '../features/people/name_sheet.dart';
+import '../features/people/people_screen.dart';
+import '../features/people/person_screen.dart';
 import '../features/plan/amount_sheet.dart';
 import '../features/plan/goal_screen.dart';
 import '../features/plan/goal_sheet.dart';
@@ -213,6 +217,20 @@ GoRouter createRouter() => GoRouter(
         },
       ),
     ),
+    _page('/people', (_) => const PeopleScreen()),
+    _page('/people/:id', (state) => PersonScreen(personId: state.id!)),
+    _sheet('/people/:id/name', (state) => NameSheet(personId: state.id!)),
+    // With `?kind` for what happened, or it asks, and `?person` with the ID of a
+    // known one.
+    _sheet(
+      '/people/move/new',
+      (state) => MoveSheet(
+        kind: DebtMoveKind.values
+            .asNameMap()[state.uri.queryParameters['kind']],
+        personId: state.uri.queryParameters['person'],
+      ),
+    ),
+    _sheet('/people/move/:id', (state) => MoveSheet(moveId: state.id)),
     _sheet('/budget', (_) => const BudgetSheet()),
     _sheet('/budget/new-category', (_) => const CategoryLimitSheet()),
     _sheet(

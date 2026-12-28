@@ -2,12 +2,14 @@
 library;
 
 import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/stores/debt_store.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/loan_store.dart';
 import 'package:spendlight/data/stores/occasion_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/copy_plan.dart';
+import 'package:spendlight/domain/debts.dart';
 import 'package:spendlight/domain/models.dart';
 
 import '../../test/app/pump_app.dart';
@@ -47,6 +49,7 @@ class Household {
   late final ledger = LedgerStore(db);
   late final goals = GoalStore(db);
   late final occasions = OccasionStore(db);
+  late final debts = DebtStore(db);
   final calendar = MonthCalendar(const StartDay(1));
   late final april = calendar.containing(testToday);
 
@@ -162,6 +165,41 @@ class Household {
             day: testToday,
           ),
         );
+  }
+
+  /// A dinner that was split, a taxi that Sam paid, and what was open before.
+  /// Returns the ID of the dinner.
+  Future<String> shareWithFriends() async {
+    for (final (name, kind, amount, day, note, counts) in [
+      ('Meera', DebtMoveKind.lent, 200000, 2, 'Concert', true),
+      ('Meera', DebtMoveKind.gotBack, 200000, 8, '', true),
+      ('Ravi', DebtMoveKind.lent, 500000, 1, 'Deposit', false),
+      ('Ravi', DebtMoveKind.gotBack, 200000, 6, '', true),
+    ]) {
+      await debts.add(
+        name: name,
+        kind: kind,
+        amount: amount,
+        day: Day(2027, 4, day),
+        calendar: calendar,
+        note: note,
+        countsInMonth: counts,
+      );
+    }
+    Future<String> split(int typed, BillSplit split, int day, String note) {
+      final parts = split.of(typed)!;
+      return ledger.addEntry(
+        amount: parts.own,
+        day: Day(2027, 4, day),
+        calendar: calendar,
+        categoryId: 'builtin-eatingOut',
+        note: note,
+        owed: parts.owed,
+      );
+    }
+
+    await split(18000, const SomeonePaid('Sam'), 10, 'Taxi');
+    return split(120000, const IPaid(['Anu', 'Ravi', 'Priya']), 11, 'Dinner');
   }
 
   /// Without a decision about what March left.

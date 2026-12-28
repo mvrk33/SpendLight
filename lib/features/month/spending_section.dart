@@ -136,6 +136,7 @@ class _EntryRow extends ConsumerWidget {
       },
       fromGoal: entry.fromGoal,
       cameBack: data.cameBack[entry.id] ?? 0,
+      isShare: data.splitIds.contains(entry.id),
       onTap: () => context.push(path),
     );
   }

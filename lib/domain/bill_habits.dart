@@ -238,6 +238,7 @@ List<MonthlyExpense> monthlyExpenses(
           e.isForOccasion ||
           // As a bill it would no longer lower the loan.
           e.isForLoan ||
+          e.isSplit ||
           e.amount * 100 < salary,
     )) {
       continue;

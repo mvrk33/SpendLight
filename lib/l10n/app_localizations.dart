@@ -4954,6 +4954,462 @@ abstract class Texts {
   /// **'{amount} into a goal'**
   String intoGoal(String amount);
 
+  /// No description provided for @debtLent.
+  ///
+  /// In en, this message translates to:
+  /// **'Lent'**
+  String get debtLent;
+
+  /// No description provided for @debtGotBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Got back'**
+  String get debtGotBack;
+
+  /// No description provided for @debtBorrowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrowed'**
+  String get debtBorrowed;
+
+  /// No description provided for @debtPaidBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back'**
+  String get debtPaidBack;
+
+  /// In a list, after what was lent or borrowed. It was owed already when the app was first used.
+  ///
+  /// In en, this message translates to:
+  /// **'from before'**
+  String get debtFromBefore;
+
+  /// No description provided for @debtToGetBack.
+  ///
+  /// In en, this message translates to:
+  /// **'You get back'**
+  String get debtToGetBack;
+
+  /// No description provided for @debtToPayBack.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe'**
+  String get debtToPayBack;
+
+  /// No description provided for @debtGetBackAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'You get back {amount}'**
+  String debtGetBackAmount(String amount);
+
+  /// No description provided for @debtOweAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount}'**
+  String debtOweAmount(String amount);
+
+  /// No description provided for @debtWithPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
+  String debtWithPeople(int count);
+
+  /// No description provided for @debtOwesYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} owes you'**
+  String debtOwesYou(String name);
+
+  /// No description provided for @debtYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {name}'**
+  String debtYouOwe(String name);
+
+  /// No description provided for @debtAllSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is open'**
+  String get debtAllSettled;
+
+  /// Above the people with whom nothing is open any more.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get debtSettled;
+
+  /// No description provided for @debtEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing lent, nothing borrowed'**
+  String get debtEmptyTitle;
+
+  /// No description provided for @debtEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Write down what you lend to a friend, or borrow from one. You only type a name. Spendlight never looks at your contacts.'**
+  String get debtEmptyBody;
+
+  /// No description provided for @debtRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you lend is taken from what is left to spend, but it is not spending. When you get it back, it is there again.'**
+  String get debtRule;
+
+  /// No description provided for @debtRuleBorrowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you borrow is added to what is left to spend, but it is not income. When you pay it back, it leaves again.'**
+  String get debtRuleBorrowed;
+
+  /// No description provided for @debtPersonGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This person is no longer in your list.'**
+  String get debtPersonGone;
+
+  /// No description provided for @debtAllBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Got back all {amount}'**
+  String debtAllBack(String amount);
+
+  /// No description provided for @debtAllPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back all {amount}'**
+  String debtAllPaid(String amount);
+
+  /// No description provided for @debtSettledWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled with {name}'**
+  String debtSettledWith(String name);
+
+  /// No description provided for @debtCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy a message'**
+  String get debtCopy;
+
+  /// No description provided for @debtCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied. Paste it in any chat.'**
+  String get debtCopied;
+
+  /// A message to a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe me {amount}'**
+  String debtMessage(String amount);
+
+  /// A message to a friend. The reason is a note of the user, such as Dinner.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe me {amount} for {reason}'**
+  String debtMessageFor(String amount, String reason);
+
+  /// No description provided for @debtRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the name'**
+  String get debtRename;
+
+  /// No description provided for @debtRemovePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out of the list'**
+  String get debtRemovePerson;
+
+  /// No description provided for @debtPersonRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is no longer in the list'**
+  String debtPersonRemoved(String name);
+
+  /// No description provided for @debtNotSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Something is open again, so {name} stays in the list.'**
+  String debtNotSettled(String name);
+
+  /// No description provided for @debtNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Somebody in your list has this name already'**
+  String get debtNameTaken;
+
+  /// No description provided for @debtNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Just type it. Your contacts are never read.'**
+  String get debtNameHelper;
+
+  /// No description provided for @debtNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What for? (optional)'**
+  String get debtNote;
+
+  /// No description provided for @debtWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened'**
+  String get debtWhat;
+
+  /// No description provided for @debtBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'From before'**
+  String get debtBefore;
+
+  /// No description provided for @debtBeforeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It was owed already, so what is left this month stays the same.'**
+  String get debtBeforeHint;
+
+  /// No description provided for @debtLentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} less is left to spend until you get it back. It is not spending.'**
+  String debtLentHint(String amount);
+
+  /// No description provided for @debtGotBackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more is left to spend. It was yours before, so it is not income.'**
+  String debtGotBackHint(String amount);
+
+  /// No description provided for @debtBorrowedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more is left to spend until you pay it back. It is not income.'**
+  String debtBorrowedHint(String amount);
+
+  /// No description provided for @debtPaidBackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} less is left to spend. You only had it for a while, so it is not spending.'**
+  String debtPaidBackHint(String amount);
+
+  /// No description provided for @debtThenOwesYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} then owes you {amount}.'**
+  String debtThenOwesYou(String name, String amount);
+
+  /// No description provided for @debtThenYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You then owe {name} {amount}.'**
+  String debtThenYouOwe(String name, String amount);
+
+  /// No description provided for @debtThenSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is open with {name} then.'**
+  String debtThenSettled(String name);
+
+  /// The kinds are lent, gotBack, borrowed and paidBack. Keep these words as they are.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, lent{{amount} lent to {name}} gotBack{{amount} back from {name}} borrowed{{amount} borrowed from {name}} other{{amount} paid back to {name}}}'**
+  String debtSaved(String kind, String amount, String name);
+
+  /// No description provided for @splitBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Split a bill'**
+  String get splitBill;
+
+  /// In a list, after an expense that is only the user's part of a bill.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share'**
+  String get splitYourShare;
+
+  /// No description provided for @splitWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole bill'**
+  String get splitWhole;
+
+  /// No description provided for @splitIPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'I paid'**
+  String get splitIPaid;
+
+  /// No description provided for @splitSomeonePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'A friend paid'**
+  String get splitSomeonePaid;
+
+  /// No description provided for @splitWhoPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Who paid?'**
+  String get splitWhoPaid;
+
+  /// No description provided for @splitName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of a friend'**
+  String get splitName;
+
+  /// No description provided for @splitAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this name'**
+  String get splitAdd;
+
+  /// No description provided for @splitTakeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out {name}'**
+  String splitTakeOut(String name);
+
+  /// No description provided for @splitEqual.
+  ///
+  /// In en, this message translates to:
+  /// **'Equal parts'**
+  String get splitEqual;
+
+  /// No description provided for @splitOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Own amounts'**
+  String get splitOwn;
+
+  /// No description provided for @splitPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
+  String splitPeople(int count);
+
+  /// No description provided for @splitPeopleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You are one of them'**
+  String get splitPeopleNote;
+
+  /// No description provided for @splitFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'One person less'**
+  String get splitFewer;
+
+  /// No description provided for @splitMore.
+  ///
+  /// In en, this message translates to:
+  /// **'One person more'**
+  String get splitMore;
+
+  /// No description provided for @splitYourPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Your part'**
+  String get splitYourPart;
+
+  /// No description provided for @splitLentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your {own} is spending. The other {lent} is lent, and is there again when they pay you back.'**
+  String splitLentHint(String own, String lent);
+
+  /// No description provided for @splitOwedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {own} is spending, and you owe it to {name}. What is left goes down when you pay it back.'**
+  String splitOwedHint(String own, String name);
+
+  /// No description provided for @splitNeedsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Add who shares the bill with you.'**
+  String get splitNeedsName;
+
+  /// No description provided for @splitNeedsPayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter who paid.'**
+  String get splitNeedsPayer;
+
+  /// No description provided for @splitTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'The parts of the others are too large. Nothing of the bill is left for you.'**
+  String get splitTooMuch;
+
+  /// No description provided for @splitTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill is too small to split.'**
+  String get splitTooSmall;
+
+  /// No description provided for @splitStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not split'**
+  String get splitStop;
+
+  /// No description provided for @splitOnlyLend.
+  ///
+  /// In en, this message translates to:
+  /// **'Only lend or borrow'**
+  String get splitOnlyLend;
+
+  /// No description provided for @splitPaidFor.
+  ///
+  /// In en, this message translates to:
+  /// **'You paid for {names}'**
+  String splitPaidFor(String names);
+
+  /// No description provided for @splitPaidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} paid'**
+  String splitPaidBy(String name);
+
+  /// No description provided for @splitShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share {own}, lent {lent}'**
+  String splitShares(String own, String lent);
+
+  /// The first part is another message, such as: ₹300 for Eating out saved
+  ///
+  /// In en, this message translates to:
+  /// **'{saved}. {amount} lent.'**
+  String splitSavedLent(String saved, String amount);
+
+  /// The first part is another message, such as: ₹300 for Eating out saved
+  ///
+  /// In en, this message translates to:
+  /// **'{saved}. You owe {name} {amount}.'**
+  String splitSavedOwed(String saved, String name, String amount);
+
+  /// No description provided for @splitDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense deleted, and what was owed for it'**
+  String get splitDeleted;
+
+  /// No description provided for @splitDeletedPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense deleted. What was paid back for it is still under “Lent and borrowed”.'**
+  String get splitDeletedPaid;
+
+  /// No description provided for @splitMoneyBack.
+  ///
+  /// In en, this message translates to:
+  /// **'For a refund of your own share. It lowers your spending. When a friend pays you back, tap their name under “Lent and borrowed” instead.'**
+  String get splitMoneyBack;
+
   /// No description provided for @incomeInGoal.
   ///
   /// In en, this message translates to:

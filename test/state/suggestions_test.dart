@@ -574,6 +574,7 @@ void main() {
           day: testToday,
           fromGoal: 0,
           categoryId: null,
+          lending: 0,
         )),
       );
       expect(leaves()!.kind, Leaves.enough);

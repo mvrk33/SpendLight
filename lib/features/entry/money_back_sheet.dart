@@ -8,6 +8,7 @@ import '../../data/stores/ledger_store.dart';
 import '../../domain/calendar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
+import '../../state/people.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
@@ -44,6 +45,9 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
   EntryRow? _entry;
   var _backs = const <EntryRow>[];
   var _most = 0;
+
+  /// Then the expense is only the user's own share of a bill.
+  var _isSplit = false;
   late Day _day = ref.read(todayProvider);
 
   @override
@@ -54,6 +58,7 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
 
   Future<void> _load() async {
     final store = ref.read(ledgerStoreProvider);
+    final debts = ref.read(debtStoreProvider);
     final id = widget.entryId;
     final entry = id == null ? null : await store.entry(id);
     final expenseId = widget.expenseId ?? entry?.refersTo;
@@ -66,9 +71,11 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
     final most =
         expense.amount - await store.cameBackFor(expense.id, except: id);
     final backs = await store.moneyBackFor(expense.id);
+    final isSplit = await debts.isSplit(expense.id);
     if (!mounted) return;
     setState(() {
       _backs = backs;
+      _isSplit = isSplit;
       _expense = expense;
       _entry = entry;
       _most = most;
@@ -215,7 +222,7 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
           ),
           MoneyText(
             goal == null || toGoal <= 0
-                ? texts.moneyBackHint
+                ? (_isSplit ? texts.splitMoneyBack : texts.moneyBackHint)
                 : toGoal < typed
                 ? texts.moneyBackPart(format(toGoal), goal.goal.name)
                 : texts.moneyBackGoal(format(toGoal), goal.goal.name),

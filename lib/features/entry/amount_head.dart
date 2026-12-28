@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db/app_database.dart';
 import '../../data/stores/ledger_store.dart';
 import '../../domain/calendar.dart';
+import '../../domain/debts.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
@@ -32,6 +33,7 @@ class AmountHead extends ConsumerStatefulWidget {
     required this.fromGoalOf,
     required this.day,
     required this.nudge,
+    this.partsOf,
     this.entry,
     this.goal,
     this.categoryId,
@@ -48,6 +50,9 @@ class AmountHead extends ConsumerStatefulWidget {
 
   /// How much of an amount the chosen goal pays.
   final int Function(int amount) fromGoalOf;
+
+  /// How an amount is shared with others. Null when it is not.
+  final SplitParts? Function(int amount)? partsOf;
   final Day day;
 
   /// Counts up whenever something was tapped that needs an amount first.
@@ -133,8 +138,12 @@ class _AmountHeadState extends ConsumerState<AmountHead>
 
   /// The bar and the words, as [amount] changes them.
   ({MonthSummary? summary, int typed, _Line? first, _Line? second}) _month(
-    int amount,
+    int typed,
   ) {
+    // Only the own share is spending. The rest is lent.
+    final parts = widget.partsOf?.call(typed);
+    final amount = parts?.own ?? typed;
+    final lending = parts?.lent ?? 0;
     final texts = Texts.of(context);
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
@@ -155,7 +164,7 @@ class _AmountHeadState extends ConsumerState<AmountHead>
       return (summary: null, typed: 0, first: goesTo, second: null);
     }
 
-    final fromGoal = widget.fromGoalOf(amount);
+    final fromGoal = widget.fromGoalOf(typed);
     final isHere = data.period.contains(widget.day);
     final summary = data.summary(today, without: entry?.id);
     // The bar shows the month with the expense in it. Taking the amount off what
@@ -174,6 +183,7 @@ class _AmountHeadState extends ConsumerState<AmountHead>
                   entry?.createdAt ??
                   ref.read(clockProvider)().millisecondsSinceEpoch,
             ),
+            lending: lending,
           )
         : summary;
     ({MonthSummary? summary, int typed, _Line? first, _Line? second}) say(
@@ -227,6 +237,7 @@ class _AmountHeadState extends ConsumerState<AmountHead>
           day: widget.day,
           fromGoal: fromGoal,
           categoryId: widget.categoryId,
+          lending: lending,
         )),
       );
       if (leaves != null) {

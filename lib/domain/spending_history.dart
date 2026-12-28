@@ -18,6 +18,7 @@ final class PastExpense {
     this.hasMoneyBack = false,
     this.isForOccasion = false,
     this.isForLoan = false,
+    this.isSplit = false,
     String? key,
   }) : key = key ?? noteKey(note);
 
@@ -41,6 +42,10 @@ final class PastExpense {
 
   /// Paid on top of the EMI of a loan, so it is never the EMI itself.
   final bool isForLoan;
+
+  /// Then [amount] is only the user's own share of a bill, and the shares of
+  /// others belong to it.
+  final bool isSplit;
 }
 
 final class SpendingHistory {

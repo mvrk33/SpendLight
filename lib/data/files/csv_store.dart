@@ -413,6 +413,9 @@ class CsvStore {
           row.read<String>('id'),
         );
       }
+      // An expense that is here already keeps its own shares, or a part of it
+      // could be owed and spent as well.
+      final keepsShares = {...live};
       final entries = <EntriesCompanion>[];
       final replaced = <String>[];
       final categories = <(Object?, String, String), String?>{};
@@ -550,6 +553,10 @@ class CsvStore {
             _db.people.id.equals(row.id),
             PeopleCompanion.insert(id: row.id, name: row.name),
           ),
+          'lent' ||
+          'got_back' ||
+          'borrowed' ||
+          'paid_back' when keepsShares.contains(row.details['share']) => false,
           'lent' || 'got_back' || 'borrowed' || 'paid_back' => await _addNew(
             _db.debtMoves,
             _db.debtMoves.id.equals(row.id),
@@ -618,6 +625,14 @@ class CsvStore {
         }
         batch.insertAll(_db.entries, entries);
       });
+      // Somebody whose shares were all left out would only block their name.
+      await _db.customUpdate(
+        'UPDATE people SET deleted_at = ?1 WHERE deleted_at IS NULL '
+        'AND id NOT IN '
+        '(SELECT person_id FROM debt_moves WHERE deleted_at IS NULL)',
+        variables: [Variable(nowMillis())],
+        updates: {_db.people},
+      );
       final broken = await _db.customSelect('PRAGMA foreign_key_check').get();
       if (broken.isNotEmpty) throw const FormatException();
       // Together with what is here already, a goal could have paid too much.

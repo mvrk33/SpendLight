@@ -22,6 +22,9 @@ typedef Typing = ({
 
   /// Chosen already, where a button saves.
   String? categoryId,
+
+  /// Whether a goal pays, or others share it. It is no ordinary expense then, so
+  /// it is neither a bill nor something usual.
   bool hasGoal,
 
   /// Whether the note has the keyboard.
@@ -220,7 +223,7 @@ final entryHintProvider = Provider.autoDispose.family<EntryHint?, Typing>((
 final whatItLeavesProvider = Provider.autoDispose
     .family<
       WhatItLeaves?,
-      ({int amount, Day day, int fromGoal, String? categoryId})
+      ({int amount, Day day, int fromGoal, String? categoryId, int lending})
     >((ref, expense) {
       if (ref.watch(moneyFormatProvider).isHidden) return null;
       final choices = ref.watch(choicesProvider).value;
@@ -234,6 +237,7 @@ final whatItLeavesProvider = Provider.autoDispose
             today: ref.watch(todayProvider),
             at: ref.read(clockProvider)().millisecondsSinceEpoch,
             fromGoal: expense.fromGoal,
+            lending: expense.lending,
             categoryId: expense.categoryId,
           );
     });

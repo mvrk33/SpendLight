@@ -152,7 +152,8 @@ CountedTwice? countedTwice(
           expense.fromGoal == 0 &&
           !expense.hasMoneyBack &&
           !expense.isForOccasion &&
-          !expense.isForLoan)
+          !expense.isForLoan &&
+          !expense.isSplit)
         for (final bill in open)
           if (_isPaymentOf(bill, expense))
             CountedTwice(bill: bill, expense: expense),

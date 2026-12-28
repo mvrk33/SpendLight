@@ -743,6 +743,373 @@ class TextsHi extends Texts {
   String get lastPayment => 'आखिरी भुगतान का महीना';
 
   @override
+  String get loansTitle => 'Loans';
+
+  @override
+  String get loanAdd => 'Add a loan';
+
+  @override
+  String get loanEdit => 'Edit loan';
+
+  @override
+  String get loansHint =>
+      'See what you still owe, when it ends, and what paying extra would save.';
+
+  @override
+  String get loanGone => 'This loan is no longer here.';
+
+  @override
+  String get loanBankCounts =>
+      'Spendlight only estimates. Banks may count days or charge fees, so the statement of your bank is what counts.';
+
+  @override
+  String loanEndsAbout(String month) {
+    return 'Ends about $month';
+  }
+
+  @override
+  String get loanNeverEnds => 'This EMI never pays it off';
+
+  @override
+  String loanNeverEndsBody(String amount) {
+    return 'The interest is about $amount a month. The EMI has to be more than that, or the loan never ends.';
+  }
+
+  @override
+  String get loanTooFar => 'Takes more than 100 years';
+
+  @override
+  String get loanTooFarBody =>
+      'With this EMI hardly anything comes off the loan. Check the EMI and the interest rate.';
+
+  @override
+  String get loanNothingLeft => 'Nothing left to pay';
+
+  @override
+  String loanPaidOffOn(String month) {
+    return 'Paid off in $month';
+  }
+
+  @override
+  String get loanOwed => 'Still owed, about';
+
+  @override
+  String loanOwedUnpaid(String amount) {
+    return '$amount was still owed by this count.';
+  }
+
+  @override
+  String loanOfBorrowed(String amount) {
+    return 'of $amount borrowed';
+  }
+
+  @override
+  String loanEmisLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more EMIs',
+      one: '1 more EMI',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loanInterestLeft => 'Interest still to pay, about';
+
+  @override
+  String loanRateShown(String rate) {
+    return 'At $rate% a year';
+  }
+
+  @override
+  String get loanNoInterest => 'Without interest';
+
+  @override
+  String get loanEmi => 'EMI';
+
+  @override
+  String loanNextEmi(String date) {
+    return 'Next one on $date';
+  }
+
+  @override
+  String loanNextEmiBill(String date, String amount) {
+    return 'Next one on $date. The bill says $amount.';
+  }
+
+  @override
+  String get loanChart => 'What you still owe';
+
+  @override
+  String loanChartSpoken(String amount, String month) {
+    return '$amount now, and nothing after $month';
+  }
+
+  @override
+  String get loanChartNow => 'As now';
+
+  @override
+  String get loanChartExtra => 'With extra';
+
+  @override
+  String get loanFinish => 'Paid off';
+
+  @override
+  String loanFinishTitle(String name) {
+    return 'Is $name paid off?';
+  }
+
+  @override
+  String get loanFinishBody =>
+      'It then moves to the end of your loans. Do this once your bank says that nothing is owed.';
+
+  @override
+  String loanFinishBill(String name) {
+    return 'The bill $name is not copied to new months any more.';
+  }
+
+  @override
+  String get loanFinishGo => 'It is paid off';
+
+  @override
+  String loanFinished(String name) {
+    return '$name is paid off';
+  }
+
+  @override
+  String get loanReopen => 'Not paid off yet';
+
+  @override
+  String get loanNothingLeftBody =>
+      'If your bank says the same, mark this loan as paid off.';
+
+  @override
+  String get loanRemove => 'Remove loan';
+
+  @override
+  String loanRemoved(String name) {
+    return '$name removed. Its bill and expenses stay.';
+  }
+
+  @override
+  String get loanBillEndTitle => 'End the bill with the loan?';
+
+  @override
+  String loanBillEndNone(String name, String month) {
+    return 'The bill $name has no last payment yet. By this count it is in $month.';
+  }
+
+  @override
+  String loanBillEndOther(String name, String now, String month) {
+    return 'The last payment of the bill $name is set to $now. By this count it is in $month.';
+  }
+
+  @override
+  String loanBillEndGo(String month) {
+    return 'Set to $month';
+  }
+
+  @override
+  String loanBillEndSet(String month) {
+    return 'Last payment set to $month';
+  }
+
+  @override
+  String get loanNoBillTitle => 'No bill pays this loan';
+
+  @override
+  String get loanNoBillBody =>
+      'So your EMIs do not lower it here. Only extra payments and corrections do.';
+
+  @override
+  String get loanChooseBill => 'Choose a bill';
+
+  @override
+  String get loanWhatIf => 'What if I pay extra?';
+
+  @override
+  String get loanOnce => 'Once, now';
+
+  @override
+  String get loanMonthly => 'Every month';
+
+  @override
+  String get loanExtraAmount => 'Extra amount';
+
+  @override
+  String get loanSooner => 'Same EMI';
+
+  @override
+  String get loanSmaller => 'Same end';
+
+  @override
+  String loanSavedMonths(int count, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ends $count months earlier',
+      one: 'Ends 1 month earlier',
+    );
+    return '$_temp0, about $month';
+  }
+
+  @override
+  String loanSavedNoMonths(String month) {
+    return 'Still ends about $month';
+  }
+
+  @override
+  String loanSavedInterest(String amount) {
+    return 'About $amount less interest';
+  }
+
+  @override
+  String get loanSavedNoInterest => 'No less interest';
+
+  @override
+  String loanSmallerEmi(String amount) {
+    return 'The EMI goes down to about $amount';
+  }
+
+  @override
+  String loanSmallerEmis(String amount) {
+    return 'The EMI goes down a little each month, first to about $amount';
+  }
+
+  @override
+  String get loanAllPaid => 'That pays off the whole loan';
+
+  @override
+  String get loanWhatIfHint => 'Only to try out. Nothing is saved.';
+
+  @override
+  String get loanWhatIfBank =>
+      'Ask your bank first: some charge a fee, and some choose for you whether the EMI or the end stays the same.';
+
+  @override
+  String get loanExtra => 'Paid extra';
+
+  @override
+  String get loanExtraBody =>
+      'It is saved once, as an expense in the category Loans, and lowers what you owe.';
+
+  @override
+  String get loanExtraSaved => 'Extra payment saved';
+
+  @override
+  String loanOwedAfter(String amount) {
+    return 'Still owed after this: about $amount';
+  }
+
+  @override
+  String loanExtraMore(String amount) {
+    return 'That is more than the $amount still owed by this count.';
+  }
+
+  @override
+  String get loanCorrect => 'Correct the balance';
+
+  @override
+  String get loanCorrectBody =>
+      'Take it from a statement or the app of your bank.';
+
+  @override
+  String get loanCorrected => 'Balance corrected';
+
+  @override
+  String get loanBalance => 'Still owed';
+
+  @override
+  String get loanAsOf => 'Owed on';
+
+  @override
+  String get loanAsOfHint => 'With every EMI up to this day already paid.';
+
+  @override
+  String get loanAsOfOld =>
+      'With every EMI up to this day already paid. Later ones count when their bills in Spendlight are ticked as paid.';
+
+  @override
+  String get loanRate => 'Interest rate a year';
+
+  @override
+  String get loanRateHint => '0 for a no-cost EMI';
+
+  @override
+  String loanRateInvalid(String example) {
+    return 'Enter a rate, for example $example';
+  }
+
+  @override
+  String get loanRateChanged =>
+      'Has your bank changed the rate? Then enter what is owed now as well, so that the months before keep the old rate.';
+
+  @override
+  String get loanOriginal => 'First borrowed';
+
+  @override
+  String get loanOriginalHint => 'Not needed';
+
+  @override
+  String get loanBill => 'Bill for the EMI';
+
+  @override
+  String get loanBillNew => 'Make a new bill';
+
+  @override
+  String get loanBillNone => 'No bill';
+
+  @override
+  String get loanBillHint =>
+      'Tick it as paid each month, and the loan goes down by itself.';
+
+  @override
+  String loanBillLater(String month) {
+    return 'To make a new bill for it, set up $month first.';
+  }
+
+  @override
+  String get loanBillTaken =>
+      'This bill already pays another loan. Choose another one.';
+
+  @override
+  String get loanDueDay => 'EMI day of the month';
+
+  @override
+  String loanEffect(String emis, String month, String amount) {
+    return '$emis, until about $month. About $amount of interest.';
+  }
+
+  @override
+  String loanPaidSince(String date) {
+    return 'Paid since $date';
+  }
+
+  @override
+  String loanStepEmi(String date, String amount, String interest) {
+    return '$date: $amount off the loan, $interest interest';
+  }
+
+  @override
+  String loanStepGrew(String date, String interest) {
+    return '$date: less than the $interest of interest';
+  }
+
+  @override
+  String loanStepExtra(String date) {
+    return '$date: all of it off the loan';
+  }
+
+  @override
+  String loanOfBill(String name) {
+    return 'Pays $name';
+  }
+
+  @override
+  String get loanForBill => 'See when this loan ends';
+
+  @override
   String get noLastPayment => 'कोई आखिरी तारीख नहीं';
 
   @override
@@ -1772,6 +2139,573 @@ class TextsHi extends Texts {
   String goalsWaiting(String amount) {
     return 'लक्ष्यों के लिए $amount अलग रखें';
   }
+
+  @override
+  String get occasionsTitle => 'Festivals and events';
+
+  @override
+  String get occasionAdd => 'Add event';
+
+  @override
+  String get occasionEdit => 'Edit event';
+
+  @override
+  String get occasionsEmpty => 'Plan a festival or a wedding';
+
+  @override
+  String get occasionsEmptyBody => 'One budget with its own list of costs.';
+
+  @override
+  String occasionsFinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count finished events',
+      one: '1 finished event',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get occasionGone => 'This event is no longer here.';
+
+  @override
+  String get occasionDiwali => 'Diwali';
+
+  @override
+  String get occasionEid => 'Eid';
+
+  @override
+  String get occasionChristmas => 'Christmas';
+
+  @override
+  String get occasionDurgaPuja => 'Durga Puja';
+
+  @override
+  String get occasionOnam => 'Onam';
+
+  @override
+  String get occasionPongal => 'Pongal';
+
+  @override
+  String get occasionWedding => 'Wedding';
+
+  @override
+  String get occasionHousewarming => 'Housewarming';
+
+  @override
+  String get occasionBirthday => 'Birthday';
+
+  @override
+  String get occasionTrip => 'Trip';
+
+  @override
+  String get occasionOther => 'Something else';
+
+  @override
+  String get occasionWhat => 'What is it?';
+
+  @override
+  String get occasionBudget => 'Budget, if you have one';
+
+  @override
+  String get occasionStart => 'First day';
+
+  @override
+  String get occasionStartMissing => 'Choose the day it begins.';
+
+  @override
+  String get occasionEnd => 'Last day';
+
+  @override
+  String get occasionCostsPick => 'Costs to begin with';
+
+  @override
+  String get occasionCostsPickHint =>
+      'Tap one to leave it out. You can add your own later, and amounts too.';
+
+  @override
+  String occasionCostsCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count costs come along, as you planned them last time.',
+      one: '1 cost comes along, as you planned it last time.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get occasionCostsPaid =>
+      'Keep the name, and you see beside them what you really paid.';
+
+  @override
+  String get occasionDateMoves =>
+      'Many festivals fall on another day each year, so check the date.';
+
+  @override
+  String get occasionOnlyGroups =>
+      'This only groups what you spend. It never changes what is left this month.';
+
+  @override
+  String get costClothes => 'Clothes';
+
+  @override
+  String get costSweets => 'Sweets and snacks';
+
+  @override
+  String get costGifts => 'Gifts';
+
+  @override
+  String get costLights => 'Lights and decorations';
+
+  @override
+  String get costDecorations => 'Decorations';
+
+  @override
+  String get costFlowers => 'Flowers';
+
+  @override
+  String get costPujaItems => 'Puja items';
+
+  @override
+  String get costCrackers => 'Crackers';
+
+  @override
+  String get costCleaning => 'Cleaning and painting';
+
+  @override
+  String get costHelpers => 'Gifts for house help';
+
+  @override
+  String get costTravel => 'Travel';
+
+  @override
+  String get costFeast => 'Festive meal';
+
+  @override
+  String get costEidi => 'Eidi';
+
+  @override
+  String get costCharity => 'Charity';
+
+  @override
+  String get costTree => 'Tree and decorations';
+
+  @override
+  String get costCake => 'Cake';
+
+  @override
+  String get costPandal => 'Puja contribution';
+
+  @override
+  String get costEatingOut => 'Eating out';
+
+  @override
+  String get costPotAndRice => 'Pot, rice and sugarcane';
+
+  @override
+  String get costHall => 'Hall';
+
+  @override
+  String get costCatering => 'Food and catering';
+
+  @override
+  String get costJewellery => 'Jewellery';
+
+  @override
+  String get costPhotos => 'Photos and video';
+
+  @override
+  String get costInvitations => 'Invitations';
+
+  @override
+  String get costPriest => 'Priest and ceremony';
+
+  @override
+  String get costMusic => 'Music';
+
+  @override
+  String get costMakeUp => 'Make-up and mehndi';
+
+  @override
+  String get costGuestStay => 'Rooms and travel for guests';
+
+  @override
+  String get costReturnGifts => 'Return gifts';
+
+  @override
+  String get costFurniture => 'Things for the new home';
+
+  @override
+  String get costTickets => 'Tickets';
+
+  @override
+  String get costStay => 'Hotel or stay';
+
+  @override
+  String get costLocalTravel => 'Getting around';
+
+  @override
+  String get costSights => 'Things to do';
+
+  @override
+  String get costSouvenirs => 'Shopping and souvenirs';
+
+  @override
+  String occasionDaysToGo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days to go',
+      one: 'Tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String occasionDayOf(int day, int count) {
+    return 'Day $day of $count';
+  }
+
+  @override
+  String occasionDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ended $count days ago',
+      one: 'Ended yesterday',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get occasionSpent => 'Spent so far';
+
+  @override
+  String get occasionSpentAll => 'Spent in all';
+
+  @override
+  String occasionOfBudget(String amount) {
+    return 'of $amount budget';
+  }
+
+  @override
+  String occasionOfPlanned(String amount) {
+    return 'of $amount planned';
+  }
+
+  @override
+  String occasionSpentOf(String amount, String total) {
+    return '$amount spent of $total';
+  }
+
+  @override
+  String occasionSpentOnly(String amount) {
+    return '$amount spent';
+  }
+
+  @override
+  String occasionWillSpare(String amount) {
+    return 'If the rest costs what you planned, $amount of the budget will be free.';
+  }
+
+  @override
+  String get occasionWillFit =>
+      'If the rest costs what you planned, it fits the budget exactly.';
+
+  @override
+  String occasionWillOver(String amount) {
+    return 'If the rest costs what you planned, it will be $amount over the budget.';
+  }
+
+  @override
+  String occasionSpare(String amount) {
+    return '$amount of the budget is still free';
+  }
+
+  @override
+  String occasionIsOver(String amount) {
+    return '$amount over the budget';
+  }
+
+  @override
+  String occasionUnder(String amount) {
+    return '$amount under the budget';
+  }
+
+  @override
+  String get occasionExact => 'Exactly the budget';
+
+  @override
+  String get occasionPlanned => 'Planned in all';
+
+  @override
+  String get occasionStillOpen => 'Still open';
+
+  @override
+  String get occasionElsewhere => 'Other expenses';
+
+  @override
+  String get occasionElsewhereHint => 'Not for one of the costs above';
+
+  @override
+  String get occasionCosts => 'Costs';
+
+  @override
+  String get occasionCostAdd => 'Add cost';
+
+  @override
+  String get occasionCostNew => 'New cost';
+
+  @override
+  String get occasionCostEdit => 'Edit cost';
+
+  @override
+  String get occasionCostsNone =>
+      'List what you will need, such as clothes or food. Amounts can wait.';
+
+  @override
+  String occasionCostSettle(String name) {
+    return '$name: nothing more to pay';
+  }
+
+  @override
+  String occasionCostSpend(String name) {
+    return 'Add an expense for $name';
+  }
+
+  @override
+  String get occasionCostPlan => 'Planned';
+
+  @override
+  String get occasionCostNoAmount => 'No amount yet';
+
+  @override
+  String occasionCostOpen(String amount) {
+    return '$amount still open';
+  }
+
+  @override
+  String occasionCostOver(String amount) {
+    return '$amount more than planned';
+  }
+
+  @override
+  String occasionCostUnder(String amount) {
+    return '$amount less than planned';
+  }
+
+  @override
+  String get occasionCostExact => 'As planned';
+
+  @override
+  String get occasionCostPaid => 'Paid';
+
+  @override
+  String get occasionCostNothing => 'Nothing paid';
+
+  @override
+  String occasionCostLast(String amount) {
+    return '$amount last time';
+  }
+
+  @override
+  String occasionCostLastPaid(String amount) {
+    return 'Last time you paid $amount for it.';
+  }
+
+  @override
+  String get occasionCostUseLast => 'Plan the same';
+
+  @override
+  String occasionCostSoFar(String amount) {
+    return 'Paid so far: $amount';
+  }
+
+  @override
+  String occasionCostSettled(String name) {
+    return '$name: settled';
+  }
+
+  @override
+  String occasionCostReopened(String name) {
+    return '$name: open again';
+  }
+
+  @override
+  String occasionCostDeleted(String name) {
+    return '$name removed. What you paid for it still counts here.';
+  }
+
+  @override
+  String occasionCostRemoved(String name) {
+    return '$name removed';
+  }
+
+  @override
+  String get occasionExpenses => 'Expenses';
+
+  @override
+  String get occasionExpensesNone => 'No expenses yet';
+
+  @override
+  String get occasionExpensesNoneBody =>
+      'What you add from here is listed here and counts for its cost.';
+
+  @override
+  String get occasionPick => 'Choose earlier ones';
+
+  @override
+  String get occasionPickTitle => 'Choose expenses';
+
+  @override
+  String get occasionPickFor => 'What were they for?';
+
+  @override
+  String get occasionPickHint =>
+      'You can search for notes, categories and amounts.';
+
+  @override
+  String get occasionPickNone =>
+      'Every expense belongs to an event already, or there is none yet.';
+
+  @override
+  String occasionPickAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count expenses',
+      one: 'Add 1 expense',
+      zero: 'Choose expenses',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String occasionPicked(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses added',
+      one: '1 expense added',
+    );
+    return '$_temp0 to $name';
+  }
+
+  @override
+  String get occasionWhole => 'The event as a whole';
+
+  @override
+  String get occasionSaving => 'Saving up';
+
+  @override
+  String get occasionSave => 'Save up for it';
+
+  @override
+  String get occasionSaveBody =>
+      'A goal gets a little each month and can pay for these expenses.';
+
+  @override
+  String get occasionGoalNew => 'Make a new goal';
+
+  @override
+  String get occasionGoalNone => 'No goal';
+
+  @override
+  String get occasionGoalChange => 'Choose another goal';
+
+  @override
+  String occasionGoalSet(String goal, String name) {
+    return '$goal now saves for $name';
+  }
+
+  @override
+  String occasionGoalUnset(String name) {
+    return 'No goal saves for $name any more';
+  }
+
+  @override
+  String occasionGoalLeft(String amount, String name) {
+    return '$amount is still in the goal $name. You decide on its page what happens with it.';
+  }
+
+  @override
+  String get occasionFinish => 'Finish this event';
+
+  @override
+  String get occasionFinishShort => 'Finish';
+
+  @override
+  String occasionFinishTitle(String name) {
+    return 'Finish $name';
+  }
+
+  @override
+  String get occasionFinishBody =>
+      'It stays here to look at, and helps you plan the next one.';
+
+  @override
+  String occasionFinishOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count costs are not settled yet.',
+      one: '1 cost is not settled yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get occasionMost => 'Most of it went to';
+
+  @override
+  String occasionDone(String name) {
+    return '$name: finished';
+  }
+
+  @override
+  String get occasionReopen => 'Open again';
+
+  @override
+  String occasionReopened(String name) {
+    return '$name: open again';
+  }
+
+  @override
+  String get occasionNext => 'Plan the next one';
+
+  @override
+  String get occasionDelete => 'Remove this event';
+
+  @override
+  String occasionDeleted(String name) {
+    return '$name removed. Its expenses are still there.';
+  }
+
+  @override
+  String occasionForOne(String name) {
+    return 'For $name?';
+  }
+
+  @override
+  String get occasionForAny => 'For an event?';
+
+  @override
+  String occasionFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String occasionForCost(String name, String cost) {
+    return 'For $name: $cost';
+  }
+
+  @override
+  String get occasionAsk => 'What is it for?';
+
+  @override
+  String get occasionNotFor => 'Not for an event';
 
   @override
   String get goalCover => 'इसे लक्ष्य के पैसों से चुकाएँ';

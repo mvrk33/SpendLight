@@ -23,6 +23,7 @@ import '../../ui/ledger.dart';
 import '../../ui/money_format.dart';
 import '../../ui/sheet.dart';
 import 'bills_section.dart';
+import 'debts_row.dart';
 import 'decisions.dart';
 import 'goals_and_limits.dart';
 import 'month_suggestion.dart';
@@ -305,6 +306,7 @@ class _MonthBody extends ConsumerWidget {
             // So that a salary can be marked as received in any case.
             if (!showsBills && BillsSection.hasSalaryTile(data, summary, today))
               bills(hasBills: false),
+            if (isNow) const DebtsRow(),
           ],
         ),
         for (final (index, section) in sections.indexed)

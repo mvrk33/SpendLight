@@ -239,7 +239,9 @@ class HistoryStore {
           'SELECT id, month_id, day, amount, note, category_id, created_at, '
           'from_goal, batch_id IS NOT NULL AS imported, '
           'occasion_id IS NOT NULL AS grouped, '
-          'loan_id IS NOT NULL AS for_loan FROM entries '
+          'loan_id IS NOT NULL AS for_loan, EXISTS (SELECT 1 '
+          'FROM debt_moves d WHERE d.entry_id = entries.id '
+          'AND d.deleted_at IS NULL) AS split FROM entries '
           "WHERE month_id IN ($marks) AND kind = 'expense' "
           'AND deleted_at IS NULL ORDER BY day DESC, created_at DESC',
           variables: [for (final month in months) Variable(month)],
@@ -288,6 +290,7 @@ class HistoryStore {
           hasMoneyBack: refunded.contains(id),
           isForOccasion: row['grouped'] == 1,
           isForLoan: row['for_loan'] == 1,
+          isSplit: row['split'] == 1,
         ),
       );
     }

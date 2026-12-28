@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../domain/bill_habits.dart';
 import '../../domain/calendar.dart';
 import '../../domain/copy_plan.dart';
+import '../../domain/debts.dart';
 import '../../domain/models.dart';
 import '../../domain/month_range.dart';
 import '../../domain/month_rules.dart';
@@ -18,6 +19,7 @@ import '../../domain/what_it_leaves.dart';
 import '../db/app_database.dart';
 import '../db/reloading.dart';
 import '../db/tables.dart' show nowMillis;
+import 'debt_store.dart';
 import 'goal_store.dart';
 import 'occasion_store.dart';
 import 'settings_store.dart';
@@ -123,6 +125,11 @@ final class MonthData {
     return today.daysSince(last) >= 7;
   }
 
+  /// The expenses that are the user's own share of a bill.
+  late final Set<String> splitIds = {
+    for (final move in debtMoves) ?move.entryId,
+  };
+
   bool get isEmpty => salary == null && fixed.isEmpty && entries.isEmpty;
 
   /// Until this month's fixed expenses are known, "left to spend" would look
@@ -151,13 +158,16 @@ final class MonthData {
 
   /// With [adding], [carryIn], [setAside] and [trying], shows what the month
   /// would look like before anything is saved. [without] leaves out the expense
-  /// with that ID, for when it is being changed.
+  /// with that ID and what others owe for it, for when it is being changed.
+  /// [lending] is what others would owe for [trying], below zero when one of
+  /// them paid.
   MonthSummary summary(
     Day today, {
     List<FixedItem> adding = const [],
     int? carryIn,
     int setAside = 0,
     Entry? trying,
+    int lending = 0,
     String? without,
   }) => MonthSummary.of(
     input(
@@ -165,6 +175,7 @@ final class MonthData {
       carryIn: carryIn,
       setAside: setAside,
       trying: trying,
+      lending: lending,
       without: without,
     ),
     today: today,
@@ -178,6 +189,7 @@ final class MonthData {
     required Day today,
     required int at,
     int fromGoal = 0,
+    int lending = 0,
     String? categoryId,
   }) {
     if (amount <= 0 || needsSetup) return null;
@@ -195,7 +207,7 @@ final class MonthData {
     );
     return WhatItLeaves.of(
       before: input(),
-      after: input(trying: expense),
+      after: input(trying: expense, lending: lending),
       expense: expense,
       today: today,
     );
@@ -225,6 +237,7 @@ final class MonthData {
     Set<String> alsoPaid = const {},
     bool salaryArrived = false,
     Entry? trying,
+    int lending = 0,
     String? without,
   }) => MonthInput(
     period: period,
@@ -278,13 +291,21 @@ final class MonthData {
         ),
     ],
     debtMoves: [
-      for (final move in debtMoves)
+      if (trying != null && lending != 0)
         DebtMove(
-          kind: move.kind,
-          amount: move.amount,
-          day: move.day,
-          recordedAt: move.createdAt,
+          kind: lending > 0 ? DebtMoveKind.lent : DebtMoveKind.borrowed,
+          amount: lending.abs(),
+          day: trying.day,
+          recordedAt: trying.recordedAt,
         ),
+      for (final move in debtMoves)
+        if (without == null || move.entryId != without)
+          DebtMove(
+            kind: move.kind,
+            amount: move.amount,
+            day: move.day,
+            recordedAt: move.createdAt,
+          ),
     ],
   );
 }
@@ -1678,9 +1699,9 @@ class LedgerStore {
   /// Makes a paid fixed expense out of an expense, the reverse of
   /// [moveFixedToSpending]. What is left stays the same.
   ///
-  /// Checks the expense again. When it is gone, goal money or money back
-  /// belongs to it, or it is for an occasion, which has no bills, nothing
-  /// changes and the result is null.
+  /// Checks the expense again. When it is gone, goal money, money back or the
+  /// shares of others belong to it, or it is for an occasion, which has no
+  /// bills, nothing changes and the result is null.
   ///
   /// Only for the month in progress. In an older one, a balance check of the
   /// month after it could change.
@@ -1697,7 +1718,8 @@ class LedgerStore {
         categoryId == null ||
         expense.fromGoal > 0 ||
         expense.occasionId != null ||
-        await cameBackFor(entryId) > 0) {
+        await cameBackFor(entryId) > 0 ||
+        await DebtStore(_db).isSplit(entryId)) {
       return null;
     }
     // A long month can have two dates. It was the nearest one that was paid.
@@ -1775,7 +1797,8 @@ class LedgerStore {
         bill.fromGoal > 0 ||
         expense.fromGoal > 0 ||
         expense.occasionId != null ||
-        await cameBackFor(entryId) > 0) {
+        await cameBackFor(entryId) > 0 ||
+        await DebtStore(_db).isSplit(entryId)) {
       return null;
     }
     // On the same side of a balance check as the expense was, or the missing
@@ -1809,7 +1832,8 @@ class LedgerStore {
   // Everyday spending
 
   /// Income has no category and is never spending. With [toGoal] all of it is
-  /// set aside at once.
+  /// set aside at once. Of a bill that was split [amount] is only the user's own
+  /// share, and [owed] holds what is lent or borrowed with it.
   Future<String> addEntry({
     required int amount,
     required Day day,
@@ -1822,6 +1846,7 @@ class LedgerStore {
     int fromGoal = 0,
     String? toGoal,
     OccasionPlace? occasion,
+    List<OwedPart> owed = const [],
   }) => _db.transaction(() async {
     final period = calendar.containing(day);
     await _ensureMonth(period);
@@ -1844,6 +1869,9 @@ class LedgerStore {
         );
     if (occasion != null) await OccasionStore(_db).place([id], occasion);
     if (fromGoal > 0) await GoalStore(_db).expectEnoughIn({goalId});
+    if (owed.isNotEmpty) {
+      await DebtStore(_db).saveShares((await entry(id))!, owed);
+    }
     if (toGoal != null) {
       await GoalStore(_db).addMove(
         toGoal,
@@ -1883,6 +1911,9 @@ class LedgerStore {
   /// Changes an entry. Money that came back for it keeps the same category.
   /// Refuses an amount smaller than what already came back.
   /// Without [occasion] it stays with the one it has.
+  ///
+  /// [owed] is what others owe for it from now on. Null keeps that as it is,
+  /// and only its day goes with the expense.
   Future<void> updateEntry(
     String id, {
     required int amount,
@@ -1893,6 +1924,7 @@ class LedgerStore {
     String? goalId,
     int fromGoal = 0,
     OccasionPlace? occasion,
+    List<OwedPart>? owed,
   }) => _db.transaction(() async {
     if (amount < await cameBackFor(id)) {
       throw const MoreCameBackException();
@@ -1912,6 +1944,9 @@ class LedgerStore {
       ),
     );
     if (occasion != null) await OccasionStore(_db).place([id], occasion);
+    if (await entry(id) case final saved?) {
+      await DebtStore(_db).saveShares(saved, owed);
+    }
     await _shareMoneyBack(id);
     if (fromGoal > 0) await GoalStore(_db).expectEnoughIn({goalId});
     if (await moveOfIncome(id) case final move?) {
@@ -2118,8 +2153,9 @@ class LedgerStore {
     }
   }
 
-  /// Deletes an entry together with money that came back for it, which would
-  /// make no sense alone. Returns everything to restore for Undo.
+  /// Deletes an entry together with money that came back for it, and with what
+  /// others owe for it, which would make no sense alone. Returns everything to
+  /// restore for Undo.
   Future<List<String>> deleteEntry(String id) => _db.transaction(() async {
     final rows =
         await (_db.select(_db.entries)..where(
@@ -2132,6 +2168,7 @@ class LedgerStore {
     for (final row in rows) {
       await _writeEntry(row.id, EntriesCompanion(deletedAt: now));
     }
+    await DebtStore(_db).removeShares(id, at: now.value);
     // Money set aside from an income goes with it, at the same moment, which is
     // how Undo finds it again.
     if (await moveOfIncome(id) case final move?) {
@@ -2162,6 +2199,7 @@ class LedgerStore {
                 updatedAt: Value(nowMillis()),
               ),
             );
+        await DebtStore(_db).restoreShares(id, removedAt: deletedAt);
       }
       await _writeEntry(id, const EntriesCompanion(deletedAt: Value(null)));
     }
