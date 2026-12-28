@@ -3,6 +3,7 @@
 library;
 
 import 'calendar.dart';
+import 'indian_letters.dart';
 import 'spending_history.dart';
 
 /// One word that was typed, with everything it may mean. "2026" is a year and
@@ -36,8 +37,8 @@ final class SearchWord {
       small,
       first.toUpperCase() + small.substring(first.length),
       text.toUpperCase(),
-      _dotsApart(text),
-      _dotsJoined(text),
+      dotsApart(text),
+      dotsJoined(text),
     ]) {
       final look = spelling.replaceAllMapped(
         _capitals,
@@ -78,56 +79,24 @@ final _spaces = RegExp(r'\s+');
 final _capitals = RegExp('[A-Z]');
 final _joiners = RegExp('[\u200C\u200D]');
 
+/// Stands between an amount and the word after it.
+const _than = {'से', 'se'};
+
 /// How amounts are written in India and elsewhere: ₹500, Rs. 500, 500/-, 500 €.
 final _currencyMarks = RegExp(
-  r'^(?:\p{Sc}|rs\.?|inr)|(?:\p{Sc}|rs\.?|inr|/-)$',
+  r'^(?:\p{Sc}|rs\.?|रु\.?|inr)|(?:\p{Sc}|rs\.?|रु\.?|inr|/-)$',
   unicode: true,
   caseSensitive: false,
 );
 final _year = RegExp(r'^\d{4}$');
 final _threeLetters = RegExp(r'^\p{L}{3}(?!\p{M})', unicode: true);
 
-/// Letters of Hindi, Bengali, Punjabi and Odia that are one sign on some
-/// keyboards, and a letter with a dot of its own on others.
-const _dotted = {
-  '\u0958': '\u0915\u093C',
-  '\u0959': '\u0916\u093C',
-  '\u095A': '\u0917\u093C',
-  '\u095B': '\u091C\u093C',
-  '\u095C': '\u0921\u093C',
-  '\u095D': '\u0922\u093C',
-  '\u095E': '\u092B\u093C',
-  '\u095F': '\u092F\u093C',
-  '\u09DC': '\u09A1\u09BC',
-  '\u09DD': '\u09A2\u09BC',
-  '\u09DF': '\u09AF\u09BC',
-  '\u0A33': '\u0A32\u0A3C',
-  '\u0A36': '\u0A38\u0A3C',
-  '\u0A59': '\u0A16\u0A3C',
-  '\u0A5A': '\u0A17\u0A3C',
-  '\u0A5B': '\u0A1C\u0A3C',
-  '\u0A5E': '\u0A2B\u0A3C',
-  '\u0B5C': '\u0B21\u0B3C',
-  '\u0B5D': '\u0B22\u0B3C',
-};
-
-String _dotsApart(String text) =>
-    text.replaceAllMapped(_joinedDots, (match) => _dotted[match[0]]!);
-
-final _joinedDots = RegExp('[${_dotted.keys.join()}]');
-
-String _dotsJoined(String text) {
-  var result = text;
-  for (final MapEntry(key: joined, value: apart) in _dotted.entries) {
-    result = result.replaceAll(apart, joined);
-  }
-  return result;
-}
-
 /// [categories] holds the shown names by ID and [months] the twelve shown
-/// names, because both are translated. [over] and [under] are the words for
-/// them. [amountOf] reads an amount as people here write it.
-/// It is null while amounts are hidden: what is found would give them away.
+/// names, because both are translated. Twelve more of another language may
+/// follow. [over] and [under] are the words for them, which stand before an
+/// amount, or after it as in Hindi: "500 से ज़्यादा". [amountOf] reads an amount
+/// as people here write it. It is null while amounts are hidden: what is found
+/// would give them away.
 ActivitySearch parseSearch(
   String text, {
   required Map<String, String> categories,
@@ -157,21 +126,47 @@ ActivitySearch parseSearch(
         word,
   ];
 
+  final overWords = {...over.map(_plain)};
+  final underWords = {...under.map(_plain)};
+
+  /// A word for "over" or "under" beside an amount, and where both of them end.
+  ({int value, bool isOver, int end})? limitAt(int index) {
+    final isBefore = amount(typed[index]) == null;
+    var other = index + 1;
+    final hasThan =
+        !isBefore &&
+        other < typed.length &&
+        _than.contains(_plain(typed[other]));
+    if (hasThan) other++;
+    // In "2026 under 500" the word belongs to what comes after it.
+    if (other >= typed.length ||
+        !isBefore &&
+            !hasThan &&
+            other + 1 < typed.length &&
+            amount(typed[other + 1]) != null) {
+      return null;
+    }
+    final value = amount(typed[isBefore ? other : index]);
+    final word = _plain(typed[isBefore ? index : other]);
+    final isOver = overWords.contains(word);
+    return value == null || !isOver && !underWords.contains(word)
+        ? null
+        : (value: value, isOver: isOver, end: other);
+  }
+
   final words = <SearchWord>[];
   int? least;
   int? most;
   for (var i = 0; i < typed.length; i++) {
     final word = typed[i];
     final small = _plain(word);
-    final limit = i + 1 < typed.length ? amount(typed[i + 1]) : null;
-    if (limit != null && over.map(_plain).contains(small)) {
-      if (least == null || limit > least) least = limit;
-      i++;
-      continue;
-    }
-    if (limit != null && under.map(_plain).contains(small)) {
-      if (most == null || limit < most) most = limit;
-      i++;
+    if (limitAt(i) case (:final value, :final isOver, :final end)) {
+      if (isOver) {
+        if (least == null || value > least) least = value;
+      } else if (most == null || value < most) {
+        most = value;
+      }
+      i = end;
       continue;
     }
     // The same word again asks for nothing more.
@@ -189,7 +184,7 @@ ActivitySearch parseSearch(
         },
         months: {
           for (final (index, name) in months.indexed)
-            if (_isMonth(small, _plain(name))) index + 1,
+            if (_isMonth(small, _plain(name))) index % 12 + 1,
         },
         year: _year.hasMatch(word) ? int.parse(word) : null,
         amount: amount(word),
@@ -200,7 +195,7 @@ ActivitySearch parseSearch(
 }
 
 String _plain(String name) =>
-    _dotsApart(name.toLowerCase().replaceAll(_joiners, ''));
+    dotsApart(name.toLowerCase().replaceAll(_joiners, ''));
 
 /// The first three letters are enough where three letters are a short form. In
 /// Hindi they would be a part of many words.

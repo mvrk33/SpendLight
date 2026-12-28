@@ -54,6 +54,9 @@ void main() {
         'School fees, Anu',
         'Car service 2',
         'Policy premium',
+        'गाड़ी का बीमा',
+        'स्कूल की फ़ीस',
+        'Bike ki service',
       ]) {
         expect(asked([spent(note)])?.name, note);
       }

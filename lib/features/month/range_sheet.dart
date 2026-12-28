@@ -68,7 +68,7 @@ class _RangeSheetState extends ConsumerState<RangeSheet> with SavesOnce {
           text,
           strong: [amounts],
           textAlign: TextAlign.center,
-          style: styles.label.copyWith(fontSize: 20, height: 26 / 20),
+          style: styles.sized(styles.label, 20, line: 26),
         ),
         const SizedBox(height: 20),
         _RangeBar(low: range.low, high: range.high, left: left),

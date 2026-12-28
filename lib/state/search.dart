@@ -7,6 +7,7 @@ import '../domain/activity_search.dart';
 import '../domain/suggestions.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/category_look.dart';
+import 'language.dart';
 import 'providers.dart';
 import 'suggestions.dart';
 
@@ -14,23 +15,15 @@ final activityStoreProvider = Provider(
   (ref) => ActivityStore(ref.watch(databaseProvider)),
 );
 
-/// The words of the app, for what reads them outside of a page.
-final _textsProvider = Provider<Texts>(
-  (ref) => lookupTexts(
-    basicLocaleListResolution([
-      ref.watch(deviceLocaleProvider),
-    ], Texts.supportedLocales),
-  ),
-);
-
 /// What typed text asks for.
 final _searchProvider = Provider.autoDispose.family<ActivitySearch, String>((
   ref,
   text,
 ) {
-  final texts = ref.watch(_textsProvider);
+  final texts = ref.watch(textsProvider);
   final format = ref.watch(moneyFormatProvider);
-  final months = DateFormat.MMMM(texts.localeName);
+  // Many people type English words whatever they read.
+  final english = lookupTexts(const Locale('en'));
   Set<String> words(String list) => {
     for (final word in list.split(',')) word.trim(),
   };
@@ -38,18 +31,18 @@ final _searchProvider = Provider.autoDispose.family<ActivitySearch, String>((
     text,
     categories: {
       for (final category in ref.watch(allCategoriesProvider).value ?? const [])
-        category.id: categoryName(
-          texts,
-          name: category.name,
-          builtIn: category.builtIn,
-        ),
+        category.id: {
+          for (final texts in [texts, english])
+            categoryName(texts, name: category.name, builtIn: category.builtIn),
+        }.join(' '),
     },
     months: [
-      for (var month = 1; month <= 12; month++)
-        months.format(DateTime.utc(2000, month)),
+      for (final language in {texts.localeName, english.localeName})
+        for (var month = 1; month <= 12; month++)
+          DateFormat.MMMM(language).format(DateTime.utc(2000, month)),
     ],
-    over: words(texts.searchOver),
-    under: words(texts.searchUnder),
+    over: {...words(texts.searchOver), ...words(english.searchOver)},
+    under: {...words(texts.searchUnder), ...words(english.searchUnder)},
     amountOf: format.isHidden ? null : format.parse,
   );
 });

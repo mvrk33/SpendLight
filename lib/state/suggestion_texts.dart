@@ -177,7 +177,7 @@ CardWords cardWords(BuildContext context, MonthCard card, MoneyFormat format) {
       // "The Internet bill bill" would be one too many.
       final saysBill = noteKey(bill.name)
           .split(' ')
-          .any(const {'bill', 'bills'}.contains);
+          .any(const {'bill', 'bills', 'बिल'}.contains);
       final say = saysBill ? texts.countedTwiceBill : texts.countedTwice;
       return (
         title: say(

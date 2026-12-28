@@ -82,14 +82,16 @@ class AmountHead extends ConsumerStatefulWidget {
 
   /// The least that the lines below the bar take. They always do, so that
   /// nothing jumps while typing.
-  static double wordsHeight(BuildContext context, {required bool isShort}) =>
-      MediaQuery.textScalerOf(context).scale(
-        isShort
-            ? 25
-            : hasLargeText(context)
-            ? 62
-            : 42,
-      );
+  static double wordsHeight(BuildContext context, {required bool isShort}) {
+    final higher = TextStyles.of(context).isTall ? 4.0 : 0.0;
+    return MediaQuery.textScalerOf(context).scale(
+      isShort
+          ? 25
+          : hasLargeText(context)
+          ? 62 + higher
+          : 42 + higher,
+    );
+  }
 
   @override
   ConsumerState<AmountHead> createState() => _AmountHeadState();
@@ -321,10 +323,7 @@ class _AmountHeadState extends ConsumerState<AmountHead>
                           // no second one below them.
                           style: first.text.length > 34
                               ? styles.label
-                              : styles.label.copyWith(
-                                  fontSize: 18,
-                                  height: 23 / 18,
-                                ),
+                              : styles.sized(styles.label, 18, line: 23),
                         ),
                       ),
                     if (second != null && !widget.isShort)

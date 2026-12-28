@@ -128,8 +128,10 @@ class _SalarySheetState extends ConsumerState<SalarySheet> with SavesOnce {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
-                '${texts.currency}: ${format.currency}. '
-                '${texts.currencyLocked}.',
+                texts.twoSentences(
+                  '${texts.currency}: ${format.currency}',
+                  texts.currencyLocked,
+                ),
                 style: styles.rowDetail,
               ),
             ),

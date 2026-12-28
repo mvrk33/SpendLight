@@ -3281,6 +3281,37 @@ class TextsEn extends Texts {
   String get opensBrowser => 'Opens the browser';
 
   @override
+  String get language => 'Language';
+
+  @override
+  String get languageOfPhone => 'Same as the phone';
+
+  @override
+  String get languageIntro =>
+      'The app speaks the language you choose, also on the lock screen and in reminders. What you typed yourself stays as it is.';
+
+  @override
+  String get languageIsNew =>
+      'The translations are new, and no native speaker has checked them yet. Some words may sound odd or be wrong. Dates and amounts follow the region of your phone.';
+
+  @override
+  String get languageReport => 'Report a wrong word';
+
+  @override
+  String get setAsideNow => 'Set aside';
+
+  @override
+  String twoSentences(String first, String second) {
+    return '$first. $second.';
+  }
+
+  @override
+  String get deviceAuthTitle => 'Show that it is you';
+
+  @override
+  String get deviceAuthHint => 'With your fingerprint, face or screen lock';
+
+  @override
   String aboutVersion(String version) {
     return 'Version $version';
   }

@@ -8,6 +8,7 @@ import '../data/security/app_lock.dart';
 import '../data/security/device_auth.dart';
 import '../data/security/steady_clock.dart';
 import '../domain/lock_rules.dart';
+import '../l10n/app_localizations.dart';
 import 'providers.dart';
 
 final appLockProvider = Provider((ref) => AppLock(ref.watch(keyVaultProvider)));
@@ -15,6 +16,12 @@ final appLockProvider = Provider((ref) => AppLock(ref.watch(keyVaultProvider)));
 final steadyClockProvider = Provider<SteadyClock>((ref) => phoneClock);
 
 final deviceAuthProvider = Provider<DeviceAuth>((ref) => PlatformDeviceAuth());
+
+DeviceAuthWords deviceAuthWords(Texts texts) => (
+  title: texts.deviceAuthTitle,
+  hint: texts.deviceAuthHint,
+  cancel: texts.cancel,
+);
 
 final class AppLockState {
   const AppLockState({
@@ -163,14 +170,18 @@ class LockNotifier extends AsyncNotifier<AppLockState> {
     return result;
   }
 
-  Future<DeviceAuthResult> unlockWithBiometrics(String reason) async {
+  Future<DeviceAuthResult> unlockWithBiometrics(Texts texts) async {
     final settings = state.value?.settings;
     if (settings == null || !settings.useBiometrics) {
       return DeviceAuthResult.unavailable;
     }
     final result = await ref
         .read(deviceAuthProvider)
-        .ask(reason, biometricOnly: true);
+        .ask(
+          texts.unlockReason,
+          biometricOnly: true,
+          words: deviceAuthWords(texts),
+        );
     if (result == DeviceAuthResult.success) {
       await _lock.clearTries();
       _open(settings);

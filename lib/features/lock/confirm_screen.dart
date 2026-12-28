@@ -32,10 +32,15 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
   Future<void> _askBiometrics() async {
     if (_isAsking) return;
     _isAsking = true;
+    final texts = Texts.of(context);
     try {
       final result = await ref
           .read(deviceAuthProvider)
-          .ask(Texts.of(context).confirmTitle, biometricOnly: true);
+          .ask(
+            texts.confirmTitle,
+            biometricOnly: true,
+            words: deviceAuthWords(texts),
+          );
       if (result == DeviceAuthResult.success) _confirmed();
     } finally {
       _isAsking = false;

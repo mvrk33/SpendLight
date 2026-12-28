@@ -103,6 +103,7 @@ class _ReminderKeeperState extends ConsumerState<ReminderKeeper> {
     final all = notes == null
         ? ''
         : [
+            texts.reminders,
             settings.minuteOfDay,
             for (final n in notes) '${n.id} ${n.until} ${n.title} ${n.text}',
           ].join('\n');
@@ -137,6 +138,8 @@ class _ReminderKeeperState extends ConsumerState<ReminderKeeper> {
         if (mounted) _follow();
       });
     }
+    // Another language changes every reminder.
+    Texts.of(context);
     // Names or amounts that were hidden must also go from what is planned.
     ref.watch(moneyFormatProvider);
     final plan = ref.watch(reminderPlanProvider);

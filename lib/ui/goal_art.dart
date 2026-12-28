@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/indian_letters.dart';
 import '../domain/models.dart';
 import '../domain/note_key.dart';
 import 'lamp_colours.dart';
@@ -35,6 +36,34 @@ const _artWords = {
   'furniture': GoalArt.home,
   'sofa': GoalArt.home,
   'kitchen': GoalArt.home,
+  'यात्रा': GoalArt.trip,
+  'yatra': GoalArt.trip,
+  'ट्रिप': GoalArt.trip,
+  'घूमने': GoalArt.trip,
+  'ghumne': GoalArt.trip,
+  'छुट्टी': GoalArt.trip,
+  'छुट्टियां': GoalArt.trip,
+  'गोवा': GoalArt.trip,
+  'तोहफा': GoalArt.gift,
+  'tohfa': GoalArt.gift,
+  'उपहार': GoalArt.gift,
+  'गिफ्ट': GoalArt.gift,
+  'जन्मदिन': GoalArt.gift,
+  'janamdin': GoalArt.gift,
+  'janmdin': GoalArt.gift,
+  'फोन': GoalArt.phone,
+  'मोबाइल': GoalArt.phone,
+  'स्मार्टफोन': GoalArt.phone,
+  'घर': GoalArt.home,
+  'ghar': GoalArt.home,
+  'मकान': GoalArt.home,
+  'फ्लैट': GoalArt.home,
+  'सोफा': GoalArt.home,
+  'फर्नीचर': GoalArt.home,
+  'रसोई': GoalArt.home,
+  'इमरजेंसी': GoalArt.rain,
+  'आपातकाल': GoalArt.rain,
+  'मुश्किल': GoalArt.rain,
   'rainy': GoalArt.rain,
   'emergency': GoalArt.rain,
 };
@@ -47,7 +76,7 @@ GoalArt goalArt(GoalType type, String name) => switch (type) {
   GoalType.emergency => GoalArt.rain,
   GoalType.yearly => GoalArt.yearly,
   GoalType.need || GoalType.want =>
-    noteKey(name)
+    plainLetters(noteKey(name))
             .split(' ')
             .map((word) => _artWords[word])
             .nonNulls

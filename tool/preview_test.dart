@@ -637,6 +637,7 @@ void main() {
       ('/settings/look', 'look'),
       ('/settings/look/accent', 'accent'),
       ('/settings/look/background', 'background'),
+      ('/settings/language', 'language'),
       ('/settings/month', 'month-screen'),
       ('/settings/adding', 'adding'),
       ('/settings/tabs', 'tabs'),
@@ -962,4 +963,104 @@ void main() {
     await stage.closeKeyboard();
     await stage.shoot('ready');
   });
+
+  scene('hindi', (stage) async {
+    stage.language.chosen = 'hi';
+    final home = Household(isHindi: true);
+    await home.liveBefore();
+    await home.live();
+    await home.addGoals();
+    await quickLock(stage.vault).setPin(
+      _pin,
+      const LockSettings(useBiometrics: true, delay: Duration(minutes: 1)),
+    );
+    stage.device.biometrics = true;
+    await stage.open(home.db);
+    await stage.shoot('lock');
+    await typePin(stage.tester, '000001');
+    await stage.shoot('wrong-pin');
+    await typePin(stage.tester, _pin);
+    await stage.rest();
+    await stage.shoot('month');
+    await stage.scroll(320);
+    await stage.shoot('month-scrolled');
+    await stage.shootEnd('month-end');
+    await stage.go('/entry/new');
+    await stage.shoot('add');
+    await stage.typeAmount('180');
+    await stage.write('पेट्रोल');
+    await stage.closeKeyboard();
+    await stage.shoot('add-typed');
+    await stage.back();
+    for (final (path, name) in [
+      ('/plan', 'plan'),
+      ('/bills', 'bills'),
+      ('/bills/new', 'bill-new'),
+      ('/settings', 'settings'),
+      ('/settings/language', 'language'),
+    ]) {
+      await stage.go(path);
+      await stage.shoot(name);
+      if (await stage.scroll(480)) await stage.shoot('$name-middle');
+      await stage.shootEnd('$name-end');
+      await stage.back();
+    }
+  }, looks: Look.all);
+
+  scene('hindi-more', (stage) async {
+    stage.language.chosen = 'hi';
+    await stage.open(Household().db, isSetUp: false);
+    await stage.shoot('welcome');
+    await stage.tap('शुरू करें');
+    await stage.write('60,000');
+    await stage.shoot('salary');
+    await stage.closeKeyboard();
+    await stage.tap('आगे');
+    await stage.tap('किराया');
+    await stage.write('18,000');
+    await stage.closeKeyboard();
+    await stage.shoot('bills');
+    await stage.tap('आगे');
+    await stage.shoot('pin');
+
+    var home = Household(isHindi: true);
+    await home.liveBefore();
+    await stage.open(home.db);
+    await stage.shoot('to-set-up');
+    await stage.go('/new-month');
+    await stage.shoot('new-month');
+    await stage.shootEnd('new-month-end');
+
+    home = Household(isHindi: true);
+    await home.liveBefore();
+    await home.live();
+    await home.addGoals();
+    await stage.open(home.db);
+    for (final (path, name) in [
+      ('/insights', 'report'),
+      ('/activity', 'activity'),
+      ('/goals/item/${home.goalIds['Goa trip']}', 'goal'),
+      ('/breakdown', 'breakdown'),
+      ('/range', 'range'),
+      ('/balance', 'balance'),
+      ('/budget', 'limits'),
+      ('/categories', 'categories'),
+      ('/files', 'files'),
+      ('/settings/reminders', 'reminders'),
+      ('/settings/suggestions', 'suggestions'),
+      ('/settings/look', 'look'),
+      ('/settings/look/accent', 'accent'),
+      ('/settings/month', 'month-screen'),
+      ('/settings/adding', 'adding'),
+      ('/settings/tabs', 'tabs'),
+      ('/settings/lock', 'app-lock'),
+      ('/settings/about', 'about'),
+      ('/erase', 'erase'),
+    ]) {
+      await stage.go(path);
+      await stage.shoot(name);
+      await stage.shootEnd('$name-end');
+      await stage.back();
+    }
+  }, looks: [Look.dark, Look.large]);
 }

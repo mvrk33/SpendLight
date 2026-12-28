@@ -118,7 +118,10 @@ class _CheckPinState extends ConsumerState<CheckPin> {
           _goDark();
           setState(
             () => _message = triesLeft > 0
-                ? '${texts.pinWrong}. ${texts.pinTriesLeft(triesLeft)}.'
+                ? texts.twoSentences(
+                    texts.pinWrong,
+                    texts.pinTriesLeft(triesLeft),
+                  )
                 : texts.pinWrong,
           );
           _startWait(wait);

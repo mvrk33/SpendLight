@@ -38,8 +38,7 @@ void main() {
   testWidgets('dates are written the way of the region', (tester) async {
     for (final (region, dates) in [
       (const Locale('en', 'IN'), ['15 Apr', '15 Apr 2027', 'Thu, 15 Apr']),
-      // An app in English, whatever the phone speaks.
-      (const Locale('hi', 'IN'), ['15 Apr', '15 Apr 2027', 'Thu, 15 Apr']),
+      // Not a language of the app.
       (const Locale('de', 'DE'), ['15 Apr', '15 Apr 2027', 'Thu, 15 Apr']),
       (const Locale('en'), ['15 Apr', '15 Apr 2027', 'Thu, 15 Apr']),
       (const Locale('en', 'GB'), ['15 Apr', '15 Apr 2027', 'Thu 15 Apr']),
@@ -59,6 +58,17 @@ void main() {
       );
       expect(monthOfYear(context, 2027, 4), 'April 2027', reason: '$region');
     }
+  });
+
+  testWidgets('dates in Hindi have its words and 0 to 9', (tester) async {
+    final context = await open(tester, const Locale('hi', 'IN'));
+    final day = Day(2027, 4, 15);
+    expect(shortDate(context, day), '15 अप्रैल');
+    expect(fullDate(context, day), '15 अप्रैल 2027');
+    expect(dayName(context, day, Day(2027, 4, 30)), 'गुरु, 15 अप्रैल');
+    expect(dayName(context, day, day), 'आज');
+    expect(monthOfYear(context, 2027, 4), 'अप्रैल 2027');
+    expect(timeName(context, hour: 18, minute: 5), '6:05\u00A0pm');
   });
 
   for (final (is24, time) in [(false, '6:05\u00A0pm'), (true, '18:05')]) {

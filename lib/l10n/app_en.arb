@@ -2364,6 +2364,28 @@
   "aboutSecurity": "Report a security problem",
   "aboutLicences": "Licences of what it is built with",
   "opensBrowser": "Opens the browser",
+  "language": "Language",
+  "languageOfPhone": "Same as the phone",
+  "languageIntro": "The app speaks the language you choose, also on the lock screen and in reminders. What you typed yourself stays as it is.",
+  "languageIsNew": "The translations are new, and no native speaker has checked them yet. Some words may sound odd or be wrong. Dates and amounts follow the region of your phone.",
+  "languageReport": "Report a wrong word",
+  "setAsideNow": "Set aside",
+  "@setAsideNow": {
+    "description": "On what sets money aside. What was set aside is goalSetAside, which is another word in most languages."
+  },
+  "twoSentences": "{first}. {second}.",
+  "@twoSentences": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceAuthTitle": "Show that it is you",
+  "deviceAuthHint": "With your fingerprint, face or screen lock",
   "aboutVersion": "Version {version}",
   "@aboutVersion": {
     "placeholders": {

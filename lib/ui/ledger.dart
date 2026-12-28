@@ -63,7 +63,7 @@ class Ledger extends StatelessWidget {
     final goals = _Part(
       part: BeamPart.goals,
       name: offersGoals ? texts.beamGoals(format(0)) : texts.goalsTitle,
-      amount: offersGoals ? texts.goalSetAside : format(summary.goals),
+      amount: offersGoals ? texts.setAsideNow : format(summary.goals),
       isLink: offersGoals,
       onTap: offersGoals ? onSetAside : onGoals,
     );

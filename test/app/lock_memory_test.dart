@@ -11,6 +11,7 @@ import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
+import 'package:spendlight/state/language.dart';
 import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/state/providers.dart';
 import 'package:spendlight/state/suggestions.dart';
@@ -79,6 +80,7 @@ void main() {
             reminderSchedulerProvider.overrideWithValue(FakeReminders()),
             todayProvider.overrideWith(FixedToday.new),
             deviceLocaleProvider.overrideWithValue(const Locale('en', 'IN')),
+            languageStoreProvider.overrideWithValue(FakeLanguage()),
           ],
           child: const SpendlightApp(),
         ),

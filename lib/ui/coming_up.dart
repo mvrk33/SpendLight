@@ -263,7 +263,7 @@ class ComingUpTile extends StatelessWidget {
           name,
           maxLines: isLarge ? 3 : 1,
           overflow: TextOverflow.ellipsis,
-          style: styles.rowTitle.copyWith(fontSize: 16, height: 19 / 16),
+          style: styles.sized(styles.rowTitle, 16, line: 19),
         ),
         Text(
           details,
@@ -303,6 +303,7 @@ class ComingUpTile extends StatelessWidget {
                   // Somewhat larger text needs somewhat more room.
                   height:
                       _height +
+                      (styles.isTall ? 5 : 0) +
                       math.max(MediaQuery.textScalerOf(context).scale(45), 45) -
                       45,
                 ).copyWith(minWidth: _width, maxWidth: _widest),

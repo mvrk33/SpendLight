@@ -2,6 +2,7 @@
 library;
 
 import 'calendar.dart';
+import 'indian_letters.dart';
 import 'money.dart';
 import 'note_key.dart';
 import 'spending_history.dart';
@@ -113,13 +114,26 @@ const _words = [
   'insurance', 'lic', 'school fees', 'college fees', 'property tax', //
   'house tax', 'road tax', 'amc', 'annual maintenance', 'policy premium',
   'vehicle service', 'car service', 'bike service', 'renewal',
+  // Hindi, in both ways in which it is typed.
+  'बीमा', 'इंश्योरेंस', 'एलआईसी', 'स्कूल फीस', 'स्कूल की फीस', 'कॉलेज फीस',
+  'कॉलेज की फीस', 'प्रॉपर्टी टैक्स', 'संपत्ति कर', 'हाउस टैक्स', 'गृह कर',
+  'रोड टैक्स', 'गाडी की सर्विस', 'कार की सर्विस', 'कार सर्विस',
+  'बाइक की सर्विस',
+  'बाइक सर्विस',
+  'रिन्यूअल',
+  'bima',
+  'beema',
+  'school ki fees',
+  'college ki fees', 'gaadi ki service', 'car ki service', 'bike ki service',
 ];
 
 /// They can hold anything.
 const _leftOut = {'cash', 'cardBill'};
 
-bool _isYearlyWord(String key) =>
-    _words.any((word) => ' $key '.contains(' $word '));
+bool _isYearlyWord(String key) {
+  final plain = ' ${plainLetters(key)} ';
+  return _words.any((word) => plain.contains(' $word '));
+}
 
 bool _isPlanned(String name, Iterable<String> planned) =>
     planned.any((other) => matchNames(name, other) != NameMatch.none);

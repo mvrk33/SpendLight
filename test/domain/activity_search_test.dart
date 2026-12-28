@@ -53,6 +53,12 @@ void main() {
       expect(parse('मार', names: names).words.single.months, isEmpty);
     });
 
+    test('name a month in another language as well', () {
+      final names = [for (var i = 1; i <= 12; i++) 'महीना$i', ...months];
+      expect(parse('april', names: names).words.single.months, {4});
+      expect(parse('महीना12', names: names).words.single.months, {12});
+    });
+
     test('begin a word of a category', () {
       const categories = {
         'out': 'Eating out',
@@ -169,6 +175,35 @@ void main() {
         );
         expect(search.over, 500);
       }
+    });
+
+    test('over and under can follow, as they do in Hindi', () {
+      ActivitySearch read(String text) => parseSearch(
+        text,
+        categories: const {},
+        months: months,
+        over: const {'ज़्यादा', 'ऊपर', 'zyada', 'over'},
+        under: const {'कम', 'kam', 'under'},
+        amountOf: int.tryParse,
+      );
+      for (final text in [
+        '500 से ज़्यादा',
+        '500 ऊपर',
+        '500 se zyada',
+        'ज़्यादा 500',
+        'over 500', //
+      ]) {
+        expect(read(text).over, 500, reason: text);
+        expect(read(text).words, isEmpty, reason: text);
+      }
+      final range = read('चाय 100 से ज़्यादा 500 से कम');
+      expect((range.over, range.under), (100, 500));
+      expect(range.words.single.text, 'चाय');
+      // The word belongs to the amount after it.
+      final mixed = read('2026 under 500');
+      expect(mixed.under, 500);
+      expect(mixed.words.single.text, '2026');
+      expect(read('500 से').words, hasLength(2));
     });
 
     test('follow the currency and the region', () {

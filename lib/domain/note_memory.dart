@@ -2,6 +2,7 @@
 library;
 
 import 'calendar.dart';
+import 'indian_letters.dart';
 import 'note_key.dart';
 import 'spending_history.dart';
 import 'starter_words.dart';
@@ -131,7 +132,7 @@ RememberedCategory? categoryFor(
   String? category;
   String? word;
   for (final candidate in words) {
-    final meant = starterWords[candidate];
+    final meant = starterWords[plainLetters(candidate)];
     if (meant == null) continue;
     if (category != null && category != meant) return null;
     (category, word) = (meant, candidate);

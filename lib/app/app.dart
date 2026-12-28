@@ -8,8 +8,10 @@ import '../data/db/database_home.dart';
 import '../state/providers.dart';
 import '../domain/look.dart';
 import '../l10n/app_localizations.dart';
+import '../state/language.dart';
 import '../state/layout.dart';
 import '../ui/dates.dart';
+import '../ui/languages.dart';
 import '../ui/palette_for.dart';
 import '../ui/theme.dart';
 import '../features/erase/erase_screen.dart';
@@ -39,20 +41,26 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
   /// time. Only kept in memory, so a fresh start shows the usual one until the
   /// database is open.
   late Look _look;
+
+  /// Letters of India need higher lines.
+  late bool _isTall;
   late ThemeData _light;
   late ThemeData _dark;
 
   @override
   void initState() {
     super.initState();
-    _wear(const Look());
+    writePlainDigits();
+    _wear(const Look(), isTall: false);
   }
 
-  void _wear(Look look) {
+  void _wear(Look look, {required bool isTall}) {
     _look = look;
-    _light = themeFor(paletteFor(look, PaletteBase.day));
+    _isTall = isTall;
+    _light = themeFor(paletteFor(look, PaletteBase.day), isTall: isTall);
     _dark = themeFor(
       paletteFor(look, look.trueBlack ? PaletteBase.black : PaletteBase.night),
+      isTall: isTall,
     );
   }
 
@@ -84,7 +92,7 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
     ref.listen(needsSetupProvider, (_, needsSetup) {
       if (needsSetup.value ?? false) {
         // Nothing of the erased one stays, neither here nor in the bar.
-        setState(() => _wear(const Look()));
+        setState(() => _wear(const Look(), isTall: _isTall));
         _router.go('/month');
       }
     });
@@ -94,9 +102,13 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
     final needsSetup = result is DatabaseOpened
         ? ref.watch(needsSetupProvider).value
         : null;
+    final language = ref.watch(chosenLanguageProvider);
+    final locale = ref.watch(appLocaleProvider);
+    final isTall = locale.languageCode != 'en';
+    if (isTall != _isTall) _wear(_look, isTall: isTall);
     if (result is DatabaseOpened) {
       final look = ref.watch(lookProvider).value;
-      if (look != null && look != _look) _wear(look);
+      if (look != null && look != _look) _wear(look, isTall: isTall);
       // The bar would otherwise change right after the app has opened.
       ref.watch(tabLayoutProvider);
     }
@@ -107,7 +119,7 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
       debugShowCheckedModeBanner: false,
       localizationsDelegates: Texts.localizationsDelegates,
       // Also for the calendar, which comes from Flutter.
-      locale: ref.watch(deviceLocaleProvider),
+      locale: locale,
       supportedLocales: dateRegions,
       theme: _light,
       darkTheme: _dark,
@@ -124,7 +136,15 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
       builder: (context, page) => PrivacyCover(
         child: ReminderKeeper(
           router: _router,
-          child: Housekeeper(child: _gate(page!, lock, opened, needsSetup)),
+          child: Housekeeper(
+            child: _gate(
+              page!,
+              lock,
+              opened,
+              needsSetup,
+              isReady: language.hasValue,
+            ),
+          ),
         ),
       ),
     );
@@ -134,9 +154,13 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
     Widget page,
     AppLockState? lock,
     AsyncValue<OpenResult> opened,
-    bool? needsSetup,
-  ) {
-    final screen = lock?.isLocked ?? false
+    bool? needsSetup, {
+    required bool isReady,
+  }) {
+    // Not a word before it is known in which language.
+    final screen = !isReady
+        ? null
+        : lock?.isLocked ?? false
         ? _overlay(const LockScreen(eraseScreen: EraseScreen()))
         : _firstScreen(page, opened, needsSetup);
     return OpeningLight(

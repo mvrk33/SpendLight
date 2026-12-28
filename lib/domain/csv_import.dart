@@ -3,6 +3,7 @@ library;
 
 import 'calendar.dart';
 import 'csv_codec.dart';
+import 'indian_letters.dart';
 import 'money.dart';
 
 enum DateOrder { yearFirst, dayFirst, monthFirst }
@@ -143,7 +144,7 @@ bool hasBankMark(String text) =>
 /// Without currency signs, codes, `Rs.` and the Indian `/-`.
 String _bare(String text) => text
     .replaceFirst(RegExp(r'/-\s*$'), '')
-    .replaceAll(RegExp(r'[A-Za-z]+\.?'), '')
+    .replaceAll(RegExp('[A-Za-z\u0900-\u0963]+\\.?'), '')
     .replaceAll(
       RegExp(
         r'[^0-9.,()\-\u2212/:\s'
@@ -157,11 +158,14 @@ String _bare(String text) => text
 bool isNegativeAmount(String text) =>
     _bare(text).contains(RegExp(r'^[-(\u2212]|-$'));
 
+final _wordBetweenDigits = RegExp('\\d[^\\d]*[A-Za-z\u0900-\u0963][^\\d]*\\d');
+
 /// Negative for `-5`, `5-`, `(5)` and `5 Cr`. Null when it is not clearly an
 /// amount: a date or an account number must never pass for money.
 int? _amount(String text, ImportColumns columns, int exponent) {
+  text = plainDigits(text);
   // Letters between digits, as in `12 Apr 2027`.
-  if (RegExp(r'\d[^\d]*[A-Za-z][^\d]*\d').hasMatch(text)) return null;
+  if (_wordBetweenDigits.hasMatch(text)) return null;
   var clean = _bare(text);
   final shape = RegExp(
     r"^([-\u2212(]?)\s*(\d{1,3}(?:[ '\u00A0\u202F]\d{3})+(?:[.,]\d+)?|[\d.,]+)\s*([-)]?)$",
@@ -211,9 +215,24 @@ const _months = [
   'jul', 'aug', 'sep', 'oct', 'nov', 'dec',
 ];
 
-/// Reads `2027-04-12`, `12/04/27`, `12 Apr 2027` and the like. A time after the
-/// date is ignored.
+/// The same in Hindi, from the letters that no other month begins with.
+const _hindiMonths = [
+  'जन', 'फर', 'मार्', 'अप्', 'मई', 'जून', //
+  'जुल', 'अग', 'सित', 'अक्', 'नव', 'दिस',
+];
+
+String _englishMonth(String word) {
+  final month = _hindiMonths.indexWhere(plainLetters(word).startsWith);
+  return month < 0 ? word : _months[month];
+}
+
+/// Reads `2027-04-12`, `12/04/27`, `12 Apr 2027`, `12 अप्रैल 2027` and the like.
+/// A time after the date is ignored.
 Day? readDate(String text, DateOrder order) {
+  text = plainDigits(text).replaceAllMapped(
+    RegExp('[\u0900-\u0963\u0970]+'),
+    (match) => _englishMonth(match[0]!),
+  );
   final parts = RegExp(
     r'^(\d{1,4}|[A-Za-z]{3,9})[\s./,-]+(\d{1,2}|[A-Za-z]{3,9})[\s./,-]+(\d{4}|\d{1,2}(?!:))(?:\D.*)?$',
   ).firstMatch(text.trim());
