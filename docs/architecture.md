@@ -53,6 +53,8 @@
   to `build/gallery`, in dark and light. Look there after a change in `lib/ui`.
 - How the app is arranged is read forgivingly: what is unknown or damaged is left
   out. What money is counted by, such as the calendar, is read strictly.
+- Dates and times are only written in `lib/ui/dates.dart`. They follow the region
+  of the phone, with the day before the month wherever a region is not listed.
 - What stands before the app itself is a `LampPage`: the welcome, the lock, and
   data that cannot be opened. It is dark in both themes, like the first picture
   Android and iOS show, so nothing flashes at the start. `OpeningLight` keeps
