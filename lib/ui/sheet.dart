@@ -346,6 +346,24 @@ void closeSheet(BuildContext context) {
 mixin SavesOnce<T extends StatefulWidget> on State<T> {
   var isSaving = false;
   String? _problem;
+  var _isAsking = false;
+
+  /// Saves after [ask], unless its question was closed without an answer. A
+  /// second tap does not ask once more.
+  Future<void> askAndSave(
+    Future<({bool go, int? at})> Function() ask,
+    Future<void> Function(int? at) save,
+  ) async {
+    if (isSaving || _isAsking) return;
+    _isAsking = true;
+    try {
+      final when = await ask();
+      if (!when.go || !mounted) return;
+      await saveOnce(() => save(when.at));
+    } finally {
+      _isAsking = false;
+    }
+  }
 
   Future<void> saveOnce(Future<void> Function() save) async {
     if (isSaving) return;

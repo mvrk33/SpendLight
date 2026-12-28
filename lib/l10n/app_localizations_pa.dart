@@ -2136,6 +2136,10 @@ class TextsPa extends Texts {
       'ਕੀ ਤੁਸੀਂ ਇਹ ਪੈਸੇ ਬੈਲੈਂਸ ਮਿਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਦਿੱਤੇ ਸਨ?';
 
   @override
+  String get movedWhenTitle =>
+      'ਕੀ ਤੁਸੀਂ ਇਹ ਪੈਸੇ ਬੈਲੈਂਸ ਮਿਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਟ੍ਰਾਂਸਫਰ ਕੀਤੇ ਸਨ?';
+
+  @override
   String get cameWhenTitle => 'ਕੀ ਇਹ ਪੈਸੇ ਬੈਲੈਂਸ ਮਿਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਆਏ ਸਨ?';
 
   @override

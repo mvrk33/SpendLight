@@ -224,6 +224,8 @@ class GoalStore {
   });
 
   /// Sets money aside or takes it out again. Never more than there is.
+  ///
+  /// [recordedAt] says on which side of a balance check of the same day it was.
   Future<String> addMove(
     String goalId, {
     required GoalMoveKind kind,
@@ -231,6 +233,7 @@ class GoalStore {
     required Period period,
     required Day day,
     String? batchId,
+    int? recordedAt,
   }) => _db.transaction(() async {
     if (kind == GoalMoveKind.takeOut) {
       final goal = await one(goalId, period);
@@ -251,6 +254,7 @@ class GoalStore {
             amount: amount,
             day: day,
             batchId: Value(batchId),
+            createdAt: Value.absentIfNull(recordedAt),
           ),
         );
     return id;
@@ -261,6 +265,7 @@ class GoalStore {
     Map<String, int> amounts, {
     required Period period,
     required Day day,
+    int? recordedAt,
   }) => _db.transaction(
     () async => [
       for (final MapEntry(:key, :value) in amounts.entries)
@@ -271,6 +276,7 @@ class GoalStore {
             amount: value,
             period: period,
             day: day,
+            recordedAt: recordedAt,
           ),
     ],
   );
@@ -336,12 +342,14 @@ class GoalStore {
 
   /// Ends a goal. What is still in it goes [to] another goal or back into the
   /// month, or stays saved with [keep]. Returns the moves for [reopen].
+  /// [recordedAt] is as in [addMove], for money that goes back into the month.
   Future<List<String>> finish(
     GoalView view, {
     required Period period,
     required Day day,
     String? to,
     bool keep = false,
+    int? recordedAt,
   }) => _db.transaction(() async {
     final id = view.goal.id;
     final amount = view.balance;
@@ -362,6 +370,7 @@ class GoalStore {
               amount: amount,
               period: period,
               day: day,
+              recordedAt: recordedAt,
             ),
           ];
     await setState(id, GoalState.done);

@@ -16,6 +16,7 @@ import '../../domain/suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
 import '../../state/month_hints.dart';
+import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../state/suggestion_texts.dart';
 import '../../state/suggestions.dart';
@@ -186,18 +187,38 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     final month = shortMonthName(context, data.period);
     try {
       final carry = _carry;
+      final today = ref.read(todayProvider);
+      final carryIn = leftover == null || carry == null
+          ? null
+          : carry == CarryCard.fresh
+          ? 0
+          : leftover;
+      int? setAsideAt;
+      if (setAside.values.any((amount) => amount > 0)) {
+        final when = await whenGoalMoved(
+          context,
+          data,
+          today,
+          GoalMoveKind.setAside,
+          carryIn: carryIn,
+        );
+        if (!mounted) return;
+        if (!when.go) {
+          setState(() => _saving = false);
+          return;
+        }
+        setAsideAt = when.at;
+      }
       final start = await store.startMonth(
         period: data.period,
         copy: [for (final row in copy) (row: row, planned: _amountOf(row))],
         newBills: newBills,
-        carry: leftover == null || carry == null
+        carry: leftover == null || carryIn == null
             ? null
-            : (
-                decidedOn: leftover,
-                carryIn: carry == CarryCard.fresh ? 0 : leftover,
-              ),
+            : (decidedOn: leftover, carryIn: carryIn),
         setAside: setAside,
-        today: ref.read(todayProvider),
+        setAsideAt: setAsideAt,
+        today: today,
       );
       HapticFeedback.lightImpact();
       showUndo(

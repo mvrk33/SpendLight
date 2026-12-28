@@ -2138,6 +2138,10 @@ class TextsTe extends Texts {
       'ఈ డబ్బు మీరు బ్యాలెన్స్ చెక్ చేయడానికి ముందే ఇచ్చారా?';
 
   @override
+  String get movedWhenTitle =>
+      'ఈ డబ్బు మీరు బ్యాలెన్స్ చెక్ చేయడానికి ముందే బదిలీ చేశారా?';
+
+  @override
   String get cameWhenTitle =>
       'ఈ డబ్బు మీరు బ్యాలెన్స్ చెక్ చేయడానికి ముందే వచ్చిందా?';
 

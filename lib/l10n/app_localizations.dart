@@ -3398,6 +3398,12 @@ abstract class Texts {
   /// **'Did you give this money before your balance check?'**
   String get gaveWhenTitle;
 
+  /// No description provided for @movedWhenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you move this money before your balance check?'**
+  String get movedWhenTitle;
+
   /// No description provided for @cameWhenTitle.
   ///
   /// In en, this message translates to:

@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/ledger_store.dart';
+import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
+import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/dates.dart';
 import '../../ui/goal_field.dart';
@@ -53,6 +55,7 @@ class _CarrySheetState extends ConsumerState<CarrySheet> with SavesOnce {
     int left,
     int carryIn, {
     String? toGoal,
+    int? at,
   }) async {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -63,6 +66,7 @@ class _CarrySheetState extends ConsumerState<CarrySheet> with SavesOnce {
       decidedOn: left,
       carryIn: carryIn,
       toGoal: toGoal,
+      setAsideAt: at,
       today: ref.read(todayProvider),
     );
     showUndo(messenger, texts, texts.choiceSaved, () async {
@@ -91,7 +95,18 @@ class _CarrySheetState extends ConsumerState<CarrySheet> with SavesOnce {
 
     VoidCallback? choose(int carryIn, {String? toGoal}) => isSaving
         ? null
-        : () => saveOnce(() => _decide(data, left, carryIn, toGoal: toGoal));
+        : toGoal == null
+        ? () => saveOnce(() => _decide(data, left, carryIn))
+        : () => askAndSave(
+            () => whenGoalMoved(
+              context,
+              data,
+              ref.read(todayProvider),
+              GoalMoveKind.setAside,
+              carryIn: carryIn,
+            ),
+            (at) => _decide(data, left, carryIn, toGoal: toGoal, at: at),
+          );
 
     return SheetBody(
       title: carrySentence(context, data, left, ref.watch(moneyFormatProvider)),

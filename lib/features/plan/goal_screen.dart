@@ -8,6 +8,7 @@ import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
+import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/big_amount.dart';
 import '../../ui/buttons.dart';
@@ -160,12 +161,24 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(goalStoreProvider);
+    final ledger = ref.read(ledgerStoreProvider);
+    final calendar = await ref.read(settingsStoreProvider).calendar();
+    final data = await ledger.month(period, calendar);
+    if (!mounted) return;
+    final when = await whenGoalMoved(
+      context,
+      data,
+      today,
+      GoalMoveKind.takeOut,
+    );
+    if (!when.go) return;
     final id = await store.addMove(
       goalId,
       kind: GoalMoveKind.takeOut,
       amount: view.balance,
       period: period,
       day: today,
+      recordedAt: when.at,
     );
     showUndo(
       messenger,

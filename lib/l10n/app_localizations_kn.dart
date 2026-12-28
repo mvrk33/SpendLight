@@ -2134,6 +2134,9 @@ class TextsKn extends Texts {
   String get gaveWhenTitle => 'ಬ್ಯಾಲೆನ್ಸ್ ತಾಳೆಗೆ ಮೊದಲೇ ಈ ಹಣ ಕೊಟ್ಟಿದ್ದೀರಾ?';
 
   @override
+  String get movedWhenTitle => 'ಬ್ಯಾಲೆನ್ಸ್ ತಾಳೆಗೆ ಮೊದಲೇ ಈ ಹಣ ವರ್ಗಾಯಿಸಿದ್ದೀರಾ?';
+
+  @override
   String get cameWhenTitle => 'ಬ್ಯಾಲೆನ್ಸ್ ತಾಳೆಗೆ ಮೊದಲೇ ಈ ಹಣ ಬಂದಿತ್ತೇ?';
 
   @override

@@ -2131,6 +2131,10 @@ class TextsGu extends Texts {
   String get gaveWhenTitle => 'આ પૈસા બેલેન્સ ચેક કર્યા પહેલાં આપ્યા હતા?';
 
   @override
+  String get movedWhenTitle =>
+      'આ પૈસા બેલેન્સ ચેક કર્યા પહેલાં ટ્રાન્સફર કર્યા હતા?';
+
+  @override
   String get cameWhenTitle => 'આ પૈસા બેલેન્સ ચેક કર્યા પહેલાં આવ્યા હતા?';
 
   @override

@@ -125,6 +125,27 @@ Future<Moment> whenMoved(
         body: Texts.of(context).spentWhenBody,
       );
 
+/// The same for money that goes into a goal or comes out of one. With [carryIn]
+/// the leftover of the month before is brought over together with it.
+Future<Moment> whenGoalMoved(
+  BuildContext context,
+  MonthData data,
+  Day day,
+  GoalMoveKind kind, {
+  int? carryIn,
+}) {
+  final texts = Texts.of(context);
+  final month = data.input(carryIn: carryIn);
+  final isTaken = kind == GoalMoveKind.takeOut;
+  return _whenOnThatDay(
+    context,
+    data,
+    isAsked: isTaken ? mayBeExtra(month, day) : mayBeMissing(month, day),
+    title: texts.movedWhenTitle,
+    body: isTaken ? texts.cameWhenBody : texts.spentWhenBody,
+  );
+}
+
 Future<Moment> _whenOnThatDay(
   BuildContext context,
   MonthData data, {

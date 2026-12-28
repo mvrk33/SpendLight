@@ -8,6 +8,7 @@ import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
+import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
@@ -54,7 +55,7 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
     super.dispose();
   }
 
-  Future<void> _save(String goalId) async {
+  Future<void> _save(String goalId, int? at) async {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(goalStoreProvider);
@@ -64,6 +65,7 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
       amount: ref.read(moneyFormatProvider).parse(_amount.text)!,
       period: _period,
       day: _today,
+      recordedAt: at,
     );
     showUndo(
       messenger,
@@ -134,7 +136,10 @@ class _GoalMoveSheetState extends ConsumerState<GoalMoveSheet> with SavesOnce {
               ? null
               : () {
                   if (isComplete(_form)) {
-                    saveOnce(() => _save(view.goal.id));
+                    askAndSave(
+                      () => whenGoalMoved(context, data, _today, widget.kind),
+                      (at) => _save(view.goal.id, at),
+                    );
                   }
                 },
         ),
@@ -271,11 +276,16 @@ class _SetAsideSheetState extends ConsumerState<SetAsideSheet> with SavesOnce {
     };
   }
 
-  Future<void> _save() async {
+  Future<void> _save(int? at) async {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(goalStoreProvider);
-    final ids = await store.setAside(_entered, period: _period, day: _today);
+    final ids = await store.setAside(
+      _entered,
+      period: _period,
+      day: _today,
+      recordedAt: at,
+    );
     showUndo(
       messenger,
       texts,
@@ -323,7 +333,17 @@ class _SetAsideSheetState extends ConsumerState<SetAsideSheet> with SavesOnce {
           onPressed: isSaving || total <= 0
               ? null
               : () {
-                  if (isComplete(_form)) saveOnce(_save);
+                  if (isComplete(_form)) {
+                    askAndSave(
+                      () => whenGoalMoved(
+                        context,
+                        data,
+                        _today,
+                        GoalMoveKind.setAside,
+                      ),
+                      _save,
+                    );
+                  }
                 },
         ),
         children: [
@@ -413,7 +433,12 @@ class _EndGoalSheetState extends ConsumerState<EndGoalSheet> with SavesOnce {
 
   /// [to] is another goal, or null for this month. Not moving anything keeps
   /// the money saved.
-  Future<void> _end(GoalView view, {String? to, bool keep = false}) async {
+  Future<void> _end(
+    GoalView view, {
+    String? to,
+    bool keep = false,
+    int? at,
+  }) async {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(goalStoreProvider);
@@ -423,6 +448,7 @@ class _EndGoalSheetState extends ConsumerState<EndGoalSheet> with SavesOnce {
       keep: keep,
       period: _period,
       day: _today,
+      recordedAt: at,
     );
     showUndo(
       messenger,
@@ -430,6 +456,14 @@ class _EndGoalSheetState extends ConsumerState<EndGoalSheet> with SavesOnce {
       texts.goalEnded(view.goal.name),
       () => store.reopen(view, moves),
     );
+  }
+
+  /// Only money that goes back into the month can have been in hand already.
+  Future<Moment> _whenTakenOut() async {
+    final calendar = await ref.read(settingsStoreProvider).calendar();
+    final data = await ref.read(ledgerStoreProvider).month(_period, calendar);
+    if (!mounted) return (go: false, at: null);
+    return whenGoalMoved(context, data, _today, GoalMoveKind.takeOut);
   }
 
   @override
@@ -444,13 +478,12 @@ class _EndGoalSheetState extends ConsumerState<EndGoalSheet> with SavesOnce {
         if (other.goal.id != view.goal.id && other.goal.state != GoalState.done)
           other,
     ];
-    Widget choice(Widget leading, String title, Future<void> Function() end) =>
-        ListRow(
-          leading: leading,
-          title: title,
-          trailing: const RowArrow(),
-          onTap: isSaving ? null : () => saveOnce(end),
-        );
+    Widget choice(Widget leading, String title, VoidCallback end) => ListRow(
+      leading: leading,
+      title: title,
+      trailing: const RowArrow(),
+      onTap: isSaving ? null : end,
+    );
 
     return SheetBody(
       title: texts.goalEnd,
@@ -466,7 +499,7 @@ class _EndGoalSheetState extends ConsumerState<EndGoalSheet> with SavesOnce {
             choice(
               const IconTile(AppIcon.wallet, tint: MoneyTint.need),
               texts.goalEndMonth,
-              () => _end(view),
+              () => askAndSave(_whenTakenOut, (at) => _end(view, at: at)),
             ),
             for (final other in others)
               choice(
@@ -475,12 +508,12 @@ class _EndGoalSheetState extends ConsumerState<EndGoalSheet> with SavesOnce {
                   size: 38,
                 ),
                 texts.goalEndOther(other.goal.name),
-                () => _end(view, to: other.goal.id),
+                () => saveOnce(() => _end(view, to: other.goal.id)),
               ),
             choice(
               const IconTile(AppIcon.lock),
               texts.goalEndKeep,
-              () => _end(view, keep: true),
+              () => saveOnce(() => _end(view, keep: true)),
             ),
           ],
         ),

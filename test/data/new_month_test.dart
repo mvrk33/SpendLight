@@ -426,4 +426,63 @@ void main() {
     await store.deleteEntry(id);
     expect(await store.watchHasAmounts().first, isFalse);
   });
+
+  test('a bill that ends later on its own page is due again', () async {
+    await bill('Rent', 8000);
+    await bill('Loan', 7000, lastDay: april.lastDay);
+    await start(may);
+    expect((await month(may)).fixed.map((i) => i.name), ['Rent']);
+    Future<void> endOn(Day? lastDay, {int planned = 7000}) async {
+      final loan = (await month(april)).fixed
+          .firstWhere((i) => i.name == 'Loan');
+      await store.updateFixed(
+        loan,
+        calendar: calendar,
+        today: Day(2027, 4, 20),
+        name: loan.name,
+        planned: planned,
+        categoryId: loan.categoryId,
+        dueDay: 30,
+        lastDay: lastDay,
+      );
+    }
+
+    Future<List<int>> inMay() async => [
+      for (final i in (await month(may)).fixed)
+        if (i.name == 'Loan') i.planned,
+    ];
+
+    // As it is from now on, and only once.
+    await endOn(Day(2027, 12, 31), planned: 7500);
+    expect(await inMay(), [7500]);
+    await endOn(null);
+    expect(await inMay(), [7500]);
+    expect((await month(april)).fixed, hasLength(2));
+  });
+
+  test(
+    'a later end changes nothing before it or in a month that is over',
+    () async {
+      await bill('Rent', 8000);
+      await bill('Loan', 7000, lastDay: april.lastDay);
+      await start(may);
+      final loan = (await month(april)).fixed
+          .firstWhere((i) => i.name == 'Loan');
+      Future<void> endOn(Day lastDay, Day today) => store.updateFixed(
+        loan,
+        calendar: calendar,
+        today: today,
+        name: loan.name,
+        planned: loan.planned,
+        categoryId: loan.categoryId,
+        dueDay: 30,
+        lastDay: lastDay,
+      );
+      // Still ends before it is due in May.
+      await endOn(Day(2027, 5, 10), Day(2027, 5, 2));
+      expect((await month(may)).fixed, hasLength(1));
+      await endOn(Day(2027, 12, 31), Day(2027, 6, 1));
+      expect((await month(may)).fixed, hasLength(1));
+    },
+  );
 }

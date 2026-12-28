@@ -2154,6 +2154,10 @@ class TextsTa extends Texts {
       'இருப்பைச் சரிபார்க்கும் முன்பே இந்தப் பணத்தைக் கொடுத்தீர்களா?';
 
   @override
+  String get movedWhenTitle =>
+      'இருப்பைச் சரிபார்க்கும் முன்பே இந்தப் பணத்தை மாற்றினீர்களா?';
+
+  @override
   String get cameWhenTitle =>
       'இருப்பைச் சரிபார்க்கும் முன்பே இந்தப் பணம் வந்ததா?';
 

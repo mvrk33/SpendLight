@@ -2133,6 +2133,10 @@ class TextsHi extends Texts {
   String get gaveWhenTitle => 'क्या आपने ये पैसे बैलेंस मिलाने से पहले दिए थे?';
 
   @override
+  String get movedWhenTitle =>
+      'क्या आपने ये पैसे बैलेंस मिलाने से पहले ट्रांसफ़र किए थे?';
+
+  @override
   String get cameWhenTitle => 'क्या ये पैसे बैलेंस मिलाने से पहले आए थे?';
 
   @override

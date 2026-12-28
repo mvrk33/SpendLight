@@ -2145,6 +2145,10 @@ class TextsMl extends Texts {
       'ബാലൻസ് പരിശോധിക്കുന്നതിന് മുമ്പാണോ ഈ പണം കൊടുത്തത്?';
 
   @override
+  String get movedWhenTitle =>
+      'ബാലൻസ് പരിശോധിക്കുന്നതിന് മുമ്പാണോ ഈ പണം മാറ്റിയത്?';
+
+  @override
   String get cameWhenTitle =>
       'ബാലൻസ് പരിശോധിക്കുന്നതിന് മുമ്പാണോ ഈ പണം വന്നത്?';
 

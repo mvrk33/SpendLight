@@ -2119,6 +2119,10 @@ class TextsEn extends Texts {
       'Did you give this money before your balance check?';
 
   @override
+  String get movedWhenTitle =>
+      'Did you move this money before your balance check?';
+
+  @override
   String get cameWhenTitle => 'Did this money come before your balance check?';
 
   @override

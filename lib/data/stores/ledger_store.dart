@@ -1289,14 +1289,16 @@ class LedgerStore {
   });
 
   /// Adds the chosen fixed expenses and records the leftover choice, all or
-  /// nothing. [newBills] were no fixed expenses before. Returns what is needed
-  /// to undo it.
+  /// nothing. [newBills] were no fixed expenses before. [setAsideAt] is when the
+  /// money for goals was moved, if not just now. Returns what is needed to undo
+  /// it.
   Future<MonthStart> startMonth({
     required Period period,
     required List<({CopyRow row, int planned})> copy,
     List<NewBill> newBills = const [],
     ({int decidedOn, int carryIn})? carry,
     Map<String, int> setAside = const {},
+    int? setAsideAt,
     Day? today,
   }) => _db.transaction(() async {
     await _ensureMonth(period);
@@ -1400,6 +1402,7 @@ class LedgerStore {
             amount: value,
             period: period,
             day: today != null && period.contains(today) ? today : period.start,
+            recordedAt: setAsideAt,
           ),
     ];
     return MonthStart._(before, batchId, added, carry != null, moves, dropped);
@@ -1441,12 +1444,14 @@ class LedgerStore {
   });
 
   /// A null [decidedOn] makes it undecided again. With [toGoal] the leftover is
-  /// brought over and set aside there, and the move is returned for Undo.
+  /// brought over and set aside there, and the move is returned for Undo. It was
+  /// made at [setAsideAt], if not just now.
   Future<String?> decideCarry(
     Period period, {
     required int? decidedOn,
     required int carryIn,
     String? toGoal,
+    int? setAsideAt,
     Day? today,
   }) => _db.transaction(() async {
     await _ensureMonth(period);
@@ -1464,6 +1469,7 @@ class LedgerStore {
       amount: carryIn,
       period: period,
       day: today != null && period.contains(today) ? today : period.start,
+      recordedAt: setAsideAt,
     );
   });
 
@@ -2441,7 +2447,8 @@ class LedgerStore {
 
   /// Changes this month only. The due day and last month belong to the expense
   /// itself, so they also apply to later copies, but never to other saved
-  /// months.
+  /// months. Only when a bill ends later than before do those that lost it get
+  /// it back.
   ///
   /// Another [rhythm] also changes later months that are set up already. Without
   /// one a bill keeps its own, and an ordinary one comes on [dueDay]. Payments
@@ -2510,7 +2517,22 @@ class LedgerStore {
         FixedStatus.paid => markPaid(item.id, actual: actual, paidAt: paidAt),
       };
     }
-    if (wasOrdinary && comes.isOrdinary) return;
+    if (wasOrdinary && comes.isOrdinary) {
+      if (_isLonger(lastDay, than: series.lastDay)) {
+        // As it was last, which can be in a later month than this one.
+        final like = await _lastPayment(item.seriesId) ?? item;
+        await _goOn(
+          item.seriesId,
+          ended: series.lastDay!,
+          today: today,
+          calendar: calendar,
+          name: like.name,
+          categoryId: like.categoryId,
+          planned: like.planned,
+        );
+      }
+      return;
+    }
     final change = _changeOf(
       (name: item.name, planned: item.planned, categoryId: item.categoryId),
       name: name,

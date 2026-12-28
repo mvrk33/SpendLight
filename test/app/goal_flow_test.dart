@@ -1132,4 +1132,133 @@ void main() {
     expect(find.textContaining('%'), findsNothing);
     expect(find.text('50/30/20'), findsNothing);
   });
+
+  group('on the day of a balance check', () {
+    Future<void> check(int inHand) async {
+      await ledger.setSalaryState(SalaryState.received, period: april);
+      await ledger.checkBalance(period: april, day: testToday, inHand: inHand);
+    }
+
+    const question = 'Did you move this money before your balance check?';
+
+    Future<void> putAside(WidgetTester tester) async {
+      await reachAndTap(tester, find.textContaining('Set aside').last);
+      await type(tester, 'Amount', '5,000');
+      await tapText(tester, 'Set aside ₹5,000');
+    }
+
+    for (final (answer, expected) in [
+      ('Yes, before', 5500000),
+      ('No, after', 5000000),
+    ]) {
+      testWidgets('money for a goal: $answer', (tester) async {
+        final id = await trip();
+        await goals.setMonthlyAmount(2000000, period: april);
+        await check(5500000);
+        await open(tester);
+        await tapText(tester, 'Plan');
+        await tapText(tester, 'Goa');
+        await putAside(tester);
+        expect(find.text(question), findsOneWidget);
+        // Closed without an answer, nothing is saved.
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pumpAndSettle();
+        expect((await view(id)).balance, 0);
+        await tapText(tester, 'Set aside ₹5,000');
+        await tapText(tester, answer);
+        expect((await view(id)).balance, 500000);
+        expect(await left(), expected);
+        await tapText(tester, 'Undo');
+        expect((await view(id)).balance, 0);
+        expect(await left(), 5500000);
+      });
+    }
+
+    testWidgets('no question when nothing was missing', (tester) async {
+      final id = await trip();
+      await goals.setMonthlyAmount(2000000, period: april);
+      await check(6000000);
+      await open(tester);
+      await tapText(tester, 'Plan');
+      await tapText(tester, 'Goa');
+      await putAside(tester);
+      expect(find.text(question), findsNothing);
+      expect((await view(id)).balance, 500000);
+      expect(await left(), 5500000);
+    });
+
+    testWidgets('money back from a goal that ends', (tester) async {
+      final id = await trip(opening: 700000);
+      // It was in hand already.
+      await check(6700000);
+      await open(tester);
+      expect(await left(), 6700000);
+      await tapText(tester, 'Plan');
+      await tapText(tester, 'Goa');
+      await choose(tester, 'End this goal');
+      await tapText(tester, 'Back into this month');
+      expect(find.text(question), findsOneWidget);
+      await tapText(tester, 'Yes, before');
+      expect((await view(id)).goal.state, GoalState.done);
+      expect(await left(), 6700000);
+    });
+
+    testWidgets('a leftover for a goal', (tester) async {
+      await ledger.setSalary(6000000, period: march, onlyThisMonth: false);
+      await ledger.addEntry(
+        amount: 5800000,
+        day: march.start,
+        calendar: calendar,
+        categoryId: 'builtin-fun',
+      );
+      final id = await trip();
+      // The leftover had gone to the goal before.
+      await check(6000000);
+      final data = await ledger.month(april, calendar);
+      expect(data.undecidedCarry(testToday), 200000);
+      await open(tester);
+      expect(await left(), 6000000);
+      await tapText(tester, 'Decide');
+      await tapText(tester, 'Put it into Goa');
+      expect(find.text(question), findsOneWidget);
+      await tapText(tester, 'Yes, before');
+      expect((await view(id)).balance, 200000);
+      expect(await left(), 6000000);
+    });
+
+    testWidgets('money set aside while a month is set up', (tester) async {
+      await ledger.setSalary(6000000, period: march, onlyThisMonth: false);
+      final rent = await ledger.addFixed(
+        period: march,
+        calendar: calendar,
+        name: 'Rent',
+        planned: 4000000,
+        categoryId: 'builtin-home',
+      );
+      await ledger.markPaid(rent);
+      // So that nothing is left over to decide about.
+      await ledger.addEntry(
+        amount: 2000000,
+        day: march.start,
+        calendar: calendar,
+        categoryId: 'builtin-fun',
+      );
+      final id = await trip();
+      await goals.setMonthlyAmount(1000000, period: april);
+      await check(5000000);
+      await open(tester);
+      await tapText(tester, 'Set up April');
+      expect(find.text('Set aside ₹10,000'), findsOneWidget);
+      await tapText(tester, 'Start April');
+      expect(find.text(question), findsOneWidget);
+      // Closed without an answer, the month can still be started.
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      expect((await view(id)).balance, 0);
+      await tapText(tester, 'Start April');
+      await tapText(tester, 'Yes, before');
+      expect((await view(id)).balance, 1000000);
+      expect(await left(), 1000000);
+    });
+  });
 }

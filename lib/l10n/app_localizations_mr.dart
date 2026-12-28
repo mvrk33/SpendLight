@@ -2137,6 +2137,10 @@ class TextsMr extends Texts {
       'हे पैसे तुम्ही बॅलन्स तपासण्याच्या आधी दिले होते का?';
 
   @override
+  String get movedWhenTitle =>
+      'हे पैसे तुम्ही बॅलन्स तपासण्याच्या आधी हलवले होते का?';
+
+  @override
   String get cameWhenTitle => 'हे पैसे बॅलन्स तपासण्याच्या आधी आले होते का?';
 
   @override

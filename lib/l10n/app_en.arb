@@ -1663,6 +1663,7 @@
   "spentWhenTitle": "Did you spend this before your balance check?",
   "spentWhenBody": "Money was missing when you checked. If this was part of it, it is already counted.",
   "gaveWhenTitle": "Did you give this money before your balance check?",
+  "movedWhenTitle": "Did you move this money before your balance check?",
   "cameWhenTitle": "Did this money come before your balance check?",
   "cameWhenBody": "You had more than expected when you checked. If this was part of it, it is already counted.",
   "spentBefore": "Yes, before",

@@ -25,6 +25,7 @@
   every store method that could break this checks it in its own transaction.
 - Whatever is entered for the day of a balance check asks whether it was before the
   check, when the check found money missing, or too much for money that came in.
+  Money for goals is asked about as well, but not when it only changes goals.
   Without that it would count twice. A bill that was paid after the check of the
   month after its own stays a bill, because only a bill tells that check that its
   money was still in hand.
@@ -58,8 +59,8 @@
   leave it out. It can also stand beside payments, when something was changed after
   the last one was settled, and then says how the bill goes on. Another rhythm
   changes only open payments. `RhythmChange` decides which.
-- A bill that ended and goes on again gets its payments back, but never in a month
-  that is over.
+- A bill that ended and goes on again gets its payments back, wherever its new end
+  was chosen, but never in a month that is over.
 - The planner in `goal_plan.dart` only suggests. A goal with a date can also have
   a monthly amount, which makes it ready early and never late. Limits only warn.
   Neither ever changes what is left to spend.

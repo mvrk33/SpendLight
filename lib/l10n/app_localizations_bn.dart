@@ -2115,6 +2115,9 @@ class TextsBn extends Texts {
   String get gaveWhenTitle => 'ব্যালেন্স মেলানোর আগে এই টাকা দিয়েছিলেন?';
 
   @override
+  String get movedWhenTitle => 'ব্যালেন্স মেলানোর আগে এই টাকা সরিয়েছিলেন?';
+
+  @override
   String get cameWhenTitle => 'ব্যালেন্স মেলানোর আগে এই টাকা এসেছিল?';
 
   @override
