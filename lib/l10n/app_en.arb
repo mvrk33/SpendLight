@@ -620,6 +620,351 @@
   },
   "monthStartBlocked": "You have already saved something in a later month, so the start day cannot change now.",
   "lastPayment": "Last payment month",
+  "loansTitle": "Loans",
+  "loanAdd": "Add a loan",
+  "loanEdit": "Edit loan",
+  "loansHint": "See what you still owe, when it ends, and what paying extra would save.",
+  "loanGone": "This loan is no longer here.",
+  "loanBankCounts": "Spendlight only estimates. Banks may count days or charge fees, so the statement of your bank is what counts.",
+  "loanEndsAbout": "Ends about {month}",
+  "@loanEndsAbout": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "loanNeverEnds": "This EMI never pays it off",
+  "loanNeverEndsBody": "The interest is about {amount} a month. The EMI has to be more than that, or the loan never ends.",
+  "@loanNeverEndsBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanTooFar": "Takes more than 100 years",
+  "loanTooFarBody": "With this EMI hardly anything comes off the loan. Check the EMI and the interest rate.",
+  "loanNothingLeft": "Nothing left to pay",
+  "loanPaidOffOn": "Paid off in {month}",
+  "@loanPaidOffOn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "loanOwed": "Still owed, about",
+  "loanOwedUnpaid": "{amount} was still owed by this count.",
+  "@loanOwedUnpaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanOfBorrowed": "of {amount} borrowed",
+  "@loanOfBorrowed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanEmisLeft": "{count, plural, =1{1 more EMI} other{{count} more EMIs}}",
+  "@loanEmisLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loanInterestLeft": "Interest still to pay, about",
+  "loanRateShown": "At {rate}% a year",
+  "@loanRateShown": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "loanNoInterest": "Without interest",
+  "loanEmi": "EMI",
+  "loanNextEmi": "Next one on {date}",
+  "@loanNextEmi": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loanChart": "What you still owe",
+  "loanChartSpoken": "{amount} now, and nothing after {month}",
+  "@loanChartSpoken": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "loanChartNow": "As now",
+  "loanChartExtra": "With extra",
+  "loanFinish": "Paid off",
+  "loanFinishTitle": "Is {name} paid off?",
+  "@loanFinishTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loanFinishBody": "It then moves to the end of your loans. Do this once your bank says that nothing is owed.",
+  "loanFinishBill": "The bill {name} is not copied to new months any more.",
+  "@loanFinishBill": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loanFinishGo": "It is paid off",
+  "loanFinished": "{name} is paid off",
+  "@loanFinished": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loanReopen": "Not paid off yet",
+  "loanNothingLeftBody": "If your bank says the same, mark this loan as paid off.",
+  "loanRemove": "Remove loan",
+  "loanRemoved": "{name} removed. Its bill and expenses stay.",
+  "@loanRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loanBillEndTitle": "End the bill with the loan?",
+  "loanBillEndNone": "The bill {name} has no last payment yet. By this count it is in {month}.",
+  "@loanBillEndNone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "loanBillEndOther": "The last payment of the bill {name} is set to {now}. By this count it is in {month}.",
+  "@loanBillEndOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "loanBillEndGo": "Set to {month}",
+  "@loanBillEndGo": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "loanBillEndSet": "Last payment set to {month}",
+  "@loanBillEndSet": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "loanNoBillTitle": "No bill pays this loan",
+  "loanNoBillBody": "So your EMIs do not lower it here. Only extra payments and corrections do.",
+  "loanChooseBill": "Choose a bill",
+  "loanWhatIf": "What if I pay extra?",
+  "loanOnce": "Once, now",
+  "loanMonthly": "Every month",
+  "loanExtraAmount": "Extra amount",
+  "loanSooner": "Same EMI",
+  "loanSmaller": "Same end",
+  "loanSavedMonths": "{count, plural, =1{Ends 1 month earlier} other{Ends {count} months earlier}}, about {month}",
+  "@loanSavedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "loanSavedNoMonths": "Still ends about {month}",
+  "@loanSavedNoMonths": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "loanSavedInterest": "About {amount} less interest",
+  "@loanSavedInterest": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanSavedNoInterest": "No less interest",
+  "loanSmallerEmi": "The EMI goes down to about {amount}",
+  "@loanSmallerEmi": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanSmallerEmis": "The EMI goes down a little each month, first to about {amount}",
+  "@loanSmallerEmis": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanAllPaid": "That pays off the whole loan",
+  "loanWhatIfHint": "Only to try out. Nothing is saved.",
+  "loanWhatIfBank": "Ask your bank first: some charge a fee, and some choose for you whether the EMI or the end stays the same.",
+  "loanExtra": "Paid extra",
+  "loanExtraBody": "It is saved once, as an expense in the category Loans, and lowers what you owe.",
+  "loanExtraSaved": "Extra payment saved",
+  "loanOwedAfter": "Still owed after this: about {amount}",
+  "@loanOwedAfter": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanExtraMore": "That is more than the {amount} still owed by this count.",
+  "@loanExtraMore": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanCorrect": "Correct the balance",
+  "loanCorrectBody": "Take it from a statement or the app of your bank.",
+  "loanCorrected": "Balance corrected",
+  "loanBalance": "Still owed",
+  "loanAsOf": "Owed on",
+  "loanAsOfHint": "With every EMI up to this day already paid.",
+  "loanAsOfOld": "With every EMI up to this day already paid. Later ones count when their bills in Spendlight are ticked as paid.",
+  "loanRate": "Interest rate a year",
+  "loanRateHint": "0 for a no-cost EMI",
+  "loanRateInvalid": "Enter a rate, for example {example}",
+  "@loanRateInvalid": {
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "loanRateChanged": "Has your bank changed the rate? Then enter what is owed now as well, so that the months before keep the old rate.",
+  "loanOriginal": "First borrowed",
+  "loanOriginalHint": "Not needed",
+  "loanBill": "Bill for the EMI",
+  "loanBillNew": "Make a new bill",
+  "loanBillNone": "No bill",
+  "loanBillHint": "Tick it as paid each month, and the loan goes down by itself.",
+  "loanBillLater": "To make a new bill for it, set up {month} first.",
+  "@loanBillLater": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "loanBillTaken": "This bill already pays another loan. Choose another one.",
+  "loanDueDay": "EMI day of the month",
+  "loanEffect": "{emis}, until about {month}. About {amount} of interest.",
+  "@loanEffect": {
+    "placeholders": {
+      "emis": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanPaidSince": "Paid since {date}",
+  "@loanPaidSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loanStepEmi": "{date}: {amount} off the loan, {interest} interest",
+  "@loanStepEmi": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "loanStepGrew": "{date}: less than the {interest} of interest",
+  "@loanStepGrew": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "loanStepExtra": "{date}: all of it off the loan",
+  "@loanStepExtra": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loanOfBill": "Pays {name}",
+  "@loanOfBill": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loanForBill": "See when this loan ends",
   "noLastPayment": "No end date",
   "endedEven": "{month} has changed and now has nothing left over",
   "@endedEven": {

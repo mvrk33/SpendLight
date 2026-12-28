@@ -33,6 +33,7 @@ import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'bills_bar.dart';
+import 'loans_section.dart';
 
 /// Every bill of the month being shown.
 class BillsScreen extends ConsumerStatefulWidget {
@@ -191,6 +192,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
               ),
             ),
         ],
+        if (data != null) const LoansSection(),
       ],
     );
   }

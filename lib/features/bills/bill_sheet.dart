@@ -24,6 +24,7 @@ import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
+import 'loans_section.dart';
 
 /// Adds a bill, or edits one in the month being shown.
 class BillSheet extends ConsumerStatefulWidget {
@@ -464,6 +465,8 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
                     )
                   : texts.goalPaysOnce,
             ),
+          if (item != null)
+            LoanOfBill(seriesId: item.seriesId, categoryId: item.categoryId),
           if (item != null)
             Center(
               child: LinkButton(

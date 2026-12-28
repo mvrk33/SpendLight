@@ -150,6 +150,7 @@ CountedTwice? countedTwice(
     for (final expense in history.newestFirst)
       if (expense.monthId == month.period.id &&
           expense.fromGoal == 0 &&
+          !expense.isForLoan &&
           !expense.hasMoneyBack)
         for (final bill in open)
           if (_isPaymentOf(bill, expense))

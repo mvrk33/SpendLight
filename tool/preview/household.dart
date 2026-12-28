@@ -4,6 +4,7 @@ library;
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/loan_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/copy_plan.dart';
 import 'package:spendlight/domain/models.dart';
@@ -78,6 +79,40 @@ class Household {
           (row: row, planned: row.source.planned),
       ],
     );
+  }
+
+  /// The loan that the bill "Car loan" pays, known since January, and a small
+  /// one that is paid off.
+  Future<String> addLoans() async {
+    final loans = LoanStore(db);
+    final car = (await ledger.month(
+      april,
+      calendar,
+    )).fixed.firstWhere((bill) => bill.name == 'Car loan');
+    final old = await loans.add(
+      name: 'Phone on EMI',
+      figure: 0,
+      asOf: testToday,
+      rate: 0,
+      payment: 250000,
+    );
+    await loans.close(old, period: april);
+    final id = await loans.add(
+      name: 'Car loan',
+      figure: 32500000,
+      asOf: Day(2027, 1, 12),
+      rate: 925,
+      payment: 700000,
+      original: 60000000,
+      seriesId: car.seriesId,
+    );
+    await loans.payExtra(
+      id,
+      amount: 1500000,
+      day: Day(2027, 3, 20),
+      calendar: calendar,
+    );
+    return id;
   }
 
   /// Money lent to a friend this month.

@@ -16,6 +16,7 @@ final class PastExpense {
     this.minuteOfDay,
     this.fromGoal = 0,
     this.hasMoneyBack = false,
+    this.isForLoan = false,
     String? key,
   }) : key = key ?? noteKey(note);
 
@@ -33,6 +34,9 @@ final class PastExpense {
   final int? minuteOfDay;
   final int fromGoal;
   final bool hasMoneyBack;
+
+  /// Paid on top of the EMI of a loan, so it is never the EMI itself.
+  final bool isForLoan;
 }
 
 final class SpendingHistory {

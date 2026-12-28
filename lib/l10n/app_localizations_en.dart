@@ -739,6 +739,368 @@ class TextsEn extends Texts {
   String get lastPayment => 'Last payment month';
 
   @override
+  String get loansTitle => 'Loans';
+
+  @override
+  String get loanAdd => 'Add a loan';
+
+  @override
+  String get loanEdit => 'Edit loan';
+
+  @override
+  String get loansHint =>
+      'See what you still owe, when it ends, and what paying extra would save.';
+
+  @override
+  String get loanGone => 'This loan is no longer here.';
+
+  @override
+  String get loanBankCounts =>
+      'Spendlight only estimates. Banks may count days or charge fees, so the statement of your bank is what counts.';
+
+  @override
+  String loanEndsAbout(String month) {
+    return 'Ends about $month';
+  }
+
+  @override
+  String get loanNeverEnds => 'This EMI never pays it off';
+
+  @override
+  String loanNeverEndsBody(String amount) {
+    return 'The interest is about $amount a month. The EMI has to be more than that, or the loan never ends.';
+  }
+
+  @override
+  String get loanTooFar => 'Takes more than 100 years';
+
+  @override
+  String get loanTooFarBody =>
+      'With this EMI hardly anything comes off the loan. Check the EMI and the interest rate.';
+
+  @override
+  String get loanNothingLeft => 'Nothing left to pay';
+
+  @override
+  String loanPaidOffOn(String month) {
+    return 'Paid off in $month';
+  }
+
+  @override
+  String get loanOwed => 'Still owed, about';
+
+  @override
+  String loanOwedUnpaid(String amount) {
+    return '$amount was still owed by this count.';
+  }
+
+  @override
+  String loanOfBorrowed(String amount) {
+    return 'of $amount borrowed';
+  }
+
+  @override
+  String loanEmisLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more EMIs',
+      one: '1 more EMI',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loanInterestLeft => 'Interest still to pay, about';
+
+  @override
+  String loanRateShown(String rate) {
+    return 'At $rate% a year';
+  }
+
+  @override
+  String get loanNoInterest => 'Without interest';
+
+  @override
+  String get loanEmi => 'EMI';
+
+  @override
+  String loanNextEmi(String date) {
+    return 'Next one on $date';
+  }
+
+  @override
+  String get loanChart => 'What you still owe';
+
+  @override
+  String loanChartSpoken(String amount, String month) {
+    return '$amount now, and nothing after $month';
+  }
+
+  @override
+  String get loanChartNow => 'As now';
+
+  @override
+  String get loanChartExtra => 'With extra';
+
+  @override
+  String get loanFinish => 'Paid off';
+
+  @override
+  String loanFinishTitle(String name) {
+    return 'Is $name paid off?';
+  }
+
+  @override
+  String get loanFinishBody =>
+      'It then moves to the end of your loans. Do this once your bank says that nothing is owed.';
+
+  @override
+  String loanFinishBill(String name) {
+    return 'The bill $name is not copied to new months any more.';
+  }
+
+  @override
+  String get loanFinishGo => 'It is paid off';
+
+  @override
+  String loanFinished(String name) {
+    return '$name is paid off';
+  }
+
+  @override
+  String get loanReopen => 'Not paid off yet';
+
+  @override
+  String get loanNothingLeftBody =>
+      'If your bank says the same, mark this loan as paid off.';
+
+  @override
+  String get loanRemove => 'Remove loan';
+
+  @override
+  String loanRemoved(String name) {
+    return '$name removed. Its bill and expenses stay.';
+  }
+
+  @override
+  String get loanBillEndTitle => 'End the bill with the loan?';
+
+  @override
+  String loanBillEndNone(String name, String month) {
+    return 'The bill $name has no last payment yet. By this count it is in $month.';
+  }
+
+  @override
+  String loanBillEndOther(String name, String now, String month) {
+    return 'The last payment of the bill $name is set to $now. By this count it is in $month.';
+  }
+
+  @override
+  String loanBillEndGo(String month) {
+    return 'Set to $month';
+  }
+
+  @override
+  String loanBillEndSet(String month) {
+    return 'Last payment set to $month';
+  }
+
+  @override
+  String get loanNoBillTitle => 'No bill pays this loan';
+
+  @override
+  String get loanNoBillBody =>
+      'So your EMIs do not lower it here. Only extra payments and corrections do.';
+
+  @override
+  String get loanChooseBill => 'Choose a bill';
+
+  @override
+  String get loanWhatIf => 'What if I pay extra?';
+
+  @override
+  String get loanOnce => 'Once, now';
+
+  @override
+  String get loanMonthly => 'Every month';
+
+  @override
+  String get loanExtraAmount => 'Extra amount';
+
+  @override
+  String get loanSooner => 'Same EMI';
+
+  @override
+  String get loanSmaller => 'Same end';
+
+  @override
+  String loanSavedMonths(int count, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ends $count months earlier',
+      one: 'Ends 1 month earlier',
+    );
+    return '$_temp0, about $month';
+  }
+
+  @override
+  String loanSavedNoMonths(String month) {
+    return 'Still ends about $month';
+  }
+
+  @override
+  String loanSavedInterest(String amount) {
+    return 'About $amount less interest';
+  }
+
+  @override
+  String get loanSavedNoInterest => 'No less interest';
+
+  @override
+  String loanSmallerEmi(String amount) {
+    return 'The EMI goes down to about $amount';
+  }
+
+  @override
+  String loanSmallerEmis(String amount) {
+    return 'The EMI goes down a little each month, first to about $amount';
+  }
+
+  @override
+  String get loanAllPaid => 'That pays off the whole loan';
+
+  @override
+  String get loanWhatIfHint => 'Only to try out. Nothing is saved.';
+
+  @override
+  String get loanWhatIfBank =>
+      'Ask your bank first: some charge a fee, and some choose for you whether the EMI or the end stays the same.';
+
+  @override
+  String get loanExtra => 'Paid extra';
+
+  @override
+  String get loanExtraBody =>
+      'It is saved once, as an expense in the category Loans, and lowers what you owe.';
+
+  @override
+  String get loanExtraSaved => 'Extra payment saved';
+
+  @override
+  String loanOwedAfter(String amount) {
+    return 'Still owed after this: about $amount';
+  }
+
+  @override
+  String loanExtraMore(String amount) {
+    return 'That is more than the $amount still owed by this count.';
+  }
+
+  @override
+  String get loanCorrect => 'Correct the balance';
+
+  @override
+  String get loanCorrectBody =>
+      'Take it from a statement or the app of your bank.';
+
+  @override
+  String get loanCorrected => 'Balance corrected';
+
+  @override
+  String get loanBalance => 'Still owed';
+
+  @override
+  String get loanAsOf => 'Owed on';
+
+  @override
+  String get loanAsOfHint => 'With every EMI up to this day already paid.';
+
+  @override
+  String get loanAsOfOld =>
+      'With every EMI up to this day already paid. Later ones count when their bills in Spendlight are ticked as paid.';
+
+  @override
+  String get loanRate => 'Interest rate a year';
+
+  @override
+  String get loanRateHint => '0 for a no-cost EMI';
+
+  @override
+  String loanRateInvalid(String example) {
+    return 'Enter a rate, for example $example';
+  }
+
+  @override
+  String get loanRateChanged =>
+      'Has your bank changed the rate? Then enter what is owed now as well, so that the months before keep the old rate.';
+
+  @override
+  String get loanOriginal => 'First borrowed';
+
+  @override
+  String get loanOriginalHint => 'Not needed';
+
+  @override
+  String get loanBill => 'Bill for the EMI';
+
+  @override
+  String get loanBillNew => 'Make a new bill';
+
+  @override
+  String get loanBillNone => 'No bill';
+
+  @override
+  String get loanBillHint =>
+      'Tick it as paid each month, and the loan goes down by itself.';
+
+  @override
+  String loanBillLater(String month) {
+    return 'To make a new bill for it, set up $month first.';
+  }
+
+  @override
+  String get loanBillTaken =>
+      'This bill already pays another loan. Choose another one.';
+
+  @override
+  String get loanDueDay => 'EMI day of the month';
+
+  @override
+  String loanEffect(String emis, String month, String amount) {
+    return '$emis, until about $month. About $amount of interest.';
+  }
+
+  @override
+  String loanPaidSince(String date) {
+    return 'Paid since $date';
+  }
+
+  @override
+  String loanStepEmi(String date, String amount, String interest) {
+    return '$date: $amount off the loan, $interest interest';
+  }
+
+  @override
+  String loanStepGrew(String date, String interest) {
+    return '$date: less than the $interest of interest';
+  }
+
+  @override
+  String loanStepExtra(String date) {
+    return '$date: all of it off the loan';
+  }
+
+  @override
+  String loanOfBill(String name) {
+    return 'Pays $name';
+  }
+
+  @override
+  String get loanForBill => 'See when this loan ends';
+
+  @override
   String get noLastPayment => 'No end date';
 
   @override

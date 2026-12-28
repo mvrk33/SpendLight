@@ -1230,6 +1230,552 @@ abstract class Texts {
   /// **'Last payment month'**
   String get lastPayment;
 
+  /// No description provided for @loansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans'**
+  String get loansTitle;
+
+  /// No description provided for @loanAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a loan'**
+  String get loanAdd;
+
+  /// No description provided for @loanEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit loan'**
+  String get loanEdit;
+
+  /// No description provided for @loansHint.
+  ///
+  /// In en, this message translates to:
+  /// **'See what you still owe, when it ends, and what paying extra would save.'**
+  String get loansHint;
+
+  /// No description provided for @loanGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan is no longer here.'**
+  String get loanGone;
+
+  /// No description provided for @loanBankCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Spendlight only estimates. Banks may count days or charge fees, so the statement of your bank is what counts.'**
+  String get loanBankCounts;
+
+  /// No description provided for @loanEndsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends about {month}'**
+  String loanEndsAbout(String month);
+
+  /// No description provided for @loanNeverEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'This EMI never pays it off'**
+  String get loanNeverEnds;
+
+  /// No description provided for @loanNeverEndsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The interest is about {amount} a month. The EMI has to be more than that, or the loan never ends.'**
+  String loanNeverEndsBody(String amount);
+
+  /// No description provided for @loanTooFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes more than 100 years'**
+  String get loanTooFar;
+
+  /// No description provided for @loanTooFarBody.
+  ///
+  /// In en, this message translates to:
+  /// **'With this EMI hardly anything comes off the loan. Check the EMI and the interest rate.'**
+  String get loanTooFarBody;
+
+  /// No description provided for @loanNothingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to pay'**
+  String get loanNothingLeft;
+
+  /// No description provided for @loanPaidOffOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off in {month}'**
+  String loanPaidOffOn(String month);
+
+  /// No description provided for @loanOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed, about'**
+  String get loanOwed;
+
+  /// No description provided for @loanOwedUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} was still owed by this count.'**
+  String loanOwedUnpaid(String amount);
+
+  /// No description provided for @loanOfBorrowed.
+  ///
+  /// In en, this message translates to:
+  /// **'of {amount} borrowed'**
+  String loanOfBorrowed(String amount);
+
+  /// No description provided for @loanEmisLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more EMI} other{{count} more EMIs}}'**
+  String loanEmisLeft(int count);
+
+  /// No description provided for @loanInterestLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest still to pay, about'**
+  String get loanInterestLeft;
+
+  /// No description provided for @loanRateShown.
+  ///
+  /// In en, this message translates to:
+  /// **'At {rate}% a year'**
+  String loanRateShown(String rate);
+
+  /// No description provided for @loanNoInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Without interest'**
+  String get loanNoInterest;
+
+  /// No description provided for @loanEmi.
+  ///
+  /// In en, this message translates to:
+  /// **'EMI'**
+  String get loanEmi;
+
+  /// No description provided for @loanNextEmi.
+  ///
+  /// In en, this message translates to:
+  /// **'Next one on {date}'**
+  String loanNextEmi(String date);
+
+  /// No description provided for @loanChart.
+  ///
+  /// In en, this message translates to:
+  /// **'What you still owe'**
+  String get loanChart;
+
+  /// No description provided for @loanChartSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} now, and nothing after {month}'**
+  String loanChartSpoken(String amount, String month);
+
+  /// No description provided for @loanChartNow.
+  ///
+  /// In en, this message translates to:
+  /// **'As now'**
+  String get loanChartNow;
+
+  /// No description provided for @loanChartExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'With extra'**
+  String get loanChartExtra;
+
+  /// No description provided for @loanFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off'**
+  String get loanFinish;
+
+  /// No description provided for @loanFinishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Is {name} paid off?'**
+  String loanFinishTitle(String name);
+
+  /// No description provided for @loanFinishBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It then moves to the end of your loans. Do this once your bank says that nothing is owed.'**
+  String get loanFinishBody;
+
+  /// No description provided for @loanFinishBill.
+  ///
+  /// In en, this message translates to:
+  /// **'The bill {name} is not copied to new months any more.'**
+  String loanFinishBill(String name);
+
+  /// No description provided for @loanFinishGo.
+  ///
+  /// In en, this message translates to:
+  /// **'It is paid off'**
+  String get loanFinishGo;
+
+  /// No description provided for @loanFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is paid off'**
+  String loanFinished(String name);
+
+  /// No description provided for @loanReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid off yet'**
+  String get loanReopen;
+
+  /// No description provided for @loanNothingLeftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If your bank says the same, mark this loan as paid off.'**
+  String get loanNothingLeftBody;
+
+  /// No description provided for @loanRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove loan'**
+  String get loanRemove;
+
+  /// No description provided for @loanRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed. Its bill and expenses stay.'**
+  String loanRemoved(String name);
+
+  /// No description provided for @loanBillEndTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End the bill with the loan?'**
+  String get loanBillEndTitle;
+
+  /// No description provided for @loanBillEndNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The bill {name} has no last payment yet. By this count it is in {month}.'**
+  String loanBillEndNone(String name, String month);
+
+  /// No description provided for @loanBillEndOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The last payment of the bill {name} is set to {now}. By this count it is in {month}.'**
+  String loanBillEndOther(String name, String now, String month);
+
+  /// No description provided for @loanBillEndGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Set to {month}'**
+  String loanBillEndGo(String month);
+
+  /// No description provided for @loanBillEndSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Last payment set to {month}'**
+  String loanBillEndSet(String month);
+
+  /// No description provided for @loanNoBillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No bill pays this loan'**
+  String get loanNoBillTitle;
+
+  /// No description provided for @loanNoBillBody.
+  ///
+  /// In en, this message translates to:
+  /// **'So your EMIs do not lower it here. Only extra payments and corrections do.'**
+  String get loanNoBillBody;
+
+  /// No description provided for @loanChooseBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a bill'**
+  String get loanChooseBill;
+
+  /// No description provided for @loanWhatIf.
+  ///
+  /// In en, this message translates to:
+  /// **'What if I pay extra?'**
+  String get loanWhatIf;
+
+  /// No description provided for @loanOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once, now'**
+  String get loanOnce;
+
+  /// No description provided for @loanMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get loanMonthly;
+
+  /// No description provided for @loanExtraAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra amount'**
+  String get loanExtraAmount;
+
+  /// No description provided for @loanSooner.
+  ///
+  /// In en, this message translates to:
+  /// **'Same EMI'**
+  String get loanSooner;
+
+  /// No description provided for @loanSmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Same end'**
+  String get loanSmaller;
+
+  /// No description provided for @loanSavedMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Ends 1 month earlier} other{Ends {count} months earlier}}, about {month}'**
+  String loanSavedMonths(int count, String month);
+
+  /// No description provided for @loanSavedNoMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Still ends about {month}'**
+  String loanSavedNoMonths(String month);
+
+  /// No description provided for @loanSavedInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'About {amount} less interest'**
+  String loanSavedInterest(String amount);
+
+  /// No description provided for @loanSavedNoInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'No less interest'**
+  String get loanSavedNoInterest;
+
+  /// No description provided for @loanSmallerEmi.
+  ///
+  /// In en, this message translates to:
+  /// **'The EMI goes down to about {amount}'**
+  String loanSmallerEmi(String amount);
+
+  /// No description provided for @loanSmallerEmis.
+  ///
+  /// In en, this message translates to:
+  /// **'The EMI goes down a little each month, first to about {amount}'**
+  String loanSmallerEmis(String amount);
+
+  /// No description provided for @loanAllPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'That pays off the whole loan'**
+  String get loanAllPaid;
+
+  /// No description provided for @loanWhatIfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only to try out. Nothing is saved.'**
+  String get loanWhatIfHint;
+
+  /// No description provided for @loanWhatIfBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your bank first: some charge a fee, and some choose for you whether the EMI or the end stays the same.'**
+  String get loanWhatIfBank;
+
+  /// No description provided for @loanExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid extra'**
+  String get loanExtra;
+
+  /// No description provided for @loanExtraBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is saved once, as an expense in the category Loans, and lowers what you owe.'**
+  String get loanExtraBody;
+
+  /// No description provided for @loanExtraSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra payment saved'**
+  String get loanExtraSaved;
+
+  /// No description provided for @loanOwedAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed after this: about {amount}'**
+  String loanOwedAfter(String amount);
+
+  /// No description provided for @loanExtraMore.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than the {amount} still owed by this count.'**
+  String loanExtraMore(String amount);
+
+  /// No description provided for @loanCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct the balance'**
+  String get loanCorrect;
+
+  /// No description provided for @loanCorrectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take it from a statement or the app of your bank.'**
+  String get loanCorrectBody;
+
+  /// No description provided for @loanCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance corrected'**
+  String get loanCorrected;
+
+  /// No description provided for @loanBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed'**
+  String get loanBalance;
+
+  /// No description provided for @loanAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed on'**
+  String get loanAsOf;
+
+  /// No description provided for @loanAsOfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With every EMI up to this day already paid.'**
+  String get loanAsOfHint;
+
+  /// No description provided for @loanAsOfOld.
+  ///
+  /// In en, this message translates to:
+  /// **'With every EMI up to this day already paid. Later ones count when their bills in Spendlight are ticked as paid.'**
+  String get loanAsOfOld;
+
+  /// No description provided for @loanRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest rate a year'**
+  String get loanRate;
+
+  /// No description provided for @loanRateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0 for a no-cost EMI'**
+  String get loanRateHint;
+
+  /// No description provided for @loanRateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a rate, for example {example}'**
+  String loanRateInvalid(String example);
+
+  /// No description provided for @loanRateChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Has your bank changed the rate? Then enter what is owed now as well, so that the months before keep the old rate.'**
+  String get loanRateChanged;
+
+  /// No description provided for @loanOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'First borrowed'**
+  String get loanOriginal;
+
+  /// No description provided for @loanOriginalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not needed'**
+  String get loanOriginalHint;
+
+  /// No description provided for @loanBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill for the EMI'**
+  String get loanBill;
+
+  /// No description provided for @loanBillNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new bill'**
+  String get loanBillNew;
+
+  /// No description provided for @loanBillNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No bill'**
+  String get loanBillNone;
+
+  /// No description provided for @loanBillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick it as paid each month, and the loan goes down by itself.'**
+  String get loanBillHint;
+
+  /// No description provided for @loanBillLater.
+  ///
+  /// In en, this message translates to:
+  /// **'To make a new bill for it, set up {month} first.'**
+  String loanBillLater(String month);
+
+  /// No description provided for @loanBillTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill already pays another loan. Choose another one.'**
+  String get loanBillTaken;
+
+  /// No description provided for @loanDueDay.
+  ///
+  /// In en, this message translates to:
+  /// **'EMI day of the month'**
+  String get loanDueDay;
+
+  /// No description provided for @loanEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'{emis}, until about {month}. About {amount} of interest.'**
+  String loanEffect(String emis, String month, String amount);
+
+  /// No description provided for @loanPaidSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid since {date}'**
+  String loanPaidSince(String date);
+
+  /// No description provided for @loanStepEmi.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}: {amount} off the loan, {interest} interest'**
+  String loanStepEmi(String date, String amount, String interest);
+
+  /// No description provided for @loanStepGrew.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}: less than the {interest} of interest'**
+  String loanStepGrew(String date, String interest);
+
+  /// No description provided for @loanStepExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}: all of it off the loan'**
+  String loanStepExtra(String date);
+
+  /// No description provided for @loanOfBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Pays {name}'**
+  String loanOfBill(String name);
+
+  /// No description provided for @loanForBill.
+  ///
+  /// In en, this message translates to:
+  /// **'See when this loan ends'**
+  String get loanForBill;
+
   /// No description provided for @noLastPayment.
   ///
   /// In en, this message translates to:

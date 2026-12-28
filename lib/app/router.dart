@@ -21,6 +21,9 @@ import '../features/files/import_screen.dart';
 import '../features/files/restore_screen.dart';
 import '../features/insights/category_month_sheet.dart';
 import '../features/insights/insights_screen.dart';
+import '../features/loans/extra_sheet.dart';
+import '../features/loans/loan_screen.dart';
+import '../features/loans/loan_sheet.dart';
 import '../features/lock/confirm_screen.dart';
 import '../features/lock/lock_settings_screen.dart';
 import '../features/month/balance_sheet.dart';
@@ -171,6 +174,21 @@ GoRouter createRouter() => GoRouter(
           BillSheet(isForLater: state.uri.queryParameters.containsKey('later')),
     ),
     _sheet('/bills/item/:id', (state) => BillSheet(itemId: state.id)),
+    _sheet(
+      '/loans/new',
+      // With `?bill` for a bill that is there. Only its ID, as for a goal.
+      (state) => LoanSheet(billId: state.uri.queryParameters['bill']),
+    ),
+    _page('/loans/item/:id', (state) => LoanScreen(loanId: state.id!)),
+    // With `?balance` only to take over the balance of the bank.
+    _sheet(
+      '/loans/item/:id/edit',
+      (state) => LoanSheet(
+        loanId: state.id,
+        isOnlyBalance: state.uri.queryParameters.containsKey('balance'),
+      ),
+    ),
+    _sheet('/loans/item/:id/extra', (state) => ExtraSheet(loanId: state.id!)),
     // Adding and changing an expense takes the whole screen.
     _sheet(
       '/entry/new',

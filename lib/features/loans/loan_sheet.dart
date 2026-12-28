@@ -1,0 +1,439 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/stores/loan_store.dart';
+import '../../domain/calendar.dart';
+import '../../domain/loan_plan.dart';
+import '../../l10n/app_localizations.dart';
+import '../../state/goals.dart';
+import '../../state/loans.dart';
+import '../../state/providers.dart';
+import '../../ui/amount_field.dart';
+import '../../ui/balanced_text.dart';
+import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
+import '../../ui/choice_field.dart';
+import '../../ui/dates.dart';
+import '../../ui/day_field.dart';
+import '../../ui/fact_row.dart';
+import '../../ui/icons.dart';
+import '../../ui/money_format.dart';
+import '../../ui/money_text.dart';
+import '../../ui/sheet.dart';
+import '../../ui/text_styles.dart';
+import 'rate_field.dart';
+
+/// Which bill pays the loan.
+sealed class _BillChoice {
+  const _BillChoice();
+}
+
+final class _NoBill extends _BillChoice {
+  const _NoBill();
+}
+
+final class _NewBill extends _BillChoice {
+  const _NewBill();
+}
+
+final class _ThisBill extends _BillChoice {
+  const _ThisBill(this.seriesId);
+
+  final String seriesId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _ThisBill && other.seriesId == seriesId;
+
+  @override
+  int get hashCode => seriesId.hashCode;
+}
+
+/// Adds a loan, changes one, or only takes over the balance of the bank.
+class LoanSheet extends ConsumerStatefulWidget {
+  const LoanSheet({
+    this.loanId,
+    this.billId,
+    this.isOnlyBalance = false,
+    super.key,
+  });
+
+  final String? loanId;
+
+  /// The bill, by its series, that a new loan is added for.
+  final String? billId;
+  final bool isOnlyBalance;
+
+  @override
+  ConsumerState<LoanSheet> createState() => _LoanSheetState();
+}
+
+class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _balance = TextEditingController();
+  final _rate = TextEditingController();
+  final _payment = TextEditingController();
+  final _original = TextEditingController();
+  late final Day _today = ref.read(todayProvider);
+  late final Period _period = ref.read(currentPeriodProvider);
+  late Day _asOf = _today;
+  late int _dueDay = _today.day;
+  LoanView? _view;
+  var _bills = const <LoanBill>[];
+  _BillChoice _bill = const _NewBill();
+
+  /// A bill that is added to a month before it is set up would stop the app from
+  /// asking for all the others.
+  var _canMakeBill = true;
+  var _isReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final id = widget.loanId;
+    final store = ref.read(loanStoreProvider);
+    final calendar = await ref.read(settingsStoreProvider).calendar();
+    final view = id == null ? null : await store.one(id);
+    final month = await ref.read(ledgerStoreProvider).month(_period, calendar);
+    final bills = await store.freeBills(
+      since: calendar.step(_period, -2),
+      today: _today,
+      loanId: id,
+    );
+    if (!mounted) return;
+    if (id != null && view == null) return closeSheet(context);
+    final format = ref.read(moneyFormatProvider);
+    _bills = bills;
+    _canMakeBill = !month.needsSetup;
+    if (view != null) {
+      final loan = view.loan;
+      _view = view;
+      _name.text = loan.name;
+      _rate.text = rateText(loan.rate, format);
+      _payment.text = format.plain(loan.payment);
+      _original.text = switch (loan.original) {
+        final original? => format.plain(original),
+        null => '',
+      };
+      if (!widget.isOnlyBalance) {
+        _balance.text = format.plain(view.figure < 0 ? 0 : view.figure);
+        _asOf = loan.asOf;
+      }
+      _dueDay = view.dueDay;
+      final series = loan.seriesId;
+      _bill = bills.any((bill) => bill.seriesId == series)
+          ? _ThisBill(series!)
+          : const _NoBill();
+    } else {
+      // Which one it is can only be known when there is just one.
+      final loans = [
+        for (final bill in bills)
+          if (bill.categoryId == LoanStore.loanCategory) bill,
+      ];
+      final asked = bills.where((bill) => bill.seriesId == widget.billId);
+      final chosen = asked.firstOrNull ?? loans.singleOrNull;
+      _bill = _canMakeBill ? const _NewBill() : const _NoBill();
+      if (chosen != null) _choose(_ThisBill(chosen.seriesId));
+    }
+    setState(() => _isReady = true);
+  }
+
+  @override
+  void dispose() {
+    for (final field in [_name, _balance, _rate, _payment, _original]) {
+      field.dispose();
+    }
+    super.dispose();
+  }
+
+  LoanBill? get _chosenBill => switch (_bill) {
+    _ThisBill(:final seriesId) =>
+      _bills.where((bill) => bill.seriesId == seriesId).firstOrNull,
+    _ => null,
+  };
+
+  /// What the bill already tells need not be typed again.
+  void _choose(_BillChoice choice) {
+    final before = _chosenBill;
+    _bill = choice;
+    final bill = _chosenBill;
+    if (bill == null) return;
+    final format = ref.read(moneyFormatProvider);
+    bool isUntouched(TextEditingController field, String? filled) =>
+        field.text.trim().isEmpty || field.text == filled;
+    if (isUntouched(_name, before?.name)) _name.text = bill.name;
+    if (bill.planned > 0 &&
+        // Nobody typed it here, so it stays as hidden as on the page behind.
+        !format.isHidden &&
+        isUntouched(
+          _payment,
+          before == null ? null : format.plain(before.planned),
+        )) {
+      _payment.text = format.plain(bill.planned);
+    }
+  }
+
+  bool get _isRateChanged => switch (_view) {
+    final view? =>
+      parseRate(_rate.text, ref.read(moneyFormatProvider)) != view.loan.rate,
+    null => false,
+  };
+
+  @override
+  String? describeError(Object error) =>
+      error is BillNotFreeException ? Texts.of(context).loanBillTaken : null;
+
+  Future<void> _correct() async {
+    final texts = Texts.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final store = ref.read(loanStoreProvider);
+    final before = await store.correct(
+      widget.loanId!,
+      figure: ref.read(moneyFormatProvider).parse(_balance.text)!,
+      asOf: _asOf,
+    );
+    showUndo(
+      messenger,
+      texts,
+      texts.loanCorrected,
+      () => store.undoCorrect(before),
+    );
+  }
+
+  Future<void> _save() async {
+    if (widget.isOnlyBalance) return _correct();
+    final format = ref.read(moneyFormatProvider);
+    final store = ref.read(loanStoreProvider);
+    final settings = ref.read(settingsStoreProvider);
+    final name = _name.text.trim();
+    final figure = format.parse(_balance.text)!;
+    final rate = parseRate(_rate.text, format)!;
+    final payment = format.parse(_payment.text)!;
+    final original = _original.text.trim().isEmpty
+        ? null
+        : format.parse(_original.text);
+    final seriesId = _chosenBill?.seriesId;
+    final newBill = _bill is _NewBill
+        ? (
+            period: _period,
+            calendar: await settings.calendar(),
+            dueDay: _dueDay,
+          )
+        : null;
+    await settings.setCurrency(format.currency);
+    if (_view case final view?) {
+      await store.update(
+        view.loan.id,
+        name: name,
+        figure: figure,
+        asOf: _asOf,
+        rate: rate,
+        payment: payment,
+        original: original,
+        seriesId: seriesId,
+        newBill: newBill,
+      );
+    } else {
+      await store.add(
+        name: name,
+        figure: figure,
+        asOf: _asOf,
+        rate: rate,
+        payment: payment,
+        original: original,
+        seriesId: seriesId,
+        newBill: newBill,
+      );
+    }
+  }
+
+  /// Where the numbers lead, before anything is saved. Not while changing a
+  /// loan, whose payments since then only its page knows.
+  LoanSchedule? _plan(MoneyFormat format) {
+    if (_view != null) return null;
+    final balance = format.parse(_balance.text) ?? 0;
+    final payment = format.parse(_payment.text) ?? 0;
+    final rate = parseRate(_rate.text, format);
+    if (balance <= 0 || payment <= 0 || rate == null) return null;
+    final dueDay = switch (_bill) {
+      _NewBill() => _dueDay,
+      _ => _chosenBill?.dueDay ?? _asOf.day,
+    };
+    return LoanSchedule.of(
+      balance: balance,
+      rate: rate,
+      payment: payment,
+      first: nextLoanPayment(asOf: _asOf, today: _today, dueDay: dueDay),
+      dueDay: dueDay,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_isReady) return const SizedBox(height: 200);
+    final texts = Texts.of(context);
+    final styles = TextStyles.of(context);
+    final format = ref.watch(moneyFormatProvider);
+    final plan = _plan(format);
+    final balance = [
+      AmountField(
+        controller: _balance,
+        format: format,
+        label: texts.loanBalance,
+        isMain: widget.isOnlyBalance,
+        autofocus: widget.isOnlyBalance,
+        // A new loan with nothing owed would be over before it began.
+        allowZero: _view != null,
+        onChanged: (_) => setState(() {}),
+      ),
+      DayField(
+        label: texts.loanAsOf,
+        day: _asOf,
+        first: Day(_today.year - 40, 1, 1),
+        last: _today,
+        helper: _asOf < _today ? texts.loanAsOfOld : texts.loanAsOfHint,
+        onChanged: (day) => setState(() => _asOf = day),
+      ),
+    ];
+
+    return Form(
+      key: _form,
+      child: SheetBody(
+        title: widget.isOnlyBalance
+            ? texts.loanCorrect
+            : _view == null
+            ? texts.loanAdd
+            : texts.loanEdit,
+        problem: saveError,
+        button: MainButton(
+          texts.save,
+          onPressed: isSaving
+              ? null
+              : () {
+                  if (isComplete(_form)) saveOnce(_save);
+                },
+        ),
+        children: widget.isOnlyBalance
+            ? [
+                Text(_view!.loan.name, style: styles.rowTitle),
+                ...balance,
+                Balanced(
+                  child: Text(texts.loanCorrectBody, style: styles.rowDetail),
+                ),
+              ]
+            : [
+                ..._billFields(context, format),
+                TextFormField(
+                  controller: _name,
+                  // Keyboards learn from what is typed.
+                  enableIMEPersonalizedLearning: false,
+                  textCapitalization: TextCapitalization.sentences,
+                  maxLength: 40,
+                  decoration: InputDecoration(
+                    labelText: texts.name,
+                    counterText: '',
+                  ),
+                  validator: (text) =>
+                      (text ?? '').trim().isEmpty ? texts.nameMissing : null,
+                ),
+                AmountField(
+                  controller: _payment,
+                  format: format,
+                  label: texts.loanEmi,
+                  allowZero: false,
+                  onChanged: (_) => setState(() {}),
+                ),
+                RateField(
+                  controller: _rate,
+                  format: format,
+                  onChanged: (_) => setState(() {}),
+                ),
+                if (_isRateChanged)
+                  GroupedList(
+                    margin: EdgeInsets.zero,
+                    children: [FactRow(AppIcon.info, texts.loanRateChanged)],
+                  ),
+                ...balance,
+                AmountField(
+                  controller: _original,
+                  format: format,
+                  label: texts.loanOriginal,
+                  helper: texts.loanOriginalHint,
+                  isOptional: true,
+                  allowZero: false,
+                ),
+                if (plan != null)
+                  Semantics(
+                    liveRegion: true,
+                    child: MoneyText(
+                      _effect(context, plan, format),
+                      style: styles.body,
+                    ),
+                  ),
+                Balanced(
+                  child: Text(texts.loanBankCounts, style: styles.rowDetail),
+                ),
+              ],
+      ),
+    );
+  }
+
+  List<Widget> _billFields(BuildContext context, MoneyFormat format) {
+    final texts = Texts.of(context);
+    return [
+      ChoiceField<_BillChoice>(
+        label: texts.loanBill,
+        helper: !_canMakeBill && _bill is _NoBill
+            ? texts.loanBillLater(shortMonthName(context, _period))
+            : _bill is _NoBill
+            ? texts.loanNoBillBody
+            : texts.loanBillHint,
+        chosen: _bill,
+        choices: [
+          for (final bill in _bills)
+            (
+              _ThisBill(bill.seriesId),
+              Text(
+                texts.goalWithAmount(bill.name, format(bill.planned)),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          if (_canMakeBill) (const _NewBill(), Text(texts.loanBillNew)),
+          (const _NoBill(), Text(texts.loanBillNone)),
+        ],
+        onChanged: (choice) => setState(() => _choose(choice)),
+      ),
+      if (_bill is _NewBill)
+        ChoiceField<int>(
+          label: texts.loanDueDay,
+          chosen: _dueDay,
+          choices: [for (var day = 1; day <= 31; day++) (day, Text('$day'))],
+          onChanged: (day) => setState(() => _dueDay = day),
+        ),
+    ];
+  }
+
+  String _effect(BuildContext context, LoanSchedule plan, MoneyFormat format) {
+    final texts = Texts.of(context);
+    final last = plan.last;
+    if (last == null) {
+      return plan.end == LoanEnd.never
+          ? texts.loanNeverEndsBody(
+              format(
+                loanInterest(plan.balance, parseRate(_rate.text, format)!),
+              ),
+            )
+          : texts.loanTooFarBody;
+    }
+    return texts.loanEffect(
+      texts.loanEmisLeft(plan.months.length),
+      monthOfYear(context, last.year, last.month),
+      format.roughly(plan.interest!),
+    );
+  }
+}

@@ -15,10 +15,12 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show TextFormField;
 import 'package:spendlight/data/backup/cloud/cloud_backup.dart';
 import 'package:spendlight/data/backup/cloud/cloud_config.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/app_lock.dart';
+import 'package:spendlight/data/stores/loan_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/layout_prefs.dart';
@@ -589,6 +591,85 @@ void main() {
     await stage.rest();
     await stage.shoot('all-paid');
   });
+
+  scene('loans', (stage) async {
+    final home = Household();
+    await home.liveBefore();
+    await home.live();
+    await stage.open(home.db);
+    await stage.go('/bills');
+    await stage.shootEnd('bills-offer');
+    final car = (await home.ledger.month(
+      home.april,
+      home.calendar,
+    )).fixed.firstWhere((bill) => bill.name == 'Car loan');
+    await stage.go('/loans/new?bill=${car.seriesId}');
+    for (final (label, text) in [
+      ('Interest rate a year', '9.25'),
+      ('Still owed', '3,25,000'),
+    ]) {
+      final field = find.widgetWithText(TextFormField, label);
+      await stage.tester.ensureVisible(field);
+      await stage.tester.enterText(field, text);
+      await stage.rest();
+    }
+    await stage.shoot('new');
+    await stage.closeKeyboard();
+    await stage.shoot('new-whole');
+    await stage.shootEnd('new-end');
+    await stage.back();
+
+    final id = await home.addLoans();
+    await stage.rest();
+    await stage.shootEnd('bills');
+    await stage.go('/bills/item/${car.id}');
+    await stage.shootEnd('bill');
+    await stage.back();
+    await stage.go('/loans/item/$id');
+    await stage.shoot('loan');
+    await stage.scroll(430);
+    await stage.shoot('loan-scrolled');
+    await stage.scroll(430);
+    await stage.shoot('loan-tried');
+    await stage.shootEnd('loan-end');
+    await stage.go('/loans/item/$id/extra');
+    await stage.write('20,000');
+    await stage.closeKeyboard();
+    await stage.shoot('extra');
+    await stage.back();
+    await stage.go('/loans/item/$id/edit?balance');
+    await stage.closeKeyboard();
+    await stage.shoot('correct');
+    await stage.back();
+    await SettingsStore(home.db).setHideAmounts(true);
+    await stage.scroll(-9000);
+    await stage.rest();
+    await stage.shoot('hidden');
+    await SettingsStore(home.db).setHideAmounts(false);
+    await stage.back();
+
+    final loans = LoanStore(home.db);
+    for (final (name, figure, emi) in [
+      ('never', 32500000, 200000),
+      ('nothing-left', 0, 700000),
+    ]) {
+      final other = await loans.add(
+        name: 'Home loan',
+        figure: figure,
+        asOf: testToday,
+        rate: 925,
+        payment: emi,
+      );
+      await stage.go('/loans/item/$other');
+      await stage.shoot(name);
+      if (figure == 0) {
+        await loans.close(other, period: home.april);
+        await stage.rest();
+        await stage.shoot('paid-off');
+      }
+      await stage.back();
+    }
+  }, looks: Look.all);
 
   scene('new-month', (stage) async {
     final home = Household();
