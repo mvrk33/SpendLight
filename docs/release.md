@@ -70,7 +70,7 @@ expect is a contract with every version that is out there, so never change it:
 | `app-armeabi-v7a-release.apk` | uploaded as `spendlight-1.2.0-older-phones.apk` |
 | `app-x86_64-release.apk` | uploaded as `spendlight-1.2.0-emulator.apk` |
 | Size and digest | GitHub adds both to each file. Without them the app offers nothing |
-| Notes | What is new stands under the heading `## New`. The app shows only that part, as plain words |
+| Notes | What is new stands under the heading `## New`. The app shows only that part, as plain words. Write each point as `- **Lead.** rest`, with the full stop inside, to have the lead in bold |
 
 Always upload all three files, and always build with `--split-per-abi`. It gives
 each kind of phone its own range of version numbers, and a file from another

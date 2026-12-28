@@ -88,7 +88,7 @@ Spendlight asks once whether it may look for updates. Until you say Yes, or tap
 - **Looking:** about once a day, while the app is open, it asks GitHub for the
   list of versions. The app does not send which version or phone you have, who
   you are, or anything you entered.
-- **Downloading:** only when you tap *Download and install*. The file comes from
+- **Downloading:** only when you tap *Update now*. The file comes from
   GitHub too, so GitHub can see which one your phone fetched.
 
 As with any visit, GitHub sees the internet address of your phone, and that it is

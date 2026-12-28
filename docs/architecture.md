@@ -165,11 +165,16 @@
   after a redirect. `UpdatesNotifier` outlives a lock, so it holds only what
   everybody can read at GitHub. A file is offered to Android only when its size
   and checksum are right, and Android's side checks its key and hash once more.
-  Android's question comes up only over the page about updates, because a yes ends
-  the app with whatever is being typed elsewhere.
+  A yes to Android's question ends the app with whatever is being typed elsewhere.
 - Restoring a backup never replaces an answer about updates that was given on this
   phone. See `BackupStore`.
-- The card about updates stands where decisions about money do, and only while
+- Android's question before an update comes up only over the large card about it or
+  the page about updates. The large card comes by itself once for each version,
+  right after the app was opened on the Month page and before anything was touched
+  (`UpdateMoment`, `updateGreetingProvider`). A question about money holds it back,
+  a suggestion does not. After an update it tells once what is new, from the notes
+  that were remembered, without a connection.
+- The small card about updates stands where decisions about money do, and only while
   there are none. `SuggestionPlace` keeps it away from fingers as well.
 - Notes of a release come from outside. `ReleaseNotes` takes only plain words from
   them, and the one link beside them is made by the app.
@@ -188,8 +193,11 @@
 
 ## Adding a language
 
-Add `app_xx.arb`, a line in `dateRegions`, `locales_config.xml` and `Info.plist`,
-and a font if the one of the app has no such letters. In Hindi and most Indian
+Add `app_xx.arb` and run `python tool/list_languages.py`, which tells Android and
+iOS. Its name goes in `languageNames`, its region in `dateRegions` and its script in
+`lib/ui/scripts.dart`. Fonts are cut with `tool/cut_indian.py`, which also compares
+the texts with the full font (`--compare`). Only the font of the chosen language is
+named in a style, because the text engine reads every font that a style names. In Hindi and most Indian
 languages zero counts like one, so every plural needs its own `=0`. A typed name
 stands after a colon or in quotes, because nouns change before the words that
 follow them. Word lists are written without the dot below and looked up with

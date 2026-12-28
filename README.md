@@ -7,8 +7,9 @@ It starts in rupees and follows where your phone is, and other currencies work
 too. Plan the month from your salary and bills, log what you spend, and
 see what is left.
 
-Version 1.3.0 brings a home screen widget, Hindi, loans, money between friends,
-bills that are not monthly, festivals and weddings, and a whole year on one page.
+Version 1.3.0 brings a home screen widget, nine Indian languages, loans, money
+between friends, bills that are not monthly, festivals and weddings, and a whole
+year on one page.
 Since version 1.2.0 it can update itself: if you say yes, it looks at GitHub once
 a day, shows what is new, and installs it once you agree.
 
@@ -36,8 +37,9 @@ It is new, so keep a backup of anything you cannot lose.
 - Bill reminders that work offline and hide names and amounts by default.
 - Make it your own: colours that always stay readable, which tabs you see, what
   the Month screen shows and how you add expenses.
-- Speaks English, and Hindi if you choose it. The Hindi is new, and no native
-  speaker has checked it yet.
+- Speaks English, and if you choose it Hindi, Marathi, Bengali, Tamil, Telugu,
+  Gujarati, Kannada, Malayalam or Punjabi. These translations are new, and no
+  native speaker has checked them yet.
 - Works offline, with no account.
 - Updates from GitHub, only if you want them.
 - Optional Google backup, encrypted on the phone with a password only you know.
