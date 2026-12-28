@@ -16,6 +16,7 @@ import '../ui/palette_for.dart';
 import '../ui/scripts.dart';
 import '../ui/theme.dart';
 import '../features/erase/erase_screen.dart';
+import '../features/files/cloud_screen.dart';
 import '../features/files/restore_screen.dart';
 import '../features/lock/lock_screen.dart';
 import '../features/setup/setup_screen.dart';
@@ -184,7 +185,12 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
     if (opened.isLoading) return null;
     return switch (opened.value) {
       DatabaseOpened() => switch (needsSetup) {
-        true => _overlay(const SetupScreen(restoreScreen: RestoreScreen())),
+        true => _overlay(
+          const SetupScreen(
+            restoreScreen: RestoreScreen(),
+            cloudScreen: CloudScreen(),
+          ),
+        ),
         false =>
           ref.watch(tabLayoutProvider).isLoading &&
                   !ref.watch(tabLayoutProvider).hasValue

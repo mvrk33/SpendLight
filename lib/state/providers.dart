@@ -303,6 +303,24 @@ class NeedsSetupNotifier extends AsyncNotifier<bool> {
   }
 }
 
+/// Whether somebody asked for a backup at Google during the first questions. The
+/// Month screen opens the page for it, once.
+final backupWishProvider = NotifierProvider<BackupWish, bool>(BackupWish.new);
+
+class BackupWish extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void ask() => state = true;
+
+  /// Whether there was such a wish, which is over then.
+  bool take() {
+    final wish = state;
+    if (wish) state = false;
+    return wish;
+  }
+}
+
 /// True from the end of the first-run questions until the app is started again.
 /// What can wait does not ask anything so soon.
 final isFirstStartProvider = NotifierProvider<FirstStart, bool>(FirstStart.new);

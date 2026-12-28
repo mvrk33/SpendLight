@@ -31,6 +31,7 @@ import '../features/month/breakdown_sheet.dart';
 import '../features/month/carry_sheet.dart';
 import '../features/month/income_sheet.dart';
 import '../features/month/month_screen.dart';
+import '../features/month/months_sheet.dart';
 import '../features/month/range_sheet.dart';
 import '../features/month/salary_sheet.dart';
 import '../features/month/salary_status_sheet.dart';
@@ -236,6 +237,7 @@ GoRouter createRouter() => GoRouter(
       ),
     ),
     _sheet('/people/move/:id', (state) => MoveSheet(moveId: state.id)),
+    _sheet('/months', (_) => const MonthsSheet()),
     _sheet('/budget', (_) => const BudgetSheet()),
     _sheet('/budget/new-category', (_) => const CategoryLimitSheet()),
     _sheet(

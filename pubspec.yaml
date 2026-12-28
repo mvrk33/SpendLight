@@ -79,14 +79,30 @@ flutter:
   generate: true
   assets:
     - assets/licences/
+    # Pictures for categories, goals and the like, see lib/ui/icons.dart.
+    - assets/icons3d/
   fonts:
-    - family: Anek
+    - family: Poppins
       fonts:
-        - asset: assets/fonts/AnekLatin.ttf
-    # Its sister, for Hindi and Marathi.
-    - family: AnekDevanagari
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
+    # The same for Hindi and Marathi.
+    - family: PoppinsDevanagari
       fonts:
-        - asset: assets/fonts/AnekDevanagari.ttf
+        - asset: assets/fonts/PoppinsDevanagari-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PoppinsDevanagari-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PoppinsDevanagari-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PoppinsDevanagari-Bold.ttf
+          weight: 700
     # Those for the other languages. Each is only read when its language is
     # chosen, see lib/ui/scripts.dart.
     - family: AnekBangla

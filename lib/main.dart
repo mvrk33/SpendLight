@@ -22,8 +22,6 @@ void main() {
       (['SQLite3 Multiple Ciphers'], 'sqlite3mc'),
       (
         [
-          'Anek Latin',
-          'Anek Devanagari',
           'Anek Bangla',
           'Anek Gurmukhi',
           'Anek Gujarati',
@@ -35,6 +33,8 @@ void main() {
         'anek',
       ),
       (['Phosphor Icons'], 'phosphor'),
+      (['Poppins'], 'poppins'),
+      (['Fluent Emoji'], 'fluent_emoji'),
     ]) {
       yield LicenseEntryWithLineBreaks(
         names,

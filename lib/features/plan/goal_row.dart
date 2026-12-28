@@ -8,11 +8,12 @@ import '../../ui/dates.dart';
 import '../../ui/balanced_text.dart';
 import '../../ui/goal_art.dart';
 import '../../ui/goal_picture.dart';
+import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
+import '../../ui/money_card.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
 import '../../ui/palette.dart';
-import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 
 /// What the plan means for a goal, in one sentence. The list has only room for a
@@ -45,18 +46,16 @@ String goalSentence(
       : texts.goalTooLate(month, fullDate(context, date));
 }
 
-/// A goal in the list: its picture joined to those before and after it, how far
-/// it is, and what it gets this month.
+/// A goal as a card of its own: what it is, how far it is, and what it gets this
+/// month.
 class GoalRow extends StatelessWidget {
   const GoalRow({
     required this.view,
     required this.share,
     required this.format,
     required this.onTap,
+    required this.colour,
     this.hasAmount = true,
-    this.above = GoalLink.none,
-    this.below = GoalLink.none,
-    this.place = 0,
     this.handle,
     super.key,
   });
@@ -65,110 +64,146 @@ class GoalRow extends StatelessWidget {
   final GoalShare? share;
 
   /// Whether a monthly amount was chosen. Otherwise the page asks for it, and the
-  /// row only says what the goal needs.
+  /// card only says what the goal needs.
   final bool hasAmount;
   final MoneyFormat format;
   final VoidCallback onTap;
-  final GoalLink above;
-  final GoalLink below;
-  final int place;
+  final Color colour;
 
   /// Moves it to another place.
   final Widget? handle;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => MoneyCard(
+    colour: colour,
+    padding: EdgeInsets.zero,
+    child: Builder(builder: _content),
+  );
+
+  Widget _content(BuildContext context) {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
     final goal = view.goal;
-    // Then what it gets this month goes below the rest.
+    final part = goalPart(view.saved, goal.target, format);
     final isLarge = hasLargeText(context);
-    final isStacked = isLarge || MediaQuery.widthOf(context) < 350;
     final month = switch (share) {
       final share? when share.share > 0 => _ThisMonth(
         share: share,
         done: view.setAsideNow,
         format: format,
-        isStacked: isStacked,
+        isStacked: true,
       ),
       _ => null,
     };
-    final words = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          goal.name,
-          style: styles.rowTitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        Balanced(
-          child: MoneyText(
-            texts.ofAmount(format(view.saved), format(goal.target)),
-            style: styles.rowDetail,
-          ),
-        ),
-        Balanced(
-          child: MoneyText(switch (share) {
-            GoalShare(reachedIn: null, needed: > 0 && final needed)
-                when !hasAmount =>
-              texts.goalNeedsMonthly(format(needed)),
-            _ => goalSentence(context, view, share, format, isShort: true),
-          }, style: styles.rowDetail),
-        ),
-        if (isStacked) ?month,
-      ],
-    );
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        // The words say it, so that the handle beside them stays apart.
-        excludeFromSemantics: true,
-        borderRadius: BorderRadius.circular(Radii.tile),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(start: 13),
-          child: GoalStop(
-            art: goalArt(goal.type, goal.name),
-            saved: view.saved,
-            target: goal.target,
-            format: format,
-            above: above,
-            below: below,
-            place: place,
-            child: Row(
-              children: [
-                Expanded(
-                  child: MergeSemantics(
-                    child: Semantics(
-                      button: true,
-                      onTap: onTap,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: isLarge ? 10 : 6,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(child: words),
-                            if (!isStacked && month != null) ...[
-                              const SizedBox(width: 8),
-                              month,
-                            ],
-                          ],
-                        ),
+    final sentence = switch (share) {
+      GoalShare(reachedIn: null, needed: > 0 && final needed) when !hasAmount =>
+        texts.goalNeedsMonthly(format(needed)),
+      _ => goalSentence(context, view, share, format, isShort: true),
+    };
+    return InkWell(
+      onTap: onTap,
+      // The words say it, so that the handle beside them stays apart.
+      excludeFromSemantics: true,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 8, 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: MergeSemantics(
+                child: Semantics(
+                  button: true,
+                  onTap: onTap,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        spacing: 10,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  goal.name,
+                                  style: styles.section,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                if (sentence.isNotEmpty)
+                                  Balanced(
+                                    child: MoneyText(
+                                      sentence,
+                                      style: styles.rowDetail,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          IconPicture(
+                            goalArt(goal.type, goal.name).icon,
+                            size: isLarge ? 40 : 52,
+                          ),
+                        ],
                       ),
-                    ),
+                      const SizedBox(height: 10),
+                      _GoalBar(part: part),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 12,
+                        runSpacing: 2,
+                        children: [
+                          MoneyText(
+                            texts.ofAmount(
+                              format(view.saved),
+                              format(goal.target),
+                            ),
+                            style: styles.rowDetail.copyWith(
+                              color: styles.ink,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          ?month,
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                handle ?? const SizedBox(width: 17),
-              ],
+              ),
             ),
-          ),
+            handle ?? const SizedBox(width: 10),
+          ],
         ),
       ),
     );
   }
+}
+
+/// How far a goal is. The amounts below it say the same.
+class _GoalBar extends StatelessWidget {
+  const _GoalBar({required this.part});
+
+  final double part;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: TweenAnimationBuilder(
+      tween: Tween<double>(end: part),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 500),
+      curve: Curves.easeOutCubic,
+      builder: (context, part, _) => ClipRRect(
+        borderRadius: BorderRadius.circular(5),
+        child: LinearProgressIndicator(
+          value: part,
+          minHeight: 9,
+          color: Palette.of(context).ink,
+          backgroundColor: Palette.of(context).track,
+        ),
+      ),
+    ),
+  );
 }
 
 /// What the goal gets, and below it whether that is enough or done already.

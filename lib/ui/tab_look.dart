@@ -12,7 +12,7 @@ String tabName(Texts texts, AppTab tab) => switch (tab) {
 AppIcon tabIcon(AppTab tab) => switch (tab) {
   AppTab.plan => AppIcon.flag,
   AppTab.insights => AppIcon.bars,
-  AppTab.bills => AppIcon.receipt,
+  AppTab.bills => AppIcon.calendar,
   AppTab.activity => AppIcon.history,
 };
 

@@ -395,36 +395,16 @@ const _sidePadding = 8.5;
 TextStyle _nameStyle(TextStyles styles) =>
     styles.rowDetail.copyWith(color: styles.ink);
 
-final _firstMoney = anek(
-  25,
-  line: 28,
-  weight: 600,
-  stretch: 110,
-  isNumber: true,
-);
+final _firstMoney = textIn(25, line: 28, weight: 600, isNumber: true);
 
 TextStyle _moneyStyle(
   TextStyles styles, {
   required bool isSecond,
   required bool isAlone,
 }) => isSecond
-    ? anek(
-        19,
-        line: 21,
-        weight: 600,
-        stretch: 104,
-        color: styles.ink,
-        isNumber: true,
-      )
+    ? textIn(19, line: 21, weight: 600, color: styles.ink, isNumber: true)
     : isAlone
-    ? anek(
-        16,
-        line: 19,
-        weight: 600,
-        stretch: 104,
-        color: styles.ink,
-        isNumber: true,
-      )
+    ? textIn(16, line: 19, weight: 600, color: styles.ink, isNumber: true)
     : styles.rowMoneySmall;
 
 class _BlockMap extends StatelessWidget {

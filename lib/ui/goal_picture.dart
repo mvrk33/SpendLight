@@ -70,11 +70,7 @@ class _Ring extends StatelessWidget {
     ),
     child: SizedBox.square(
       dimension: GoalRing.size,
-      child: LineIcon(
-        art.icon,
-        size: 26,
-        color: iconInk(art.icon, MoneyTint.need, Palette.of(context)),
-      ),
+      child: Center(child: IconPicture(art.icon, size: 32)),
     ),
   );
 }

@@ -15,6 +15,7 @@ class GoogleButton extends StatelessWidget {
     return OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
+        minimumSize: const Size(64, 54),
         backgroundColor: isDark ? const Color(0xFF131314) : Colors.white,
         foregroundColor: ink,
         disabledForegroundColor: ink.withValues(alpha: 0.4),

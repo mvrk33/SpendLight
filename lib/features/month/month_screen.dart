@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/ledger_store.dart';
 import '../../domain/layout_prefs.dart';
-import '../../domain/month_range.dart';
+import '../../domain/calendar.dart';
 import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/cloud.dart';
@@ -14,14 +14,17 @@ import '../../state/month_hints.dart';
 import '../../state/providers.dart';
 import '../../state/suggestion_texts.dart';
 import '../../ui/buttons.dart';
+import '../../ui/card_stack.dart';
+import '../../ui/cards.dart';
 import '../../ui/dates.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
 import '../../ui/lamp.dart';
-import '../../ui/ledger.dart';
-import '../../ui/money_format.dart';
+import '../../ui/list_row.dart';
+import '../../ui/money_card.dart';
 import '../../ui/sheet.dart';
+import '../../ui/theme.dart';
 import 'bills_section.dart';
 import 'debts_row.dart';
 import 'decisions.dart';
@@ -42,6 +45,16 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
   /// Stays on the page while another month is read, or everything would vanish
   /// for a moment.
   MonthData? _last;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(backupWishProvider.notifier).take()) {
+        context.push('/files/cloud');
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,25 +88,25 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
 
     return SuggestionPlace(
       builder: (context, suggestion, update) => HeroPage(
-        title: monthName(context, period),
+        title: _titleOf(context, period, today),
         shortTitle: monthNameInShort(context, period),
         note: dates,
         isTitleLive: true,
-        actions: [
-          IconButton(
-            onPressed: () => months.move(-1),
-            icon: const LineIcon(AppIcon.previous),
-            tooltip: texts.previousMonth,
-          ),
-          IconButton(
-            onPressed: offset < MonthOffsetNotifier.furthestAhead
-                ? () => months.move(1)
-                : null,
-            icon: const LineIcon(AppIcon.next),
-            tooltip: texts.nextMonth,
-          ),
-          const SettingsButton(),
-        ],
+        before: IconButton(
+          onPressed: () => months.move(-1),
+          icon: const LineIcon(AppIcon.previous),
+          tooltip: texts.previousMonth,
+        ),
+        after: IconButton(
+          onPressed: offset < MonthOffsetNotifier.furthestAhead
+              ? () => months.move(1)
+              : null,
+          icon: const LineIcon(AppIcon.next),
+          tooltip: texts.nextMonth,
+        ),
+        onTitle: () => context.push('/months'),
+        actions: const [SettingsButton()],
+        hasOwnCard: true,
         folded: hasAmounts
             ? FoldedLamp(summary: summary!, format: format)
             : null,
@@ -101,28 +114,15 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
             ? null
             : data == null
             // As high as usual, so that nothing jumps.
-            ? const SizedBox(height: 150)
+            ? const SizedBox(height: 278)
             : IgnorePointer(
                 ignoring: isOld,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: _hero(data, summary!),
-                ),
-              ),
-        overlapping: !hasAmounts || layout == null
-            ? null
-            : IgnorePointer(
-                ignoring: isOld,
-                child: _MonthLedger(
+                child: _MonthCards(
                   data: data,
                   summary: summary!,
-                  offersGoals: layout.shown.contains(MonthSection.goals),
-                  hasSuggestion: suggestion != null,
+                  offersGoals: layout!.shown.contains(MonthSection.goals),
                 ),
               ),
-        overlap: 34,
-        cardGap: 14,
-        space: 22,
         slivers: [
           if (hasFailed)
             SliverToBoxAdapter(
@@ -145,27 +145,11 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
     );
   }
 
-  Widget _hero(MonthData data, MonthSummary summary) {
-    final today = ref.watch(todayProvider);
-    final format = ref.watch(moneyFormatProvider);
-    // "Left to spend" would look far too good before the bills are known.
-    return data.needsSetup
-        ? Lamp(
-            summary: summary,
-            format: format,
-            period: data.period,
-            today: today,
-            unlit: SetupPrompt(data: data, spent: summary.spent),
-          )
-        : Lamp(
-            summary: summary,
-            format: format,
-            period: data.period,
-            today: today,
-            onTap: () => context.push('/breakdown'),
-            onAddSalary: () => context.push('/salary'),
-          );
-  }
+  /// The year only where it is another one. Months with two names keep both.
+  static String _titleOf(BuildContext context, Period period, Day today) =>
+      period.label.year == today.year && period.secondLabel == null
+      ? shortMonthName(context, period)
+      : monthName(context, period);
 }
 
 /// The one suggestion, which folds away once it is answered.
@@ -191,68 +175,113 @@ class _Unfolding extends StatelessWidget {
   );
 }
 
-/// Fixed, goals and spent, each of which opens its page.
-class _MonthLedger extends ConsumerWidget {
-  const _MonthLedger({
+/// What is left, with the bills and the goals behind it.
+class _MonthCards extends ConsumerWidget {
+  const _MonthCards({
     required this.data,
     required this.summary,
     required this.offersGoals,
-    required this.hasSuggestion,
   });
 
   final MonthData data;
   final MonthSummary summary;
   final bool offersGoals;
-  final bool hasSuggestion;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
     final format = ref.watch(moneyFormatProvider);
-    final offset = ref.watch(monthOffsetProvider);
-    final isNow = data.period.contains(ref.watch(todayProvider));
+    final today = ref.watch(todayProvider);
+    final isNow = data.period.contains(today);
     final suggested = ref.watch(goalPlanProvider(data.period))?.suggested ?? 0;
     // Setting more aside than is left would only make the month go over.
     final canSetAside =
         offersGoals &&
         isNow &&
         summary.hasSalary &&
-        summary.left > 0 &&
+        summary.goals == 0 &&
+        suggested > 0 &&
         suggested <= summary.left;
-    final range = hasSuggestion ? null : ref.watch(monthRangeProvider);
-
-    return Ledger(
+    final planned = data.goalAmount ?? 0;
+    // "Left to spend" would look far too good before the bills are known.
+    final front = Lamp(
       summary: summary,
       format: format,
-      onFixed: () => context.push('/bills'),
-      // The plan is always about the month in progress.
-      onGoals: isNow ? () => context.push('/plan') : null,
-      onSetAside: canSetAside
-          ? () => context.push(suggested > 0 ? '/goals/set-aside' : '/plan')
-          : null,
-      // There is nothing to look back at in a month to come.
-      onSpent: offset > 0
+      period: data.period,
+      today: today,
+      onTap: () => context.push('/breakdown'),
+      onAddSalary: () => context.push('/salary'),
+      onHide: data.needsSetup || !summary.hasSalary
           ? null
-          : () {
-              ref.read(insightsOffsetProvider.notifier).show(offset);
-              context.push('/insights');
-            },
-      outlook: range == null ? null : _outlook(context, texts, range, format),
+          : () => ref
+                .read(settingsStoreProvider)
+                .setHideAmounts(!format.isHidden)
+                .ignore(),
+      unlit: data.needsSetup
+          ? SetupPrompt(data: data, spent: summary.spent)
+          : null,
+    );
+    return CardStack(
+      front: front,
+      colour: summary.isOver && !data.needsSetup ? CardColours.over : null,
+      onSwipe: ref.read(monthOffsetProvider.notifier).move,
+      behind: data.needsSetup
+          ? const []
+          : [
+              (
+                icon: AppIcon.plane,
+                name: texts.goalsTitle,
+                amount: planned > 0
+                    ? texts.ofAmount(format(summary.goals), format(planned))
+                    : format(summary.goals),
+                colour: CardColours.goals,
+                // The plan is always about the month in progress.
+                onTap: !isNow
+                    ? null
+                    : () => context.push(
+                        canSetAside ? '/goals/set-aside' : '/plan',
+                      ),
+              ),
+              (
+                icon: AppIcon.calendar,
+                name: texts.tabBills,
+                amount: summary.fixedOpen > 0
+                    ? texts.toPay(format(summary.fixedOpen))
+                    : format(summary.fixed),
+                colour: CardColours.bills,
+                onTap: () => context.push('/bills'),
+              ),
+            ],
     );
   }
+}
 
-  Outlook _outlook(
-    BuildContext context,
-    Texts texts,
-    MonthRange range,
-    MoneyFormat format,
-  ) {
-    final (:lead, :text, :amounts) = rangeText(texts, range, format);
-    return (
-      lead: lead,
-      text: text,
-      amounts: amounts,
-      onTap: () => context.push('/range'),
+/// How the month will probably end, for as long as there is nothing to ask.
+class _OutlookRow extends ConsumerWidget {
+  const _OutlookRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final range = ref.watch(monthRangeProvider);
+    if (range == null) return const SizedBox.shrink();
+    final (:lead, :text, amounts: _) = rangeText(
+      Texts.of(context),
+      range,
+      ref.watch(moneyFormatProvider),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: GroupedList(
+        children: [
+          ListRow(
+            leading: const IconTile(AppIcon.bulb),
+            title: text,
+            details: lead.replaceFirst(RegExp(r'[:：]\s*$'), ''),
+            trailing: const RowArrow(),
+            onTap: () => context.push('/range'),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -276,6 +305,7 @@ class _MonthBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
     final today = ref.watch(todayProvider);
     final format = ref.watch(moneyFormatProvider);
     final summary = data.summary(today);
@@ -317,8 +347,20 @@ class _MonthBody extends ConsumerWidget {
       slivers: [
         SliverList.list(
           children: [
-            const MonthShortcuts(),
             _Unfolding(suggestion),
+            if (!isNow)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: FilledButton(
+                  style: quietButton(context),
+                  onPressed: ref.read(monthOffsetProvider.notifier).toCurrent,
+                  child: Text(
+                    texts.backToMonth(
+                      shortMonthName(context, ref.watch(currentPeriodProvider)),
+                    ),
+                  ),
+                ),
+              ),
             if (decisions.isNotEmpty) const SizedBox(height: 14),
             for (final (index, decision) in decisions.indexed)
               Padding(
@@ -328,6 +370,8 @@ class _MonthBody extends ConsumerWidget {
             // So that a salary can be marked as received in any case.
             if (!showsBills && BillsSection.hasSalaryTile(data, summary, today))
               bills(hasBills: false),
+            if (isNow) const MonthShortcuts(),
+            if (isNow && suggestion == null) const _OutlookRow(),
             if (isNow) const DebtsRow(),
           ],
         ),

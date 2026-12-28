@@ -433,6 +433,13 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
       false when _isSetup => (
         PageStart(picture: picture, problem: _problem, text: texts.cloudNone),
         [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
+            child: MainButton(
+              texts.setupStart,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
           centred([another]),
         ],
       ),

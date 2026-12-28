@@ -7,7 +7,6 @@ import '../../state/lock.dart';
 import '../../ui/app_page.dart';
 import '../../ui/buttons.dart';
 import '../../ui/lamp_page.dart';
-import '../../ui/palette.dart';
 import '../../ui/pin_pad.dart';
 import 'check_pin.dart';
 
@@ -186,11 +185,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
               : null,
         ),
       ),
-      link: LinkButton(
-        texts.forgotPin,
-        color: Palette.of(context).hero.ink,
-        onPressed: _forgot,
-      ),
+      link: LinkButton(texts.forgotPin, onPressed: _forgot),
       footer: LampNote(texts.lockNote),
     );
   }

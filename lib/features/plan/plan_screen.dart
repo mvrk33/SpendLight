@@ -18,12 +18,12 @@ import '../../ui/charts/plan_blocks.dart';
 import '../../ui/dates.dart';
 import '../../ui/goal_art.dart';
 import '../../ui/goal_look.dart';
-import '../../ui/goal_picture.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/limit_bar.dart';
 import '../../ui/list_row.dart';
+import '../../ui/money_card.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
 import '../../ui/money_tint.dart';
@@ -31,7 +31,6 @@ import '../../ui/move_handle.dart';
 import '../../ui/palette.dart';
 import '../../ui/section_header.dart';
 import '../../ui/sheet.dart';
-import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'coming_costs.dart';
 import 'goal_row.dart';
@@ -278,8 +277,7 @@ class _Amount extends StatelessWidget {
   }
 }
 
-/// The goals in their order on one card, joined by the line that brings the
-/// money from one to the next. It turns dotted where the money runs short.
+/// The goals in their order, each on its own card.
 class _Goals extends ConsumerWidget {
   const _Goals({
     required this.open,
@@ -298,26 +296,10 @@ class _Goals extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
-    final palette = Palette.of(context);
     final shares = {for (final s in plan.shares) s.id: s};
     final firstShort = !hasAmount
         ? -1
         : open.indexWhere((g) => shares[g.goal.id]?.isShort ?? false);
-    // The line that leads to the goal at [index]. Paused goals are not part of
-    // it, and from where the money runs short it stays dotted.
-    GoalLink linkTo(int index) {
-      if (!hasAmount || index <= 0 || index >= open.length) {
-        return GoalLink.none;
-      }
-      final share = shares[open[index].goal.id];
-      if (share == null || shares[open[index - 1].goal.id] == null) {
-        return GoalLink.none;
-      }
-      return firstShort >= 0 && index > firstShort
-          ? GoalLink.dotted
-          : GoalLink.to(share);
-    }
-
     void move(int from, int to) {
       final before = [for (final g in open) g.goal.id];
       final ids = [...before];
@@ -336,57 +318,49 @@ class _Goals extends ConsumerWidget {
 
     return SliverPadding(
       padding: cardMargin,
-      sliver: DecoratedSliver(
-        decoration: palette.cardBox(),
-        sliver: SliverPadding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          sliver: SliverMainAxisGroup(
-            slivers: [
-              SliverReorderableList(
-                itemCount: open.length,
-                onReorderItem: move,
-                proxyDecorator: (child, _, _) => DecoratedBox(
-                  decoration: palette.cardBox(radius: Radii.tile),
-                  child: child,
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          SliverReorderableList(
+            itemCount: open.length,
+            onReorderItem: move,
+            itemBuilder: (context, index) {
+              final view = open[index];
+              return Padding(
+                key: ValueKey(view.goal.id),
+                padding: const EdgeInsets.only(bottom: 12),
+                child: GoalRow(
+                  view: view,
+                  share: shares[view.goal.id],
+                  hasAmount: hasAmount,
+                  format: format,
+                  colour:
+                      CardColours.several[index % CardColours.several.length],
+                  onTap: () => context.push('/goals/item/${view.goal.id}'),
+                  handle: open.length < 2
+                      ? null
+                      : MoveHandle(
+                          isOne: true,
+                          isSaid: true,
+                          name: view.goal.name,
+                          index: index,
+                          count: open.length,
+                          onMove: move,
+                        ),
                 ),
-                itemBuilder: (context, index) {
-                  final view = open[index];
-                  return GoalRow(
-                    key: ValueKey(view.goal.id),
-                    view: view,
-                    share: shares[view.goal.id],
-                    hasAmount: hasAmount,
-                    format: format,
-                    above: linkTo(index),
-                    below: linkTo(index + 1),
-                    place: index,
-                    onTap: () => context.push('/goals/item/${view.goal.id}'),
-                    handle: open.length < 2
-                        ? null
-                        : MoveHandle(
-                            isOne: true,
-                            isSaid: true,
-                            name: view.goal.name,
-                            index: index,
-                            count: open.length,
-                            onMove: move,
-                          ),
-                  );
-                },
-              ),
-              // When it is this month that has too little, the top of the page
-              // says so instead.
-              if (firstShort >= 0 && plan.possible == null)
-                SliverToBoxAdapter(child: _RunsOut(open[firstShort].goal.name)),
-            ],
+              );
+            },
           ),
-        ),
+          // When it is this month that has too little, the top of the page says
+          // so instead.
+          if (firstShort >= 0 && plan.possible == null)
+            SliverToBoxAdapter(child: _RunsOut(open[firstShort].goal.name)),
+        ],
       ),
     );
   }
 }
 
-/// Explains the dotted line.
+/// Says after which goal the money has run out.
 class _RunsOut extends StatelessWidget {
   const _RunsOut(this.name);
 
@@ -394,25 +368,10 @@ class _RunsOut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Palette.of(context).saving;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(13, 5, 17, 8),
+      padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
       child: Row(
         children: [
-          SizedBox(
-            width: GoalRing.size,
-            child: Column(
-              spacing: 2.5,
-              children: [
-                for (var i = 0; i < 3; i++)
-                  ColoredBox(
-                    color: color,
-                    child: const SizedBox.square(dimension: 2.5),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
           Expanded(
             child: Text(
               Texts.of(context).goalsRunOut(name),
@@ -450,7 +409,7 @@ class _NoGoals extends StatelessWidget {
               children: [
                 for (final art in _pictures)
                   Flexible(
-                    child: FittedBox(child: GoalPicture(art: art, size: 52)),
+                    child: FittedBox(child: IconPicture(art.icon, size: 52)),
                   ),
               ],
             ),
@@ -517,10 +476,11 @@ class _FinishedState extends State<_Finished> {
         ),
         if (_isOpen)
           for (final view in widget.goals)
-            GoalRow(
-              view: view,
-              share: null,
-              format: widget.format,
+            ListRow(
+              leading: IconTile(goalArt(view.goal.type, view.goal.name).icon),
+              title: view.goal.name,
+              details: Texts.of(context).goalFinished,
+              amount: widget.format(view.goal.target),
               onTap: () => context.push('/goals/item/${view.goal.id}'),
             ),
       ],

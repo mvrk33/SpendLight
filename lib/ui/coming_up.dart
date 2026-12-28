@@ -92,13 +92,16 @@ class _ComingUpStripState extends State<ComingUpStrip> {
       );
       hasStarted = hasStarted || !isGone;
     }
-    return Padding(
-      padding: isLarge ? cardMargin : bareMargin,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: tiles,
-      ),
+    final rows = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: tiles,
     );
+    return isLarge
+        ? Padding(padding: cardMargin, child: rows)
+        : SurfaceCard(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: rows,
+          );
   }
 }
 

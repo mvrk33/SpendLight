@@ -7,6 +7,7 @@ import 'icons.dart';
 import 'keypad.dart';
 import 'lamp_colours.dart';
 import 'large_text.dart';
+import 'money_card.dart';
 import 'palette.dart';
 import 'svg_path.dart';
 import 'text_styles.dart';
@@ -31,8 +32,7 @@ class LampSign extends StatelessWidget {
   static double lightFor(int digits) =>
       resting + (full - resting) * digits / pinLength;
 
-  static double widthFor(double height) =>
-      height * _SignPainter.box.width / _SignPainter.box.height;
+  static double widthFor(double height) => height;
 
   final double height;
 
@@ -47,11 +47,32 @@ class LampSign extends StatelessWidget {
           ? Duration.zero
           : const Duration(milliseconds: 180),
       curve: Curves.easeOut,
-      builder: (context, light, _) => CustomPaint(
-        size: Size(widthFor(height), height),
-        painter: _SignPainter(light),
+      builder: (context, light, _) => MoneyCard(
+        radius: height * 0.26,
+        padding: EdgeInsets.all(height * 0.2),
+        child: CustomPaint(
+          size: Size.square(height * 0.6),
+          painter: _SignPainter(light),
+        ),
       ),
     ),
+  );
+}
+
+/// The sign alone, for a coloured card.
+class SignMark extends StatelessWidget {
+  const SignMark({required this.height, this.light = LampSign.full, super.key});
+
+  final double height;
+  final double light;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size(
+      height * _SignPainter.box.width / _SignPainter.box.height,
+      height,
+    ),
+    painter: _SignPainter(light),
   );
 }
 
@@ -73,6 +94,7 @@ class _SignPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas
       ..save()
+      ..translate((size.width - size.height * box.width / box.height) / 2, 0)
       ..scale(size.height / box.height)
       ..translate(-box.left, -box.top);
     Paint line(double width, Color color) => Paint()
@@ -200,7 +222,7 @@ class LampRoom extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ColoredBox(color: Palette.of(context).hero.background),
+        ColoredBox(color: Palette.of(context).background),
         Positioned.fromRect(
           rect: place,
           child: FadeTransition(
@@ -221,6 +243,7 @@ class LampPage extends StatelessWidget {
     required this.title,
     this.text,
     this.light = LampSign.resting,
+    this.picture,
     this.content,
     this.link,
     this.footer,
@@ -247,6 +270,9 @@ class LampPage extends StatelessWidget {
   /// See [LampSign.light].
   final double light;
 
+  /// In place of the sign, on a page without [content].
+  final Widget? picture;
+
   /// Below the words, such as the keys for a PIN. Without it the sign and the
   /// words stand in the middle of the page.
   final Widget? content;
@@ -267,8 +293,8 @@ class LampPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion(
-    value: barIconsFor(Palette.of(context).hero),
-    child: HeroColours(child: Builder(builder: _room)),
+    value: barIconsFor(Palette.of(context)),
+    child: Builder(builder: _room),
   );
 
   Widget _room(BuildContext context) {
@@ -288,7 +314,10 @@ class LampPage extends StatelessWidget {
 
     final words = [
       if (height > 0) ...[
-        LampSign(height: height, light: light),
+        if (picture case final picture? when isPlain)
+          picture
+        else
+          LampSign(height: height, light: light),
         SizedBox(height: isPlain ? 34 : place.gap),
       ],
       Semantics(

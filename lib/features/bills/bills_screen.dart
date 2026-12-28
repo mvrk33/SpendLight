@@ -27,6 +27,7 @@ import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
+import '../../ui/money_card.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
 import '../../ui/money_tint.dart';
@@ -126,8 +127,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       hero: hasBills
           ? _Hero(data: data, summary: data.summary(today), format: format)
           : null,
-      space: hasBills ? 24 : 12,
-      cardGap: 16,
+      colour: CardColours.bills,
       overlapping: offersReminders
           ? _ReminderOffer(
               onDeclined: () => ref

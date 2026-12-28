@@ -4266,6 +4266,40 @@ class TextsTe extends Texts {
   }
 
   @override
+  String backToMonth(String month) {
+    return '$monthకి తిరిగి వెళ్లండి';
+  }
+
+  @override
+  String get welcomeGoogle =>
+      'కొత్త ఫోన్ కోసం Google లాక్ చేసిన కాపీని ఉంచుతుంది. యాప్ వాడటానికి ఖాతా అవసరం లేదు.';
+
+  @override
+  String get haveBackupFile => 'నా దగ్గర బ్యాకప్ ఫైల్ ఉంది';
+
+  @override
+  String get safeTitle => 'మీ డేటాను సురక్షితంగా ఉంచుకోండి';
+
+  @override
+  String get safeBody =>
+      'ఈ ఫోన్ పోతే అందులోని అంతా పోతుంది. బ్యాకప్ దాన్ని తిరిగి తెస్తుంది.';
+
+  @override
+  String get safeGoogle => 'Google తో బ్యాకప్ చేయండి';
+
+  @override
+  String get safeLocked => 'పంపే ముందు ఈ ఫోన్‌లోనే లాక్ అవుతుంది';
+
+  @override
+  String get safePassword => 'దీన్ని ఎవరూ తిరిగి ఇవ్వలేరు, రాసి పెట్టుకోండి';
+
+  @override
+  String get safeFile => 'లేదా మీరే ఒక ఫైల్ సేవ్ చేసుకోండి';
+
+  @override
+  String get safeFileHint => 'ఎప్పుడైనా, సెట్టింగ్స్‌లో';
+
+  @override
   String get shortcutSplit => 'పంచుకోండి';
 
   @override

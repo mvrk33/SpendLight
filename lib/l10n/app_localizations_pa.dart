@@ -4258,6 +4258,40 @@ class TextsPa extends Texts {
   }
 
   @override
+  String backToMonth(String month) {
+    return '$month ’ਤੇ ਵਾਪਸ ਜਾਓ';
+  }
+
+  @override
+  String get welcomeGoogle =>
+      'ਨਵੇਂ ਫ਼ੋਨ ਲਈ Google ਇੱਕ ਲਾਕ ਕੀਤੀ ਕਾਪੀ ਰੱਖਦਾ ਹੈ। ਐਪ ਵਰਤਣ ਲਈ ਖਾਤਾ ਜ਼ਰੂਰੀ ਨਹੀਂ।';
+
+  @override
+  String get haveBackupFile => 'ਮੇਰੇ ਕੋਲ ਬੈਕਅੱਪ ਫ਼ਾਈਲ ਹੈ';
+
+  @override
+  String get safeTitle => 'ਆਪਣਾ ਡਾਟਾ ਸੁਰੱਖਿਅਤ ਰੱਖੋ';
+
+  @override
+  String get safeBody =>
+      'ਜੇ ਇਹ ਫ਼ੋਨ ਗੁਆਚ ਜਾਵੇ, ਤਾਂ ਸਭ ਕੁਝ ਚਲਾ ਜਾਂਦਾ ਹੈ। ਬੈਕਅੱਪ ਨਾਲ ਵਾਪਸ ਆ ਜਾਂਦਾ ਹੈ।';
+
+  @override
+  String get safeGoogle => 'Google ਨਾਲ ਬੈਕਅੱਪ ਲਓ';
+
+  @override
+  String get safeLocked => 'ਭੇਜਣ ਤੋਂ ਪਹਿਲਾਂ ਇਸੇ ਫ਼ੋਨ ’ਤੇ ਲਾਕ ਹੁੰਦਾ ਹੈ';
+
+  @override
+  String get safePassword => 'ਇਸ ਨੂੰ ਕੋਈ ਵਾਪਸ ਨਹੀਂ ਲਿਆ ਸਕਦਾ, ਇਸ ਲਈ ਲਿਖ ਲਓ';
+
+  @override
+  String get safeFile => 'ਜਾਂ ਆਪ ਇੱਕ ਫ਼ਾਈਲ ਸੇਵ ਕਰੋ';
+
+  @override
+  String get safeFileHint => 'ਕਦੇ ਵੀ, ਸੈਟਿੰਗਾਂ ਵਿੱਚ';
+
+  @override
   String get shortcutSplit => 'ਵੰਡੋ';
 
   @override

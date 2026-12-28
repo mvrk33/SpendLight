@@ -33,7 +33,7 @@ class _FadingEndState extends State<FadingEnd> {
 
   @override
   Widget build(BuildContext context) {
-    final surface = Palette.of(context).surface;
+    final surface = Palette.of(context).background;
     final isVertical = widget.axis == Axis.vertical;
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (moved) => _check(moved.metrics),

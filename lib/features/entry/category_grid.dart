@@ -46,7 +46,7 @@ class CategoryGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final scale = MediaQuery.textScalerOf(context).scale(13) / 13;
-    final size = isCompact ? 42.0 : 46.0;
+    final size = isCompact ? 46.0 : 56.0;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: LayoutBuilder(
@@ -66,7 +66,7 @@ class CategoryGrid extends StatelessWidget {
                 _Cell(
                   key: ValueKey(category.id),
                   width: width,
-                  minHeight: isCompact ? 60 : 67,
+                  minHeight: isCompact ? 64 : 80,
                   isWide: isWide,
                   name: categoryName(
                     texts,
@@ -90,7 +90,7 @@ class CategoryGrid extends StatelessWidget {
                 ),
               _Cell(
                 width: width,
-                minHeight: isCompact ? 60 : 67,
+                minHeight: isCompact ? 64 : 80,
                 isWide: isWide,
                 name: texts.newCategory,
                 label: texts.addCategory,
@@ -215,7 +215,7 @@ class _CellState extends State<_Cell> {
                   : Column(
                       children: [
                         tile,
-                        SizedBox(height: widget.minHeight > 60 ? 3 : 1),
+                        SizedBox(height: widget.minHeight > 64 ? 3 : 1),
                         name,
                       ],
                     ),

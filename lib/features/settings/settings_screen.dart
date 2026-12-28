@@ -33,6 +33,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/tab_look.dart';
 import '../../ui/text_styles.dart';
 import '../../ui/balanced_text.dart';
+import '../../ui/money_card.dart';
 
 String startDayName(Texts texts, StartDay day) =>
     day.isLast ? texts.monthStartLast : texts.monthStartDay(day.day);
@@ -62,11 +63,13 @@ class SettingsScreen extends ConsumerWidget {
 
     return HeroPage(
       title: texts.settings,
-      space: 30,
-      hero: _Pages(tabs.others),
+      hasOwnCard: true,
+      hero: const _BackupCard(),
       slivers: [
         SliverList.list(
           children: [
+            const SizedBox(height: 16),
+            _Pages(tabs.others),
             GroupTitle(texts.settingsMonths),
             group([
               SettingRow(
@@ -306,6 +309,83 @@ class _Pages extends StatelessWidget {
       },
     ),
   );
+}
+
+/// Whether everything would be safe if the phone was lost. The first thing on the
+/// page, because nobody looks for it before it is too late.
+class _BackupCard extends ConsumerWidget {
+  const _BackupCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final hasCloud = ref.watch(cloudConfigProvider) != null;
+    final cloud = ref.watch(cloudProvider).value ?? const CloudView();
+    final isSafe = hasCloud && cloud.isOn && !cloud.needsUser;
+    final lastAt = cloud.state?.lastAt;
+    return Padding(
+      padding: cardMargin,
+      child: MergeSemantics(
+        child: Semantics(
+          button: true,
+          child: MoneyCard(
+            colour: isSafe ? CardColours.goals : null,
+            padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+            onTap: () => openAfterConfirming(
+              context,
+              ref,
+              hasCloud ? '/files/cloud' : '/files',
+            ),
+            child: Builder(
+              builder: (context) {
+                final styles = TextStyles.of(context);
+                return Row(
+                  spacing: 12,
+                  children: [
+                    const IconPicture(AppIcon.cloud, size: 44),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            hasCloud ? texts.cloud : texts.files,
+                            style: styles.section,
+                          ),
+                          Text(
+                            !hasCloud
+                                ? texts.cloudNotHere
+                                : cloud.needsUser
+                                ? texts.cloudNeedsYou
+                                : !cloud.isOn
+                                ? texts.safeBody
+                                : lastAt == null
+                                ? texts.cloudNever
+                                : texts.cloudLastWhen(
+                                    momentName(
+                                      context,
+                                      lastAt,
+                                      ref.watch(todayProvider),
+                                    ),
+                                  ),
+                            style: styles.rowDetail,
+                          ),
+                        ],
+                      ),
+                    ),
+                    LineIcon(
+                      isSafe ? AppIcon.check : AppIcon.next,
+                      size: 20,
+                      color: styles.ink,
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _PageTile extends ConsumerWidget {

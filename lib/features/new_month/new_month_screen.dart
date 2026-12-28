@@ -513,7 +513,6 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
       ),
       // The button for the salary needs more room below it than a line of text.
       space: summary.hasSalary ? 10 : 24,
-      cardGap: 6,
       folded: summary.hasSalary
           ? FoldedLamp(summary: summary, format: format)
           : null,

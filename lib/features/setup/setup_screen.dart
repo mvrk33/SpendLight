@@ -7,6 +7,7 @@ import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/lock.dart';
+import '../../state/cloud.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/app_page.dart';
@@ -16,6 +17,7 @@ import '../../ui/category_look.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
 import '../../ui/lamp.dart';
+import '../../ui/google_button.dart';
 import '../../ui/lamp_page.dart';
 import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
@@ -27,16 +29,24 @@ import '../../ui/problem_text.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import '../../ui/theme.dart';
+import '../../ui/wallet_picture.dart';
 import 'pickers.dart';
 import '../../ui/balanced_text.dart';
 
 /// A welcome and three short questions, each of which can be skipped. Everything
 /// is saved together at the end.
 class SetupScreen extends ConsumerStatefulWidget {
-  const SetupScreen({required this.restoreScreen, super.key});
+  const SetupScreen({
+    required this.restoreScreen,
+    required this.cloudScreen,
+    super.key,
+  });
 
   /// Opened by someone who comes from another phone.
   final Widget restoreScreen;
+
+  /// Signs in with Google and looks for a backup there.
+  final Widget cloudScreen;
 
   @override
   ConsumerState<SetupScreen> createState() => _SetupScreenState();
@@ -44,7 +54,13 @@ class SetupScreen extends ConsumerStatefulWidget {
 
 class _SetupScreenState extends ConsumerState<SetupScreen> {
   /// After the welcome, which is step 0.
-  static const _steps = 3;
+  int get _steps => _hasCloud ? 4 : 3;
+
+  /// Whether this build of the app can keep a backup at Google.
+  bool get _hasCloud => ref.read(cloudConfigProvider) != null;
+
+  /// Chosen before the last step, and only set at the end.
+  String? _pin;
 
   /// As bright as in the pictures of the app.
   static const _welcoming = 1.0;
@@ -161,8 +177,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     }
   }
 
-  Future<void> _finish({String? pin}) async {
+  /// With [backsUp] the page for the backup opens as soon as the app is ready.
+  Future<void> _finish({bool backsUp = false}) async {
     if (_isSaving) return;
+    final pin = _pin;
     final texts = Texts.of(context);
     final format = _format;
     setState(() {
@@ -203,6 +221,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     ),
             ],
           );
+      if (backsUp) ref.read(backupWishProvider.notifier).ask();
       ref.read(needsSetupProvider.notifier).done();
     } on Object {
       if (mounted) {
@@ -252,7 +271,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               0 => _welcome(texts),
               1 => _salaryStep(texts),
               2 => _billsStep(texts),
-              _ => _lockStep(texts),
+              3 => _lockStep(texts),
+              _ => _backupStep(texts),
             },
           ),
         ),
@@ -260,26 +280,89 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     );
   }
 
+  void _open(Widget page) =>
+      Navigator.push(context, AppPage(child: page).createRoute(context));
+
   Widget _welcome(Texts texts) => LampPage(
     title: texts.welcomeTitle,
     text: texts.welcomeBody,
     // The lamp goes on as the page comes.
     light: _light,
+    picture: WalletPicture(light: _light),
     footer: Column(
       children: [
         MainButton(texts.setupStart, height: 56, onPressed: () => _go(1)),
-        const SizedBox(height: 6),
-        LinkButton(
-          texts.haveBackup,
-          onPressed: () => Navigator.push(
-            context,
-            AppPage(child: widget.restoreScreen).createRoute(context),
+        if (_hasCloud) ...[
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: GoogleButton(
+              text: texts.cloudSignIn,
+              onPressed: () => _open(widget.cloudScreen),
+            ),
           ),
+          const SizedBox(height: 12),
+          Text(
+            texts.welcomeGoogle,
+            textAlign: TextAlign.center,
+            style: TextStyles.of(context).rowDetail,
+          ),
+        ] else ...[
+          const SizedBox(height: 12),
+          LampNote(texts.welcomeNote),
+        ],
+        LinkButton(
+          _hasCloud ? texts.haveBackupFile : texts.haveBackup,
+          onPressed: () => _open(widget.restoreScreen),
         ),
-        const SizedBox(height: 14),
-        LampNote(texts.welcomeNote),
       ],
     ),
+  );
+
+  /// After the money, because only then is there something to lose.
+  Widget _backupStep(Texts texts) => _page(
+    title: texts.safeTitle,
+    body: texts.safeBody,
+    onSkip: null,
+    button: FilledButton(
+      style: quietButton(context),
+      onPressed: _isSaving ? null : _finish,
+      child: Text(texts.notNow),
+    ),
+    children: [
+      if (_failed)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: ProblemText(texts.saveFailed),
+        ),
+      Padding(
+        padding: cardMargin,
+        child: GoogleButton(
+          text: texts.safeGoogle,
+          onPressed: _isSaving ? null : () => _finish(backsUp: true),
+        ),
+      ),
+      const SizedBox(height: 16),
+      GroupedList(
+        children: [
+          ListRow(
+            leading: const IconTile(AppIcon.shield),
+            title: texts.cloudIntroLockTitle,
+            details: texts.safeLocked,
+          ),
+          ListRow(
+            leading: const IconTile(AppIcon.lock),
+            title: texts.cloudChoose,
+            details: texts.safePassword,
+          ),
+          ListRow(
+            leading: const IconTile(AppIcon.file),
+            title: texts.safeFile,
+            details: texts.safeFileHint,
+          ),
+        ],
+      ),
+    ],
   );
 
   Widget _page({
@@ -289,10 +372,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     required VoidCallback? onSkip,
     Widget? answer,
     Widget? folded,
+    Widget? button,
   }) {
     final texts = Texts.of(context);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    final button = MainButton(texts.next, height: 56, onPressed: _next);
+    button ??= MainButton(texts.next, height: 56, onPressed: _next);
     final isTight = _isTight;
     return ColoredBox(
       color: Palette.of(context).background,
@@ -310,8 +394,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               tooltip: texts.back,
             ),
             actions: [
-              if (onSkip != null)
-                HeroColours(child: LinkButton(texts.skip, onPressed: onSkip)),
+              if (onSkip != null) LinkButton(texts.skip, onPressed: onSkip),
             ],
             hero: _Question(
               step: _step,
@@ -500,9 +583,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     );
   }
 
+  Future<void> _locked(String? pin) async {
+    _pin = pin;
+    _hasCloud ? _go(4) : await _finish();
+  }
+
   Widget _lockStep(Texts texts) {
     final styles = TextStyles.of(context);
-    final soft = Palette.of(context).hero.muted;
+    final soft = Palette.of(context).muted;
     return LampPage(
       bar: Column(
         children: [
@@ -512,7 +600,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             backLabel: texts.back,
             action: LinkButton(
               texts.notNow,
-              onPressed: _isSaving ? null : _finish,
+              onPressed: _isSaving ? null : () => _locked(null),
             ),
           ),
           _Progress(step: _step, steps: _steps),
@@ -530,14 +618,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             if (_failed)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: HeroColours(child: ProblemText(texts.saveFailed)),
+                child: ProblemText(texts.saveFailed),
               ),
             ChoosePin(
               // Starts again when nothing could be saved.
               key: ValueKey(_failed),
               onTyped: (digits) =>
                   setState(() => _light = LampSign.lightFor(digits)),
-              onChosen: (pin) => _finish(pin: pin),
+              onChosen: _locked,
             ),
           ],
         ),

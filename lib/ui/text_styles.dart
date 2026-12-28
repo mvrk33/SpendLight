@@ -5,21 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import 'palette.dart';
 import 'scripts.dart';
 
-const fontName = 'Anek';
+const fontName = 'Poppins';
 
-/// A text in the font of the app. All texts are made here, because its weight
-/// and width can be anything in between.
+/// Its letters are larger than those of most fonts at the same size.
+const _shown = 0.92;
+
+/// A text in the font of the app. All texts are made here.
 ///
-/// [weight] goes from 400 to 700, [stretch] from 100 to 125, and [line] is how
-/// high one line is in pixels at the usual text size.
-///
-/// Only the width is a font variation. A weight given that way would win over
-/// `copyWith(fontWeight:)` and over the bold text setting of the phone.
-TextStyle anek(
+/// [line] is how high one line is in pixels at the usual text size.
+TextStyle textIn(
   double size, {
   required double line,
   int weight = 400,
-  double stretch = 100,
   double spacing = 0,
   Color? color,
   bool isNumber = false,
@@ -27,11 +24,10 @@ TextStyle anek(
 }) => TextStyle(
   fontFamily: fontName,
   fontFamilyFallback: script.fonts,
-  fontSize: size,
-  height: line / size,
+  fontSize: size * _shown,
+  height: line / (size * _shown),
   leadingDistribution: TextLeadingDistribution.even,
   fontWeight: FontWeight(weight),
-  fontVariations: [FontVariation.width(stretch)],
   letterSpacing: spacing,
   color: color,
   // So that amounts below each other line up, and none jumps as it changes.
@@ -40,9 +36,6 @@ TextStyle anek(
 
 /// Changes to a style that keep the rest of it.
 extension StyleParts on TextStyle {
-  TextStyle stretched(double stretch) =>
-      copyWith(fontVariations: [FontVariation.width(stretch)]);
-
   /// The currency sign of a large amount: smaller and a little lighter.
   TextStyle get sign =>
       copyWith(fontSize: fontSize! * 0.8, fontWeight: const FontWeight(620));
@@ -176,7 +169,7 @@ class TextStyles extends ThemeExtension<TextStyles> {
   late final smallButton = _text(15, 19, 600);
   late final categoryName = _text(13.5, 17, 530);
   late final tab = _text(13, 15, 500, color: muted);
-  late final tabChosen = _text(13, 15, 640);
+  late final tabChosen = _text(13, 15, 640, color: link);
   late final today = _text(13, 16, 600);
   late final chart = _text(13.5, 17, 500, color: muted);
   late final chartNow = _text(13.5, 17, 620);
@@ -187,7 +180,10 @@ class TextStyles extends ThemeExtension<TextStyles> {
   /// [style] in another size or with other lines. Never set these by hand: some
   /// languages need higher lines, see [isTall].
   TextStyle sized(TextStyle style, double size, {required double line}) =>
-      style.copyWith(fontSize: size, height: _lineOf(size, line) / size);
+      style.copyWith(
+        fontSize: size * _shown,
+        height: _lineOf(size, line) / (size * _shown),
+      );
 
   TextStyle _text(
     double size,
@@ -195,7 +191,7 @@ class TextStyles extends ThemeExtension<TextStyles> {
     int weight, {
     double spacing = 0,
     Color? color,
-  }) => anek(
+  }) => textIn(
     size,
     line: _lineOf(size, line),
     weight: weight,
@@ -209,7 +205,7 @@ class TextStyles extends ThemeExtension<TextStyles> {
     double line,
     int weight, {
     double spacing = 0,
-  }) => anek(
+  }) => textIn(
     size,
     line: line,
     weight: weight,

@@ -17,7 +17,7 @@ typedef NavTab = ({AppIcon icon, String name});
 double roomBelow(BuildContext context) =>
     math.max(24, MediaQuery.paddingOf(context).bottom);
 
-/// The tabs over the full width, and Add as a button above their end. Add is an
+/// The tabs over the full width, with Add standing out in their middle. Add is an
 /// action, not a place, so it is not a tab.
 ///
 /// Belongs in a [Scaffold] with `extendBody`, because the pages scroll beneath
@@ -39,8 +39,11 @@ class NavBar extends StatelessWidget {
   final VoidCallback onAdd;
   final bool isLeftHanded;
 
-  static const _height = 60.0;
-  static const _add = 58.0;
+  static const _height = 66.0;
+  static const _add = 60.0;
+
+  /// How far Add stands out above the bar.
+  static const _rise = 22.0;
 
   /// On a tablet the tabs would otherwise lie far apart.
   static const _widest = 480.0;
@@ -48,10 +51,7 @@ class NavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final edge = MediaQuery.paddingOf(context).bottom;
-    final add = Padding(
-      padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
-      child: _AddButton(onPressed: onAdd),
-    );
+    final add = _AddButton(onPressed: onAdd);
     if (tabs.length < 2) {
       return SafeArea(
         top: false,
@@ -60,35 +60,91 @@ class NavBar extends StatelessWidget {
               ? Alignment.bottomLeft
               : Alignment.bottomRight,
           heightFactor: 1,
-          child: add,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+            child: add,
+          ),
         ),
       );
     }
-    return Column(
-      textDirection: TextDirection.ltr,
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: isLeftHanded
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.end,
+    // In the middle, or under the left thumb.
+    final before = isLeftHanded ? 0 : (tabs.length + 1) ~/ 2;
+    return Stack(
       children: [
-        SafeArea(top: false, bottom: false, child: add),
-        DecoratedBox(
-          decoration: Palette.of(context).barBox,
-          child: SafeArea(
-            top: false,
-            bottom: false,
-            child: Padding(
-              padding: EdgeInsets.only(bottom: edge),
-              child: Center(
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: _widest),
-                  child: LayoutBuilder(
-                    builder: (context, size) => _Tabs(
-                      bar: this,
-                      nameScale: _nameScale(context, size.maxWidth),
-                    ),
-                  ),
+        Positioned.fill(
+          top: _rise,
+          child: DecoratedBox(decoration: Palette.of(context).barBox),
+        ),
+        SafeArea(
+          top: false,
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: edge),
+            child: Center(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _widest),
+                child: LayoutBuilder(
+                  builder: (context, size) {
+                    final scale = _nameScale(
+                      context,
+                      size.maxWidth - _add - 16,
+                    );
+                    Widget part(int from, int to) => Expanded(
+                      flex: to - from,
+                      child: Row(
+                        children: [
+                          for (var i = from; i < to; i++)
+                            Expanded(
+                              child: _Tab(
+                                tab: tabs[i],
+                                place: MaterialLocalizations.of(context)
+                                    .tabLabel(
+                                      tabIndex: i + 1,
+                                      tabCount: tabs.length,
+                                    ),
+                                isSelected: i == selected,
+                                nameScale: scale,
+                                onTap: () => onSelected(i),
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                    const gap = _add + 16;
+                    return SizedBox(
+                      height: _height + _rise,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Material(
+                            type: MaterialType.transparency,
+                            child: Semantics(
+                              role: SemanticsRole.tabBar,
+                              explicitChildNodes: true,
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (before > 0) part(0, before),
+                                  const SizedBox(width: gap),
+                                  if (before < tabs.length)
+                                    part(before, tabs.length),
+                                ],
+                              ),
+                            ),
+                          ),
+                          // Not one of the tabs, also for a screen reader.
+                          PositionedDirectional(
+                            top: 0,
+                            start:
+                                (size.maxWidth - gap) * before / tabs.length +
+                                8,
+                            child: add,
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -125,41 +181,6 @@ class NavBar extends StatelessWidget {
   }
 }
 
-class _Tabs extends StatelessWidget {
-  const _Tabs({required this.bar, required this.nameScale});
-
-  final NavBar bar;
-  final double nameScale;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: NavBar._height,
-    child: Material(
-      type: MaterialType.transparency,
-      child: Semantics(
-        role: SemanticsRole.tabBar,
-        explicitChildNodes: true,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (index, tab) in bar.tabs.indexed)
-              Expanded(
-                child: _Tab(
-                  tab: tab,
-                  place: MaterialLocalizations.of(context)
-                      .tabLabel(tabIndex: index + 1, tabCount: bar.tabs.length),
-                  isSelected: index == bar.selected,
-                  nameScale: nameScale,
-                  onTap: () => bar.onSelected(index),
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
 class _Tab extends StatelessWidget {
   const _Tab({
     required this.tab,
@@ -185,29 +206,35 @@ class _Tab extends StatelessWidget {
       child: Semantics(
         role: SemanticsRole.tab,
         selected: isSelected,
-        child: InkWell(
-          onTap: onTap,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 1,
-            children: [
-              LineIcon(
-                tab.icon,
-                size: 24,
-                color: style.color,
-                isSolid: isSelected,
+        child: Padding(
+          padding: const EdgeInsets.only(top: NavBar._rise),
+          child: SizedBox(
+            height: NavBar._height,
+            child: InkWell(
+              onTap: onTap,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 1,
+                children: [
+                  LineIcon(
+                    tab.icon,
+                    size: 24,
+                    color: style.color,
+                    isSolid: isSelected,
+                  ),
+                  Text(
+                    tab.name,
+                    semanticsLabel: '${tab.name}\n$place',
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.fade,
+                    textAlign: TextAlign.center,
+                    textScaler: TextScaler.linear(nameScale),
+                    style: style,
+                  ),
+                ],
               ),
-              Text(
-                tab.name,
-                semanticsLabel: '${tab.name}\n$place',
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.fade,
-                textAlign: TextAlign.center,
-                textScaler: TextScaler.linear(nameScale),
-                style: style,
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -226,23 +253,17 @@ class _AddButton extends StatelessWidget {
     style: ButtonStyle(
       fixedSize: const WidgetStatePropertyAll(Size.square(NavBar._add)),
       padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-      // Or it could not be told from a button it lies over.
-      side: WidgetStatePropertyAll(
-        BorderSide(
-          color: Palette.of(context).background,
-          width: 3,
-          strokeAlign: BorderSide.strokeAlignOutside,
-        ),
-      ),
+      shadowColor: WidgetStatePropertyAll(Palette.of(context).accent),
+      elevation: const WidgetStatePropertyAll(8),
       shape: const WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: BorderRadius.all(Radius.circular(22)),
         ),
       ),
       // Otherwise the colour of icons on a page wins over that of the button.
       foregroundColor: WidgetStatePropertyAll(Palette.of(context).onAccent),
     ),
-    icon: const LineIcon(AppIcon.plus, size: 24),
+    icon: const LineIcon(AppIcon.plus, size: 26),
     tooltip: Texts.of(context).add,
   );
 }

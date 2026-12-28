@@ -136,8 +136,6 @@ class _YearScreenState extends ConsumerState<YearScreen> {
       hero: shown == null || shown.review.isEmpty
           ? null
           : _Cost(shown: shown, format: format),
-      overlap: 66,
-      cardGap: 6,
       overlapping: shown == null || shown.review.isEmpty
           ? null
           : format.isHidden

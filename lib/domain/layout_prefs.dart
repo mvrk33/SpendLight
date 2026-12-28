@@ -26,7 +26,9 @@ bool _isSame<T>(List<T> a, List<T> b) {
 }
 
 final class TabLayout {
-  const TabLayout([this.tabs = const [AppTab.plan, AppTab.insights]]);
+  const TabLayout([
+    this.tabs = const [AppTab.plan, AppTab.insights, AppTab.bills],
+  ]);
 
   factory TabLayout.fromStored(Object? stored) {
     if (stored is! List) return const TabLayout();
@@ -140,11 +142,11 @@ final class MonthLayout {
 /// How the sheet for a new expense looks.
 final class QuickEntry {
   const QuickEntry({
-    this.columns = 5,
+    this.columns = 4,
     this.hasDate = true,
     this.hasNote = true,
     this.hasGoal = true,
-    this.hasSaveButton = false,
+    this.hasSaveButton = true,
     this.isLeftHanded = false,
   });
 

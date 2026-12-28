@@ -4216,6 +4216,40 @@ class TextsBn extends Texts {
   }
 
   @override
+  String backToMonth(String month) {
+    return '$month-এ ফিরে যান';
+  }
+
+  @override
+  String get welcomeGoogle =>
+      'নতুন ফোনের জন্য Google একটি লক করা কপি রাখে। অ্যাপ ব্যবহার করতে অ্যাকাউন্ট লাগে না।';
+
+  @override
+  String get haveBackupFile => 'আমার ব্যাকআপ ফাইল আছে';
+
+  @override
+  String get safeTitle => 'আপনার ডেটা নিরাপদে রাখুন';
+
+  @override
+  String get safeBody =>
+      'এই ফোন হারালে সবকিছু চলে যাবে। ব্যাকআপ থাকলে ফিরে পাবেন।';
+
+  @override
+  String get safeGoogle => 'Google-এ ব্যাকআপ নিন';
+
+  @override
+  String get safeLocked => 'পাঠানোর আগে এই ফোনেই লক হয়';
+
+  @override
+  String get safePassword => 'এটি কেউ ফিরিয়ে দিতে পারে না, তাই লিখে রাখুন';
+
+  @override
+  String get safeFile => 'অথবা নিজেই একটি ফাইল সেভ করুন';
+
+  @override
+  String get safeFileHint => 'যেকোনো সময়, সেটিংসে';
+
+  @override
   String get shortcutSplit => 'ভাগ';
 
   @override

@@ -74,7 +74,6 @@ class _SpendingSectionState extends ConsumerState<SpendingSection> {
         if (entries.isEmpty)
           SliverToBoxAdapter(
             child: GroupedList(
-              isBare: true,
               children: [
                 ListRow(
                   leading: const IconTile(AppIcon.receipt),
@@ -85,7 +84,6 @@ class _SpendingSectionState extends ConsumerState<SpendingSection> {
             ),
           ),
         SliverGroupedList(
-          isBare: true,
           count: isFolded ? _few : entries.length,
           itemBuilder: (context, index) {
             final entry = entries[index];

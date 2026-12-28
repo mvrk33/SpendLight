@@ -116,7 +116,7 @@ class Beam extends StatelessWidget {
     super.key,
   });
 
-  static const height = 12.0;
+  static const height = 13.0;
 
   final MonthSummary summary;
   final MoneyFormat format;
@@ -216,7 +216,7 @@ Color partColour(BeamPart part, Palette palette) {
     BeamPart.goals => palette.saving,
     BeamPart.lent =>
       palette.isDark ? LampColours.lentPart : const Color(0xFF7A55B5),
-    BeamPart.spent => palette.needInk,
+    BeamPart.spent => palette.want,
     BeamPart.typed => LampColours.thisExpense,
     BeamPart.left => palette.light,
   };
@@ -258,8 +258,8 @@ RRect _bar(Rect rect, {required double start, required double end}) =>
 class _BeamPainter extends CustomPainter {
   const _BeamPainter(this.parts, this.palette, this.direction);
 
-  static const _gap = 2.0;
-  static const _smallest = 7.0;
+  static const _gap = 3.0;
+  static const _smallest = 9.0;
 
   final MoneyParts parts;
   final Palette palette;
@@ -268,7 +268,7 @@ class _BeamPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     _mirror(canvas, size, direction);
-    const round = 3.0;
+    const round = Beam.height / 2;
     if (parts.showsTrack) {
       canvas.drawRRect(
         _bar(Offset.zero & size, start: round, end: round),
@@ -292,8 +292,8 @@ class _BeamPainter extends CustomPainter {
       final width = widths[part.index];
       shapes[part] = _bar(
         Rect.fromLTWH(x, 0, width, size.height),
-        start: part == shown.first ? round : 0,
-        end: part == shown.last ? round : 0,
+        start: round,
+        end: round,
       );
       x += width + _gap * parts.presenceOf(part);
     }
@@ -321,7 +321,7 @@ class _KeyPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final shape = RRect.fromRectAndRadius(
       Offset.zero & size,
-      const Radius.circular(2),
+      const Radius.circular(5),
     );
     canvas.drawRRect(shape, Paint()..color = partColour(part, palette));
   }

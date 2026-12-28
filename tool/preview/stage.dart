@@ -60,9 +60,16 @@ Future<void> loadFonts() async {
   final root = Platform.environment['FLUTTER_ROOT']!;
   final folder = '$root/bin/cache/artifacts/material_fonts';
   for (final (family, files) in [
-    (fontName, ['assets/fonts/AnekLatin.ttf']),
+    for (final name in [fontName, 'PoppinsDevanagari'])
+      (
+        name,
+        [
+          for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold'])
+            'assets/fonts/$name-$weight.ttf',
+        ],
+      ),
     for (final font in {for (final script in Script.values) ...script.fonts})
-      (font, ['assets/fonts/$font.ttf']),
+      if (font != 'PoppinsDevanagari') (font, ['assets/fonts/$font.ttf']),
     // For letters that the font of the app does not have.
     (
       'Roboto',
@@ -313,6 +320,12 @@ class Stage {
         : 0.0;
     _makeRoom(keyboard: keyboard);
     if (isStill) {
+      // The pictures are files, which only arrive in real time.
+      await tester.runAsync(() async {
+        for (final element in find.byType(Image).evaluate()) {
+          await precacheImage((element.widget as Image).image, element);
+        }
+      });
       await tester.pumpAndSettle();
     } else {
       for (var i = 0; i < 6; i++) {
@@ -363,12 +376,15 @@ class Stage {
   /// way home. Without them it is easy to miss that something is too close.
   void _drawPhone(Canvas canvas, double keyboard) {
     final Size(:width, :height) = look.size;
-    final white = Paint()..color = const Color(0xF2FFFFFF);
+    final white = Paint()
+      ..color = look.brightness == Brightness.dark
+          ? const Color(0xF2FFFFFF)
+          : const Color(0xFF15171C);
     final time = TextPainter(
       text: const TextSpan(
         text: '9:41',
         style: TextStyle(
-          fontFamily: 'Anek',
+          fontFamily: fontName,
           fontSize: 15,
           fontWeight: FontWeight.w600,
           color: Color(0xF2FFFFFF),

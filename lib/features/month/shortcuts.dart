@@ -11,7 +11,7 @@ import '../../ui/money_tint.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 
-/// Bills, splitting, loans and events in one row, or in two with large text.
+/// Splitting, loans, events and limits in one row, or in two with large text.
 class MonthShortcuts extends ConsumerWidget {
   const MonthShortcuts({super.key});
 
@@ -25,13 +25,7 @@ class MonthShortcuts extends ConsumerWidget {
     ];
     final all = [
       _Shortcut(
-        icon: AppIcon.calendar,
-        tint: MoneyTint.need,
-        name: texts.tabBills,
-        onTap: () => context.push('/bills'),
-      ),
-      _Shortcut(
-        icon: AppIcon.people,
+        icon: AppIcon.split,
         tint: MoneyTint.need,
         name: texts.shortcutSplit,
         label: texts.lineLent,
@@ -49,7 +43,7 @@ class MonthShortcuts extends ConsumerWidget {
         }),
       ),
       _Shortcut(
-        icon: AppIcon.gift,
+        icon: AppIcon.fireworks,
         tint: MoneyTint.want,
         name: texts.shortcutEvents,
         label: texts.occasionsTitle,
@@ -59,6 +53,12 @@ class MonthShortcuts extends ConsumerWidget {
           [final event] => '/occasions/item/${event.id}',
           _ => '/plan',
         }),
+      ),
+      _Shortcut(
+        icon: AppIcon.flag,
+        tint: MoneyTint.want,
+        name: texts.sectionLimits,
+        onTap: () => context.push('/budget'),
       ),
     ];
     final isLarge = hasLargeText(context);

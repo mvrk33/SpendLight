@@ -1,20 +1,20 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import 'icons.dart';
+import 'money_card.dart';
 import 'palette.dart';
 import 'surfaces.dart';
 import 'text_styles.dart';
 import 'theme.dart';
 
-/// A page that starts with a blue header, in both themes, and has its cards
-/// below.
+/// A page with a title, a coloured card with what it is about, and white cards
+/// below that.
 ///
-/// The title row stays at the top while the rest scrolls, and stays blue, so the
+/// The title row stays at the top while the rest scrolls.
 /// clock of the phone is always readable above it. Pages that can be left have a
 /// back button and a smaller title.
 class HeroPage extends StatefulWidget {
@@ -27,11 +27,14 @@ class HeroPage extends StatefulWidget {
     this.actions = const [],
     this.leading,
     this.hero,
-    this.space = 12,
+    this.space = 18,
+    this.colour,
+    this.hasOwnCard = false,
+    this.before,
+    this.after,
+    this.onTitle,
     this.folded,
     this.overlapping,
-    this.overlap = 40,
-    this.cardGap = 10,
     this.footer,
     this.liftsFooter = false,
     this.controller,
@@ -64,21 +67,29 @@ class HeroPage extends StatefulWidget {
   /// itself.
   final Widget? hero;
 
-  /// Between the end of [hero] and the end of the blue.
+  /// Between the end of [hero] and the end of its card.
   final double space;
+
+  /// The colour of the card, see `CardColours`.
+  final Color? colour;
+
+  /// Whether [hero] brings its own card, or several.
+  final bool hasOwnCard;
+
+  /// Right beside the title, such as the arrows for another month.
+  final Widget? before;
+  final Widget? after;
+
+  /// Makes the title a button that opens a choice.
+  final VoidCallback? onTitle;
 
   /// The short form of [hero]. It slides out below the title row once most of
   /// the hero has left the screen.
   final Widget? folded;
 
-  /// A card of the page that lies over the end of the blue by [overlap]. It has
-  /// the colours of the page. Once it is null it folds away, and what is below
-  /// moves up.
+  /// A white card right below the coloured one. Once it is null it folds away,
+  /// and what is below moves up.
   final Widget? overlapping;
-  final double overlap;
-
-  /// Between the end of [hero] and [overlapping].
-  final double cardGap;
 
   /// Everything below the hero.
   final List<Widget> slivers;
@@ -108,7 +119,6 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
   final _folded = GlobalKey();
 
   final _offset = ValueNotifier<double>(0);
-  final _pulled = ValueNotifier<double>(0);
   final _fold = ValueNotifier<double>(0);
 
   /// How far [HeroPage.folded] is out. Not tied to the finger, or it would stay
@@ -144,7 +154,6 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
     _cardSize.dispose();
     _slide.dispose();
     _offset.dispose();
-    _pulled.dispose();
     _fold.dispose();
     super.dispose();
   }
@@ -157,8 +166,7 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
     };
     if (metrics == null || metrics.axis != Axis.vertical) return false;
     _offset.value = metrics.pixels;
-    _pulled.value = math.max(-metrics.pixels, 0.0);
-    final way = _heightOf(_content) + _below - _foldedHeight;
+    final way = _heightOf(_content) - _foldedHeight;
     _fold.value = way <= 0 ? 0 : (metrics.pixels / way).clamp(0.0, 1.0);
     final isOut = _fold.value > 0.7;
     if (isOut != _slide.isForwardOrCompleted) {
@@ -166,9 +174,6 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
     }
     return false;
   }
-
-  /// How far the blue reaches below the hero, under the card.
-  double get _below => widget.overlap * _cardSize.value;
 
   /// A page can lose its short form while it is scrolled down, and what has just
   /// been taken away must not be measured.
@@ -179,13 +184,13 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
     final palette = Palette.of(context);
     final hasBack =
         widget.leading != null || (ModalRoute.canPopOf(context) ?? false);
-    final ground = palette.hero.background;
+    final ground = palette.background;
     final footer = widget.footer;
     final isTyping = MediaQuery.viewInsetsOf(context).bottom > 0;
     final isLifted = widget.liftsFooter && isTyping;
 
     return AnnotatedRegion(
-      value: barIconsFor(palette.hero),
+      value: barIconsFor(palette),
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -207,11 +212,9 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
                       controller: widget.controller,
                       slivers: [
                         PinnedHeaderSliver(
-                          child: HeroColours(
-                            child: _pinned(ground, side, hasBack),
-                          ),
+                          child: _pinned(ground, side, hasBack),
                         ),
-                        SliverToBoxAdapter(child: _hero(ground, side)),
+                        SliverToBoxAdapter(child: _hero(side)),
                         SliverPadding(
                           padding: EdgeInsets.fromLTRB(
                             side,
@@ -258,7 +261,6 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
             ground: ground,
             content: _content,
             folded: () => _foldedHeight,
-            below: () => _below,
             offset: _offset,
             slide: _slide,
           ),
@@ -272,6 +274,9 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
           note: widget.note,
           isLive: widget.isTitleLive,
           leading: widget.leading ?? (hasBack ? const _BackButton() : null),
+          before: widget.before,
+          after: widget.after,
+          onTitle: widget.onTitle,
           actions: widget.actions,
         ),
       ),
@@ -311,61 +316,52 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
     ],
   );
 
-  Widget _hero(Color ground, double side) => AnimatedBuilder(
-    animation: _cardSize,
-    builder: (context, _) {
-      final size = _cardSize.value;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Stack(
-            key: _content,
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: _ScrollingGround(
-                      ground: ground,
-                      below: _below,
-                      pulled: _pulled,
-                    ),
+  Widget _hero(double side) {
+    final hero = widget.hero;
+    final sides = EdgeInsets.symmetric(
+      horizontal: side + (widget.hasOwnCard ? 0 : 16),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          key: _content,
+          padding: sides.copyWith(top: hero == null ? 0 : 4),
+          child: hero == null || widget.hasOwnCard
+              ? hero
+              : MoneyCard(
+                  colour: widget.colour,
+                  padding: EdgeInsets.fromLTRB(
+                    0,
+                    14,
+                    0,
+                    widget.space.clamp(16, 20),
                   ),
+                  child: SizedBox(width: double.infinity, child: hero),
                 ),
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  side,
-                  0,
-                  side,
-                  ui.lerpDouble(widget.space, widget.cardGap, size)!,
-                ),
-                child: HeroColours(
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: SizedBox(width: double.infinity, child: widget.hero),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (size > 0 && _card != null)
-            ClipRect(
+        ),
+        AnimatedBuilder(
+          animation: _cardSize,
+          builder: (context, _) {
+            final size = _cardSize.value;
+            if (size == 0 || _card == null) return const SizedBox.shrink();
+            return ClipRect(
               // Only while it folds. The shadow of the card is outside of it.
               clipBehavior: size < 1 ? Clip.hardEdge : Clip.none,
               child: Align(
                 alignment: Alignment.bottomCenter,
                 heightFactor: size,
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: side),
+                  padding: EdgeInsets.fromLTRB(side, 14, side, 0),
                   child: _card,
                 ),
               ),
-            ),
-        ],
-      );
-    },
-  );
+            );
+          },
+        ),
+      ],
+    );
+  }
 }
 
 double _heightOf(GlobalKey key) {
@@ -412,37 +408,13 @@ class _Fold extends InheritedWidget {
   bool updateShouldNotify(_Fold old) => old.fold != fold;
 }
 
-/// The ground behind the hero. It reaches up while the page is pulled down.
-class _ScrollingGround extends CustomPainter {
-  _ScrollingGround({
-    required this.ground,
-    required this.below,
-    required this.pulled,
-  }) : super(repaint: pulled);
-
-  final Color ground;
-  final double below;
-  final ValueListenable<double> pulled;
-
-  @override
-  void paint(Canvas canvas, Size size) => canvas.drawRect(
-    // One more, so that no line shows where the title row ends.
-    Rect.fromLTRB(0, -pulled.value - 1, size.width, size.height + below),
-    Paint()..color = ground,
-  );
-
-  @override
-  bool shouldRepaint(_ScrollingGround old) => true;
-}
-
-/// The same ground again behind the title row, and behind the short form of the
-/// hero once that has come out.
+/// The ground behind the title row, and behind the short form of the hero once
+/// that has come out.
 class _HeaderGround extends CustomPainter {
   _HeaderGround({
     required this.ground,
     required this.content,
     required this.folded,
-    required this.below,
     required this.offset,
     required this.slide,
   }) : super(repaint: Listenable.merge([offset, slide]));
@@ -450,14 +422,13 @@ class _HeaderGround extends CustomPainter {
   final Color ground;
   final GlobalKey content;
   final ValueGetter<double> folded;
-  final ValueGetter<double> below;
   final ValueListenable<double> offset;
   final ValueListenable<double> slide;
 
   @override
   void paint(Canvas canvas, Size size) {
     final folded = this.folded();
-    final left = _heightOf(content) + below() - offset.value;
+    final left = _heightOf(content) - offset.value;
     final shown = folded * (left <= folded ? 1 : slide.value);
     canvas.drawRect(
       Rect.fromLTWH(0, 0, size.width, size.height + shown),
@@ -476,6 +447,9 @@ class _TitleRow extends StatelessWidget {
     required this.note,
     required this.isLive,
     required this.leading,
+    required this.before,
+    required this.after,
+    required this.onTitle,
     required this.actions,
   });
 
@@ -484,59 +458,108 @@ class _TitleRow extends StatelessWidget {
   final String? note;
   final bool isLive;
   final Widget? leading;
+  final Widget? before;
+  final Widget? after;
+  final VoidCallback? onTitle;
   final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
+    final palette = Palette.of(context);
     final styles = TextStyles.of(context);
+    Widget heading = Semantics(
+      header: true,
+      liveRegion: isLive,
+      namesRoute: Theme.of(context).platform != TargetPlatform.iOS,
+      child: _Title(
+        title,
+        short: shortTitle,
+        style: leading == null ? styles.monthTitle : styles.pageTitle,
+      ),
+    );
+    if (onTitle case final onTitle?) {
+      heading = Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTitle,
+          borderRadius: BorderRadius.circular(Radii.button),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 5,
+              children: [
+                Flexible(child: heading),
+                LineIcon(AppIcon.down, size: 18, color: styles.muted),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    final texts = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        heading,
+        if (note case final note?)
+          Text(
+            note,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: styles.rowDetail,
+          ),
+      ],
+    );
     return SafeArea(
       // The page has taken care of the sides.
       left: false,
       right: false,
       bottom: false,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
+        constraints: const BoxConstraints(minHeight: 60),
         child: Padding(
           padding: EdgeInsetsDirectional.only(
-            start: leading == null ? 22 : 8,
-            end: 10,
+            start: leading == null && before == null ? 22 : 16,
+            end: 16,
           ),
-          child: IconTheme.merge(
-            data: IconThemeData(color: styles.ink),
+          child: IconButtonTheme(
+            data: IconButtonThemeData(
+              style: ButtonStyle(
+                backgroundColor: WidgetStatePropertyAll(palette.card),
+                fixedSize: const WidgetStatePropertyAll(Size.square(40)),
+                minimumSize: const WidgetStatePropertyAll(Size.square(40)),
+                padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+                iconSize: const WidgetStatePropertyAll(21),
+                foregroundColor: WidgetStateProperty.resolveWith(
+                  (states) => states.contains(WidgetState.disabled)
+                      ? palette.quiet.withValues(alpha: 0.4)
+                      : palette.ink,
+                ),
+              ),
+            ),
             child: Row(
               children: [
-                ?leading,
-                if (leading != null) const SizedBox(width: 2),
                 Expanded(
-                  // It is large already, and has to leave room for the buttons.
-                  child: MediaQuery.withClampedTextScaling(
-                    maxScaleFactor: 1.5,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(
-                          header: true,
-                          liveRegion: isLive,
-                          namesRoute:
-                              Theme.of(context).platform != TargetPlatform.iOS,
-                          child: _Title(
-                            title,
-                            short: shortTitle,
-                            style: leading == null
-                                ? styles.monthTitle
-                                : styles.pageTitle,
-                          ),
+                  child: Row(
+                    children: [
+                      ?leading,
+                      ?before,
+                      if (leading != null || before != null)
+                        const SizedBox(width: 6),
+                      Flexible(
+                        // It is large already, and has to leave room for the
+                        // buttons.
+                        child: MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: 1.5,
+                          child: texts,
                         ),
-                        if (note case final note?)
-                          Text(
-                            note,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: styles.rowDetail,
-                          ),
+                      ),
+                      if (after case final after?) ...[
+                        const SizedBox(width: 6),
+                        after,
                       ],
-                    ),
+                    ],
                   ),
                 ),
                 ...actions,

@@ -45,7 +45,6 @@ class GoalPage extends StatelessWidget {
     title: title,
     actions: actions,
     overlapping: card,
-    cardGap: 20,
     space: 24,
     footer: footer,
     slivers: slivers,

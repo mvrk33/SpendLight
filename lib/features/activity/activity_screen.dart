@@ -190,8 +190,6 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                   _search(often.key);
                 },
               ),
-        overlap: 34,
-        cardGap: 14,
         overlapping: answer == null || isEmptyAnswer
             ? null
             : _Found(answer.found, text: answer.text),

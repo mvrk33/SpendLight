@@ -86,7 +86,7 @@ class _Part extends StatelessWidget {
         painter: _PartPainter(
           corners,
           Palette.of(context).link,
-          Palette.of(context).fixed,
+          Palette.of(context).ink,
           filled,
         ),
       ),

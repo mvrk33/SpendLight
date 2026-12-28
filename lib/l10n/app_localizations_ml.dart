@@ -4281,6 +4281,40 @@ class TextsMl extends Texts {
   }
 
   @override
+  String backToMonth(String month) {
+    return '$month-ലേക്ക് മടങ്ങുക';
+  }
+
+  @override
+  String get welcomeGoogle =>
+      'പുതിയ ഫോണിനായി Google ഒരു ലോക്ക് ചെയ്ത പകർപ്പ് സൂക്ഷിക്കും. ആപ്പ് ഉപയോഗിക്കാൻ അക്കൗണ്ട് വേണ്ട.';
+
+  @override
+  String get haveBackupFile => 'എന്റെ കൈയിൽ ബാക്കപ്പ് ഫയൽ ഉണ്ട്';
+
+  @override
+  String get safeTitle => 'നിങ്ങളുടെ ഡാറ്റ സുരക്ഷിതമാക്കൂ';
+
+  @override
+  String get safeBody =>
+      'ഈ ഫോൺ നഷ്ടപ്പെട്ടാൽ എല്ലാം പോകും. ബാക്കപ്പ് അത് തിരികെ തരും.';
+
+  @override
+  String get safeGoogle => 'Google-ൽ ബാക്കപ്പ് ചെയ്യുക';
+
+  @override
+  String get safeLocked => 'അയയ്ക്കും മുമ്പ് ഈ ഫോണിൽ തന്നെ ലോക്ക് ചെയ്യും';
+
+  @override
+  String get safePassword => 'ഇത് ആർക്കും വീണ്ടെടുക്കാനാവില്ല, എഴുതി വെക്കൂ';
+
+  @override
+  String get safeFile => 'അല്ലെങ്കിൽ സ്വയം ഒരു ഫയൽ സേവ് ചെയ്യുക';
+
+  @override
+  String get safeFileHint => 'എപ്പോൾ വേണമെങ്കിലും, ക്രമീകരണങ്ങളിൽ';
+
+  @override
   String get shortcutSplit => 'പങ്കിടുക';
 
   @override

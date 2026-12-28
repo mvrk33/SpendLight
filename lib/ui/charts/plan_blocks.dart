@@ -195,7 +195,7 @@ class PlanBlocks extends StatelessWidget {
                     onTap: part.onTap,
                     child: words(
                       format(part.amount),
-                      LineIcon(part.icon, size: 20, color: Palette.header.ink),
+                      IconPicture(part.icon, size: 22),
                     ),
                   ),
                 if (rest.isNotEmpty)
@@ -234,10 +234,10 @@ class PlanBlocks extends StatelessWidget {
 }
 
 /// Under white text, on the blue of the header.
-const _fill = Color(0xFF07466D);
+const _fill = Color(0xFF2F3EB4);
 
 /// Stripes on [_fill] for a goal that gets less than it needs.
-const _stripe = Color(0xFF0B5684);
+const _stripe = Color(0xFF3B4BC6);
 
 class _GroundPainter extends CustomPainter {
   const _GroundPainter({required this.color, required this.isStriped});

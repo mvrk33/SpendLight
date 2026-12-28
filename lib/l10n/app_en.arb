@@ -3481,6 +3481,23 @@
       }
     }
   },
+  "backToMonth": "Back to {month}",
+  "@backToMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeGoogle": "Google keeps a locked copy for a new phone. No account is needed to use the app.",
+  "haveBackupFile": "I have a backup file",
+  "safeTitle": "Keep your data safe",
+  "safeBody": "If this phone is lost, everything on it is gone. A backup brings it back.",
+  "safeGoogle": "Back up with Google",
+  "safeLocked": "It is locked on this phone before it is sent",
+  "safePassword": "Nobody can recover it, so write it down",
+  "safeFile": "Or save a file yourself",
+  "safeFileHint": "Any time, in Settings",
   "shortcutSplit": "Split",
   "shortcutEvents": "Events",
   "tabBills": "Bills",

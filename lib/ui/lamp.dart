@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import 'balanced_text.dart';
 import 'beam.dart';
 import 'big_amount.dart';
+import 'icons.dart';
 import 'large_text.dart';
 import 'money_format.dart';
 import 'money_text.dart';
@@ -24,6 +25,7 @@ class Lamp extends StatelessWidget {
     required Day this.today,
     this.onTap,
     this.onAddSalary,
+    this.onHide,
     this.unlit,
     super.key,
   }) : label = null;
@@ -39,6 +41,7 @@ class Lamp extends StatelessWidget {
   }) : period = null,
        today = null,
        onTap = null,
+       onHide = null,
        unlit = null;
 
   final MonthSummary summary;
@@ -53,6 +56,9 @@ class Lamp extends StatelessWidget {
 
   /// For the button that stands here as long as there is no salary.
   final VoidCallback? onAddSalary;
+
+  /// Hides or shows all amounts of the app.
+  final VoidCallback? onHide;
 
   /// Stands in place of the amounts, as long as nothing true can be said about
   /// what is left.
@@ -81,7 +87,8 @@ class Lamp extends StatelessWidget {
     final isWide = MediaQuery.widthOf(context) >= 480 && !hasLargeText(context);
     final whole = perDay == null || isWide ? wholeIn(context) : null;
     final amount = [Text(labelIn(texts), style: labelStyle(context)), number];
-    return Padding(
+    final hasBar = inPlace(CrossAxisAlignment.start) == null;
+    final page = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,21 +124,53 @@ class Lamp extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ...amount,
+                          if (hasBar) ...[
+                            const SizedBox(height: 8),
+                            Beam(
+                              summary: summary,
+                              format: format,
+                              hasLegend: false,
+                            ),
+                          ],
                           if (perDay != null || whole != null)
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 10),
                           ?perDay,
                           ?whole,
                         ],
                       ),
               ),
             ),
-          // An empty bar would say nothing.
-          if (label != null && summary.hasSalary) ...[
-            const SizedBox(height: 14),
+          if (hasBar && isWide) ...[
+            const SizedBox(height: 10),
             Beam(summary: summary, format: format, hasLegend: false),
           ],
         ],
       ),
+    );
+    if (onHide == null) return page;
+    return Stack(
+      children: [
+        page,
+        PositionedDirectional(
+          top: -4,
+          end: 14,
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: onHide,
+                icon: LineIcon(
+                  format.isHidden ? AppIcon.eyeOff : AppIcon.eye,
+                  size: 22,
+                ),
+                tooltip: format.isHidden
+                    ? texts.showAmounts
+                    : texts.hideAmounts,
+              ),
+              const IconPicture(AppIcon.wallet, size: 44),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -152,12 +191,8 @@ extension on Lamp {
     return period!.end <= today! ? texts.leftAtEnd : texts.leftPlanned;
   }
 
-  TextStyle labelStyle(BuildContext context) {
-    final style = TextStyles.of(context).label;
-    return summary.isOver
-        ? style.copyWith(color: Palette.of(context).over)
-        : style;
-  }
+  TextStyle labelStyle(BuildContext context) => TextStyles.of(context).label
+      .copyWith(color: Palette.of(context).ink, fontWeight: FontWeight.w500);
 
   /// Null outside the current month, and when nothing is left to divide.
   ({String text, String amount})? perDayIn(Texts texts) {

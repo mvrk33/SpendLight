@@ -349,11 +349,17 @@ ButtonStyle tonalButton(BuildContext context) {
       visualDensity: VisualDensity.standard,
     ),
     palette,
-    palette.accent,
-    palette.onAccent,
+    palette.tonal,
+    palette.link,
   ).copyWith(
     textStyle: WidgetStatePropertyAll(TextStyles.of(context).smallButton),
   );
+}
+
+/// A button on the page that is not the main thing, for a [FilledButton].
+ButtonStyle quietButton(BuildContext context) {
+  final palette = Palette.of(context);
+  return _coloured(const ButtonStyle(), palette, palette.tonal, palette.link);
 }
 
 /// The large button that puts money away for goals, for a [FilledButton].

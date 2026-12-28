@@ -4258,6 +4258,40 @@ class TextsKn extends Texts {
   }
 
   @override
+  String backToMonth(String month) {
+    return '$month ತಿಂಗಳಿಗೆ ಹಿಂತಿರುಗಿ';
+  }
+
+  @override
+  String get welcomeGoogle =>
+      'ಹೊಸ ಫೋನ್‌ಗಾಗಿ Google ಲಾಕ್ ಮಾಡಿದ ಪ್ರತಿಯನ್ನು ಇಡುತ್ತದೆ. ಆ್ಯಪ್ ಬಳಸಲು ಖಾತೆ ಬೇಕಿಲ್ಲ.';
+
+  @override
+  String get haveBackupFile => 'ನನ್ನ ಬಳಿ ಬ್ಯಾಕಪ್ ಫೈಲ್ ಇದೆ';
+
+  @override
+  String get safeTitle => 'ನಿಮ್ಮ ಡೇಟಾ ಸುರಕ್ಷಿತವಾಗಿಡಿ';
+
+  @override
+  String get safeBody =>
+      'ಈ ಫೋನ್ ಕಳೆದುಹೋದರೆ ಎಲ್ಲವೂ ಹೋಗುತ್ತದೆ. ಬ್ಯಾಕಪ್ ಅದನ್ನು ಮರಳಿ ತರುತ್ತದೆ.';
+
+  @override
+  String get safeGoogle => 'Google ಜೊತೆ ಬ್ಯಾಕಪ್ ಮಾಡಿ';
+
+  @override
+  String get safeLocked => 'ಕಳುಹಿಸುವ ಮೊದಲು ಈ ಫೋನ್‌ನಲ್ಲೇ ಲಾಕ್ ಆಗುತ್ತದೆ';
+
+  @override
+  String get safePassword => 'ಇದನ್ನು ಯಾರೂ ಮರಳಿ ಪಡೆಯಲಾರರು, ಬರೆದಿಟ್ಟುಕೊಳ್ಳಿ';
+
+  @override
+  String get safeFile => 'ಅಥವಾ ನೀವೇ ಒಂದು ಫೈಲ್ ಉಳಿಸಿ';
+
+  @override
+  String get safeFileHint => 'ಯಾವಾಗ ಬೇಕಾದರೂ, ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ';
+
+  @override
   String get shortcutSplit => 'ಹಂಚಿಕೆ';
 
   @override

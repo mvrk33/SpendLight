@@ -4221,6 +4221,40 @@ class TextsEn extends Texts {
   }
 
   @override
+  String backToMonth(String month) {
+    return 'Back to $month';
+  }
+
+  @override
+  String get welcomeGoogle =>
+      'Google keeps a locked copy for a new phone. No account is needed to use the app.';
+
+  @override
+  String get haveBackupFile => 'I have a backup file';
+
+  @override
+  String get safeTitle => 'Keep your data safe';
+
+  @override
+  String get safeBody =>
+      'If this phone is lost, everything on it is gone. A backup brings it back.';
+
+  @override
+  String get safeGoogle => 'Back up with Google';
+
+  @override
+  String get safeLocked => 'It is locked on this phone before it is sent';
+
+  @override
+  String get safePassword => 'Nobody can recover it, so write it down';
+
+  @override
+  String get safeFile => 'Or save a file yourself';
+
+  @override
+  String get safeFileHint => 'Any time, in Settings';
+
+  @override
   String get shortcutSplit => 'Split';
 
   @override

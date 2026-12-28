@@ -6590,6 +6590,66 @@ abstract class Texts {
   /// **'No bills or spending in {month}.'**
   String insightsNoSpending(String month);
 
+  /// No description provided for @backToMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to {month}'**
+  String backToMonth(String month);
+
+  /// No description provided for @welcomeGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google keeps a locked copy for a new phone. No account is needed to use the app.'**
+  String get welcomeGoogle;
+
+  /// No description provided for @haveBackupFile.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a backup file'**
+  String get haveBackupFile;
+
+  /// No description provided for @safeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your data safe'**
+  String get safeTitle;
+
+  /// No description provided for @safeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If this phone is lost, everything on it is gone. A backup brings it back.'**
+  String get safeBody;
+
+  /// No description provided for @safeGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up with Google'**
+  String get safeGoogle;
+
+  /// No description provided for @safeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'It is locked on this phone before it is sent'**
+  String get safeLocked;
+
+  /// No description provided for @safePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can recover it, so write it down'**
+  String get safePassword;
+
+  /// No description provided for @safeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Or save a file yourself'**
+  String get safeFile;
+
+  /// No description provided for @safeFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time, in Settings'**
+  String get safeFileHint;
+
   /// No description provided for @shortcutSplit.
   ///
   /// In en, this message translates to:

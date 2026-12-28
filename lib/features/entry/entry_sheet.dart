@@ -925,14 +925,14 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
           IconButton(
             onPressed: isSaving ? null : () => _once(_pickSplit),
             icon: const LineIcon(AppIcon.people),
-            color: _split == null ? null : Palette.of(context).hero.link,
+            color: _split == null ? null : Palette.of(context).link,
             tooltip: texts.splitBill,
           ),
         if (hasGoal)
           IconButton(
             onPressed: () => _pickPayer(format),
             icon: const LineIcon(AppIcon.flag),
-            color: goal == null ? null : Palette.of(context).hero.savingInk,
+            color: goal == null ? null : Palette.of(context).savingInk,
             tooltip: texts.payFromGoal,
           ),
         if (hidden.isNotEmpty)

@@ -617,8 +617,6 @@ Widget _insights() => _tab(
         ),
       ),
     ),
-    overlap: 66,
-    cardGap: 6,
     overlapping: SurfaceCard(
       padding: const EdgeInsets.fromLTRB(13, 13, 13, 11),
       child: charts.blocks(charts.aprilMonth),

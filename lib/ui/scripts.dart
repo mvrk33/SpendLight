@@ -7,8 +7,8 @@
 /// of the phone.
 enum Script {
   // Many people who read English in India write their notes in Hindi.
-  latin(['AnekDevanagari'], line: 0),
-  devanagari(['AnekDevanagari'], line: 1.34),
+  latin(['PoppinsDevanagari'], line: 0),
+  devanagari(['PoppinsDevanagari'], line: 1.42),
   bengali(['AnekBangla'], line: 1.34),
   gurmukhi(['AnekGurmukhi'], line: 1.34),
   gujarati(['AnekGujarati'], line: 1.36),

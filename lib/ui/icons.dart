@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'drawing.dart';
 import 'palette.dart';
+import 'surfaces.dart';
 import 'svg_path.dart';
 import 'money_tint.dart';
 
@@ -193,6 +194,12 @@ enum AppIcon {
     ',176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40'
     ',0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6'
     ',51.6,0,0,1,64,128,8,8,0,0,0,72,120Z',
+  ),
+  split(
+    'M254.3,107.91,228.78,56.85a16,16,0,0,0-21.47-7.15L182.44,62.13,130.05,48.27a8.14,8.14,0,0,0-4.1,0L73.56,62.13,48.69,49.7a16,16,0,0,0-21.47,7.15L1.7,107.9a16,16,0,0,0,7.15,21.47l27,13.51,55.49,39.63a8.06,8.06,0,0,0,2.71,1.25l64,16a8,8,0,0,0,7.6-2.1l55.07-55.08,26.42-13.21a16,16,0,0,0,7.15-21.46Zm-54.89,33.37L165,113.72a8,8,0,0,0-10.68.61C136.51,132.27,116.66,130,104,122L147.24,80h31.81l27.21,54.41ZM41.53,64,62,74.22,36.43,125.27,16,115.06Zm116,119.13L99.42,168.61l-49.2-35.14,28-56L128,64.28l9.8,2.59-45,43.68-.08.09a16,16,0,0,0,2.72,24.81c20.56,13.13,45.37,11,64.91-5L188,152.66Zm62-57.87-25.52-51L214.47,64,240,115.06Zm-87.75,92.67a8,8,0,0,1-7.75,6.06,8.13,8.13,0,0,1-1.95-.24L80.41,213.33a7.89,7.89,0,0,1-2.71-1.25L51.35,193.26a8,8,0,0,1,9.3-13l25.11,17.94L126,208.24A8,8,0,0,1,131.82,217.94Z',
+  ),
+  shield(
+    'M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z',
   ),
   person(
     'M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z',
@@ -489,6 +496,7 @@ enum AppIcon {
     ',32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208'
     ',32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208'
     ',208H48V96H208V208Z',
+    solid: 'M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,48H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24Z',
   ),
   grid(
     'M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16'
@@ -816,83 +824,134 @@ class _IconPainter extends CustomPainter {
       old.isMirrored != isMirrored;
 }
 
-/// What an icon is coloured like, so that a category is found by its colour as
-/// well. A name always stands beside it.
-Color iconInk(AppIcon icon, MoneyTint tint, Palette palette) {
-  if (tint == MoneyTint.neutral || tint == MoneyTint.saving) {
-    return tint.ink(palette);
-  }
-  final isDark = palette.isDark;
-  return switch (icon) {
-    AppIcon.fork ||
-    AppIcon.cup ||
-    AppIcon.heart ||
-    AppIcon.rings => isDark ? const Color(0xFFFFB3A6) : const Color(0xFFC23A26),
-    AppIcon.bolt || AppIcon.bank || AppIcon.pump || AppIcon.fireworks =>
-      isDark ? const Color(0xFFFFC970) : const Color(0xFF955800),
-    AppIcon.basket ||
-    AppIcon.people ||
-    AppIcon.paw ||
-    AppIcon.dumbbell => palette.savingInk,
-    AppIcon.bag ||
-    AppIcon.gift ||
-    AppIcon.ticket ||
-    AppIcon.shirt ||
-    AppIcon.gamepad ||
-    AppIcon.giving ||
-    AppIcon.baby ||
-    AppIcon.star => palette.wantInk,
-    _ => palette.needInk,
-  };
+/// The icons that are also there as a picture, from Fluent Emoji by Microsoft,
+/// see `assets/licences/fluent_emoji.txt`.
+const _pictures = {
+  AppIcon.basket,
+  AppIcon.fork,
+  AppIcon.cup,
+  AppIcon.bus,
+  AppIcon.car,
+  AppIcon.pump,
+  AppIcon.plane,
+  AppIcon.bag,
+  AppIcon.shirt,
+  AppIcon.home,
+  AppIcon.bolt,
+  AppIcon.drop,
+  AppIcon.wifi,
+  AppIcon.phone,
+  AppIcon.heart,
+  AppIcon.dumbbell,
+  AppIcon.cap,
+  AppIcon.baby,
+  AppIcon.paw,
+  AppIcon.people,
+  AppIcon.split,
+  AppIcon.shield,
+  AppIcon.gift,
+  AppIcon.giving,
+  AppIcon.ticket,
+  AppIcon.gamepad,
+  AppIcon.subscriptions,
+  AppIcon.bank,
+  AppIcon.briefcase,
+  AppIcon.cash,
+  AppIcon.card,
+  AppIcon.wallet,
+  AppIcon.dots,
+  AppIcon.wrench,
+  AppIcon.star,
+  AppIcon.umbrella,
+  AppIcon.repeat,
+  AppIcon.fireworks,
+  AppIcon.rings,
+  AppIcon.gauge,
+  AppIcon.flag,
+  AppIcon.receipt,
+  AppIcon.history,
+  AppIcon.search,
+  AppIcon.calendar,
+  AppIcon.grid,
+  AppIcon.bell,
+  AppIcon.bulb,
+  AppIcon.lock,
+  AppIcon.contrast,
+  AppIcon.file,
+  AppIcon.cloud,
+};
+
+/// A picture of what [icon] stands for, or the icon where there is none.
+class IconPicture extends StatelessWidget {
+  const IconPicture(this.icon, {this.size = 30, super.key});
+
+  final AppIcon icon;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => _pictures.contains(icon)
+      ? Image.asset(
+          'assets/icons3d/${icon.name}.webp',
+          width: size,
+          height: size,
+          excludeFromSemantics: true,
+          filterQuality: FilterQuality.medium,
+        )
+      : SizedBox.square(
+          dimension: size,
+          child: LineIcon(icon, size: size * 0.78),
+        );
 }
 
-/// An icon in a round tile, for the start of a row.
+/// A picture on a soft tile, for the start of a row.
 class IconTile extends StatelessWidget {
   const IconTile(
     this.icon, {
     this.tint = MoneyTint.neutral,
-    this.size = 40,
+    this.size = 44,
     super.key,
-  }) : _iconSize = 22;
+  }) : _isRaised = false;
 
   /// The larger one, to tap a category while adding an expense. Small phones
-  /// take 42.
+  /// take 46.
   const IconTile.category(
     this.icon, {
     this.tint = MoneyTint.neutral,
-    this.size = 48,
+    this.size = 56,
     super.key,
-  }) : _iconSize = 25;
+  }) : _isRaised = true;
 
   final AppIcon icon;
+
+  /// For icons that have no picture.
   final MoneyTint tint;
   final double size;
-  final double _iconSize;
+
+  /// Stands by itself on the page instead of in a row.
+  final bool _isRaised;
 
   @override
   Widget build(BuildContext context) {
     final palette = Palette.of(context);
-    return SizedBox.square(
-      dimension: size,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: palette.card,
-          shape: BoxShape.circle,
-          border: Border.all(color: palette.edge),
-        ),
-        child: LineIcon(
-          icon,
-          size: _iconSize,
-          color: iconInk(icon, tint, palette),
-        ),
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: _isRaised ? palette.card : palette.field,
+        borderRadius: BorderRadius.circular(size * 0.33),
+        boxShadow: _isRaised ? palette.cardShadow : null,
       ),
+      child: _pictures.contains(icon)
+          ? IconPicture(icon, size: size * 0.68)
+          : LineIcon(icon, size: size * 0.5, color: tint.ink(palette)),
     );
   }
 }
 
 /// The tile for a category that does not exist yet.
 class NewTile extends StatelessWidget {
-  const NewTile({this.size = 48, super.key});
+  const NewTile({this.size = 56, super.key});
 
   final double size;
 
@@ -916,7 +975,13 @@ class _DashedEdge extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final edge = Path()..addOval((Offset.zero & size).deflate(0.75));
+    final edge = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          (Offset.zero & size).deflate(0.75),
+          Radius.circular(size.width * 0.33),
+        ),
+      );
     drawDashes(canvas, edge, color, off: 1.6);
   }
 

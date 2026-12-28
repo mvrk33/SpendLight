@@ -216,7 +216,6 @@ class _BillsSectionState extends ConsumerState<BillsSection> {
   Widget _note(Texts texts) {
     final data = widget.data;
     return GroupedList(
-      isBare: true,
       children: [
         data.fixed.isEmpty
             ? ListRow(

@@ -4290,6 +4290,41 @@ class TextsTa extends Texts {
   }
 
   @override
+  String backToMonth(String month) {
+    return '$month மாதத்துக்குத் திரும்பு';
+  }
+
+  @override
+  String get welcomeGoogle =>
+      'புதிய ஃபோனுக்காக Google பூட்டிய நகலை வைத்திருக்கும். ஆப்பைப் பயன்படுத்த கணக்கு தேவையில்லை.';
+
+  @override
+  String get haveBackupFile => 'என்னிடம் பேக்கப் ஃபைல் உள்ளது';
+
+  @override
+  String get safeTitle => 'உங்கள் தரவைப் பாதுகாப்பாக வைத்திருங்கள்';
+
+  @override
+  String get safeBody =>
+      'இந்த ஃபோன் தொலைந்தால் எல்லாம் போய்விடும். பேக்கப் அதைத் திரும்பக் கொண்டுவரும்.';
+
+  @override
+  String get safeGoogle => 'Google-இல் பேக்கப் எடு';
+
+  @override
+  String get safeLocked => 'அனுப்பும் முன் இந்த ஃபோனிலேயே பூட்டப்படும்';
+
+  @override
+  String get safePassword =>
+      'இதை யாராலும் மீட்க முடியாது, எழுதி வைத்துக்கொள்ளுங்கள்';
+
+  @override
+  String get safeFile => 'அல்லது நீங்களே ஃபைலாகச் சேமியுங்கள்';
+
+  @override
+  String get safeFileHint => 'எப்போது வேண்டுமானாலும், அமைப்புகளில்';
+
+  @override
   String get shortcutSplit => 'பிரி';
 
   @override

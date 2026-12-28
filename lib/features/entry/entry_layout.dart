@@ -7,6 +7,7 @@ import '../../domain/layout_prefs.dart';
 import '../../ui/beam.dart';
 import '../../ui/keypad.dart';
 import '../../ui/large_text.dart';
+import '../../ui/money_card.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/theme.dart';
@@ -15,8 +16,8 @@ import 'fading_end.dart';
 
 /// Puts the parts of the page for an expense where there is room for them.
 ///
-/// Usually the amount stands on the blue, and everything to tap in a sheet below
-/// it, with the keypad always in reach. Where that is too high, the amount
+/// Usually the amount stands on a card, and everything to tap below it, with the
+/// keypad always in reach. Where that is too high, the amount
 /// scrolls along. On its side a phone has the keypad on the left and the rest on
 /// the right.
 class EntryLayout extends StatelessWidget {
@@ -90,15 +91,18 @@ class EntryLayout extends StatelessWidget {
     return screen.width >= 600 && screen.height < 560;
   }
 
+  /// What the card needs around the amount.
+  static const _cardRoom = 26.0;
+
   @override
   Widget build(BuildContext context) {
     final palette = Palette.of(context);
     return AnnotatedRegion(
-      value: barIconsFor(palette.hero),
+      value: barIconsFor(palette),
       child: Stack(
         fit: StackFit.expand,
         children: [
-          ColoredBox(color: palette.hero.background),
+          ColoredBox(color: palette.background),
           Material(
             type: MaterialType.transparency,
             child: SafeArea(
@@ -125,7 +129,8 @@ class EntryLayout extends StatelessWidget {
           AmountHead.amountHeight(context, isCompact: isSmall) +
           Beam.height +
           AmountHead.wordsHeight(context, isShort: isShort(context)) +
-          15;
+          15 +
+          _cardRoom;
       // Enough for the day, the hint, and two rows of categories.
       final hasRoom = size.maxHeight - below - top >= 205 * scale.clamp(1, 2);
       if (hasRoom) {
@@ -136,7 +141,8 @@ class EntryLayout extends StatelessWidget {
             LayoutId(id: _Part.head, child: _head),
             LayoutId(
               id: _Part.sheet,
-              child: SheetPanel(
+              child: Material(
+                type: MaterialType.transparency,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -167,7 +173,8 @@ class EntryLayout extends StatelessWidget {
                     children: [
                       _head,
                       const SizedBox(height: 8),
-                      SheetPanel(
+                      Material(
+                        type: MaterialType.transparency,
                         child: Column(
                           children: [
                             _narrow(fields),
@@ -183,17 +190,7 @@ class EntryLayout extends StatelessWidget {
           ),
           if (!isTiny)
             DecoratedBox(
-              decoration: BoxDecoration(
-                color: Palette.of(context).surface,
-                // Over the seam, where half a pixel of the blue would shine
-                // through.
-                boxShadow: [
-                  BoxShadow(
-                    color: Palette.of(context).surface,
-                    offset: const Offset(0, -1),
-                  ),
-                ],
-              ),
+              decoration: BoxDecoration(color: Palette.of(context).background),
               child: Material(
                 type: MaterialType.transparency,
                 child: _footer(context),
@@ -205,6 +202,7 @@ class EntryLayout extends StatelessWidget {
   );
 
   Widget _beside(BuildContext context) {
+    final palette = Palette.of(context);
     final inset = MediaQuery.viewInsetsOf(context).bottom;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -212,34 +210,37 @@ class EntryLayout extends StatelessWidget {
         Expanded(
           flex: 11,
           child: HeroColours(
-            child: LayoutBuilder(
-              builder: (context, size) => SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: size.maxHeight),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Stack(
-                        children: [
-                          Semantics(
-                            header: true,
-                            label: title,
-                            child: RepaintBoundary(child: head),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
+            child: ColoredBox(
+              color: palette.hero.background,
+              child: LayoutBuilder(
+                builder: (context, size) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: size.maxHeight),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Stack(
+                          children: [
+                            Semantics(
+                              header: true,
+                              label: title,
+                              child: RepaintBoundary(child: head),
                             ),
-                            child: SheetTitle('', actions: actions),
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: EdgeInsets.only(bottom: _end(context, 3)),
-                        child: _keypad(context, inset),
-                      ),
-                    ],
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              child: SheetTitle('', actions: actions),
+                            ),
+                          ],
+                        ),
+                        Padding(
+                          padding: EdgeInsets.only(bottom: _end(context, 3)),
+                          child: _keypad(context, inset),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -248,7 +249,8 @@ class EntryLayout extends StatelessWidget {
         ),
         Expanded(
           flex: 13,
-          child: SheetPanel(
+          child: Material(
+            type: MaterialType.transparency,
             child: Column(
               children: [
                 Expanded(
@@ -270,17 +272,23 @@ class EntryLayout extends StatelessWidget {
   }
 
   /// The only part that is painted again for each key.
-  Widget get _head => _narrow(RepaintBoundary(child: HeroColours(child: head)));
+  Widget get _head => _narrow(
+    Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      child: MoneyCard(
+        padding: const EdgeInsets.fromLTRB(0, 4, 0, 10),
+        child: RepaintBoundary(child: head),
+      ),
+    ),
+  );
 
   Widget _title(BuildContext context) => _narrow(
-    HeroColours(
-      // It is large already, and must stay on one line.
-      child: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.5,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: SheetTitle(title, actions: actions),
-        ),
+    // It is large already, and must stay on one line.
+    MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.5,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: SheetTitle(title, actions: actions),
       ),
     ),
   );

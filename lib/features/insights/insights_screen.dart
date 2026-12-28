@@ -92,8 +92,6 @@ class InsightsScreen extends ConsumerWidget {
         format: format,
         arrows: hasArrowsAbove ? null : _MonthArrows(shown),
       ),
-      overlap: 66,
-      cardGap: 6,
       overlapping: format.isHidden
           ? HiddenCard(
               onShow: () =>

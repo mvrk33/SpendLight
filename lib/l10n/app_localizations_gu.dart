@@ -4252,6 +4252,40 @@ class TextsGu extends Texts {
   }
 
   @override
+  String backToMonth(String month) {
+    return '$month પર પાછા જાઓ';
+  }
+
+  @override
+  String get welcomeGoogle =>
+      'નવા ફોન માટે Google એક લૉક કરેલી કૉપિ રાખે છે. ઍપ વાપરવા ખાતું જરૂરી નથી.';
+
+  @override
+  String get haveBackupFile => 'મારી પાસે બૅકઅપ ફાઇલ છે';
+
+  @override
+  String get safeTitle => 'તમારો ડેટા સુરક્ષિત રાખો';
+
+  @override
+  String get safeBody =>
+      'આ ફોન ખોવાઈ જાય, તો બધું જતું રહે. બૅકઅપ તેને પાછું લાવે છે.';
+
+  @override
+  String get safeGoogle => 'Google સાથે બૅકઅપ લો';
+
+  @override
+  String get safeLocked => 'મોકલતાં પહેલાં આ ફોન પર જ લૉક થાય છે';
+
+  @override
+  String get safePassword => 'તેને કોઈ પાછો મેળવી શકતું નથી, માટે લખી રાખો';
+
+  @override
+  String get safeFile => 'અથવા જાતે એક ફાઇલ સેવ કરો';
+
+  @override
+  String get safeFileHint => 'ગમે ત્યારે, સેટિંગ્સમાં';
+
+  @override
   String get shortcutSplit => 'વહેંચો';
 
   @override

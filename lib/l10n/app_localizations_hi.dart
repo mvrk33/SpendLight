@@ -4253,6 +4253,40 @@ class TextsHi extends Texts {
   }
 
   @override
+  String backToMonth(String month) {
+    return '$month पर वापस जाएँ';
+  }
+
+  @override
+  String get welcomeGoogle =>
+      'नए फ़ोन के लिए Google एक लॉक की हुई कॉपी रखता है। ऐप चलाने के लिए अकाउंट ज़रूरी नहीं है।';
+
+  @override
+  String get haveBackupFile => 'मेरे पास बैकअप फ़ाइल है';
+
+  @override
+  String get safeTitle => 'अपना डेटा सुरक्षित रखें';
+
+  @override
+  String get safeBody =>
+      'फ़ोन खो जाए, तो इसमें रखा सब कुछ चला जाता है। बैकअप से सब वापस आ जाता है।';
+
+  @override
+  String get safeGoogle => 'Google से बैकअप लें';
+
+  @override
+  String get safeLocked => 'भेजने से पहले इसी फ़ोन पर लॉक होता है';
+
+  @override
+  String get safePassword => 'इसे कोई वापस नहीं ला सकता, इसलिए लिख लें';
+
+  @override
+  String get safeFile => 'या खुद एक फ़ाइल सेव करें';
+
+  @override
+  String get safeFileHint => 'कभी भी, सेटिंग में';
+
+  @override
   String get shortcutSplit => 'बाँटें';
 
   @override
