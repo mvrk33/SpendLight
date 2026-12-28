@@ -1916,6 +1916,22 @@
   "yearLeftSoFar": "Left so far",
   "yearShort": "More than came in",
   "yearCarry": "What one month passed on to the next is counted only once.",
+  "yearBroughtIn": "{amount} of the money in was left over from before.",
+  "@yearBroughtIn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "yearOverspentBefore": "The money in is {amount} lower, because that was overspent before.",
+  "@yearOverspentBefore": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "yearUntracked": "{amount} of the spending was not logged. Balance checks found it.",
   "@yearUntracked": {
     "placeholders": {

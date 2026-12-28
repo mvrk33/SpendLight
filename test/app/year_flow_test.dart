@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
@@ -116,6 +118,65 @@ void main() {
       matching: find.byType(IconButton),
     );
     expect(tester.widget<IconButton>(back).onPressed, isNull);
+  });
+
+  testWidgets('says what came from the year before', (tester) async {
+    await fill();
+    await store.decideCarry(month(1), decidedOn: 300000, carryIn: 300000);
+    await store.decideCarry(month(2), decidedOn: -100000, carryIn: -100000);
+    await open(tester);
+    expect(
+      find.text('₹3,000 of the money in was left over from before.'),
+      findsOneWidget,
+    );
+    expect(find.text('₹83,000'), findsOneWidget);
+    await store.decideCarry(month(1), decidedOn: -50000, carryIn: -50000);
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'The money in is ₹500 lower, because that was overspent before.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('spending that nobody logged is compared as well', (
+    tester,
+  ) async {
+    await fill();
+    await store.setSalaryState(SalaryState.received, period: month(2, 2026));
+    // 20,000 less the rent and the shop is 8,000, and 7,000 is there.
+    await store.checkBalance(
+      period: month(2, 2026),
+      inHand: 700000,
+      day: Day(2026, 2, 27),
+    );
+    await open(tester, size: const Size(1080, 9000));
+    expect(find.text('Spending you did not log'), findsOneWidget);
+    expect(find.text('₹0, was ₹1,000'), findsOneWidget);
+  });
+
+  testWidgets('nothing of the old year is pressed while another is read', (
+    tester,
+  ) async {
+    await fill();
+    await open(tester);
+    await tester.scrollUntilVisible(find.text('Save as PDF'), 300);
+    await tester.pumpAndSettle();
+    final read = Completer<void>();
+    final holding = db.transaction(() => read.future);
+    await tester.tap(find.byTooltip('Previous year'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('2026'), findsOneWidget);
+    await tester.tap(find.text('Save as PDF'), warnIfMissed: false);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('not encrypted'), findsNothing);
+    read.complete();
+    await holding;
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Save as PDF'));
+    expect(find.textContaining('not encrypted'), findsOneWidget);
   });
 
   testWidgets('one of the biggest expenses can be opened', (tester) async {

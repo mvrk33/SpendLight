@@ -122,6 +122,20 @@ void main() {
       );
       expect([for (final m in before) m.id], ['2026-02', '2026-03']);
     });
+
+    test('of the year before have no gap after a new start day', () {
+      // March runs on into April, so no month of 2027 is called April.
+      final changed = MonthCalendar(const StartDay(10))
+          .changedTo(const StartDay(20), Day(2027, 3, 12));
+      final months = monthsOfYear(2027, changed);
+      expect([for (final m in months) m.label.month], isNot(contains(4)));
+      final before = sameMonthsBefore(
+        months,
+        changed,
+        oldest: monthsOfYear(2026, changed).first,
+      );
+      expect(before, monthsOfYear(2026, changed));
+    });
   });
 
   group('the sum', () {
@@ -154,6 +168,7 @@ void main() {
       ]);
       expect(year.totals.moneyIn, 3070);
       expect(year.totals.left, 3070 - 2100);
+      expect(year.totals.broughtIn, 70);
       expect(year.hasInnerCarry, isTrue);
       expect([for (final m in year.months) m.left], [370, 300, 300]);
       // What March had left is what the year has left.
@@ -167,7 +182,28 @@ void main() {
         lived(month(3), carryIn: 200),
       ]);
       expect(year.totals.moneyIn, 2200);
+      expect(year.totals.broughtIn, 200);
       expect(year.hasInnerCarry, isFalse);
+    });
+
+    test('counts once what passed through a month that does not count', () {
+      final year = review([
+        lived(month(1)),
+        // Nothing but its salary and the 300 that January had left.
+        lived(month(2), bills: 0, spent: 0, carryIn: 300),
+        lived(month(3), carryIn: 1300),
+      ]);
+      expect(year.totals.moneyIn, 3000);
+      expect(year.totals.broughtIn, 1000);
+      expect(year.totals.left, year.months.last.summary.left);
+      // Started fresh, March has nothing of January in it.
+      final fresh = review([
+        lived(month(1)),
+        lived(month(2), bills: 0, spent: 0, carryIn: 300),
+        lived(month(3)),
+      ]);
+      expect(fresh.totals.moneyIn, 2000);
+      expect(fresh.totals.left, 600);
     });
 
     test('takes no salary from months with nothing in them', () {
@@ -279,6 +315,15 @@ void main() {
         lived(Period(Day(2027, 4, 1), Day(2027, 5, 10))),
       ], before: year(2026, [1, 2, 3, 4])).comparison!;
       expect(comparison.months, hasLength(3));
+    });
+
+    test('is not compared by months from before bills were added', () {
+      final now = year(2027, [1, 2, 3]);
+      final before = year(2026, [1, 2, 3], bills: 0);
+      expect(review(now, before: before).comparison, isNull);
+      // Someone who never adds bills can compare all the same.
+      final without = year(2027, [1, 2, 3], bills: 0);
+      expect(review(without, before: before).comparison, isNotNull);
     });
 
     test('names only categories that differ enough, up or down', () {

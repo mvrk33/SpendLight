@@ -20,37 +20,43 @@ List<Period> monthsOfYear(int year, MonthCalendar calendar) {
   ];
 }
 
-/// The months of the year before with the same names as [months], for
-/// [YearComparison]. Nothing before [oldest], where nothing was saved.
+/// The months of the year before from the first to the last name of [months],
+/// for [YearComparison]. Nothing before [oldest], where nothing was saved.
+///
+/// Without gaps, also when a longer month of this year stands for two names.
 List<Period> sameMonthsBefore(
   List<Period> months,
   MonthCalendar calendar, {
   required Period oldest,
 }) {
   if (months.isEmpty) return const [];
-  final names = {for (final month in months) month.label.month};
+  final first = months.first.label.month;
+  final last = months.last.label.month;
   return [
     for (final month in monthsOfYear(months.first.label.year - 1, calendar))
-      if (month.start >= oldest.start && names.contains(month.label.month))
+      if (month.start >= oldest.start &&
+          month.label.month >= first &&
+          month.label.month <= last)
         month,
   ];
 }
 
 /// A month as it counts in its year.
 final class YearMonth {
-  const YearMonth._(this.month, this.state, this._isCarryInside);
+  const YearMonth._(this.month, this.state, this._carried);
 
   final InsightMonth month;
   final MonthState state;
 
-  /// What it brought over is already in the month before it, and would count
-  /// twice in the year.
-  final bool _isCarryInside;
+  /// The part of what it brought over that is already in an earlier month of
+  /// the year, and would count twice.
+  final int _carried;
 
   Period get period => month.period;
   MonthSummary get summary => month.summary;
 
-  int get _carried => _isCarryInside ? summary.carryIn : 0;
+  /// What it brought over from months that are not in the year.
+  int get broughtIn => summary.carryIn - _carried;
 
   int get moneyIn => summary.moneyIn - _carried;
   int get bills => summary.fixed;
@@ -67,6 +73,7 @@ final class YearMonth {
 final class YearTotals {
   const YearTotals._({
     required this.moneyIn,
+    required this.broughtIn,
     required this.bills,
     required this.spending,
     required this.setAside,
@@ -87,6 +94,7 @@ final class YearTotals {
     }
     return YearTotals._(
       moneyIn: sum((m) => m.moneyIn),
+      broughtIn: sum((m) => m.broughtIn),
       bills: sum((m) => m.bills),
       spending: sum((m) => m.spending),
       setAside: sum((m) => m.setAside),
@@ -98,6 +106,10 @@ final class YearTotals {
   }
 
   final int moneyIn;
+
+  /// The part of [moneyIn] that was left over before, or below zero what was
+  /// overspent. The year before has it as well.
+  final int broughtIn;
   final int bills;
   final int spending;
 
@@ -162,7 +174,10 @@ final class YearComparison {
       for (final month in now)
         if (isWhole(month))
           if (whole[month.period.label.month] case final same?
-              when (month.period.length - same.period.length).abs() <= _similar)
+              when (month.period.length - same.period.length).abs() <=
+                      _similar &&
+                  // Before the first bill was added, they were only missing.
+                  (month.bills == 0) == (same.bills == 0))
             (now: month, before: same),
     ];
     if (pairs.length < _least) return null;
@@ -449,13 +464,24 @@ final class YearReview {
     Day? firstLogged,
   ) {
     final counted = <YearMonth>[];
+    InsightMonth? last;
+    var carried = 0;
     for (final month in months) {
+      final carryIn = month.summary.carryIn;
+      if (carryIn == 0 || last?.period.end != month.period.start) {
+        carried = 0;
+      } else if (counted.lastOrNull?.month == last) {
+        carried = carryIn;
+      }
+      // Otherwise the month before does not count, and only passed on what it
+      // had got itself from one that does.
+      last = month;
       if (month.isEmpty || month.needsSetup) continue;
       counted.add(
         YearMonth._(
           month,
           stateOf(month, today: today, firstLogged: firstLogged),
-          counted.isNotEmpty && counted.last.period.end == month.period.start,
+          carried,
         ),
       );
     }

@@ -4116,6 +4116,18 @@ abstract class Texts {
   /// **'What one month passed on to the next is counted only once.'**
   String get yearCarry;
 
+  /// No description provided for @yearBroughtIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} of the money in was left over from before.'**
+  String yearBroughtIn(String amount);
+
+  /// No description provided for @yearOverspentBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'The money in is {amount} lower, because that was overspent before.'**
+  String yearOverspentBefore(String amount);
+
   /// No description provided for @yearUntracked.
   ///
   /// In en, this message translates to:

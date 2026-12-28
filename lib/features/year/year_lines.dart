@@ -64,6 +64,10 @@ List<String> sumNotes(
     if (totals.untracked > 0) texts.yearUntracked(format(totals.untracked)),
     if (totals.paidFromGoals > 0)
       texts.insightsGoals(format(totals.paidFromGoals)),
+    if (totals.broughtIn > 0)
+      texts.yearBroughtIn(format(totals.broughtIn))
+    else if (totals.broughtIn < 0)
+      texts.yearOverspentBefore(format(-totals.broughtIn)),
     if (review.hasInnerCarry) texts.yearCarry,
   ];
 }
@@ -141,6 +145,17 @@ List<YearLine> comparisonLines(
       ),
     for (final change in comparison.changes)
       line(lookOf(change.id), change.now, change.before),
+    // Or a year that was logged better would seem to have cost more everywhere.
+    if (now.untracked != before.untracked)
+      line(
+        (
+          name: texts.lineUntracked,
+          icon: AppIcon.search,
+          tint: MoneyTint.neutral,
+        ),
+        now.untracked,
+        before.untracked,
+      ),
   ];
 }
 

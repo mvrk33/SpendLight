@@ -96,6 +96,8 @@ class _YearScreenState extends ConsumerState<YearScreen> {
     final shown = hasFailed ? null : _last;
     final asTables = ref.watch(insightTablesProvider).value ?? false;
     final year = _chosen ?? _last?.year;
+    // What is still there from another year must not be pressed.
+    final isOld = shown != null && shown.year != year;
     final data = _last?.data;
     final canGoBack = year != null && year > (data?.firstYear ?? year);
     final canGoOn = year != null && year < (data?.lastYear ?? year);
@@ -163,7 +165,10 @@ class _YearScreenState extends ConsumerState<YearScreen> {
             ),
           )
         else if (shown != null && !format.isHidden)
-          SliverList.list(children: _parts(shown, format, asTables)),
+          SliverIgnorePointer(
+            ignoring: isOld,
+            sliver: SliverList.list(children: _parts(shown, format, asTables)),
+          ),
       ],
     );
   }

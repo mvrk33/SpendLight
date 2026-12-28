@@ -558,6 +558,13 @@ void main() {
       if (await stage.scroll(560)) await stage.shoot(part);
     }
     await stage.shootEnd('end');
+    // Written at once, because time stands still in a test.
+    void keepPdf(int year) =>
+        File('build/previews/year/$year-${stage.look.name}.pdf')
+            .writeAsBytesSync(stage.files.saved['spendlight-$year.pdf']!);
+    await stage.tap('Save as PDF');
+    await stage.start('Save as PDF', until: 'File saved');
+    keepPdf(2027);
     await stage.scroll(-9000);
     await stage.tapIcon('Previous year');
     await stage.shoot('last-year');
@@ -572,9 +579,7 @@ void main() {
     await stage.tap('Save as PDF');
     await stage.shoot('warning');
     await stage.start('Save as PDF', until: 'File saved');
-    // At once, because time stands still in a test.
-    File('build/previews/year/${stage.look.name}.pdf')
-        .writeAsBytesSync(stage.files.saved.values.single);
+    keepPdf(2026);
     await SettingsStore(home.db).setHideAmounts(true);
     await stage.scroll(-9000);
     await stage.shoot('hidden');

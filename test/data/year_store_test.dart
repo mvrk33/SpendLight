@@ -71,6 +71,23 @@ void main() {
     );
   });
 
+  test('compares all months of a year with a new start day', () async {
+    final changed = MonthCalendar(const StartDay(10))
+        .changedTo(const StartDay(20), Day(2027, 3, 12));
+    for (final day in [Day(2026, 1, 12), Day(2027, 1, 12)]) {
+      await ledger.addEntry(
+        amount: 5,
+        day: day,
+        calendar: changed,
+        categoryId: 'builtin-fun',
+      );
+    }
+    final data = await store.load(2027, changed, Day(2027, 12, 25));
+    expect([for (final m in data.months) m.period.id], hasLength(11));
+    expect(data.before.first.period.id, '2026-01');
+    expect(data.before.first.entries, hasLength(1));
+  });
+
   test('begins with the year that has just ended in January', () async {
     await spend(1, Day(2026, 5, 3));
     final january = Day(2027, 1, 20);

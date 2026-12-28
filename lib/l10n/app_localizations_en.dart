@@ -2539,6 +2539,16 @@ class TextsEn extends Texts {
       'What one month passed on to the next is counted only once.';
 
   @override
+  String yearBroughtIn(String amount) {
+    return '$amount of the money in was left over from before.';
+  }
+
+  @override
+  String yearOverspentBefore(String amount) {
+    return 'The money in is $amount lower, because that was overspent before.';
+  }
+
+  @override
   String yearUntracked(String amount) {
     return '$amount of the spending was not logged. Balance checks found it.';
   }
