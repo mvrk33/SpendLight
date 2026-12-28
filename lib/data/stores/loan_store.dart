@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
@@ -32,6 +34,9 @@ final class LoanBill {
   final Day? lastDay;
 }
 
+/// Something extra that was paid, and when it was noted.
+typedef _Extra = ({LoanPayment payment, int at});
+
 /// A bill to make for a new loan.
 typedef NewLoanBill = ({Period period, MonthCalendar calendar, int? dueDay});
 
@@ -42,7 +47,6 @@ final class LoanView {
     required this.bill,
     required this.steps,
     required this.lastPaid,
-    required this.figure,
   });
 
   final LoanRow loan;
@@ -53,9 +57,6 @@ final class LoanView {
 
   /// The due date of the latest EMI that was paid.
   final Day? lastPaid;
-
-  /// What the user said was owed on [LoanRow.asOf].
-  final int figure;
 
   bool get isClosed => loan.closedAt != null;
 
@@ -195,7 +196,7 @@ class LoanStore {
     LoanRow loan,
     LoanBill? bill,
     List<FixedItemRow> items,
-    List<LoanPayment> extras,
+    List<_Extra> extras,
   ) {
     final closedAt = loan.closedAt;
     final closedOn = closedAt == null ? null : _dayOf(closedAt);
@@ -221,19 +222,16 @@ class LoanStore {
       loan: loan,
       bill: bill,
       lastPaid: lastPaid,
-      figure:
-          loan.balance -
-          extras
-              .where((e) => e.day == loan.asOf)
-              .fold(0, (sum, e) => sum + e.amount),
       steps: loanSteps(
         balance: loan.balance,
         rate: loan.rate,
         payments: [
           ...emis,
-          // Also from the day itself. See [_balanceFor].
-          for (final extra in extras)
-            if (extra.day >= loan.asOf) extra,
+          for (final (:payment, :at) in extras)
+            if (payment.day > loan.asOf ||
+                // Often noted right after the balance, and then not in it.
+                (payment.day == loan.asOf && at > loan.balanceAt))
+              payment,
         ],
       ),
     );
@@ -247,7 +245,7 @@ class LoanStore {
   static Day _dayOf(int at) => Day.of(DateTime.fromMillisecondsSinceEpoch(at));
 
   /// Every extra payment by loan, without what came back of it.
-  Future<Map<String, List<LoanPayment>>> _extras(Set<String> loanIds) async {
+  Future<Map<String, List<_Extra>>> _extras(Set<String> loanIds) async {
     final rows = await (_db.select(
       _db.entries,
     )..where((e) => e.loanId.isIn(loanIds) & e.deletedAt.isNull())).get();
@@ -261,32 +259,33 @@ class LoanStore {
             .get()) {
       back[row.refersTo!] = (back[row.refersTo!] ?? 0) + row.amount;
     }
-    final extras = <String, List<LoanPayment>>{};
+    final extras = <String, List<_Extra>>{};
     for (final row in rows) {
       if (row.kind != EntryKind.expense) continue;
-      (extras[row.loanId!] ??= []).add(
-        LoanPayment(
+      (extras[row.loanId!] ??= []).add((
+        payment: LoanPayment(
           id: row.id,
           day: row.day,
           amount: row.amount - (back[row.id] ?? 0),
           isExtra: true,
         ),
-      );
+        at: row.createdAt,
+      ));
     }
     return extras;
   }
 
-  /// What to store so that [figure] is owed at the end of [day].
-  ///
-  /// Something extra paid on that day counts, because it is often noted right
-  /// after the balance. What is there already when the balance is entered is
-  /// part of the figure of the bank, so it is added first.
-  Future<int> _balanceFor(String loanId, int figure, Day day) async {
-    final extras = (await _extras({loanId}))[loanId] ?? const [];
-    return extras
-        .where((e) => e.day == day)
-        .fold<int>(figure, (sum, e) => sum + e.amount);
-  }
+  /// The moment for a balance that is entered now: after everything extra that
+  /// is there already for [day], also when the clock was once ahead.
+  Future<int> _nowFor(String loanId, Day day) async => (await _extrasOn(
+    loanId,
+    day,
+  )).fold<int>(nowMillis(), (latest, extra) => max(latest, extra.at));
+
+  Future<List<_Extra>> _extrasOn(String loanId, Day day) async => [
+    for (final extra in (await _extras({loanId}))[loanId] ?? <_Extra>[])
+      if (extra.payment.day == day) extra,
+  ];
 
   /// Monthly bills since [since] that pay no loan yet, loans first. [loanId]
   /// also gets its own, however old it is.
@@ -321,7 +320,7 @@ class LoanStore {
       final series = row.readTable(_db.fixedSeries);
       final isOver = series.lastDay != null && series.lastDay! < today;
       if (series.id != own &&
-          (taken.contains(series.id) || !_isMonthly(series) || isOver)) {
+          (taken.contains(series.id) || !series.rhythm.isMonthly || isOver)) {
         continue;
       }
       bills[series.id] = _billOf(series, row.readTable(_db.fixedItems));
@@ -334,9 +333,6 @@ class LoanStore {
   });
 
   static const loanCategory = 'builtin-loans';
-
-  static bool _isMonthly(FixedSeriesRow series) =>
-      series.repeat == BillRepeat.month && series.every == 1;
 
   /// The bills of all loans that are still being paid.
   Future<Set<String>> _taken({String? except}) async => {
@@ -382,7 +378,7 @@ class LoanStore {
     final series = await _series(seriesId);
     final isOwn = loanId != null && (await _row(loanId))?.seriesId == seriesId;
     if (!isOwn &&
-        (!_isMonthly(series) ||
+        (!series.rhythm.isMonthly ||
             (await _taken(except: loanId)).contains(seriesId))) {
       throw const BillNotFreeException();
     }
@@ -440,13 +436,18 @@ class LoanStore {
     String? seriesId,
     NewLoanBill? newBill,
   }) => _db.transaction(() async {
-    if (await _row(id) == null) throw StateError('No such loan');
+    final before = await _row(id);
+    if (before == null) throw StateError('No such loan');
     await _write(
       id,
       LoansCompanion(
         name: Value(name),
-        balance: Value(await _balanceFor(id, figure, asOf)),
+        balance: Value(figure),
         asOf: Value(asOf),
+        // Another name or rate says nothing new about the balance.
+        balanceAt: figure == before.balance && asOf == before.asOf
+            ? const Value.absent()
+            : Value(await _nowFor(id, asOf)),
         rate: Value(rate),
         payment: Value(payment),
         original: Value(original),
@@ -474,8 +475,9 @@ class LoanStore {
     await _write(
       id,
       LoansCompanion(
-        balance: Value(await _balanceFor(id, figure, asOf)),
+        balance: Value(figure),
         asOf: Value(asOf),
+        balanceAt: Value(await _nowFor(id, asOf)),
       ),
     );
     return before;
@@ -483,7 +485,11 @@ class LoanStore {
 
   Future<void> undoCorrect(LoanRow before) => _write(
     before.id,
-    LoansCompanion(balance: Value(before.balance), asOf: Value(before.asOf)),
+    LoansCompanion(
+      balance: Value(before.balance),
+      asOf: Value(before.asOf),
+      balanceAt: Value(before.balanceAt),
+    ),
   );
 
   /// Something paid on top of the EMI: an expense like any other, so it counts
@@ -498,19 +504,38 @@ class LoanStore {
     final loan = await _expectOpen(id);
     // The balance of a later day has it in it already.
     if (day < loan.asOf) throw ArgumentError.value(day, 'day');
+    final at = recordedAt ?? max(nowMillis(), loan.balanceAt + 1);
+    if (day == loan.asOf && at <= loan.balanceAt) await _countFrom(loan, at);
     final entryId = await LedgerStore(_db).addEntry(
       amount: amount,
       day: day,
       calendar: calendar,
       categoryId: loanCategory,
       note: loan.name,
-      recordedAt: recordedAt,
+      recordedAt: at,
     );
     await (_db.update(_db.entries)..where((e) => e.id.equals(entryId))).write(
       EntriesCompanion(loanId: Value(id)),
     );
     return entryId;
   });
+
+  /// Moves the moment of the balance to just before [at], when something is noted
+  /// after it that was paid before a balance check of that day. What was in the
+  /// balance until now is added to it, so that it does not count twice.
+  Future<void> _countFrom(LoanRow loan, int at) async {
+    final others = [
+      for (final extra in await _extrasOn(loan.id, loan.asOf))
+        if (extra.at >= at && extra.at <= loan.balanceAt) extra.payment.amount,
+    ];
+    await _write(
+      loan.id,
+      LoansCompanion(
+        balance: Value(others.fold<int>(loan.balance, (sum, one) => sum + one)),
+        balanceAt: Value(at - 1),
+      ),
+    );
+  }
 
   /// Sets the last payment of the bill. Returns what it was.
   Future<Day?> setBillEnd(String seriesId, Day? lastDay) =>
@@ -541,6 +566,8 @@ class LoanStore {
                     (i) =>
                         i.seriesId.equals(seriesId) &
                         i.monthId.equals(period.id) &
+                        // Not what is only kept of it for a later month.
+                        i.occurrence.isBiggerThanValue(0) &
                         i.deletedAt.isNull(),
                   )
                   ..limit(1))
@@ -566,12 +593,12 @@ class LoanStore {
     }
   });
 
-  /// Not paid off after all. Its bill may pay another loan by now, and is then
-  /// no longer that of this one.
+  /// Not paid off after all. Its bill may pay another loan by now, or come in
+  /// another rhythm, and is then no longer that of this one.
   Future<void> reopen(String id) => _db.transaction(() async {
     final loan = await _row(id);
     if (loan == null) throw StateError('No such loan');
-    final isTaken = (await _taken(except: id)).contains(loan.seriesId);
+    final isTaken = await _isLost(loan);
     await _write(
       id,
       LoansCompanion(
@@ -590,9 +617,7 @@ class LoanStore {
     final loan = await (_db.select(
       _db.loans,
     )..where((l) => l.id.equals(id))).getSingle();
-    final isTaken =
-        loan.closedAt == null &&
-        (await _taken(except: id)).contains(loan.seriesId);
+    final isTaken = loan.closedAt == null && await _isLost(loan);
     await _write(
       id,
       LoansCompanion(
@@ -601,6 +626,14 @@ class LoanStore {
       ),
     );
   });
+
+  /// Whether the bill of a loan can no longer pay it.
+  Future<bool> _isLost(LoanRow loan) async => switch (loan.seriesId) {
+    final id? =>
+      !(await _series(id)).rhythm.isMonthly ||
+          (await _taken(except: loan.id)).contains(id),
+    null => false,
+  };
 
   Future<void> _write(String id, LoansCompanion change) =>
       (_db.update(_db.loans)..where((l) => l.id.equals(id))).write(

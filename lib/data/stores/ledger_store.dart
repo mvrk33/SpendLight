@@ -476,6 +476,11 @@ final class MoreCameBackException implements Exception {
   const MoreCameBackException();
 }
 
+/// The bill pays a loan, and an EMI comes every month.
+final class BillPaysLoanException implements Exception {
+  const BillPaysLoanException();
+}
+
 /// What [LedgerStore.undoMove] needs.
 final class CategoryMove {
   const CategoryMove._(this._to, this._before);
@@ -1932,15 +1937,33 @@ class LedgerStore {
         change.copyWith(updatedAt: Value(nowMillis())),
       );
 
-  Future<void> _setRhythm(String seriesId, BillRhythm rhythm) => _writeSeries(
-    seriesId,
-    FixedSeriesCompanion(
-      dueDay: Value(rhythm.dueDay),
-      repeat: Value(rhythm.repeat),
-      every: Value(rhythm.every),
-      firstDue: Value(rhythm.firstDue),
-    ),
-  );
+  Future<void> _setRhythm(String seriesId, BillRhythm rhythm) async {
+    if (!rhythm.isMonthly && await _paysLoan(seriesId)) {
+      throw const BillPaysLoanException();
+    }
+    await _writeSeries(
+      seriesId,
+      FixedSeriesCompanion(
+        dueDay: Value(rhythm.dueDay),
+        repeat: Value(rhythm.repeat),
+        every: Value(rhythm.every),
+        firstDue: Value(rhythm.firstDue),
+      ),
+    );
+  }
+
+  /// Whether a loan that is not paid off counts on this bill.
+  Future<bool> _paysLoan(String seriesId) async =>
+      await (_db.select(_db.loans)
+            ..where(
+              (l) =>
+                  l.seriesId.equals(seriesId) &
+                  l.closedAt.isNull() &
+                  l.deletedAt.isNull(),
+            )
+            ..limit(1))
+          .getSingleOrNull() !=
+      null;
 
   /// A bill that does not come every month, as it was last. Null when there is
   /// none, or it comes every month by now.
@@ -2595,6 +2618,8 @@ class LedgerStore {
         categoryId == null ||
         expense.fromGoal > 0 ||
         expense.occasionId != null ||
+        // As a bill it would no longer lower the loan.
+        expense.loanId != null ||
         await cameBackFor(entryId) > 0 ||
         await DebtStore(_db).isSplit(entryId)) {
       return null;

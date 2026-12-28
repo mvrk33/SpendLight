@@ -904,6 +904,12 @@ abstract class Texts {
   /// **'Keep the {amount} in your spending, or remove the payment too?'**
   String deletePaidBody(String amount);
 
+  /// No description provided for @deletePaidLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Either way it no longer counts for the loan {name}, and more is owed there again.'**
+  String deletePaidLoan(String name);
+
   /// No description provided for @keepAsSpending.
   ///
   /// In en, this message translates to:
@@ -1917,6 +1923,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'See when this loan ends'**
   String get loanForBill;
+
+  /// No description provided for @billPaysLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill pays a loan, so it comes every month.'**
+  String get billPaysLoan;
 
   /// No description provided for @noLastPayment.
   ///

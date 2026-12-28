@@ -4433,6 +4433,18 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, LoanRow> {
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<Day>($LoansTable.$converterasOf);
+  static const VerificationMeta _balanceAtMeta = const VerificationMeta(
+    'balanceAt',
+  );
+  @override
+  late final GeneratedColumn<int> balanceAt = GeneratedColumn<int>(
+    'balance_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    clientDefault: nowMillis,
+  );
   static const VerificationMeta _rateMeta = const VerificationMeta('rate');
   @override
   late final GeneratedColumn<int> rate = GeneratedColumn<int>(
@@ -4501,6 +4513,7 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, LoanRow> {
     name,
     balance,
     asOf,
+    balanceAt,
     rate,
     payment,
     seriesId,
@@ -4557,6 +4570,12 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, LoanRow> {
       );
     } else if (isInserting) {
       context.missing(_balanceMeta);
+    }
+    if (data.containsKey('balance_at')) {
+      context.handle(
+        _balanceAtMeta,
+        balanceAt.isAcceptableOrUnknown(data['balance_at']!, _balanceAtMeta),
+      );
     }
     if (data.containsKey('rate')) {
       context.handle(
@@ -4631,6 +4650,10 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, LoanRow> {
           data['${effectivePrefix}as_of'],
         )!,
       ),
+      balanceAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}balance_at'],
+      )!,
       rate: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}rate'],
@@ -4671,9 +4694,13 @@ class LoanRow extends DataClass implements Insertable<LoanRow> {
   final String id;
   final String name;
 
-  /// Still owed on [asOf].
+  /// Still owed at the end of [asOf].
   final int balance;
   final Day asOf;
+
+  /// When [balance] was entered, in UTC milliseconds. Something extra that was
+  /// noted on [asOf] before this is in it already.
+  final int balanceAt;
 
   /// For a year, in hundredths of a percent.
   final int rate;
@@ -4697,6 +4724,7 @@ class LoanRow extends DataClass implements Insertable<LoanRow> {
     required this.name,
     required this.balance,
     required this.asOf,
+    required this.balanceAt,
     required this.rate,
     required this.payment,
     this.seriesId,
@@ -4717,6 +4745,7 @@ class LoanRow extends DataClass implements Insertable<LoanRow> {
     {
       map['as_of'] = Variable<String>($LoansTable.$converterasOf.toSql(asOf));
     }
+    map['balance_at'] = Variable<int>(balanceAt);
     map['rate'] = Variable<int>(rate);
     map['payment'] = Variable<int>(payment);
     if (!nullToAbsent || seriesId != null) {
@@ -4742,6 +4771,7 @@ class LoanRow extends DataClass implements Insertable<LoanRow> {
       name: Value(name),
       balance: Value(balance),
       asOf: Value(asOf),
+      balanceAt: Value(balanceAt),
       rate: Value(rate),
       payment: Value(payment),
       seriesId: seriesId == null && nullToAbsent
@@ -4769,6 +4799,7 @@ class LoanRow extends DataClass implements Insertable<LoanRow> {
       name: serializer.fromJson<String>(json['name']),
       balance: serializer.fromJson<int>(json['balance']),
       asOf: serializer.fromJson<Day>(json['asOf']),
+      balanceAt: serializer.fromJson<int>(json['balanceAt']),
       rate: serializer.fromJson<int>(json['rate']),
       payment: serializer.fromJson<int>(json['payment']),
       seriesId: serializer.fromJson<String?>(json['seriesId']),
@@ -4787,6 +4818,7 @@ class LoanRow extends DataClass implements Insertable<LoanRow> {
       'name': serializer.toJson<String>(name),
       'balance': serializer.toJson<int>(balance),
       'asOf': serializer.toJson<Day>(asOf),
+      'balanceAt': serializer.toJson<int>(balanceAt),
       'rate': serializer.toJson<int>(rate),
       'payment': serializer.toJson<int>(payment),
       'seriesId': serializer.toJson<String?>(seriesId),
@@ -4803,6 +4835,7 @@ class LoanRow extends DataClass implements Insertable<LoanRow> {
     String? name,
     int? balance,
     Day? asOf,
+    int? balanceAt,
     int? rate,
     int? payment,
     Value<String?> seriesId = const Value.absent(),
@@ -4816,6 +4849,7 @@ class LoanRow extends DataClass implements Insertable<LoanRow> {
     name: name ?? this.name,
     balance: balance ?? this.balance,
     asOf: asOf ?? this.asOf,
+    balanceAt: balanceAt ?? this.balanceAt,
     rate: rate ?? this.rate,
     payment: payment ?? this.payment,
     seriesId: seriesId.present ? seriesId.value : this.seriesId,
@@ -4831,6 +4865,7 @@ class LoanRow extends DataClass implements Insertable<LoanRow> {
       name: data.name.present ? data.name.value : this.name,
       balance: data.balance.present ? data.balance.value : this.balance,
       asOf: data.asOf.present ? data.asOf.value : this.asOf,
+      balanceAt: data.balanceAt.present ? data.balanceAt.value : this.balanceAt,
       rate: data.rate.present ? data.rate.value : this.rate,
       payment: data.payment.present ? data.payment.value : this.payment,
       seriesId: data.seriesId.present ? data.seriesId.value : this.seriesId,
@@ -4849,6 +4884,7 @@ class LoanRow extends DataClass implements Insertable<LoanRow> {
           ..write('name: $name, ')
           ..write('balance: $balance, ')
           ..write('asOf: $asOf, ')
+          ..write('balanceAt: $balanceAt, ')
           ..write('rate: $rate, ')
           ..write('payment: $payment, ')
           ..write('seriesId: $seriesId, ')
@@ -4867,6 +4903,7 @@ class LoanRow extends DataClass implements Insertable<LoanRow> {
     name,
     balance,
     asOf,
+    balanceAt,
     rate,
     payment,
     seriesId,
@@ -4884,6 +4921,7 @@ class LoanRow extends DataClass implements Insertable<LoanRow> {
           other.name == this.name &&
           other.balance == this.balance &&
           other.asOf == this.asOf &&
+          other.balanceAt == this.balanceAt &&
           other.rate == this.rate &&
           other.payment == this.payment &&
           other.seriesId == this.seriesId &&
@@ -4899,6 +4937,7 @@ class LoansCompanion extends UpdateCompanion<LoanRow> {
   final Value<String> name;
   final Value<int> balance;
   final Value<Day> asOf;
+  final Value<int> balanceAt;
   final Value<int> rate;
   final Value<int> payment;
   final Value<String?> seriesId;
@@ -4913,6 +4952,7 @@ class LoansCompanion extends UpdateCompanion<LoanRow> {
     this.name = const Value.absent(),
     this.balance = const Value.absent(),
     this.asOf = const Value.absent(),
+    this.balanceAt = const Value.absent(),
     this.rate = const Value.absent(),
     this.payment = const Value.absent(),
     this.seriesId = const Value.absent(),
@@ -4928,6 +4968,7 @@ class LoansCompanion extends UpdateCompanion<LoanRow> {
     required String name,
     required int balance,
     required Day asOf,
+    this.balanceAt = const Value.absent(),
     required int rate,
     required int payment,
     this.seriesId = const Value.absent(),
@@ -4948,6 +4989,7 @@ class LoansCompanion extends UpdateCompanion<LoanRow> {
     Expression<String>? name,
     Expression<int>? balance,
     Expression<String>? asOf,
+    Expression<int>? balanceAt,
     Expression<int>? rate,
     Expression<int>? payment,
     Expression<String>? seriesId,
@@ -4963,6 +5005,7 @@ class LoansCompanion extends UpdateCompanion<LoanRow> {
       if (name != null) 'name': name,
       if (balance != null) 'balance': balance,
       if (asOf != null) 'as_of': asOf,
+      if (balanceAt != null) 'balance_at': balanceAt,
       if (rate != null) 'rate': rate,
       if (payment != null) 'payment': payment,
       if (seriesId != null) 'series_id': seriesId,
@@ -4980,6 +5023,7 @@ class LoansCompanion extends UpdateCompanion<LoanRow> {
     Value<String>? name,
     Value<int>? balance,
     Value<Day>? asOf,
+    Value<int>? balanceAt,
     Value<int>? rate,
     Value<int>? payment,
     Value<String?>? seriesId,
@@ -4995,6 +5039,7 @@ class LoansCompanion extends UpdateCompanion<LoanRow> {
       name: name ?? this.name,
       balance: balance ?? this.balance,
       asOf: asOf ?? this.asOf,
+      balanceAt: balanceAt ?? this.balanceAt,
       rate: rate ?? this.rate,
       payment: payment ?? this.payment,
       seriesId: seriesId ?? this.seriesId,
@@ -5030,6 +5075,9 @@ class LoansCompanion extends UpdateCompanion<LoanRow> {
         $LoansTable.$converterasOf.toSql(asOf.value),
       );
     }
+    if (balanceAt.present) {
+      map['balance_at'] = Variable<int>(balanceAt.value);
+    }
     if (rate.present) {
       map['rate'] = Variable<int>(rate.value);
     }
@@ -5061,6 +5109,7 @@ class LoansCompanion extends UpdateCompanion<LoanRow> {
           ..write('name: $name, ')
           ..write('balance: $balance, ')
           ..write('asOf: $asOf, ')
+          ..write('balanceAt: $balanceAt, ')
           ..write('rate: $rate, ')
           ..write('payment: $payment, ')
           ..write('seriesId: $seriesId, ')
@@ -14297,6 +14346,7 @@ typedef $$LoansTableCreateCompanionBuilder = LoansCompanion Function({
   required String name,
   required int balance,
   required Day asOf,
+  Value<int> balanceAt,
   required int rate,
   required int payment,
   Value<String?> seriesId,
@@ -14312,6 +14362,7 @@ typedef $$LoansTableUpdateCompanionBuilder = LoansCompanion Function({
   Value<String> name,
   Value<int> balance,
   Value<Day> asOf,
+  Value<int> balanceAt,
   Value<int> rate,
   Value<int> payment,
   Value<String?> seriesId,
@@ -14404,6 +14455,11 @@ class $$LoansTableFilterComposer extends Composer<_$AppDatabase, $LoansTable> {
         column: $table.asOf,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<int> get balanceAt => $composableBuilder(
+    column: $table.balanceAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get rate => $composableBuilder(
     column: $table.rate,
@@ -14518,6 +14574,11 @@ class $$LoansTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get balanceAt => $composableBuilder(
+    column: $table.balanceAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get rate => $composableBuilder(
     column: $table.rate,
     builder: (column) => ColumnOrderings(column),
@@ -14591,6 +14652,9 @@ class $$LoansTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<Day, String> get asOf =>
       $composableBuilder(column: $table.asOf, builder: (column) => column);
+
+  GeneratedColumn<int> get balanceAt =>
+      $composableBuilder(column: $table.balanceAt, builder: (column) => column);
 
   GeneratedColumn<int> get rate =>
       $composableBuilder(column: $table.rate, builder: (column) => column);
@@ -14688,6 +14752,7 @@ class $$LoansTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<int> balance = const Value.absent(),
                 Value<Day> asOf = const Value.absent(),
+                Value<int> balanceAt = const Value.absent(),
                 Value<int> rate = const Value.absent(),
                 Value<int> payment = const Value.absent(),
                 Value<String?> seriesId = const Value.absent(),
@@ -14702,6 +14767,7 @@ class $$LoansTableTableManager
                 name: name,
                 balance: balance,
                 asOf: asOf,
+                balanceAt: balanceAt,
                 rate: rate,
                 payment: payment,
                 seriesId: seriesId,
@@ -14718,6 +14784,7 @@ class $$LoansTableTableManager
                 required String name,
                 required int balance,
                 required Day asOf,
+                Value<int> balanceAt = const Value.absent(),
                 required int rate,
                 required int payment,
                 Value<String?> seriesId = const Value.absent(),
@@ -14732,6 +14799,7 @@ class $$LoansTableTableManager
                 name: name,
                 balance: balance,
                 asOf: asOf,
+                balanceAt: balanceAt,
                 rate: rate,
                 payment: payment,
                 seriesId: seriesId,

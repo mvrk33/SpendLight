@@ -320,6 +320,115 @@ class TextsHi extends Texts {
   String get noDueDay => 'तारीख तय नहीं';
 
   @override
+  String get billRepeat => 'How often';
+
+  @override
+  String repeatWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count weeks',
+      one: 'Every week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeatMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count months',
+      one: 'Every month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeatYear => 'Every year';
+
+  @override
+  String get nextPayment => 'Next payment';
+
+  @override
+  String get amountEach => 'Amount each time';
+
+  @override
+  String billTogether(int count, String month, String amount) {
+    return '$count payments in $month, $amount together';
+  }
+
+  @override
+  String billThen(String date) {
+    return 'After that on $date';
+  }
+
+  @override
+  String billNotIn(String month) {
+    return 'Not due in $month. It shows up in the month it is due.';
+  }
+
+  @override
+  String get billOver =>
+      'The last payment is before this day, so nothing more is due.';
+
+  @override
+  String paymentOf(String date) {
+    return 'Payment of $date';
+  }
+
+  @override
+  String get deletePayment => 'Delete this payment';
+
+  @override
+  String deletedPayment(String name, String date) {
+    return '$name of $date deleted';
+  }
+
+  @override
+  String get endBill => 'End this bill';
+
+  @override
+  String billEnded(String name) {
+    return '$name has ended';
+  }
+
+  @override
+  String billsLater(String month) {
+    return 'Not in $month';
+  }
+
+  @override
+  String billEach(String amount) {
+    return '$amount each';
+  }
+
+  @override
+  String billPaidOf(int paid, int count) {
+    return '$paid of $count paid';
+  }
+
+  @override
+  String billNext(String date) {
+    return 'next on $date';
+  }
+
+  @override
+  String billMore(String date, int count) {
+    return '$date, $count more';
+  }
+
+  @override
+  String billCopies(int count, String amount) {
+    return '$count payments, $amount together';
+  }
+
+  @override
+  String endedOthers(String names) {
+    return '$names ended.';
+  }
+
+  @override
   String get statusOpen => 'चुकाना है';
 
   @override
@@ -437,6 +546,11 @@ class TextsHi extends Texts {
   @override
   String deletePaidBody(String amount) {
     return '$amount को खर्च में रहने दें, या भुगतान भी हटा दें?';
+  }
+
+  @override
+  String deletePaidLoan(String name) {
+    return 'Either way it no longer counts for the loan $name, and more is owed there again.';
   }
 
   @override
@@ -1108,6 +1222,9 @@ class TextsHi extends Texts {
 
   @override
   String get loanForBill => 'See when this loan ends';
+
+  @override
+  String get billPaysLoan => 'This bill pays a loan, so it comes every month.';
 
   @override
   String get noLastPayment => 'कोई आखिरी तारीख नहीं';

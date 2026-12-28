@@ -50,6 +50,15 @@ final class BillRhythm {
   /// Any other bill can be missing there without having ended.
   bool get isOrdinary => firstDue == null;
 
+  /// Once a month, whatever day it is counted from.
+  bool get isMonthly => repeat == BillRepeat.month && every == 1;
+
+  /// About how many days are between two payments.
+  int get daysApart => switch (repeat) {
+    BillRepeat.week => 7 * every,
+    BillRepeat.month => 365 * every ~/ 12,
+  };
+
   /// The day of the month to aim for. [firstDue] decides, unless it is only
   /// earlier because its month is short, or because months start on their last
   /// day, which moves the 30th of April to the 29th.

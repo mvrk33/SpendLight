@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
 import '../../data/stores/ledger_store.dart';
+import '../../data/stores/loan_store.dart';
 import '../../domain/bill_habits.dart';
 import '../../domain/bill_rhythm.dart';
 import '../../domain/calendar.dart';
@@ -13,6 +14,7 @@ import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/category_look_of.dart';
 import '../../state/goals.dart';
+import '../../state/loans.dart';
 import '../../state/month_hints.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
@@ -318,9 +320,22 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     await saveOnce(() => _save(paidAt));
   }
 
+  /// The loan that counts on this bill.
+  LoanView? get _loan {
+    final id = _item?.seriesId ?? widget.seriesId;
+    return ref
+        .read(loansProvider)
+        .value
+        ?.where((v) => id != null && v.loan.seriesId == id && !v.isClosed)
+        .firstOrNull;
+  }
+
   @override
-  String? describeError(Object error) =>
-      error is _NeverDueException ? Texts.of(context).billOver : null;
+  String? describeError(Object error) => switch (error) {
+    _NeverDueException() => Texts.of(context).billOver,
+    BillPaysLoanException() => Texts.of(context).billPaysLoan,
+    _ => null,
+  };
 
   Future<void> _save(int? paidAt) async {
     if (_wouldVanish) throw const _NeverDueException();
@@ -404,12 +419,21 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       return saveOnce(() => _remove(item));
     }
     final amount = ref.read(moneyFormatProvider)(item.actual ?? item.planned);
+    final loan = _loan;
+    final isInLoan =
+        loan != null && loan.steps.any((step) => step.payment.id == item.id);
     final choice = await showDialog<_PaidChoice>(
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
         title: Text(texts.deletePaidTitle(item.name)),
-        content: Text(texts.deletePaidBody(amount)),
+        content: Text(
+          [
+            texts.deletePaidBody(amount),
+            // As an expense it is no EMI any more.
+            if (isInLoan) texts.deletePaidLoan(loan.loan.name),
+          ].join('\n\n'),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -559,9 +583,14 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     final format = ref.watch(moneyFormatProvider);
     final categories = ref.watch(categoriesProvider).value ?? const [];
     final goals = ref.watch(goalsProvider(ref.watch(currentPeriodProvider)));
-    if (!_ready || categories.isEmpty || goals.value == null) {
+    final loans = ref.watch(loansProvider);
+    if (!_ready ||
+        categories.isEmpty ||
+        goals.value == null ||
+        loans.isLoading) {
       return const SizedBox(height: 200);
     }
+    final isEmi = _loan != null;
     final choices = _choices;
     final fromGoal = _fromGoal(_charge);
     final item = _item;
@@ -648,12 +677,16 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
             ),
           ChoiceField<(BillRepeat, int)>(
             label: texts.billRepeat,
+            // An EMI comes every month, so there is nothing else to choose.
+            helper: isEmi ? texts.billPaysLoan : null,
             chosen: _often,
             choices: [
               for (final (repeat, every) in {...BillRhythm.choices, _often})
                 ((repeat, every), Text(rhythmName(texts, repeat, every))),
             ],
-            onChanged: _setOften,
+            onChanged: isEmi && _often == BillRhythm.choices.first
+                ? null
+                : _setOften,
           ),
           if (_hasDueDay)
             ChoiceField<int?>(
@@ -720,7 +753,11 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
                   : texts.goalPaysOnce,
             ),
           if (item != null)
-            LoanOfBill(seriesId: item.seriesId, categoryId: item.categoryId),
+            LoanOfBill(
+              seriesId: item.seriesId,
+              categoryId: item.categoryId,
+              isMonthly: _before.isMonthly,
+            ),
           if (item != null || _isResting)
             Column(
               children: [

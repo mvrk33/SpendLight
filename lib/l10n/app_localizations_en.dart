@@ -545,6 +545,11 @@ class TextsEn extends Texts {
   }
 
   @override
+  String deletePaidLoan(String name) {
+    return 'Either way it no longer counts for the loan $name, and more is owed there again.';
+  }
+
+  @override
   String get keepAsSpending => 'Keep as spending';
 
   @override
@@ -1213,6 +1218,9 @@ class TextsEn extends Texts {
 
   @override
   String get loanForBill => 'See when this loan ends';
+
+  @override
+  String get billPaysLoan => 'This bill pays a loan, so it comes every month.';
 
   @override
   String get noLastPayment => 'No end date';

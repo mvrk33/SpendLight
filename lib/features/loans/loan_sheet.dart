@@ -124,7 +124,7 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
         null => '',
       };
       if (!widget.isOnlyBalance) {
-        _balance.text = format.plain(view.figure < 0 ? 0 : view.figure);
+        _balance.text = format.plain(loan.balance);
         _asOf = loan.asOf;
       }
       _dueDay = view.dueDay;
