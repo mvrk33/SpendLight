@@ -93,6 +93,11 @@
   after a redirect. `UpdatesNotifier` outlives a lock, so it holds only what
   everybody can read at GitHub. A file is offered to Android only when its size
   and checksum are right, and Android's side checks its key and hash once more.
+- The card about updates stands where decisions about money do, and only while
+  there are none. `SuggestionPlace` keeps it away from fingers as well.
+- Notes of a release come from outside. `ReleaseNotes` takes only plain words from
+  them, and the one link beside them is made by the app.
+- An update replaces only the app. Nothing closes or touches the database for it.
 
 ## Changing the tables
 

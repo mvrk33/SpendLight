@@ -2997,7 +2997,7 @@
   "updatesSee": "What is new",
   "updatesSkip": "Skip this version",
   "updatesSkipped": "You skipped this version, so the Month screen does not mention it.",
-  "updatesSize": "You have {version}. The download is {megabytes} MB.",
+  "updatesSize": "You have {version}. The download is {megabytes}\u00A0MB.",
   "@updatesSize": {
     "placeholders": {
       "version": {
@@ -3040,7 +3040,7 @@
       }
     }
   },
-  "updatesReceived": "{received} of {megabytes} MB",
+  "updatesReceived": "{received} of {megabytes}\u00A0MB",
   "@updatesReceived": {
     "placeholders": {
       "received": {

@@ -2,8 +2,8 @@
     <!-- For bill reminders, which are off until the user turns them on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <!-- Only for the cloud backup and for looking for updates, which are both
-         off until the user turns them on. -->
+    <!-- Only for the cloud backup and for updates. Nothing is contacted for
+         either before the user asks for it. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Only for updates of Spendlight itself. The user has to allow it in the
          settings of the phone, and Android asks again before each update.

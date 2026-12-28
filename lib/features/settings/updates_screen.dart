@@ -103,6 +103,15 @@ class _UpdatesScreenState extends ConsumerState<UpdatesScreen> {
         slivers: const [],
       );
     }
+    // The button may be far down with large text, and what comes of it stands at
+    // the start. A look that nobody asked for moves nothing.
+    ref.listen(updatesProvider, (before, next) {
+      if (before.runtimeType != next.runtimeType &&
+          before is! UpdatesLooking &&
+          next is! UpdatesLooking) {
+        showStart(context, _scroll);
+      }
+    });
     final wanted = ref.watch(updatesWantedProvider);
     final isBusy =
         state is! UpdatesIdle &&
@@ -240,7 +249,7 @@ class _UpdatesScreenState extends ConsumerState<UpdatesScreen> {
           else
             texts.updatesSize(appVersion, _megabytes(release.file.size)),
           if (isSkipped) texts.updatesSkipped else texts.updatesStays,
-        ].join(' '),
+        ].join('\n'),
         children: [
           main(
             state.isDownloaded ? texts.updatesInstall : texts.updatesGet,

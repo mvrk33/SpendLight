@@ -7,7 +7,7 @@
 | Draw every page to `build/previews`, no phone needed | `flutter test tool/preview_test.dart` |
 | Draw the shared parts to `build/gallery` | `flutter test tool/gallery_test.dart` |
 | Renew the pictures in the README | `flutter test --dart-define=README=true tool/preview_test.dart` |
-| Android key storage and reminders, on a device | `cd android` then `./gradlew app:connectedDebugAndroidTest -PcheckApp=true` |
+| Android key storage, reminders and updates, on a device | `cd android` then `./gradlew app:connectedDebugAndroidTest -PcheckApp=true` |
 | Rules of the cloud database, needs Java and the Firebase tools | `cd firebase` then `firebase emulators:exec --only firestore --project demo-spendlight "cd .. && flutter test tool/cloud_rules_test.dart"` |
 | Release build on a device | See below |
 
@@ -41,6 +41,33 @@ adb logcat -c
 adb shell am start -n io.github.mvrk33.spendlight.check/io.github.mvrk33.spendlight.MainActivity
 adb logcat -s flutter
 ```
+
+## An update on an emulator
+
+Shows that a real update installs over the app and keeps its data. It uses the
+separate copy for checks, which is always signed with the debug key and looks for
+updates only where `UPDATES_FROM` says. Build the newer one first, because both
+get the same file name:
+
+```
+flutter build apk --release --split-per-abi -P checkApp=true --build-name=9.0.0 --build-number=9
+cp build/app/outputs/flutter-apk/app-x86_64-release.apk build/newer.apk
+flutter build apk --release --split-per-abi -P checkApp=true --dart-define=UPDATES_FROM=http://10.0.2.2:8000/releases
+adb install -r build/app/outputs/flutter-apk/app-x86_64-release.apk
+python tool/update_feed.py 9.0.0 build/newer.apk
+```
+
+Then open Settings, Updates, *Check now*. Try all of these:
+
+- Say no in Android's question, and yes the next time. The data is still there.
+- Do not allow the app to install, then allow it.
+- Leave the app during the download and during the question.
+- Lock the app during the download.
+- Offer a file that is signed with another key, and one that is not newer. Both
+  are refused before Android asks.
+
+The newer copy has no feed, so it shows no page for updates. Android 7, 8 and 9
+use older calls for the key and the version, so try one of them as well.
 
 How to build something to give to people is in [release.md](release.md).
 

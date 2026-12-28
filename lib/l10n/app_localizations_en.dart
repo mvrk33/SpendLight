@@ -3858,7 +3858,7 @@ class TextsEn extends Texts {
 
   @override
   String updatesSize(String version, int megabytes) {
-    return 'You have $version. The download is $megabytes MB.';
+    return 'You have $version. The download is $megabytes MB.';
   }
 
   @override
@@ -3902,7 +3902,7 @@ class TextsEn extends Texts {
 
   @override
   String updatesReceived(int received, int megabytes) {
-    return '$received of $megabytes MB';
+    return '$received of $megabytes MB';
   }
 
   @override

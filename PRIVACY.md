@@ -65,6 +65,26 @@ ones are replaced.
 *Turn off on this phone* and removing the app do not delete the backup. It is
 there for exactly that case.
 
+## Updates, only if you want them
+
+Spendlight asks once whether it may look for updates. Until you say Yes, or tap
+*Check now* in Settings, Updates, it does not contact anybody for them.
+
+- **Looking:** about once a day, while the app is open, it asks GitHub for the
+  list of versions. The app does not send which version or phone you have, who
+  you are, or anything you entered.
+- **Downloading:** only when you tap *Download and install*. The file comes from
+  GitHub too, so GitHub can see which one your phone fetched.
+
+As with any visit, GitHub sees the internet address of your phone, and that it is
+Spendlight that asks. See the
+[privacy statement of GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+The people who make Spendlight do not learn who looked. GitHub only shows them how
+often each file was downloaded.
+
+You can turn this off at any time in Settings, Updates. A copy from Google Play
+gets its updates there and has no such page.
+
 ## Files you make
 
 Backup files are encrypted with your password. CSV files are not, and anyone who
@@ -82,7 +102,8 @@ Settings, *Delete everything*, or remove the app.
 | Notifications | Bill reminders, if you turn them on |
 | Run after a restart | So that reminders still come |
 | Fingerprint or face | Opening the app, if you turn it on |
-| Internet | Google backup only |
+| Internet | Google backup and updates, each only if you use it |
+| Install apps | Updates of Spendlight itself. You allow this in the settings of your phone, and it asks you again before each update. A copy from Google Play does not have this permission |
 
 ## Children
 

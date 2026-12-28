@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -7,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/app/app.dart';
+import 'package:spendlight/data/backup/cloud/cloud_backup.dart';
+import 'package:spendlight/data/backup/cloud/cloud_config.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
@@ -20,6 +23,7 @@ import 'package:spendlight/state/updates.dart';
 import 'package:spendlight/ui/buttons.dart';
 import 'package:spendlight/ui/list_row.dart';
 
+import '../data/memory_key_vault.dart';
 import '../data/updates/fake_github.dart';
 import '../data/updates/fake_installer.dart';
 import '../data/updates/fake_updates.dart';
@@ -27,6 +31,16 @@ import 'pump_app.dart';
 
 final calendar = MonthCalendar(const StartDay(1));
 final april = calendar.containing(testToday);
+
+/// Nothing answers there.
+const _cloud = CloudConfig(
+  projectId: 'demo',
+  apiKey: 'key',
+  webClientId: 'web',
+  auth: 'http://localhost:9',
+  token: 'http://localhost:9',
+  firestore: 'http://localhost:9',
+);
 
 const question = 'May Spendlight look for updates?';
 const waiting = 'Version 9.0.0 is here';
@@ -39,6 +53,9 @@ void main() {
   late FakeUpdateFeed feed;
   late FakeUpdateDownload download;
   late DateTime now;
+
+  /// With the Google backup turned on, where that matters.
+  MemoryKeyVault? vault;
 
   Map<String, Object?> release({String? notes}) => releaseJson(
     '9.0.0',
@@ -54,6 +71,7 @@ void main() {
     );
     feed = FakeUpdateFeed([release()]);
     download = FakeUpdateDownload();
+    vault = null;
     now = DateTime(2027, 4, 12, 9);
     final store = LedgerStore(db);
     await store.setSalary(6000000, period: april, onlyThisMonth: false);
@@ -77,6 +95,8 @@ void main() {
         updateFeed: feed,
         updateDownload: download,
         clock: () => now,
+        vault: vault,
+        cloud: vault == null ? null : _cloud,
         textScale: textScale,
         size: size ?? const Size(1080, 2400),
       );
@@ -234,7 +254,7 @@ void main() {
     testWidgets('says the size before anything is downloaded', (tester) async {
       await openPage(tester);
       await tap(tester, 'Check now');
-      expect(find.textContaining('The download is 25 MB'), findsOneWidget);
+      expect(find.textContaining('The download is 25\u00A0MB'), findsOneWidget);
       expect(find.textContaining('Your data stays'), findsOneWidget);
       expect(download.fetched, 0);
     });
@@ -267,7 +287,7 @@ void main() {
       await openPage(tester);
       await tap(tester, 'Check now');
       await tap(tester, 'Download and install');
-      expect(find.text('12 of 25 MB'), findsOneWidget);
+      expect(find.text('12 of 25\u00A0MB'), findsOneWidget);
       final bar = tester.widget<LinearProgressIndicator>(
         find.byType(LinearProgressIndicator),
       );
@@ -278,8 +298,8 @@ void main() {
       );
       // Seen at once, but only read out at the next quarter.
       for (final (received, words, percent) in [
-        (18000000, '18 of 25 MB', 50),
-        (19000000, '19 of 25 MB', 75),
+        (18000000, '18 of 25\u00A0MB', 50),
+        (19000000, '19 of 25\u00A0MB', 75),
       ]) {
         download.report!(received);
         await tester.pump();
@@ -408,6 +428,48 @@ void main() {
       expect(opened, isEmpty);
       await tap(tester, 'More on GitHub');
       expect(opened, ['$sourceUrl/releases/tag/v9.0.0']);
+    });
+
+    testWidgets('shows from the start how it went', (tester) async {
+      await openPage(tester, textScale: 2, size: const Size(840, 1680));
+      await tap(tester, 'Check now');
+      phone.installCode = 'blocked';
+      await tap(tester, 'Download and install');
+      await tap(tester, 'Install');
+      expect(
+        find.textContaining('did not install it').hitTestable(),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('offers a backup first when the last one is old', (
+      tester,
+    ) async {
+      const offer = 'Save a backup first';
+      for (final (days, isOffered) in [(2, false), (10, true)]) {
+        vault = MemoryKeyVault();
+        vault!.secrets[CloudBackup.keyName] = Uint8List(40);
+        vault!.secrets[CloudBackup.stateName] = utf8.encode(
+          jsonEncode({
+            'uid': 'anu',
+            'email': 'anu@example.com',
+            'refresh': 'r',
+            'every': 'week',
+            'lastId': 'a',
+            'lastAt': now
+                .subtract(Duration(days: days))
+                .toUtc()
+                .toIso8601String(),
+          }),
+        );
+        await openPage(tester);
+        await tap(tester, 'Check now');
+        expect(find.text(offer), isOffered ? findsOneWidget : findsNothing);
+        // It is an offer. The way to the update stays open.
+        expect(find.text('Download and install'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        await settings.changeUpdateMemory((_) => const UpdateMemory());
+      }
     });
 
     for (final (textScale, size) in [

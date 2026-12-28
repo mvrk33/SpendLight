@@ -7,9 +7,10 @@ It starts in rupees and follows where your phone is, and other currencies work
 too. Plan the month from your salary and bills, log what you spend, and
 see what is left.
 
-Version 1.1.0 has a completely new look, built around one light that shows what
-is left. It also suggests bills, categories and better amounts, all worked out on
-the phone, and changes nothing until you tap.
+Version 1.2.0 can update itself: if you say yes, it looks at GitHub once a day,
+shows what is new, and installs it once you agree. Version 1.1.0 brought a
+completely new look, built around one light that shows what is left, and
+suggestions that are all worked out on the phone.
 
 **[Download the newest pre-release for Android](https://github.com/mvrk33/spendlight/releases).**
 It is new, so keep a backup of anything you cannot lose.
@@ -27,6 +28,7 @@ It is new, so keep a backup of anything you cannot lose.
 - Make it your own: colours that always stay readable, which tabs you see, what
   the Month screen shows and how you add expenses.
 - Works offline, with no account.
+- Updates from GitHub, only if you want them.
 - Optional Google backup, encrypted on the phone with a password only you know.
 
 - Data is encrypted on the phone.

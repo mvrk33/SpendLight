@@ -16,6 +16,7 @@ import 'dart:typed_data';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/backup/cloud/cloud_backup.dart';
+import 'package:spendlight/data/backup/cloud/cloud_config.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
@@ -739,7 +740,7 @@ void main() {
     ]) {
       phone.installCode = code;
       // The file is gone after some of these.
-      final install = find.text('Install').hitTestable();
+      final install = find.text('Install');
       await stage.tap(
         install.evaluate().isEmpty ? 'Download and install' : 'Install',
       );
@@ -760,6 +761,32 @@ void main() {
     await stage.shoot('new-version');
     await stage.scroll(360);
     await stage.shoot('new-version-scrolled');
+
+    // The Google backup is on, but its last one is old.
+    stage.vault.secrets[CloudBackup.keyName] = Uint8List(40);
+    stage.vault.secrets[CloudBackup.stateName] = utf8.encode(
+      jsonEncode({
+        'uid': 'anu',
+        'email': 'anu@example.com',
+        'refresh': 'r',
+        'every': 'week',
+        'lastId': 'a',
+        'lastAt': '2027-04-01T04:00:00.000Z',
+      }),
+    );
+    await stage.open(
+      home.db,
+      installer: phone,
+      updateFeed: feed,
+      updateDownload: download,
+      cloud: const CloudConfig(
+        projectId: 'demo',
+        apiKey: 'key',
+        webClientId: 'web',
+      ),
+    );
+    await stage.go('/settings/updates');
+    await stage.shoot('backup-first');
   }, looks: Look.all);
 
   scene('categories', (stage) async {

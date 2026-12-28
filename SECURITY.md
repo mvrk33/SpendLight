@@ -22,6 +22,12 @@ You should get an answer within a week. Only the latest version gets fixes.
 - **Backup files and Google backup:** encrypted on the phone with
   XChaCha20-Poly1305. See [docs/cloud.md](docs/cloud.md) for what whoever runs
   the cloud can see.
+- **Updates:** off until the user agrees. They come only from this project's
+  releases on GitHub, over HTTPS, and every address on the way is checked. A file
+  counts only with the size and SHA-256 checksum that GitHub gives for it. Before
+  Android gets it, the app checks that it is Spendlight, newer, and signed with
+  the same key as the copy that is installed, and hashes once more exactly what it
+  hands over. Android then asks the user, and refuses another key by itself.
 - **Phone backups:** left out of Android's own backup and device transfer, and of
   iCloud and computer backups of an iPhone.
 
@@ -32,6 +38,8 @@ You should get an answer within a week. Only the latest version gets fixes.
   reset a forgotten PIN.
 - CSV files, which are not encrypted.
 - A weak or forgotten backup password. Nobody can recover one.
+- Whoever has the release key and this project's account on GitHub could publish
+  a harmful update. With the account alone, installed apps would refuse it.
 - A changed version of the app from somewhere else. Only install it from places
   this project links to.
 

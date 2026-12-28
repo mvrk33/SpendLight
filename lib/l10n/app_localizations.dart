@@ -6200,7 +6200,7 @@ abstract class Texts {
   /// No description provided for @updatesSize.
   ///
   /// In en, this message translates to:
-  /// **'You have {version}. The download is {megabytes} MB.'**
+  /// **'You have {version}. The download is {megabytes} MB.'**
   String updatesSize(String version, int megabytes);
 
   /// No description provided for @updatesGet.
@@ -6272,7 +6272,7 @@ abstract class Texts {
   /// No description provided for @updatesReceived.
   ///
   /// In en, this message translates to:
-  /// **'{received} of {megabytes} MB'**
+  /// **'{received} of {megabytes} MB'**
   String updatesReceived(int received, int megabytes);
 
   /// No description provided for @updatesPercent.

@@ -25,7 +25,7 @@ before.
 ## Before
 
 1. Raise the version in `pubspec.yaml` and `lib/domain/about.dart`. The number
-   after the `+` has to go up every time.
+   after the `+` has to go up every time, or phones refuse the update.
 2. Bring what the app is built with up to date, all at once, and look at the
    security alerts of the repository.
 3. All checks on GitHub are green, and the tests in [testing.md](testing.md) that
@@ -33,14 +33,19 @@ before.
 4. If `firebase/firestore.rules` changed, publish it.
 5. On a phone with the last release: update, open, and compare a month. Then back
    up, remove the app, install it, and restore.
+6. If anything about updates changed, try one as in [testing.md](testing.md). A
+   version that cannot update itself cannot be repaired by an update.
 
 ## Build
 
 For Google Play:
 
 ```
-flutter build appbundle --release --split-debug-info=build/symbols --dart-define-from-file=config/backup.json
+flutter build appbundle --release -P forPlay=true --split-debug-info=build/symbols --dart-define-from-file=config/backup.json
 ```
+
+`forPlay` leaves out the permission to install apps, which Google Play does not
+allow here, and turns the app's own updates off.
 
 For GitHub, one file for each kind of phone:
 
@@ -50,6 +55,45 @@ python tool/check_apk.py --release build/app/outputs/flutter-apk/app-arm64-v8a-r
 ```
 
 Keep `build/symbols` of every release. It is needed to read a crash report.
+
+## Publish on GitHub
+
+Installed apps look for updates in the releases of this repository. What they
+expect is a contract with every version that is out there, so never change it:
+
+| What | How it has to be |
+|---|---|
+| Tag | `v1.2.0`, the same version as in the app |
+| `app-arm64-v8a-release.apk` | uploaded as `spendlight-1.2.0-arm64.apk` |
+| `app-armeabi-v7a-release.apk` | uploaded as `spendlight-1.2.0-older-phones.apk` |
+| `app-x86_64-release.apk` | uploaded as `spendlight-1.2.0-emulator.apk` |
+| Size and digest | GitHub adds both to each file. Without them the app offers nothing |
+| Notes | What is new stands under the heading `## New`. The app shows only that part, as plain words |
+
+Always upload all three files, and always build with `--split-per-abi`. It gives
+each kind of phone its own range of version numbers, and a file from another
+range can count as older. No file may be larger than 100 MB.
+
+Apps can see a release the moment it is published, so it has to be complete
+before that. Create it as a draft, with `SHA256SUMS.txt` beside the files:
+
+```
+gh release create v1.2.0 --draft --prerelease --title "Spendlight 1.2.0" --notes-file notes.md spendlight-1.2.0-arm64.apk spendlight-1.2.0-older-phones.apk spendlight-1.2.0-emulator.apk SHA256SUMS.txt
+gh release view v1.2.0 --json isDraft,tagName,assets
+```
+
+Compare the digests with `SHA256SUMS.txt`, then publish:
+
+```
+gh release edit v1.2.0 --draft=false
+```
+
+Never replace a file of a published release. Publish a higher version instead. To
+take a bad one back, turn it into a draft again.
+
+Apps take pre-releases for now, and full releases always. When Spendlight leaves
+that stage, set `takesPreReleases` in `lib/domain/updates.dart` to false in its
+first full release.
 
 ## Google sign-in
 
