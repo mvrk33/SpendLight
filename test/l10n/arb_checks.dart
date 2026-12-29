@@ -180,7 +180,7 @@ const _blocks = {
 
 /// Names that nobody translates, or that people in India say in English.
 final _names = RegExp(
-  r'\b(?:Spendlight|GitHub|Google|Android|AutoPay|DELETE|UPI|EMI|PIN|PDF|CSV|'
+  r'\b(?:Spendlight|Event Counter|GitHub|Google|Android|AutoPay|DELETE|UPI|EMI|PIN|PDF|CSV|'
   r'MIT|MB|2F6B5E|Widgets)\b',
 );
 

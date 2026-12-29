@@ -494,7 +494,52 @@ def updates():
     return d
 
 
-DIAGRAMS = [architecture, money, month, phone, backup, updates]
+def link():
+    d = Diagram(
+        "link", 760, 560, 17, "How Spendlight and Event Counter work together",
+        "Event Counter hands over a name and a day through one door that checks who "
+        "is asking. Spendlight asks for its PIN and opens a form that is filled in, "
+        "and nothing is saved until you tap Save. The other way, Event Counter sees "
+        "the dates of bills, loans and goals only if you switch that on, and amounts "
+        "only with a second switch. Both apps are on your phone, without a server.",
+    )  # fmt: skip
+    # The two ways lie below each other, with Event Counter beside both.
+    d.box(28, 72, 180, 316, "Event Counter", "Your dates and", "reminders", fill="tint", at="middle", size=19)
+    d.text(28, 48, "Plan something for an event", 18, bold=True)
+    d.box(276, 72, 208, 92, "One door", "Checks which app asks", "Name and day only", size=18)
+    d.box(524, 72, 208, 92, "Your PIN first", "If you use the", "app lock", size=18)
+    d.box(524, 208, 208, 76, "A form, filled in", "You add the amount", size=18)
+    d.box(276, 208, 208, 76, "You tap Save", "Not before that", size=18)
+    d.arrow((210, 118), (272, 118))
+    d.arrow((486, 118), (520, 118))
+    d.arrow((628, 166), (628, 204))
+    d.arrow((522, 246), (488, 246))
+    d.rect(276, 312, 456, 164, fill="page", stroke="line", dash=True)
+    d.text(504, 338, "Only if you switch it on in Spendlight", 16, bold=True, at="middle")
+    d.box(292, 352, 424, 50, "Dates of bills, loans and goals", size=17)
+    d.box(292, 412, 424, 50, "Amounts, with a second switch", size=17)
+    d.arrow((290, 377), (212, 377))
+    d.arrow((290, 437), (118, 437), (118, 392), dash=True)
+    d.text(380, 518, "Both apps are on your phone. There is no server in between.", 17, bold=True, at="middle")
+    whens = [(0.3, 1.9), (2.7, 4.3), (5.1, 6.7), (7.5, 9.3)]
+    places = [(276, 72, 92), (524, 72, 92), (524, 208, 76), (276, 208, 76)]
+    d.glow(28, 72, 180, 316, (0.1, 1.2), (13.4, 16.6))
+    for index, ((x, y, h), (start, end)) in enumerate(zip(places, whens)):
+        lit = (start + 1.1, end + 0.5)
+        d.step(x + 18, y, index + 1, on=lit)
+        d.glow(x, y, 208, h, lit, color="green" if index == 3 else "accent")
+    d.glow(292, 352, 424, 50, (10.6, 12.6))
+    d.glow(292, 412, 424, 50, (12.8, 14.8))
+    d.hop(0.8, 1.5, (218, 118), (262, 118))
+    d.hop(3.2, 3.8, (492, 118), (510, 118))
+    d.hop(5.6, 6.2, (628, 172), (628, 194))
+    d.hop(8, 8.6, (516, 246), (498, 246))
+    d.hop(12.2, 13, (282, 377), (222, 377))
+    d.hop(14.4, 15.6, (282, 437), (118, 437), (118, 402))
+    return d
+
+
+DIAGRAMS = [architecture, money, month, phone, backup, updates, link]
 
 
 def main(check):

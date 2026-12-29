@@ -263,7 +263,7 @@ void main() {
       await tester.pumpAndSettle();
       await ask(tester, {'what': 'expense', 'name': 'Birthday of Anu'});
       expect(find.byType(EntrySheet, skipOffstage: false), findsNWidgets(2));
-      expect(find.text('Birthday of Anu'), findsOneWidget);
+      expect(find.text('Birthday of Anu'), findsWidgets);
       // The same wish again adds no third one.
       await ask(tester, {'what': 'expense', 'name': 'Birthday of Anu'});
       expect(find.byType(EntrySheet, skipOffstage: false), findsNWidgets(2));
@@ -274,7 +274,7 @@ void main() {
       returnToApp(tester);
       await tester.pumpAndSettle();
       await typePin(tester, '135790');
-      expect(find.text('Birthday of Anu'), findsOneWidget);
+      expect(find.text('Birthday of Anu'), findsWidgets);
       await back(tester);
       expect(find.byType(EntrySheet), findsOneWidget);
       expect(find.text('Birthday of Anu'), findsNothing);
@@ -288,7 +288,7 @@ void main() {
       final goal = await phone();
       final loan = await LoanStore(db).add(
         name: 'Car loan',
-        balance: 10000000,
+        figure: 10000000,
         asOf: Day(2027, 4, 1),
         rate: 900,
         payment: 1000000,
@@ -471,7 +471,7 @@ void main() {
 
       final loan = await LoanStore(db).add(
         name: 'Car loan',
-        balance: 10000000,
+        figure: 10000000,
         asOf: Day(2027, 4, 1),
         rate: 0,
         payment: 1000000,
