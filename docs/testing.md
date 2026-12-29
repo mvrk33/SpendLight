@@ -6,6 +6,7 @@
 | Rules, database and screens | `flutter test` |
 | Draw every page to `build/previews`, no phone needed | `flutter test tool/preview_test.dart` |
 | Draw the shared parts to `build/gallery` | `flutter test tool/gallery_test.dart` |
+| Renew the moving diagrams | `python tool/draw_diagrams.py`, and `--check` to see whether they are up to date |
 | Renew the pictures in the README | `flutter test --dart-define=README=true tool/preview_test.dart` |
 | Android key storage, reminders, the widget and updates, on a device | `cd android` then `./gradlew app:connectedDebugAndroidTest -PcheckApp=true` |
 | Rules of the cloud database, needs Java and the Firebase tools | `cd firebase` then `firebase emulators:exec --only firestore --project demo-spendlight "cd .. && flutter test tool/cloud_rules_test.dart"` |

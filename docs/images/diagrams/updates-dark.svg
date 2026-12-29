@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif">
+<title id="t">How the app updates itself</title>
+<desc id="d">After your yes the app reads the list of versions at GitHub once a day. It downloads only when you tap, checks size and SHA-256, then the name, version and signing key, and Android asks you before anything is installed. A file that fails a check is thrown away.</desc>
+<style>.show{opacity:0}@keyframes a1{0.00%{opacity:0}2.14%{opacity:0}3.93%{opacity:1}14.64%{opacity:1}16.43%{opacity:0}100.00%{opacity:0}}@keyframes a2{0.00%{opacity:0}2.14%{opacity:0}3.93%{opacity:1}14.64%{opacity:1}16.43%{opacity:0}100.00%{opacity:0}}@keyframes a3{0.00%{opacity:0}17.86%{opacity:0}19.64%{opacity:1}30.36%{opacity:1}32.14%{opacity:0}100.00%{opacity:0}}@keyframes a4{0.00%{opacity:0}17.86%{opacity:0}19.64%{opacity:1}30.36%{opacity:1}32.14%{opacity:0}100.00%{opacity:0}}@keyframes a5{0.00%{opacity:0}33.57%{opacity:0}35.36%{opacity:1}46.07%{opacity:1}47.86%{opacity:0}100.00%{opacity:0}}@keyframes a6{0.00%{opacity:0}33.57%{opacity:0}35.36%{opacity:1}46.07%{opacity:1}47.86%{opacity:0}100.00%{opacity:0}}@keyframes a7{0.00%{opacity:0}49.29%{opacity:0}51.07%{opacity:1}61.79%{opacity:1}63.57%{opacity:0}100.00%{opacity:0}}@keyframes a8{0.00%{opacity:0}49.29%{opacity:0}51.07%{opacity:1}61.79%{opacity:1}63.57%{opacity:0}100.00%{opacity:0}}@keyframes a9{0.00%{opacity:0}65.00%{opacity:0}66.79%{opacity:1}77.50%{opacity:1}79.29%{opacity:0}100.00%{opacity:0}}@keyframes a10{0.00%{opacity:0}65.00%{opacity:0}66.79%{opacity:1}77.50%{opacity:1}79.29%{opacity:0}100.00%{opacity:0}}@keyframes a11{0.00%{opacity:0}80.71%{opacity:0}82.50%{opacity:1}93.21%{opacity:1}95.00%{opacity:0}100.00%{opacity:0}}@keyframes a12{0.00%{opacity:0}80.71%{opacity:0}82.50%{opacity:1}93.21%{opacity:1}95.00%{opacity:0}100.00%{opacity:0}}@keyframes a13{0.00%{transform:translate(244px,94px)}14.29%{transform:translate(244px,94px)}18.57%{transform:translate(264px,94px)}100.00%{transform:translate(264px,94px)}}@keyframes a14{0.00%{opacity:0}13.21%{opacity:0}15.00%{opacity:1}17.86%{opacity:1}19.64%{opacity:0}100.00%{opacity:0}}@keyframes a15{0.00%{transform:translate(492px,94px)}30.00%{transform:translate(492px,94px)}34.29%{transform:translate(512px,94px)}100.00%{transform:translate(512px,94px)}}@keyframes a16{0.00%{opacity:0}28.93%{opacity:0}30.71%{opacity:1}33.57%{opacity:1}35.36%{opacity:0}100.00%{opacity:0}}@keyframes a17{0.00%{transform:translate(628px,156px)}45.71%{transform:translate(628px,156px)}50.00%{transform:translate(628px,202px)}100.00%{transform:translate(628px,202px)}}@keyframes a18{0.00%{opacity:0}44.64%{opacity:0}46.43%{opacity:1}49.29%{opacity:1}51.07%{opacity:0}100.00%{opacity:0}}@keyframes a19{0.00%{transform:translate(516px,268px)}61.43%{transform:translate(516px,268px)}65.71%{transform:translate(496px,268px)}100.00%{transform:translate(496px,268px)}}@keyframes a20{0.00%{opacity:0}60.36%{opacity:0}62.14%{opacity:1}65.00%{opacity:1}66.79%{opacity:0}100.00%{opacity:0}}@keyframes a21{0.00%{transform:translate(268px,268px)}77.14%{transform:translate(268px,268px)}81.43%{transform:translate(248px,268px)}100.00%{transform:translate(248px,268px)}}@keyframes a22{0.00%{opacity:0}76.07%{opacity:0}77.86%{opacity:1}80.71%{opacity:1}82.50%{opacity:0}100.00%{opacity:0}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><marker id="line" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8A91A8"/></marker><marker id="accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8C98F5"/></marker><marker id="green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4CC79B"/></marker><marker id="red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#FF8597"/></marker></defs>
+<rect width="760" height="470" rx="22" fill="#101119"/>
+<rect x="28" y="40" width="208" height="108" rx="16" fill="#1E2130" stroke="#363B52" stroke-width="1.5"/>
+<text x="48" y="78.0" font-size="18" fill="#F3F4F8" font-weight="650" text-anchor="start">You say yes</text>
+<text x="48" y="102.0" font-size="16" fill="#B9BECD" text-anchor="start">Before that, nobody</text>
+<text x="48" y="124.0" font-size="16" fill="#B9BECD" text-anchor="start">is asked</text>
+<rect x="276" y="40" width="208" height="108" rx="16" fill="#1E2130" stroke="#363B52" stroke-width="1.5"/>
+<text x="296" y="78.0" font-size="18" fill="#F3F4F8" font-weight="650" text-anchor="start">Look at GitHub</text>
+<text x="296" y="102.0" font-size="16" fill="#B9BECD" text-anchor="start">Once a day. Nothing</text>
+<text x="296" y="124.0" font-size="16" fill="#B9BECD" text-anchor="start">about you is sent</text>
+<rect x="524" y="40" width="208" height="108" rx="16" fill="#1E2130" stroke="#363B52" stroke-width="1.5"/>
+<text x="544" y="78.0" font-size="18" fill="#F3F4F8" font-weight="650" text-anchor="start">Download</text>
+<text x="544" y="102.0" font-size="16" fill="#B9BECD" text-anchor="start">Only when you</text>
+<text x="544" y="124.0" font-size="16" fill="#B9BECD" text-anchor="start">tap Update now</text>
+<rect x="524" y="214" width="208" height="108" rx="16" fill="#1E2130" stroke="#363B52" stroke-width="1.5"/>
+<text x="544" y="252.0" font-size="18" fill="#F3F4F8" font-weight="650" text-anchor="start">Right file?</text>
+<text x="544" y="276.0" font-size="16" fill="#B9BECD" text-anchor="start">Its size and SHA-256</text>
+<text x="544" y="298.0" font-size="16" fill="#B9BECD" text-anchor="start">must be right</text>
+<rect x="276" y="214" width="208" height="108" rx="16" fill="#1E2130" stroke="#363B52" stroke-width="1.5"/>
+<text x="296" y="252.0" font-size="18" fill="#F3F4F8" font-weight="650" text-anchor="start">Really Spendlight?</text>
+<text x="296" y="276.0" font-size="16" fill="#B9BECD" text-anchor="start">Newer, and signed</text>
+<text x="296" y="298.0" font-size="16" fill="#B9BECD" text-anchor="start">with the same key</text>
+<rect x="28" y="214" width="208" height="108" rx="16" fill="#1E2130" stroke="#363B52" stroke-width="1.5"/>
+<text x="48" y="252.0" font-size="18" fill="#F3F4F8" font-weight="650" text-anchor="start">Android asks you</text>
+<text x="48" y="276.0" font-size="16" fill="#B9BECD" text-anchor="start">Then it is installed,</text>
+<text x="48" y="298.0" font-size="16" fill="#B9BECD" text-anchor="start">and your data stays</text>
+<path d="M238 94 L272 94" fill="none" stroke="#8A91A8" stroke-width="2" stroke-linejoin="round" marker-end="url(#line)"/>
+<path d="M486 94 L520 94" fill="none" stroke="#8A91A8" stroke-width="2" stroke-linejoin="round" marker-end="url(#line)"/>
+<path d="M628 150 L628 210" fill="none" stroke="#8A91A8" stroke-width="2" stroke-linejoin="round" marker-end="url(#line)"/>
+<path d="M522 268 L488 268" fill="none" stroke="#8A91A8" stroke-width="2" stroke-linejoin="round" marker-end="url(#line)"/>
+<path d="M274 268 L240 268" fill="none" stroke="#8A91A8" stroke-width="2" stroke-linejoin="round" marker-end="url(#line)"/>
+<rect x="276" y="382" width="456" height="56" rx="16" fill="#101119" stroke="#FF8597" stroke-width="1.5" stroke-dasharray="6 6"/>
+<text x="504" y="416" font-size="17" fill="#FF8597" font-weight="650" text-anchor="middle">Anything wrong? The file is thrown away.</text>
+<path d="M380 324 L380 378" fill="none" stroke="#FF8597" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round" marker-end="url(#red)"/>
+<path d="M628 324 L628 378" fill="none" stroke="#FF8597" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round" marker-end="url(#red)"/>
+<rect x="28" y="40" width="208" height="108" rx="16" fill="none" stroke="#8C98F5" stroke-width="3.5" class="show" style="animation:a2 14s linear infinite"/>
+<rect x="276" y="40" width="208" height="108" rx="16" fill="none" stroke="#8C98F5" stroke-width="3.5" class="show" style="animation:a4 14s linear infinite"/>
+<rect x="524" y="40" width="208" height="108" rx="16" fill="none" stroke="#8C98F5" stroke-width="3.5" class="show" style="animation:a6 14s linear infinite"/>
+<rect x="524" y="214" width="208" height="108" rx="16" fill="none" stroke="#8C98F5" stroke-width="3.5" class="show" style="animation:a8 14s linear infinite"/>
+<rect x="276" y="214" width="208" height="108" rx="16" fill="none" stroke="#8C98F5" stroke-width="3.5" class="show" style="animation:a10 14s linear infinite"/>
+<rect x="28" y="214" width="208" height="108" rx="16" fill="none" stroke="#4CC79B" stroke-width="3.5" class="show" style="animation:a12 14s linear infinite"/>
+<g class="show" style="animation:a14 14s linear infinite"><g style="animation:a13 14s linear infinite"><circle r="9" fill="#FF8A66" stroke="#101119" stroke-width="2.5"/></g></g>
+<g class="show" style="animation:a16 14s linear infinite"><g style="animation:a15 14s linear infinite"><circle r="9" fill="#FF8A66" stroke="#101119" stroke-width="2.5"/></g></g>
+<g class="show" style="animation:a18 14s linear infinite"><g style="animation:a17 14s linear infinite"><circle r="9" fill="#FF8A66" stroke="#101119" stroke-width="2.5"/></g></g>
+<g class="show" style="animation:a20 14s linear infinite"><g style="animation:a19 14s linear infinite"><circle r="9" fill="#FF8A66" stroke="#101119" stroke-width="2.5"/></g></g>
+<g class="show" style="animation:a22 14s linear infinite"><g style="animation:a21 14s linear infinite"><circle r="9" fill="#FF8A66" stroke="#101119" stroke-width="2.5"/></g></g>
+<circle cx="46" cy="40" r="13" fill="#101119" stroke="#8C98F5" stroke-width="2"/>
+<text x="46" y="45.5" font-size="15" font-weight="650" fill="#8C98F5" text-anchor="middle">1</text>
+<circle cx="46" cy="40" r="13" fill="#8C98F5" class="show" style="animation:a1 14s linear infinite"/>
+<text x="46" y="45.5" font-size="15" font-weight="650" fill="#101119" text-anchor="middle" class="show" style="animation:a1 14s linear infinite">1</text>
+<circle cx="294" cy="40" r="13" fill="#101119" stroke="#8C98F5" stroke-width="2"/>
+<text x="294" y="45.5" font-size="15" font-weight="650" fill="#8C98F5" text-anchor="middle">2</text>
+<circle cx="294" cy="40" r="13" fill="#8C98F5" class="show" style="animation:a3 14s linear infinite"/>
+<text x="294" y="45.5" font-size="15" font-weight="650" fill="#101119" text-anchor="middle" class="show" style="animation:a3 14s linear infinite">2</text>
+<circle cx="542" cy="40" r="13" fill="#101119" stroke="#8C98F5" stroke-width="2"/>
+<text x="542" y="45.5" font-size="15" font-weight="650" fill="#8C98F5" text-anchor="middle">3</text>
+<circle cx="542" cy="40" r="13" fill="#8C98F5" class="show" style="animation:a5 14s linear infinite"/>
+<text x="542" y="45.5" font-size="15" font-weight="650" fill="#101119" text-anchor="middle" class="show" style="animation:a5 14s linear infinite">3</text>
+<circle cx="542" cy="214" r="13" fill="#101119" stroke="#8C98F5" stroke-width="2"/>
+<text x="542" y="219.5" font-size="15" font-weight="650" fill="#8C98F5" text-anchor="middle">4</text>
+<circle cx="542" cy="214" r="13" fill="#8C98F5" class="show" style="animation:a7 14s linear infinite"/>
+<text x="542" y="219.5" font-size="15" font-weight="650" fill="#101119" text-anchor="middle" class="show" style="animation:a7 14s linear infinite">4</text>
+<circle cx="294" cy="214" r="13" fill="#101119" stroke="#8C98F5" stroke-width="2"/>
+<text x="294" y="219.5" font-size="15" font-weight="650" fill="#8C98F5" text-anchor="middle">5</text>
+<circle cx="294" cy="214" r="13" fill="#8C98F5" class="show" style="animation:a9 14s linear infinite"/>
+<text x="294" y="219.5" font-size="15" font-weight="650" fill="#101119" text-anchor="middle" class="show" style="animation:a9 14s linear infinite">5</text>
+<circle cx="46" cy="214" r="13" fill="#101119" stroke="#8C98F5" stroke-width="2"/>
+<text x="46" y="219.5" font-size="15" font-weight="650" fill="#8C98F5" text-anchor="middle">6</text>
+<circle cx="46" cy="214" r="13" fill="#8C98F5" class="show" style="animation:a11 14s linear infinite"/>
+<text x="46" y="219.5" font-size="15" font-weight="650" fill="#101119" text-anchor="middle" class="show" style="animation:a11 14s linear infinite">6</text>
+</svg>

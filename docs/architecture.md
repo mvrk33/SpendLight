@@ -1,5 +1,12 @@
 # Architecture
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/architecture-dark.svg">
+  <img src="images/diagrams/architecture-light.svg" alt="An expense goes from the screens through state and stores into the encrypted database. The stores read the month again, the money rules add it up, and the new amount goes back up to the screens. The internet is only used for a backup and for updates, and only after a yes." width="760">
+</picture>
+
+[how-it-works.md](how-it-works.md) explains the rest of the app in pictures.
+
 | Folder | Holds | May import |
 |---|---|---|
 | `lib/domain` | Money, calendar and month rules, in plain Dart | Nothing else |

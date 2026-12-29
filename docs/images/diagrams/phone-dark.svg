@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif">
+<title id="t">How your data is protected on the phone</title>
+<desc id="d">The app lock checks who you are. The database stays encrypted all the time, and its key is protected by Android Keystore or the iOS Keychain. When the app locks, the database closes.</desc>
+<style>.show{opacity:0}@keyframes a1{0.00%{opacity:0}10.00%{opacity:0}12.08%{opacity:1}16.25%{opacity:1}18.33%{opacity:0}100.00%{opacity:0}}@keyframes a2{0.00%{opacity:0}26.67%{opacity:0}28.75%{opacity:1}36.25%{opacity:1}38.33%{opacity:0}100.00%{opacity:0}}@keyframes a3{0.00%{opacity:0}46.67%{opacity:0}48.75%{opacity:1}54.58%{opacity:1}56.67%{opacity:0}100.00%{opacity:0}}@keyframes a4{0.00%{opacity:0}65.00%{opacity:0}67.08%{opacity:1}72.92%{opacity:1}75.00%{opacity:0}100.00%{opacity:0}}@keyframes a5{0.00%{opacity:0}0.83%{opacity:0}2.92%{opacity:1}8.75%{opacity:1}10.83%{opacity:0}100.00%{opacity:0}}@keyframes a6{0.00%{opacity:0}17.50%{opacity:0}19.58%{opacity:1}25.42%{opacity:1}27.50%{opacity:0}100.00%{opacity:0}}@keyframes a7{0.00%{opacity:0}37.50%{opacity:0}39.58%{opacity:1}45.42%{opacity:1}47.50%{opacity:0}100.00%{opacity:0}}@keyframes a8{0.00%{opacity:0}55.83%{opacity:0}57.92%{opacity:1}63.75%{opacity:1}65.83%{opacity:0}100.00%{opacity:0}}@keyframes a9{0.00%{opacity:0}74.17%{opacity:0}76.25%{opacity:1}93.75%{opacity:1}95.83%{opacity:0}100.00%{opacity:0}}@keyframes a10{0.00%{transform:translate(238px,92px)}10.83%{transform:translate(238px,92px)}17.50%{transform:translate(266px,92px)}100.00%{transform:translate(266px,92px)}}@keyframes a11{0.00%{opacity:0}9.58%{opacity:0}11.67%{opacity:1}16.67%{opacity:1}18.75%{opacity:0}100.00%{opacity:0}}@keyframes a12{0.00%{transform:translate(380px,154px)}27.50%{transform:translate(380px,154px)}28.69%{transform:translate(380px,186px)}35.80%{transform:translate(188px,186px)}37.50%{transform:translate(188px,232px)}100.00%{transform:translate(188px,232px)}}@keyframes a13{0.00%{opacity:0}26.25%{opacity:0}28.33%{opacity:1}36.67%{opacity:1}38.75%{opacity:0}100.00%{opacity:0}}@keyframes a14{0.00%{transform:translate(338px,286px)}47.50%{transform:translate(338px,286px)}55.83%{transform:translate(418px,286px)}100.00%{transform:translate(418px,286px)}}@keyframes a15{0.00%{opacity:0}46.25%{opacity:0}48.33%{opacity:1}55.00%{opacity:1}57.08%{opacity:0}100.00%{opacity:0}}@keyframes a16{0.00%{transform:translate(632px,236px)}65.83%{transform:translate(632px,236px)}74.17%{transform:translate(632px,158px)}100.00%{transform:translate(632px,158px)}}@keyframes a17{0.00%{opacity:0}64.58%{opacity:0}66.67%{opacity:1}73.33%{opacity:1}75.42%{opacity:0}100.00%{opacity:0}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><marker id="line" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8A91A8"/></marker><marker id="accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8C98F5"/></marker><marker id="green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4CC79B"/></marker><marker id="red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#FF8597"/></marker></defs>
+<rect width="760" height="440" rx="22" fill="#101119"/>
+<rect x="28" y="40" width="200" height="104" rx="16" fill="#1E2130" stroke="#363B52" stroke-width="1.5"/>
+<text x="128.0" y="76.0" font-size="20" fill="#F3F4F8" font-weight="650" text-anchor="middle">You</text>
+<text x="128.0" y="100.0" font-size="16" fill="#B9BECD" text-anchor="middle">PIN, fingerprint</text>
+<text x="128.0" y="122.0" font-size="16" fill="#B9BECD" text-anchor="middle">or face</text>
+<rect x="280" y="40" width="200" height="104" rx="16" fill="#1E2130" stroke="#363B52" stroke-width="1.5"/>
+<text x="380.0" y="76.0" font-size="20" fill="#F3F4F8" font-weight="650" text-anchor="middle">App lock</text>
+<text x="380.0" y="100.0" font-size="16" fill="#B9BECD" text-anchor="middle">Optional. Wrong tries</text>
+<text x="380.0" y="122.0" font-size="16" fill="#B9BECD" text-anchor="middle">make you wait longer</text>
+<rect x="532" y="40" width="200" height="104" rx="16" fill="#1E2130" stroke="#363B52" stroke-width="1.5"/>
+<text x="632.0" y="76.0" font-size="20" fill="#F3F4F8" font-weight="650" text-anchor="middle">Your pages</text>
+<text x="632.0" y="100.0" font-size="16" fill="#B9BECD" text-anchor="middle">Hidden when you</text>
+<text x="632.0" y="122.0" font-size="16" fill="#B9BECD" text-anchor="middle">switch apps</text>
+<path d="M230 92 L276 92" fill="none" stroke="#8A91A8" stroke-width="2" stroke-linejoin="round" marker-end="url(#line)"/>
+<rect x="28" y="226" width="704" height="142" rx="16" fill="#101119" stroke="#8A91A8" stroke-width="1.5" stroke-dasharray="6 6"/>
+<rect x="48" y="246" width="280" height="80" rx="16" fill="#1E2130" stroke="#363B52" stroke-width="1.5"/>
+<text x="188.0" y="281.5" font-size="17" fill="#F3F4F8" font-weight="650" text-anchor="middle">Key guarded by the phone</text>
+<text x="188.0" y="305.5" font-size="16" fill="#B9BECD" text-anchor="middle">Android Keystore, iOS Keychain</text>
+<rect x="432" y="246" width="280" height="80" rx="16" fill="#1E2130" stroke="#363B52" stroke-width="1.5"/>
+<text x="572.0" y="281.5" font-size="17" fill="#F3F4F8" font-weight="650" text-anchor="middle">Encrypted database</text>
+<text x="572.0" y="305.5" font-size="16" fill="#B9BECD" text-anchor="middle">Unreadable without the key</text>
+<text x="380" y="352" font-size="16" fill="#B9BECD" text-anchor="middle">Always encrypted, with or without an app lock</text>
+<path d="M330 286 L428 286" fill="none" stroke="#8A91A8" stroke-width="2" stroke-linejoin="round" marker-end="url(#line)"/>
+<path d="M380 146 L380 186 L188 186 L188 242" fill="none" stroke="#8A91A8" stroke-width="2" stroke-linejoin="round" marker-end="url(#line)"/>
+<path d="M632 244 L632 148" fill="none" stroke="#8A91A8" stroke-width="2" stroke-linejoin="round" marker-end="url(#line)"/>
+<text x="380" y="408" font-size="17" fill="#F3F4F8" font-weight="650" text-anchor="middle">When the app locks, the pages go and the database closes.</text>
+<rect x="28" y="40" width="200" height="104" rx="16" fill="none" stroke="#8C98F5" stroke-width="3.5" class="show" style="animation:a5 12s linear infinite"/>
+<rect x="280" y="40" width="200" height="104" rx="16" fill="none" stroke="#8C98F5" stroke-width="3.5" class="show" style="animation:a6 12s linear infinite"/>
+<rect x="48" y="246" width="280" height="80" rx="16" fill="none" stroke="#8C98F5" stroke-width="3.5" class="show" style="animation:a7 12s linear infinite"/>
+<rect x="432" y="246" width="280" height="80" rx="16" fill="none" stroke="#8C98F5" stroke-width="3.5" class="show" style="animation:a8 12s linear infinite"/>
+<rect x="532" y="40" width="200" height="104" rx="16" fill="none" stroke="#8C98F5" stroke-width="3.5" class="show" style="animation:a9 12s linear infinite"/>
+<g class="show" style="animation:a11 12s linear infinite"><g style="animation:a10 12s linear infinite"><circle r="9" fill="#FF8A66" stroke="#101119" stroke-width="2.5"/></g></g>
+<g class="show" style="animation:a13 12s linear infinite"><g style="animation:a12 12s linear infinite"><circle r="9" fill="#FF8A66" stroke="#101119" stroke-width="2.5"/></g></g>
+<g class="show" style="animation:a15 12s linear infinite"><g style="animation:a14 12s linear infinite"><circle r="9" fill="#FF8A66" stroke="#101119" stroke-width="2.5"/></g></g>
+<g class="show" style="animation:a17 12s linear infinite"><g style="animation:a16 12s linear infinite"><circle r="9" fill="#FF8A66" stroke="#101119" stroke-width="2.5"/></g></g>
+<circle cx="253" cy="64" r="13" fill="#101119" stroke="#8C98F5" stroke-width="2"/>
+<text x="253" y="69.5" font-size="15" font-weight="650" fill="#8C98F5" text-anchor="middle">1</text>
+<circle cx="253" cy="64" r="13" fill="#8C98F5" class="show" style="animation:a1 12s linear infinite"/>
+<text x="253" y="69.5" font-size="15" font-weight="650" fill="#101119" text-anchor="middle" class="show" style="animation:a1 12s linear infinite">1</text>
+<circle cx="284" cy="186" r="13" fill="#101119" stroke="#8C98F5" stroke-width="2"/>
+<text x="284" y="191.5" font-size="15" font-weight="650" fill="#8C98F5" text-anchor="middle">2</text>
+<circle cx="284" cy="186" r="13" fill="#8C98F5" class="show" style="animation:a2 12s linear infinite"/>
+<text x="284" y="191.5" font-size="15" font-weight="650" fill="#101119" text-anchor="middle" class="show" style="animation:a2 12s linear infinite">2</text>
+<circle cx="379" cy="258" r="13" fill="#101119" stroke="#8C98F5" stroke-width="2"/>
+<text x="379" y="263.5" font-size="15" font-weight="650" fill="#8C98F5" text-anchor="middle">3</text>
+<circle cx="379" cy="258" r="13" fill="#8C98F5" class="show" style="animation:a3 12s linear infinite"/>
+<text x="379" y="263.5" font-size="15" font-weight="650" fill="#101119" text-anchor="middle" class="show" style="animation:a3 12s linear infinite">3</text>
+<circle cx="660" cy="196" r="13" fill="#101119" stroke="#8C98F5" stroke-width="2"/>
+<text x="660" y="201.5" font-size="15" font-weight="650" fill="#8C98F5" text-anchor="middle">4</text>
+<circle cx="660" cy="196" r="13" fill="#8C98F5" class="show" style="animation:a4 12s linear infinite"/>
+<text x="660" y="201.5" font-size="15" font-weight="650" fill="#101119" text-anchor="middle" class="show" style="animation:a4 12s linear infinite">4</text>
+</svg>

@@ -4,6 +4,11 @@ Optional. It is a backup, not live sync: two phones are never merged.
 
 ## How it protects data
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/backup-dark.svg">
+  <img src="images/diagrams/backup-light.svg" alt="Your data is packed and encrypted on the phone with a random key. Your backup password locks that key. Only the encrypted copies and the locked key go to Google. The password never leaves the phone." width="760">
+</picture>
+
 - Everything is encrypted on the phone with a random key (XChaCha20-Poly1305)
   before it is sent. The name, amount and note of every entry are inside.
 - That key is stored next to the backups, locked with the user's backup password

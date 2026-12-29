@@ -30,6 +30,7 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed lib test tool
       - run: dart analyze --fatal-infos lib test tool
+      - run: python3 tool/draw_diagrams.py --check
       # Local runs are mostly in India. This is on the other side of UTC and has
       # summer time.
       - run: flutter test

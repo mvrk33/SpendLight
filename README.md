@@ -116,6 +116,25 @@ The data is made up. The app has a light, a dark and a true black theme.
 - Encrypted backup file, and CSV import and export.
 - No ads, analytics or tracking.
 
+## How it works
+
+What is left to spend is one sum, and the whole app uses the same one:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/money-dark.svg">
+  <img src="docs/images/diagrams/money-light.svg" alt="Money in of 60,000 rupees, less 32,000 for bills, 10,000 for goals and 9,500 already spent, leaves 8,500. With 19 days to go that is 447 a day." width="760">
+</picture>
+
+An expense goes down into the encrypted database, and the new amount comes back up:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/architecture-dark.svg">
+  <img src="docs/images/diagrams/architecture-light.svg" alt="An expense goes from the screens through state and stores into the encrypted database. The stores read the month again, the money rules add it up, and the new amount goes back up to the screens. The internet is only used for a backup and for updates, and only after a yes." width="760">
+</picture>
+
+[How it works, in pictures](docs/how-it-works.md) also shows a whole month, how your
+data is protected, the Google backup, and updates.
+
 ## Run it
 
 Needs Flutter 3.50.4. No other setup or keys.

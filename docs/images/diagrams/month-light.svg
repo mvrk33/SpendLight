@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif">
+<title id="t">A month in Spendlight</title>
+<desc id="d">Copy the bills, log what you spend, check your balance when you like, and when the month ends decide what happens to what is left. Then the next month starts.</desc>
+<style>.show{opacity:0}@keyframes a1{0.00%{opacity:0}2.31%{opacity:0}4.23%{opacity:1}16.54%{opacity:1}18.46%{opacity:0}100.00%{opacity:0}}@keyframes a2{0.00%{opacity:0}2.31%{opacity:0}4.23%{opacity:1}16.54%{opacity:1}18.46%{opacity:0}100.00%{opacity:0}}@keyframes a3{0.00%{opacity:0}21.54%{opacity:0}23.46%{opacity:1}35.77%{opacity:1}37.69%{opacity:0}100.00%{opacity:0}}@keyframes a4{0.00%{opacity:0}21.54%{opacity:0}23.46%{opacity:1}35.77%{opacity:1}37.69%{opacity:0}100.00%{opacity:0}}@keyframes a5{0.00%{opacity:0}40.77%{opacity:0}42.69%{opacity:1}55.00%{opacity:1}56.92%{opacity:0}100.00%{opacity:0}}@keyframes a6{0.00%{opacity:0}40.77%{opacity:0}42.69%{opacity:1}55.00%{opacity:1}56.92%{opacity:0}100.00%{opacity:0}}@keyframes a7{0.00%{opacity:0}60.00%{opacity:0}61.92%{opacity:1}74.23%{opacity:1}76.15%{opacity:0}100.00%{opacity:0}}@keyframes a8{0.00%{opacity:0}60.00%{opacity:0}61.92%{opacity:1}74.23%{opacity:1}76.15%{opacity:0}100.00%{opacity:0}}@keyframes a9{0.00%{opacity:0}79.23%{opacity:0}81.15%{opacity:1}93.46%{opacity:1}95.38%{opacity:0}100.00%{opacity:0}}@keyframes a10{0.00%{opacity:0}79.23%{opacity:0}81.15%{opacity:1}93.46%{opacity:1}95.38%{opacity:0}100.00%{opacity:0}}@keyframes a11{0.00%{transform:translate(244px,96px)}16.92%{transform:translate(244px,96px)}22.31%{transform:translate(264px,96px)}100.00%{transform:translate(264px,96px)}}@keyframes a12{0.00%{opacity:0}15.77%{opacity:0}17.69%{opacity:1}21.54%{opacity:1}23.46%{opacity:0}100.00%{opacity:0}}@keyframes a13{0.00%{transform:translate(492px,96px)}36.15%{transform:translate(492px,96px)}41.54%{transform:translate(512px,96px)}100.00%{transform:translate(512px,96px)}}@keyframes a14{0.00%{opacity:0}35.00%{opacity:0}36.92%{opacity:1}40.77%{opacity:1}42.69%{opacity:0}100.00%{opacity:0}}@keyframes a15{0.00%{transform:translate(628px,162px)}55.38%{transform:translate(628px,162px)}60.50%{transform:translate(628px,316px)}60.77%{transform:translate(620px,316px)}100.00%{transform:translate(620px,316px)}}@keyframes a16{0.00%{opacity:0}54.23%{opacity:0}56.15%{opacity:1}60.00%{opacity:1}61.92%{opacity:0}100.00%{opacity:0}}@keyframes a17{0.00%{transform:translate(392px,316px)}74.62%{transform:translate(392px,316px)}80.00%{transform:translate(372px,316px)}100.00%{transform:translate(372px,316px)}}@keyframes a18{0.00%{opacity:0}73.46%{opacity:0}75.38%{opacity:1}79.23%{opacity:1}81.15%{opacity:0}100.00%{opacity:0}}@keyframes a19{0.00%{transform:translate(144px,316px)}93.85%{transform:translate(144px,316px)}94.24%{transform:translate(132px,316px)}99.23%{transform:translate(132px,164px)}100.00%{transform:translate(132px,164px)}}@keyframes a20{0.00%{opacity:0}92.69%{opacity:0}94.62%{opacity:1}98.46%{opacity:1}100.00%{opacity:0}100.00%{opacity:0}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><marker id="line" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7A8196"/></marker><marker id="accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4455D6"/></marker><marker id="green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0F7A55"/></marker><marker id="red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3263E"/></marker></defs>
+<rect width="760" height="430" rx="22" fill="#F1F2FA"/>
+<rect x="28" y="40" width="208" height="112" rx="16" fill="#FFFFFF" stroke="#D5D9EA" stroke-width="1.5"/>
+<text x="48" y="80.0" font-size="19" fill="#15171C" font-weight="650" text-anchor="start">Start the month</text>
+<text x="48" y="104.0" font-size="16" fill="#474C5A" text-anchor="start">Copy last month's</text>
+<text x="48" y="126.0" font-size="16" fill="#474C5A" text-anchor="start">bills in one go</text>
+<rect x="276" y="40" width="208" height="112" rx="16" fill="#FFFFFF" stroke="#D5D9EA" stroke-width="1.5"/>
+<text x="296" y="80.0" font-size="19" fill="#15171C" font-weight="650" text-anchor="start">Day by day</text>
+<text x="296" y="104.0" font-size="16" fill="#474C5A" text-anchor="start">Add what you spend,</text>
+<text x="296" y="126.0" font-size="16" fill="#474C5A" text-anchor="start">tick what you paid</text>
+<rect x="524" y="40" width="208" height="112" rx="16" fill="#FFFFFF" stroke="#D5D9EA" stroke-width="1.5"/>
+<text x="544" y="80.0" font-size="19" fill="#15171C" font-weight="650" text-anchor="start">Check, if you like</text>
+<text x="544" y="104.0" font-size="16" fill="#474C5A" text-anchor="start">Say what you have and</text>
+<text x="544" y="126.0" font-size="16" fill="#474C5A" text-anchor="start">see what was forgotten</text>
+<rect x="400" y="260" width="208" height="112" rx="16" fill="#FFFFFF" stroke="#D5D9EA" stroke-width="1.5"/>
+<text x="420" y="300.0" font-size="19" fill="#15171C" font-weight="650" text-anchor="start">The month ends</text>
+<text x="420" y="324.0" font-size="16" fill="#474C5A" text-anchor="start">Something is left,</text>
+<text x="420" y="346.0" font-size="16" fill="#474C5A" text-anchor="start">or it was too much</text>
+<rect x="152" y="260" width="208" height="112" rx="16" fill="#FFFFFF" stroke="#D5D9EA" stroke-width="1.5"/>
+<text x="172" y="300.0" font-size="19" fill="#15171C" font-weight="650" text-anchor="start">You decide</text>
+<text x="172" y="324.0" font-size="16" fill="#474C5A" text-anchor="start">Bring it over, give it to</text>
+<text x="172" y="346.0" font-size="16" fill="#474C5A" text-anchor="start">a goal, or start fresh</text>
+<path d="M238 96 L272 96" fill="none" stroke="#7A8196" stroke-width="2" stroke-linejoin="round" marker-end="url(#line)"/>
+<path d="M486 96 L520 96" fill="none" stroke="#7A8196" stroke-width="2" stroke-linejoin="round" marker-end="url(#line)"/>
+<path d="M628 154 L628 316 L612 316" fill="none" stroke="#7A8196" stroke-width="2" stroke-linejoin="round" marker-end="url(#line)"/>
+<path d="M398 316 L364 316" fill="none" stroke="#7A8196" stroke-width="2" stroke-linejoin="round" marker-end="url(#line)"/>
+<path d="M150 316 L132 316 L132 156" fill="none" stroke="#7A8196" stroke-width="2" stroke-linejoin="round" marker-end="url(#line)"/>
+<text x="380" y="212" font-size="18" fill="#4455D6" font-weight="650" text-anchor="middle">Every month again</text>
+<rect x="28" y="40" width="208" height="112" rx="16" fill="none" stroke="#4455D6" stroke-width="3.5" class="show" style="animation:a2 13s linear infinite"/>
+<rect x="276" y="40" width="208" height="112" rx="16" fill="none" stroke="#4455D6" stroke-width="3.5" class="show" style="animation:a4 13s linear infinite"/>
+<rect x="524" y="40" width="208" height="112" rx="16" fill="none" stroke="#4455D6" stroke-width="3.5" class="show" style="animation:a6 13s linear infinite"/>
+<rect x="400" y="260" width="208" height="112" rx="16" fill="none" stroke="#4455D6" stroke-width="3.5" class="show" style="animation:a8 13s linear infinite"/>
+<rect x="152" y="260" width="208" height="112" rx="16" fill="none" stroke="#4455D6" stroke-width="3.5" class="show" style="animation:a10 13s linear infinite"/>
+<g class="show" style="animation:a12 13s linear infinite"><g style="animation:a11 13s linear infinite"><circle r="9" fill="#EA5A34" stroke="#F1F2FA" stroke-width="2.5"/></g></g>
+<g class="show" style="animation:a14 13s linear infinite"><g style="animation:a13 13s linear infinite"><circle r="9" fill="#EA5A34" stroke="#F1F2FA" stroke-width="2.5"/></g></g>
+<g class="show" style="animation:a16 13s linear infinite"><g style="animation:a15 13s linear infinite"><circle r="9" fill="#EA5A34" stroke="#F1F2FA" stroke-width="2.5"/></g></g>
+<g class="show" style="animation:a18 13s linear infinite"><g style="animation:a17 13s linear infinite"><circle r="9" fill="#EA5A34" stroke="#F1F2FA" stroke-width="2.5"/></g></g>
+<g class="show" style="animation:a20 13s linear infinite"><g style="animation:a19 13s linear infinite"><circle r="9" fill="#EA5A34" stroke="#F1F2FA" stroke-width="2.5"/></g></g>
+<circle cx="46" cy="40" r="13" fill="#F1F2FA" stroke="#4455D6" stroke-width="2"/>
+<text x="46" y="45.5" font-size="15" font-weight="650" fill="#4455D6" text-anchor="middle">1</text>
+<circle cx="46" cy="40" r="13" fill="#4455D6" class="show" style="animation:a1 13s linear infinite"/>
+<text x="46" y="45.5" font-size="15" font-weight="650" fill="#FFFFFF" text-anchor="middle" class="show" style="animation:a1 13s linear infinite">1</text>
+<circle cx="294" cy="40" r="13" fill="#F1F2FA" stroke="#4455D6" stroke-width="2"/>
+<text x="294" y="45.5" font-size="15" font-weight="650" fill="#4455D6" text-anchor="middle">2</text>
+<circle cx="294" cy="40" r="13" fill="#4455D6" class="show" style="animation:a3 13s linear infinite"/>
+<text x="294" y="45.5" font-size="15" font-weight="650" fill="#FFFFFF" text-anchor="middle" class="show" style="animation:a3 13s linear infinite">2</text>
+<circle cx="542" cy="40" r="13" fill="#F1F2FA" stroke="#4455D6" stroke-width="2"/>
+<text x="542" y="45.5" font-size="15" font-weight="650" fill="#4455D6" text-anchor="middle">3</text>
+<circle cx="542" cy="40" r="13" fill="#4455D6" class="show" style="animation:a5 13s linear infinite"/>
+<text x="542" y="45.5" font-size="15" font-weight="650" fill="#FFFFFF" text-anchor="middle" class="show" style="animation:a5 13s linear infinite">3</text>
+<circle cx="418" cy="260" r="13" fill="#F1F2FA" stroke="#4455D6" stroke-width="2"/>
+<text x="418" y="265.5" font-size="15" font-weight="650" fill="#4455D6" text-anchor="middle">4</text>
+<circle cx="418" cy="260" r="13" fill="#4455D6" class="show" style="animation:a7 13s linear infinite"/>
+<text x="418" y="265.5" font-size="15" font-weight="650" fill="#FFFFFF" text-anchor="middle" class="show" style="animation:a7 13s linear infinite">4</text>
+<circle cx="170" cy="260" r="13" fill="#F1F2FA" stroke="#4455D6" stroke-width="2"/>
+<text x="170" y="265.5" font-size="15" font-weight="650" fill="#4455D6" text-anchor="middle">5</text>
+<circle cx="170" cy="260" r="13" fill="#4455D6" class="show" style="animation:a9 13s linear infinite"/>
+<text x="170" y="265.5" font-size="15" font-weight="650" fill="#FFFFFF" text-anchor="middle" class="show" style="animation:a9 13s linear infinite">5</text>
+</svg>
