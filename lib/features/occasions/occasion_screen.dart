@@ -265,7 +265,7 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
     return ListRow(
       leading: const IconTile(AppIcon.eye, tint: MoneyTint.want),
       title: isInView ? texts.liveOn : texts.liveKeep,
-      details: isInView ? texts.liveOnHint : texts.liveKeepHint,
+      details: texts.liveKeepHint,
       trailing: const RowArrow(),
       onTap: () => context.push('/live/occasion/${view.id}'),
     );

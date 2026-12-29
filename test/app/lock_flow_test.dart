@@ -337,7 +337,7 @@ void main() {
     await open(tester);
     await typePin(tester, pin);
     await openMore(tester);
-    await tester.tap(find.text('App lock'));
+    await reachAndTap(tester, find.text('App lock'));
     await tester.pumpAndSettle();
     expect(find.text('Turn off app lock'), findsNothing);
     await typePin(tester, pin);
