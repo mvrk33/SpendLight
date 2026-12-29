@@ -20,6 +20,7 @@ import 'package:spendlight/data/files/file_exchange.dart';
 import 'package:spendlight/data/home_widget/home_widget.dart';
 import 'package:spendlight/data/language_store.dart';
 import 'package:spendlight/data/live/live_spending.dart';
+import 'package:spendlight/data/quick/quick_add.dart';
 import 'package:spendlight/data/reminders/reminder_scheduler.dart';
 import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/security/device_auth.dart';
@@ -30,6 +31,7 @@ import 'package:spendlight/data/updates/installer.dart';
 import 'package:spendlight/data/updates/update_download.dart';
 import 'package:spendlight/data/updates/update_feed.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/quick_entry.dart';
 import 'package:spendlight/features/entry/category_grid.dart';
 import 'package:spendlight/features/entry/amount_head.dart';
 import 'package:spendlight/features/entry/entry_sheet.dart';
@@ -42,6 +44,7 @@ import 'package:spendlight/state/live_spending.dart';
 
 import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/state/providers.dart';
+import 'package:spendlight/state/quick_add.dart';
 import 'package:spendlight/state/updates.dart';
 import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/keypad.dart';
@@ -269,6 +272,7 @@ class FakeHomeWidget implements HomeWidget {
 
   /// Null until something was handed over, or after it was taken back.
   List<HomeWidgetNote>? notes;
+  List<HomeWidgetUsual> usual = const [];
   String? later;
   int replaced = 0;
   int cleared = 0;
@@ -276,6 +280,7 @@ class FakeHomeWidget implements HomeWidget {
 
   /// What Android writes by itself, once it was told.
   ({String add, String hidden})? words;
+  String? addedWhat;
 
   /// As on a full phone. What the home screen shows then stays as it was.
   bool isFull = false;
@@ -311,23 +316,35 @@ class FakeHomeWidget implements HomeWidget {
   Future<void> replace(
     List<HomeWidgetNote> notes, {
     required String later,
+    List<HomeWidgetUsual> usual = const [],
   }) async {
     replaced++;
     if (!isUsed) return;
     if (isFull) throw StateError('The phone is full');
     this.notes = notes;
+    this.usual = usual;
     this.later = later;
   }
 
   @override
   Future<void> clear() async {
     notes = null;
+    usual = const [];
     cleared++;
   }
 
   @override
-  Future<void> speak({required String add, required String hidden}) async =>
-      words = (add: add, hidden: hidden);
+  Future<void> speak({
+    required String add,
+    required String hidden,
+    required String undo,
+    required String added,
+    required String addedWhat,
+    required String waiting,
+  }) async {
+    words = (add: add, hidden: hidden);
+    this.addedWhat = addedWhat;
+  }
 
   @override
   Future<void> add() async => added++;
@@ -337,6 +354,52 @@ class FakeHomeWidget implements HomeWidget {
     final result = asked;
     asked = null;
     return result;
+  }
+}
+
+/// A phone whose widget can add by itself, and what waits in its inbox.
+class FakeQuickAdd implements QuickAdd {
+  /// Null while everything goes through the app.
+  QuickSettings? settings;
+  int allowed = 0;
+
+  /// In the inbox, by ID. Null for one that cannot be read.
+  final inbox = <String, QuickEntry?>{};
+  QuickEntry? held;
+
+  /// As when the phone stops the app right after something was saved.
+  bool forgetsDone = false;
+
+  @override
+  Future<void> allow(QuickSettings settings) async {
+    this.settings = settings;
+    allowed++;
+  }
+
+  @override
+  Future<void> forbid() async => settings = null;
+
+  @override
+  Future<void> erase() async {
+    settings = null;
+    inbox.clear();
+  }
+
+  @override
+  Future<List<Waiting>> take() async => [
+    for (final MapEntry(:key, :value) in inbox.entries) (id: key, entry: value),
+  ];
+
+  @override
+  Future<void> done(List<String> ids) async {
+    if (!forgetsDone) ids.forEach(inbox.remove);
+  }
+
+  @override
+  Future<QuickEntry?> takeHeld() async {
+    final entry = held;
+    held = null;
+    return entry;
   }
 }
 
@@ -487,6 +550,7 @@ Future<FakeOpen> pumpApp(
   FakeHomeWidget? homeWidget,
   FakeEventCounter? eventCounter,
   FakeLiveSpending? live,
+  FakeQuickAdd? quick,
   CloudConfig? cloud,
   FakeGoogleAccount? account,
   SteadyClock? steadyClock,
@@ -527,6 +591,7 @@ Future<FakeOpen> pumpApp(
         homeWidgetProvider.overrideWithValue(homeWidget),
         eventCounterProvider.overrideWithValue(eventCounter),
         liveSpendingProvider.overrideWithValue(live),
+        quickAddProvider.overrideWithValue(quick),
         if (files != null) fileExchangeProvider.overrideWithValue(files),
         safetyFolderProvider.overrideWith(
           (ref) async => safetyFolder ?? Directory('build/no-such-folder'),

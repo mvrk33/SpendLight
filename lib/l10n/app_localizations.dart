@@ -9282,6 +9282,90 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'This is over, so there is nothing to keep in view.'**
   String get liveOver;
+
+  /// No description provided for @homeUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'Show what you buy often'**
+  String get homeUsual;
+
+  /// No description provided for @homeUsualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to three things with their names and prices, for one tap'**
+  String get homeUsualHint;
+
+  /// No description provided for @homeWithoutPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Add without the PIN'**
+  String get homeWithoutPin;
+
+  /// No description provided for @homeWithoutPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anybody who has this phone unlocked can then add expenses here, but not open Spendlight'**
+  String get homeWithoutPinHint;
+
+  /// No description provided for @homeAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get homeAdded;
+
+  /// On the widget after a tap: Chai ₹20 added
+  ///
+  /// In en, this message translates to:
+  /// **'{what} added'**
+  String homeAddedWhat(String what);
+
+  /// Above what is left to spend, while new expenses from the widget are not counted yet
+  ///
+  /// In en, this message translates to:
+  /// **'Left, without the new ones'**
+  String get homeWaiting;
+
+  /// An example in an empty field: a thing and its price
+  ///
+  /// In en, this message translates to:
+  /// **'chai 20'**
+  String get homeAddHint;
+
+  /// No description provided for @homeAddHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Type what and how much'**
+  String get homeAddHow;
+
+  /// No description provided for @homeAddUnclear.
+  ///
+  /// In en, this message translates to:
+  /// **'Which number is the price? Put the currency sign before it.'**
+  String get homeAddUnclear;
+
+  /// No description provided for @homeAddPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap its category to save it'**
+  String get homeAddPick;
+
+  /// Transport, today
+  ///
+  /// In en, this message translates to:
+  /// **'{category}, today'**
+  String homeAddOn(String category);
+
+  /// No description provided for @homeTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 expense from your home screen added} other{{count} expenses from your home screen added}}'**
+  String homeTaken(int count);
+
+  /// No description provided for @homeLost.
+  ///
+  /// In en, this message translates to:
+  /// **'An expense from your home screen could not be read. Please add it again.'**
+  String get homeLost;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

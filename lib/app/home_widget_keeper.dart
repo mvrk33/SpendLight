@@ -12,8 +12,10 @@ import '../l10n/app_localizations.dart';
 import '../state/home_widget.dart';
 import '../state/language.dart';
 import '../state/occasions.dart';
+import '../state/quick_add.dart';
 import '../state/providers.dart';
 import '../state/updates.dart';
+import 'quick_add_keeper.dart';
 import 'waiting_wish.dart';
 
 /// Keeps the widget on the home screen the same as the month, and opens the page
@@ -117,6 +119,12 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
     // one could never be closed.
     if (_pages.isEmpty) return;
     _wish.value = null;
+    if (wish == AskedPage.addUsual) {
+      final taker = ref.read(quickTakerProvider);
+      final taken = await taker.takeHeld();
+      if (mounted && _isOpen) showTaken(context, taker, taken);
+      return;
+    }
     final page = wish == AskedPage.add ? _addPage : await _livePage(wish);
     // It may have been locked meanwhile.
     if (page == null || !mounted || !_isOpen) return;
@@ -144,7 +152,7 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
     }
   }
 
-  Future<void> _tell(HomeWidgetPlan plan) async {
+  Future<void> _tell(HomeWidgetPlan plan, List<HomeUsual> usuals) async {
     final phone = ref.read(homeWidgetProvider);
     if (phone == null) return;
     final texts = Texts.of(context);
@@ -155,10 +163,15 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
         for (final day in days) homeWidgetNote(texts, day, format),
       ],
     };
+    final usual = [
+      for (final one in notes == null ? const <HomeUsual>[] : usuals)
+        homeWidgetUsual(texts, one, format),
+    ];
     final all = notes == null
         ? ''
         : [
             texts.homeWidgetLater,
+            for (final one in usual) '${one.toJson()}',
             for (final n in notes)
               '${n.day} ${n.label} ${n.amount} ${n.line} ${n.lit}',
           ].join('\n');
@@ -168,7 +181,7 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
       if (notes == null) {
         await phone.clear();
       } else {
-        await phone.replace(notes, later: texts.homeWidgetLater);
+        await phone.replace(notes, later: texts.homeWidgetLater, usual: usual);
       }
     } on Object {
       // Something newer may have been told since.
@@ -183,13 +196,27 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
   /// Also while the app is locked: they say nothing about anybody's money.
   Future<void> _speak() async {
     final texts = Texts.of(context);
-    final words = (add: texts.add, hidden: texts.homeWidgetHidden);
+    final words = (
+      add: texts.add,
+      hidden: texts.homeWidgetHidden,
+      undo: texts.undo,
+      added: texts.homeAdded,
+      addedWhat: texts.homeAddedWhat('{}'),
+      waiting: texts.homeWaiting,
+    );
     if (words == _spoken) return;
     _spoken = words;
     try {
       await ref
           .read(homeWidgetProvider)
-          ?.speak(add: words.add, hidden: words.hidden);
+          ?.speak(
+            add: words.add,
+            hidden: words.hidden,
+            undo: words.undo,
+            added: words.added,
+            addedWhat: words.addedWhat,
+            waiting: words.waiting,
+          );
     } on Object {
       // Tried again when the app starts. Until then they stay as they are.
     }
@@ -224,9 +251,13 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
       });
     }
     final plan = ref.watch(homeWidgetPlanProvider);
-    if (plan != null) {
+    // Not read for nothing: they need all past expenses.
+    final usuals = plan is DaysForHome
+        ? ref.watch(homeUsualsProvider)
+        : const <HomeUsual>[];
+    if (plan != null && usuals != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _tell(plan);
+        if (mounted) _tell(plan, usuals);
       });
     }
     return widget.child;

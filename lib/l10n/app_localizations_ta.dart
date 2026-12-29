@@ -5962,4 +5962,62 @@ class TextsTa extends Texts {
   @override
   String get liveOver =>
       'இது முடிந்துவிட்டது, அதனால் கண்முன் வைக்க எதுவும் இல்லை.';
+
+  @override
+  String get homeUsual => 'அடிக்கடி வாங்குவதைக் காட்டு';
+
+  @override
+  String get homeUsualHint =>
+      'பெயரும் விலையும் சேர்த்து மூன்று வரை, ஒரே தட்டலில் சேர்க்க';
+
+  @override
+  String get homeWithoutPin => 'PIN இல்லாமல் சேர்';
+
+  @override
+  String get homeWithoutPinHint =>
+      'அப்போது அன்லாக் செய்த இந்த ஃபோனை வைத்திருக்கும் யாரும் இங்கே செலவு சேர்க்கலாம், ஆனால் Spendlight-ஐத் திறக்க முடியாது';
+
+  @override
+  String get homeAdded => 'சேர்க்கப்பட்டது';
+
+  @override
+  String homeAddedWhat(String what) {
+    return 'சேர்க்கப்பட்டது: $what';
+  }
+
+  @override
+  String get homeWaiting => 'மீதம், புதிய செலவுகள் இல்லாமல்';
+
+  @override
+  String get homeAddHint => 'டீ 20';
+
+  @override
+  String get homeAddHow => 'என்ன, எவ்வளவு என்று எழுதவும்';
+
+  @override
+  String get homeAddUnclear => 'விலை எது? அதற்கு முன் நாணயக் குறியை இடவும்.';
+
+  @override
+  String get homeAddPick => 'சேமிக்க அதன் வகையைத் தட்டவும்';
+
+  @override
+  String homeAddOn(String category) {
+    return '$category, இன்று';
+  }
+
+  @override
+  String homeTaken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ஹோம் ஸ்கிரீனிலிருந்து $count செலவுகள் சேர்க்கப்பட்டன',
+      one: 'ஹோம் ஸ்கிரீனிலிருந்து 1 செலவு சேர்க்கப்பட்டது',
+      zero: 'ஹோம் ஸ்கிரீனிலிருந்து 0 செலவுகள் சேர்க்கப்பட்டன',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeLost =>
+      'ஹோம் ஸ்கிரீனில் சேர்த்த ஒரு செலவைப் படிக்க முடியவில்லை. அதை மீண்டும் சேர்க்கவும்.';
 }

@@ -4722,5 +4722,48 @@
   "liveReplaces": "This ends what is in view now.",
   "liveAppHides": "\"Hide amounts\" is on under More, so no amounts are shown.",
   "liveBlocked": "Your phone does not let Spendlight show this. Allow notifications in its settings, then try again.",
-  "liveOver": "This is over, so there is nothing to keep in view."
+  "liveOver": "This is over, so there is nothing to keep in view.",
+  "homeUsual": "Show what you buy often",
+  "homeUsualHint": "Up to three things with their names and prices, for one tap",
+  "homeWithoutPin": "Add without the PIN",
+  "homeWithoutPinHint": "Anybody who has this phone unlocked can then add expenses here, but not open Spendlight",
+  "homeAdded": "Added",
+  "homeAddedWhat": "{what} added",
+  "@homeAddedWhat": {
+    "description": "On the widget after a tap: Chai ₹20 added",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWaiting": "Left, without the new ones",
+  "@homeWaiting": {
+    "description": "Above what is left to spend, while new expenses from the widget are not counted yet"
+  },
+  "homeAddHint": "chai 20",
+  "@homeAddHint": {
+    "description": "An example in an empty field: a thing and its price"
+  },
+  "homeAddHow": "Type what and how much",
+  "homeAddUnclear": "Which number is the price? Put the currency sign before it.",
+  "homeAddPick": "Tap its category to save it",
+  "homeAddOn": "{category}, today",
+  "@homeAddOn": {
+    "description": "Transport, today",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTaken": "{count, plural, =1{1 expense from your home screen added} other{{count} expenses from your home screen added}}",
+  "@homeTaken": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLost": "An expense from your home screen could not be read. Please add it again."
 }

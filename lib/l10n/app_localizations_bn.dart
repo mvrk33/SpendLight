@@ -5862,4 +5862,61 @@ class TextsBn extends Texts {
 
   @override
   String get liveOver => 'এটি শেষ হয়ে গেছে, তাই সামনে রাখার কিছু নেই।';
+
+  @override
+  String get homeUsual => 'যা প্রায়ই কেনেন তা দেখান';
+
+  @override
+  String get homeUsualHint =>
+      'নাম আর দাম সহ তিনটি পর্যন্ত জিনিস, এক ট্যাপে যোগ করার জন্য';
+
+  @override
+  String get homeWithoutPin => 'PIN ছাড়া যোগ করুন';
+
+  @override
+  String get homeWithoutPinHint =>
+      'তখন এই আনলক করা ফোন যার হাতে থাকবে সে এখানে খরচ যোগ করতে পারবে, কিন্তু Spendlight খুলতে পারবে না';
+
+  @override
+  String get homeAdded => 'যোগ হয়েছে';
+
+  @override
+  String homeAddedWhat(String what) {
+    return 'যোগ হয়েছে: $what';
+  }
+
+  @override
+  String get homeWaiting => 'বাকি আছে, নতুন খরচ ছাড়া';
+
+  @override
+  String get homeAddHint => 'চা 20';
+
+  @override
+  String get homeAddHow => 'কী কিনলেন আর কত দাম, লিখুন';
+
+  @override
+  String get homeAddUnclear => 'দাম কোনটি? তার আগে মুদ্রার চিহ্ন দিন।';
+
+  @override
+  String get homeAddPick => 'সেভ করতে এর ক্যাটাগরিতে ট্যাপ করুন';
+
+  @override
+  String homeAddOn(String category) {
+    return '$category, আজ';
+  }
+
+  @override
+  String homeTaken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'হোম স্ক্রিন থেকে $countটি খরচ যোগ হয়েছে',
+      zero: 'হোম স্ক্রিন থেকে 0টি খরচ যোগ হয়েছে',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeLost =>
+      'হোম স্ক্রিনের একটি খরচ পড়া যায়নি। দয়া করে আবার যোগ করুন।';
 }

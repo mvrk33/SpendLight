@@ -15,6 +15,7 @@ import '../../domain/month_rules.dart';
 import '../../domain/note_key.dart';
 import '../../domain/note_memory.dart';
 import '../../domain/occasions.dart';
+import '../../domain/quick_entry.dart';
 import '../../domain/reminder_plan.dart';
 import '../../domain/spending_history.dart';
 import '../../domain/what_it_leaves.dart';
@@ -3211,7 +3212,32 @@ class LedgerStore {
   /// Income has no category and is never spending. With [toGoal] all of it is
   /// set aside at once. Of a bill that was split [amount] is only the user's own
   /// share, and [owed] holds what is lent or borrowed with it.
+  /// Saves what was added on the home screen, with the ID it got there. False
+  /// when that one was saved before, also if it was deleted since.
+  Future<bool> addOnce(QuickEntry entry, {required MonthCalendar calendar}) =>
+      _db.transaction(() async {
+        final there = await (_db.select(
+          _db.entries,
+        )..where((e) => e.id.equals(entry.id))).getSingleOrNull();
+        if (there != null) return false;
+        final category =
+            await (_db.select(_db.categories)
+                  ..where((c) => c.id.equalsNullable(entry.categoryId)))
+                .getSingleOrNull();
+        await addEntry(
+          id: entry.id,
+          amount: entry.amount,
+          day: entry.day,
+          calendar: calendar,
+          categoryId: category?.id,
+          note: entry.note,
+          recordedAt: entry.at,
+        );
+        return true;
+      });
+
   Future<String> addEntry({
+    String? id,
     required int amount,
     required Day day,
     required MonthCalendar calendar,
@@ -3227,12 +3253,12 @@ class LedgerStore {
   }) => _db.transaction(() async {
     final period = calendar.containing(day);
     await _ensureMonth(period);
-    final id = _uuid.v4();
+    final entryId = id ?? _uuid.v4();
     await _db
         .into(_db.entries)
         .insert(
           EntriesCompanion.insert(
-            id: id,
+            id: entryId,
             monthId: period.id,
             kind: kind,
             amount: amount,
@@ -3244,10 +3270,10 @@ class LedgerStore {
             fromGoal: Value(fromGoal),
           ),
         );
-    if (occasion != null) await OccasionStore(_db).place([id], occasion);
+    if (occasion != null) await OccasionStore(_db).place([entryId], occasion);
     if (fromGoal > 0) await GoalStore(_db).expectEnoughIn({goalId});
     if (owed.isNotEmpty) {
-      await DebtStore(_db).saveShares((await entry(id))!, owed);
+      await DebtStore(_db).saveShares((await entry(entryId))!, owed);
     }
     if (toGoal != null) {
       await GoalStore(_db).addMove(
@@ -3257,10 +3283,10 @@ class LedgerStore {
         period: period,
         day: day,
         // The two belong together from now on.
-        batchId: id,
+        batchId: entryId,
       );
     }
-    return id;
+    return entryId;
   });
 
   /// The money that was set aside from an income when it was entered.

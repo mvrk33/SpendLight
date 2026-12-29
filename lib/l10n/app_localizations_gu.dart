@@ -5902,4 +5902,62 @@ class TextsGu extends Texts {
   @override
   String get liveOver =>
       'આ પૂરું થઈ ગયું છે, એટલે નજર સામે રાખવા જેવું કંઈ નથી.';
+
+  @override
+  String get homeUsual => 'તમે વારંવાર ખરીદો છો તે બતાવો';
+
+  @override
+  String get homeUsualHint =>
+      'નામ અને કિંમત સાથે ત્રણ વસ્તુ સુધી, એક ટૅપમાં ઉમેરવા માટે';
+
+  @override
+  String get homeWithoutPin => 'PIN વિના ઉમેરો';
+
+  @override
+  String get homeWithoutPinHint =>
+      'પછી આ અનલૉક કરેલો ફોન જેની પાસે હોય તે અહીં ખર્ચ ઉમેરી શકે છે, પણ Spendlight ખોલી શકતા નથી';
+
+  @override
+  String get homeAdded => 'ઉમેર્યું';
+
+  @override
+  String homeAddedWhat(String what) {
+    return 'ઉમેર્યું: $what';
+  }
+
+  @override
+  String get homeWaiting => 'બાકી, નવા ખર્ચ વિના';
+
+  @override
+  String get homeAddHint => 'ચા 20';
+
+  @override
+  String get homeAddHow => 'શું લીધું અને કેટલાનું, તે લખો';
+
+  @override
+  String get homeAddUnclear => 'કિંમત કઈ છે? તેની પહેલાં ચલણનું ચિહ્ન મૂકો.';
+
+  @override
+  String get homeAddPick => 'સેવ કરવા તેની કેટેગરી પર ટૅપ કરો';
+
+  @override
+  String homeAddOn(String category) {
+    return '$category, આજે';
+  }
+
+  @override
+  String homeTaken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'હોમ સ્ક્રીન પરથી $count ખર્ચ ઉમેરાયા',
+      one: 'હોમ સ્ક્રીન પરથી 1 ખર્ચ ઉમેરાયો',
+      zero: 'હોમ સ્ક્રીન પરથી 0 ખર્ચ ઉમેરાયા',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeLost =>
+      'હોમ સ્ક્રીનનો એક ખર્ચ વાંચી શકાયો નહીં. કૃપા કરીને તે ફરી ઉમેરો.';
 }
