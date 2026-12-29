@@ -34,7 +34,9 @@ FONT = "system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-se
 class Diagram:
     """One picture that repeats every [seconds]."""
 
-    def __init__(self, name, width, height, seconds, title, says):
+    def __init__(self, name, width, height, seconds, title, says, begin=0):
+        """It begins [begin] seconds into the first round."""
+        self.begin = begin
         self.name, self.width, self.height = name, width, height
         self.seconds, self.title, self.says = seconds, title, says
         self.parts, self.over, self.tops = [], [], []
@@ -101,7 +103,8 @@ class Diagram:
             for at, what in frames
         )
         self.css.append(f"@keyframes {name}{{{{{body}}}}}")
-        return f"animation:{name} {self.seconds}s {easing} infinite"
+        late = f" -{self.begin}s" if self.begin else ""
+        return f"animation:{name} {self.seconds}s {easing}{late} infinite"
 
     def _shown(self, *spans, most=1):
         """Visible only in these times, each a start and an end."""
@@ -267,6 +270,7 @@ def money():
         "money", 760, 400, 12, "How left to spend is worked out",
         "Money in of 60,000 rupees, less 32,000 for bills, 10,000 for goals and 9,500 "
         "already spent, leaves 8,500. With 19 days to go that is 447 a day.",
+        begin=8,  # Complete at first, as an empty picture says nothing.
     )  # fmt: skip
     x, w = 28, 704
     d.text(x, 48, "Money in", 20, bold=True)
