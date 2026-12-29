@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/home_widget/home_widget.dart';
 import '../../domain/home_widget_plan.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/home_widget.dart';
+import '../../state/lock.dart';
 import '../../state/providers.dart';
+import '../../state/quick_add.dart';
 import '../../ui/balanced_text.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
@@ -37,9 +40,11 @@ class HomeWidgetScreen extends ConsumerWidget {
     final isHidden = ref.watch(hideAmountsProvider).value ?? false;
     final status = ref.watch(homeWidgetStatusProvider).value;
     final days = ref.watch(homeWidgetDaysProvider);
+    final hasLock = ref.watch(lockProvider).value?.hasLock ?? false;
+    final format = ref.watch(moneyFormatProvider);
     final note = !isWanted || isHidden || days == null || days.isEmpty
         ? null
-        : homeWidgetNote(texts, days.first, ref.watch(moneyFormatProvider));
+        : homeWidgetNote(texts, days.first, format);
 
     return HeroPage(
       title: texts.homeWidget,
@@ -51,6 +56,12 @@ class HomeWidgetScreen extends ConsumerWidget {
           children: [
             _Picture(
               note: note,
+              usual: [
+                if (note != null)
+                  for (final one
+                      in ref.watch(homeUsualsProvider) ?? const <HomeUsual>[])
+                    homeWidgetUsual(texts, one, format),
+              ],
               // The month has to be set up first.
               isLater: isWanted && !isHidden && (days?.isEmpty ?? false),
             ),
@@ -72,6 +83,23 @@ class HomeWidgetScreen extends ConsumerWidget {
                   isOn: isWanted,
                   onChanged: ref.read(settingsStoreProvider).setHomeAmounts,
                 ),
+                // They have names and prices, so they need amounts.
+                if (isWanted)
+                  SwitchRow(
+                    icon: AppIcon.repeat,
+                    title: texts.homeUsual,
+                    details: texts.homeUsualHint,
+                    isOn: ref.watch(homeUsualProvider).value ?? false,
+                    onChanged: ref.read(settingsStoreProvider).setHomeUsual,
+                  ),
+                if (hasLock)
+                  SwitchRow(
+                    icon: AppIcon.lock,
+                    title: texts.homeWithoutPin,
+                    details: texts.homeWithoutPinHint,
+                    isOn: ref.watch(addWithoutPinProvider).value ?? false,
+                    onChanged: (isOn) => _allow(context, ref, isOn),
+                  ),
               ],
             ),
             // Said in both cases, so that nobody finds out afterwards.
@@ -116,6 +144,13 @@ class HomeWidgetScreen extends ConsumerWidget {
   }
 }
 
+/// Only the owner can take the PIN away from something.
+Future<void> _allow(BuildContext context, WidgetRef ref, bool isOn) async {
+  final store = ref.read(settingsStoreProvider);
+  if (isOn && !(await context.push<bool>('/confirm') ?? false)) return;
+  await store.setAddWithoutPin(isOn);
+}
+
 /// Whether the widget is there already, and the way to put it there.
 class _Place extends ConsumerWidget {
   const _Place(this.status);
@@ -143,13 +178,19 @@ class _Place extends ConsumerWidget {
   }
 }
 
-/// The widget in its wide form, drawn like `widget_wide.xml` on Android. Its
-/// colours stay the same whatever the user has chosen for the app.
+/// The widget about as the phone draws it, see `widget_usual.xml` and
+/// `widget_wide.xml` on Android. Its colours stay the same whatever the user has
+/// chosen for the app.
 class _Picture extends StatelessWidget {
-  const _Picture({required this.note, required this.isLater});
+  const _Picture({
+    required this.note,
+    required this.usual,
+    required this.isLater,
+  });
 
   /// Null when it shows no amounts.
   final HomeWidgetNote? note;
+  final List<HomeWidgetUsual> usual;
 
   /// Nothing can be said about today, so it only offers to open the app.
   final bool isLater;
@@ -170,64 +211,117 @@ class _Picture extends StatelessWidget {
         borderRadius: BorderRadius.circular(Radii.sheet),
         border: Border.all(color: palette.edge),
       ),
-      child: Row(
+      child: Column(
         spacing: 12,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (note == null) ...[
-                  WholeWords(name, title, child: Text(name, style: title)),
-                  if (!isLater)
-                    WholeWords(
-                      texts.homeWidgetHidden,
-                      quiet,
-                      child: Text(texts.homeWidgetHidden, style: quiet),
-                    ),
-                ] else ...[
-                  Text(note.label, style: quiet),
-                  // Smaller rather than cut off, as on the phone.
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: MoneyText(
-                      note.amount,
-                      style: styles.section.copyWith(
-                        fontSize: 26,
-                        color: note.isOver ? palette.over : palette.ink,
+          Row(
+            spacing: 12,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (note == null) ...[
+                      WholeWords(name, title, child: Text(name, style: title)),
+                      if (!isLater)
+                        WholeWords(
+                          texts.homeWidgetHidden,
+                          quiet,
+                          child: Text(texts.homeWidgetHidden, style: quiet),
+                        ),
+                    ] else ...[
+                      Text(note.label, style: quiet),
+                      // Smaller rather than cut off, as on the phone.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: MoneyText(
+                          note.amount,
+                          style: styles.section.copyWith(
+                            fontSize: 26,
+                            color: note.isOver ? palette.over : palette.ink,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  if (note.lit > 0) ...[
-                    const SizedBox(height: 6),
-                    _LightBar(note.lit),
+                      // The usual ones take the room of these.
+                      if (usual.isEmpty) ...[
+                        if (note.lit > 0) ...[
+                          const SizedBox(height: 6),
+                          _LightBar(note.lit),
+                        ],
+                        if (note.line.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          MoneyText(note.line, style: quiet),
+                        ],
+                      ],
+                    ],
                   ],
-                  if (note.line.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    MoneyText(note.line, style: quiet),
-                  ],
-                ],
-              ],
-            ),
-          ),
-          ExcludeSemantics(
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: palette.accent,
-                borderRadius: BorderRadius.circular(Radii.key),
-              ),
-              child: Center(
-                child: LineIcon(
-                  AppIcon.plus,
-                  size: 22,
-                  color: palette.onAccent,
                 ),
               ),
-            ),
+              ExcludeSemantics(
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: palette.accent,
+                    borderRadius: BorderRadius.circular(Radii.key),
+                  ),
+                  child: Center(
+                    child: LineIcon(
+                      AppIcon.plus,
+                      size: 22,
+                      color: palette.onAccent,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
+          if (usual.isNotEmpty)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 6,
+                children: [
+                  for (final one in usual) Expanded(child: _UsualTile(one)),
+                ],
+              ),
+            ),
         ],
+      ),
+    );
+  }
+}
+
+/// White by day and by night, like the widget.
+class _UsualTile extends StatelessWidget {
+  const _UsualTile(this.usual);
+
+  final HomeWidgetUsual usual;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyles.of(context).categoryName;
+    return MergeSemantics(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(4, 7, 4, 6),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFFFF),
+          borderRadius: BorderRadius.circular(Radii.button),
+        ),
+        child: Column(
+          children: [
+            if (AppIcon.values.asNameMap()[usual.icon] case final icon?)
+              IconPicture(icon, size: 26),
+            for (final (text, color) in [
+              (usual.label, Palette.day.ink),
+              (usual.text, Palette.day.muted),
+            ])
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(text, style: style.copyWith(color: color)),
+              ),
+          ],
+        ),
       ),
     );
   }

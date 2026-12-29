@@ -4546,7 +4546,7 @@
   "updatesJustNow": "JUST UPDATED",
   "updatesChanged": "Here is what changed",
   "updatesContinue": "Continue",
-  "updatesHave": "You have {version} · {megabytes}\u00A0MB",
+  "updatesHave": "You have {version} · {megabytes} MB",
   "@updatesHave": {
     "placeholders": {
       "version": {
@@ -4599,7 +4599,7 @@
   "updatesNotForPhoneBody": "You can keep using the one you have.",
   "updatesCheck": "Check now",
   "updatesLooking": "Looking for a newer version",
-  "updatesReceived": "{received} of {megabytes}\u00A0MB",
+  "updatesReceived": "{received} of {megabytes} MB",
   "@updatesReceived": {
     "placeholders": {
       "received": {
@@ -4741,5 +4741,43 @@
   "sixDigitPin": "6-digit PIN",
   "sixDigitPinHint": "For when the finger does not work",
   "turnOnLock": "Turn on the lock",
-  "touchOrPin": "Touch the sensor or enter your PIN"
+  "touchOrPin": "Touch the sensor or enter your PIN",
+  "homeUsual": "Show what you buy often",
+  "homeUsualHint": "Up to three things with their names and prices, for one tap",
+  "homeWithoutPin": "Add without the PIN",
+  "homeWithoutPinHint": "Anybody who has this phone unlocked can then add expenses here, but not open Spendlight",
+  "homeAdded": "Added",
+  "homeAddedWhat": "{what} added",
+  "@homeAddedWhat": {
+    "description": "On the widget after a tap: Chai ₹20 added",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWaiting": "Left, without the new ones",
+  "@homeWaiting": {
+    "description": "Above what is left to spend, while new expenses from the widget are not counted yet"
+  },
+  "homeAddHow": "Type what and how much",
+  "homeAddPick": "Tap its category to save it",
+  "homeAddOn": "{category}, today",
+  "@homeAddOn": {
+    "description": "Transport, today",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTaken": "{count, plural, =1{1 expense from your home screen added} other{{count} expenses from your home screen added}}",
+  "@homeTaken": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLost": "An expense from your home screen could not be read. Please add it again."
 }

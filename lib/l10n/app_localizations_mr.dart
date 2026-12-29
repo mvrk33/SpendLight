@@ -5946,4 +5946,56 @@ class TextsMr extends Texts {
 
   @override
   String get touchOrPin => 'सेन्सरला स्पर्श करा किंवा तुमचा PIN टाका';
+
+  @override
+  String get homeUsual => 'तुम्ही नेहमी घेता ते दाखवा';
+
+  @override
+  String get homeUsualHint =>
+      'नाव आणि किमतीसह तीन गोष्टींपर्यंत, एका टॅपने जोडण्यासाठी';
+
+  @override
+  String get homeWithoutPin => 'PIN शिवाय जोडा';
+
+  @override
+  String get homeWithoutPinHint =>
+      'मग हा अनलॉक केलेला फोन ज्याच्याकडे आहे तो इथे खर्च जोडू शकतो, पण Spendlight उघडू शकत नाही';
+
+  @override
+  String get homeAdded => 'जोडले';
+
+  @override
+  String homeAddedWhat(String what) {
+    return 'जोडले: $what';
+  }
+
+  @override
+  String get homeWaiting => 'उरले, नवीन खर्चाशिवाय';
+
+  @override
+  String get homeAddHow => 'काय घेतले आणि कितीला ते लिहा';
+
+  @override
+  String get homeAddPick => 'सेव्ह करण्यासाठी कॅटेगरीवर टॅप करा';
+
+  @override
+  String homeAddOn(String category) {
+    return '$category, आज';
+  }
+
+  @override
+  String homeTaken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'होम स्क्रीनवरून $count खर्च जोडले',
+      one: 'होम स्क्रीनवरून 1 खर्च जोडला',
+      zero: 'होम स्क्रीनवरून 0 खर्च जोडले',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeLost =>
+      'होम स्क्रीनवरचा एक खर्च वाचता आला नाही. कृपया तो पुन्हा जोडा.';
 }

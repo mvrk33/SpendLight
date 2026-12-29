@@ -5983,4 +5983,56 @@ class TextsMl extends Texts {
 
   @override
   String get touchOrPin => 'സെൻസറിൽ തൊടുക അല്ലെങ്കിൽ നിങ്ങളുടെ PIN നൽകുക';
+
+  @override
+  String get homeUsual => 'പതിവായി വാങ്ങുന്നവ കാണിക്കുക';
+
+  @override
+  String get homeUsualHint =>
+      'പേരും വിലയും ചേർത്ത് മൂന്നെണ്ണം വരെ, ഒറ്റ ടാപ്പിൽ ചേർക്കാൻ';
+
+  @override
+  String get homeWithoutPin => 'PIN ഇല്ലാതെ ചേർക്കുക';
+
+  @override
+  String get homeWithoutPinHint =>
+      'അപ്പോൾ അൺലോക്ക് ചെയ്ത ഈ ഫോൺ കൈയിലുള്ള ആർക്കും ഇവിടെ ചെലവ് ചേർക്കാം, പക്ഷേ Spendlight തുറക്കാനാവില്ല';
+
+  @override
+  String get homeAdded => 'ചേർത്തു';
+
+  @override
+  String homeAddedWhat(String what) {
+    return 'ചേർത്തു: $what';
+  }
+
+  @override
+  String get homeWaiting => 'ബാക്കി, പുതിയ ചെലവുകൾ കൂടാതെ';
+
+  @override
+  String get homeAddHow => 'എന്ത്, എത്ര എന്ന് എഴുതുക';
+
+  @override
+  String get homeAddPick => 'സേവ് ചെയ്യാൻ അതിന്റെ കാറ്റഗറിയിൽ ടാപ്പ് ചെയ്യുക';
+
+  @override
+  String homeAddOn(String category) {
+    return '$category, ഇന്ന്';
+  }
+
+  @override
+  String homeTaken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ഹോം സ്ക്രീനിൽ നിന്ന് $count ചെലവുകൾ ചേർത്തു',
+      one: 'ഹോം സ്ക്രീനിൽ നിന്ന് 1 ചെലവ് ചേർത്തു',
+      zero: 'ഹോം സ്ക്രീനിൽ നിന്ന് 0 ചെലവുകൾ ചേർത്തു',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeLost =>
+      'ഹോം സ്ക്രീനിലെ ഒരു ചെലവ് വായിക്കാനായില്ല. ദയവായി അത് വീണ്ടും ചേർക്കുക.';
 }

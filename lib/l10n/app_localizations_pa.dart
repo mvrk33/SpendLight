@@ -5951,4 +5951,56 @@ class TextsPa extends Texts {
 
   @override
   String get touchOrPin => 'ਸੈਂਸਰ ਛੂਹੋ ਜਾਂ ਆਪਣਾ PIN ਪਾਓ';
+
+  @override
+  String get homeUsual => 'ਜੋ ਤੁਸੀਂ ਅਕਸਰ ਖਰੀਦਦੇ ਹੋ, ਉਹ ਦਿਖਾਓ';
+
+  @override
+  String get homeUsualHint =>
+      'ਨਾਂ ਅਤੇ ਕੀਮਤ ਨਾਲ ਤਿੰਨ ਚੀਜ਼ਾਂ ਤੱਕ, ਇੱਕ ਟੈਪ ਨਾਲ ਜੋੜਨ ਲਈ';
+
+  @override
+  String get homeWithoutPin => 'PIN ਤੋਂ ਬਿਨਾਂ ਜੋੜੋ';
+
+  @override
+  String get homeWithoutPinHint =>
+      'ਫਿਰ ਜਿਸ ਕੋਲ ਇਹ ਅਨਲਾਕ ਕੀਤਾ ਫ਼ੋਨ ਹੋਵੇ, ਉਹ ਇੱਥੇ ਖਰਚਾ ਜੋੜ ਸਕਦਾ ਹੈ, ਪਰ Spendlight ਨਹੀਂ ਖੋਲ੍ਹ ਸਕਦਾ';
+
+  @override
+  String get homeAdded => 'ਜੋੜਿਆ ਗਿਆ';
+
+  @override
+  String homeAddedWhat(String what) {
+    return 'ਜੋੜਿਆ ਗਿਆ: $what';
+  }
+
+  @override
+  String get homeWaiting => 'ਬਚੇ, ਨਵੇਂ ਖਰਚੇ ਤੋਂ ਬਿਨਾਂ';
+
+  @override
+  String get homeAddHow => 'ਕੀ ਲਿਆ ਅਤੇ ਕਿੰਨੇ ਦਾ, ਇਹ ਲਿਖੋ';
+
+  @override
+  String get homeAddPick => 'ਸੇਵ ਕਰਨ ਲਈ ਇਸ ਦੀ ਕੈਟੇਗਰੀ ’ਤੇ ਟੈਪ ਕਰੋ';
+
+  @override
+  String homeAddOn(String category) {
+    return '$category, ਅੱਜ';
+  }
+
+  @override
+  String homeTaken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ਹੋਮ ਸਕ੍ਰੀਨ ਤੋਂ $count ਖਰਚੇ ਜੋੜੇ ਗਏ',
+      one: 'ਹੋਮ ਸਕ੍ਰੀਨ ਤੋਂ 1 ਖਰਚਾ ਜੋੜਿਆ ਗਿਆ',
+      zero: 'ਹੋਮ ਸਕ੍ਰੀਨ ਤੋਂ 0 ਖਰਚੇ ਜੋੜੇ ਗਏ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeLost =>
+      'ਹੋਮ ਸਕ੍ਰੀਨ ਦਾ ਇੱਕ ਖਰਚਾ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਉਸ ਨੂੰ ਦੁਬਾਰਾ ਜੋੜੋ।';
 }

@@ -101,8 +101,8 @@ The data is made up. The app has a light, a dark and a true black theme.
 - Optional limits for needs, wants and single categories.
 - See where money went, without scores or advice, and a whole year on one page,
   saved as a PDF if you like.
-- On Android, a home screen widget and quick ways to add an expense. The widget
-  hides amounts until you turn them on.
+- On Android, a home screen widget that adds expenses without opening the app: type
+  "petrol 500", or tap what you buy often. It hides amounts until you turn them on.
 - On Android, [keep a trip or your shopping in view](#keep-it-in-view): what is spent, as a
   notification, while it is going on.
 - On Android, works [together with Event Counter](#together-with-event-counter):

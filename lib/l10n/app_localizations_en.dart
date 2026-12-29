@@ -5915,4 +5915,55 @@ class TextsEn extends Texts {
 
   @override
   String get touchOrPin => 'Touch the sensor or enter your PIN';
+
+  @override
+  String get homeUsual => 'Show what you buy often';
+
+  @override
+  String get homeUsualHint =>
+      'Up to three things with their names and prices, for one tap';
+
+  @override
+  String get homeWithoutPin => 'Add without the PIN';
+
+  @override
+  String get homeWithoutPinHint =>
+      'Anybody who has this phone unlocked can then add expenses here, but not open Spendlight';
+
+  @override
+  String get homeAdded => 'Added';
+
+  @override
+  String homeAddedWhat(String what) {
+    return '$what added';
+  }
+
+  @override
+  String get homeWaiting => 'Left, without the new ones';
+
+  @override
+  String get homeAddHow => 'Type what and how much';
+
+  @override
+  String get homeAddPick => 'Tap its category to save it';
+
+  @override
+  String homeAddOn(String category) {
+    return '$category, today';
+  }
+
+  @override
+  String homeTaken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses from your home screen added',
+      one: '1 expense from your home screen added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeLost =>
+      'An expense from your home screen could not be read. Please add it again.';
 }

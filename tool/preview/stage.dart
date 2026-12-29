@@ -130,6 +130,7 @@ class Stage {
   final homeWidget = FakeHomeWidget();
   final eventCounter = FakeEventCounter();
   final live = FakeLiveSpending();
+  final quick = FakeQuickAdd();
   final language = FakeLanguage();
   var vault = MemoryKeyVault();
   var _count = 0;
@@ -184,6 +185,7 @@ class Stage {
       homeWidget: homeWidget,
       eventCounter: eventCounter,
       live: live,
+      quick: quick,
       safetyFolder: folder,
       cloud: cloud,
       steadyClock: steadyClock,
@@ -191,6 +193,24 @@ class Stage {
       updateFeed: updateFeed,
       updateDownload: updateDownload,
       clock: () => DateTime(2027, 4, 12, 9, 41),
+    );
+    await rest();
+  }
+
+  /// Something that runs apart from the app, over a home screen.
+  Future<void> showSheet(Widget sheet) async {
+    await tester.pumpWidget(const SizedBox());
+    _makeRoom(keyboard: 0);
+    tester.platformDispatcher
+      ..textScaleFactorTestValue = look.textScale
+      ..platformBrightnessTestValue = look.brightness;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    tester.view
+      ..physicalSize = look.size * _density
+      ..devicePixelRatio = _density;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ColoredBox(color: const Color(0xFF52707F), child: sheet),
     );
     await rest();
   }

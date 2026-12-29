@@ -37,6 +37,9 @@ class SettingsStore {
   /// Left out of backups, because it is about this phone's home screen.
   static const _homeAmounts = 'homeAmounts';
 
+  static const _homeUsual = 'homeUsual';
+  static const _addWithoutPin = 'addWithoutPin';
+
   /// Left out of backups, because it is about another app on this phone.
   static const _linkSharing = 'linkSharing';
   static const _eventLinks = 'eventLinks';
@@ -185,6 +188,20 @@ class SettingsStore {
       _watchKindly(_homeAmounts).map((value) => value == true);
 
   Future<void> setHomeAmounts(bool show) => _write(_homeAmounts, show);
+
+  /// Whether it may also offer what the user buys often, with its name.
+  Stream<bool> watchHomeUsual() =>
+      _watchKindly(_homeUsual).map((value) => value == true);
+
+  Future<void> setHomeUsual(bool show) => _write(_homeUsual, show);
+
+  /// Whether expenses can be added there without the PIN of the app lock. Never
+  /// unless the user said so on this phone, for the lock that is there now.
+  Stream<bool> watchAddWithoutPin() =>
+      _watchKindly(_addWithoutPin).map((value) => value == true);
+
+  Future<void> setAddWithoutPin(bool isAllowed) =>
+      _write(_addWithoutPin, isAllowed);
 
   /// What the live notification is about, or null.
   Stream<LiveChoice?> watchLive() =>

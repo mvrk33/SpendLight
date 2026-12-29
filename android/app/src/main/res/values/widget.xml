@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The words Android shows by itself. Here they are only in English, like the
-         app, or they would follow the language of the phone. For widget_hidden and
-         add_expense the app hands over its own words. See AppWords. -->
+         app, or they would follow the language of the phone. For all but the first and
+         the description the app hands over its own words. See AppWords. -->
     <string name="widget_app" translatable="false">Spendlight</string>
     <string name="widget_hidden">Amounts are hidden</string>
     <string name="widget_description">What is left to spend, and a plus to add an expense</string>
     <string name="add_expense">Add expense</string>
+    <string name="widget_undo">Undo</string>
+    <string name="widget_added">Added</string>
+    <string name="widget_added_what">{} added</string>
+    <string name="widget_waiting">Left, without the new ones</string>
 
     <!-- The header of the app, which is blue by day and by night. The same as in
          Palette.header. -->
@@ -18,6 +22,9 @@
     <color name="widget_track">#38FFFFFF</color>
     <color name="widget_plus">#FFFFFF</color>
     <color name="widget_on_plus">#2F3EB4</color>
+    <color name="widget_tile">#FFFFFF</color>
+    <color name="widget_tile_ink">#14151F</color>
+    <color name="widget_tile_muted">#565B70</color>
 
     <dimen name="widget_corner">16dp</dimen>
 </resources>

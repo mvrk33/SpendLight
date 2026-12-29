@@ -16,7 +16,8 @@ import 'dart:typed_data';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show FilledButton, Locale, TextFormField;
+    show FilledButton, Locale, TextFormField, TextInputAction;
+import 'package:spendlight/app/quick_add_app.dart';
 import 'package:spendlight/data/backup/cloud/cloud_backup.dart';
 import 'package:spendlight/data/backup/cloud/cloud_config.dart';
 import 'package:spendlight/data/db/database_home.dart';
@@ -34,6 +35,7 @@ import 'package:spendlight/ui/languages.dart';
 import 'package:spendlight/ui/page_start.dart';
 
 import '../test/app/pump_app.dart';
+import '../test/app/quick_add_flow_test.dart' show FakeHost, usualSettings;
 import '../test/data/cloud/fake_google.dart';
 import '../test/data/memory_key_vault.dart';
 import '../test/data/updates/fake_github.dart';
@@ -1276,6 +1278,57 @@ void main() {
       ..change(isUsed: false);
     await stage.rest();
     await stage.shoot('app-hides');
+  });
+
+  scene('home-usual', (stage) async {
+    final home = Household();
+    await home.live();
+    for (var i = 1; i <= 6; i++) {
+      for (final (amount, category, note) in [
+        (2000, 'eatingOut', 'Chai'),
+        (6000, 'transport', 'Auto'),
+        (5400, 'groceries', 'Milk'),
+      ]) {
+        await home.spend(
+          amount,
+          Day(2027, 4, 12).addDays(-i),
+          category,
+          note: note,
+        );
+      }
+    }
+    final settings = SettingsStore(home.db);
+    await settings.setHomeAmounts(true);
+    await settings.setHomeUsual(true);
+    await quickLock(stage.vault).setPin(
+      _pin,
+      const LockSettings(useBiometrics: false, delay: Duration(minutes: 1)),
+    );
+    stage.homeWidget.isUsed = true;
+    await stage.open(home.db);
+    await typePin(stage.tester, _pin);
+    await stage.go('/settings/widget');
+    await stage.shoot('page');
+    await stage.shootEnd('page-end');
+  });
+
+  scene('quick-sheet', (stage) async {
+    final host = FakeHost(usualSettings);
+    await stage.showSheet(QuickAddApp(host: host));
+    await stage.shoot('empty');
+    for (final (line, name) in [
+      ('petrol 500', 'petrol'),
+      ('kunafa 240', 'new-word'),
+      ('chai 20 30', 'unclear'),
+    ]) {
+      await stage.write(line);
+      await stage.shoot(name);
+    }
+    host.isAllowed = false;
+    await stage.write('petrol 500');
+    await stage.tester.testTextInput.receiveAction(TextInputAction.done);
+    await stage.rest();
+    await stage.shoot('failed');
   });
 
   scene('event-counter', (stage) async {

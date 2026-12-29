@@ -1,22 +1,23 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
-import '../../ui/palette.dart';
-import '../../ui/text_styles.dart';
+import '../l10n/app_localizations.dart';
+import 'palette.dart';
+import 'text_styles.dart';
 
-/// The one line for an expense, such as "chai 20".
+/// The one line for an expense, such as "chai 20", in the app and in the small
+/// sheet of the widget.
 class LineField extends StatelessWidget {
   const LineField({
     required this.controller,
-    required this.focus,
     required this.onChanged,
     required this.onDone,
+    this.focus,
     super.key,
   });
 
   final TextEditingController controller;
-  final FocusNode focus;
+  final FocusNode? focus;
   final ValueChanged<String> onChanged;
 
   /// The large key of the keyboard.

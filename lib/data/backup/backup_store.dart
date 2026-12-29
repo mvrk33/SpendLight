@@ -22,6 +22,8 @@ class BackupStore {
     'checkDeclined',
     'updateMemory',
     'homeAmounts',
+    'homeUsual',
+    'addWithoutPin',
     'linkSharing',
     'live',
     'backupReminder',
@@ -34,6 +36,8 @@ class BackupStore {
     'updates',
     'updateMemory',
     'homeAmounts',
+    'homeUsual',
+    'addWithoutPin',
     'linkSharing',
     'backupReminder',
   ];

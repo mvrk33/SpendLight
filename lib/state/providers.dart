@@ -26,6 +26,7 @@ import 'event_counter.dart';
 import 'files.dart';
 import 'home_widget.dart';
 import 'live_spending.dart';
+import 'quick_add.dart';
 import 'language.dart';
 import 'lock.dart';
 
@@ -99,6 +100,10 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
     // The same for the widget on the home screen.
     try {
       await ref.read(homeWidgetProvider)?.clear();
+    } on Object catch (_) {}
+    // And for what waits in the inbox of the home screen.
+    try {
+      await ref.read(quickAddProvider)?.erase();
     } on Object catch (_) {}
     // And for what is kept in view.
     try {

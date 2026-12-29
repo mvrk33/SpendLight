@@ -7,6 +7,8 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
@@ -39,7 +41,14 @@ class HomeWidget(private val context: Context) {
         val isOver: Boolean = false,
         /** The days that were prepared are over, or have not begun. */
         val isLater: Boolean = false,
+        /** Expenses that are added with one tap. */
+        val usual: List<Usual> = emptyList(),
+        /** Said for a moment, with Undo. */
+        val added: String? = null,
+        val addedId: String = "",
     )
+
+    data class Usual(val key: String, val label: String, val text: String, val icon: String)
 
     private val file = File(context.noBackupFilesDir, "home_widget.json")
 
@@ -79,7 +88,7 @@ class HomeWidget(private val context: Context) {
             forget()
         } finally {
             // What others can see changes in any case.
-            show(HIDDEN)
+            show(withNew(HIDDEN))
         }
     }
 
@@ -94,7 +103,7 @@ class HomeWidget(private val context: Context) {
     fun draw(now: Long = System.currentTimeMillis()) = synchronized(lock) {
         if (ids().isEmpty()) return@synchronized
         try {
-            show(contentAt(now))
+            show(withNew(contentAt(now)))
         } finally {
             arm(now)
         }
@@ -137,10 +146,43 @@ class HomeWidget(private val context: Context) {
                 amount = day.getString("amount"),
                 lit = day.getInt("lit").coerceIn(0, WHOLE),
                 isOver = day.getBoolean("over"),
+                usual = usual(plan).map {
+                    Usual(
+                        it.getString("key"), it.getString("label"),
+                        it.getString("text"), it.optString("icon"),
+                    )
+                },
             )
         } catch (_: Exception) {
             HIDDEN
         }
+    }
+
+    private fun usual(plan: JSONObject): List<JSONObject> {
+        val all = plan.optJSONArray("usual") ?: return emptyList()
+        return (0 until all.length()).map(all::getJSONObject).take(MOST_USUAL)
+    }
+
+    /** The one that was tapped, or null when it is not offered any more. */
+    internal fun usual(key: String): JSONObject? = synchronized(lock) {
+        try {
+            read()?.let(::usual)?.firstOrNull { it.getString("key") == key }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** With what was added a moment ago, or waits to be counted. */
+    private fun withNew(content: Content): Content {
+        val quick = QuickAdd(context)
+        val hasAmount = content.amount != null
+        val just = QuickAdd.justAdded
+        return content.copy(
+            label = if (hasAmount && !content.isOver && quick.inbox.isWaiting()) words.waiting else content.label,
+            // Without amounts it does not say what it was either.
+            added = just?.let { words.added(if (hasAmount) it.said else "") },
+            addedId = just?.id ?: "",
+        )
     }
 
     /** The next time the widget has to say something else, if there is one. */
@@ -165,8 +207,12 @@ class HomeWidget(private val context: Context) {
         }
     }
 
-    private fun alarm(): PendingIntent = PendingIntent.getBroadcast(
-        context, 0, Intent(context, HomeWidgetProvider::class.java).setAction(ACTION_NEXT_DAY), FLAGS,
+    /** Takes away what was just added, also if the app is stopped before. */
+    fun drawLater(now: Long = System.currentTimeMillis()) =
+        alarms.setWindow(AlarmManager.RTC, now + QuickAdd.SHOWN_FOR, WINDOW, alarm(REQUEST_LATER))
+
+    private fun alarm(request: Int = 0): PendingIntent = PendingIntent.getBroadcast(
+        context, request, Intent(context, HomeWidgetProvider::class.java).setAction(ACTION_NEXT_DAY), FLAGS,
     )
 
     private fun show(content: Content) {
@@ -177,22 +223,30 @@ class HomeWidget(private val context: Context) {
     private fun viewsFor(content: Content, options: Bundle?): RemoteViews {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Android picks the largest that fits, also while it is resized.
-            return RemoteViews(
-                mapOf(
-                    SizeF(100f, 40f) to views(R.layout.widget_row, content),
-                    SizeF(100f, TALL.toFloat()) to views(R.layout.widget_tall, content),
-                    SizeF(WIDE.toFloat(), WIDE_HEIGHT.toFloat()) to views(R.layout.widget_wide, content),
-                ),
+            val sizes = mutableMapOf(
+                SizeF(100f, 40f) to views(R.layout.widget_row, content),
+                SizeF(100f, TALL.toFloat()) to views(R.layout.widget_tall, content),
+                SizeF(WIDE.toFloat(), WIDE_HEIGHT.toFloat()) to views(R.layout.widget_wide, content),
             )
+            if (content.usual.isNotEmpty()) {
+                sizes[SizeF(WIDE.toFloat(), TILED.toFloat())] = views(R.layout.widget_usual, content)
+                sizes[SizeF(WIDE.toFloat(), ROOMY.toFloat())] =
+                    views(R.layout.widget_usual, content, isRoomy = true)
+            }
+            return RemoteViews(sizes)
         }
         // These two are the size on a phone that is held upright. Without an
         // answer, the one that fits anywhere.
         val width = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
         val height = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
-        return views(layoutFor(width, height), content)
+        return views(
+            layoutFor(width, height, hasUsual = content.usual.isNotEmpty()), content,
+            isRoomy = height >= ROOMY,
+        )
     }
 
-    internal fun views(layout: Int, content: Content): RemoteViews {
+    /** With [isRoomy], what was just added stands below the usual ones. */
+    internal fun views(layout: Int, content: Content, isRoomy: Boolean = false): RemoteViews {
         val views = RemoteViews(context.packageName, layout)
         val amount = content.amount
         val hasAmount = amount != null
@@ -227,13 +281,84 @@ class HomeWidget(private val context: Context) {
         views.setTextViewText(R.id.widget_line, line)
         visible(R.id.widget_line, line.isNotEmpty())
 
+        val added = content.added
+        val undo = if (added == null) null else {
+            QuickAddReceiver.pending(context, REQUEST_UNDO, QuickAddReceiver.ACTION_UNDO, content.addedId)
+        }
         views.setContentDescription(R.id.widget_add, words.add)
-        views.setOnClickPendingIntent(R.id.widget_add, AddExpense.pending(context, REQUEST_ADD))
+        views.setImageViewResource(R.id.widget_add, R.drawable.ic_add)
+        views.setOnClickPendingIntent(
+            R.id.widget_add, AddExpense.pending(context, REQUEST_ADD, AddExpense.QUICK),
+        )
+        if (layout == R.layout.widget_usual) {
+            visible(R.id.widget_added, added != null)
+            visible(R.id.widget_usuals, added == null || isRoomy)
+            if (undo != null) {
+                views.setTextViewText(R.id.widget_added_text, added)
+                views.setTextViewText(R.id.widget_undo, words.undo)
+                views.setOnClickPendingIntent(R.id.widget_undo, undo)
+            }
+            val mayAdd = QuickAdd(context).mayAdd()
+            TILES.forEachIndexed { index, tile ->
+                val usual = content.usual.getOrNull(index)
+                visible(tile.root, usual != null)
+                if (usual != null) drawUsual(views, tile, usual, index, mayAdd)
+            }
+        } else if (undo != null) {
+            // No room for more: what was added takes a line, and Undo the plus.
+            if (layout == R.layout.widget_row && hasAmount) {
+                views.setTextViewText(R.id.widget_label, added)
+            } else {
+                views.setTextViewText(R.id.widget_line, added)
+                visible(R.id.widget_line, true)
+            }
+            views.setContentDescription(R.id.widget_add, words.undo)
+            views.setImageViewResource(R.id.widget_add, R.drawable.ic_undo)
+            views.setOnClickPendingIntent(R.id.widget_add, undo)
+        }
         views.setOnClickPendingIntent(
             android.R.id.background,
             PendingIntent.getActivity(context, REQUEST_OPEN, openIntent(), FLAGS),
         )
         return views
+    }
+
+    private fun drawUsual(views: RemoteViews, tile: Tile, usual: Usual, index: Int, mayAdd: Boolean) {
+        views.setTextViewText(tile.name, usual.label)
+        views.setTextViewText(tile.amount, usual.text)
+        views.setContentDescription(tile.root, "${words.add}: ${usual.label} ${usual.text}")
+        val picture = pictureOf(usual.icon)
+        views.setViewVisibility(tile.picture, if (picture == null) View.GONE else View.VISIBLE)
+        if (picture != null) views.setImageViewBitmap(tile.picture, picture)
+        views.setOnClickPendingIntent(
+            tile.root,
+            if (mayAdd) {
+                QuickAddReceiver.pending(
+                    context, REQUEST_USUAL + index, QuickAddReceiver.ACTION_USUAL, usual.key,
+                )
+            } else {
+                // The PIN comes first, in the app.
+                PendingIntent.getActivity(
+                    context, REQUEST_USUAL + index,
+                    AddExpense.intent(context, AddExpense.ADD_USUAL)
+                        .putExtra(QuickAddReceiver.EXTRA, usual.key),
+                    FLAGS,
+                )
+            },
+        )
+    }
+
+    /** The same pictures as in the app. */
+    private fun pictureOf(icon: String): Bitmap? = pictures.getOrPut(icon) {
+        if (!Regex("^[A-Za-z]+$").matches(icon)) return null
+        try {
+            val whole = context.assets.open("flutter_assets/assets/icons3d/$icon.webp")
+                .use(BitmapFactory::decodeStream)
+            // Every picture is sent to the home screen, which takes only so much.
+            Bitmap.createScaledBitmap(whole, PICTURE, PICTURE, true)
+        } catch (_: Exception) {
+            return null
+        }
     }
 
     /** The same as a tap on the icon of the app. */
@@ -248,12 +373,32 @@ class HomeWidget(private val context: Context) {
         const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         private const val REQUEST_OPEN = 11
         private const val REQUEST_ADD = 12
+        private const val REQUEST_UNDO = 13
+        private const val REQUEST_USUAL = 14
+        private const val REQUEST_LATER = 1
+        private const val MOST_USUAL = 3
+        private const val PICTURE = 96
+        private val pictures = java.util.concurrent.ConcurrentHashMap<String, Bitmap>()
+
+        private class Tile(val root: Int, val picture: Int, val name: Int, val amount: Int)
+
+        private val TILES = listOf(
+            Tile(R.id.widget_usual_1, R.id.widget_picture_1, R.id.widget_usual_name_1, R.id.widget_usual_amount_1),
+            Tile(R.id.widget_usual_2, R.id.widget_picture_2, R.id.widget_usual_name_2, R.id.widget_usual_amount_2),
+            Tile(R.id.widget_usual_3, R.id.widget_picture_3, R.id.widget_usual_name_3, R.id.widget_usual_amount_3),
+        )
 
         /** The shortest that Android 12 and later leave as it is. */
         private const val WINDOW = 10 * 60_000L
         private const val WIDE = 200
         private const val WIDE_HEIGHT = 80
         private const val TALL = 120
+
+        /** High enough for the usual ones. */
+        private const val TILED = 132
+
+        /** High enough for the usual ones and what was just added. */
+        private const val ROOMY = 186
 
         val HIDDEN = Content(line = "")
 
@@ -263,7 +408,8 @@ class HomeWidget(private val context: Context) {
         /** Told when the first widget was added or the last one removed. */
         @Volatile var onChanged: (() -> Unit)? = null
 
-        fun layoutFor(width: Int, height: Int): Int = when {
+        fun layoutFor(width: Int, height: Int, hasUsual: Boolean = false): Int = when {
+            hasUsual && width >= WIDE && height >= TILED -> R.layout.widget_usual
             width >= WIDE && height >= WIDE_HEIGHT -> R.layout.widget_wide
             width < WIDE && height >= TALL -> R.layout.widget_tall
             else -> R.layout.widget_row
@@ -360,10 +506,8 @@ class HomeWidgetChannel(private val context: Context) {
                             result.success(null)
                         }
                         "speak" -> {
-                            AppWords(context).write(
-                                add = call.argument<String>("add")!!,
-                                hidden = call.argument<String>("hidden")!!,
-                            )
+                            @Suppress("UNCHECKED_CAST")
+                            AppWords(context).write(call.arguments as Map<String, String>)
                             result.success(null)
                         }
                         "takeAsked" -> result.success(AddExpense.take())

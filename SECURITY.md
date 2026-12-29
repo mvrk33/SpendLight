@@ -22,6 +22,10 @@ You should get an answer within a week. Only the latest version gets fixes.
 - **Adding from outside the app:** the widget, the app icon, the quick settings and the
   live notification go through a part of the app that no other app can start, and the PIN still comes
   first. Links to pages hold only IDs, never names or amounts.
+- **Adding on the home screen:** with an app lock it needs the PIN, unless the user allows
+  it without, which takes the PIN once and ends when the lock is turned off. New
+  expenses wait encrypted (AES-GCM, with a key in Android Keystore that is only for them).
+  The sheet for them cannot open the database, and no other app can start it.
 - **Event Counter:** another app can only reach one small part of Spendlight. Each
   call checks that it comes from the package of Event Counter, signed with its key or
   with the same key as this copy. It can leave a wish for a form, which waits for the
@@ -45,12 +49,14 @@ You should get an answer within a week. Only the latest version gets fixes.
   reset a forgotten PIN.
 - CSV files and the PDF of a year, which are not encrypted. The app warns before
   it makes one, and makes no PDF while amounts are hidden.
-- Amounts on the home screen widget, if you turn them on. They are kept in a small
+- Amounts and usual expenses on the home screen widget, if you turn them on. They are kept in a small
   file outside the encrypted database, which only Spendlight can read, and anybody
   who sees the home screen sees them.
 - What you choose to keep in view: the name of an event and what is spent on it. It is
   kept the same way while the notification is there, and whoever sees the screen can
   read it. The lock screen shows it only if you allow that.
+- If you allow adding without the PIN: whoever has the unlocked phone can add expenses
+  on the home screen. They cannot read or change any.
 - Dates that you share with Event Counter, and amounts if you share those too. They
   are kept the same way, and Event Counter can show them without the PIN of
   Spendlight.

@@ -1,0 +1,452 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/app/quick_add_app.dart';
+import 'package:spendlight/data/db/app_database.dart';
+import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/home_widget/home_widget.dart';
+import 'package:spendlight/data/quick/quick_add.dart';
+import 'package:spendlight/data/security/app_lock.dart';
+import 'package:spendlight/data/stores/category_store.dart';
+import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/settings_store.dart';
+import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/domain/look.dart';
+import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/domain/quick_entry.dart';
+import 'package:spendlight/features/entry/entry_sheet.dart';
+import 'package:spendlight/features/lock/lock_screen.dart';
+import 'package:spendlight/features/month/month_screen.dart';
+import 'package:spendlight/state/lock.dart';
+import 'package:spendlight/state/providers.dart';
+import 'package:spendlight/ui/buttons.dart';
+
+import '../data/memory_key_vault.dart';
+import 'pump_app.dart';
+
+final calendar = MonthCalendar(const StartDay(1));
+
+QuickEntry chai([String id = 'a']) => QuickEntry(
+  id: id,
+  amount: 2000,
+  note: 'Chai',
+  categoryId: 'builtin-eatingOut',
+  day: testToday,
+  at: 5000,
+);
+
+/// The phone below the small sheet.
+class FakeHost implements QuickSheetHost {
+  FakeHost(this.given);
+
+  QuickSettings? given;
+  bool isAllowed = true;
+  final added = <(QuickEntry, String)>[];
+  int closed = 0;
+
+  @override
+  Future<QuickSettings?> settings() async => given;
+
+  @override
+  Future<bool> add(QuickEntry entry, {required String said}) async {
+    if (!isAllowed) return false;
+    added.add((entry, said));
+    return true;
+  }
+
+  @override
+  Future<void> close() async => closed++;
+}
+
+const usualSettings = QuickSettings(
+  currency: 'INR',
+  region: 'en-IN',
+  language: 'en',
+  look: Look(),
+  builtIns: ['groceries', 'eatingOut', 'transport', 'shopping', 'home', 'fun'],
+  withoutPin: false,
+);
+
+void main() {
+  group('the inbox', () {
+    late AppDatabase db;
+    late LedgerStore store;
+    late SettingsStore settings;
+    late FakeQuickAdd quick;
+    late FakeHomeWidget widget;
+
+    setUp(() {
+      db = memoryDatabase();
+      store = LedgerStore(db);
+      settings = SettingsStore(db);
+      quick = FakeQuickAdd();
+      widget = FakeHomeWidget()..isUsed = true;
+    });
+
+    Future<void> open(
+      WidgetTester tester, {
+      MemoryKeyVault? vault,
+      bool isSetUp = true,
+      DatabaseHome? home,
+      double textScale = 1,
+    }) => pumpApp(
+      tester,
+      DatabaseOpened(db, isNew: false),
+      quick: quick,
+      homeWidget: widget,
+      vault: vault,
+      isSetUp: isSetUp,
+      home: home,
+      textScale: textScale,
+    );
+
+    Future<MemoryKeyVault> locked() async {
+      final vault = MemoryKeyVault();
+      await quickLock(vault).setPin(
+        '135790',
+        const LockSettings(useBiometrics: false, delay: Duration.zero),
+      );
+      return vault;
+    }
+
+    Future<int> spent() async => (await store.month(
+      calendar.containing(testToday),
+      calendar,
+    )).summary(testToday).spent;
+
+    testWidgets('what waited is saved once the app opens, with Undo', (
+      tester,
+    ) async {
+      quick.inbox.addAll({'a': chai(), 'b': chai('b')});
+      await open(tester);
+      expect(await spent(), 4000);
+      expect(quick.inbox, isEmpty);
+      expect(
+        find.text('2 expenses from your home screen added'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(await spent(), 0);
+    });
+
+    testWidgets('one that comes again counts once', (tester) async {
+      quick
+        ..inbox['a'] = chai()
+        ..forgetsDone = true;
+      await open(tester);
+      leaveApp(tester);
+      returnToApp(tester);
+      await tester.pumpAndSettle();
+      expect(quick.inbox, isNotEmpty);
+      expect(await spent(), 2000);
+    });
+
+    testWidgets('it is also looked at when the app comes back', (tester) async {
+      await open(tester);
+      leaveApp(tester);
+      quick.inbox['a'] = chai();
+      await tester.pump();
+      expect(quick.inbox, isNotEmpty);
+      returnToApp(tester);
+      await tester.pumpAndSettle();
+      expect(await spent(), 2000);
+      expect(
+        find.text('1 expense from your home screen added'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('while the app is locked everything stays where it is', (
+      tester,
+    ) async {
+      quick.inbox['a'] = chai();
+      await open(tester, vault: await locked());
+      expect(find.byType(LockScreen), findsOneWidget);
+      expect((quick.inbox.length, quick.allowed), (1, 0));
+      await typePin(tester, '135790');
+      expect(quick.inbox, isEmpty);
+      expect(await spent(), 2000);
+    });
+
+    testWidgets('nor is anything taken before the app is set up', (
+      tester,
+    ) async {
+      quick.inbox['a'] = chai();
+      await open(tester, isSetUp: false);
+      expect(quick.inbox, isNotEmpty);
+      expect(quick.settings, isNull);
+    });
+
+    testWidgets('one that cannot be read is said, and does not stay', (
+      tester,
+    ) async {
+      quick.inbox.addAll({'x': null, 'a': chai()});
+      await open(tester);
+      expect(quick.inbox, isEmpty);
+      expect(await spent(), 2000);
+      expect(find.textContaining('could not be read'), findsOneWidget);
+    });
+
+    testWidgets('erasing everything takes it as well', (tester) async {
+      await open(tester, home: ErasingHome(db));
+      quick.inbox['a'] = chai();
+      final erasing = ProviderScope.containerOf(
+        tester.element(find.byType(MonthScreen)),
+      ).read(openResultProvider.notifier).eraseEverything();
+      await tester.pump();
+      expect((quick.inbox.length, quick.settings), (0, null));
+      await tester.pump(const Duration(seconds: 1));
+      await erasing;
+      await tester.pumpAndSettle();
+      expect(quick.settings, isNull);
+    });
+
+    testWidgets('a usual one that waited for the PIN is added after it', (
+      tester,
+    ) async {
+      quick.held = chai();
+      widget.asked = AskedPage.addUsual;
+      await open(tester, vault: await locked());
+      expect(find.byType(LockScreen), findsOneWidget);
+      expect(quick.held, isNotNull);
+      await typePin(tester, '135790');
+      expect(await spent(), 2000);
+      expect(find.byType(EntrySheet), findsNothing);
+      expect(
+        find.text('1 expense from your home screen added'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the phone learns only what the sheet needs', (tester) async {
+      await CategoryStore(db)
+          .add(name: 'Secret hobby', icon: 'other', bucket: Bucket.want);
+      await open(tester);
+      final told = quick.settings!;
+      expect(
+        (told.currency, told.region, told.language),
+        ('INR', 'en-IN', 'en'),
+      );
+      expect(told.withoutPin, isFalse);
+      expect(told.builtIns, contains('transport'));
+      // Those stand for something else than what was bought.
+      expect(told.builtIns, isNot(contains('cash')));
+      expect(jsonEncode(told.toJson()), isNot(contains('Secret')));
+    });
+
+    testWidgets('without a widget it learns nothing', (tester) async {
+      widget.isUsed = false;
+      await open(tester);
+      expect((quick.settings, quick.allowed), (null, 0));
+    });
+
+    testWidgets('adding without the PIN is off, and only the owner allows it', (
+      tester,
+    ) async {
+      await open(tester, vault: await locked());
+      await typePin(tester, '135790');
+      expect(quick.settings!.withoutPin, isFalse);
+      await openMore(tester);
+      await reachAndTap(tester, find.text('Home screen widget'));
+      final row = find.text('Add without the PIN');
+      await reachAndTap(tester, row);
+      // Asked once more, and going back changes nothing.
+      expect(quick.settings!.withoutPin, isFalse);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(quick.settings!.withoutPin, isFalse);
+      await reachAndTap(tester, row);
+      await typePin(tester, '135790');
+      expect(quick.settings!.withoutPin, isTrue);
+      // Taking it back needs no PIN.
+      await reachAndTap(tester, row);
+      expect(quick.settings!.withoutPin, isFalse);
+    });
+
+    testWidgets('a new lock starts without that permission', (tester) async {
+      await settings.setAddWithoutPin(true);
+      await open(tester, vault: await locked());
+      await typePin(tester, '135790');
+      expect(quick.settings!.withoutPin, isTrue);
+      final lock = ProviderScope.containerOf(
+        tester.element(find.byType(MonthScreen)),
+      ).read(lockProvider.notifier);
+      await lock.remove();
+      await tester.pumpAndSettle();
+      expect(
+        await whilePumping(tester, settings.watchAddWithoutPin().first),
+        isFalse,
+      );
+      await lock.setPin('246801');
+      await tester.pumpAndSettle();
+      expect(quick.settings!.withoutPin, isFalse);
+    });
+
+    testWidgets('usual expenses are on the widget only if wanted', (
+      tester,
+    ) async {
+      await store.setSalary(
+        6000000,
+        period: calendar.containing(testToday),
+        onlyThisMonth: false,
+      );
+      for (var i = 1; i <= 6; i++) {
+        await store.addEntry(
+          amount: 2000,
+          day: testToday.addDays(-i),
+          calendar: calendar,
+          categoryId: 'builtin-eatingOut',
+          note: 'Chai',
+        );
+      }
+      await settings.setHomeAmounts(true);
+      await open(tester);
+      expect(widget.notes, isNotNull);
+      expect(widget.usual, isEmpty);
+      await openMore(tester);
+      await reachAndTap(tester, find.text('Home screen widget'));
+      await reachAndTap(tester, find.text('Show what you buy often'));
+      final usual = widget.usual.single;
+      expect((usual.label, usual.text, usual.amount), ('Chai', '₹20', 2000));
+      expect((usual.categoryId, usual.icon), ('builtin-eatingOut', 'fork'));
+      expect(widget.addedWhat, '{} added');
+      // The page shows the same.
+      expect(find.text('Chai'), findsOneWidget);
+      await settings.setHideAmounts(true);
+      await tester.pumpAndSettle();
+      expect((widget.notes, widget.usual.length), (null, 0));
+    });
+
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('the switches are accessible at $scale', (tester) async {
+        final handle = tester.ensureSemantics();
+        await settings.setHomeAmounts(true);
+        await open(tester, vault: await locked(), textScale: scale);
+        await typePin(tester, '135790');
+        await openMore(tester);
+        await reachAndTap(tester, find.text('Home screen widget'));
+        tester.view.physicalSize = const Size(1080, 7000);
+        await tester.pumpAndSettle();
+        expect(find.text('Add without the PIN'), findsOneWidget);
+        await expectAccessible(tester);
+        handle.dispose();
+      });
+    }
+  });
+
+  group('the small sheet', () {
+    late FakeHost host;
+
+    setUp(() => host = FakeHost(usualSettings));
+
+    Future<void> open(WidgetTester tester, {double textScale = 1}) async {
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      tester.view
+        ..physicalSize = const Size(1080, 2400)
+        ..devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(QuickAddApp(host: host));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> type(WidgetTester tester, String line) async {
+      await tester.enterText(find.byType(TextField), line);
+      await tester.pumpAndSettle();
+    }
+
+    bool canSave(WidgetTester tester) =>
+        tester.widget<MainButton>(find.byType(MainButton)).onPressed != null;
+
+    testWidgets('"petrol 500" gives the amount and the category', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(canSave(tester), isFalse);
+      await type(tester, 'petrol 500');
+      expect(find.text('₹500'), findsOneWidget);
+      expect(find.text('Transport, today'), findsOneWidget);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final (entry, said) = host.added.single;
+      expect((entry.amount, entry.note), (50000, 'petrol'));
+      expect(entry.categoryId, 'builtin-transport');
+      expect(entry.day, Day.of(DateTime.now()));
+      expect(said, 'petrol ₹500');
+      expect(host.closed, 1);
+    });
+
+    testWidgets('a word it does not know is saved with its category', (
+      tester,
+    ) async {
+      await open(tester);
+      await type(tester, 'kunafa 240');
+      expect(find.text('Tap its category to save it'), findsOneWidget);
+      expect(canSave(tester), isFalse);
+      await tester.tap(find.text('Eating out'));
+      await tester.pumpAndSettle();
+      expect(host.added.single.$1.categoryId, 'builtin-eatingOut');
+    });
+
+    testWidgets('another category can be chosen before saving', (tester) async {
+      await open(tester);
+      await type(tester, 'chai 20');
+      await tester.tap(find.text('Groceries'));
+      await tester.pumpAndSettle();
+      expect(host.added, isEmpty);
+      expect(find.text('Groceries, today'), findsOneWidget);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(host.added.single.$1.categoryId, 'builtin-groceries');
+    });
+
+    testWidgets('without a clear amount nothing can be saved', (tester) async {
+      await open(tester);
+      for (final line in ['chai', 'chai 20 30', '']) {
+        await type(tester, line);
+        expect(canSave(tester), isFalse, reason: line);
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+      }
+      await type(tester, 'chai 20 30');
+      expect(find.textContaining('Which number is the amount'), findsOneWidget);
+      expect(host.added, isEmpty);
+    });
+
+    testWidgets('a second try is the same expense', (tester) async {
+      await open(tester);
+      host.isAllowed = false;
+      await type(tester, 'chai 20');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(host.closed, 0);
+      expect(find.textContaining('could not be saved'), findsOneWidget);
+      host.isAllowed = true;
+      await tester.tap(find.text('Save'));
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(host.added, hasLength(1));
+    });
+
+    testWidgets('where it may not add it closes by itself', (tester) async {
+      host.given = null;
+      await tester.pumpWidget(QuickAddApp(host: host));
+      await tester.pumpAndSettle();
+      expect(host.closed, 1);
+      expect(find.byType(TextField), findsNothing);
+    });
+
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('it is accessible at $scale', (tester) async {
+        final handle = tester.ensureSemantics();
+        await open(tester, textScale: scale);
+        await type(tester, 'petrol 500');
+        await expectAccessible(tester);
+        handle.dispose();
+      });
+    }
+  });
+}

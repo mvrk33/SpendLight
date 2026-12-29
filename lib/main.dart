@@ -4,18 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
+import 'app/quick_add_app.dart';
 
 void main() {
-  if (kReleaseMode) {
-    // The phone's log is open to more than this app, and an error of the
-    // database quotes what was being saved.
-    FlutterError.onError = (details) =>
-        _logQuietly(details.exception, details.stack);
-    PlatformDispatcher.instance.onError = (error, stack) {
-      _logQuietly(error, stack);
-      return true;
-    };
-  }
+  _keepQuiet();
   // The packages bring their own. These are built into the app.
   LicenseRegistry.addLicense(() async* {
     for (final (names, file) in const [
@@ -49,6 +41,26 @@ void main() {
       child: const SpendlightApp(),
     ),
   );
+}
+
+/// The small sheet over the home screen, see QuickAddActivity. It runs apart from
+/// the app and never opens the database.
+@pragma('vm:entry-point')
+void quickAdd() {
+  _keepQuiet();
+  runApp(const QuickAddApp());
+}
+
+void _keepQuiet() {
+  if (!kReleaseMode) return;
+  // The phone's log is open to more than this app, and an error of the
+  // database quotes what was being saved.
+  FlutterError.onError = (details) =>
+      _logQuietly(details.exception, details.stack);
+  PlatformDispatcher.instance.onError = (error, stack) {
+    _logQuietly(error, stack);
+    return true;
+  };
 }
 
 void _logQuietly(Object error, StackTrace? stack) =>

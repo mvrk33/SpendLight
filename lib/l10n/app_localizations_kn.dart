@@ -5958,4 +5958,56 @@ class TextsKn extends Texts {
 
   @override
   String get touchOrPin => 'ಸೆನ್ಸರ್ ಮುಟ್ಟಿ ಅಥವಾ ನಿಮ್ಮ PIN ನಮೂದಿಸಿ';
+
+  @override
+  String get homeUsual => 'ಪದೇ ಪದೇ ಕೊಳ್ಳುವುದನ್ನು ತೋರಿಸಿ';
+
+  @override
+  String get homeUsualHint =>
+      'ಹೆಸರು ಮತ್ತು ಬೆಲೆಯೊಂದಿಗೆ ಮೂರರವರೆಗೆ, ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ ಸೇರಿಸಲು';
+
+  @override
+  String get homeWithoutPin => 'PIN ಇಲ್ಲದೆ ಸೇರಿಸಿ';
+
+  @override
+  String get homeWithoutPinHint =>
+      'ಆಗ ಅನ್‌ಲಾಕ್ ಆದ ಈ ಫೋನ್ ಯಾರ ಬಳಿ ಇದ್ದರೂ ಇಲ್ಲಿ ಖರ್ಚು ಸೇರಿಸಬಹುದು, ಆದರೆ Spendlight ತೆರೆಯಲು ಆಗುವುದಿಲ್ಲ';
+
+  @override
+  String get homeAdded => 'ಸೇರಿಸಲಾಗಿದೆ';
+
+  @override
+  String homeAddedWhat(String what) {
+    return 'ಸೇರಿಸಲಾಗಿದೆ: $what';
+  }
+
+  @override
+  String get homeWaiting => 'ಉಳಿದಿದೆ, ಹೊಸ ಖರ್ಚುಗಳಿಲ್ಲದೆ';
+
+  @override
+  String get homeAddHow => 'ಏನು ಮತ್ತು ಎಷ್ಟು ಎಂದು ಬರೆಯಿರಿ';
+
+  @override
+  String get homeAddPick => 'ಸೇವ್ ಮಾಡಲು ಅದರ ಕೆಟಗರಿಯನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ';
+
+  @override
+  String homeAddOn(String category) {
+    return '$category, ಇಂದು';
+  }
+
+  @override
+  String homeTaken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಿಂದ $count ಖರ್ಚುಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
+      one: 'ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಿಂದ 1 ಖರ್ಚು ಸೇರಿಸಲಾಗಿದೆ',
+      zero: 'ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಿಂದ 0 ಖರ್ಚುಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeLost =>
+      'ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನ ಒಂದು ಖರ್ಚನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಅದನ್ನು ಮತ್ತೆ ಸೇರಿಸಿ.';
 }

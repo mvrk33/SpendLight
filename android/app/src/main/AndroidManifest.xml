@@ -97,6 +97,20 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay"/>
+        <!-- The small sheet over the home screen. Only AddExpenseActivity starts
+             it, and only where adding without the PIN is allowed. -->
+        <activity
+            android:name=".QuickAddActivity"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/SheetTheme"
+            android:windowSoftInputMode="adjustResize"/>
+        <receiver
+            android:name=".QuickAddReceiver"
+            android:exported="false"/>
         <!-- The permission is one that only Android itself has. -->
         <service
             android:name=".AddExpenseTile"

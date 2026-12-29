@@ -34,6 +34,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val updates = UpdatesChannel(this)
     private val home by lazy { HomeWidgetChannel(applicationContext) }
     private val link by lazy { LinkChannel(applicationContext) }
+    private val quick by lazy { QuickAddChannel(applicationContext) }
     private val live by lazy { LiveChannel(applicationContext) }
 
     /** The app starts where it wants to, whatever another app asks for. */
@@ -152,6 +153,7 @@ class MainActivity : FlutterFragmentActivity() {
         home.detach()
         link.detach()
         live.detach()
+        quick.detach()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -177,6 +179,7 @@ class MainActivity : FlutterFragmentActivity() {
         home.attach(messenger)
         link.attach(messenger)
         live.attach(messenger)
+        quick.attach(messenger)
         device = MethodChannel(messenger, "spendlight/device").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {

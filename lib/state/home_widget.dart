@@ -3,12 +3,18 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/db/app_database.dart';
 import '../data/home_widget/home_widget.dart';
 import '../domain/home_widget_plan.dart';
+import '../domain/suggestions.dart';
+import '../domain/usual_expenses.dart';
 import '../l10n/app_localizations.dart';
+import '../ui/category_look.dart';
 import '../ui/money_format.dart';
+import 'category_look_of.dart';
 import 'goals.dart';
 import 'providers.dart';
+import 'suggestions.dart';
 
 /// Null where there is none, such as on an iPhone.
 final homeWidgetProvider = Provider<HomeWidget?>(
@@ -19,6 +25,63 @@ final homeWidgetProvider = Provider<HomeWidget?>(
 final homeAmountsProvider = StreamProvider<bool>(
   (ref) => ref.watch(settingsStoreProvider).watchHomeAmounts(),
 );
+
+/// Whether it may also offer what the user buys often.
+final homeUsualProvider = StreamProvider<bool>(
+  (ref) => ref.watch(settingsStoreProvider).watchHomeUsual(),
+);
+
+typedef HomeUsual = ({UsualExpense usual, CategoryRow category});
+
+/// Those with an amount of their own, the likeliest first. Null while that is not
+/// known, and empty when they are not wanted.
+final homeUsualsProvider = Provider.autoDispose<List<HomeUsual>?>((ref) {
+  final isWanted = ref.watch(homeUsualProvider).value;
+  if (isWanted == null) return null;
+  if (!isWanted) return const [];
+  final history = ref.watch(historyProvider).value;
+  final choices = ref.watch(choicesProvider).value;
+  final rows = ref.watch(categoriesProvider).value;
+  if (history == null || choices == null || rows == null) return null;
+  // Turned off under Suggestions counts here too.
+  if (!choices.wants(SuggestionKind.usual)) return const [];
+  final categories = suggestedCategories(rows);
+  final today = ref.watch(todayProvider);
+  final now = ref.read(clockProvider)();
+  return [
+    for (final usual in usualExpenses(
+      history,
+      today: today,
+      day: today,
+      minute: now.hour * 60 + now.minute,
+      offered: {...categories.keys},
+      isHidden: (key) => choices.saidNo(SuggestionKind.usual, key),
+    ))
+      if (usual.amount != null)
+        (usual: usual, category: categories[usual.categoryId]!),
+  ].take(3).toList();
+});
+
+/// Puts one into words.
+HomeWidgetUsual homeWidgetUsual(
+  Texts texts,
+  HomeUsual one,
+  MoneyFormat format,
+) {
+  final (:usual, :category) = one;
+  final look = category.look;
+  return HomeWidgetUsual(
+    key: usual.key,
+    label: usual.label.isNotEmpty
+        ? usual.label
+        : categoryName(texts, name: look.name, builtIn: look.builtIn),
+    text: format(usual.amount!),
+    note: usual.label,
+    amount: usual.amount!,
+    categoryId: category.id,
+    icon: categoryIcon(icon: look.icon, builtIn: look.builtIn).name,
+  );
+}
 
 /// Asked again whenever the app comes back, because widgets are added and
 /// removed outside of it. Null where there are none.
