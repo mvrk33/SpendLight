@@ -206,12 +206,17 @@ class LinkFile(context: Context) {
         const val AMOUNTS = "amounts"
         private val lock = Any()
 
-        /** Without the days that have passed since it was written. */
+        /**
+         * Without the days that have passed since it was written. A bill is kept
+         * with its next few days, and only the first of them is told.
+         */
         fun stillToCome(shared: JSONObject, today: String): String {
             val dates = shared.optJSONArray("dates") ?: JSONArray()
             val left = (0 until dates.length()).mapNotNull(dates::optJSONObject)
                 // Written as 2027-01-31, so they sort like text.
                 .filter { it.optString("day") >= today }
+                .sortedBy { it.optString("day") }
+                .distinctBy { it.optString("id") }
             return JSONObject()
                 .put("version", 1)
                 .put("dates", JSONArray(left))

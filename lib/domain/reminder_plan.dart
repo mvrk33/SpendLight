@@ -124,7 +124,9 @@ final class ReminderMonth {
 /// month screen, so the two can never disagree. Nothing is saved.
 ///
 /// [before] is the latest earlier month with bills. [months] follow each other.
-({List<ReminderBill> bills, List<Period> toSetUp}) expectedBills({
+/// `sources` says how every bill goes on after the last of them.
+({List<ReminderBill> bills, List<Period> toSetUp, List<CopySource> sources})
+expectedBills({
   required ReminderMonth? before,
   required List<ReminderMonth> months,
   required MonthCalendar calendar,
@@ -173,7 +175,7 @@ final class ReminderMonth {
     if (month.bills.isEmpty && expected.isNotEmpty) toSetUp.add(month.period);
     from = [...month.sources, ...expected, ...seldom];
   }
-  return (bills: bills, toSetUp: toSetUp);
+  return (bills: bills, toSetUp: toSetUp, sources: from);
 }
 
 /// One morning on which the phone says something.

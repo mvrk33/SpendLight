@@ -7,8 +7,10 @@ It starts in rupees and follows where your phone is, and other currencies work
 too. Plan the month from your salary and bills, log what you spend, and
 see what is left.
 
-Version 1.5 has a new look, with cards like those in a wallet, pictures for every
-category, and fewer taps for what you do most. It speaks English and nine Indian languages, and has a home screen
+Version 1.6 works together with [Event Counter](https://github.com/mvrk33/EventCounter),
+an app for dates and reminders of the same maker. Version 1.5 brought a new look, with
+cards like those in a wallet, pictures for every category, and fewer taps for what you
+do most. Spendlight speaks English and nine Indian languages, and has a home screen
 widget, bills that are not monthly, and a whole year on one page.
 Since version 1.2.0 it can update itself: if you say yes, it looks at GitHub once
 a day, shows what is new, and installs it once you agree.
@@ -101,7 +103,7 @@ The data is made up. The app has a light, a dark and a true black theme.
   saved as a PDF if you like.
 - On Android, a home screen widget and quick ways to add an expense. The widget
   hides amounts until you turn them on.
-- On Android, works together with Event Counter, an app for dates of the same maker:
+- On Android, works together with Event Counter:
   plan a budget from an event, and see bills there if you switch that on. See
   [how](docs/how-it-works.md#together-with-event-counter).
 - Bill reminders that work offline and hide names and amounts by default.

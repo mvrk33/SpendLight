@@ -64,6 +64,27 @@ class EventCounterLinkTest {
     }
 
     @Test
+    fun aBillGoesOnWithItsNextDay() {
+        val shared = JSONObject(
+            """{"dates":[
+              {"id":"bill:a","day":"2027-04-12","amount":"₹1"},
+              {"id":"bill:a","day":"2027-06-12","amount":"₹3"},
+              {"id":"bill:a","day":"2027-05-12","amount":"₹2"},
+              {"id":"bill:b","day":"2027-05-01"}]}""",
+        )
+        fun told(today: String): List<String> {
+            val dates = JSONObject(LinkFile.stillToCome(shared, today)).getJSONArray("dates")
+            return (0 until dates.length()).map(dates::getJSONObject)
+                .map { it.getString("id") + " " + it.getString("day") }
+        }
+        // On the day itself it is still to come.
+        assertEquals(listOf("bill:a 2027-04-12", "bill:b 2027-05-01"), told("2027-04-12"))
+        assertEquals(listOf("bill:b 2027-05-01", "bill:a 2027-05-12"), told("2027-04-13"))
+        assertEquals(listOf("bill:a 2027-06-12"), told("2027-05-13"))
+        assertEquals(emptyList<String>(), told("2027-06-13"))
+    }
+
+    @Test
     fun daysThatHavePassedAreLeftOut() {
         val shared = JSONObject(
             """{"version":1,"amounts":true,"dates":[

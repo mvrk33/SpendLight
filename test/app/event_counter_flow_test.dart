@@ -66,6 +66,7 @@ void main() {
     double textScale = 1,
     MemoryKeyVault? vault,
     bool isSetUp = true,
+    DateTime Function()? clock,
   }) => pumpApp(
     tester,
     DatabaseOpened(db, isNew: false),
@@ -73,6 +74,7 @@ void main() {
     textScale: textScale,
     vault: vault,
     isSetUp: isSetUp,
+    clock: clock,
   );
 
   Future<void> ask(WidgetTester tester, Map<String, String> wish) async {
@@ -126,7 +128,14 @@ void main() {
       .controller
       .text;
 
-  List<Object?> datesOf(FakeEventCounter app) => app.file!['dates']! as List;
+  /// As Android tells it: the first row of each.
+  List<Object?> datesOf(FakeEventCounter app) {
+    final seen = <Object?>{};
+    return [
+      for (final date in app.file!['dates']! as List)
+        if (seen.add((date as Map)['id'])) date,
+    ];
+  }
 
   group('a wish', () {
     testWidgets('waits for the PIN, and then fills in an occasion', (
@@ -167,14 +176,29 @@ void main() {
       expect(find.byType(OccasionScreen), findsOneWidget);
     });
 
-    testWidgets('is forgotten without the PIN', (tester) async {
-      await open(tester, vault: await locked());
+    testWidgets('outlives the page of the phone that unlocks, not more', (
+      tester,
+    ) async {
+      var now = DateTime(2027, 4, 12, 9);
+      await open(tester, vault: await locked(), clock: () => now);
+      Future<void> comeBackAfter(Duration time) async {
+        leaveApp(tester);
+        await tester.pump();
+        now = now.add(time);
+        returnToApp(tester);
+        await tester.pumpAndSettle();
+        await typePin(tester, '135790');
+      }
+
       await ask(tester, goa);
+      await comeBackAfter(const Duration(seconds: 40));
+      expect(find.byType(OccasionSheet), findsOneWidget);
+      await back(tester);
       leaveApp(tester);
       await tester.pump();
       returnToApp(tester);
-      await tester.pumpAndSettle();
-      await typePin(tester, '135790');
+      await ask(tester, goa);
+      await comeBackAfter(const Duration(seconds: 60));
       expect(find.byType(OccasionSheet), findsNothing);
     });
 
@@ -390,27 +414,38 @@ void main() {
 
       await tester.tap(find.text('Share dates'));
       await tester.pumpAndSettle();
-      expect(app.file, {
-        'version': 1,
-        'amounts': false,
-        'dates': [
-          {
-            'id': 'bill:$bill',
-            'kind': 'bill',
-            'name': 'Rent',
-            'day': '2027-04-20',
-          },
-          {
-            'id': 'goal:$goal',
-            'kind': 'goal',
-            'name': 'New phone',
-            'day': '2027-06-01',
-          },
+      // It goes on with these while the app is not opened.
+      expect(
+        [
+          for (final date in app.file!['dates']! as List)
+            if ((date as Map)['id'] == 'bill:$bill') date['day'],
         ],
-        'budgets': [
-          {'id': 'occasion:$trip', 'eventId': 'event-1', 'name': 'Goa trip'},
-        ],
-      });
+        ['2027-04-20', '2027-05-20', '2027-06-20'],
+      );
+      expect(
+        {...?app.file, 'dates': datesOf(app)},
+        {
+          'version': 1,
+          'amounts': false,
+          'dates': [
+            {
+              'id': 'bill:$bill',
+              'kind': 'bill',
+              'name': 'Rent',
+              'day': '2027-04-20',
+            },
+            {
+              'id': 'goal:$goal',
+              'kind': 'goal',
+              'name': 'New phone',
+              'day': '2027-06-01',
+            },
+          ],
+          'budgets': [
+            {'id': 'occasion:$trip', 'eventId': 'event-1', 'name': 'Goa trip'},
+          ],
+        },
+      );
       expect(jsonEncode(app.file), isNot(contains('₹')));
 
       await tester.tap(find.text('With amounts'));

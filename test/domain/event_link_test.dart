@@ -114,7 +114,7 @@ void main() {
         (date.id, '${date.day}'),
     ];
 
-    test('is the first open one from today on, once for each', () {
+    test('are the open ones from today on, each once', () {
       expect(
         next([
           bill('rent', Day(2027, 5, 3)),
@@ -124,7 +124,11 @@ void main() {
           bill('power', Day(2027, 5, 20)),
           bill('milk', null),
         ]),
-        [('rent', '2027-04-12'), ('power', '2027-05-20')],
+        [
+          ('rent', '2027-05-03'),
+          ('rent', '2027-04-12'),
+          ('power', '2027-05-20'),
+        ],
       );
     });
 
@@ -138,7 +142,31 @@ void main() {
             yearly('over', Day(2026, 12, 5), lastDay: Day(2027, 1, 1)),
           ],
         ),
-        [('car', '2028-04-20'), ('house', '2027-12-05')],
+        [
+          ('car', '2028-04-20'),
+          ('car', '2029-04-20'),
+          ('house', '2027-12-05'),
+          ('house', '2028-12-05'),
+        ],
+      );
+    });
+
+    test('reach about three months ahead', () {
+      final days = next(
+        [bill('rent', Day(2027, 5, 1)), bill('rent', Day(2027, 6, 1))],
+        const [
+          CopySource(
+            seriesId: 'rent',
+            name: 'rent',
+            planned: 5,
+            categoryId: 'home',
+            dueDay: 1,
+          ),
+        ],
+      );
+      expect(
+        [for (final (_, day) in days) day],
+        ['2027-05-01', '2027-06-01', '2027-07-01'],
       );
     });
 

@@ -49,7 +49,9 @@ phone. See below.
   costs, what a goal needs, and what was planned and spent for those events. It can
   show all this without the PIN of Spendlight. It is kept in a small file outside
   the encrypted database, which is deleted when you turn sharing off, remove Event
-  Counter and open Spendlight again, or delete everything. Turning it off does not
+  Counter and open Spendlight again, or delete everything. The file
+  holds the next few days of each bill, so that the right one can be told while
+  Spendlight is closed. Turning sharing off does not
   delete what Event Counter has kept for itself. No other app gets an answer, and
   nothing is sent over the internet for it.
 - **Language:** the one you choose is kept outside the encrypted database, so that

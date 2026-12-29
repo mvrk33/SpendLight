@@ -150,42 +150,56 @@ typedef LinkBudget = ({
   int spent,
 });
 
-/// The next open payment of each bill, from [today] on.
+/// How far ahead the days of a bill are kept, so that the next one is known also
+/// when Spendlight is not opened for a while.
+const _daysAhead = 92;
+
+/// A bill that seldom comes has at least this many.
+const _leastDays = 2;
+
+/// The next open payments of each bill, from [today] on. Event Counter only ever
+/// gets the first that has not passed.
 ///
-/// [bills] are those that are saved or expected before [end]. Bills that come
-/// less often are looked for after that in [sources].
+/// [bills] are those that are saved or expected before [end]. What comes after
+/// that is worked out from [sources].
 List<LinkDate> nextBills({
   required Iterable<ReminderBill> bills,
   required Iterable<CopySource> sources,
   required Day today,
   required Day end,
 }) {
-  final next = <String, LinkDate>{};
-  void add(String id, String name, Day? due, int planned) {
-    if (due == null || due < today) return;
-    final now = next[id];
-    if (now != null && now.day <= due) return;
-    next[id] = (
-      kind: LinkKind.bill,
-      id: id,
-      name: name,
-      day: due,
-      // Nobody has said yet how much it will be.
-      amount: planned == 0 ? null : planned,
-    );
-  }
+  final next = <String, Map<Day, LinkDate>>{};
+  void add(String id, String name, Day due, int planned) =>
+      (next[id] ??= {})[due] ??= (
+        kind: LinkKind.bill,
+        id: id,
+        name: name,
+        day: due,
+        // Nobody has said yet how much it will be.
+        amount: planned == 0 ? null : planned,
+      );
 
   for (final bill in bills) {
-    if (bill.isOpen) add(bill.seriesId, bill.name, bill.dueDate, bill.planned);
+    final due = bill.dueDate;
+    if (!bill.isOpen || due == null || due < today) continue;
+    add(bill.seriesId, bill.name, due, bill.planned);
   }
+  final seen = <String>{};
   for (final source in sources) {
-    if (next.containsKey(source.seriesId)) continue;
-    add(source.seriesId, source.name, source.nextFrom(end), source.planned);
+    if (!seen.add(source.seriesId)) continue;
+    var due = source.nextFrom(end);
+    while (due != null &&
+        (due <= today.addDays(_daysAhead) ||
+            (next[source.seriesId]?.length ?? 0) < _leastDays)) {
+      add(source.seriesId, source.name, due, source.planned);
+      due = source.nextFrom(due.addDays(1));
+    }
   }
-  return next.values.toList();
+  return [for (final days in next.values) ...days.values];
 }
 
-/// Everything that is kept for Event Counter outside the encrypted data.
+/// Everything that is kept for Event Counter outside the encrypted data. A bill
+/// has a row for each of its next days, the first one first.
 ///
 /// [write] puts an amount into words. Without it there is not a single amount in
 /// here, and nothing that one could be worked out from.

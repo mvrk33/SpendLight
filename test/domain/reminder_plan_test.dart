@@ -126,10 +126,9 @@ void main() {
   });
 
   group('months that are not set up', () {
-    ({List<ReminderBill> bills, List<Period> toSetUp}) expected(
-      List<ReminderMonth> months, {
-      ReminderMonth? before,
-    }) => expectedBills(before: before, months: months, calendar: calendar);
+    ({List<ReminderBill> bills, List<Period> toSetUp, List<CopySource> sources})
+    expected(List<ReminderMonth> months, {ReminderMonth? before}) =>
+        expectedBills(before: before, months: months, calendar: calendar);
 
     final filled = month(
       january,

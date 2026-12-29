@@ -66,6 +66,7 @@ void main() {
     bool isSetUp = true,
     FakeLanguage? language,
     List<Locale>? phoneLocales,
+    DateTime Function()? clock,
   }) => pumpApp(
     tester,
     DatabaseOpened(db, isNew: false),
@@ -75,6 +76,7 @@ void main() {
     isSetUp: isSetUp,
     language: language,
     phoneLocales: phoneLocales,
+    clock: clock,
   );
 
   Future<void> salary() =>
@@ -410,14 +412,30 @@ void main() {
     expect(find.byType(MonthScreen), findsOneWidget);
   });
 
-  testWidgets('a wish that was not followed by the PIN is forgotten', (
+  testWidgets('a wish outlives the page of the phone that unlocks, not more', (
     tester,
   ) async {
-    await open(tester, vault: await locked());
+    var now = DateTime(2027, 4, 12, 9);
+    await open(tester, vault: await locked(), clock: () => now);
     phone.askNow();
     await tester.pumpAndSettle();
     leaveApp(tester);
     await tester.pump();
+    now = now.add(const Duration(seconds: 20));
+    returnToApp(tester);
+    await tester.pumpAndSettle();
+    await typePin(tester, '135790');
+    expect(find.byType(EntrySheet), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    leaveApp(tester);
+    await tester.pump();
+    returnToApp(tester);
+    phone.askNow();
+    await tester.pumpAndSettle();
+    leaveApp(tester);
+    await tester.pump();
+    now = now.add(const Duration(minutes: 1));
     returnToApp(tester);
     await tester.pumpAndSettle();
     await typePin(tester, '135790');

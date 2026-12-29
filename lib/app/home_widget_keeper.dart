@@ -12,6 +12,7 @@ import '../state/home_widget.dart';
 import '../state/language.dart';
 import '../state/providers.dart';
 import '../state/updates.dart';
+import 'waiting_wish.dart';
 
 /// Keeps the widget on the home screen the same as the month, and opens the page
 /// for an expense when one is asked for from outside the app: by the widget, the
@@ -43,7 +44,7 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
   Object? _spoken;
 
   /// Waits until the app is unlocked.
-  var _isAsked = false;
+  late final _wish = WaitingWish<Object>(ref.read(clockProvider));
 
   @override
   void initState() {
@@ -51,8 +52,12 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
     ref
         .read(homeWidgetProvider)
         ?.listen(onAsked: _takeAsked, onChanged: _onChanged);
-    // Asking without unlocking the app afterwards is forgotten.
-    _lifecycle = AppLifecycleListener(onHide: () => _isAsked = false);
+    // It can be out of sight while the phone's own page unlocks it.
+    _lifecycle = AppLifecycleListener(
+      onShow: () {
+        if (_wish.comeBack()) ref.read(hasBegunProvider.notifier).set();
+      },
+    );
     widget.router.routerDelegate.addListener(_followSoon);
     _takeAsked();
   }
@@ -75,7 +80,7 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
     try {
       final isAsked = await ref.read(homeWidgetProvider)?.takeAsked() ?? false;
       if (!isAsked || !mounted) return;
-      _isAsked = true;
+      _wish.value = true;
       ref.read(hasBegunProvider.notifier).set();
       _follow();
     } on Object {
@@ -85,28 +90,29 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
 
   /// The first page has just been put there, in the middle of a frame.
   void _followSoon() {
-    if (!_isAsked) return;
+    if (_wish.value == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _follow();
     });
   }
 
   void _follow() {
-    if (!_isAsked || ref.read(openResultProvider).value is! DatabaseOpened) {
+    if (_wish.value == null ||
+        ref.read(openResultProvider).value is! DatabaseOpened) {
       return;
     }
     final needsSetup = ref.read(needsSetupProvider).value;
     if (needsSetup == null) return;
     // The first questions come first, and the page must not follow them later.
     if (needsSetup) {
-      _isAsked = false;
+      _wish.value = null;
       return;
     }
     // Right after the start there is no page yet. Without one below it, this
     // one could never be closed.
     final pages = widget.router.routerDelegate.currentConfiguration.matches;
     if (pages.isEmpty) return;
-    _isAsked = false;
+    _wish.value = null;
     // One that is being typed is not covered with an empty one.
     final isOpen = pages.any((page) => page.matchedLocation == _addPage);
     if (!isOpen) unawaited(widget.router.push(_addPage));

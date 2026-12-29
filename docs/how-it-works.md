@@ -91,14 +91,15 @@ A copy from Google Play would get its updates there and has none of this.
   <img src="images/diagrams/link-light.svg" alt="Event Counter hands over a name and a day through one door that checks who is asking. Spendlight asks for its PIN and opens a form that is filled in, and nothing is saved until you tap Save. The other way, Event Counter sees the dates of bills, loans and goals only if you switch that on, and amounts only with a second switch. Both apps are on your phone, without a server." width="760">
 </picture>
 
-Event Counter is an app for dates and reminders of the same maker, for Android. From
+[Event Counter](https://github.com/mvrk33/EventCounter) is an app for dates and reminders of the same maker, for Android. From
 an event there you can plan a budget, save for a gift or add an expense here. It hands
 over the name and the day, and may ask to open something it knows about. It is never
 told what you did with the form.
 
 The other way is off until you switch it on in More, Event Counter. The app then
 writes a small file outside the encrypted database, because Event Counter can ask while
-Spendlight is locked. The file goes when you switch it off or delete everything.
+Spendlight is locked. It holds the next few days of each bill, and Event Counter gets
+the first that has not passed. The file goes when you switch it off or delete everything.
 [PRIVACY.md](../PRIVACY.md) says exactly what is in it.
 
 ## Changing a picture

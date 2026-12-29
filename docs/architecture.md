@@ -94,13 +94,15 @@
   only on Android. `LinkProvider` is open to every app, so each call checks the
   package and the signing certificate of the caller, which Android names. A wish
   ("ask") is kept in memory for a minute, like that to add an expense, and followed
-  after the PIN by `EventCounterKeeper`. It only fills in a form, and the form gets
+  after the PIN by `EventCounterKeeper`. Going out of sight does not end it, because
+  the phone may show a page of its own to unlock with (`WaitingWish`). It only fills in a form, and the form gets
   the name from `askedFormsProvider`, not from its address. An expense it asked for
   is not kept as a draft, or it would replace the one below it.
 - `event_counter.json` is there only while dates are shared. `linkFile` decides what
   is in it, and without the second switch it has no amount and no part of a budget.
-  "Hide amounts" takes the amounts away as well. Days that have passed are left out
-  when somebody asks. The choice to share stays out of backups and outlives a
+  "Hide amounts" takes the amounts away as well. A bill is kept
+  with its next few days, so that it does not vanish when the app is not opened for
+  a while. Whoever asks gets the first of them that has not passed. The choice to share stays out of backups and outlives a
   restore. Which occasion belongs to which event is in the settings (`eventLinks`)
   and in backups.
 - The language is not in the database. `LanguageStore` keeps it in the phone's own

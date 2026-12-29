@@ -14,6 +14,7 @@ import '../state/loans.dart';
 import '../state/occasions.dart';
 import '../state/providers.dart';
 import '../state/updates.dart';
+import 'waiting_wish.dart';
 
 /// Keeps what Event Counter may see the same as the data, and opens what it asks
 /// for once the app is unlocked. It sits above every page, because all of it can
@@ -39,14 +40,18 @@ class _EventCounterKeeperState extends ConsumerState<EventCounterKeeper> {
   String? _told;
 
   /// Waits until the app is unlocked.
-  LinkWish? _wish;
+  late final _wish = WaitingWish<LinkWish>(ref.read(clockProvider));
 
   @override
   void initState() {
     super.initState();
     ref.read(eventCounterProvider)?.listen(_takeWish);
-    // Asking without unlocking the app afterwards is forgotten.
-    _lifecycle = AppLifecycleListener(onHide: () => _wish = null);
+    // It can be out of sight while the phone's own page unlocks it.
+    _lifecycle = AppLifecycleListener(
+      onShow: () {
+        if (_wish.comeBack()) ref.read(hasBegunProvider.notifier).set();
+      },
+    );
     widget.router.routerDelegate.addListener(_followSoon);
     _takeWish();
   }
@@ -62,8 +67,8 @@ class _EventCounterKeeperState extends ConsumerState<EventCounterKeeper> {
     try {
       final asked = await ref.read(eventCounterProvider)?.takeWish();
       if (asked == null || !mounted) return;
-      _wish = LinkWish.from(asked);
-      if (_wish == null) return;
+      _wish.value = LinkWish.from(asked);
+      if (_wish.value == null) return;
       ref.read(hasBegunProvider.notifier).set();
       await _follow();
     } on Object {
@@ -73,7 +78,7 @@ class _EventCounterKeeperState extends ConsumerState<EventCounterKeeper> {
 
   /// The first page has just been put there, in the middle of a frame.
   void _followSoon() {
-    if (_wish == null) return;
+    if (_wish.value == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _follow().ignore();
     });
@@ -85,19 +90,19 @@ class _EventCounterKeeperState extends ConsumerState<EventCounterKeeper> {
       widget.router.routerDelegate.currentConfiguration.matches;
 
   Future<void> _follow() async {
-    final wish = _wish;
+    final wish = _wish.value;
     if (wish == null || !_isOpen) return;
     final needsSetup = ref.read(needsSetupProvider).value;
     if (needsSetup == null) return;
     // The first questions come first, and no page must follow them later.
     if (needsSetup) {
-      _wish = null;
+      _wish.value = null;
       return;
     }
     // A form needs to know when months start. And without a page below it, the
     // next one could never be closed.
     if (ref.read(calendarProvider).value == null || _pages.isEmpty) return;
-    _wish = null;
+    _wish.value = null;
     final page = await _pageFor(wish);
     // It may have been locked meanwhile.
     if (page == null || !mounted || !_isOpen) return;

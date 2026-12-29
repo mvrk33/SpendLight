@@ -456,19 +456,27 @@ final class ReminderInput {
   final List<ReminderMonth> months;
   final MonthCalendar calendar;
 
-  ({List<ReminderBill> bills, List<Period> toSetUp}) _expected() =>
-      expectedBills(before: before, months: months, calendar: calendar);
-
-  /// The next open payment of each bill, however far away it is.
-  List<LinkDate> next(Day today) => nextBills(
-    bills: [...saved, ..._expected().bills],
-    sources: months.last.sources,
-    today: today,
-    end: months.last.period.end,
-  );
+  /// The next open payments of each bill, however far away they are.
+  List<LinkDate> next(Day today) {
+    final expected = expectedBills(
+      before: before,
+      months: months,
+      calendar: calendar,
+    );
+    return nextBills(
+      bills: [...saved, ...expected.bills],
+      sources: expected.sources,
+      today: today,
+      end: months.last.period.end,
+    );
+  }
 
   List<PlannedReminder> plan(ReminderSettings settings, Day today) {
-    final expected = _expected();
+    final expected = expectedBills(
+      before: before,
+      months: months,
+      calendar: calendar,
+    );
     return planReminders(
       bills: [...saved, ...expected.bills],
       toSetUp: expected.toSetUp,
