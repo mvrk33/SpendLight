@@ -31,15 +31,18 @@ class RecoveryScreen extends ConsumerWidget {
             margin: EdgeInsets.zero,
             child: SizedBox(
               width: double.infinity,
-              child: Balanced(
-                child: Text(switch (reason) {
-                  UnreadableReason.keyUnavailable =>
-                    texts.recoveryKeyUnavailable,
-                  UnreadableReason.keyMissing => texts.recoveryKeyMissing,
-                  UnreadableReason.damaged => texts.recoveryDamaged,
-                  UnreadableReason.newerVersion => texts.recoveryNewer,
-                  UnreadableReason.noRoom => texts.recoveryNoRoom,
-                }, style: TextStyles.of(context).body),
+              // In the colours of the page it stands on.
+              child: Builder(
+                builder: (context) => Balanced(
+                  child: Text(switch (reason) {
+                    UnreadableReason.keyUnavailable =>
+                      texts.recoveryKeyUnavailable,
+                    UnreadableReason.keyMissing => texts.recoveryKeyMissing,
+                    UnreadableReason.damaged => texts.recoveryDamaged,
+                    UnreadableReason.newerVersion => texts.recoveryNewer,
+                    UnreadableReason.noRoom => texts.recoveryNoRoom,
+                  }, style: TextStyles.of(context).body),
+                ),
               ),
             ),
           ),

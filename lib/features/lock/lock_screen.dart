@@ -173,7 +173,9 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     return LampPage(
       key: const ValueKey('locked'),
       title: texts.lockTitle,
-      text: texts.enterPin,
+      text: lock?.settings?.useBiometrics ?? false
+          ? texts.touchOrPin
+          : texts.enterPin,
       light: _light,
       content: Padding(
         padding: const EdgeInsets.only(top: 18),
