@@ -47,7 +47,11 @@ class MainActivity : FlutterFragmentActivity() {
         // list of recent apps is not another tap on the reminder.
         val isOld = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !isOld) takeTap(intent)
-        super.onCreate(savedInstanceState)
+        // Never what Android kept from a process that has ended. Flutter's own view
+        // would be put back by a number that is counted anew in each process: after
+        // the small sheet of the widget it was another one, and the page stayed
+        // blank for good. Nothing else is in there that the app needs.
+        super.onCreate(null)
         if (isSecondCopy) {
             finish()
             return
