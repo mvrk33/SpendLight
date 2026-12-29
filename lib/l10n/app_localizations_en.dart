@@ -4207,6 +4207,44 @@ class TextsEn extends Texts {
       '\"Hide amounts\" is on under More, so the widget hides them as well.';
 
   @override
+  String get eventCounter => 'Event Counter';
+
+  @override
+  String get eventCounterOn => 'Shares dates';
+
+  @override
+  String get eventCounterOff => 'Shares nothing';
+
+  @override
+  String get eventCounterDates => 'Share dates';
+
+  @override
+  String get eventCounterDatesHint =>
+      'Bills, loans and goals, and budgets for its events';
+
+  @override
+  String get eventCounterAmounts => 'With amounts';
+
+  @override
+  String get eventCounterAmountsHint => 'What is due, planned and spent';
+
+  @override
+  String get eventCounterSees =>
+      'Event Counter then sees the name of each bill, loan and goal, and the day it is due, ends or should be ready. It also sees the names of budgets you made here for its events.';
+
+  @override
+  String get eventCounterWarning =>
+      'It can show all this without the PIN of Spendlight. It is then kept in a small file outside your encrypted data.';
+
+  @override
+  String get eventCounterForms =>
+      'Also with sharing off, Event Counter can open a form here that is filled in with a name and a day. Nothing is saved until you tap Save, and it is not told what you do.';
+
+  @override
+  String get eventCounterAppHides =>
+      '\"Hide amounts\" is on under More, so Event Counter sees none.';
+
+  @override
   String get quickAddMore => 'More ways to add an expense';
 
   @override

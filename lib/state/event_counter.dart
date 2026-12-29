@@ -1,0 +1,143 @@
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/event_counter/event_counter.dart';
+import '../domain/event_link.dart';
+import 'goals.dart';
+import 'loans.dart';
+import 'occasions.dart';
+import 'providers.dart';
+import 'reminders.dart';
+
+/// Null where the two cannot talk to each other, such as on an iPhone.
+final eventCounterProvider = Provider<EventCounter?>(
+  (ref) => Platform.isAndroid ? const PlatformEventCounter() : null,
+);
+
+/// Asked again whenever the app comes back, because apps are installed and
+/// removed outside of it.
+final hasEventCounterProvider = FutureProvider<bool>((ref) async {
+  final app = ref.watch(eventCounterProvider);
+  if (app == null) return false;
+  final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(listener.dispose);
+  return app.isInstalled();
+});
+
+/// What the user shares with it.
+final linkSharingProvider = StreamProvider<LinkSharing>(
+  (ref) => ref.watch(settingsStoreProvider).watchLinkSharing(),
+);
+
+/// The occasion of each event.
+final eventLinksProvider = StreamProvider<Map<String, String>>(
+  (ref) => ref.watch(settingsStoreProvider).watchEventLinks(),
+);
+
+/// What Event Counter may see. [file] is null when that is nothing.
+typedef LinkPlan = ({Map<String, Object?>? file});
+
+/// Null means that this is not known right now, such as while the app is locked,
+/// and that nothing may change.
+final linkPlanProvider = Provider.autoDispose<LinkPlan?>((ref) {
+  const nothing = (file: null);
+  final mayTell = ref.watch(mayTellPhoneProvider);
+  if (mayTell == null) return null;
+  if (!mayTell) return nothing;
+  final sharing = ref.watch(linkSharingProvider).value;
+  final isInstalled = ref.watch(hasEventCounterProvider).value;
+  if (sharing == null || isInstalled == null) return null;
+  // Nothing is kept outside the database for an app that is not there.
+  if (!sharing.dates || !isInstalled) return nothing;
+
+  final isHidden = ref.watch(hideAmountsProvider).value;
+  final bills = ref.watch(reminderInputProvider).value;
+  final loans = ref.watch(loansProvider).value;
+  final links = ref.watch(eventLinksProvider).value;
+  final occasions = ref.watch(occasionsProvider).value;
+  // Otherwise the usual currency would be written down for a moment, or the
+  // month would be the wrong one.
+  if (isHidden == null ||
+      bills == null ||
+      loans == null ||
+      links == null ||
+      occasions == null ||
+      !ref.watch(chosenCurrencyProvider).hasValue ||
+      !ref.watch(calendarProvider).hasValue) {
+    return null;
+  }
+  final goals = ref.watch(goalsProvider(ref.watch(currentPeriodProvider)));
+  if (!goals.hasValue) return null;
+  final today = ref.watch(todayProvider);
+  return (
+    file: linkFile(
+      today: today,
+      write: sharing.amounts && !isHidden
+          ? ref.watch(moneyFormatProvider).call
+          : null,
+      dates: [
+        ...bills.next(today),
+        for (final view in loans)
+          // What rounding leaves after the last EMI has no day of its own.
+          if (!view.isClosed && !view.isLittleLeft)
+            if (view.schedule(today).last case final last?)
+              (
+                kind: LinkKind.loan,
+                id: view.loan.id,
+                name: view.loan.name,
+                day: last,
+                amount: null,
+              ),
+        for (final view in goals.requireValue)
+          if (view.isActive)
+            if (view.goal.date case final date?)
+              (
+                kind: LinkKind.goal,
+                id: view.goal.id,
+                name: view.goal.name,
+                day: date,
+                amount: view.goal.target,
+              ),
+      ],
+      budgets: [
+        for (final MapEntry(key: eventId, value: id) in links.entries)
+          for (final view in occasions)
+            if (view.id == id)
+              (
+                id: id,
+                eventId: eventId,
+                name: view.name,
+                budget: view.sum.budget,
+                spent: view.sum.spent,
+              ),
+      ],
+    ),
+  );
+});
+
+/// What forms that Event Counter asked for are filled in with.
+///
+/// The address of a page is told to the phone and outlives the page while the
+/// app is locked, so it holds only a number, and the name waits in here. Nothing
+/// of it was ever entered in Spendlight.
+final askedFormsProvider = Provider((ref) => AskedForms());
+
+class AskedForms {
+  final _wishes = <LinkWish>[];
+
+  /// The number for the address.
+  String add(LinkWish wish) {
+    _wishes.add(wish);
+    return '${_wishes.length - 1}';
+  }
+
+  /// Null for an ordinary form.
+  LinkWish? operator [](String? number) {
+    final index = int.tryParse(number ?? '');
+    return index == null || index < 0 || index >= _wishes.length
+        ? null
+        : _wishes[index];
+  }
+}

@@ -21,16 +21,18 @@ class BackupStore {
     'checkDeclined',
     'updateMemory',
     'homeAmounts',
+    'linkSharing',
     'backupReminder',
   };
 
-  /// Answers about using the internet and about what the home screen shows. One
-  /// given on this phone outlives a restore, so that an old Yes never takes the
+  /// Answers about using the internet, and about what the home screen shows and
+  /// Event Counter sees. One given on this phone outlives a restore, so that an old Yes never takes the
   /// place of a later No.
   static const _staysHere = [
     'updates',
     'updateMemory',
     'homeAmounts',
+    'linkSharing',
     'backupReminder',
   ];
 

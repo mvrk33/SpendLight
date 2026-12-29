@@ -55,6 +55,7 @@ import '../features/plan/money_sheets.dart';
 import '../features/plan/plan_screen.dart';
 import '../features/settings/about_screen.dart';
 import '../features/settings/colour_screen.dart';
+import '../features/settings/event_counter_screen.dart';
 import '../features/settings/home_widget_screen.dart';
 import '../features/settings/language_screen.dart';
 import '../features/settings/look_screen.dart';
@@ -138,6 +139,7 @@ GoRouter createRouter() => GoRouter(
     _page('/settings/reminders', (_) => const RemindersScreen()),
     // Nothing leads here on an iPhone.
     _page('/settings/widget', (_) => const HomeWidgetScreen()),
+    _page('/settings/event-counter', (_) => const EventCounterScreen()),
     _sheet('/settings/month-start', (_) => const MonthStartSheet()),
     _page('/confirm', (_) => const ConfirmScreen()),
     _sheet(
@@ -172,6 +174,7 @@ GoRouter createRouter() => GoRouter(
       (state) => GoalSheet(
         costId: state.uri.queryParameters['cost'],
         occasionId: state.uri.queryParameters['occasion'],
+        askedNumber: state.asked,
       ),
     ),
     _sheet('/goals/amount', (_) => const GoalAmountSheet()),
@@ -191,10 +194,14 @@ GoRouter createRouter() => GoRouter(
       '/goals/item/:id/take',
       (state) => GoalMoveSheet(goalId: state.id, kind: GoalMoveKind.takeOut),
     ),
-    // With `?like` for one that begins as a copy of another.
+    // With `?like` for one that begins as a copy of another. `?asked` is the
+    // number of what Event Counter asked for, here and in other forms.
     _sheet(
       '/occasions/new',
-      (state) => OccasionSheet(likeId: state.uri.queryParameters['like']),
+      (state) => OccasionSheet(
+        likeId: state.uri.queryParameters['like'],
+        askedNumber: state.asked,
+      ),
     ),
     _page(
       '/occasions/item/:id',
@@ -285,6 +292,7 @@ GoRouter createRouter() => GoRouter(
           id: state.uri.queryParameters['occasion'],
           costId: state.uri.queryParameters['cost'],
         ),
+        askedNumber: state.asked,
       ),
     ),
     _sheet(
@@ -325,6 +333,7 @@ GoRouter createRouter() => GoRouter(
 
 extension on GoRouterState {
   String? get id => pathParameters['id'];
+  String? get asked => uri.queryParameters['asked'];
   String? get month => uri.queryParameters['month'];
 }
 

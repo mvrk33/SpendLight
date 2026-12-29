@@ -4244,6 +4244,45 @@ class TextsPa extends Texts {
       '“ਹੋਰ” ਵਿੱਚ “ਰਕਮਾਂ ਲੁਕਾਓ” ਚਾਲੂ ਹੈ, ਇਸ ਲਈ ਵਿਜੇਟ ਵੀ ਉਹਨਾਂ ਨੂੰ ਲੁਕਾਉਂਦਾ ਹੈ।';
 
   @override
+  String get eventCounter => 'Event Counter';
+
+  @override
+  String get eventCounterOn => 'ਤਾਰੀਖਾਂ ਸਾਂਝੀਆਂ ਹੁੰਦੀਆਂ ਹਨ';
+
+  @override
+  String get eventCounterOff => 'ਕੁਝ ਸਾਂਝਾ ਨਹੀਂ ਹੁੰਦਾ';
+
+  @override
+  String get eventCounterDates => 'ਤਾਰੀਖਾਂ ਸਾਂਝੀਆਂ ਕਰੋ';
+
+  @override
+  String get eventCounterDatesHint =>
+      'ਬਿੱਲ, ਲੋਨ ਅਤੇ ਟੀਚੇ, ਅਤੇ ਉਸ ਦੇ ਇਵੈਂਟਾਂ ਦੇ ਬਜਟ';
+
+  @override
+  String get eventCounterAmounts => 'ਰਕਮਾਂ ਸਮੇਤ';
+
+  @override
+  String get eventCounterAmountsHint =>
+      'ਕਿੰਨਾ ਦੇਣਾ ਹੈ, ਕਿੰਨਾ ਮਿੱਥਿਆ ਅਤੇ ਕਿੰਨਾ ਖਰਚ ਹੋਇਆ';
+
+  @override
+  String get eventCounterSees =>
+      'ਫਿਰ Event Counter ਨੂੰ ਹਰ ਬਿੱਲ, ਲੋਨ ਅਤੇ ਟੀਚੇ ਦਾ ਨਾਮ ਦਿਸਦਾ ਹੈ, ਅਤੇ ਉਹ ਦਿਨ ਵੀ ਜਦੋਂ ਉਹ ਭਰਨਾ ਹੈ, ਖਤਮ ਹੋਣਾ ਹੈ ਜਾਂ ਪੂਰਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। ਉਸ ਦੇ ਇਵੈਂਟਾਂ ਲਈ ਇੱਥੇ ਬਣਾਏ ਬਜਟਾਂ ਦੇ ਨਾਮ ਵੀ ਦਿਸਦੇ ਹਨ।';
+
+  @override
+  String get eventCounterWarning =>
+      'ਉਹ ਇਹ ਸਭ Spendlight ਦੇ PIN ਤੋਂ ਬਿਨਾਂ ਦਿਖਾ ਸਕਦਾ ਹੈ। ਉਦੋਂ ਇਹ ਤੁਹਾਡੇ ਐਨਕ੍ਰਿਪਟਡ ਡਾਟੇ ਤੋਂ ਬਾਹਰ ਇੱਕ ਛੋਟੀ ਫਾਈਲ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ।';
+
+  @override
+  String get eventCounterForms =>
+      'ਸਾਂਝਾ ਕਰਨਾ ਬੰਦ ਹੋਵੇ, ਤਾਂ ਵੀ Event Counter ਇੱਥੇ ਨਾਮ ਅਤੇ ਦਿਨ ਭਰਿਆ ਹੋਇਆ ਫਾਰਮ ਖੋਲ੍ਹ ਸਕਦਾ ਹੈ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ “ਸੇਵ ਕਰੋ” ਨਹੀਂ ਦਬਾਉਂਦੇ, ਕੁਝ ਸੇਵ ਨਹੀਂ ਹੁੰਦਾ, ਅਤੇ ਉਸ ਨੂੰ ਨਹੀਂ ਦੱਸਿਆ ਜਾਂਦਾ ਕਿ ਤੁਸੀਂ ਕੀ ਕੀਤਾ।';
+
+  @override
+  String get eventCounterAppHides =>
+      '“ਹੋਰ” ਵਿੱਚ “ਰਕਮਾਂ ਲੁਕਾਓ” ਚਾਲੂ ਹੈ, ਇਸ ਲਈ Event Counter ਨੂੰ ਕੋਈ ਰਕਮ ਨਹੀਂ ਦਿਸਦੀ।';
+
+  @override
   String get quickAddMore => 'ਖਰਚਾ ਜੋੜਨ ਦੇ ਹੋਰ ਤਰੀਕੇ';
 
   @override

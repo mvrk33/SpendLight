@@ -118,16 +118,6 @@ class Updates(private val context: Context) {
             info.versionCode.toLong()
         }
 
-    @Suppress("DEPRECATION")
-    private fun signersOf(info: PackageInfo): Set<Signature> {
-        val signers = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            info.signingInfo?.apkContentsSigners
-        } else {
-            info.signatures
-        }
-        return signers?.toSet() ?: emptySet()
-    }
-
     /**
      * Gives the file to Android, which then asks the user and reports to
      * [UpdateReceiver]. Returns why that was not possible, or null when it was.
@@ -270,6 +260,16 @@ class Updates(private val context: Context) {
             } else {
                 0
             }
+
+        @Suppress("DEPRECATION")
+        fun signersOf(info: PackageInfo): Set<Signature> {
+            val signers = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.signingInfo?.apkContentsSigners
+            } else {
+                info.signatures
+            }
+            return signers?.toSet() ?: emptySet()
+        }
 
         /**
          * Flutter adds 1000 or more to the number of a build, depending on the

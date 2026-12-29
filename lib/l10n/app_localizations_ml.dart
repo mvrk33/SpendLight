@@ -4267,6 +4267,45 @@ class TextsMl extends Texts {
       '“കൂടുതൽ” എന്നതിൽ “തുകകൾ മറയ്ക്കുക” ഓണാണ്, അതിനാൽ വിജറ്റും അവ മറയ്ക്കും.';
 
   @override
+  String get eventCounter => 'Event Counter';
+
+  @override
+  String get eventCounterOn => 'തീയതികൾ പങ്കിടുന്നു';
+
+  @override
+  String get eventCounterOff => 'ഒന്നും പങ്കിടുന്നില്ല';
+
+  @override
+  String get eventCounterDates => 'തീയതികൾ പങ്കിടുക';
+
+  @override
+  String get eventCounterDatesHint =>
+      'ബില്ലുകൾ, ലോണുകൾ, ലക്ഷ്യങ്ങൾ, അതിലെ ഇവന്റുകളുടെ ബജറ്റുകൾ';
+
+  @override
+  String get eventCounterAmounts => 'തുകകൾ സഹിതം';
+
+  @override
+  String get eventCounterAmountsHint =>
+      'എത്ര അടയ്ക്കണം, എത്ര കണക്കാക്കി, എത്ര ചെലവായി';
+
+  @override
+  String get eventCounterSees =>
+      'അപ്പോൾ ഓരോ ബില്ലിന്റെയും ലോണിന്റെയും ലക്ഷ്യത്തിന്റെയും പേരും, അത് അടയ്ക്കേണ്ട, തീരുന്ന അല്ലെങ്കിൽ തയ്യാറാകേണ്ട ദിവസവും Event Counter കാണും. അതിലെ ഇവന്റുകൾക്കായി ഇവിടെ ഉണ്ടാക്കിയ ബജറ്റുകളുടെ പേരുകളും കാണും.';
+
+  @override
+  String get eventCounterWarning =>
+      'ഇതെല്ലാം Spendlight-ന്റെ PIN ഇല്ലാതെ തന്നെ അതിന് കാണിക്കാനാകും. അപ്പോൾ ഇത് നിങ്ങളുടെ എൻക്രിപ്റ്റ് ചെയ്ത ഡാറ്റയ്ക്ക് പുറത്ത് ഒരു ചെറിയ ഫയലിലാണ് സൂക്ഷിക്കുക.';
+
+  @override
+  String get eventCounterForms =>
+      'പങ്കിടൽ ഓഫാണെങ്കിലും, പേരും ദിവസവും പൂരിപ്പിച്ച ഒരു ഫോം Event Counter-ന് ഇവിടെ തുറക്കാനാകും. നിങ്ങൾ “സേവ് ചെയ്യുക” അമർത്തുന്നതുവരെ ഒന്നും സേവ് ആകില്ല, നിങ്ങൾ എന്തു ചെയ്തു എന്ന് അതിനെ അറിയിക്കുകയുമില്ല.';
+
+  @override
+  String get eventCounterAppHides =>
+      '“കൂടുതൽ” എന്നതിൽ “തുകകൾ മറയ്ക്കുക” ഓണാണ്, അതിനാൽ Event Counter തുകകളൊന്നും കാണില്ല.';
+
+  @override
   String get quickAddMore => 'ചെലവ് ചേർക്കാൻ കൂടുതൽ വഴികൾ';
 
   @override

@@ -15,6 +15,7 @@ import 'package:spendlight/data/backup/sealed_box.dart';
 
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/event_counter/event_counter.dart';
 import 'package:spendlight/data/files/file_exchange.dart';
 import 'package:spendlight/data/home_widget/home_widget.dart';
 import 'package:spendlight/data/language_store.dart';
@@ -32,6 +33,7 @@ import 'package:spendlight/features/entry/category_grid.dart';
 import 'package:spendlight/features/entry/amount_head.dart';
 import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/state/cloud.dart';
+import 'package:spendlight/state/event_counter.dart';
 import 'package:spendlight/state/files.dart';
 import 'package:spendlight/state/home_widget.dart';
 import 'package:spendlight/state/language.dart';
@@ -336,6 +338,55 @@ class FakeHomeWidget implements HomeWidget {
   }
 }
 
+/// Event Counter on the same phone, and what it may see.
+class FakeEventCounter implements EventCounter {
+  FakeEventCounter({this.isThere = true});
+
+  bool isThere;
+
+  /// Null while nothing is shared.
+  Map<String, Object?>? file;
+  int shared = 0;
+  int cleared = 0;
+
+  /// As on a full phone.
+  bool isFull = false;
+  Map<String, String>? _wish;
+  void Function()? _onAsked;
+
+  /// Asks before the app has started, or [now] while it is running.
+  void ask(Map<String, String> wish, {bool now = true}) {
+    _wish = wish;
+    if (now) _onAsked?.call();
+  }
+
+  @override
+  void listen(void Function() onAsked) => _onAsked = onAsked;
+
+  @override
+  Future<bool> isInstalled() async => isThere;
+
+  @override
+  Future<void> share(Map<String, Object?> file) async {
+    if (isFull) throw StateError('The phone is full');
+    shared++;
+    this.file = file;
+  }
+
+  @override
+  Future<void> clear() async {
+    cleared++;
+    file = null;
+  }
+
+  @override
+  Future<Map<String, String>?> takeWish() async {
+    final wish = _wish;
+    _wish = null;
+    return wish;
+  }
+}
+
 /// Remembers the language, as a phone does.
 class FakeLanguage implements LanguageStore {
   FakeLanguage([this.chosen]);
@@ -380,6 +431,7 @@ Future<FakeOpen> pumpApp(
   Directory? safetyFolder,
   FakeReminders? reminders,
   FakeHomeWidget? homeWidget,
+  FakeEventCounter? eventCounter,
   CloudConfig? cloud,
   FakeGoogleAccount? account,
   SteadyClock? steadyClock,
@@ -418,6 +470,7 @@ Future<FakeOpen> pumpApp(
           reminders ?? FakeReminders(),
         ),
         homeWidgetProvider.overrideWithValue(homeWidget),
+        eventCounterProvider.overrideWithValue(eventCounter),
         if (files != null) fileExchangeProvider.overrideWithValue(files),
         safetyFolderProvider.overrideWith(
           (ref) async => safetyFolder ?? Directory('build/no-such-folder'),

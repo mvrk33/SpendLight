@@ -4244,6 +4244,45 @@ class TextsMr extends Texts {
       '“आणखी” मध्ये “रकमा लपवा” चालू आहे, त्यामुळे विजेटही त्या लपवते.';
 
   @override
+  String get eventCounter => 'Event Counter';
+
+  @override
+  String get eventCounterOn => 'तारखा शेअर होतात';
+
+  @override
+  String get eventCounterOff => 'काहीही शेअर होत नाही';
+
+  @override
+  String get eventCounterDates => 'तारखा शेअर करा';
+
+  @override
+  String get eventCounterDatesHint =>
+      'बिले, कर्जे आणि ध्येये, आणि त्यातील इव्हेंटची बजेट';
+
+  @override
+  String get eventCounterAmounts => 'रकमांसह';
+
+  @override
+  String get eventCounterAmountsHint =>
+      'किती द्यायचे, किती ठरवले आणि किती खर्च झाला';
+
+  @override
+  String get eventCounterSees =>
+      'मग Event Counter ला प्रत्येक बिल, कर्ज आणि ध्येयाचे नाव दिसते, आणि ते कधी भरायचे, कधी संपते किंवा कधी पूर्ण व्हायला हवे तो दिवसही. त्यातील इव्हेंटसाठी इथे केलेल्या बजेटची नावेही दिसतात.';
+
+  @override
+  String get eventCounterWarning =>
+      'ते हे सगळे Spendlight च्या PIN शिवाय दाखवू शकते. तेव्हा हे तुमच्या एन्क्रिप्टेड डेटाच्या बाहेर एका छोट्या फाइलमध्ये ठेवले जाते.';
+
+  @override
+  String get eventCounterForms =>
+      'शेअर करणे बंद असले, तरी Event Counter इथे नाव आणि दिवस भरलेला फॉर्म उघडू शकते. तुम्ही “सेव्ह करा” दाबेपर्यंत काहीही सेव्ह होत नाही, आणि तुम्ही काय केले ते त्याला सांगितले जात नाही.';
+
+  @override
+  String get eventCounterAppHides =>
+      '“आणखी” मध्ये “रकमा लपवा” चालू आहे, त्यामुळे Event Counter ला रकमा दिसत नाहीत.';
+
+  @override
   String get quickAddMore => 'खर्च जोडण्याचे आणखी मार्ग';
 
   @override

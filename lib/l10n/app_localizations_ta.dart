@@ -4276,6 +4276,45 @@ class TextsTa extends Texts {
       '“மேலும்” பகுதியில் “தொகைகளை மறை” ஆனில் உள்ளது, அதனால் விட்ஜெட்டும் அவற்றை மறைக்கிறது.';
 
   @override
+  String get eventCounter => 'Event Counter';
+
+  @override
+  String get eventCounterOn => 'தேதிகள் பகிரப்படும்';
+
+  @override
+  String get eventCounterOff => 'எதுவும் பகிரப்படாது';
+
+  @override
+  String get eventCounterDates => 'தேதிகளைப் பகிர்';
+
+  @override
+  String get eventCounterDatesHint =>
+      'பில்கள், லோன்கள், இலக்குகள், அதன் நிகழ்வுகளின் பட்ஜெட்கள்';
+
+  @override
+  String get eventCounterAmounts => 'தொகைகளுடன்';
+
+  @override
+  String get eventCounterAmountsHint =>
+      'கட்ட வேண்டியது, திட்டமிட்டது, செலவானது';
+
+  @override
+  String get eventCounterSees =>
+      'அப்போது ஒவ்வொரு பில், லோன், இலக்கின் பெயரும், அதைக் கட்ட வேண்டிய, அது முடியும் அல்லது தயாராக வேண்டிய நாளும் Event Counter-க்குத் தெரியும். அதன் நிகழ்வுகளுக்காக இங்கே உருவாக்கிய பட்ஜெட்களின் பெயர்களும் தெரியும்.';
+
+  @override
+  String get eventCounterWarning =>
+      'இவை அனைத்தையும் Spendlight-இன் PIN இல்லாமலேயே அது காட்டலாம். அப்போது இவை உங்கள் என்க்ரிப்ட் செய்யப்பட்ட டேட்டாவுக்கு வெளியே ஒரு சிறிய ஃபைலில் வைக்கப்படும்.';
+
+  @override
+  String get eventCounterForms =>
+      'பகிர்வது ஆஃப் ஆக இருந்தாலும், பெயரும் நாளும் நிரப்பிய ஒரு படிவத்தை Event Counter இங்கே திறக்கலாம். நீங்கள் “சேமி” என்பதைத் தட்டும் வரை எதுவும் சேமிக்கப்படாது, நீங்கள் என்ன செய்தீர்கள் என்று அதற்குச் சொல்லப்படாது.';
+
+  @override
+  String get eventCounterAppHides =>
+      '“மேலும்” பகுதியில் “தொகைகளை மறை” ஆனில் உள்ளது, அதனால் Event Counter-க்குத் தொகைகள் தெரியாது.';
+
+  @override
   String get quickAddMore => 'செலவு சேர்க்க மேலும் சில வழிகள்';
 
   @override

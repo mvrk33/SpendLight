@@ -1181,6 +1181,46 @@ void main() {
     await stage.shoot('app-hides');
   });
 
+  scene('event-counter', (stage) async {
+    final home = Household();
+    await home.live();
+    await stage.open(home.db);
+    await stage.go('/settings/event-counter');
+    await stage.shoot('off');
+    await stage.shootEnd('off-end');
+    await stage.scroll(-9000);
+    await stage.tap('Share dates');
+    await stage.scroll(-9000);
+    await stage.tap('With amounts');
+    await stage.scroll(-9000);
+    await SettingsStore(home.db).setHideAmounts(true);
+    await stage.rest();
+    await stage.shoot('on-hidden');
+    await SettingsStore(home.db).setHideAmounts(false);
+    await stage.rest();
+    await stage.shoot('on');
+    await stage.back();
+    for (final (name, wish) in [
+      (
+        'occasion',
+        {
+          'what': 'occasion',
+          'name': 'Diwali 2027',
+          'day': '2027-10-29',
+          'kind': 'festival',
+          'eventId': 'd',
+        },
+      ),
+      ('goal', {'what': 'goal', 'name': 'Gift for Anu', 'day': '2027-08-20'}),
+      ('expense', {'what': 'expense', 'name': 'Birthday of Anu'}),
+    ]) {
+      stage.eventCounter.ask(wish);
+      await stage.rest();
+      await stage.shoot('ask-$name');
+      await stage.back();
+    }
+  });
+
   scene('updates', (stage) async {
     final home = Household();
     await home.live();

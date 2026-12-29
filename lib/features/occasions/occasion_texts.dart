@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/occasion_store.dart';
 import '../../domain/calendar.dart';
+import '../../domain/models.dart';
 import '../../domain/occasions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/dates.dart';
@@ -20,6 +21,22 @@ String starterName(Texts texts, Starter starter) => switch (starter) {
   Starter.trip => texts.occasionTrip,
   Starter.other => texts.occasionOther,
 };
+
+/// What an occasion of [kind] with this [name] usually needs: "Diwali 2027" is
+/// Diwali. Null when the name does not say which festival or party it is. It is
+/// looked for in each of [languages].
+Starter? starterFor(OccasionKind? kind, String name, List<Texts> languages) {
+  final starters = Starter.values.where((starter) => starter.kind == kind);
+  if (starters.length < 2) return starters.firstOrNull;
+  final lower = name.toLowerCase();
+  return starters
+      .where(
+        (starter) => languages.any(
+          (texts) => lower.contains(starterName(texts, starter).toLowerCase()),
+        ),
+      )
+      .firstOrNull;
+}
 
 String starterCostName(Texts texts, StarterCost cost) => switch (cost) {
   StarterCost.clothes => texts.costClothes,

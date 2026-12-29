@@ -4252,6 +4252,45 @@ class TextsTe extends Texts {
       '“మరిన్ని”లో “అమౌంట్‌లు దాచండి” ఆన్‌లో ఉంది, కాబట్టి విడ్జెట్ కూడా వాటిని దాచిపెడుతుంది.';
 
   @override
+  String get eventCounter => 'Event Counter';
+
+  @override
+  String get eventCounterOn => 'తేదీలు షేర్ అవుతాయి';
+
+  @override
+  String get eventCounterOff => 'ఏదీ షేర్ కాదు';
+
+  @override
+  String get eventCounterDates => 'తేదీలు షేర్ చేయండి';
+
+  @override
+  String get eventCounterDatesHint =>
+      'బిల్లులు, లోన్‌లు, లక్ష్యాలు, దాని ఈవెంట్‌ల బడ్జెట్‌లు';
+
+  @override
+  String get eventCounterAmounts => 'అమౌంట్‌లతో';
+
+  @override
+  String get eventCounterAmountsHint =>
+      'ఎంత కట్టాలి, ఎంత అనుకున్నారు, ఎంత ఖర్చయింది';
+
+  @override
+  String get eventCounterSees =>
+      'అప్పుడు ప్రతి బిల్లు, లోన్, లక్ష్యం పేరు, దాన్ని కట్టాల్సిన, అది ముగిసే లేదా సిద్ధం కావాల్సిన రోజు Event Counterకు కనిపిస్తాయి. దాని ఈవెంట్‌ల కోసం ఇక్కడ చేసిన బడ్జెట్‌ల పేర్లు కూడా కనిపిస్తాయి.';
+
+  @override
+  String get eventCounterWarning =>
+      'ఇవన్నీ Spendlight PIN లేకుండానే అది చూపించగలదు. అప్పుడు ఇవి మీ ఎన్‌క్రిప్ట్ అయిన డేటా బయట ఒక చిన్న ఫైల్‌లో ఉంటాయి.';
+
+  @override
+  String get eventCounterForms =>
+      'షేర్ చేయడం ఆఫ్‌లో ఉన్నా, పేరు, రోజు నింపిన ఫారమ్‌ను Event Counter ఇక్కడ తెరవగలదు. మీరు “సేవ్ చేయండి” నొక్కే వరకు ఏదీ సేవ్ కాదు, మీరు ఏం చేశారో దానికి చెప్పము.';
+
+  @override
+  String get eventCounterAppHides =>
+      '“మరిన్ని”లో “అమౌంట్‌లు దాచండి” ఆన్‌లో ఉంది, కాబట్టి Event Counterకు అమౌంట్‌లు కనిపించవు.';
+
+  @override
   String get quickAddMore => 'ఖర్చు జోడించడానికి మరిన్ని మార్గాలు';
 
   @override

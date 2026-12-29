@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/domain/calendar.dart';
+import 'package:spendlight/state/event_counter.dart';
 import 'package:spendlight/state/home_widget.dart';
 import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/state/providers.dart';
@@ -21,11 +22,13 @@ void main() {
   late MemoryKeyVault vault;
   late ProviderContainer container;
   late FakeHomeWidget homeWidget;
+  late FakeEventCounter eventCounter;
 
   setUp(() async {
     folder = await Directory.systemTemp.createTemp('spendlight_close');
     vault = MemoryKeyVault();
     homeWidget = FakeHomeWidget();
+    eventCounter = FakeEventCounter();
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
@@ -34,6 +37,7 @@ void main() {
         ),
         keyVaultProvider.overrideWithValue(vault),
         homeWidgetProvider.overrideWithValue(homeWidget),
+        eventCounterProvider.overrideWithValue(eventCounter),
         appLockProvider.overrideWithValue(quickLock(vault)),
       ],
     );
@@ -86,6 +90,7 @@ void main() {
     expect(vault.secrets, isEmpty);
     // Its amounts are kept outside the database.
     expect(homeWidget.cleared, 1);
+    expect(eventCounter.cleared, 1);
     expect(Directory('${folder.path}/data').existsSync(), isFalse);
   });
 

@@ -33,6 +33,7 @@ class MainActivity : FlutterFragmentActivity() {
         }
     private val updates = UpdatesChannel(this)
     private val home by lazy { HomeWidgetChannel(applicationContext) }
+    private val link by lazy { LinkChannel(applicationContext) }
 
     /** The app starts where it wants to, whatever another app asks for. */
     override fun getInitialRoute() = "/"
@@ -72,6 +73,21 @@ class MainActivity : FlutterFragmentActivity() {
         super.onNewIntent(intent)
         if (takeTap(intent)) reminders?.invokeMethod("tapped", null)
         home.tellAsked()
+    }
+
+    /**
+     * Event Counter starts the app as its icon does, which often only brings it
+     * to the front, without a new intent.
+     */
+    override fun onResume() {
+        super.onResume()
+        link.tellAsked()
+    }
+
+    /** With both apps side by side, this one is never paused. */
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        if (isTopResumedActivity) link.tellAsked()
     }
 
     private fun takeTap(intent: Intent): Boolean {
@@ -133,6 +149,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         home.detach()
+        link.detach()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -156,6 +173,7 @@ class MainActivity : FlutterFragmentActivity() {
         attachReminders(messenger)
         updates.attach(messenger)
         home.attach(messenger)
+        link.attach(messenger)
         device = MethodChannel(messenger, "spendlight/device").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {

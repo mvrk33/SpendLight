@@ -7,10 +7,12 @@ import '../../data/stores/goal_store.dart';
 import '../../data/stores/history_store.dart';
 import '../../data/stores/occasion_store.dart';
 import '../../domain/calendar.dart';
+import '../../domain/event_link.dart';
 import '../../domain/goal_plan.dart';
 import '../../domain/models.dart';
 import '../../domain/yearly_costs.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/event_counter.dart';
 import '../../state/goals.dart';
 import '../../state/occasions.dart';
 import '../../state/providers.dart';
@@ -39,7 +41,13 @@ enum _Pace { date, monthly, later }
 
 /// Makes a goal, or changes one.
 class GoalSheet extends ConsumerStatefulWidget {
-  const GoalSheet({this.goalId, this.costId, this.occasionId, super.key});
+  const GoalSheet({
+    this.goalId,
+    this.costId,
+    this.occasionId,
+    this.askedNumber,
+    super.key,
+  });
 
   final String? goalId;
 
@@ -50,6 +58,9 @@ class GoalSheet extends ConsumerStatefulWidget {
   /// The festival or wedding that a new goal is filled in from. The goal saves
   /// for it from then on.
   final String? occasionId;
+
+  /// What a new goal is filled in with, see [AskedForms].
+  final String? askedNumber;
 
   @override
   ConsumerState<GoalSheet> createState() => _GoalSheetState();
@@ -62,6 +73,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
   final _opening = TextEditingController();
   final _monthly = TextEditingController();
   late final Day _today = ref.read(todayProvider);
+  late final Day _last = Day(_today.year + 50, 1, 1);
   late final Period _period = ref.read(currentPeriodProvider);
   GoalView? _view;
   YearlyCost? _cost;
@@ -133,6 +145,13 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
       // Nobody typed it here, so it stays as hidden as on the page behind.
       if (target > 0 && !format.isHidden) _target.text = format.plain(target);
       if (occasion.row.startDay > _today) _date = occasion.row.startDay;
+    } else if (ref.read(askedFormsProvider)[widget.askedNumber] case GoalWish(
+      :final name,
+      :final day,
+    )) {
+      _type = GoalType.gift;
+      _name.text = name.characters.take(_longestName).string;
+      if (day != null && day > _today && day <= _last) _date = day;
     }
     setState(() => _isReady = true);
   }
@@ -380,7 +399,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
               label: texts.goalDate,
               day: _date,
               first: Day(_today.year - 1, 1, 1),
-              last: Day(_today.year + 50, 1, 1),
+              last: _last,
               onChanged: (day) => setState(() {
                 _date = day;
                 _isDateChosen = true;

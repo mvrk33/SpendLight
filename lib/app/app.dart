@@ -21,6 +21,7 @@ import '../features/files/restore_screen.dart';
 import '../features/lock/lock_screen.dart';
 import '../features/setup/setup_screen.dart';
 import '../state/lock.dart';
+import 'event_counter_keeper.dart';
 import 'home_widget_keeper.dart';
 import 'housekeeper.dart';
 import 'opening_light.dart';
@@ -141,13 +142,16 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
           router: _router,
           child: HomeWidgetKeeper(
             router: _router,
-            child: Housekeeper(
-              child: _gate(
-                page!,
-                lock,
-                opened,
-                needsSetup,
-                isReady: language.hasValue,
+            child: EventCounterKeeper(
+              router: _router,
+              child: Housekeeper(
+                child: _gate(
+                  page!,
+                  lock,
+                  opened,
+                  needsSetup,
+                  isReady: language.hasValue,
+                ),
               ),
             ),
           ),

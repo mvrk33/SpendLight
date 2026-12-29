@@ -4239,6 +4239,45 @@ class TextsHi extends Texts {
       '“और” में “रकम छिपाएँ” चालू है, इसलिए विजेट भी रकम छिपाता है।';
 
   @override
+  String get eventCounter => 'Event Counter';
+
+  @override
+  String get eventCounterOn => 'तारीखें साझा होती हैं';
+
+  @override
+  String get eventCounterOff => 'कुछ साझा नहीं होता';
+
+  @override
+  String get eventCounterDates => 'तारीखें साझा करें';
+
+  @override
+  String get eventCounterDatesHint =>
+      'बिल, लोन और लक्ष्य, और उसके इवेंट के बजट';
+
+  @override
+  String get eventCounterAmounts => 'रकम के साथ';
+
+  @override
+  String get eventCounterAmountsHint =>
+      'कितना देना है, कितना तय किया और कितना खर्च हुआ';
+
+  @override
+  String get eventCounterSees =>
+      'तब Event Counter को हर बिल, लोन और लक्ष्य का नाम दिखता है, और वह दिन भी जब उसे चुकाना है, वह खत्म होगा या पूरा होना चाहिए। उसके इवेंट के लिए यहाँ बनाए गए बजट के नाम भी दिखते हैं।';
+
+  @override
+  String get eventCounterWarning =>
+      'वह यह सब Spendlight के PIN के बिना दिखा सकता है। तब यह आपके एन्क्रिप्टेड डेटा के बाहर एक छोटी फ़ाइल में रखा जाता है।';
+
+  @override
+  String get eventCounterForms =>
+      'साझा करना बंद हो, तब भी Event Counter यहाँ नाम और दिन भरा हुआ फ़ॉर्म खोल सकता है। जब तक आप “सेव करें” न दबाएँ, कुछ सेव नहीं होता, और उसे नहीं बताया जाता कि आपने क्या किया।';
+
+  @override
+  String get eventCounterAppHides =>
+      '“और” में “रकम छिपाएँ” चालू है, इसलिए Event Counter को कोई रकम नहीं दिखती।';
+
+  @override
   String get quickAddMore => 'खर्च जोड़ने के और तरीके';
 
   @override

@@ -4202,6 +4202,45 @@ class TextsBn extends Texts {
       '“আরও”-তে “টাকার অঙ্ক লুকান” চালু আছে, তাই উইজেটেও সেগুলো লুকানো থাকে।';
 
   @override
+  String get eventCounter => 'Event Counter';
+
+  @override
+  String get eventCounterOn => 'তারিখ শেয়ার হয়';
+
+  @override
+  String get eventCounterOff => 'কিছুই শেয়ার হয় না';
+
+  @override
+  String get eventCounterDates => 'তারিখ শেয়ার করুন';
+
+  @override
+  String get eventCounterDatesHint =>
+      'বিল, লোন ও লক্ষ্য, আর তার ইভেন্টের বাজেট';
+
+  @override
+  String get eventCounterAmounts => 'টাকার অঙ্ক সহ';
+
+  @override
+  String get eventCounterAmountsHint =>
+      'কত দিতে হবে, কত ঠিক করা আছে আর কত খরচ হয়েছে';
+
+  @override
+  String get eventCounterSees =>
+      'তখন Event Counter প্রতিটি বিল, লোন ও লক্ষ্যের নাম দেখতে পায়, আর সেটি কবে দিতে হবে, কবে শেষ হবে বা কবে তৈরি থাকা উচিত তা-ও। তার ইভেন্টের জন্য এখানে বানানো বাজেটের নামও দেখতে পায়।';
+
+  @override
+  String get eventCounterWarning =>
+      'অ্যাপটি এই সব Spendlight-এর PIN ছাড়াই দেখাতে পারে। তখন এগুলো আপনার এনক্রিপ্ট করা ডেটার বাইরে একটি ছোট ফাইলে রাখা হয়।';
+
+  @override
+  String get eventCounterForms =>
+      'শেয়ার করা বন্ধ থাকলেও Event Counter এখানে নাম ও দিন বসানো একটি ফর্ম খুলতে পারে। আপনি “সেভ করুন” না চাপা পর্যন্ত কিছুই সেভ হয় না, আর আপনি কী করলেন তা তাকে জানানো হয় না।';
+
+  @override
+  String get eventCounterAppHides =>
+      '“আরও”-তে “টাকার অঙ্ক লুকান” চালু আছে, তাই Event Counter কোনো অঙ্ক দেখতে পায় না।';
+
+  @override
   String get quickAddMore => 'খরচ যোগ করার আরও উপায়';
 
   @override

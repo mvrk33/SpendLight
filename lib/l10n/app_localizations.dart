@@ -6566,6 +6566,72 @@ abstract class Texts {
   /// **'\"Hide amounts\" is on under More, so the widget hides them as well.'**
   String get homeWidgetAppHides;
 
+  /// No description provided for @eventCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Event Counter'**
+  String get eventCounter;
+
+  /// No description provided for @eventCounterOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares dates'**
+  String get eventCounterOn;
+
+  /// No description provided for @eventCounterOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares nothing'**
+  String get eventCounterOff;
+
+  /// No description provided for @eventCounterDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Share dates'**
+  String get eventCounterDates;
+
+  /// No description provided for @eventCounterDatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills, loans and goals, and budgets for its events'**
+  String get eventCounterDatesHint;
+
+  /// No description provided for @eventCounterAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'With amounts'**
+  String get eventCounterAmounts;
+
+  /// No description provided for @eventCounterAmountsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is due, planned and spent'**
+  String get eventCounterAmountsHint;
+
+  /// No description provided for @eventCounterSees.
+  ///
+  /// In en, this message translates to:
+  /// **'Event Counter then sees the name of each bill, loan and goal, and the day it is due, ends or should be ready. It also sees the names of budgets you made here for its events.'**
+  String get eventCounterSees;
+
+  /// No description provided for @eventCounterWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'It can show all this without the PIN of Spendlight. It is then kept in a small file outside your encrypted data.'**
+  String get eventCounterWarning;
+
+  /// No description provided for @eventCounterForms.
+  ///
+  /// In en, this message translates to:
+  /// **'Also with sharing off, Event Counter can open a form here that is filled in with a name and a day. Nothing is saved until you tap Save, and it is not told what you do.'**
+  String get eventCounterForms;
+
+  /// No description provided for @eventCounterAppHides.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Hide amounts\" is on under More, so Event Counter sees none.'**
+  String get eventCounterAppHides;
+
   /// No description provided for @quickAddMore.
   ///
   /// In en, this message translates to:

@@ -13,12 +13,14 @@ import '../../data/stores/occasion_store.dart';
 import '../../data/stores/settings_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/debts.dart';
+import '../../domain/event_link.dart';
 import '../../domain/layout_prefs.dart';
 import '../../domain/money.dart';
 import '../../domain/occasions.dart';
 import '../../domain/suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/entry_hints.dart';
+import '../../state/event_counter.dart';
 import '../../state/goals.dart';
 import '../../state/layout.dart';
 import '../../state/occasions.dart';
@@ -61,6 +63,7 @@ class EntrySheet extends ConsumerStatefulWidget {
     this.entryId,
     this.likeId,
     this.occasion = nowhere,
+    this.askedNumber,
     super.key,
   });
 
@@ -72,6 +75,9 @@ class EntrySheet extends ConsumerStatefulWidget {
 
   /// The festival or wedding, and its cost, that a new expense is for.
   final OccasionPlace occasion;
+
+  /// What the note is filled in from, see [AskedForms].
+  final String? askedNumber;
 
   @override
   ConsumerState<EntrySheet> createState() => _EntrySheetState();
@@ -219,11 +225,15 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   }
 
   /// A half-typed expense is kept only for the page that is opened to type one.
-  bool get _hasDraft => widget.entryId == null && widget.likeId == null;
+  /// One that Event Counter asked for can lie on top of that, and must not take
+  /// its place.
+  bool get _hasDraft => _isNew && widget.askedNumber == null;
+
+  /// Whether it begins without an amount and a category.
+  bool get _isNew => widget.entryId == null && widget.likeId == null;
 
   bool get _savesWithButton =>
-      !_hasDraft ||
-      (ref.read(quickEntryProvider).value?.hasSaveButton ?? false);
+      !_isNew || (ref.read(quickEntryProvider).value?.hasSaveButton ?? false);
 
   Typing get _now => (
     amount: _amount,
@@ -360,6 +370,14 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       _typed.value = _typedFrom(like.amount);
       _categoryId = like.categoryId;
       _note.text = like.note;
+    } else if (widget.askedNumber != null) {
+      // A page that comes back after the app was closed has nothing to begin
+      // with.
+      if (ref.read(askedFormsProvider)[widget.askedNumber] case ExpenseWish(
+        :final name,
+      )) {
+        _note.text = name;
+      }
     } else {
       final draft = await _settings.takeEntryDraft();
       if (!mounted) return;

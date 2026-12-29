@@ -4,9 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/occasion_store.dart';
 import '../../domain/calendar.dart';
+import '../../domain/event_link.dart';
 import '../../domain/models.dart';
 import '../../domain/occasions.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/event_counter.dart';
+import '../../state/language.dart';
 import '../../state/occasions.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
@@ -28,12 +31,20 @@ import '../../ui/field_label.dart';
 /// Makes an occasion, or changes one. What it costs is added on its own page,
 /// apart from a first list of names.
 class OccasionSheet extends ConsumerStatefulWidget {
-  const OccasionSheet({this.occasionId, this.likeId, super.key});
+  const OccasionSheet({
+    this.occasionId,
+    this.likeId,
+    this.askedNumber,
+    super.key,
+  });
 
   final String? occasionId;
 
   /// The one that a new one begins as a copy of, such as that of last year.
   final String? likeId;
+
+  /// What a new one is filled in with, see [AskedForms].
+  final String? askedNumber;
 
   @override
   ConsumerState<OccasionSheet> createState() => _OccasionSheetState();
@@ -46,12 +57,15 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
   final _name = TextEditingController();
   final _budget = TextEditingController();
   late final Day _today = ref.read(todayProvider);
+  late final Day _first = Day(_today.year - 10, 1, 1);
+  late final Day _last = Day(_today.year + 10, 12, 31);
 
   /// Null until it is chosen. Nobody plans a wedding for today.
   Day? _start;
   Day? _end;
   OccasionView? _view;
   OccasionView? _like;
+  OccasionWish? _asked;
   Starter? _starter;
 
   /// Costs of [_starter] that are not wanted.
@@ -97,6 +111,18 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
         _start = next.start;
         _end = next.end ?? next.start;
       }
+    } else if (ref.read(askedFormsProvider)[widget.askedNumber]
+        case final OccasionWish asked) {
+      _asked = asked;
+      _name.text = asked.name.characters.take(_longestName).string;
+      if (asked.day case final day? when day >= _first && day <= _last) {
+        _start = _end = day;
+      }
+      _starter = starterFor(asked.kind, asked.name, [
+        ref.read(textsProvider),
+        // The event may have been named before the language was chosen.
+        lookupTexts(const Locale('en')),
+      ]);
     }
     setState(() => _isReady = true);
   }
@@ -153,9 +179,13 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
         budget: budget,
       );
     }
-    _added = await store.add(
+    Future<String> add() => store.add(
       name: name,
-      kind: _like?.row.kind ?? _starter?.kind ?? OccasionKind.other,
+      kind:
+          _like?.row.kind ??
+          _starter?.kind ??
+          _asked?.kind ??
+          OccasionKind.other,
       start: start,
       end: _end,
       budget: budget,
@@ -170,6 +200,11 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
             ),
       ],
     );
+    _added = switch (_asked?.eventId) {
+      final eventId? =>
+        await ref.read(settingsStoreProvider).linkEvent(eventId, add),
+      null => await add(),
+    };
   }
 
   Future<void> _press() async {
@@ -254,8 +289,8 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
               label: texts.occasionStart,
               day: _start,
               from: _today,
-              first: Day(_today.year - 10, 1, 1),
-              last: Day(_today.year + 10, 12, 31),
+              first: _first,
+              last: _last,
               problem: _start == null ? field.errorText : null,
               onChanged: (day) => setState(() {
                 // It keeps its length.

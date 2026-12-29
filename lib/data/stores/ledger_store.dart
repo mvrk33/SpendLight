@@ -8,6 +8,7 @@ import '../../domain/bill_rhythm.dart';
 import '../../domain/calendar.dart';
 import '../../domain/copy_plan.dart';
 import '../../domain/debts.dart';
+import '../../domain/event_link.dart';
 import '../../domain/models.dart';
 import '../../domain/month_range.dart';
 import '../../domain/month_rules.dart';
@@ -455,12 +456,19 @@ final class ReminderInput {
   final List<ReminderMonth> months;
   final MonthCalendar calendar;
 
+  ({List<ReminderBill> bills, List<Period> toSetUp}) _expected() =>
+      expectedBills(before: before, months: months, calendar: calendar);
+
+  /// The next open payment of each bill, however far away it is.
+  List<LinkDate> next(Day today) => nextBills(
+    bills: [...saved, ..._expected().bills],
+    sources: months.last.sources,
+    today: today,
+    end: months.last.period.end,
+  );
+
   List<PlannedReminder> plan(ReminderSettings settings, Day today) {
-    final expected = expectedBills(
-      before: before,
-      months: months,
-      calendar: calendar,
-    );
+    final expected = _expected();
     return planReminders(
       bills: [...saved, ...expected.bills],
       toSetUp: expected.toSetUp,
@@ -1670,6 +1678,32 @@ class LedgerStore {
         isOpen: row.readTable(_db.fixedItems).status == FixedStatus.open,
       ),
   ];
+
+  /// The payment that a link to a bill leads to: the next open one, or else the
+  /// latest there is, whatever became of it.
+  Future<({String id, bool isNext})?> paymentToShow(
+    String seriesId,
+    Day today,
+  ) async {
+    final items =
+        await (_db.select(_db.fixedItems)
+              ..where((i) => i.seriesId.equals(seriesId) & _isPayment(i))
+              ..orderBy([
+                (i) => OrderingTerm.asc(i.monthId),
+                (i) => OrderingTerm.asc(i.occurrence),
+              ]))
+            .get();
+    FixedItemRow? next;
+    for (final item in items) {
+      final due = item.dueDate;
+      if (item.status != FixedStatus.open || due == null || due < today) {
+        continue;
+      }
+      if (next == null || due < next.dueDate!) next = item;
+    }
+    if (next != null) return (id: next.id, isNext: true);
+    return items.isEmpty ? null : (id: items.last.id, isNext: false);
+  }
 
   // Changing the day months start on
 

@@ -4244,6 +4244,45 @@ class TextsKn extends Texts {
       '“ಇನ್ನಷ್ಟು” ಟ್ಯಾಬ್‌ನಲ್ಲಿ “ಮೊತ್ತಗಳನ್ನು ಮರೆಮಾಡಿ” ಆನ್ ಇದೆ, ಆದ್ದರಿಂದ ವಿಜೆಟ್ ಕೂಡ ಅವುಗಳನ್ನು ಮರೆಮಾಡುತ್ತದೆ.';
 
   @override
+  String get eventCounter => 'Event Counter';
+
+  @override
+  String get eventCounterOn => 'ದಿನಾಂಕಗಳು ಹಂಚಿಕೆಯಾಗುತ್ತವೆ';
+
+  @override
+  String get eventCounterOff => 'ಏನೂ ಹಂಚಿಕೆಯಾಗುವುದಿಲ್ಲ';
+
+  @override
+  String get eventCounterDates => 'ದಿನಾಂಕಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಿ';
+
+  @override
+  String get eventCounterDatesHint =>
+      'ಬಿಲ್‌ಗಳು, ಲೋನ್‌ಗಳು, ಗುರಿಗಳು ಮತ್ತು ಅದರ ಈವೆಂಟ್‌ಗಳ ಬಜೆಟ್‌ಗಳು';
+
+  @override
+  String get eventCounterAmounts => 'ಮೊತ್ತಗಳೊಂದಿಗೆ';
+
+  @override
+  String get eventCounterAmountsHint =>
+      'ಎಷ್ಟು ಕಟ್ಟಬೇಕು, ಎಷ್ಟು ಅಂದುಕೊಂಡಿದ್ದೀರಿ, ಎಷ್ಟು ಖರ್ಚಾಗಿದೆ';
+
+  @override
+  String get eventCounterSees =>
+      'ಆಗ ಪ್ರತಿ ಬಿಲ್, ಲೋನ್ ಮತ್ತು ಗುರಿಯ ಹೆಸರು, ಮತ್ತು ಅದನ್ನು ಕಟ್ಟಬೇಕಾದ, ಅದು ಮುಗಿಯುವ ಅಥವಾ ಸಿದ್ಧವಾಗಬೇಕಾದ ದಿನ Event Counter ಆ್ಯಪ್‌ಗೆ ಕಾಣಿಸುತ್ತದೆ. ಅದರ ಈವೆಂಟ್‌ಗಳಿಗಾಗಿ ಇಲ್ಲಿ ಮಾಡಿದ ಬಜೆಟ್‌ಗಳ ಹೆಸರುಗಳೂ ಕಾಣಿಸುತ್ತವೆ.';
+
+  @override
+  String get eventCounterWarning =>
+      'ಇದೆಲ್ಲವನ್ನೂ ಅದು Spendlight PIN ಇಲ್ಲದೆಯೇ ತೋರಿಸಬಹುದು. ಆಗ ಇದು ನಿಮ್ಮ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆದ ಡೇಟಾದ ಹೊರಗೆ ಒಂದು ಸಣ್ಣ ಫೈಲ್‌ನಲ್ಲಿ ಇರುತ್ತದೆ.';
+
+  @override
+  String get eventCounterForms =>
+      'ಹಂಚಿಕೆ ಆಫ್ ಇದ್ದರೂ, ಹೆಸರು ಮತ್ತು ದಿನ ತುಂಬಿದ ಫಾರ್ಮ್ ಅನ್ನು Event Counter ಇಲ್ಲಿ ತೆರೆಯಬಹುದು. ನೀವು “ಸೇವ್ ಮಾಡಿ” ಒತ್ತುವವರೆಗೆ ಏನೂ ಸೇವ್ ಆಗುವುದಿಲ್ಲ, ಮತ್ತು ನೀವು ಏನು ಮಾಡಿದಿರಿ ಎಂದು ಅದಕ್ಕೆ ತಿಳಿಸುವುದಿಲ್ಲ.';
+
+  @override
+  String get eventCounterAppHides =>
+      '“ಇನ್ನಷ್ಟು” ಟ್ಯಾಬ್‌ನಲ್ಲಿ “ಮೊತ್ತಗಳನ್ನು ಮರೆಮಾಡಿ” ಆನ್ ಇದೆ, ಆದ್ದರಿಂದ Event Counter ಆ್ಯಪ್‌ಗೆ ಮೊತ್ತಗಳು ಕಾಣಿಸುವುದಿಲ್ಲ.';
+
+  @override
   String get quickAddMore => 'ಖರ್ಚು ಸೇರಿಸಲು ಇನ್ನಷ್ಟು ದಾರಿಗಳು';
 
   @override

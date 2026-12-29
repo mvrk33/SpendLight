@@ -22,6 +22,7 @@ import '../data/stores/ledger_store.dart';
 import '../data/stores/settings_store.dart';
 import '../data/backup/cloud/cloud_backup.dart';
 import 'cloud.dart';
+import 'event_counter.dart';
 import 'files.dart';
 import 'home_widget.dart';
 import 'language.dart';
@@ -98,6 +99,10 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
     try {
       await ref.read(homeWidgetProvider)?.clear();
     } on Object catch (_) {}
+    // And for what Event Counter may see.
+    try {
+      await ref.read(eventCounterProvider)?.clear();
+    } on Object catch (_) {}
     // Google's library keeps a sign-in of its own. It is only asked when there
     // was one, so that nothing of Google starts without a reason.
     try {
@@ -137,7 +142,7 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
 
 /// The database that is being erased, or was. What was read from it stays in
 /// memory until the new one is open, and must not be told to the phone again: not
-/// for reminders, and not for the widget.
+/// for reminders, not for the widget, and not for Event Counter.
 final erasedProvider = NotifierProvider<Erased, OpenResult?>(Erased.new);
 
 class Erased extends Notifier<OpenResult?> {

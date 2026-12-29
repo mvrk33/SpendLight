@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../domain/calendar.dart';
+import '../../domain/event_link.dart';
 import '../../domain/layout_prefs.dart';
 import '../../domain/look.dart';
 import '../../domain/reminder_plan.dart';
@@ -33,6 +34,10 @@ class SettingsStore {
 
   /// Left out of backups, because it is about this phone's home screen.
   static const _homeAmounts = 'homeAmounts';
+
+  /// Left out of backups, because it is about another app on this phone.
+  static const _linkSharing = 'linkSharing';
+  static const _eventLinks = 'eventLinks';
   static const _suggestions = 'suggestions';
   static const _updates = 'updates';
 
@@ -174,6 +179,32 @@ class SettingsStore {
       _watchKindly(_homeAmounts).map((value) => value == true);
 
   Future<void> setHomeAmounts(bool show) => _write(_homeAmounts, show);
+
+  /// What Event Counter may see, which is another app and needs no PIN. Nothing
+  /// unless the user said so on this phone.
+  Stream<LinkSharing> watchLinkSharing() =>
+      _watchKindly(_linkSharing).map(LinkSharing.fromStored).distinct();
+
+  Future<void> setLinkSharing(LinkSharing sharing) =>
+      _write(_linkSharing, sharing.toStored());
+
+  /// The occasion that was planned for each event of Event Counter. One that was
+  /// deleted stays in here, because it can be restored.
+  Stream<Map<String, String>> watchEventLinks() =>
+      _watchKindly(_eventLinks).map(eventLinksFrom);
+
+  /// Asked for directly, when one is about to be opened.
+  Future<Map<String, String>> eventLinks() async =>
+      eventLinksFrom(await _readKindly(_eventLinks));
+
+  /// Makes an occasion with [add] and connects it with the event, both or
+  /// neither.
+  Future<String> linkEvent(String eventId, Future<String> Function() add) =>
+      _db.transaction(() async {
+        final id = await add();
+        await _write(_eventLinks, {...await eventLinks(), eventId: id});
+        return id;
+      });
 
   /// Whether Insights shows tables instead of charts.
   Stream<bool> watchInsightTables() =>

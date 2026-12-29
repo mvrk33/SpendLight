@@ -10,6 +10,7 @@ import '../../domain/look.dart';
 import '../../domain/suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/cloud.dart';
+import '../../state/event_counter.dart';
 import '../../state/home_widget.dart';
 import '../../state/layout.dart';
 import '../../state/lock.dart';
@@ -138,6 +139,15 @@ class SettingsScreen extends ConsumerWidget {
                 isOn: ref.watch(hideAmountsProvider).value ?? false,
                 onChanged: ref.read(settingsStoreProvider).setHideAmounts,
               ),
+              if (ref.watch(hasEventCounterProvider).value ?? false)
+                SettingRow(
+                  icon: AppIcon.calendar,
+                  title: texts.eventCounter,
+                  value: (ref.watch(linkSharingProvider).value?.dates ?? false)
+                      ? texts.eventCounterOn
+                      : texts.eventCounterOff,
+                  onTap: () => context.push('/settings/event-counter'),
+                ),
               _backup(context, ref),
             ]),
             GroupTitle(texts.settingsLook),

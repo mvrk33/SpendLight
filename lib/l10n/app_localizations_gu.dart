@@ -4238,6 +4238,45 @@ class TextsGu extends Texts {
       '“વધુ” માં “રકમ છુપાવો” ચાલુ છે, એટલે વિજેટ પણ રકમ છુપાવે છે.';
 
   @override
+  String get eventCounter => 'Event Counter';
+
+  @override
+  String get eventCounterOn => 'તારીખો શેર થાય છે';
+
+  @override
+  String get eventCounterOff => 'કંઈ શેર થતું નથી';
+
+  @override
+  String get eventCounterDates => 'તારીખો શેર કરો';
+
+  @override
+  String get eventCounterDatesHint =>
+      'બિલ, લોન અને લક્ષ્ય, અને તેની ઇવેન્ટના બજેટ';
+
+  @override
+  String get eventCounterAmounts => 'રકમ સાથે';
+
+  @override
+  String get eventCounterAmountsHint =>
+      'કેટલા ભરવાના, કેટલા નક્કી કર્યા અને કેટલા ખર્ચાયા';
+
+  @override
+  String get eventCounterSees =>
+      'ત્યારે Event Counter ને દરેક બિલ, લોન અને લક્ષ્યનું નામ દેખાય છે, અને તે ક્યારે ભરવાનું, ક્યારે પૂરું થવાનું કે ક્યારે તૈયાર હોવું જોઈએ તે દિવસ પણ. તેની ઇવેન્ટ માટે અહીં બનાવેલા બજેટના નામ પણ દેખાય છે.';
+
+  @override
+  String get eventCounterWarning =>
+      'તે આ બધું Spendlight ના PIN વગર બતાવી શકે છે. ત્યારે તે તમારા એન્ક્રિપ્ટેડ ડેટાની બહાર એક નાની ફાઇલમાં રહે છે.';
+
+  @override
+  String get eventCounterForms =>
+      'શેર કરવાનું બંધ હોય ત્યારે પણ Event Counter અહીં નામ અને દિવસ ભરેલું ફોર્મ ખોલી શકે છે. તમે “સેવ કરો” ન દબાવો ત્યાં સુધી કંઈ સેવ થતું નથી, અને તમે શું કર્યું તે તેને જણાવાતું નથી.';
+
+  @override
+  String get eventCounterAppHides =>
+      '“વધુ” માં “રકમ છુપાવો” ચાલુ છે, એટલે Event Counter ને રકમ દેખાતી નથી.';
+
+  @override
   String get quickAddMore => 'ખર્ચ ઉમેરવાની બીજી રીતો';
 
   @override
