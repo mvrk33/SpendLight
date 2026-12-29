@@ -395,6 +395,26 @@ class FakeQuickAdd implements QuickAdd {
     if (!forgetsDone) ids.forEach(inbox.remove);
   }
 
+  /// Undone on the widget after the app had taken them.
+  final undoneIds = <String>[];
+  void Function()? _onUndone;
+
+  /// As with a late tap on Undo.
+  void undoLate(String id) {
+    undoneIds.add(id);
+    _onUndone?.call();
+  }
+
+  @override
+  Future<List<String>> undone() async => [...undoneIds];
+
+  @override
+  Future<void> forgetUndone(List<String> ids) async =>
+      undoneIds.removeWhere(ids.contains);
+
+  @override
+  void listen(void Function() onUndone) => _onUndone = onUndone;
+
   @override
   Future<QuickEntry?> takeHeld() async {
     final entry = held;

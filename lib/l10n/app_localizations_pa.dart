@@ -6003,4 +6003,9 @@ class TextsPa extends Texts {
   @override
   String get homeLost =>
       'ਹੋਮ ਸਕ੍ਰੀਨ ਦਾ ਇੱਕ ਖਰਚਾ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਉਸ ਨੂੰ ਦੁਬਾਰਾ ਜੋੜੋ।';
+
+  @override
+  String liveWaiting(String text) {
+    return '$text, ਨਵੇਂ ਖਰਚੇ ਤੋਂ ਬਿਨਾਂ';
+  }
 }

@@ -5993,4 +5993,9 @@ class TextsGu extends Texts {
   @override
   String get homeLost =>
       'હોમ સ્ક્રીનનો એક ખર્ચ વાંચી શકાયો નહીં. કૃપા કરીને તે ફરી ઉમેરો.';
+
+  @override
+  String liveWaiting(String text) {
+    return '$text, નવા ખર્ચ વિના';
+  }
 }

@@ -49,7 +49,8 @@ phone. See below.
   shop with a limit just for now, you can start a notification that shows its name, the
   budget and what is spent, also while Spendlight is locked. It never starts by itself.
   Anybody who sees your screen can read it. It is not on the lock screen unless you
-  allow that when you start it, and *Hide amounts* takes the amounts out of it. What it
+  allow that when you start it. *Hide amounts* takes the amounts out of it, and the name
+  of the event stays. What it
   shows is kept in a small file outside the encrypted database. The file is deleted when
   you tap *End* or swipe the notification away, with the last day of the event or at
   midnight for shopping, and when you delete the event or everything.

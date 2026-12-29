@@ -33,7 +33,15 @@ internal data class LiveNote(
     val channel: String,
     val add: String,
     val end: String,
+    /** In place of [text] while something from the widget is not counted yet. */
+    val waiting: String = "",
 ) {
+    fun textFor(isWaiting: Boolean) = if (isWaiting && waiting.isNotEmpty()) waiting else text
+
+    /** "₹450+", as there is no room for words. */
+    fun shortFor(isWaiting: Boolean) =
+        if (isWaiting && waiting.isNotEmpty() && short.isNotEmpty() && short.length < SHORT) "$short+" else short
+
     /** The first moment after its last day, on the phone's clock. */
     fun end(): Long = Reminders.momentOf(until, 24 * 60)
 
@@ -60,6 +68,7 @@ internal data class LiveNote(
                 channel = json.getString("channel"),
                 add = json.getString("add"),
                 end = json.getString("end"),
+                waiting = json.optString("waiting"),
             ).also { it.end() }
         } catch (_: Exception) {
             null
@@ -184,10 +193,13 @@ class LiveSpending(private val context: Context) {
 
     private fun show(note: LiveNote, now: Long) {
         shownAt = SystemClock.elapsedRealtime()
+        val isWaiting = QuickAdd(context).inbox.isWaiting()
+        val text = note.textFor(isWaiting)
+        val short = note.shortFor(isWaiting)
         val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_reminder)
             .setContentTitle(note.title)
-            .setContentText(note.text)
+            .setContentText(text)
             .setContentIntent(AddExpense.pending(context, REQUEST_OPEN, AddExpense.OPEN_LIVE))
             .addAction(0, note.add, AddExpense.pending(context, REQUEST_ADD, AddExpense.ADD_LIVE))
             .addAction(0, note.end, broadcast(REQUEST_END, ACTION_END))
@@ -206,10 +218,10 @@ class LiveSpending(private val context: Context) {
                 else NotificationCompat.VISIBILITY_SECRET,
             )
             .setTimeoutAfter(note.end() - now)
-        if (note.short.isNotEmpty()) builder.setShortCriticalText(note.short)
+        if (short.isNotEmpty()) builder.setShortCriticalText(short)
         val done = note.done
         when {
-            done == null -> builder.setStyle(NotificationCompat.BigTextStyle().bigText(note.text))
+            done == null -> builder.setStyle(NotificationCompat.BigTextStyle().bigText(text))
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA -> builder.setStyle(
                 NotificationCompat.ProgressStyle()
                     .addProgressSegment(NotificationCompat.ProgressStyle.Segment(LiveNote.WHOLE))

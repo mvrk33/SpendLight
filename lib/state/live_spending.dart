@@ -75,15 +75,20 @@ final livePlanProvider = Provider.autoDispose<LivePlan?>((ref) {
 LiveNote liveNote(Texts texts, LiveState state, MoneyFormat format) {
   final budget = state.budget;
   final name = state.name ?? texts.liveShopping;
+  final text = format.isHidden
+      ? texts.homeWidgetHidden
+      : budget == null
+      ? texts.liveSpent(format(state.spent))
+      : texts.liveSpentOf(format(state.spent), format(budget));
   return LiveNote(
     id: state.id,
     until: '${state.until}',
     title: state.hasBegun ? texts.liveToday(name) : name,
-    text: format.isHidden
-        ? texts.homeWidgetHidden
-        : budget == null
-        ? texts.liveSpent(format(state.spent))
-        : texts.liveSpentOf(format(state.spent), format(budget)),
+    text: text,
+    // What the widget adds is for no occasion, so it only counts for shopping.
+    waiting: format.isHidden || state.name != null
+        ? ''
+        : texts.liveWaiting(text),
     short: format.isHidden ? '' : format.short(state.spent),
     // A bar would give away how much it is.
     done: format.isHidden ? null : state.done,

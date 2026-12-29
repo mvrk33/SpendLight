@@ -20,6 +20,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.Calendar
 import java.util.Locale
+import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -330,18 +331,21 @@ class HomeWidget(private val context: Context) {
         val picture = pictureOf(usual.icon)
         views.setViewVisibility(tile.picture, if (picture == null) View.GONE else View.VISIBLE)
         if (picture != null) views.setImageViewBitmap(tile.picture, picture)
+        // Another one each time it is drawn, see QuickAdd.entryFrom.
+        val id = UUID.randomUUID().toString()
         views.setOnClickPendingIntent(
             tile.root,
             if (mayAdd) {
                 QuickAddReceiver.pending(
-                    context, REQUEST_USUAL + index, QuickAddReceiver.ACTION_USUAL, usual.key,
+                    context, REQUEST_USUAL + index, QuickAddReceiver.ACTION_USUAL, usual.key, id,
                 )
             } else {
                 // The PIN comes first, in the app.
                 PendingIntent.getActivity(
                     context, REQUEST_USUAL + index,
                     AddExpense.intent(context, AddExpense.ADD_USUAL)
-                        .putExtra(QuickAddReceiver.EXTRA, usual.key),
+                        .putExtra(QuickAddReceiver.EXTRA, usual.key)
+                        .putExtra(QuickAddReceiver.EXTRA_ID, id),
                     FLAGS,
                 )
             },

@@ -114,10 +114,13 @@ class AddExpenseActivity : Activity() {
                 return finish()
             }
             intent.action == AddExpense.ADD_USUAL -> {
-                val usual = intent.getStringExtra(QuickAddReceiver.EXTRA)
-                    ?.let(HomeWidget(applicationContext)::usual)
-                QuickAdd.held = usual?.let { QuickAdd.entryFrom(it, System.currentTimeMillis()).toString() }
-                AddExpense.ask(if (usual == null) AddExpense.ADD else AddExpense.ADD_USUAL)
+                val key = intent.getStringExtra(QuickAddReceiver.EXTRA) ?: ""
+                // After a slip the app only opens. It has the first one, or still
+                // waits for the PIN with it.
+                if (!QuickAdd.taps.isSlip(key)) {
+                    val isThere = quick.hold(key, intent.getStringExtra(QuickAddReceiver.EXTRA_ID))
+                    AddExpense.ask(if (isThere) AddExpense.ADD_USUAL else AddExpense.ADD)
+                }
             }
             else -> AddExpense.ask(intent.action)
         }

@@ -5952,4 +5952,9 @@ class TextsBn extends Texts {
   @override
   String get homeLost =>
       'হোম স্ক্রিনের একটি খরচ পড়া যায়নি। দয়া করে আবার যোগ করুন।';
+
+  @override
+  String liveWaiting(String text) {
+    return '$text, নতুন খরচ ছাড়া';
+  }
 }

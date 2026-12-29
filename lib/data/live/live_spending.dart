@@ -16,6 +16,7 @@ final class LiveNote {
     required this.channel,
     required this.add,
     required this.end,
+    this.waiting = '',
   });
 
   /// Which start it belongs to.
@@ -38,6 +39,10 @@ final class LiveNote {
   final String add;
   final String end;
 
+  /// In place of [text] while something from the widget waits to be counted.
+  /// Empty where that never counts.
+  final String waiting;
+
   String toJson() => jsonEncode({
     'id': id,
     'until': until,
@@ -49,6 +54,7 @@ final class LiveNote {
     'channel': channel,
     'add': add,
     'end': end,
+    'waiting': waiting,
   });
 }
 

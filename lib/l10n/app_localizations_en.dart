@@ -5966,4 +5966,9 @@ class TextsEn extends Texts {
   @override
   String get homeLost =>
       'An expense from your home screen could not be read. Please add it again.';
+
+  @override
+  String liveWaiting(String text) {
+    return '$text, without the new ones';
+  }
 }

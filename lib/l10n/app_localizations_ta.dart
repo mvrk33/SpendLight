@@ -6051,4 +6051,9 @@ class TextsTa extends Texts {
   @override
   String get homeLost =>
       'ஹோம் ஸ்கிரீனில் சேர்த்த ஒரு செலவைப் படிக்க முடியவில்லை. அதை மீண்டும் சேர்க்கவும்.';
+
+  @override
+  String liveWaiting(String text) {
+    return '$text, புதிய செலவுகள் இல்லாமல்';
+  }
 }

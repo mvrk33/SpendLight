@@ -122,8 +122,12 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
 - What was added there waits in an inbox. Each one is a file of its own, encrypted with
   a Keystore key that is for nothing else, and its ID becomes the ID of the expense.
   The file only goes once the expense is saved, and `LedgerStore.addOnce` knows the ID
-  if it comes again, so each counts exactly once. What the app has taken, Undo on the
-  widget no longer reaches. Until then the widget says that its amount is without the new
+  if it comes again, so each counts exactly once. Each drawing of the widget brings the
+  ID for the next tap, so two taps on the same drawing are one expense, however late
+  Android delivers the second. An Undo that comes after the app has taken the expense
+  leaves its ID behind, and the app takes the expense back. A key that does not come out
+  is never replaced: new expenses get another one, and the old ones are only given up when
+  they cannot be read in a second start of the app. Until then the widget says that its amount is without the new
   ones: it never works out an amount itself.
 - With an app lock, all of this goes through the app and its PIN unless the user allowed
   it. `QuickAdd.mayAdd` looks up the lock itself each time, so that a new one counts at

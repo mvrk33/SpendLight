@@ -6035,4 +6035,9 @@ class TextsMl extends Texts {
   @override
   String get homeLost =>
       'ഹോം സ്ക്രീനിലെ ഒരു ചെലവ് വായിക്കാനായില്ല. ദയവായി അത് വീണ്ടും ചേർക്കുക.';
+
+  @override
+  String liveWaiting(String text) {
+    return '$text, പുതിയ ചെലവുകൾ കൂടാതെ';
+  }
 }

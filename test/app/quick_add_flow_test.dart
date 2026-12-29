@@ -144,6 +144,42 @@ void main() {
       expect(await spent(), 2000);
     });
 
+    testWidgets('one that is undone after the app has it is taken back', (
+      tester,
+    ) async {
+      quick.inbox.addAll({'a': chai(), 'b': chai('b')});
+      await open(tester);
+      expect(await spent(), 4000);
+      quick.undoLate('a');
+      await tester.pumpAndSettle();
+      expect(await spent(), 2000);
+      expect(quick.undoneIds, isEmpty);
+      // The message still offers Undo for both.
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(await spent(), 0);
+      expect(find.textContaining('could not'), findsNothing);
+    });
+
+    testWidgets('one that is undone on its way in is not said', (tester) async {
+      quick.inbox['a'] = chai();
+      quick.undoneIds.add('a');
+      await open(tester);
+      expect(await spent(), 0);
+      expect(find.textContaining('from your home screen'), findsNothing);
+    });
+
+    testWidgets('while locked an undo waits like everything else', (
+      tester,
+    ) async {
+      await store.addOnce(chai(), calendar: calendar);
+      quick.undoneIds.add('a');
+      await open(tester, vault: await locked());
+      expect(quick.undoneIds, ['a']);
+      await typePin(tester, '135790');
+      expect(await spent(), 0);
+    });
+
     testWidgets('it is also looked at when the app comes back', (tester) async {
       await open(tester);
       leaveApp(tester);

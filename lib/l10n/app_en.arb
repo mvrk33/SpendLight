@@ -4779,5 +4779,14 @@
       }
     }
   },
-  "homeLost": "An expense from your home screen could not be read. Please add it again."
+  "homeLost": "An expense from your home screen could not be read. Please add it again.",
+  "liveWaiting": "{text}, without the new ones",
+  "@liveWaiting": {
+    "description": "While expenses from the widget wait: ₹450 of ₹2,000 spent, without the new ones",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  }
 }
