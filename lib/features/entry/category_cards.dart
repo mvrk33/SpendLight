@@ -144,7 +144,7 @@ class _Card extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 3,
-                    vertical: 8,
+                    vertical: 4,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -162,7 +162,6 @@ class _Card extends StatelessWidget {
                           name,
                           style,
                           width: width - 6,
-                          isOneLine: true,
                         ),
                         style: style,
                       ),

@@ -29,6 +29,14 @@ class UsualTiles extends ConsumerWidget {
 
   static const _gap = 10.0;
 
+  static String _nameOf(Texts texts, UsualChip chip) => chip.usual.label.isEmpty
+      ? categoryName(
+          texts,
+          name: chip.category.name,
+          builtIn: chip.category.builtIn,
+        )
+      : chip.usual.label;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
@@ -81,17 +89,15 @@ class UsualTiles extends ConsumerWidget {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        chip.usual.label.isEmpty
-                                            ? categoryName(
-                                                texts,
-                                                name: chip.category.name,
-                                                builtIn: chip.category.builtIn,
-                                              )
-                                            : chip.usual.label,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: styles.rowTitle,
+                                      WholeWords(
+                                        _nameOf(texts, chip),
+                                        styles.rowTitle,
+                                        child: Text(
+                                          _nameOf(texts, chip),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: styles.rowTitle,
+                                        ),
                                       ),
                                       if (chip.usual.amount case final amount?
                                           when !format.isHidden)
