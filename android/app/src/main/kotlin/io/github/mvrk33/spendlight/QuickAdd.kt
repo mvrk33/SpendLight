@@ -86,7 +86,13 @@ internal class QuickAdd(private val context: Context) {
         val id = entry.getString("id")
         inbox.add(id, entry.toString())
         added = Added(id, said, SystemClock.elapsedRealtime())
-        HomeWidget(context).draw()
+        // It is saved, whatever becomes of the widget.
+        redraw()
+        try {
+            HomeWidget(context).drawLater()
+        } catch (_: Exception) {
+            // Only for when the phone stops the app before the next line has run.
+        }
         Handler(Looper.getMainLooper()).postDelayed({ redraw() }, SHOWN_FOR)
         return true
     }
@@ -94,7 +100,7 @@ internal class QuickAdd(private val context: Context) {
     fun undo(id: String) {
         inbox.undo(id)
         if (added?.id == id) added = null
-        HomeWidget(context).draw()
+        redraw()
     }
 
     /** From here on Undo is in the app, and no longer on the widget. */

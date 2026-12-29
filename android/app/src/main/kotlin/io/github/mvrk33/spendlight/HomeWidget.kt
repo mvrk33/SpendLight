@@ -207,8 +207,12 @@ class HomeWidget(private val context: Context) {
         }
     }
 
-    private fun alarm(): PendingIntent = PendingIntent.getBroadcast(
-        context, 0, Intent(context, HomeWidgetProvider::class.java).setAction(ACTION_NEXT_DAY), FLAGS,
+    /** Takes away what was just added, also if the app is stopped before. */
+    fun drawLater(now: Long = System.currentTimeMillis()) =
+        alarms.setWindow(AlarmManager.RTC, now + QuickAdd.SHOWN_FOR, WINDOW, alarm(REQUEST_LATER))
+
+    private fun alarm(request: Int = 0): PendingIntent = PendingIntent.getBroadcast(
+        context, request, Intent(context, HomeWidgetProvider::class.java).setAction(ACTION_NEXT_DAY), FLAGS,
     )
 
     private fun show(content: Content) {
@@ -371,6 +375,7 @@ class HomeWidget(private val context: Context) {
         private const val REQUEST_ADD = 12
         private const val REQUEST_UNDO = 13
         private const val REQUEST_USUAL = 14
+        private const val REQUEST_LATER = 1
         private const val MOST_USUAL = 3
         private const val PICTURE = 96
         private val pictures = java.util.concurrent.ConcurrentHashMap<String, Bitmap>()
