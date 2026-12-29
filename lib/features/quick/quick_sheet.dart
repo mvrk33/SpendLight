@@ -67,6 +67,7 @@ class _QuickSheetState extends State<QuickSheet> {
 
   QuickLine get _read => parseQuickLine(
     _line.text,
+    currency: _format.currency,
     sign: _sign,
     exponent: _format.exponent,
     decimalSeparator: _format.decimalSeparator,

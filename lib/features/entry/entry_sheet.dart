@@ -489,6 +489,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final line = quickLineOf(
       amount: _amount,
       note: _note.text,
+      currency: format.currency,
       sign: _currencySign,
       exponent: format.exponent,
       decimalSeparator: format.decimalSeparator,
@@ -515,6 +516,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final format = ref.read(moneyFormatProvider);
     final read = parseQuickLine(
       line,
+      currency: format.currency,
       sign: _currencySign,
       exponent: format.exponent,
       decimalSeparator: format.decimalSeparator,
