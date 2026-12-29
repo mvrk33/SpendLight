@@ -24,6 +24,7 @@ import '../state/lock.dart';
 import 'event_counter_keeper.dart';
 import 'home_widget_keeper.dart';
 import 'housekeeper.dart';
+import 'live_keeper.dart';
 import 'opening_light.dart';
 import 'privacy_cover.dart';
 import 'recovery_screen.dart';
@@ -144,13 +145,15 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
             router: _router,
             child: EventCounterKeeper(
               router: _router,
-              child: Housekeeper(
-                child: _gate(
-                  page!,
-                  lock,
-                  opened,
-                  needsSetup,
-                  isReady: language.hasValue,
+              child: LiveKeeper(
+                child: Housekeeper(
+                  child: _gate(
+                    page!,
+                    lock,
+                    opened,
+                    needsSetup,
+                    isReady: language.hasValue,
+                  ),
                 ),
               ),
             ),

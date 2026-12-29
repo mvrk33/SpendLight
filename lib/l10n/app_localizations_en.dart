@@ -5793,4 +5793,87 @@ class TextsEn extends Texts {
   @override
   String get updatesBusy =>
       'Your phone is still busy with the last try. Wait a minute, then try again.';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get live => 'Spending in view';
+
+  @override
+  String get liveKeep => 'Keep it in view';
+
+  @override
+  String get liveKeepHint => 'A notification with what is spent';
+
+  @override
+  String get liveOn => 'In view now';
+
+  @override
+  String get liveOnHint => 'In view now. Tap to end it';
+
+  @override
+  String liveToday(String name) {
+    return '$name, today';
+  }
+
+  @override
+  String liveSpent(String spent) {
+    return '$spent spent';
+  }
+
+  @override
+  String liveSpentOf(String spent, String budget) {
+    return '$spent of $budget spent';
+  }
+
+  @override
+  String get liveEnd => 'End';
+
+  @override
+  String get liveShopping => 'Shopping';
+
+  @override
+  String get liveShoppingHint => 'A limit just for now';
+
+  @override
+  String get liveShoppingBody =>
+      'Expenses you add from now on count against it. Your other limits stay as they are.';
+
+  @override
+  String get liveLimit => 'Limit for now';
+
+  @override
+  String get liveShows =>
+      'A notification shows this while you use other apps, also while Spendlight is locked. Anybody who sees your screen can read it. It is then kept outside your encrypted data.';
+
+  @override
+  String liveEndsAfter(String date) {
+    return 'It ends when you tap End or swipe it away, and by itself after $date.';
+  }
+
+  @override
+  String get liveEndsTonight =>
+      'It ends when you tap End or swipe it away, and by itself at midnight.';
+
+  @override
+  String get liveLock => 'Show on the lock screen';
+
+  @override
+  String get liveLockHint =>
+      'Otherwise it is not there while your phone is locked';
+
+  @override
+  String get liveReplaces => 'This ends what is in view now.';
+
+  @override
+  String get liveAppHides =>
+      '\"Hide amounts\" is on under More, so no amounts are shown.';
+
+  @override
+  String get liveBlocked =>
+      'Your phone does not let Spendlight show this. Allow notifications in its settings, then try again.';
+
+  @override
+  String get liveOver => 'This is over, so there is nothing to keep in view.';
 }

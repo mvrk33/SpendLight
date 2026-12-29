@@ -594,7 +594,7 @@ void main() {
       ),
     );
     await openMore(tester);
-    await reachAndTap(tester, find.text('About Spendlight'));
+    await reachAndTap(tester, find.text('About'));
     await expectAccessible(tester);
     await tester.tap(find.text('Privacy policy'));
     await tester.pumpAndSettle();

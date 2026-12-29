@@ -33,6 +33,10 @@ final class HomeWidgetNote {
 /// the phone lets the app offer to put it there.
 typedef HomeWidgetStatus = ({bool isUsed, bool canAdd});
 
+/// What was asked for from outside the app: an expense, one for what the live
+/// notification keeps in view, or only the page of that.
+enum AskedPage { add, addLive, openLive }
+
 /// The widget on the home screen, and the other ways to add an expense from
 /// outside the app. What the widget gets is kept outside the encrypted database,
 /// because the phone has to show it while the app is locked.
@@ -54,8 +58,8 @@ abstract interface class HomeWidget {
   /// Asks the phone to put the widget on the home screen. The user decides.
   Future<void> add();
 
-  /// Whether an expense was asked for from outside the app. Only told once.
-  Future<bool> takeAsked();
+  /// What was asked for from outside the app. Only told once.
+  Future<AskedPage?> takeAsked();
 
   /// [onAsked] is called when that happens while the app is running, and
   /// [onChanged] when the first widget was added or the last one removed.
@@ -122,6 +126,6 @@ class PlatformHomeWidget implements HomeWidget {
   Future<void> add() => _channel.invokeMethod('add');
 
   @override
-  Future<bool> takeAsked() async =>
-      await _channel.invokeMethod<bool>('takeAsked') ?? false;
+  Future<AskedPage?> takeAsked() async => AskedPage.values
+      .asNameMap()[await _channel.invokeMethod<String>('takeAsked')];
 }

@@ -21,6 +21,7 @@ import '../features/files/import_screen.dart';
 import '../features/files/restore_screen.dart';
 import '../features/insights/category_month_sheet.dart';
 import '../features/insights/insights_screen.dart';
+import '../features/live/live_sheet.dart';
 import '../features/loans/extra_sheet.dart';
 import '../features/loans/loan_screen.dart';
 import '../features/loans/loan_sheet.dart';
@@ -234,6 +235,9 @@ GoRouter createRouter() => GoRouter(
         },
       ),
     ),
+    // Nothing leads to these on an iPhone.
+    _sheet('/live/occasion/:id', (state) => LiveSheet(occasionId: state.id)),
+    _sheet('/live/shopping', (_) => const LiveSheet()),
     _page('/people', (_) => const PeopleScreen()),
     _page('/people/:id', (state) => PersonScreen(personId: state.id!)),
     _sheet('/people/:id/name', (state) => NameSheet(personId: state.id!)),

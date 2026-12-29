@@ -27,20 +27,31 @@ internal object AddExpense {
     private const val LASTS = 60_000L
     private const val SHORTCUT = "add_expense"
 
+    /** An ordinary expense. */
+    const val ADD = "add"
+
+    /** One for what the live notification keeps in view, and only its page. */
+    const val ADD_LIVE = "addLive"
+    const val OPEN_LIVE = "openLive"
+
     private var askedAt: Long? = null
+    private var what = ADD
 
     val isAsked: Boolean
         get() = askedAt?.let { SystemClock.elapsedRealtime() - it < LASTS } ?: false
 
-    fun ask() {
+    /** Whatever is not known counts as an ordinary expense. */
+    fun ask(what: String? = ADD) {
+        this.what = if (what == ADD_LIVE || what == OPEN_LIVE) what else ADD
         askedAt = SystemClock.elapsedRealtime()
     }
 
-    /** Only true once. */
-    fun take(): Boolean = isAsked.also { askedAt = null }
+    /** What was asked for, only once. Null when nothing was. */
+    fun take(): String? = (if (isAsked) what else null).also { askedAt = null }
 
-    fun intent(context: Context): Intent = Intent(context, AddExpenseActivity::class.java)
-        .setAction(Intent.ACTION_VIEW)
+    /** Says only [what], in its action, and never about which occasion. */
+    fun intent(context: Context, what: String = ADD): Intent = Intent(context, AddExpenseActivity::class.java)
+        .setAction(if (what == ADD) Intent.ACTION_VIEW else what)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /**
@@ -58,8 +69,8 @@ internal object AddExpense {
                 Intent.FLAG_ACTIVITY_SINGLE_TOP,
         )
 
-    fun pending(context: Context, request: Int): PendingIntent =
-        PendingIntent.getActivity(context, request, intent(context), HomeWidget.FLAGS)
+    fun pending(context: Context, request: Int, what: String = ADD): PendingIntent =
+        PendingIntent.getActivity(context, request, intent(context, what), HomeWidget.FLAGS)
 
     /**
      * For a long press on the icon. Made by the app and not in a file, because
@@ -88,7 +99,7 @@ internal object AddExpense {
 class AddExpenseActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        AddExpense.ask()
+        AddExpense.ask(intent.action)
         startActivity(AddExpense.appIntent(this))
         finish()
     }

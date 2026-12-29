@@ -16,6 +16,46 @@ void main() {
     expect(format('KWD', 'en', 'US').plain(1234), '1.234');
   });
 
+  test('has a short form for the capsule at the top of a phone', () {
+    final rupees = format('INR', 'en', 'IN');
+    for (final (rupee, text) in [
+      (0, '₹0'),
+      (1250, '₹1,250'),
+      (12500, '₹12,500'),
+      (99999, '₹99,999'),
+      // Rounded down: it never says that more was spent.
+      (125999, '₹125k'),
+      (1250000, '₹1.2M'),
+      (12999999, '₹12.9M'),
+      (3000000000, '₹3B'),
+    ]) {
+      expect(rupees.short(rupee * 100), text);
+    }
+    expect(rupees.short(125050), '₹1.2k');
+    expect(rupees.short(99950), '₹999.50');
+    expect(rupees.short(-125000), '\u2212₹1,250');
+    // A long sign makes way for the number.
+    expect(format('CHF', 'en', 'US').short(1234500), '12.3k');
+    expect(
+      MoneyFormat(
+        'INR',
+        const Locale('en', 'IN'),
+        isHidden: true,
+      ).short(125000),
+      hiddenAmount,
+    );
+    for (final currency in currencies) {
+      for (var amount = 1; amount < 1e13; amount = amount * 7 + 3) {
+        final text = format(currency, 'en', 'IN').short(amount);
+        expect(
+          text.length,
+          inInclusiveRange(1, 7),
+          reason: '$currency $amount',
+        );
+      }
+    }
+  });
+
   test('is the same in every language of India', () {
     for (final language in [
       'en', 'hi', 'mr', 'bn', 'ta', 'te', 'gu', 'kn', 'ml', 'pa', //

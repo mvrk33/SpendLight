@@ -103,6 +103,8 @@ The data is made up. The app has a light, a dark and a true black theme.
   saved as a PDF if you like.
 - On Android, a home screen widget and quick ways to add an expense. The widget
   hides amounts until you turn them on.
+- On Android, [keep a trip or your shopping in view](#keep-it-in-view): what is spent, as a
+  notification, while it is going on.
 - On Android, works [together with Event Counter](#together-with-event-counter):
   plan a budget from an event, and see bills there if you switch that on.
 - Bill reminders that work offline and hide names and amounts by default.
@@ -183,6 +185,18 @@ the first that has not passed. The file goes when you switch it off or delete ev
 [PRIVACY.md](PRIVACY.md) says exactly what is in it.
 
 </details>
+
+## Keep it in view
+
+Android only. On the page of a trip, a festival or another event that is going on, tap
+*Keep it in view*. A quiet notification then shows "₹1,250 of ₹3,000 spent" with a bar,
+and a button to add the next expense. On Android 16 and later it can also be a small
+capsule at the top of the screen, with the amount in it. For the shops, tap *Limits*,
+then *Shopping*, and set a limit just for now.
+
+It starts only when you tap, and ends when you tap *End*, swipe it away, or the day is
+over. The lock screen shows none of it unless you allow that, and *Hide amounts* hides the
+amounts here too.
 
 ## How it works
 

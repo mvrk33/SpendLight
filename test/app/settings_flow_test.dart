@@ -321,7 +321,7 @@ void main() {
         'Theme and colours',
         'Month screen',
         'Tabs',
-        'About Spendlight',
+        'About',
       ]) {
         await tapText(tester, page);
         expect(find.byType(HeroPage), findsOneWidget);

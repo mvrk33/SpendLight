@@ -5780,4 +5780,86 @@ class TextsBn extends Texts {
   @override
   String get updatesBusy =>
       'আপনার ফোন এখনও আগেরবারের কাজ নিয়ে ব্যস্ত। এক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।';
+
+  @override
+  String get settingsAbout => 'অ্যাপ সম্পর্কে';
+
+  @override
+  String get live => 'চোখের সামনে রাখা খরচ';
+
+  @override
+  String get liveKeep => 'চোখের সামনে রাখুন';
+
+  @override
+  String get liveKeepHint => 'কত খরচ হলো তা নোটিফিকেশনে দেখাবে';
+
+  @override
+  String get liveOn => 'এখন সামনে আছে';
+
+  @override
+  String get liveOnHint => 'এখন সামনে আছে। শেষ করতে ট্যাপ করুন';
+
+  @override
+  String liveToday(String name) {
+    return '$name, আজ';
+  }
+
+  @override
+  String liveSpent(String spent) {
+    return '$spent খরচ';
+  }
+
+  @override
+  String liveSpentOf(String spent, String budget) {
+    return '$budget-এর মধ্যে $spent খরচ';
+  }
+
+  @override
+  String get liveEnd => 'শেষ করুন';
+
+  @override
+  String get liveShopping => 'কেনাকাটা';
+
+  @override
+  String get liveShoppingHint => 'শুধু এখনকার জন্য লিমিট';
+
+  @override
+  String get liveShoppingBody =>
+      'এখন থেকে যে খরচ যোগ করবেন তা এতে গোনা হবে। আপনার অন্য লিমিট যেমন আছে তেমনই থাকবে।';
+
+  @override
+  String get liveLimit => 'এখনকার লিমিট';
+
+  @override
+  String get liveShows =>
+      'আপনি অন্য অ্যাপ ব্যবহার করার সময় একটি নোটিফিকেশন এটি দেখায়, Spendlight লক থাকলেও। আপনার স্ক্রিন যে-ই দেখবে সে-ই পড়তে পারবে। তখন এটি আপনার এনক্রিপ্ট করা ডেটার বাইরে রাখা হয়।';
+
+  @override
+  String liveEndsAfter(String date) {
+    return '“শেষ করুন” ট্যাপ করলে বা সোয়াইপ করে সরালে এটি শেষ হয়, আর $date পার হলে নিজে থেকেই।';
+  }
+
+  @override
+  String get liveEndsTonight =>
+      '“শেষ করুন” ট্যাপ করলে বা সোয়াইপ করে সরালে এটি শেষ হয়, আর মাঝরাতে নিজে থেকেই।';
+
+  @override
+  String get liveLock => 'লক স্ক্রিনে দেখান';
+
+  @override
+  String get liveLockHint => 'নইলে ফোন লক থাকলে এটি দেখা যায় না';
+
+  @override
+  String get liveReplaces => 'এখন যা সামনে আছে তা এতে শেষ হয়ে যাবে।';
+
+  @override
+  String get liveAppHides =>
+      '“আরও”-তে “টাকার অঙ্ক লুকান” চালু আছে, তাই কোনো অঙ্ক দেখানো হয় না।';
+
+  @override
+  String get liveBlocked =>
+      'আপনার ফোন Spendlight-কে এটি দেখাতে দিচ্ছে না। ফোনের সেটিংসে নোটিফিকেশনের অনুমতি দিন, তারপর আবার চেষ্টা করুন।';
+
+  @override
+  String get liveOver => 'এটি শেষ হয়ে গেছে, তাই সামনে রাখার কিছু নেই।';
 }

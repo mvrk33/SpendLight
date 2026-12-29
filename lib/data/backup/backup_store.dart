@@ -23,6 +23,7 @@ class BackupStore {
     'updateMemory',
     'homeAmounts',
     'linkSharing',
+    'live',
     'backupReminder',
   };
 

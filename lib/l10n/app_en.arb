@@ -4657,5 +4657,70 @@
   "updatesBlocked": "Your phone did not install it. Try again. If somebody else manages this phone, ask them.",
   "updatesConflict": "Your phone says that this version does not go with the one you have. Your data is safe. Do not remove the app, because that deletes your data. Please report this from the page About Spendlight.",
   "updatesIncompatible": "This version does not work on this phone, so its file was deleted. You can keep using the one you have.",
-  "updatesBusy": "Your phone is still busy with the last try. Wait a minute, then try again."
+  "updatesBusy": "Your phone is still busy with the last try. Wait a minute, then try again.",
+  "settingsAbout": "About",
+  "live": "Spending in view",
+  "@live": {
+    "description": "The name of these notifications in the settings of the phone"
+  },
+  "liveKeep": "Keep it in view",
+  "liveKeepHint": "A notification with what is spent",
+  "liveOn": "In view now",
+  "liveOnHint": "In view now. Tap to end it",
+  "liveToday": "{name}, today",
+  "@liveToday": {
+    "description": "The title of a notification: Goa trip, today",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "liveSpent": "{spent} spent",
+  "@liveSpent": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "liveSpentOf": "{spent} of {budget} spent",
+  "@liveSpentOf": {
+    "description": "₹1,250 of ₹3,000 spent",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "liveEnd": "End",
+  "@liveEnd": {
+    "description": "A short button that ends the notification"
+  },
+  "liveShopping": "Shopping",
+  "@liveShopping": {
+    "description": "Going to the shops, with a limit just for now"
+  },
+  "liveShoppingHint": "A limit just for now",
+  "liveShoppingBody": "Expenses you add from now on count against it. Your other limits stay as they are.",
+  "liveLimit": "Limit for now",
+  "liveShows": "A notification shows this while you use other apps, also while Spendlight is locked. Anybody who sees your screen can read it. It is then kept outside your encrypted data.",
+  "liveEndsAfter": "It ends when you tap End or swipe it away, and by itself after {date}.",
+  "@liveEndsAfter": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "liveEndsTonight": "It ends when you tap End or swipe it away, and by itself at midnight.",
+  "liveLock": "Show on the lock screen",
+  "liveLockHint": "Otherwise it is not there while your phone is locked",
+  "liveReplaces": "This ends what is in view now.",
+  "liveAppHides": "\"Hide amounts\" is on under More, so no amounts are shown.",
+  "liveBlocked": "Your phone does not let Spendlight show this. Allow notifications in its settings, then try again.",
+  "liveOver": "This is over, so there is nothing to keep in view."
 }

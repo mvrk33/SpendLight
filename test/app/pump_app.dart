@@ -19,6 +19,7 @@ import 'package:spendlight/data/event_counter/event_counter.dart';
 import 'package:spendlight/data/files/file_exchange.dart';
 import 'package:spendlight/data/home_widget/home_widget.dart';
 import 'package:spendlight/data/language_store.dart';
+import 'package:spendlight/data/live/live_spending.dart';
 import 'package:spendlight/data/reminders/reminder_scheduler.dart';
 import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/security/device_auth.dart';
@@ -37,6 +38,7 @@ import 'package:spendlight/state/event_counter.dart';
 import 'package:spendlight/state/files.dart';
 import 'package:spendlight/state/home_widget.dart';
 import 'package:spendlight/state/language.dart';
+import 'package:spendlight/state/live_spending.dart';
 
 import 'package:spendlight/state/lock.dart';
 import 'package:spendlight/state/providers.dart';
@@ -263,7 +265,7 @@ class FakeReminders implements ReminderScheduler {
 class FakeHomeWidget implements HomeWidget {
   bool isUsed = false;
   bool canAdd = true;
-  bool isAsked = false;
+  AskedPage? asked;
 
   /// Null until something was handed over, or after it was taken back.
   List<HomeWidgetNote>? notes;
@@ -280,9 +282,9 @@ class FakeHomeWidget implements HomeWidget {
   void Function()? _onAsked;
   void Function()? _onChanged;
 
-  /// As with a tap on the plus.
-  void askNow() {
-    isAsked = true;
+  /// As with a tap on the plus, or on a button of the live notification.
+  void askNow([AskedPage page = AskedPage.add]) {
+    asked = page;
     _onAsked?.call();
   }
 
@@ -331,10 +333,58 @@ class FakeHomeWidget implements HomeWidget {
   Future<void> add() async => added++;
 
   @override
-  Future<bool> takeAsked() async {
-    final result = isAsked;
-    isAsked = false;
+  Future<AskedPage?> takeAsked() async {
+    final result = asked;
+    asked = null;
     return result;
+  }
+}
+
+/// A phone with a place for what is kept in view.
+class FakeLiveSpending implements LiveSpending {
+  /// False while its notifications are blocked.
+  bool isAllowed = true;
+
+  /// As on a full phone.
+  bool isFull = false;
+
+  /// Null while there is nothing on the screen.
+  LiveNote? note;
+  int started = 0;
+  int updated = 0;
+  int ended = 0;
+  void Function()? _onEnded;
+
+  /// As with a swipe or "End". The app hears of it only while it runs.
+  void endOutside({bool isHeard = true}) {
+    note = null;
+    if (isHeard) _onEnded?.call();
+  }
+
+  @override
+  void listen(void Function() onEnded) => _onEnded = onEnded;
+
+  @override
+  Future<bool> start(LiveNote note) async {
+    if (!isAllowed) return false;
+    started++;
+    this.note = note;
+    return true;
+  }
+
+  @override
+  Future<bool> update(LiveNote note) async {
+    if (this.note?.id != note.id) return false;
+    if (isFull) throw StateError('The phone is full');
+    updated++;
+    this.note = note;
+    return true;
+  }
+
+  @override
+  Future<void> end() async {
+    ended++;
+    note = null;
   }
 }
 
@@ -436,6 +486,7 @@ Future<FakeOpen> pumpApp(
   FakeReminders? reminders,
   FakeHomeWidget? homeWidget,
   FakeEventCounter? eventCounter,
+  FakeLiveSpending? live,
   CloudConfig? cloud,
   FakeGoogleAccount? account,
   SteadyClock? steadyClock,
@@ -475,6 +526,7 @@ Future<FakeOpen> pumpApp(
         ),
         homeWidgetProvider.overrideWithValue(homeWidget),
         eventCounterProvider.overrideWithValue(eventCounter),
+        liveSpendingProvider.overrideWithValue(live),
         if (files != null) fileExchangeProvider.overrideWithValue(files),
         safetyFolderProvider.overrideWith(
           (ref) async => safetyFolder ?? Directory('build/no-such-folder'),

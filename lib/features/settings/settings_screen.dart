@@ -59,6 +59,8 @@ class SettingsScreen extends ConsumerWidget {
         !(ref.watch(reminderStatusProvider).value?.allowed ?? true);
     final updates = ref.watch(updatesProvider);
 
+    // The order and the words of the last two groups are those of Event Counter,
+    // so that somebody with both apps finds the same in the same place.
     Widget group(List<Widget> rows) =>
         GroupedList(lineStart: GroupedList.settingLine, children: rows);
 
@@ -120,35 +122,6 @@ class SettingsScreen extends ConsumerWidget {
                 },
                 onTap: () => context.push('/settings/suggestions'),
               ),
-            ]),
-            GroupTitle(texts.settingsPrivacy),
-            group([
-              SettingRow(
-                icon: AppIcon.lock,
-                title: texts.appLock,
-                value: (ref.watch(lockProvider).value?.hasLock ?? false)
-                    ? texts.lockOn
-                    : texts.lockOff,
-                onTap: () =>
-                    openAfterConfirming(context, ref, '/settings/lock'),
-              ),
-              SwitchRow(
-                icon: AppIcon.eyeOff,
-                title: texts.hideAmounts,
-                details: texts.hideAmountsHint,
-                isOn: ref.watch(hideAmountsProvider).value ?? false,
-                onChanged: ref.read(settingsStoreProvider).setHideAmounts,
-              ),
-              if (ref.watch(hasEventCounterProvider).value ?? false)
-                SettingRow(
-                  icon: AppIcon.calendar,
-                  title: texts.eventCounter,
-                  value: (ref.watch(linkSharingProvider).value?.dates ?? false)
-                      ? texts.eventCounterOn
-                      : texts.eventCounterOff,
-                  onTap: () => context.push('/settings/event-counter'),
-                ),
-              _backup(context, ref),
             ]),
             GroupTitle(texts.settingsLook),
             group([
@@ -220,6 +193,42 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => context.push('/settings/tabs'),
               ),
             ]),
+            GroupTitle(texts.settingsPrivacy),
+            group([
+              SettingRow(
+                icon: AppIcon.lock,
+                title: texts.appLock,
+                value: (ref.watch(lockProvider).value?.hasLock ?? false)
+                    ? texts.lockOn
+                    : texts.lockOff,
+                onTap: () =>
+                    openAfterConfirming(context, ref, '/settings/lock'),
+              ),
+              SwitchRow(
+                icon: AppIcon.eyeOff,
+                title: texts.hideAmounts,
+                details: texts.hideAmountsHint,
+                isOn: ref.watch(hideAmountsProvider).value ?? false,
+                onChanged: ref.read(settingsStoreProvider).setHideAmounts,
+              ),
+              if (ref.watch(hasEventCounterProvider).value ?? false)
+                SettingRow(
+                  icon: AppIcon.calendar,
+                  title: texts.eventCounter,
+                  value: (ref.watch(linkSharingProvider).value?.dates ?? false)
+                      ? texts.eventCounterOn
+                      : texts.eventCounterOff,
+                  onTap: () => context.push('/settings/event-counter'),
+                ),
+              _backup(context, ref),
+              SettingRow(
+                icon: AppIcon.trash,
+                title: texts.erase,
+                details: texts.eraseHint,
+                isDanger: true,
+                onTap: () => openAfterConfirming(context, ref, '/erase'),
+              ),
+            ]),
             const SizedBox(height: 22),
             group([
               // Not where something else brings the updates.
@@ -234,18 +243,11 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               SettingRow(
                 icon: AppIcon.info,
-                title: texts.about,
+                title: texts.settingsAbout,
                 value: updates is UpdatesOff
                     ? texts.aboutVersion(appVersion)
                     : null,
                 onTap: () => context.push('/settings/about'),
-              ),
-              SettingRow(
-                icon: AppIcon.trash,
-                title: texts.erase,
-                details: texts.eraseHint,
-                isDanger: true,
-                onTap: () => openAfterConfirming(context, ref, '/erase'),
               ),
             ]),
             Padding(

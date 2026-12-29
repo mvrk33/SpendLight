@@ -39,6 +39,14 @@ phone. See below.
   screen. The widget asks Android to keep it off the lock screen. The file is
   deleted when you turn amounts off, hide amounts in the app, remove the last
   widget or delete everything.
+- **Keep it in view (Android):** while a trip or a festival is going on, or while you
+  shop with a limit just for now, you can start a notification that shows its name, the
+  budget and what is spent, also while Spendlight is locked. It never starts by itself.
+  Anybody who sees your screen can read it. It is not on the lock screen unless you
+  allow that when you start it, and *Hide amounts* takes the amounts out of it. What it
+  shows is kept in a small file outside the encrypted database. The file is deleted when
+  you tap *End* or swipe the notification away, with the last day of the event or at
+  midnight for shopping, and when you delete the event or everything.
 - **Event Counter (Android):** an app for dates by the same maker. If it is on your
   phone, it can open a form here that is filled in with the name and the day of an
   event. Nothing is saved until you tap Save, and it is not told what you did.
@@ -138,8 +146,9 @@ More, *Delete everything*, or remove the app.
 
 | Permission | Why |
 |---|---|
-| Notifications | Bill reminders, if you turn them on |
-| Run after a restart | So that reminders still come and the widget is right |
+| Notifications | Bill reminders and what you keep in view, if you turn them on |
+| Live updates | Android 16 can show what you keep in view as a small capsule at the top |
+| Run after a restart | So that reminders still come, the widget is right, and what you keep in view ends in time |
 | Fingerprint or face | Opening the app, if you turn it on |
 | Internet | Google backup and updates, each only if you use it |
 | Install apps | Updates of Spendlight itself. You allow this in the settings of your phone, and it asks you again before each update. A copy from Google Play does not have this permission |

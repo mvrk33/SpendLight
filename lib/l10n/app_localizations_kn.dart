@@ -5837,4 +5837,86 @@ class TextsKn extends Texts {
   @override
   String get updatesBusy =>
       'ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಹಿಂದಿನ ಪ್ರಯತ್ನ ಇನ್ನೂ ನಡೆಯುತ್ತಿದೆ. ಒಂದು ನಿಮಿಷ ಕಾದು, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get settingsAbout => 'ಆ್ಯಪ್ ಬಗ್ಗೆ';
+
+  @override
+  String get live => 'ಕಣ್ಣ ಮುಂದಿರುವ ಖರ್ಚು';
+
+  @override
+  String get liveKeep => 'ಕಣ್ಣ ಮುಂದೆ ಇಡಿ';
+
+  @override
+  String get liveKeepHint => 'ಎಷ್ಟು ಖರ್ಚಾಯಿತು ಎಂದು ನೋಟಿಫಿಕೇಶನ್ ತೋರಿಸುತ್ತದೆ';
+
+  @override
+  String get liveOn => 'ಈಗ ಕಣ್ಣ ಮುಂದಿದೆ';
+
+  @override
+  String get liveOnHint => 'ಈಗ ಕಣ್ಣ ಮುಂದಿದೆ. ಮುಗಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ';
+
+  @override
+  String liveToday(String name) {
+    return '$name, ಇಂದು';
+  }
+
+  @override
+  String liveSpent(String spent) {
+    return '$spent ಖರ್ಚು';
+  }
+
+  @override
+  String liveSpentOf(String spent, String budget) {
+    return '$budget ಪೈಕಿ $spent ಖರ್ಚು';
+  }
+
+  @override
+  String get liveEnd => 'ಮುಗಿಸಿ';
+
+  @override
+  String get liveShopping => 'ಶಾಪಿಂಗ್';
+
+  @override
+  String get liveShoppingHint => 'ಈಗಿನ ಮಟ್ಟಿಗೆ ಮಾತ್ರ ಮಿತಿ';
+
+  @override
+  String get liveShoppingBody =>
+      'ಇನ್ನು ಮುಂದೆ ನೀವು ಸೇರಿಸುವ ಖರ್ಚುಗಳು ಇದರಲ್ಲಿ ಲೆಕ್ಕವಾಗುತ್ತವೆ. ನಿಮ್ಮ ಬೇರೆ ಮಿತಿಗಳು ಹಾಗೆಯೇ ಇರುತ್ತವೆ.';
+
+  @override
+  String get liveLimit => 'ಈಗಿನ ಮಿತಿ';
+
+  @override
+  String get liveShows =>
+      'ನೀವು ಬೇರೆ ಆ್ಯಪ್‌ಗಳನ್ನು ಬಳಸುವಾಗ ಒಂದು ನೋಟಿಫಿಕೇಶನ್ ಇದನ್ನು ತೋರಿಸುತ್ತದೆ, Spendlight ಲಾಕ್ ಆಗಿದ್ದರೂ ಸಹ. ನಿಮ್ಮ ಸ್ಕ್ರೀನ್ ನೋಡುವ ಯಾರಾದರೂ ಇದನ್ನು ಓದಬಹುದು. ಆಗ ಇದು ನಿಮ್ಮ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆದ ಡೇಟಾದ ಹೊರಗೆ ಇರುತ್ತದೆ.';
+
+  @override
+  String liveEndsAfter(String date) {
+    return '“ಮುಗಿಸಿ” ಟ್ಯಾಪ್ ಮಾಡಿದಾಗ ಅಥವಾ ಸ್ವೈಪ್ ಮಾಡಿ ತೆಗೆದಾಗ ಇದು ಮುಗಿಯುತ್ತದೆ, $date ನಂತರ ತಾನಾಗಿಯೇ ಮುಗಿಯುತ್ತದೆ.';
+  }
+
+  @override
+  String get liveEndsTonight =>
+      '“ಮುಗಿಸಿ” ಟ್ಯಾಪ್ ಮಾಡಿದಾಗ ಅಥವಾ ಸ್ವೈಪ್ ಮಾಡಿ ತೆಗೆದಾಗ ಇದು ಮುಗಿಯುತ್ತದೆ, ಮಧ್ಯರಾತ್ರಿ ತಾನಾಗಿಯೇ ಮುಗಿಯುತ್ತದೆ.';
+
+  @override
+  String get liveLock => 'ಲಾಕ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ತೋರಿಸಿ';
+
+  @override
+  String get liveLockHint => 'ಇಲ್ಲದಿದ್ದರೆ ಫೋನ್ ಲಾಕ್ ಆಗಿರುವಾಗ ಇದು ಕಾಣಿಸುವುದಿಲ್ಲ';
+
+  @override
+  String get liveReplaces => 'ಈಗ ಕಣ್ಣ ಮುಂದಿರುವುದು ಇದರಿಂದ ಮುಗಿಯುತ್ತದೆ.';
+
+  @override
+  String get liveAppHides =>
+      '“ಇನ್ನಷ್ಟು” ಟ್ಯಾಬ್‌ನಲ್ಲಿ “ಮೊತ್ತಗಳನ್ನು ಮರೆಮಾಡಿ” ಆನ್ ಇದೆ, ಆದ್ದರಿಂದ ಮೊತ್ತಗಳು ಕಾಣಿಸುವುದಿಲ್ಲ.';
+
+  @override
+  String get liveBlocked =>
+      'ಇದನ್ನು ತೋರಿಸಲು ನಿಮ್ಮ ಫೋನ್ Spendlight ಆ್ಯಪ್‌ಗೆ ಅನುಮತಿ ಕೊಟ್ಟಿಲ್ಲ. ಫೋನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ನೋಟಿಫಿಕೇಶನ್‌ಗೆ ಅನುಮತಿ ಕೊಟ್ಟು, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get liveOver => 'ಇದು ಮುಗಿದಿದೆ, ಆದ್ದರಿಂದ ಕಣ್ಣ ಮುಂದೆ ಇಡಲು ಏನೂ ಇಲ್ಲ.';
 }

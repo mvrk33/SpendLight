@@ -81,7 +81,10 @@ class Reminders(private val context: Context) {
     fun clear() = synchronized(lock) {
         alarms.cancel(alarm(ACTION_SHOW))
         alarms.cancel(alarm(ACTION_TEST))
-        notifications.cancelAll()
+        // Not what the live notification keeps in view.
+        for (shown in notifications.activeNotifications) {
+            if (shown.tag == TAG) notifications.cancel(TAG, shown.id)
+        }
         val kept = listOf(file, temporary).filter { it.exists() && !it.delete() }
         if (kept.isNotEmpty()) throw IllegalStateException("Could not delete")
     }

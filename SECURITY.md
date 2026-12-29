@@ -19,8 +19,8 @@ You should get an answer within a week. Only the latest version gets fixes.
   have growing waits. Locking closes the database. It controls who gets in and is
   separate from the encryption.
 - **App switcher:** amounts are hidden there.
-- **Adding from outside the app:** the widget, the app icon and the quick settings
-  go through a part of the app that no other app can start, and the PIN still comes
+- **Adding from outside the app:** the widget, the app icon, the quick settings and the
+  live notification go through a part of the app that no other app can start, and the PIN still comes
   first. Links to pages hold only IDs, never names or amounts.
 - **Event Counter:** another app can only reach one small part of Spendlight. Each
   call checks that it comes from the package of Event Counter, signed with its key or
@@ -48,6 +48,9 @@ You should get an answer within a week. Only the latest version gets fixes.
 - Amounts on the home screen widget, if you turn them on. They are kept in a small
   file outside the encrypted database, which only Spendlight can read, and anybody
   who sees the home screen sees them.
+- What you choose to keep in view: the name of an event and what is spent on it. It is
+  kept the same way while the notification is there, and whoever sees the screen can
+  read it. The lock screen shows it only if you allow that.
 - Dates that you share with Event Counter, and amounts if you share those too. They
   are kept the same way, and Event Counter can show them without the PIN of
   Spendlight.

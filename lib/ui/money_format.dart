@@ -98,6 +98,34 @@ class MoneyFormat {
     return this(minor < size ? minor : minor - minor % size);
   }
 
+  /// In at most [most] characters, for the capsule at the top of a phone: "₹1.2k"
+  /// where "₹12,345" is too long. Rounded down. Empty when even that has no room.
+  String short(int minor, {int most = 7}) {
+    if (isHidden) return hiddenAmount;
+    final whole = minor.abs() ~/ wholeUnit;
+    final sign = minor < 0 ? '\u2212' : '';
+    var number = _numbers.format(whole);
+    for (final (size, letter) in const [
+      (1000000000, 'B'),
+      (1000000, 'M'),
+      (1000, 'k'),
+    ]) {
+      if (whole < size) continue;
+      final tenths = whole * 10 ~/ size;
+      final part = tenths % 10 == 0 || tenths >= 1000
+          ? ''
+          : '$decimalSeparator${_numbers.format(tenths % 10)}';
+      number = '${_numbers.format(tenths ~/ 10)}$part$letter';
+      break;
+    }
+    return [
+          this(minor),
+          '$sign${_template.replaceFirst(_symbols.ZERO_DIGIT, number)}',
+          '$sign$number',
+        ].where((text) => text.length <= most).firstOrNull ??
+        '';
+  }
+
   /// Null when [text] is not a clear amount.
   int? parse(String text) => parseMinor(
     _westernDigits(text),

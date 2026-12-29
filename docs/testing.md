@@ -9,7 +9,7 @@
 | Renew the moving diagrams | `python tool/draw_diagrams.py`, and `--check` to see whether they are up to date |
 | Renew the pictures in the README | `flutter test --dart-define=README=true tool/preview_test.dart` |
 | Android key storage, reminders, the widget and updates, on a device | `cd android` then `./gradlew app:connectedDebugAndroidTest -PcheckApp=true` |
-| The link with Event Counter, as far as it needs no device | `cd android` then `./gradlew app:testDebugUnitTest` |
+| The link with Event Counter and the live notification, as far as they need no device | `cd android` then `./gradlew app:testDebugUnitTest` |
 | Rules of the cloud database, needs Java and the Firebase tools | `cd firebase` then `firebase emulators:exec --only firestore --project demo-spendlight "cd .. && flutter test tool/cloud_rules_test.dart"` |
 | Release build on a device | See below |
 
@@ -64,6 +64,20 @@ No test can put a widget on a real home screen, so look at these by hand:
 - With Hindi chosen in the app: the widget, the menu of the icon, the tile, and
   what TalkBack says on the plus. On a phone in Hindi without that choice, all of
   them stay English.
+
+## Kept in view
+
+No test can see a real status bar, so try these on Android 16 or later, and on an older
+version as well:
+
+- A trip with a budget and one without, and shopping: the text, the bar, the capsule,
+  *Add expense* with Spendlight open, closed and locked, and a tap on the notification.
+- The lock screen with the switch off and on, on a phone that shows all notifications
+  there. *Hide amounts*.
+- It ends and stays away after *End*, after a swipe, and at midnight with the app closed
+  (set the clock). It is still there after a restart and after an update of the app.
+- Live updates switched off for Spendlight in the settings of the phone, and all of its
+  notifications blocked.
 
 ## Together with Event Counter
 

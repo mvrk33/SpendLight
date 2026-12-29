@@ -5862,4 +5862,87 @@ class TextsMl extends Texts {
   @override
   String get updatesBusy =>
       'കഴിഞ്ഞ ശ്രമം ഫോൺ ഇനിയും പൂർത്തിയാക്കിയിട്ടില്ല. ഒരു മിനിറ്റ് കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കൂ.';
+
+  @override
+  String get settingsAbout => 'ആപ്പിനെക്കുറിച്ച്';
+
+  @override
+  String get live => 'കൺമുന്നിലുള്ള ചെലവ്';
+
+  @override
+  String get liveKeep => 'കൺമുന്നിൽ വയ്ക്കുക';
+
+  @override
+  String get liveKeepHint => 'എത്ര ചെലവായെന്ന് നോട്ടിഫിക്കേഷൻ കാണിക്കും';
+
+  @override
+  String get liveOn => 'ഇപ്പോൾ കൺമുന്നിലുണ്ട്';
+
+  @override
+  String get liveOnHint =>
+      'ഇപ്പോൾ കൺമുന്നിലുണ്ട്. അവസാനിപ്പിക്കാൻ ടാപ്പ് ചെയ്യുക';
+
+  @override
+  String liveToday(String name) {
+    return '$name, ഇന്ന്';
+  }
+
+  @override
+  String liveSpent(String spent) {
+    return '$spent ചെലവായി';
+  }
+
+  @override
+  String liveSpentOf(String spent, String budget) {
+    return '$budget വരെ, ചെലവ് $spent';
+  }
+
+  @override
+  String get liveEnd => 'അവസാനിപ്പിക്കുക';
+
+  @override
+  String get liveShopping => 'ഷോപ്പിംഗ്';
+
+  @override
+  String get liveShoppingHint => 'ഇപ്പോഴത്തേക്ക് മാത്രം ഒരു ലിമിറ്റ്';
+
+  @override
+  String get liveShoppingBody =>
+      'ഇനി മുതൽ നിങ്ങൾ ചേർക്കുന്ന ചെലവുകൾ ഇതിൽ കണക്കാക്കും. നിങ്ങളുടെ മറ്റ് ലിമിറ്റുകൾ അതേപടി തുടരും.';
+
+  @override
+  String get liveLimit => 'ഇപ്പോഴത്തെ ലിമിറ്റ്';
+
+  @override
+  String get liveShows =>
+      'നിങ്ങൾ മറ്റ് ആപ്പുകൾ ഉപയോഗിക്കുമ്പോൾ ഒരു നോട്ടിഫിക്കേഷൻ ഇത് കാണിക്കും, Spendlight ലോക്ക് ആയിരിക്കുമ്പോഴും. നിങ്ങളുടെ സ്ക്രീൻ കാണുന്ന ആർക്കും ഇത് വായിക്കാം. അപ്പോൾ ഇത് നിങ്ങളുടെ എൻക്രിപ്റ്റ് ചെയ്ത ഡാറ്റയ്ക്ക് പുറത്തായിരിക്കും.';
+
+  @override
+  String liveEndsAfter(String date) {
+    return '“അവസാനിപ്പിക്കുക” ടാപ്പ് ചെയ്താലോ സ്വൈപ്പ് ചെയ്ത് നീക്കിയാലോ ഇത് അവസാനിക്കും, $date കഴിഞ്ഞാൽ തനിയെ അവസാനിക്കും.';
+  }
+
+  @override
+  String get liveEndsTonight =>
+      '“അവസാനിപ്പിക്കുക” ടാപ്പ് ചെയ്താലോ സ്വൈപ്പ് ചെയ്ത് നീക്കിയാലോ ഇത് അവസാനിക്കും, അർധരാത്രിയിൽ തനിയെ അവസാനിക്കും.';
+
+  @override
+  String get liveLock => 'ലോക്ക് സ്ക്രീനിൽ കാണിക്കുക';
+
+  @override
+  String get liveLockHint => 'ഇല്ലെങ്കിൽ ഫോൺ ലോക്ക് ആയിരിക്കുമ്പോൾ ഇത് കാണില്ല';
+
+  @override
+  String get liveReplaces => 'ഇപ്പോൾ കൺമുന്നിലുള്ളത് ഇതോടെ അവസാനിക്കും.';
+
+  @override
+  String get liveAppHides =>
+      '“കൂടുതൽ” എന്നതിൽ “തുകകൾ മറയ്ക്കുക” ഓണാണ്, അതിനാൽ തുകകൾ കാണിക്കില്ല.';
+
+  @override
+  String get liveBlocked =>
+      'ഇത് കാണിക്കാൻ ഫോൺ Spendlight-നെ അനുവദിക്കുന്നില്ല. ഫോൺ സെറ്റിംഗ്സിൽ നോട്ടിഫിക്കേഷൻ അനുവദിച്ച് വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get liveOver => 'ഇത് കഴിഞ്ഞു, അതിനാൽ കൺമുന്നിൽ വയ്ക്കാൻ ഒന്നുമില്ല.';
 }

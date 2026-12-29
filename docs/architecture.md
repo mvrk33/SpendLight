@@ -90,6 +90,21 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   date. When new ones cannot be kept, the old ones are taken back. While the data
   is not open, no amount on the widget changes. The choice to show amounts is left
   out of backups and outlives a restore.
+- What is kept in view (`LiveSpending`) is started only by a tap, one at a time, on an
+  occasion that is going on or up to two days ahead (`mayKeepInView`), or while
+  shopping with a limit for now. `LiveKeeper` only changes or ends what is there, so a
+  notification that was swiped away never comes back. The choice is in the settings
+  (`live`), out of backups, and ends with a restore. Both have the time it was
+  started as an ID, and `update` answers false once that one has ended.
+- `live_spending.json` is there exactly as long as that notification. `LiveSpending.kt`
+  ends both with the last day, also with the app closed, and puts the notification
+  back only after a restart or an update of the app, when Android has taken it away.
+  "Hide amounts" takes the amounts out of it at once. Unless the user allows more it is
+  `VISIBILITY_SECRET`: many phones show what is only private on the lock screen.
+- Its amounts come from `OccasionStore`, or for shopping from
+  `LedgerStore.watchSpentSince`: expenses of today that were added since it began, less
+  what came back. Its buttons go the way of `AddExpense` and say only what is wanted,
+  and which occasion that is, the app looks up after the PIN.
 - Event Counter, another app of the same maker, always starts the conversation, and
   only on Android. `LinkProvider` is open to every app, so each call checks the
   package and the signing certificate of the caller, which Android names. A wish
@@ -146,6 +161,9 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   Words in its colour take `Palette.link`.
 - The bar has Month first and More last, and up to two pages between them. What has no
   place there stands on a tile on More, above the settings.
+- The settings are arranged as in Event Counter: the backup, tiles, what belongs to this
+  app, then "Privacy and data", and last "Updates" and "About". What means the same has
+  the same words in both.
 - What is opened from the sum behind "Left to spend" lies on top of it, so that it is
   there again afterwards. A question with a few short answers is answered where it
   stands, without a sheet of its own.
@@ -187,8 +205,8 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   a restore can be undone with is read in the same transaction that replaces it, or
   something added while the page was open would be lost.
 - What was read before everything is erased stays in memory until the new database is
-  open. `mayTellPhoneProvider` keeps it away from reminders and the widget, which
-  are outside the encrypted database.
+  open. `mayTellPhoneProvider` keeps it away from reminders, the widget and what is
+  kept in view, which are outside the encrypted database.
 - What a page of money needs is watched with `reloading`. When a read fails, it
   waits for the next change or for "Try again", and what was read before stays on
   the page.

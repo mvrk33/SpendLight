@@ -689,6 +689,22 @@ class LedgerStore {
   /// only relabel the numbers.
   Stream<bool> watchHasAmounts() => _hasAmounts().watchSingle();
 
+  /// What was spent on the day [on] with expenses that were added after [since],
+  /// in UTC milliseconds, less what came back for them. For a limit just for
+  /// now, which has nothing to do with what is left.
+  Stream<int> watchSpentSince(int since, {required Day on}) => _db
+      .customSelect(
+        'SELECT coalesce(sum(e.amount - coalesce((SELECT sum(b.amount) '
+        'FROM entries b WHERE b.refers_to = e.id '
+        'AND b.deleted_at IS NULL), 0)), 0) AS total FROM entries e '
+        "WHERE e.kind = 'expense' AND e.deleted_at IS NULL "
+        'AND e.created_at >= ? AND e.day = ?',
+        variables: [Variable(since), Variable('$on')],
+        readsFrom: {_db.entries},
+      )
+      .watchSingle()
+      .map((row) => row.read<int>('total'));
+
   Future<bool> hasAmounts() => _hasAmounts().getSingle();
 
   Selectable<bool> _hasAmounts() => _db

@@ -5878,4 +5878,88 @@ class TextsTa extends Texts {
   @override
   String get updatesBusy =>
       'உங்கள் ஃபோன் இன்னும் முந்தைய முயற்சியில் உள்ளது. ஒரு நிமிடம் காத்திருந்து, மீண்டும் முயற்சி செய்யுங்கள்.';
+
+  @override
+  String get settingsAbout => 'ஆப் பற்றி';
+
+  @override
+  String get live => 'கண்முன் வைத்த செலவு';
+
+  @override
+  String get liveKeep => 'கண்முன் வை';
+
+  @override
+  String get liveKeepHint => 'எவ்வளவு செலவு என்பதை நோட்டிஃபிகேஷன் காட்டும்';
+
+  @override
+  String get liveOn => 'இப்போது கண்முன் உள்ளது';
+
+  @override
+  String get liveOnHint => 'இப்போது கண்முன் உள்ளது. முடிக்கத் தட்டவும்';
+
+  @override
+  String liveToday(String name) {
+    return '$name, இன்று';
+  }
+
+  @override
+  String liveSpent(String spent) {
+    return '$spent செலவு';
+  }
+
+  @override
+  String liveSpentOf(String spent, String budget) {
+    return '$budget-இல் $spent செலவு';
+  }
+
+  @override
+  String get liveEnd => 'முடி';
+
+  @override
+  String get liveShopping => 'ஷாப்பிங்';
+
+  @override
+  String get liveShoppingHint => 'இப்போதைக்கு மட்டும் ஒரு வரம்பு';
+
+  @override
+  String get liveShoppingBody =>
+      'இனி நீங்கள் சேர்க்கும் செலவுகள் இதில் கணக்கிடப்படும். உங்கள் மற்ற வரம்புகள் அப்படியே இருக்கும்.';
+
+  @override
+  String get liveLimit => 'இப்போதைய வரம்பு';
+
+  @override
+  String get liveShows =>
+      'நீங்கள் வேறு ஆப்களைப் பயன்படுத்தும்போது ஒரு நோட்டிஃபிகேஷன் இதைக் காட்டும், Spendlight லாக் ஆகியிருந்தாலும். உங்கள் திரையைப் பார்க்கும் யாரும் இதைப் படிக்கலாம். அப்போது இது உங்கள் என்க்ரிப்ட் செய்யப்பட்ட டேட்டாவுக்கு வெளியே இருக்கும்.';
+
+  @override
+  String liveEndsAfter(String date) {
+    return '“முடி” என்பதைத் தட்டினால் அல்லது ஸ்வைப் செய்து நீக்கினால் இது முடியும், $date முடிந்ததும் தானாகவே முடியும்.';
+  }
+
+  @override
+  String get liveEndsTonight =>
+      '“முடி” என்பதைத் தட்டினால் அல்லது ஸ்வைப் செய்து நீக்கினால் இது முடியும், நள்ளிரவில் தானாகவே முடியும்.';
+
+  @override
+  String get liveLock => 'லாக் ஸ்கிரீனில் காட்டு';
+
+  @override
+  String get liveLockHint =>
+      'இல்லையெனில் ஃபோன் லாக் ஆகியிருக்கும்போது இது தெரியாது';
+
+  @override
+  String get liveReplaces => 'இப்போது கண்முன் உள்ளது இதனால் முடிந்துவிடும்.';
+
+  @override
+  String get liveAppHides =>
+      '“மேலும்” பகுதியில் “தொகைகளை மறை” ஆனில் உள்ளது, அதனால் தொகைகள் காட்டப்படாது.';
+
+  @override
+  String get liveBlocked =>
+      'Spendlight இதைக் காட்ட உங்கள் ஃபோன் அனுமதிக்கவில்லை. ஃபோன் அமைப்புகளில் நோட்டிஃபிகேஷனை அனுமதித்து, மீண்டும் முயலவும்.';
+
+  @override
+  String get liveOver =>
+      'இது முடிந்துவிட்டது, அதனால் கண்முன் வைக்க எதுவும் இல்லை.';
 }

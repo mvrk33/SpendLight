@@ -7,16 +7,18 @@ import 'package:go_router/go_router.dart';
 import '../data/db/database_home.dart';
 import '../data/home_widget/home_widget.dart';
 import '../domain/home_widget_plan.dart';
+import '../domain/live_spending.dart';
 import '../l10n/app_localizations.dart';
 import '../state/home_widget.dart';
 import '../state/language.dart';
+import '../state/occasions.dart';
 import '../state/providers.dart';
 import '../state/updates.dart';
 import 'waiting_wish.dart';
 
 /// Keeps the widget on the home screen the same as the month, and opens the page
 /// for an expense when one is asked for from outside the app: by the widget, the
-/// icon of the app or the quick settings. It sits above every page, because what
+/// icon of the app, the quick settings or the live notification. It sits above every page, because what
 /// is left can change on any of them.
 class HomeWidgetKeeper extends ConsumerStatefulWidget {
   const HomeWidgetKeeper({
@@ -44,7 +46,7 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
   Object? _spoken;
 
   /// Waits until the app is unlocked.
-  late final _wish = WaitingWish<Object>(ref.read(clockProvider));
+  late final _wish = WaitingWish<AskedPage>(ref.read(clockProvider));
 
   @override
   void initState() {
@@ -78,11 +80,11 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
 
   Future<void> _takeAsked() async {
     try {
-      final isAsked = await ref.read(homeWidgetProvider)?.takeAsked() ?? false;
-      if (!isAsked || !mounted) return;
-      _wish.value = true;
+      final asked = await ref.read(homeWidgetProvider)?.takeAsked();
+      if (asked == null || !mounted) return;
+      _wish.value = asked;
       ref.read(hasBegunProvider.notifier).set();
-      _follow();
+      await _follow();
     } on Object {
       // The app has opened, and adding is one tap away.
     }
@@ -92,15 +94,18 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
   void _followSoon() {
     if (_wish.value == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _follow();
+      if (mounted) _follow().ignore();
     });
   }
 
-  void _follow() {
-    if (_wish.value == null ||
-        ref.read(openResultProvider).value is! DatabaseOpened) {
-      return;
-    }
+  bool get _isOpen => ref.read(openResultProvider).value is DatabaseOpened;
+
+  List<RouteMatchBase> get _pages =>
+      widget.router.routerDelegate.currentConfiguration.matches;
+
+  Future<void> _follow() async {
+    final wish = _wish.value;
+    if (wish == null || !_isOpen) return;
     final needsSetup = ref.read(needsSetupProvider).value;
     if (needsSetup == null) return;
     // The first questions come first, and the page must not follow them later.
@@ -110,12 +115,33 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
     }
     // Right after the start there is no page yet. Without one below it, this
     // one could never be closed.
-    final pages = widget.router.routerDelegate.currentConfiguration.matches;
-    if (pages.isEmpty) return;
+    if (_pages.isEmpty) return;
     _wish.value = null;
+    final page = wish == AskedPage.add ? _addPage : await _livePage(wish);
+    // It may have been locked meanwhile.
+    if (page == null || !mounted || !_isOpen) return;
     // One that is being typed is not covered with an empty one.
-    final isOpen = pages.any((page) => page.matchedLocation == _addPage);
-    if (!isOpen) unawaited(widget.router.push(_addPage));
+    final path = Uri.parse(page).path;
+    if (_pages.any((open) => open.matchedLocation == path)) return;
+    unawaited(widget.router.push(page));
+  }
+
+  /// For what the live notification keeps in view. It can have ended a moment
+  /// ago, and then there is no page to show.
+  Future<String?> _livePage(AskedPage wish) async {
+    final isAdding = wish == AskedPage.addLive;
+    switch (await ref.read(settingsStoreProvider).live()) {
+      case LiveOccasion(:final occasionId):
+        final view = await ref.read(occasionStoreProvider).one(occasionId);
+        if (view == null || view.isDone) return isAdding ? _addPage : null;
+        return isAdding
+            ? '$_addPage?occasion=$occasionId'
+            : '/occasions/item/$occasionId';
+      case LiveShopping():
+        return isAdding ? _addPage : '/live/shopping';
+      case null:
+        return isAdding ? _addPage : null;
+    }
   }
 
   Future<void> _tell(HomeWidgetPlan plan) async {
@@ -185,7 +211,7 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
     if (ref.watch(openResultProvider).value is DatabaseOpened) {
       ref.watch(needsSetupProvider);
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _follow();
+        if (mounted) _follow().ignore();
       });
     }
     ref.watch(moneyFormatProvider);

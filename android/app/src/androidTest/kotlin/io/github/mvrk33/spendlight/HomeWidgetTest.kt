@@ -227,11 +227,15 @@ class HomeWidgetTest {
 
     @Test
     fun aWishIsFollowedOnce() {
-        assertFalse(AddExpense.take())
+        assertNull(AddExpense.take())
         AddExpense.ask()
         assertTrue(AddExpense.isAsked)
-        assertTrue(AddExpense.take())
-        assertFalse(AddExpense.take())
+        assertEquals(AddExpense.ADD, AddExpense.take())
+        assertNull(AddExpense.take())
+        AddExpense.ask(AddExpense.ADD_LIVE)
+        assertEquals(AddExpense.ADD_LIVE, AddExpense.take())
+        AddExpense.ask("something else")
+        assertEquals(AddExpense.ADD, AddExpense.take())
     }
 
     @Test

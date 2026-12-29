@@ -1117,6 +1117,56 @@ void main() {
     await stage.shootEnd('leftover-end');
   });
 
+  scene('live', (stage) async {
+    final home = Household();
+    await home.live();
+    final trip = await home.occasions.add(
+      name: 'Goa trip',
+      kind: OccasionKind.trip,
+      start: Day(2027, 4, 11),
+      end: Day(2027, 4, 14),
+      budget: 300000,
+    );
+    await home.occasions.place(
+      [await home.spend(125000, Day(2027, 4, 12), 'eatingOut', note: 'Lunch')],
+      (id: trip, costId: null),
+    );
+    await stage.open(home.db);
+    await stage.go('/occasions/item/$trip');
+    await stage.shoot('page');
+    await stage.go('/live/occasion/$trip');
+    await stage.shoot('trip');
+    await stage.shootEnd('trip-end');
+    stage.live.isAllowed = false;
+    await stage.tester.tap(
+      find.widgetWithText(FilledButton, 'Keep it in view'),
+    );
+    await stage.rest();
+    await stage.shoot('trip-blocked');
+    stage.live.isAllowed = true;
+    await stage.tester.tap(
+      find.widgetWithText(FilledButton, 'Keep it in view'),
+    );
+    await stage.rest();
+    await stage.shoot('page-in-view');
+    await stage.go('/live/occasion/$trip');
+    await stage.shoot('trip-in-view');
+    await stage.back();
+    await SettingsStore(home.db).setHideAmounts(true);
+    await stage.go('/live/occasion/$trip');
+    await stage.shoot('trip-hidden');
+    await stage.back();
+    await SettingsStore(home.db).setHideAmounts(false);
+    await stage.go('/budget');
+    await stage.shoot('limits');
+    await stage.tap('Shopping');
+    await stage.write('2,000');
+    await stage.shoot('shopping-typing');
+    await stage.closeKeyboard();
+    await stage.shoot('shopping');
+    await stage.shootEnd('shopping-end');
+  });
+
   scene('settings', (stage) async {
     final home = Household();
     await home.live();

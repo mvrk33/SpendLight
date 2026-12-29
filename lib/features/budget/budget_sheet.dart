@@ -1,18 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/ledger_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/goal_plan.dart';
+import '../../domain/live_spending.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
+import '../../state/live_spending.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
 import '../../ui/chip_label.dart';
 import '../../ui/drawing.dart';
+import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
+import '../../ui/list_row.dart';
 import '../../ui/money_text.dart';
 import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
@@ -121,6 +127,22 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> with SavesOnce {
                 },
         ),
         children: [
+          // Another kind of limit, before anything is typed. Not on an iPhone.
+          if (ref.watch(liveSpendingProvider) != null)
+            GroupedList(
+              margin: EdgeInsets.zero,
+              children: [
+                ListRow(
+                  leading: const IconTile(AppIcon.bag, tint: MoneyTint.want),
+                  title: texts.liveShopping,
+                  details: ref.watch(liveChoiceProvider).value is LiveShopping
+                      ? texts.liveOnHint
+                      : texts.liveShoppingHint,
+                  trailing: const RowArrow(),
+                  onTap: () => context.pushReplacement('/live/shopping'),
+                ),
+              ],
+            ),
           Balanced(child: Text(texts.budgetBody, style: styles.bodySoft)),
           Wrap(
             spacing: 8,

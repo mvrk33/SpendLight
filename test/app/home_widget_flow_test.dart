@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/backup/backup_store.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/home_widget/home_widget.dart';
 import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
@@ -443,7 +444,7 @@ void main() {
   });
 
   testWidgets('a start from the widget opens the page once', (tester) async {
-    phone.isAsked = true;
+    phone.asked = AskedPage.add;
     await open(tester);
     expect(find.byType(EntrySheet), findsOneWidget);
     // What is being typed is not covered by a second one.
@@ -470,7 +471,7 @@ void main() {
 
   testWidgets('before the app is set up it only opens', (tester) async {
     phone
-      ..isAsked = true
+      ..asked = AskedPage.add
       ..isUsed = true;
     await open(tester, isSetUp: false);
     expect(find.byType(SetupScreen), findsOneWidget);

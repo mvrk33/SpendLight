@@ -5819,4 +5819,87 @@ class TextsGu extends Texts {
   @override
   String get updatesBusy =>
       'તમારો ફોન હજી છેલ્લા પ્રયાસમાં વ્યસ્ત છે. એક મિનિટ રાહ જુઓ, પછી ફરી પ્રયાસ કરો.';
+
+  @override
+  String get settingsAbout => 'ઍપ વિશે';
+
+  @override
+  String get live => 'નજર સામે રાખેલો ખર્ચ';
+
+  @override
+  String get liveKeep => 'નજર સામે રાખો';
+
+  @override
+  String get liveKeepHint => 'કેટલો ખર્ચ થયો તે નોટિફિકેશનમાં દેખાશે';
+
+  @override
+  String get liveOn => 'અત્યારે નજર સામે છે';
+
+  @override
+  String get liveOnHint => 'અત્યારે નજર સામે છે. પૂરું કરવા ટૅપ કરો';
+
+  @override
+  String liveToday(String name) {
+    return '$name, આજે';
+  }
+
+  @override
+  String liveSpent(String spent) {
+    return '$spent ખર્ચ';
+  }
+
+  @override
+  String liveSpentOf(String spent, String budget) {
+    return '$budget માંથી $spent ખર્ચ';
+  }
+
+  @override
+  String get liveEnd => 'પૂરું કરો';
+
+  @override
+  String get liveShopping => 'શોપિંગ';
+
+  @override
+  String get liveShoppingHint => 'ફક્ત અત્યાર માટે લિમિટ';
+
+  @override
+  String get liveShoppingBody =>
+      'હવેથી તમે જે ખર્ચ ઉમેરો તે આમાં ગણાય છે. તમારી બીજી લિમિટ જેમ છે તેમ રહે છે.';
+
+  @override
+  String get liveLimit => 'અત્યારની લિમિટ';
+
+  @override
+  String get liveShows =>
+      'તમે બીજી ઍપ વાપરો ત્યારે એક નોટિફિકેશન આ બતાવે છે, Spendlight લૉક હોય ત્યારે પણ. તમારી સ્ક્રીન જોનાર કોઈ પણ તેને વાંચી શકે છે. ત્યારે તે તમારા એન્ક્રિપ્ટેડ ડેટાની બહાર રહે છે.';
+
+  @override
+  String liveEndsAfter(String date) {
+    return '“પૂરું કરો” પર ટૅપ કરવાથી કે સ્વાઇપ કરીને હટાવવાથી તે પૂરું થાય છે, અને $date પછી આપોઆપ.';
+  }
+
+  @override
+  String get liveEndsTonight =>
+      '“પૂરું કરો” પર ટૅપ કરવાથી કે સ્વાઇપ કરીને હટાવવાથી તે પૂરું થાય છે, અને મધરાતે આપોઆપ.';
+
+  @override
+  String get liveLock => 'લૉક સ્ક્રીન પર બતાવો';
+
+  @override
+  String get liveLockHint => 'નહીં તો ફોન લૉક હોય ત્યારે તે દેખાતું નથી';
+
+  @override
+  String get liveReplaces => 'અત્યારે જે નજર સામે છે તે આનાથી પૂરું થશે.';
+
+  @override
+  String get liveAppHides =>
+      '“વધુ” માં “રકમ છુપાવો” ચાલુ છે, એટલે કોઈ રકમ દેખાતી નથી.';
+
+  @override
+  String get liveBlocked =>
+      'તમારો ફોન Spendlight ને આ બતાવવા દેતો નથી. ફોનના સેટિંગમાં નોટિફિકેશનની પરવાનગી આપો, પછી ફરી પ્રયાસ કરો.';
+
+  @override
+  String get liveOver =>
+      'આ પૂરું થઈ ગયું છે, એટલે નજર સામે રાખવા જેવું કંઈ નથી.';
 }

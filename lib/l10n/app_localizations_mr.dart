@@ -5825,4 +5825,86 @@ class TextsMr extends Texts {
   @override
   String get updatesBusy =>
       'तुमचा फोन अजून मागच्या प्रयत्नातच आहे. एक मिनिट थांबा, मग पुन्हा प्रयत्न करा.';
+
+  @override
+  String get settingsAbout => 'ॲपविषयी';
+
+  @override
+  String get live => 'समोर ठेवलेला खर्च';
+
+  @override
+  String get liveKeep => 'समोर ठेवा';
+
+  @override
+  String get liveKeepHint => 'किती खर्च झाला ते नोटिफिकेशनमध्ये दिसेल';
+
+  @override
+  String get liveOn => 'आता समोर आहे';
+
+  @override
+  String get liveOnHint => 'आता समोर आहे. संपवण्यासाठी टॅप करा';
+
+  @override
+  String liveToday(String name) {
+    return '$name, आज';
+  }
+
+  @override
+  String liveSpent(String spent) {
+    return '$spent खर्च';
+  }
+
+  @override
+  String liveSpentOf(String spent, String budget) {
+    return '$budget पैकी $spent खर्च';
+  }
+
+  @override
+  String get liveEnd => 'संपवा';
+
+  @override
+  String get liveShopping => 'शॉपिंग';
+
+  @override
+  String get liveShoppingHint => 'फक्त आतापुरती लिमिट';
+
+  @override
+  String get liveShoppingBody =>
+      'आतापासून तुम्ही जोडलेले खर्च यात मोजले जातात. तुमच्या इतर लिमिट तशाच राहतात.';
+
+  @override
+  String get liveLimit => 'आतापुरती लिमिट';
+
+  @override
+  String get liveShows =>
+      'तुम्ही इतर ॲप वापरत असताना एक नोटिफिकेशन हे दाखवते, Spendlight लॉक असतानाही. तुमची स्क्रीन पाहणारे कोणीही ते वाचू शकते. तेव्हा ते तुमच्या एन्क्रिप्टेड डेटाच्या बाहेर ठेवले जाते.';
+
+  @override
+  String liveEndsAfter(String date) {
+    return '“संपवा” वर टॅप केल्यावर किंवा स्वाइप करून काढल्यावर ते संपते, आणि $date नंतर आपोआप.';
+  }
+
+  @override
+  String get liveEndsTonight =>
+      '“संपवा” वर टॅप केल्यावर किंवा स्वाइप करून काढल्यावर ते संपते, आणि मध्यरात्री आपोआप.';
+
+  @override
+  String get liveLock => 'लॉक स्क्रीनवर दाखवा';
+
+  @override
+  String get liveLockHint => 'नाहीतर फोन लॉक असताना ते दिसत नाही';
+
+  @override
+  String get liveReplaces => 'आता जे समोर आहे ते यामुळे संपेल.';
+
+  @override
+  String get liveAppHides =>
+      '“आणखी” मध्ये “रकमा लपवा” चालू आहे, त्यामुळे कोणतीही रक्कम दिसत नाही.';
+
+  @override
+  String get liveBlocked =>
+      'तुमचा फोन Spendlight ला हे दाखवू देत नाही. फोनच्या सेटिंगमध्ये नोटिफिकेशनला परवानगी द्या, मग पुन्हा प्रयत्न करा.';
+
+  @override
+  String get liveOver => 'हे संपले आहे, त्यामुळे समोर ठेवण्यासारखे काही नाही.';
 }

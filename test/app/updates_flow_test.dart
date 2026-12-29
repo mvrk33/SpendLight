@@ -564,7 +564,7 @@ void main() {
     ) async {
       phone.isForPlay = true;
       await openSettings(tester);
-      await tester.scrollUntilVisible(find.text('About Spendlight'), 300);
+      await tester.scrollUntilVisible(find.text('About'), 300);
       expect(find.text('Updates'), findsNothing);
       expect(find.text('Version $appVersion'), findsOneWidget);
     });

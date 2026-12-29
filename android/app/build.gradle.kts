@@ -110,6 +110,8 @@ tasks.matching { it.name.startsWith("connected") && it.name.endsWith("AndroidTes
 dependencies {
     // The fingerprint prompt on older Android versions needs this theme.
     implementation("androidx.appcompat:appcompat:1.7.1")
+    // Live notifications, see LiveSpending.kt.
+    implementation("androidx.core:core:1.18.0")
     // For what needs no phone. Android's own JSON is only an empty shell there.
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")

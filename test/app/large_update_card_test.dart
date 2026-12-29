@@ -12,6 +12,7 @@ import 'package:spendlight/data/backup/cloud/cloud_backup.dart';
 import 'package:spendlight/data/backup/cloud/cloud_config.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
+import 'package:spendlight/data/home_widget/home_widget.dart';
 import 'package:spendlight/data/security/app_lock.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
@@ -359,7 +360,7 @@ void main() {
     testWidgets('not when the widget or a shortcut asked for something', (
       tester,
     ) async {
-      homeWidget.isAsked = true;
+      homeWidget.asked = AskedPage.add;
       await expectNone(tester);
       expect(routerOf(tester).state.uri.path, '/entry/new');
       routerOf(tester).pop();

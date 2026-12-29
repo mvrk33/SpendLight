@@ -5831,4 +5831,86 @@ class TextsPa extends Texts {
   @override
   String get updatesBusy =>
       'ਤੁਹਾਡਾ ਫ਼ੋਨ ਅਜੇ ਪਿਛਲੀ ਕੋਸ਼ਿਸ਼ ਵਿੱਚ ਲੱਗਾ ਹੋਇਆ ਹੈ। ਇੱਕ ਮਿੰਟ ਉਡੀਕ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
+
+  @override
+  String get settingsAbout => 'ਐਪ ਬਾਰੇ';
+
+  @override
+  String get live => 'ਸਾਹਮਣੇ ਰੱਖਿਆ ਖਰਚਾ';
+
+  @override
+  String get liveKeep => 'ਸਾਹਮਣੇ ਰੱਖੋ';
+
+  @override
+  String get liveKeepHint => 'ਕਿੰਨਾ ਖਰਚ ਹੋਇਆ, ਇਹ ਨੋਟੀਫਿਕੇਸ਼ਨ ਵਿੱਚ ਦਿਸੇਗਾ';
+
+  @override
+  String get liveOn => 'ਹੁਣ ਸਾਹਮਣੇ ਹੈ';
+
+  @override
+  String get liveOnHint => 'ਹੁਣ ਸਾਹਮਣੇ ਹੈ। ਖਤਮ ਕਰਨ ਲਈ ਟੈਪ ਕਰੋ';
+
+  @override
+  String liveToday(String name) {
+    return '$name, ਅੱਜ';
+  }
+
+  @override
+  String liveSpent(String spent) {
+    return '$spent ਖਰਚ';
+  }
+
+  @override
+  String liveSpentOf(String spent, String budget) {
+    return '$budget ਵਿੱਚੋਂ $spent ਖਰਚ';
+  }
+
+  @override
+  String get liveEnd => 'ਖਤਮ ਕਰੋ';
+
+  @override
+  String get liveShopping => 'ਸ਼ਾਪਿੰਗ';
+
+  @override
+  String get liveShoppingHint => 'ਸਿਰਫ਼ ਹੁਣ ਲਈ ਲਿਮਿਟ';
+
+  @override
+  String get liveShoppingBody =>
+      'ਹੁਣ ਤੋਂ ਜੋ ਖਰਚੇ ਤੁਸੀਂ ਜੋੜੋਗੇ, ਉਹ ਇਸ ਵਿੱਚ ਗਿਣੇ ਜਾਣਗੇ। ਤੁਹਾਡੀਆਂ ਹੋਰ ਲਿਮਿਟਾਂ ਉਵੇਂ ਹੀ ਰਹਿਣਗੀਆਂ।';
+
+  @override
+  String get liveLimit => 'ਹੁਣ ਦੀ ਲਿਮਿਟ';
+
+  @override
+  String get liveShows =>
+      'ਜਦੋਂ ਤੁਸੀਂ ਹੋਰ ਐਪ ਵਰਤਦੇ ਹੋ, ਇੱਕ ਨੋਟੀਫਿਕੇਸ਼ਨ ਇਹ ਦਿਖਾਉਂਦਾ ਹੈ, Spendlight ਲਾਕ ਹੋਣ ’ਤੇ ਵੀ। ਜੋ ਵੀ ਤੁਹਾਡੀ ਸਕ੍ਰੀਨ ਦੇਖਦਾ ਹੈ, ਉਹ ਇਸ ਨੂੰ ਪੜ੍ਹ ਸਕਦਾ ਹੈ। ਉਦੋਂ ਇਹ ਤੁਹਾਡੇ ਐਨਕ੍ਰਿਪਟਡ ਡਾਟੇ ਤੋਂ ਬਾਹਰ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ।';
+
+  @override
+  String liveEndsAfter(String date) {
+    return '“ਖਤਮ ਕਰੋ” ’ਤੇ ਟੈਪ ਕਰਨ ਜਾਂ ਸਵਾਈਪ ਕਰਕੇ ਹਟਾਉਣ ’ਤੇ ਇਹ ਖਤਮ ਹੋ ਜਾਂਦਾ ਹੈ, ਅਤੇ $date ਤੋਂ ਬਾਅਦ ਆਪਣੇ ਆਪ।';
+  }
+
+  @override
+  String get liveEndsTonight =>
+      '“ਖਤਮ ਕਰੋ” ’ਤੇ ਟੈਪ ਕਰਨ ਜਾਂ ਸਵਾਈਪ ਕਰਕੇ ਹਟਾਉਣ ’ਤੇ ਇਹ ਖਤਮ ਹੋ ਜਾਂਦਾ ਹੈ, ਅਤੇ ਅੱਧੀ ਰਾਤ ਨੂੰ ਆਪਣੇ ਆਪ।';
+
+  @override
+  String get liveLock => 'ਲਾਕ ਸਕ੍ਰੀਨ ’ਤੇ ਦਿਖਾਓ';
+
+  @override
+  String get liveLockHint => 'ਨਹੀਂ ਤਾਂ ਫ਼ੋਨ ਲਾਕ ਹੋਣ ’ਤੇ ਇਹ ਨਹੀਂ ਦਿਸਦਾ';
+
+  @override
+  String get liveReplaces => 'ਜੋ ਹੁਣ ਸਾਹਮਣੇ ਹੈ, ਉਹ ਇਸ ਨਾਲ ਖਤਮ ਹੋ ਜਾਵੇਗਾ।';
+
+  @override
+  String get liveAppHides =>
+      '“ਹੋਰ” ਵਿੱਚ “ਰਕਮਾਂ ਲੁਕਾਓ” ਚਾਲੂ ਹੈ, ਇਸ ਲਈ ਕੋਈ ਰਕਮ ਨਹੀਂ ਦਿਸਦੀ।';
+
+  @override
+  String get liveBlocked =>
+      'ਤੁਹਾਡਾ ਫ਼ੋਨ Spendlight ਨੂੰ ਇਹ ਨਹੀਂ ਦਿਖਾਉਣ ਦਿੰਦਾ। ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਨੋਟੀਫਿਕੇਸ਼ਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
+
+  @override
+  String get liveOver => 'ਇਹ ਖਤਮ ਹੋ ਗਿਆ ਹੈ, ਇਸ ਲਈ ਸਾਹਮਣੇ ਰੱਖਣ ਲਈ ਕੁਝ ਨਹੀਂ ਹੈ।';
 }

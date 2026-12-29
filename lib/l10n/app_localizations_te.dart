@@ -5848,4 +5848,88 @@ class TextsTe extends Texts {
   @override
   String get updatesBusy =>
       'మీ ఫోన్ ఇంకా గత ప్రయత్నంలోనే ఉంది. ఒక నిమిషం ఆగి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get settingsAbout => 'యాప్ గురించి';
+
+  @override
+  String get live => 'కళ్ల ముందు ఉంచిన ఖర్చు';
+
+  @override
+  String get liveKeep => 'కళ్ల ముందు ఉంచండి';
+
+  @override
+  String get liveKeepHint => 'ఎంత ఖర్చయిందో నోటిఫికేషన్ చూపిస్తుంది';
+
+  @override
+  String get liveOn => 'ఇప్పుడు కళ్ల ముందు ఉంది';
+
+  @override
+  String get liveOnHint =>
+      'ఇప్పుడు కళ్ల ముందు ఉంది. ముగించడానికి ట్యాప్ చేయండి';
+
+  @override
+  String liveToday(String name) {
+    return '$name, ఈరోజు';
+  }
+
+  @override
+  String liveSpent(String spent) {
+    return '$spent ఖర్చు';
+  }
+
+  @override
+  String liveSpentOf(String spent, String budget) {
+    return '$budgetలో $spent ఖర్చు';
+  }
+
+  @override
+  String get liveEnd => 'ముగించండి';
+
+  @override
+  String get liveShopping => 'షాపింగ్';
+
+  @override
+  String get liveShoppingHint => 'ఇప్పటికి మాత్రమే ఒక లిమిట్';
+
+  @override
+  String get liveShoppingBody =>
+      'ఇప్పటి నుండి మీరు జోడించే ఖర్చులు ఇందులో లెక్కకు వస్తాయి. మీ ఇతర లిమిట్‌లు అలాగే ఉంటాయి.';
+
+  @override
+  String get liveLimit => 'ఇప్పటి లిమిట్';
+
+  @override
+  String get liveShows =>
+      'మీరు ఇతర యాప్‌లు వాడుతున్నప్పుడు ఒక నోటిఫికేషన్ దీన్ని చూపిస్తుంది, Spendlight లాక్ అయి ఉన్నా సరే. మీ స్క్రీన్ చూసే ఎవరైనా దీన్ని చదవగలరు. అప్పుడు ఇది మీ ఎన్‌క్రిప్ట్ అయిన డేటా బయట ఉంటుంది.';
+
+  @override
+  String liveEndsAfter(String date) {
+    return '“ముగించండి” ట్యాప్ చేసినా, స్వైప్ చేసి తీసేసినా ఇది ముగుస్తుంది, $date తర్వాత దానంతట అదే ముగుస్తుంది.';
+  }
+
+  @override
+  String get liveEndsTonight =>
+      '“ముగించండి” ట్యాప్ చేసినా, స్వైప్ చేసి తీసేసినా ఇది ముగుస్తుంది, అర్ధరాత్రి దానంతట అదే ముగుస్తుంది.';
+
+  @override
+  String get liveLock => 'లాక్ స్క్రీన్‌పై చూపించండి';
+
+  @override
+  String get liveLockHint => 'లేకపోతే ఫోన్ లాక్ అయి ఉన్నప్పుడు ఇది కనిపించదు';
+
+  @override
+  String get liveReplaces => 'ఇప్పుడు కళ్ల ముందు ఉన్నది దీనితో ముగుస్తుంది.';
+
+  @override
+  String get liveAppHides =>
+      '“మరిన్ని”లో “అమౌంట్‌లు దాచండి” ఆన్‌లో ఉంది, కాబట్టి అమౌంట్‌లు కనిపించవు.';
+
+  @override
+  String get liveBlocked =>
+      'దీన్ని చూపించడానికి మీ ఫోన్ Spendlightను అనుమతించడం లేదు. ఫోన్ సెట్టింగ్‌లలో నోటిఫికేషన్‌లను అనుమతించి, మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get liveOver =>
+      'ఇది ముగిసింది, కాబట్టి కళ్ల ముందు ఉంచడానికి ఏమీ లేదు.';
 }

@@ -129,6 +129,7 @@ class Stage {
   final device = FakeDevice();
   final homeWidget = FakeHomeWidget();
   final eventCounter = FakeEventCounter();
+  final live = FakeLiveSpending();
   final language = FakeLanguage();
   var vault = MemoryKeyVault();
   var _count = 0;
@@ -182,6 +183,7 @@ class Stage {
       files: files,
       homeWidget: homeWidget,
       eventCounter: eventCounter,
+      live: live,
       safetyFolder: folder,
       cloud: cloud,
       steadyClock: steadyClock,

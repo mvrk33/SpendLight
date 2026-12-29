@@ -9144,6 +9144,144 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Your phone is still busy with the last try. Wait a minute, then try again.'**
   String get updatesBusy;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAbout;
+
+  /// The name of these notifications in the settings of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Spending in view'**
+  String get live;
+
+  /// No description provided for @liveKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it in view'**
+  String get liveKeep;
+
+  /// No description provided for @liveKeepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification with what is spent'**
+  String get liveKeepHint;
+
+  /// No description provided for @liveOn.
+  ///
+  /// In en, this message translates to:
+  /// **'In view now'**
+  String get liveOn;
+
+  /// No description provided for @liveOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In view now. Tap to end it'**
+  String get liveOnHint;
+
+  /// The title of a notification: Goa trip, today
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, today'**
+  String liveToday(String name);
+
+  /// No description provided for @liveSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} spent'**
+  String liveSpent(String spent);
+
+  /// ₹1,250 of ₹3,000 spent
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of {budget} spent'**
+  String liveSpentOf(String spent, String budget);
+
+  /// A short button that ends the notification
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get liveEnd;
+
+  /// Going to the shops, with a limit just for now
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get liveShopping;
+
+  /// No description provided for @liveShoppingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A limit just for now'**
+  String get liveShoppingHint;
+
+  /// No description provided for @liveShoppingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses you add from now on count against it. Your other limits stay as they are.'**
+  String get liveShoppingBody;
+
+  /// No description provided for @liveLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit for now'**
+  String get liveLimit;
+
+  /// No description provided for @liveShows.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification shows this while you use other apps, also while Spendlight is locked. Anybody who sees your screen can read it. It is then kept outside your encrypted data.'**
+  String get liveShows;
+
+  /// No description provided for @liveEndsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'It ends when you tap End or swipe it away, and by itself after {date}.'**
+  String liveEndsAfter(String date);
+
+  /// No description provided for @liveEndsTonight.
+  ///
+  /// In en, this message translates to:
+  /// **'It ends when you tap End or swipe it away, and by itself at midnight.'**
+  String get liveEndsTonight;
+
+  /// No description provided for @liveLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on the lock screen'**
+  String get liveLock;
+
+  /// No description provided for @liveLockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise it is not there while your phone is locked'**
+  String get liveLockHint;
+
+  /// No description provided for @liveReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'This ends what is in view now.'**
+  String get liveReplaces;
+
+  /// No description provided for @liveAppHides.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Hide amounts\" is on under More, so no amounts are shown.'**
+  String get liveAppHides;
+
+  /// No description provided for @liveBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone does not let Spendlight show this. Allow notifications in its settings, then try again.'**
+  String get liveBlocked;
+
+  /// No description provided for @liveOver.
+  ///
+  /// In en, this message translates to:
+  /// **'This is over, so there is nothing to keep in view.'**
+  String get liveOver;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

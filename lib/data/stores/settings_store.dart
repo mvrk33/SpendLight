@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import '../../domain/calendar.dart';
 import '../../domain/event_link.dart';
 import '../../domain/layout_prefs.dart';
+import '../../domain/live_spending.dart';
 import '../../domain/look.dart';
 import '../../domain/reminder_plan.dart';
 import '../../domain/suggestions.dart';
@@ -39,6 +40,10 @@ class SettingsStore {
   /// Left out of backups, because it is about another app on this phone.
   static const _linkSharing = 'linkSharing';
   static const _eventLinks = 'eventLinks';
+
+  /// Left out of backups, and gone after a restore: nothing is kept in view
+  /// that was not started right here.
+  static const _live = 'live';
   static const _suggestions = 'suggestions';
   static const _updates = 'updates';
 
@@ -180,6 +185,28 @@ class SettingsStore {
       _watchKindly(_homeAmounts).map((value) => value == true);
 
   Future<void> setHomeAmounts(bool show) => _write(_homeAmounts, show);
+
+  /// What the live notification is about, or null.
+  Stream<LiveChoice?> watchLive() =>
+      _watchKindly(_live).map(LiveChoice.fromStored);
+
+  /// Asked for directly, when its page is about to be opened.
+  Future<LiveChoice?> live() async =>
+      LiveChoice.fromStored(await _readKindly(_live));
+
+  Future<void> setLive(LiveChoice? choice) => _write(_live, choice?.toStored());
+
+  /// Ends the one with this [id], unless another one has begun meanwhile.
+  Future<void> endLive(int id) => _db.transaction(() async {
+    if ((await live())?.id == id) await setLive(null);
+  });
+
+  /// Whether others can read it on the locked phone.
+  Future<void> setLiveOnLockScreen({required bool isShown}) =>
+      _db.transaction(() async {
+        final now = await live();
+        if (now != null) await setLive(now.onLockScreen(isShown: isShown));
+      });
 
   /// What Event Counter may see, which is another app and needs no PIN. Nothing
   /// unless the user said so on this phone.

@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/goal_store.dart';
 import '../../data/stores/occasion_store.dart';
+import '../../domain/live_spending.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/category_look_of.dart';
 import '../../state/goals.dart';
+import '../../state/live_spending.dart';
 import '../../state/occasions.dart';
 import '../../state/providers.dart';
 import '../../ui/balanced_text.dart';
@@ -152,7 +154,17 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
         ?.where((g) => g.goal.id == view.goalId)
         .firstOrNull;
 
-    final isOver = !view.isDone && view.isOver(ref.watch(todayProvider));
+    final today = ref.watch(todayProvider);
+    final isOver = !view.isDone && view.isOver(today);
+    // Not offered on an iPhone.
+    final canKeepInView =
+        ref.watch(liveSpendingProvider) != null &&
+        mayKeepInView(
+          start: view.row.startDay,
+          end: view.row.endDay,
+          isDone: view.isDone,
+          today: today,
+        );
 
     return HeroPage(
       title: view.name,
@@ -185,6 +197,13 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
               body: texts.occasionOverBody,
               button: texts.occasionFinishShort,
               onPressed: () => context.push('$_path/finish'),
+            ),
+          ),
+        if (canKeepInView)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: GroupedList(children: [_inView(texts, view)]),
             ),
           ),
         if (view.sum.planned > 0)
@@ -234,6 +253,21 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  /// The way to the notification that shows what is spent while it is going on.
+  Widget _inView(Texts texts, OccasionView view) {
+    final isInView = switch (ref.watch(liveChoiceProvider).value) {
+      LiveOccasion(:final occasionId) => occasionId == view.id,
+      _ => false,
+    };
+    return ListRow(
+      leading: const IconTile(AppIcon.eye, tint: MoneyTint.want),
+      title: isInView ? texts.liveOn : texts.liveKeep,
+      details: isInView ? texts.liveOnHint : texts.liveKeepHint,
+      trailing: const RowArrow(),
+      onTap: () => context.push('/live/occasion/${view.id}'),
     );
   }
 
