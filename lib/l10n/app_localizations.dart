@@ -2456,18 +2456,6 @@ abstract class Texts {
   /// **'Tap what applies and enter the amount.'**
   String get setupBillsBody;
 
-  /// No description provided for @setupLockTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep it private'**
-  String get setupLockTitle;
-
-  /// No description provided for @setupLockBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask for a PIN before showing your money.'**
-  String get setupLockBody;
-
   /// No description provided for @setupStart.
   ///
   /// In en, this message translates to:
@@ -3079,12 +3067,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Restore undone'**
   String get restoreUndone;
-
-  /// No description provided for @haveBackup.
-  ///
-  /// In en, this message translates to:
-  /// **'I have a backup'**
-  String get haveBackup;
 
   /// No description provided for @csv.
   ///
@@ -6704,23 +6686,11 @@ abstract class Texts {
   /// **'No backup yet'**
   String get safeNone;
 
-  /// No description provided for @safeLater.
-  ///
-  /// In en, this message translates to:
-  /// **'You will be reminded once, in a week.'**
-  String get safeLater;
-
   /// No description provided for @goalGiveMore.
   ///
   /// In en, this message translates to:
   /// **'Give more'**
   String get goalGiveMore;
-
-  /// No description provided for @safeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep your data safe'**
-  String get safeTitle;
 
   /// No description provided for @safeBody.
   ///
@@ -6733,30 +6703,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Back up with Google'**
   String get safeGoogle;
-
-  /// No description provided for @safeLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'It is locked on this phone before it is sent'**
-  String get safeLocked;
-
-  /// No description provided for @safePassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Nobody can recover it, so write it down'**
-  String get safePassword;
-
-  /// No description provided for @safeFile.
-  ///
-  /// In en, this message translates to:
-  /// **'Or save a file yourself'**
-  String get safeFile;
-
-  /// No description provided for @safeFileHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Any time, in More'**
-  String get safeFileHint;
 
   /// No description provided for @shortcutSplit.
   ///

@@ -22,6 +22,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'entry_questions.dart';
 import 'fading_end.dart';
+import 'usual_tiles.dart';
 
 /// The one row above the categories: what to do next, or one thing the app
 /// offers. It keeps its height whatever it says.
@@ -35,6 +36,7 @@ class HintRow extends ConsumerStatefulWidget {
     required this.onUsual,
     this.planned,
     this.plannedFor = '',
+    this.isLine = false,
     super.key,
   });
 
@@ -54,6 +56,10 @@ class HintRow extends ConsumerStatefulWidget {
   final ValueChanged<FixedItemRow> onBill;
   final ValueChanged<CategoryRow> onCategory;
   final ValueChanged<UsualChip> onUsual;
+
+  /// Below the one line for an expense. What is usual then stands on cards below
+  /// the row, and the category is found without asking.
+  final bool isLine;
 
   @override
   ConsumerState<HintRow> createState() => _HintRowState();
@@ -154,13 +160,37 @@ class _HintRowState extends ConsumerState<HintRow> {
     }
   }
 
+  Future<void> _moreAboutUsual(UsualChip chip) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    return _askMore(
+      reason: usualReason(Texts.of(context), chip.usual),
+      hide: Texts.of(context).usualHide,
+      kind: SuggestionKind.usual,
+      onHide: () => ref.read(suggestionActionsProvider).hideUsual(chip.usual),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final hint = ref.watch(entryHintProvider(_settled));
+    final offer = ref.watch(entryHintProvider(_settled));
+    final isLine = widget.isLine;
+    // Gone with the first letter, and not a moment later.
+    final usual =
+        isLine &&
+            offer is UsualHint &&
+            _undo == null &&
+            !_hasFailed &&
+            widget.typing.value.note.isEmpty &&
+            widget.typing.value.amount == 0
+        ? offer
+        : null;
+    final hint = isLine && (offer is UsualHint || offer is CategoryHint)
+        ? null
+        : offer;
     // What has just appeared may lie under a thumb that was on its way to
     // something else.
     final planned = widget.planned;
-    final offered = hint?.id ?? planned?.id;
+    final offered = usual?.id ?? hint?.id ?? planned?.id;
     if (offered != _offered) {
       _offered = offered;
       _appearing?.cancel();
@@ -170,66 +200,92 @@ class _HintRowState extends ConsumerState<HintRow> {
     final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
     final undo = _undo;
 
-    return SizedBox(
-      height: hasLargeText(context) ? 48 + 36 * scale : 48,
-      child: AnimatedSwitcher(
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 150),
-        // The one that leaves is on top and must not be tapped any more.
-        layoutBuilder: (current, previous) => Stack(
-          fit: StackFit.expand,
-          children: [
-            for (final old in previous)
-              IgnorePointer(
-                key: old.key,
-                child: ExcludeSemantics(child: old),
+    final sentence = usual == null ? widget.sentence : texts.lineUsual;
+    // Only the line has the room to say everything in large text.
+    final isWhole =
+        isLine &&
+        hint == null &&
+        planned == null &&
+        undo == null &&
+        !_hasFailed;
+    final row = isWhole
+        ? _Sentence(sentence, isWhole: true)
+        : SizedBox(
+            height: hasLargeText(context) ? 48 + 36 * scale : 48,
+            child: AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 150),
+              // The one that leaves is on top and must not be tapped any more.
+              layoutBuilder: (current, previous) => Stack(
+                fit: StackFit.expand,
+                children: [
+                  for (final old in previous)
+                    IgnorePointer(
+                      key: old.key,
+                      child: ExcludeSemantics(child: old),
+                    ),
+                  ?current,
+                ],
               ),
-            ?current,
-          ],
+              child: _hasFailed
+                  ? _Sentence(texts.saveFailed, key: const ValueKey('failed'))
+                  : undo != null
+                  ? _Offer(
+                      key: const ValueKey('stopped'),
+                      isNews: true,
+                      parts: [
+                        LinkButton(
+                          texts.undo,
+                          onPressed: () {
+                            setState(() => _undo = null);
+                            _answer(undo);
+                          },
+                        ),
+                      ],
+                      words: texts.suggestionsStopped,
+                      areWordsFirst: true,
+                    )
+                  : hint == null && planned != null
+                  ? _Offer(
+                      key: ValueKey('planned ${planned.id}'),
+                      isNews: true,
+                      parts: [
+                        _Chip(
+                          categoryName(
+                            texts,
+                            name: planned.name,
+                            builtIn: planned.builtIn,
+                          ),
+                          icon: categoryIcon(
+                            icon: planned.icon,
+                            builtIn: planned.builtIn,
+                          ),
+                          onTap: () =>
+                              _tapped(() => widget.onCategory(planned)),
+                        ),
+                      ],
+                      words: texts.saveAsPlanned(widget.plannedFor),
+                    )
+                  : hint == null
+                  ? _Sentence(sentence, key: ValueKey(sentence))
+                  : _offer(hint),
+            ),
+          );
+    if (usual == null) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: UsualTiles(
+            chips: usual.chips,
+            onTap: (chip) => _tapped(() => widget.onUsual(chip)),
+            onMore: _moreAboutUsual,
+          ),
         ),
-        child: _hasFailed
-            ? _Sentence(texts.saveFailed, key: const ValueKey('failed'))
-            : undo != null
-            ? _Offer(
-                key: const ValueKey('stopped'),
-                isNews: true,
-                parts: [
-                  LinkButton(
-                    texts.undo,
-                    onPressed: () {
-                      setState(() => _undo = null);
-                      _answer(undo);
-                    },
-                  ),
-                ],
-                words: texts.suggestionsStopped,
-                areWordsFirst: true,
-              )
-            : hint == null && planned != null
-            ? _Offer(
-                key: ValueKey('planned ${planned.id}'),
-                isNews: true,
-                parts: [
-                  _Chip(
-                    categoryName(
-                      texts,
-                      name: planned.name,
-                      builtIn: planned.builtIn,
-                    ),
-                    icon: categoryIcon(
-                      icon: planned.icon,
-                      builtIn: planned.builtIn,
-                    ),
-                    onTap: () => _tapped(() => widget.onCategory(planned)),
-                  ),
-                ],
-                words: texts.saveAsPlanned(widget.plannedFor),
-              )
-            : hint == null
-            ? _Sentence(widget.sentence, key: ValueKey(widget.sentence))
-            : _offer(hint),
-      ),
+      ],
     );
   }
 
@@ -325,19 +381,25 @@ TextStyle _small(BuildContext context) =>
     TextStyles.of(context).rowDetail.copyWith(fontSize: 14.5);
 
 class _Sentence extends StatelessWidget {
-  const _Sentence(this.text, {super.key});
+  const _Sentence(this.text, {this.isWhole = false, super.key});
 
   final String text;
 
+  /// Takes the lines it needs.
+  final bool isWhole;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 18),
+  Widget build(BuildContext context) => Container(
+    constraints: isWhole ? const BoxConstraints(minHeight: 48) : null,
+    padding: EdgeInsets.symmetric(horizontal: 18, vertical: isWhole ? 6 : 0),
+    alignment: isWhole ? null : AlignmentDirectional.centerStart,
     child: Align(
       alignment: AlignmentDirectional.centerStart,
+      heightFactor: isWhole ? 1 : null,
       child: Text(
         text,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
+        maxLines: isWhole ? null : 2,
+        overflow: isWhole ? null : TextOverflow.ellipsis,
         style: _small(context),
       ),
     ),

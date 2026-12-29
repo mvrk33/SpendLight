@@ -217,6 +217,60 @@ final entryHintProvider = Provider.autoDispose.family<EntryHint?, Typing>((
   return null;
 });
 
+/// What a note says about its category. [isNew] when nothing is known about it.
+typedef LineCategory = ({CategoryRow? category, bool isNew});
+
+/// The category for the note of an expense that is typed in one line. It is shown
+/// before anything is saved, so what was chosen once is enough.
+final lineCategoryProvider = Provider.autoDispose.family<LineCategory, String>((
+  ref,
+  note,
+) {
+  final history = ref.watch(historyProvider).value;
+  final choices = ref.watch(choicesProvider).value;
+  final key = noteKey(note);
+  if (history == null || choices == null || key.isEmpty) {
+    return (category: null, isNew: false);
+  }
+  if (!choices.wants(SuggestionKind.notes)) {
+    return (category: null, isNew: false);
+  }
+  final categories = ref.watch(suggestedCategoriesProvider);
+  final remembered = categoryFor(
+    history,
+    note,
+    offered: {...categories.keys},
+    builtIn: (key) => categories.values
+        .where((c) => c.builtIn == key && c.name == null)
+        .firstOrNull
+        ?.id,
+    isOnceEnough: true,
+  );
+  final isTurnedDown =
+      remembered != null &&
+      choices.saidNo(SuggestionKind.notes, remembered.key);
+  return (
+    category: remembered == null || isTurnedDown
+        ? null
+        : categories[remembered.categoryId],
+    isNew: remembered == null && history.withKey(key).isEmpty,
+  );
+});
+
+/// The categories to offer first. Chosen when the page opens, so that none moves
+/// under a finger.
+final likelyCategoriesProvider = Provider.autoDispose<List<CategoryRow>>((ref) {
+  final today = ref.watch(todayProvider);
+  final history = ref.watch(_historyThenProvider(today));
+  final categories = suggestedCategories(ref.watch(categoriesProvider).value);
+  return [
+    for (final id in likelyCategories(history ?? SpendingHistory.empty, [
+      ...categories.keys,
+    ], today: today))
+      categories[id]!,
+  ];
+});
+
 /// What the month would have left after a new expense that is not saved yet.
 /// Always about the current month, whichever one is on the Month screen. Null
 /// when nothing should be said.

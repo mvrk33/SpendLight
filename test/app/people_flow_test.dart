@@ -34,6 +34,8 @@ void main() {
     ledger = LedgerStore(db);
     debts = DebtStore(db);
     await ledger.setSalary(6000000, period: april, onlyThisMonth: false);
+    // These type amounts. The one line has its own tests.
+    await numberKeys(db);
   });
 
   Future<Map<String, int>> balances() async => {

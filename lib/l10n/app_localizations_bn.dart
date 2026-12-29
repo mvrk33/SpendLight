@@ -1500,12 +1500,6 @@ class TextsBn extends Texts {
       'যেগুলো আপনার আছে তাতে ট্যাপ করে টাকার অঙ্ক লিখুন।';
 
   @override
-  String get setupLockTitle => 'হিসাব নিজের কাছেই রাখুন';
-
-  @override
-  String get setupLockBody => 'টাকার হিসাব দেখানোর আগে PIN চাইবে।';
-
-  @override
   String get setupStart => 'শুরু করুন';
 
   @override
@@ -1894,9 +1888,6 @@ class TextsBn extends Texts {
 
   @override
   String get restoreUndone => 'রিস্টোরের আগের অবস্থায় ফেরা হয়েছে';
-
-  @override
-  String get haveBackup => 'আমার ব্যাকআপ আছে';
 
   @override
   String get csv => 'স্প্রেডশিট ফাইল (CSV)';
@@ -4284,13 +4275,7 @@ class TextsBn extends Texts {
   String get safeNone => 'এখনও কোনো ব্যাকআপ নেই';
 
   @override
-  String get safeLater => 'এক সপ্তাহ পরে একবার মনে করানো হবে।';
-
-  @override
   String get goalGiveMore => 'আরও দিন';
-
-  @override
-  String get safeTitle => 'আপনার ডেটা নিরাপদে রাখুন';
 
   @override
   String get safeBody =>
@@ -4298,18 +4283,6 @@ class TextsBn extends Texts {
 
   @override
   String get safeGoogle => 'Google-এ ব্যাকআপ নিন';
-
-  @override
-  String get safeLocked => 'পাঠানোর আগে এই ফোনেই লক হয়';
-
-  @override
-  String get safePassword => 'এটি কেউ ফিরিয়ে দিতে পারে না, তাই লিখে রাখুন';
-
-  @override
-  String get safeFile => 'অথবা নিজেই একটি ফাইল সেভ করুন';
-
-  @override
-  String get safeFileHint => 'যেকোনো সময়, “আরও” থেকে';
 
   @override
   String get shortcutSplit => 'ভাগ';

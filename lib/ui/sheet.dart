@@ -275,19 +275,40 @@ class _FadingEnd extends StatelessWidget {
 /// The title in the middle, and at the start the way out. It keeps its height
 /// of 48, so give it 8 at the sides where nothing else sets them.
 class SheetTitle extends StatelessWidget {
-  const SheetTitle(this.text, {this.actions = const [], super.key});
+  const SheetTitle(
+    this.text, {
+    this.actions = const [],
+    this.isRound = false,
+    super.key,
+  });
 
   final String text;
 
   /// Buttons at the other end, each 48 wide.
   final List<Widget> actions;
 
+  /// Puts the way out on a round white button, as at the top of a page.
+  final bool isRound;
+
   @override
   Widget build(BuildContext context) => Row(
     children: [
       IconButton(
         onPressed: () => closeSheet(context),
-        icon: const LineIcon(AppIcon.close),
+        icon: isRound
+            ? DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: const CircleBorder(),
+                  color: Palette.of(context).card,
+                  shadows: Palette.of(context).cardShadow,
+                ),
+                child: const SizedBox.square(
+                  dimension: 40,
+                  child: Center(child: LineIcon(AppIcon.close, size: 22)),
+                ),
+              )
+            : const LineIcon(AppIcon.close),
+        padding: isRound ? const EdgeInsets.all(4) : null,
         color: Palette.of(context).ink,
         tooltip: Texts.of(context).close,
       ),

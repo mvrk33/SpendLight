@@ -16,9 +16,11 @@ void main() {
   late AppDatabase db;
   late LedgerStore store;
 
-  setUp(() {
+  setUp(() async {
     db = memoryDatabase();
     store = LedgerStore(db);
+    // These type amounts. The one line has its own tests.
+    await numberKeys(db);
   });
 
   Future<void> open(WidgetTester tester, {double textScale = 1}) =>

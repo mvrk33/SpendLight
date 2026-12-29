@@ -30,6 +30,8 @@ void main() {
     store = LedgerStore(db);
     settings = SettingsStore(db);
     phone = FakeReminders();
+    // These type amounts. The one line has its own tests.
+    await numberKeys(db);
   });
 
   Future<void> open(WidgetTester tester, {double textScale = 1}) => pumpApp(

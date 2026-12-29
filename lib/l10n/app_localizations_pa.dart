@@ -1509,13 +1509,6 @@ class TextsPa extends Texts {
   String get setupBillsBody => 'ਜੋ ਤੁਸੀਂ ਭਰਦੇ ਹੋ, ਉਸ ’ਤੇ ਟੈਪ ਕਰੋ ਅਤੇ ਰਕਮ ਲਿਖੋ।';
 
   @override
-  String get setupLockTitle => 'ਆਪਣਾ ਹਿਸਾਬ ਨਿੱਜੀ ਰੱਖੋ';
-
-  @override
-  String get setupLockBody =>
-      'ਤੁਹਾਡੇ ਪੈਸਿਆਂ ਦਾ ਹਿਸਾਬ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ PIN ਮੰਗਿਆ ਜਾਵੇਗਾ।';
-
-  @override
   String get setupStart => 'ਸ਼ੁਰੂ ਕਰੋ';
 
   @override
@@ -1908,9 +1901,6 @@ class TextsPa extends Texts {
 
   @override
   String get restoreUndone => 'ਰੀਸਟੋਰ ਵਾਪਸ ਲੈ ਲਿਆ';
-
-  @override
-  String get haveBackup => 'ਮੇਰੇ ਕੋਲ ਬੈਕਅੱਪ ਹੈ';
 
   @override
   String get csv => 'ਸਪ੍ਰੈਡਸ਼ੀਟ ਫ਼ਾਈਲ (CSV)';
@@ -4326,13 +4316,7 @@ class TextsPa extends Texts {
   String get safeNone => 'ਅਜੇ ਕੋਈ ਬੈਕਅੱਪ ਨਹੀਂ';
 
   @override
-  String get safeLater => 'ਇੱਕ ਹਫ਼ਤੇ ਬਾਅਦ ਸਿਰਫ਼ ਇੱਕ ਵਾਰ ਯਾਦ ਕਰਾਇਆ ਜਾਵੇਗਾ।';
-
-  @override
   String get goalGiveMore => 'ਵੱਧ ਦਿਓ';
-
-  @override
-  String get safeTitle => 'ਆਪਣਾ ਡਾਟਾ ਸੁਰੱਖਿਅਤ ਰੱਖੋ';
 
   @override
   String get safeBody =>
@@ -4340,18 +4324,6 @@ class TextsPa extends Texts {
 
   @override
   String get safeGoogle => 'Google ਨਾਲ ਬੈਕਅੱਪ ਲਓ';
-
-  @override
-  String get safeLocked => 'ਭੇਜਣ ਤੋਂ ਪਹਿਲਾਂ ਇਸੇ ਫ਼ੋਨ ’ਤੇ ਲਾਕ ਹੁੰਦਾ ਹੈ';
-
-  @override
-  String get safePassword => 'ਇਸ ਨੂੰ ਕੋਈ ਵਾਪਸ ਨਹੀਂ ਲਿਆ ਸਕਦਾ, ਇਸ ਲਈ ਲਿਖ ਲਓ';
-
-  @override
-  String get safeFile => 'ਜਾਂ ਆਪ ਇੱਕ ਫ਼ਾਈਲ ਸੇਵ ਕਰੋ';
-
-  @override
-  String get safeFileHint => 'ਕਦੇ ਵੀ, “ਹੋਰ” ਵਿੱਚ';
 
   @override
   String get shortcutSplit => 'ਵੰਡੋ';

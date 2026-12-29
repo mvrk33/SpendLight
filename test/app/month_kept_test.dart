@@ -45,6 +45,8 @@ void main() {
       categoryId: 'builtin-home',
       dueDay: 20,
     );
+    // These type amounts. The one line has its own tests.
+    await numberKeys(db);
   });
 
   final month = find.byType(MonthScreen, skipOffstage: false);

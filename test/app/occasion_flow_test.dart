@@ -52,6 +52,8 @@ void main() {
     goals = GoalStore(db);
     store = OccasionStore(db);
     await ledger.setSalary(6000000, period: april, onlyThisMonth: false);
+    // These type amounts. The one line has its own tests.
+    await numberKeys(db);
   });
 
   Future<void> open(WidgetTester tester, {double textScale = 1}) =>

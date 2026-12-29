@@ -1503,12 +1503,6 @@ class TextsEn extends Texts {
   String get setupBillsBody => 'Tap what applies and enter the amount.';
 
   @override
-  String get setupLockTitle => 'Keep it private';
-
-  @override
-  String get setupLockBody => 'Ask for a PIN before showing your money.';
-
-  @override
   String get setupStart => 'Start';
 
   @override
@@ -1896,9 +1890,6 @@ class TextsEn extends Texts {
 
   @override
   String get restoreUndone => 'Restore undone';
-
-  @override
-  String get haveBackup => 'I have a backup';
 
   @override
   String get csv => 'Spreadsheet file (CSV)';
@@ -4288,13 +4279,7 @@ class TextsEn extends Texts {
   String get safeNone => 'No backup yet';
 
   @override
-  String get safeLater => 'You will be reminded once, in a week.';
-
-  @override
   String get goalGiveMore => 'Give more';
-
-  @override
-  String get safeTitle => 'Keep your data safe';
 
   @override
   String get safeBody =>
@@ -4302,18 +4287,6 @@ class TextsEn extends Texts {
 
   @override
   String get safeGoogle => 'Back up with Google';
-
-  @override
-  String get safeLocked => 'It is locked on this phone before it is sent';
-
-  @override
-  String get safePassword => 'Nobody can recover it, so write it down';
-
-  @override
-  String get safeFile => 'Or save a file yourself';
-
-  @override
-  String get safeFileHint => 'Any time, in More';
 
   @override
   String get shortcutSplit => 'Split';

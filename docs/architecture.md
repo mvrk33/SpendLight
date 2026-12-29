@@ -78,7 +78,15 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   Month screen, and the next one waits until the app is opened again. Past
   expenses are only in memory while a page needs them, so they go with the pages
   when the app is locked. A No is stored without any words of a note.
-- The page for an expense only draws its amount again for a key. What it offers
+- A new expense is one line, such as "chai 20". `parseQuickLine` reads it, and it
+  finds no amount rather than a wrong one: with two numbers that could both be it, the
+  page asks. `lineCategoryProvider` gives the category, for which having chosen it once
+  is enough, because it is shown before anything is saved. A new word is saved by the
+  tap on its category. Without an amount nothing is ever saved.
+- Number keys are the other way to add, and the only one to edit. The choice is
+  `QuickEntry.hasKeys`. A note that a line would read as something else
+  (`quickLineOf` gives null) gets them for this once.
+- With number keys, the page for an expense only draws its amount again for a key. What it offers
   meanwhile stands in one row that never changes its height, comes 300 ms after
   the last key, and ignores taps for as long again.
 - Reminders are shown while the app is locked, so their text is kept outside the
@@ -187,9 +195,10 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   of the phone, with the day before the month wherever a region is not listed.
 - Digits are always 0 to 9. Lines are higher in languages other than English
   (`TextStyles.isTall`), so sizes are changed with `TextStyles.sized`.
-- What stands before the app itself is a `LampPage`: the welcome, the lock, and
-  data that cannot be opened. It has the colour of the pages, with the sign of the app
-  on a tile. `OpeningLight` keeps
+- What stands before the app itself is a `LampPage`: the lock, and
+  data that cannot be opened. It is coloured, with fine waves (`WaveGround`), like a
+  card as large as the page. The welcome and the question about the lock are a
+  `RoomSheet`: the same ground, and below it a sheet. `OpeningLight` keeps
   that room in front until a page is ready, and `PrivacyCover` shows it while
   something else is in front of the app. The bar of its sign is the only yellow
   that is not money.
@@ -217,6 +226,10 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   other bills. When the app goes away the page keeps these bills in the settings,
   encrypted, because a lock closes it. The first questions do the same with
   everything but the PIN, until they are done.
+- "Continue with Google" on the welcome gets a backup back. Where there is none yet, the
+  page for the backup opens after the questions (`backupWishProvider`), because only
+  then is there something to keep. The lock is the last question, with fingerprint and
+  PIN switched on. There is no lock without a PIN.
 - Why a sheet could not save stands in the `problem` of `SheetBody`, right above
   its button, and `isComplete` brings the first wrong field into sight.
 - Only `lib/data/backup/cloud` and `lib/data/updates` may use the internet. See

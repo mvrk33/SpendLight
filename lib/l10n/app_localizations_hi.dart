@@ -1511,12 +1511,6 @@ class TextsHi extends Texts {
   String get setupBillsBody => 'जो आप पर लागू हो, उस पर टैप करें और रकम लिखें।';
 
   @override
-  String get setupLockTitle => 'इसे निजी रखें';
-
-  @override
-  String get setupLockBody => 'आपके पैसे दिखाने से पहले PIN माँगा जाएगा।';
-
-  @override
   String get setupStart => 'शुरू करें';
 
   @override
@@ -1907,9 +1901,6 @@ class TextsHi extends Texts {
 
   @override
   String get restoreUndone => 'रीस्टोर वापस ले लिया';
-
-  @override
-  String get haveBackup => 'मेरे पास बैकअप है';
 
   @override
   String get csv => 'स्प्रेडशीट फ़ाइल (CSV)';
@@ -4320,13 +4311,7 @@ class TextsHi extends Texts {
   String get safeNone => 'अभी कोई बैकअप नहीं है';
 
   @override
-  String get safeLater => 'एक हफ़्ते बाद सिर्फ़ एक बार याद दिलाया जाएगा।';
-
-  @override
   String get goalGiveMore => 'ज़्यादा दें';
-
-  @override
-  String get safeTitle => 'अपना डेटा सुरक्षित रखें';
 
   @override
   String get safeBody =>
@@ -4334,18 +4319,6 @@ class TextsHi extends Texts {
 
   @override
   String get safeGoogle => 'Google से बैकअप लें';
-
-  @override
-  String get safeLocked => 'भेजने से पहले इसी फ़ोन पर लॉक होता है';
-
-  @override
-  String get safePassword => 'इसे कोई वापस नहीं ला सकता, इसलिए लिख लें';
-
-  @override
-  String get safeFile => 'या खुद एक फ़ाइल सेव करें';
-
-  @override
-  String get safeFileHint => 'कभी भी, “और” में';
 
   @override
   String get shortcutSplit => 'बाँटें';

@@ -1523,13 +1523,6 @@ class TextsTa extends Texts {
       'உங்களுக்குப் பொருந்துபவற்றைத் தட்டி, தொகையை உள்ளிடுங்கள்.';
 
   @override
-  String get setupLockTitle => 'மற்றவர்கள் பார்க்காமல் வைத்திருங்கள்';
-
-  @override
-  String get setupLockBody =>
-      'உங்கள் பண விவரங்களைக் காட்டும் முன் PIN கேட்கும்.';
-
-  @override
   String get setupStart => 'தொடங்கு';
 
   @override
@@ -1925,9 +1918,6 @@ class TextsTa extends Texts {
 
   @override
   String get restoreUndone => 'மீட்டெடுத்தது செயல்தவிர்க்கப்பட்டது';
-
-  @override
-  String get haveBackup => 'என்னிடம் பேக்கப் இருக்கிறது';
 
   @override
   String get csv => 'ஸ்ப்ரெட்ஷீட் ஃபைல் (CSV)';
@@ -4358,13 +4348,7 @@ class TextsTa extends Texts {
   String get safeNone => 'இன்னும் பேக்கப் இல்லை';
 
   @override
-  String get safeLater => 'ஒரு வாரம் கழித்து, ஒரே ஒருமுறை நினைவூட்டப்படும்.';
-
-  @override
   String get goalGiveMore => 'அதிகம் கொடு';
-
-  @override
-  String get safeTitle => 'உங்கள் டேட்டாவைப் பாதுகாப்பாக வைத்திருங்கள்';
 
   @override
   String get safeBody =>
@@ -4372,19 +4356,6 @@ class TextsTa extends Texts {
 
   @override
   String get safeGoogle => 'Google-இல் பேக்கப் எடு';
-
-  @override
-  String get safeLocked => 'அனுப்பும் முன் இந்த ஃபோனிலேயே லாக் செய்யப்படும்';
-
-  @override
-  String get safePassword =>
-      'இதை யாராலும் மீட்க முடியாது, எழுதி வைத்துக்கொள்ளுங்கள்';
-
-  @override
-  String get safeFile => 'அல்லது நீங்களே ஃபைலாகச் சேமியுங்கள்';
-
-  @override
-  String get safeFileHint => 'எப்போது வேண்டுமானாலும், “மேலும்” பகுதியில்';
 
   @override
   String get shortcutSplit => 'பிரி';

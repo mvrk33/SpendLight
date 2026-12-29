@@ -16,7 +16,9 @@ import '../../domain/debts.dart';
 import '../../domain/event_link.dart';
 import '../../domain/layout_prefs.dart';
 import '../../domain/money.dart';
+import '../../domain/note_key.dart';
 import '../../domain/occasions.dart';
+import '../../domain/quick_line.dart';
 import '../../domain/suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/entry_hints.dart';
@@ -40,24 +42,31 @@ import '../../ui/icons.dart';
 import '../../ui/keypad.dart';
 import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
+import '../../ui/money_card.dart';
 import '../../ui/money_format.dart';
 import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
+import '../../ui/theme.dart';
 import 'amount_head.dart';
+import 'category_cards.dart';
 import 'category_grid.dart';
 import 'entry_layout.dart';
 import 'entry_questions.dart';
 import 'fading_end.dart';
 import 'hint_row.dart';
+import 'line_field.dart';
+import 'line_layout.dart';
 import 'note_field.dart';
 import 'occasion_choice.dart';
 
 enum _Field { date, note, goal }
 
-/// Type an amount, tap a category, done. An existing expense is saved with a
-/// button instead, so that looking at it cannot change it.
+/// A new expense is typed in one line, such as "chai 20", which finds the amount
+/// and the category. Those who prefer it type the amount on number keys and tap a
+/// category. An existing expense always has those, and is saved with a button, so
+/// that looking at it cannot change it.
 class EntrySheet extends ConsumerStatefulWidget {
   const EntrySheet({
     this.entryId,
@@ -87,6 +96,27 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   final _fields = GlobalKey();
   final _note = TextEditingController();
   final _noteFocus = FocusNode();
+
+  /// The one line. [_typed] and [_note] are read from it.
+  final _line = TextEditingController();
+  final _lineFocus = FocusNode();
+  final _lineKey = GlobalKey();
+
+  /// Whether the numbers in it could mean more than one thing.
+  var _isUnclear = false;
+
+  /// Whether all categories stand in place of the likely ones.
+  var _showsAll = false;
+  var _isDayOpen = false;
+
+  /// Number keys for this once, because the note has numbers of its own.
+  var _needsKeys = false;
+
+  bool get _isLine =>
+      _hasDraft &&
+      !_needsKeys &&
+      !(ref.read(quickEntryProvider).value?.hasKeys ?? false);
+
   EntryRow? _entry;
   var _ready = false;
 
@@ -251,11 +281,21 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     amount: _amount,
     note: _note.text,
     day: _day,
-    categoryId: _categoryId,
+    categoryId: _chosenId,
     hasGoal: _goalId != null || _split != null,
-    isNoteOpen: _noteFocus.hasFocus,
+    // In the line, how the note goes on only matters until there is an amount.
+    isNoteOpen: _isLine
+        ? _lineFocus.hasFocus && _amount == 0 && !_isUnclear
+        : _noteFocus.hasFocus,
     hasButton: _savesWithButton,
   );
+
+  /// The category that was chosen, or that the line says.
+  String? get _chosenId =>
+      _categoryId ??
+      (_isLine
+          ? ref.read(lineCategoryProvider(noteKey(_note.text))).category?.id
+          : null);
 
   void _tell() => _typing.value = _now;
 
@@ -283,6 +323,11 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     _settings = ref.read(settingsStoreProvider);
     _note.addListener(_tell);
     _noteFocus.addListener(() => _change(() {}));
+    _lineFocus.addListener(
+      () => _change(() {
+        if (_lineFocus.hasFocus) _showsAll = false;
+      }),
+    );
     _lifecycle = AppLifecycleListener(
       onHide: _keepDraft,
       onShow: () => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -384,13 +429,18 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       _note.text = like.note;
     } else {
       final asked = _asked;
-      if (asked != null) _note.text = asked;
+      if (asked != null) {
+        _note.text = asked;
+        _fillLine();
+      }
       final draft = asked == null
           ? await _settings.takeEntryDraft()
           : await _settings.takeAskedDraft(asked);
       if (!mounted) return;
       // Someone who is that quick has begun with something else.
-      if (draft != null && _typed.value.isEmpty) {
+      if (draft != null &&
+          _typed.value.isEmpty &&
+          (!_isLine || _note.text == (asked ?? ''))) {
         _typed.value = draft['typed']! as String;
         _day = Day.parse(draft['day']! as String);
         _note.text = draft['note']! as String;
@@ -398,6 +448,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         _categoryId = draft['category'] as String?;
         _split = BillSplit.fromJson(draft['split']);
         _isPayerChosen = draft['isPayerChosen'] == true;
+        _fillLine();
         // A page that was opened for something else since then is for that.
         final openedFor = (
           id: draft['openedFor'] as String?,
@@ -421,7 +472,97 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         if (!mounted) return;
       }
     }
-    _change(() => _ready = true);
+    _change(() {
+      _ready = true;
+    });
+  }
+
+  String get _currencySign {
+    final (:before, :after) = ref.read(moneyFormatProvider).signAround;
+    return before.trim().isEmpty ? after.trim() : before.trim();
+  }
+
+  /// Writes what is known into the line. A note that would be read as something
+  /// else gets the number keys, which keep the two apart.
+  void _fillLine() {
+    final format = ref.read(moneyFormatProvider);
+    final line = quickLineOf(
+      amount: _amount,
+      note: _note.text,
+      sign: _currencySign,
+      exponent: format.exponent,
+      decimalSeparator: format.decimalSeparator,
+      groupSeparator: format.groupSeparator,
+    );
+    if (line == null) {
+      _needsKeys = true;
+    } else {
+      _writeLine(line);
+    }
+  }
+
+  void _writeLine(String line) {
+    _isUnclear = false;
+    _line.value = TextEditingValue(
+      text: line,
+      selection: TextSelection.collapsed(offset: line.length),
+    );
+  }
+
+  /// After every key.
+  void _readLine(String line) {
+    if (isSaving) return;
+    final format = ref.read(moneyFormatProvider);
+    final read = parseQuickLine(
+      line,
+      sign: _currencySign,
+      exponent: format.exponent,
+      decimalSeparator: format.decimalSeparator,
+      groupSeparator: format.groupSeparator,
+    );
+    _change(() {
+      _isUnclear = read.isUnclear;
+      _note.text = read.note;
+      _typed.value = switch (read.amount) {
+        final amount? => _typedFrom(amount),
+        null => '',
+      };
+      // What was chosen belonged to what stood there.
+      if (line.trim().isEmpty) _categoryId = _categoryOfCost;
+    });
+  }
+
+  /// The large key of the keyboard saves what is complete.
+  void _lineDone(CategoryRow? category) {
+    if (_asked != null) {
+      _lineFocus.unfocus();
+    } else if (_amount > 0 && category != null) {
+      _add(category);
+    } else if (_amount == 0) {
+      _nudge.value++;
+    } else {
+      // The categories are what is left to do.
+      _lineFocus.unfocus();
+    }
+  }
+
+  /// Changes between the line and the number keys, for good.
+  void _useKeys(bool hasKeys) {
+    _settings.changeQuickEntry((now) => now.change(hasKeys: hasKeys)).ignore();
+    _change(() {
+      _needsKeys = false;
+      _isFolded = false;
+      _showsAll = false;
+      if (hasKeys) return;
+      _fillLine();
+      if (_needsKeys) {
+        // As it stands. The card shows how it is read.
+        _needsKeys = false;
+        _writeLine('${_note.text.trim()} ${_typed.value}'.trim());
+        _readLine(_line.text);
+      }
+    });
+    if (hasKeys) FocusManager.instance.primaryFocus?.unfocus();
   }
 
   int get _exponent => ref.read(moneyFormatProvider).exponent;
@@ -447,6 +588,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     _nudge.dispose();
     _note.dispose();
     _noteFocus.dispose();
+    _line.dispose();
+    _lineFocus.dispose();
     super.dispose();
   }
 
@@ -505,7 +648,10 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     );
     if (answer == null || !mounted) return;
     _typed.value = _typedFrom(answer.typed);
-    _change(() => _split = answer.split);
+    _change(() {
+      _split = answer.split;
+      if (_isLine) _fillLine();
+    });
   }
 
   /// What others owe for a bill of [typed]. Null when it cannot be shared like
@@ -522,6 +668,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     if (_isBusy || isSaving) return;
     _isBusy = true;
     _noteFocus.unfocus();
+    _lineFocus.unfocus();
     try {
       await action();
     } finally {
@@ -541,6 +688,25 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     } else {
       _add(category);
     }
+  }
+
+  /// A tap on a category below the line. One for a new word saves at once.
+  void _tappedBelowLine(CategoryRow category) {
+    if (_amount == 0) {
+      HapticFeedback.lightImpact();
+      _nudge.value++;
+      return;
+    }
+    final saves =
+        _asked == null &&
+        (_chosenId == null ||
+            !(ref.read(quickEntryProvider).value?.hasSaveButton ?? true));
+    if (saves) return _add(category);
+    HapticFeedback.selectionClick();
+    _change(() {
+      _categoryId = category.id;
+      _showsAll = false;
+    });
   }
 
   void _add(CategoryRow category) => _once(() async {
@@ -785,7 +951,12 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
 
   void _takeNote(String note) {
     _note.text = note;
-    _noteFocus.unfocus();
+    if (_isLine) {
+      // Goes on with the amount.
+      _change(_fillLine);
+    } else {
+      _noteFocus.unfocus();
+    }
     HapticFeedback.selectionClick();
   }
 
@@ -814,9 +985,15 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     _note.text = chip.usual.label;
     HapticFeedback.selectionClick();
     // A hidden amount would be shown in large digits.
-    if (amount == null || ref.read(moneyFormatProvider).isHidden) return;
+    if (amount == null || ref.read(moneyFormatProvider).isHidden) {
+      if (_isLine) _change(_fillLine);
+      return;
+    }
     _type(_typedFrom(amount));
-    if (_savesWithButton) {
+    if (_isLine && _asked == null) {
+      _change(_fillLine);
+      _add(chip.category);
+    } else if (_savesWithButton) {
       _change(() => _categoryId = chip.category.id);
     } else {
       _add(chip.category);
@@ -848,7 +1025,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     });
     final entry = _entry;
     final title = widget.entryId == null ? texts.add : texts.editExpense;
-    if (calendar == null || (!_ready && !_hasDraft)) {
+    final knowsHow = ref.watch(quickEntryProvider.select((q) => !q.isLoading));
+    if (calendar == null || !knowsHow || (!_ready && !_hasDraft)) {
       return EntryLayout(
         title: title,
         head: const SizedBox(height: 160),
@@ -883,6 +1061,20 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       if (!hasNote) _Field.note,
       if (!hasGoal && choices.isNotEmpty) _Field.goal,
     ];
+    if (_isLine) {
+      return _lineBuild(
+        texts: texts,
+        format: format,
+        categories: categories,
+        prefs: prefs,
+        hasDate: hasDate,
+        hasGoal: hasGoal,
+        choices: choices,
+        goesTo: period == usual
+            ? null
+            : texts.goesToMonth(monthName(context, period)),
+      );
+    }
     final hasButton = _savesWithButton;
     final chosen = categories.where((c) => c.id == _categoryId).firstOrNull;
     final hasAmount = _amount > 0;
@@ -990,22 +1182,44 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
           if (_isFolded) setState(() => _isFolded = false);
         },
         excludeFromSemantics: !_isFolded,
-        child: AmountHead(
-          typed: _typed,
-          amountOf: _amountOf,
-          fromGoalOf: (typed) => _fromGoal(_ownOf(typed)),
-          partsOf: _split?.of,
-          day: _day,
-          nudge: _nudge,
-          entry: entry,
-          goal: goal?.name,
-          categoryId: hasButton ? _categoryId : null,
-          goesTo: period == usual
-              ? null
-              : texts.goesToMonth(monthName(context, period)),
-          isCompact: EntryLayout.hasSmallAmount(context, hasButton: hasButton),
-          isShort: isShort,
-          amountRoom: isBeside ? 36 : 0,
+        child: Stack(
+          children: [
+            AmountHead(
+              typed: _typed,
+              amountOf: _amountOf,
+              fromGoalOf: (typed) => _fromGoal(_ownOf(typed)),
+              partsOf: _split?.of,
+              day: _day,
+              nudge: _nudge,
+              entry: entry,
+              goal: goal?.name,
+              categoryId: hasButton ? _categoryId : null,
+              goesTo: period == usual
+                  ? null
+                  : texts.goesToMonth(monthName(context, period)),
+              isCompact: EntryLayout.hasSmallAmount(
+                context,
+                hasButton: hasButton,
+              ),
+              isShort: isShort,
+              amountRoom: isBeside
+                  ? 36
+                  : _hasDraft
+                  ? 28
+                  : 0,
+            ),
+            // On its side the buttons of the title are there.
+            if (_hasDraft && !isBeside)
+              PositionedDirectional(
+                top: 0,
+                end: 2,
+                child: IconButton(
+                  onPressed: () => _useKeys(false),
+                  icon: const LineIcon(AppIcon.pencil, size: 21),
+                  tooltip: texts.typeLine,
+                ),
+              ),
+          ],
         ),
       ),
       fields: Column(
@@ -1134,6 +1348,206 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     );
   }
 
+  Widget _lineBuild({
+    required Texts texts,
+    required MoneyFormat format,
+    required List<CategoryRow> categories,
+    required QuickEntry prefs,
+    required bool hasDate,
+    required bool hasGoal,
+    required List<GoalChoice> choices,
+    required String? goesTo,
+  }) {
+    final today = ref.watch(todayProvider);
+    final amount = _amount;
+    final hasAmount = amount > 0;
+    final found = ref.watch(lineCategoryProvider(noteKey(_note.text)));
+    final likely = ref.watch(likelyCategoriesProvider);
+    final chosenId = _chosenId;
+    final chosen = categories.where((c) => c.id == chosenId).firstOrNull;
+    final goal = choices.where((g) => g.id == _goalId).firstOrNull;
+    final split = _split;
+    final isAsked = _asked != null;
+    final onCategory = isSaving ? null : _tappedBelowLine;
+    final sentence = _isUnclear
+        ? texts.lineUnclear(_currencySign)
+        : _line.text.trim().isEmpty
+        ? texts.lineLabel
+        : !hasAmount
+        ? texts.lineNeedsAmount
+        : chosen != null && !_showsAll
+        ? texts.lineOther
+        : isAsked || chosen != null && prefs.hasSaveButton
+        ? texts.pickCategory
+        : found.isNew
+        ? texts.lineNewWord
+        : texts.chooseCategory;
+
+    final pills = [
+      if (hasDate && !_isDayOpen)
+        _LinePill(
+          _day == today
+              ? texts.today
+              : _day == today.addDays(-1)
+              ? texts.yesterday
+              : shortDate(context, _day),
+          label: '${texts.date}: ${fullDate(context, _day)}',
+          isChosen: _day != today,
+          onTap: () => setState(() => _isDayOpen = true),
+        ),
+      if (_ready)
+        OccasionChoice(
+          place: _occasion,
+          isNew: true,
+          isInRow: true,
+          padding: const EdgeInsetsDirectional.only(end: 8),
+          onChanged: isSaving ? null : _setOccasion,
+        ),
+      _LinePill(
+        split == null
+            ? texts.split
+            : _splitText(texts, format, split) ??
+                  switch (split) {
+                    IPaid(:final names) => texts.splitPaidFor(names.join(', ')),
+                    SomeonePaid(:final name) => texts.splitPaidBy(name),
+                  },
+        label: split == null ? texts.splitBill : null,
+        isChosen: split != null,
+        onTap: () => _once(_pickSplit),
+      ),
+      if (hasGoal)
+        _LinePill(
+          goal == null
+              ? texts.payFromGoal
+              : _goalChipText(texts, format, goal.name),
+          isChosen: goal != null,
+          onTap: () => _pickPayer(format),
+        ),
+      if (!hasDate || !hasGoal && choices.isNotEmpty)
+        _LinePill(
+          texts.more,
+          onTap: () =>
+              setState(() => _shown.addAll([_Field.date, _Field.goal])),
+        ),
+      if (!hasAmount) _LinePill(texts.numberKeys, onTap: () => _useKeys(true)),
+    ];
+
+    return LineLayout(
+      title: texts.add,
+      card: ({required isCompact}) => GestureDetector(
+        // Back to the line.
+        onTap: _lineFocus.requestFocus,
+        excludeFromSemantics: true,
+        child: MoneyCard(
+          padding: isCompact
+              ? const EdgeInsets.fromLTRB(18, 9, 12, 10)
+              : const EdgeInsets.fromLTRB(20, 13, 14, 12),
+          child: AmountHead(
+            typed: _typed,
+            amountOf: _amountOf,
+            fromGoalOf: (typed) => _fromGoal(_ownOf(typed)),
+            partsOf: split?.of,
+            day: _day,
+            nudge: _nudge,
+            goal: goal?.name,
+            categoryId: chosenId,
+            category: chosen,
+            goesTo: goesTo,
+            isCompact: isCompact,
+            isShort: isCompact,
+            isCard: true,
+          ),
+        ),
+      ),
+      field: LineField(
+        key: _lineKey,
+        controller: _line,
+        focus: _lineFocus,
+        onChanged: _readLine,
+        onDone: () => _lineDone(chosen),
+      ),
+      choices: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!_ready)
+            const SizedBox(height: 48)
+          else
+            HintRow(
+              typing: _typing,
+              sentence: sentence,
+              isLine: true,
+              onNote: _takeNote,
+              onBill: _payBill,
+              onCategory: _tappedBelowLine,
+              onUsual: _takeUsual,
+            ),
+          if (_showsAll)
+            CategoryGrid(
+              categories: categories,
+              columns: prefs.columns,
+              isCompact: false,
+              isReady: hasAmount && !isSaving,
+              selected: chosenId,
+              onTap: onCategory,
+              onNew: () => context.push('/categories/new'),
+            )
+          else if (hasAmount && _ready)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: CategoryCards(
+                likely: likely,
+                chosen: chosen,
+                isMany: chosen == null,
+                onTap: onCategory,
+                onAll: () {
+                  _lineFocus.unfocus();
+                  setState(() => _showsAll = true);
+                },
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (hasDate && _isDayOpen)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: OnOneRow(
+                      DayChoice(
+                        day: _day,
+                        today: today,
+                        onChanged: (day) => _change(() {
+                          _day = day;
+                          _isDayOpen = false;
+                        }),
+                        onOther: () async {
+                          await _pickDay(today);
+                          if (mounted) setState(() => _isDayOpen = false);
+                        },
+                      ),
+                    ),
+                  ),
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: pills,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      message: saveError,
+      button: hasAmount && chosen != null
+          ? MainButton(
+              texts.save,
+              height: 56,
+              onPressed: isSaving ? null : () => _add(chosen),
+            )
+          : null,
+    );
+  }
+
   /// The cost it is for, by the name it has on the page of the occasion.
   String get _costName =>
       (ref.read(occasionsProvider).value ?? const <OccasionView>[])
@@ -1173,6 +1587,51 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     return parts.lent > 0
         ? texts.splitShares(format(parts.own), format(parts.lent))
         : texts.debtOweAmount(format(parts.own));
+  }
+}
+
+/// Something else about an expense that is typed in one line. 44 high, and 48 to
+/// the touch.
+class _LinePill extends StatelessWidget {
+  const _LinePill(
+    this.text, {
+    required this.onTap,
+    this.label,
+    this.isChosen = false,
+  });
+
+  final String text;
+
+  /// For a screen reader, when the words do not say enough.
+  final String? label;
+
+  /// Says something out of the ordinary.
+  final bool isChosen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Palette.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: FilledButton(
+        onPressed: onTap,
+        style: tonalButton(context).copyWith(
+          minimumSize: const WidgetStatePropertyAll(Size(64, 44)),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          ),
+          shape: const WidgetStatePropertyAll(StadiumBorder()),
+          backgroundColor: isChosen
+              ? WidgetStatePropertyAll(palette.chosen)
+              : null,
+          foregroundColor: WidgetStatePropertyAll(
+            isChosen ? palette.onChosen : palette.ink,
+          ),
+        ),
+        child: Text(text, semanticsLabel: label, textAlign: TextAlign.center),
+      ),
+    );
   }
 }
 

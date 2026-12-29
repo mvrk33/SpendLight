@@ -26,6 +26,8 @@ void main() {
     db = memoryDatabase();
     store = LedgerStore(db);
     await store.setSalary(6000000, period: april, onlyThisMonth: false);
+    // These type amounts. The one line has its own tests.
+    await numberKeys(db);
   });
 
   Future<void> open(WidgetTester tester, {double textScale = 1}) =>

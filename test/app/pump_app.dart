@@ -596,6 +596,10 @@ Future<void> saveWithOneTap(AppDatabase db) =>
     SettingsStore(db)
         .changeQuickEntry((now) => now.change(hasSaveButton: false));
 
+/// Number keys instead of one line, for a new expense.
+Future<void> numberKeys(AppDatabase db) =>
+    SettingsStore(db).changeQuickEntry((now) => now.change(hasKeys: true));
+
 /// Brings the keys back on the page for an expense, by a tap on the amount.
 Future<void> showKeys(WidgetTester tester) async {
   if (find.byType(Keypad).hitTestable().evaluate().isNotEmpty) return;

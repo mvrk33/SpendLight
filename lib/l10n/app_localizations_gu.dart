@@ -1508,12 +1508,6 @@ class TextsGu extends Texts {
   String get setupBillsBody => 'જે લાગુ પડે તેના પર ટેપ કરો અને રકમ લખો.';
 
   @override
-  String get setupLockTitle => 'તમારો હિસાબ ખાનગી રાખો';
-
-  @override
-  String get setupLockBody => 'તમારા પૈસાની વિગતો બતાવતાં પહેલાં એપ PIN માગશે.';
-
-  @override
   String get setupStart => 'શરૂ કરો';
 
   @override
@@ -1906,9 +1900,6 @@ class TextsGu extends Texts {
 
   @override
   String get restoreUndone => 'રિસ્ટોર પાછું ફેરવ્યું';
-
-  @override
-  String get haveBackup => 'મારી પાસે બેકઅપ છે';
 
   @override
   String get csv => 'સ્પ્રેડશીટ ફાઇલ (CSV)';
@@ -4320,13 +4311,7 @@ class TextsGu extends Texts {
   String get safeNone => 'હજી કોઈ બેકઅપ નથી';
 
   @override
-  String get safeLater => 'એક અઠવાડિયા પછી ફક્ત એક વાર યાદ કરાવાશે.';
-
-  @override
   String get goalGiveMore => 'વધુ આપો';
-
-  @override
-  String get safeTitle => 'તમારો ડેટા સુરક્ષિત રાખો';
 
   @override
   String get safeBody =>
@@ -4334,18 +4319,6 @@ class TextsGu extends Texts {
 
   @override
   String get safeGoogle => 'Google સાથે બેકઅપ લો';
-
-  @override
-  String get safeLocked => 'મોકલતાં પહેલાં આ ફોન પર જ લૉક થાય છે';
-
-  @override
-  String get safePassword => 'તેને કોઈ પાછો મેળવી શકતું નથી, માટે લખી રાખો';
-
-  @override
-  String get safeFile => 'અથવા જાતે એક ફાઇલ સેવ કરો';
-
-  @override
-  String get safeFileHint => 'ગમે ત્યારે, “વધુ” માં';
 
   @override
   String get shortcutSplit => 'વહેંચો';

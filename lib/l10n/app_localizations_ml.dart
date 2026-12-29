@@ -1516,13 +1516,6 @@ class TextsMl extends Texts {
   String get setupBillsBody => 'നിങ്ങൾക്ക് ഉള്ളവ ടാപ്പ് ചെയ്ത് തുക ചേർക്കൂ.';
 
   @override
-  String get setupLockTitle => 'സ്വകാര്യമായി സൂക്ഷിക്കാം';
-
-  @override
-  String get setupLockBody =>
-      'നിങ്ങളുടെ പണത്തിന്റെ വിവരം കാണിക്കുന്നതിന് മുമ്പ് PIN ചോദിക്കും.';
-
-  @override
   String get setupStart => 'തുടങ്ങുക';
 
   @override
@@ -1916,9 +1909,6 @@ class TextsMl extends Texts {
 
   @override
   String get restoreUndone => 'റീസ്റ്റോർ പഴയപടിയാക്കി';
-
-  @override
-  String get haveBackup => 'എന്റെ കൈയിൽ ബാക്കപ്പ് ഉണ്ട്';
 
   @override
   String get csv => 'സ്പ്രെഡ്ഷീറ്റ് ഫയൽ (CSV)';
@@ -4349,13 +4339,7 @@ class TextsMl extends Texts {
   String get safeNone => 'ഇതുവരെ ബാക്കപ്പ് ഇല്ല';
 
   @override
-  String get safeLater => 'ഒരാഴ്ച കഴിഞ്ഞ് ഒരു തവണ മാത്രം ഓർമ്മിപ്പിക്കും.';
-
-  @override
   String get goalGiveMore => 'കൂടുതൽ നൽകുക';
-
-  @override
-  String get safeTitle => 'നിങ്ങളുടെ ഡാറ്റ സുരക്ഷിതമാക്കൂ';
 
   @override
   String get safeBody =>
@@ -4363,18 +4347,6 @@ class TextsMl extends Texts {
 
   @override
   String get safeGoogle => 'Google-ൽ ബാക്കപ്പ് ചെയ്യുക';
-
-  @override
-  String get safeLocked => 'അയയ്ക്കും മുമ്പ് ഈ ഫോണിൽ തന്നെ ലോക്ക് ചെയ്യും';
-
-  @override
-  String get safePassword => 'ഇത് ആർക്കും വീണ്ടെടുക്കാനാവില്ല, എഴുതി വെക്കൂ';
-
-  @override
-  String get safeFile => 'അല്ലെങ്കിൽ സ്വയം ഒരു ഫയൽ സേവ് ചെയ്യുക';
-
-  @override
-  String get safeFileHint => 'എപ്പോൾ വേണമെങ്കിലും, “കൂടുതൽ” എന്നതിൽ';
 
   @override
   String get shortcutSplit => 'പങ്കിടുക';

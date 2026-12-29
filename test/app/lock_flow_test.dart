@@ -60,6 +60,8 @@ void main() {
       period: calendar.containing(testToday),
       onlyThisMonth: false,
     );
+    // These type amounts. The one line has its own tests.
+    await numberKeys(db);
   });
 
   Future<void> setLock({
@@ -321,7 +323,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Delete everything'));
     await tester.pumpAndSettle();
     expect(app.erasures, 1);
-    expect(find.text('Welcome to Spendlight'), findsOneWidget);
+    expect(find.text('Know what is left'), findsOneWidget);
   });
 
   testWidgets('a lock the phone cannot read stays shut', (tester) async {
@@ -412,13 +414,13 @@ void main() {
   ) async {
     await setLock();
     await open(tester);
-    final ofLock = tester.getRect(find.byType(LampSign));
+    final ofLock = tester.getRect(find.byType(RoomSign));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump();
     final ofCover = tester.getRect(
       find.descendant(
         of: find.byType(LampRoom),
-        matching: find.byType(LampSign),
+        matching: find.byType(RoomSign),
       ),
     );
     expect(ofCover, rectMoreOrLessEquals(ofLock, epsilon: 0.5));
@@ -429,7 +431,7 @@ void main() {
   testWidgets('each digit turns the lamp up, and a wrong PIN turns it off', (
     tester,
   ) async {
-    double light() => tester.widget<LampSign>(find.byType(LampSign)).light;
+    double light() => tester.widget<RoomSign>(find.byType(RoomSign)).light;
     await setLock();
     await open(tester);
     var before = light();
@@ -470,7 +472,7 @@ void main() {
     }
     for (var i = 0; i < 20 && find.byType(NavBar).evaluate().isEmpty; i++) {
       expect(
-        find.byType(LampSign),
+        find.byType(RoomSign),
         findsOneWidget,
         reason: 'nothing may flash between the lock and the month',
       );
@@ -499,7 +501,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(
       tester.getCenter(find.text('5')).dx,
-      greaterThan(tester.getRect(find.byType(LampSign)).right),
+      greaterThan(tester.getRect(find.byType(RoomSign)).right),
     );
     for (final text in ['1', '0', 'Forgot PIN?']) {
       expect(find.text(text).hitTestable(), findsOneWidget);
@@ -642,7 +644,7 @@ void main() {
     var boot = 'a';
     await open(tester, steadyClock: () async => (elapsed: elapsed, boot: boot));
     await typePin(tester, pin);
-    expect(find.text('Enter your PIN'), findsNothing);
+    expect(find.text('Welcome back'), findsNothing);
     // By the time of day only an instant has gone by.
     leaveApp(tester);
     elapsed += const Duration(seconds: 20).inMilliseconds;

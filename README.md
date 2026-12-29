@@ -30,7 +30,7 @@ It is new, so keep a backup of anything you cannot lose.
     <td align="center" width="25%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/add-dark.png">
-        <img src="docs/images/screens/add-light.png" alt="Adding an expense: ₹180 for petrol, what it leaves, and the suggested category" width="190">
+        <img src="docs/images/screens/add-light.png" alt="Adding an expense in one line: petrol 500, what it leaves, and the category it found" width="190">
       </picture>
       <br>Add an expense in seconds
     </td>

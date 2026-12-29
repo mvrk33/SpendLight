@@ -53,11 +53,13 @@ void main() {
   late SettingsStore settings;
   late FakeHomeWidget phone;
 
-  setUp(() {
+  setUp(() async {
     db = memoryDatabase();
     store = LedgerStore(db);
     settings = SettingsStore(db);
     phone = FakeHomeWidget();
+    // These type amounts. The one line has its own tests.
+    await numberKeys(db);
   });
 
   Future<void> open(

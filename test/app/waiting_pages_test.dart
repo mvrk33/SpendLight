@@ -32,6 +32,8 @@ void main() {
   setUp(() async {
     db = memoryDatabase();
     store = LedgerStore(db);
+    // These type amounts. The one line has its own tests.
+    await numberKeys(db);
   });
   final month = find.byType(MonthScreen, skipOffstage: false);
   ProviderContainer box(WidgetTester t) =>

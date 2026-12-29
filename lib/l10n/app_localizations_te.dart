@@ -1511,12 +1511,6 @@ class TextsTe extends Texts {
   String get setupBillsBody => 'మీకు ఉన్నవాటిని నొక్కి, అమౌంట్ రాయండి.';
 
   @override
-  String get setupLockTitle => 'మీ వివరాలు గోప్యంగా ఉంచుకోండి';
-
-  @override
-  String get setupLockBody => 'మీ డబ్బు వివరాలు చూపించే ముందు PIN అడుగుతుంది.';
-
-  @override
   String get setupStart => 'మొదలుపెట్టండి';
 
   @override
@@ -1910,9 +1904,6 @@ class TextsTe extends Texts {
 
   @override
   String get restoreUndone => 'రీస్టోర్ అన్‌డూ అయింది';
-
-  @override
-  String get haveBackup => 'నా దగ్గర బ్యాకప్ ఉంది';
 
   @override
   String get csv => 'స్ప్రెడ్‌షీట్ ఫైల్ (CSV)';
@@ -4334,13 +4325,7 @@ class TextsTe extends Texts {
   String get safeNone => 'ఇంకా బ్యాకప్ లేదు';
 
   @override
-  String get safeLater => 'వారం తర్వాత ఒక్కసారి మాత్రమే గుర్తు చేస్తాం.';
-
-  @override
   String get goalGiveMore => 'ఎక్కువ ఇవ్వండి';
-
-  @override
-  String get safeTitle => 'మీ డేటాను సురక్షితంగా ఉంచుకోండి';
 
   @override
   String get safeBody =>
@@ -4348,18 +4333,6 @@ class TextsTe extends Texts {
 
   @override
   String get safeGoogle => 'Googleతో బ్యాకప్ చేయండి';
-
-  @override
-  String get safeLocked => 'పంపే ముందు ఈ ఫోన్‌లోనే లాక్ అవుతుంది';
-
-  @override
-  String get safePassword => 'దీన్ని ఎవరూ తిరిగి ఇవ్వలేరు, రాసి పెట్టుకోండి';
-
-  @override
-  String get safeFile => 'లేదా మీరే ఒక ఫైల్ సేవ్ చేసుకోండి';
-
-  @override
-  String get safeFileHint => 'ఎప్పుడైనా, “మరిన్ని”లో';
 
   @override
   String get shortcutSplit => 'పంచుకోండి';

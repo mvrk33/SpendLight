@@ -1511,12 +1511,6 @@ class TextsKn extends Texts {
       'ನಿಮಗೆ ಇರುವ ಬಿಲ್‌ಗಳನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ, ಮೊತ್ತ ನಮೂದಿಸಿ.';
 
   @override
-  String get setupLockTitle => 'ಖಾಸಗಿಯಾಗಿ ಇಡಿ';
-
-  @override
-  String get setupLockBody => 'ನಿಮ್ಮ ಹಣದ ವಿವರ ತೋರಿಸುವ ಮೊದಲು PIN ಕೇಳುತ್ತದೆ.';
-
-  @override
   String get setupStart => 'ಆರಂಭಿಸಿ';
 
   @override
@@ -1907,9 +1901,6 @@ class TextsKn extends Texts {
 
   @override
   String get restoreUndone => 'ರಿಸ್ಟೋರ್‌ಗೆ ಮೊದಲು ಇದ್ದಂತೆ ಮಾಡಲಾಗಿದೆ';
-
-  @override
-  String get haveBackup => 'ನನ್ನ ಬಳಿ ಬ್ಯಾಕಪ್ ಇದೆ';
 
   @override
   String get csv => 'ಸ್ಪ್ರೆಡ್‌ಶೀಟ್ ಫೈಲ್ (CSV)';
@@ -4326,13 +4317,7 @@ class TextsKn extends Texts {
   String get safeNone => 'ಇನ್ನೂ ಬ್ಯಾಕಪ್ ಇಲ್ಲ';
 
   @override
-  String get safeLater => 'ಒಂದು ವಾರದ ನಂತರ ಒಮ್ಮೆ ಮಾತ್ರ ನೆನಪಿಸಲಾಗುತ್ತದೆ.';
-
-  @override
   String get goalGiveMore => 'ಹೆಚ್ಚು ಕೊಡಿ';
-
-  @override
-  String get safeTitle => 'ನಿಮ್ಮ ಡೇಟಾ ಸುರಕ್ಷಿತವಾಗಿಡಿ';
 
   @override
   String get safeBody =>
@@ -4340,18 +4325,6 @@ class TextsKn extends Texts {
 
   @override
   String get safeGoogle => 'Google ಜೊತೆ ಬ್ಯಾಕಪ್ ಮಾಡಿ';
-
-  @override
-  String get safeLocked => 'ಕಳುಹಿಸುವ ಮೊದಲು ಈ ಫೋನ್‌ನಲ್ಲೇ ಲಾಕ್ ಆಗುತ್ತದೆ';
-
-  @override
-  String get safePassword => 'ಇದನ್ನು ಯಾರೂ ಮರಳಿ ಪಡೆಯಲಾರರು, ಬರೆದಿಟ್ಟುಕೊಳ್ಳಿ';
-
-  @override
-  String get safeFile => 'ಅಥವಾ ನೀವೇ ಒಂದು ಫೈಲ್ ಸೇವ್ ಮಾಡಿ';
-
-  @override
-  String get safeFileHint => 'ಯಾವಾಗ ಬೇಕಾದರೂ, “ಇನ್ನಷ್ಟು” ಟ್ಯಾಬ್‌ನಲ್ಲಿ';
 
   @override
   String get shortcutSplit => 'ಹಂಚಿಕೆ';

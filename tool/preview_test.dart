@@ -84,9 +84,20 @@ void main() {
   setUpAll(loadFonts);
 
   scene('start', (stage) async {
+    stage.device.biometrics = true;
+    await stage.open(
+      Household().db,
+      isSetUp: false,
+      cloud: const CloudConfig(
+        projectId: 'demo',
+        apiKey: 'key',
+        webClientId: 'web',
+      ),
+    );
+    await stage.shoot('welcome-google');
     await stage.open(Household().db, isSetUp: false);
     await stage.shoot('welcome');
-    await stage.tap('Start');
+    await stage.tap('Start without an account');
     await stage.shoot('salary-empty');
     await stage.write('60,000');
     await stage.shoot('salary');
@@ -108,7 +119,11 @@ void main() {
     await stage.closeKeyboard();
     await stage.shoot('bills');
     await stage.tap('Next');
-    await stage.shoot('lock');
+    await stage.shoot('protect');
+    await stage.tap('Turn on the lock');
+    await stage.shoot('pin');
+    await typePin(stage.tester, '1357');
+    await stage.shoot('pin-typing');
   });
 
   scene('lock', (stage) async {
@@ -245,6 +260,7 @@ void main() {
 
   scene('split', (stage) async {
     final home = Household();
+    await home.useKeys();
     await home.live();
     final dinner = await home.shareWithFriends();
     await stage.open(home.db);
@@ -299,6 +315,7 @@ void main() {
   // Everything that can be on a page at the same time.
   scene('together', (stage) async {
     final home = Household();
+    await home.useKeys();
     final diwali = await home.liveWithEverything();
     await stage.open(home.db);
     await stage.shoot('month');
@@ -495,6 +512,34 @@ void main() {
     await stage.open(home.db);
     await stage.go('/entry/new');
     await stage.shoot('usual');
+    await stage.write('Petr');
+    await stage.shoot('note');
+    await stage.write('Petrol 500');
+    await stage.shoot('found', readme: 'add');
+    await stage.write('Kunafa 240');
+    await stage.shoot('new-word');
+    await stage.write('Shoes 1 250');
+    await stage.shoot('unclear');
+    await stage.write('Kunafa 240');
+    await stage.tap('All');
+    await stage.shoot('all');
+    await stage.write('Petrol 500');
+    await stage.closeKeyboard();
+    await stage.tap('Today');
+    await stage.shoot('day');
+    await stage.tap('Save');
+    await stage.shoot('saved');
+  });
+
+  // For those who prefer them.
+  scene('add-keys', (stage) async {
+    final home = Household();
+    await home.useKeys();
+    await home.liveBefore();
+    await home.live();
+    await stage.open(home.db);
+    await stage.go('/entry/new');
+    await stage.shoot('usual');
     await stage.typeAmount('180');
     await stage.shoot('typed');
     await stage.tester.tap(
@@ -506,7 +551,7 @@ void main() {
     await stage.shoot('note');
     await stage.write('Petrol');
     await stage.closeKeyboard();
-    await stage.shoot('remembered', readme: 'add');
+    await stage.shoot('remembered');
     await stage.tester.tap(find.bySemanticsLabel('Choose date'));
     await stage.rest();
     await stage.shoot('day');
@@ -514,6 +559,7 @@ void main() {
 
   scene('add-more', (stage) async {
     final home = Household();
+    await home.useKeys();
     await home.live();
     await home.addGoals(hasLimits: false);
     final shoes = await home.spend(245000, testToday, 'shopping', note: 'Coat');
@@ -623,6 +669,7 @@ void main() {
 
   scene('occasion', (stage) async {
     final home = Household();
+    await home.useKeys();
     await home.live();
     await home.addGoals();
     final diwali = await home.planDiwali();
@@ -1628,6 +1675,7 @@ void main() {
   scene('hindi', (stage) async {
     stage.language.chosen = 'hi';
     final home = Household(isHindi: true);
+    await home.useKeys();
     await home.liveBefore();
     await home.live();
     await home.addGoals();
@@ -1672,7 +1720,7 @@ void main() {
     stage.language.chosen = 'hi';
     await stage.open(Household().db, isSetUp: false);
     await stage.shoot('welcome');
-    await stage.tap('शुरू करें');
+    await stage.tap('बिना खाते के शुरू करें');
     await stage.write('60,000');
     await stage.shoot('salary');
     await stage.closeKeyboard();
@@ -1682,6 +1730,8 @@ void main() {
     await stage.closeKeyboard();
     await stage.shoot('bills');
     await stage.tap('आगे');
+    await stage.shoot('protect');
+    await stage.tap('लॉक चालू करें');
     await stage.shoot('pin');
 
     var home = Household(isHindi: true);
@@ -1740,8 +1790,12 @@ void main() {
       await stage.shoot('month');
       await stage.shootEnd('month-end');
       await stage.go('/entry/new');
-      await stage.typeAmount('180');
       await stage.shoot('add');
+      await stage.write('${texts.lineExample.split(' ').first} 180');
+      await stage.shoot('add-typed');
+      await stage.write('Kunafa 180');
+      await stage.shoot('add-new');
+      await stage.closeKeyboard();
       await stage.back();
       await stage.go('/settings/language');
       await stage.shoot('language');

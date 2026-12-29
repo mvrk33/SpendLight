@@ -44,6 +44,8 @@ void main() {
     occasions = OccasionStore(db);
     debts = DebtStore(db);
     await ledger.setSalary(6000000, period: april, onlyThisMonth: false);
+    // These type amounts. The one line has its own tests.
+    await numberKeys(db);
   });
 
   /// Diwali in a week, and a goal with ₹5,000 that saves for it.

@@ -30,7 +30,7 @@ class OccasionChoice extends ConsumerWidget {
   final void Function(OccasionPlace place, OccasionView? view)? onChanged;
 
   /// Around the choice, and gone together with it.
-  final EdgeInsets padding;
+  final EdgeInsetsGeometry padding;
 
   /// Whether it stands beside others, rather than on a line of its own.
   final bool isInRow;

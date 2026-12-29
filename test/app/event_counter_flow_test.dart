@@ -54,13 +54,15 @@ void main() {
   late GoalStore goals;
   late FakeEventCounter app;
 
-  setUp(() {
+  setUp(() async {
     db = memoryDatabase();
     store = LedgerStore(db);
     settings = SettingsStore(db);
     occasions = OccasionStore(db);
     goals = GoalStore(db);
     app = FakeEventCounter();
+    // These type amounts. The one line has its own tests.
+    await numberKeys(db);
   });
 
   Future<void> open(

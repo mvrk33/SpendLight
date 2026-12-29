@@ -87,6 +87,9 @@ class Household {
     ('Parents', 350000, 20, 'family'),
   ];
 
+  /// Number keys instead of one line, for a new expense.
+  Future<void> useKeys() => numberKeys(db);
+
   Future<String> spend(
     int amount,
     Day day,

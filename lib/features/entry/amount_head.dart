@@ -17,6 +17,8 @@ import '../../state/providers.dart';
 import '../../state/suggestion_texts.dart';
 import '../../ui/beam.dart';
 import '../../ui/big_amount.dart';
+import '../../ui/category_look.dart';
+import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/money_text.dart';
 import '../../ui/palette.dart';
@@ -41,6 +43,8 @@ class AmountHead extends ConsumerStatefulWidget {
     this.isCompact = false,
     this.isShort = false,
     this.amountRoom = 0,
+    this.category,
+    this.isCard = false,
     super.key,
   });
 
@@ -78,6 +82,13 @@ class AmountHead extends ConsumerStatefulWidget {
 
   /// Kept free at both sides of the amount, for buttons that stand there.
   final double amountRoom;
+
+  /// Shown with its picture on a card.
+  final CategoryRow? category;
+
+  /// For an expense that is typed in one line: the amount stands at the start,
+  /// without the bar, and what it is for at the end.
+  final bool isCard;
 
   /// How high the row with the amount is.
   static double amountHeight(BuildContext context, {required bool isCompact}) =>
@@ -257,6 +268,123 @@ class _AmountHeadState extends ConsumerState<AmountHead>
         : say(line(texts.amountLeft, summary.left), perDay(summary));
   }
 
+  Widget _shaken(Widget child) => AnimatedBuilder(
+    animation: _shake,
+    builder: (context, child) => Transform.translate(
+      offset: Offset(
+        math.sin(_shake.value * math.pi * 4) * 7 * (1 - _shake.value),
+        0,
+      ),
+      child: child,
+    ),
+    child: child,
+  );
+
+  Widget _card({required String typed, _Line? first, _Line? second}) {
+    final styles = TextStyles.of(context);
+    final isCompact = widget.isCompact;
+    final isLarge = hasLargeText(context);
+    // Beside a category there is only room for what matters most.
+    final hasSecond =
+        second != null && !isCompact && (widget.category == null || isLarge);
+    Widget line(_Line line) =>
+        MoneyText(line.text, strong: line.strong, style: styles.body);
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _shaken(
+          Semantics(
+            liveRegion: true,
+            child: BigAmount.typed(
+              typed,
+              format: ref.watch(moneyFormatProvider),
+              alignment: AlignmentDirectional.centerStart,
+              style: isCompact
+                  ? styles.sized(styles.heroMoney, 33, line: 38)
+                  : styles.sized(styles.heroMoney, 48, line: 54),
+            ),
+          ),
+        ),
+        SizedBox(height: isCompact ? 1 : 4),
+        // The lines keep their room, so that nothing jumps while typing.
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: MediaQuery.textScalerOf(context)
+                .scale(isCompact ? 20 : 40 + styles.moreFor(2)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (first != null) line(first),
+              if (hasSecond) line(second),
+            ],
+          ),
+        ),
+      ],
+    );
+    final category = widget.category;
+    if (category == null) return words;
+    final name = categoryName(
+      Texts.of(context),
+      name: category.name,
+      builtIn: category.builtIn,
+    );
+    final icon = categoryIcon(icon: category.icon, builtIn: category.builtIn);
+    final style = styles.body.copyWith(fontWeight: FontWeight.w600);
+    if (isLarge) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          words,
+          const SizedBox(height: 6),
+          Semantics(
+            liveRegion: true,
+            child: Row(
+              children: [
+                IconPicture(icon, size: isCompact ? 28 : 40),
+                const SizedBox(width: 10),
+                Expanded(child: Text(name, style: style)),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    final width = isCompact ? 84.0 : 108.0;
+    return Row(
+      children: [
+        Expanded(child: words),
+        const SizedBox(width: 10),
+        SizedBox(
+          width: width,
+          child: Semantics(
+            liveRegion: true,
+            child: Column(
+              children: [
+                IconPicture(icon, size: isCompact ? 34 : 70),
+                SizedBox(height: isCompact ? 1 : 5),
+                Text(
+                  name,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textScaler: scalerForWholeWords(
+                    context,
+                    name,
+                    style,
+                    width: width,
+                    isOneLine: true,
+                  ),
+                  style: style,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final styles = TextStyles.of(context);
@@ -265,6 +393,9 @@ class _AmountHeadState extends ConsumerState<AmountHead>
     final amount = widget.amountOf(typed);
     final (:summary, typed: slice, :first, :second) = _month(amount);
     final isCompact = widget.isCompact;
+    if (widget.isCard) {
+      return _card(typed: typed, first: first, second: second);
+    }
     final height = AmountHead.amountHeight(context, isCompact: isCompact);
     final side = isCompact ? 18.0 : 22.0;
 
@@ -293,19 +424,7 @@ class _AmountHeadState extends ConsumerState<AmountHead>
                   side + widget.amountRoom,
                   isCompact ? 0 : 4,
                 ),
-                child: AnimatedBuilder(
-                  animation: _shake,
-                  builder: (context, child) => Transform.translate(
-                    offset: Offset(
-                      math.sin(_shake.value * math.pi * 4) *
-                          7 *
-                          (1 - _shake.value),
-                      0,
-                    ),
-                    child: child,
-                  ),
-                  child: _Typed(typed: typed, isCompact: isCompact),
-                ),
+                child: _shaken(_Typed(typed: typed, isCompact: isCompact)),
               ),
             ),
             SizedBox(height: Beam.height + (isCompact ? 7 : 10)),
