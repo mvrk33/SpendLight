@@ -161,10 +161,12 @@ const _leastDays = 2;
 /// gets the first that has not passed.
 ///
 /// [bills] are those that are saved or expected before [end]. What comes after
-/// that is worked out from [sources].
+/// that is worked out from [sources]. [settled] holds the days of each bill that
+/// were paid or skipped already, which can be a year ahead.
 List<LinkDate> nextBills({
   required Iterable<ReminderBill> bills,
   required Iterable<CopySource> sources,
+  required Map<String, Set<Day>> settled,
   required Day today,
   required Day end,
 }) {
@@ -191,7 +193,9 @@ List<LinkDate> nextBills({
     while (due != null &&
         (due <= today.addDays(_daysAhead) ||
             (next[source.seriesId]?.length ?? 0) < _leastDays)) {
-      add(source.seriesId, source.name, due, source.planned);
+      if (!(settled[source.seriesId]?.contains(due) ?? false)) {
+        add(source.seriesId, source.name, due, source.planned);
+      }
       due = source.nextFrom(due.addDays(1));
     }
   }

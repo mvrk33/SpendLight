@@ -344,6 +344,9 @@ class FakeEventCounter implements EventCounter {
 
   bool isThere;
 
+  /// As when Android gives no answer.
+  bool isUnsure = false;
+
   /// Null while nothing is shared.
   Map<String, Object?>? file;
   int shared = 0;
@@ -364,7 +367,8 @@ class FakeEventCounter implements EventCounter {
   void listen(void Function() onAsked) => _onAsked = onAsked;
 
   @override
-  Future<bool> isInstalled() async => isThere;
+  Future<bool> isInstalled() async =>
+      isUnsure ? throw StateError('Nobody knows') : isThere;
 
   @override
   Future<void> share(Map<String, Object?> file) async {

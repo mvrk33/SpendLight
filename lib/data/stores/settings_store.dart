@@ -27,6 +27,7 @@ class SettingsStore {
   static const _setUp = 'setUp';
   static const _checkDeclined = 'checkDeclined';
   static const _entryDraft = 'entryDraft';
+  static const _askedDrafts = 'askedDrafts';
   static const _typedBills = 'typedBills';
   static const _setupDraft = 'setupDraft';
   static const _reminders = 'reminders';
@@ -273,6 +274,26 @@ class SettingsStore {
     await setEntryDraft(null);
     return draft as Map<String, Object?>;
   }
+
+  /// The same for an expense that Event Counter asked for as [name], apart from
+  /// the ordinary one, which can wait below it.
+  Future<void> setAskedDraft(String name, Map<String, Object?>? draft) =>
+      _change(
+        _askedDrafts,
+        (now) => {..._drafts(now)..remove(name), name: ?draft},
+      );
+
+  /// Reads that draft and forgets it. Null when there is none of this [name].
+  Future<Map<String, Object?>?> takeAskedDraft(String name) =>
+      _db.transaction(() async {
+        final draft = _drafts(await _readKindly(_askedDrafts))[name];
+        if (draft is! Map<String, Object?>) return null;
+        await setAskedDraft(name, null);
+        return draft;
+      });
+
+  static Map<String, Object?> _drafts(Object? stored) =>
+      stored is Map<String, Object?> ? {...stored} : {};
 
   /// Bills that were typed for a month being set up when the app went away. Null
   /// clears them.

@@ -17,6 +17,7 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/event_link.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/features/bills/bill_sheet.dart';
+import 'package:spendlight/features/entry/category_grid.dart';
 import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/features/loans/loan_screen.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
@@ -27,6 +28,7 @@ import 'package:spendlight/features/plan/goal_screen.dart';
 import 'package:spendlight/features/plan/goal_sheet.dart';
 import 'package:spendlight/features/settings/event_counter_screen.dart';
 import 'package:spendlight/features/setup/setup_screen.dart';
+import 'package:spendlight/state/event_counter.dart';
 import 'package:spendlight/state/providers.dart';
 import 'package:spendlight/ui/keypad.dart';
 
@@ -281,11 +283,19 @@ void main() {
       await typePin(tester, '135790');
       await tester.tap(find.byTooltip('Add expense'));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(of: find.byType(Keypad), matching: find.text('7')),
-      );
-      await tester.pumpAndSettle();
+      Future<void> type(String key) async {
+        await tester.tap(
+          find
+              .descendant(of: find.byType(Keypad), matching: find.text(key))
+              .hitTestable(),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await type('7');
       await ask(tester, {'what': 'expense', 'name': 'Birthday of Anu'});
+      await type('4');
+      await type('5');
       expect(find.byType(EntrySheet, skipOffstage: false), findsNWidgets(2));
       expect(find.text('Birthday of Anu'), findsWidgets);
       // The same wish again adds no third one.
@@ -299,10 +309,36 @@ void main() {
       await tester.pumpAndSettle();
       await typePin(tester, '135790');
       expect(find.text('Birthday of Anu'), findsWidgets);
+      expect(find.textContaining('₹45'), findsWidgets);
       await back(tester);
       expect(find.byType(EntrySheet), findsOneWidget);
       expect(find.text('Birthday of Anu'), findsNothing);
       expect(find.textContaining('₹7'), findsWidgets);
+    });
+
+    testWidgets('of an expense is saved only with the button', (tester) async {
+      await saveWithOneTap(db);
+      await open(tester);
+      await ask(tester, {'what': 'expense', 'name': 'Cake'});
+      await tester.tap(
+        find.descendant(of: find.byType(Keypad), matching: find.text('9')),
+      );
+      await tester.pumpAndSettle();
+      Future<int> entries() async =>
+          (await store.month(april, calendar)).entries.length;
+      final choice = find.descendant(
+        of: find.byType(CategoryGrid),
+        matching: find.text('Gifts'),
+      );
+      await tester.ensureVisible(choice);
+      await tester.pumpAndSettle();
+      await tester.tap(choice);
+      await tester.pumpAndSettle();
+      expect(find.byType(EntrySheet), findsOneWidget);
+      expect(await entries(), 0);
+      await saveAs(tester, 'Gifts');
+      expect(find.byType(EntrySheet), findsNothing);
+      expect(await entries(), 1);
     });
 
     testWidgets('opens what was shared, and nothing that is not there', (
@@ -337,6 +373,11 @@ void main() {
       )).fixed.firstWhere((item) => item.name == 'Insurance');
       await store.markPaid(yearly.id);
       await open(tester);
+      // Whichever month was looked at last.
+      ProviderScope.containerOf(tester.element(find.byType(MonthScreen)))
+          .read(monthOffsetProvider.notifier)
+          .show(-3);
+      await tester.pumpAndSettle();
       for (final (id, page) in [
         ('bill:$bill', BillSheet),
         ('bill:${yearly.seriesId}', BillSheet),
@@ -346,6 +387,9 @@ void main() {
       ]) {
         await ask(tester, {'what': 'open', 'id': id});
         expect(find.byType(page), findsOneWidget, reason: id);
+        if (id == 'bill:${yearly.seriesId}') {
+          expect(find.textContaining('15 Apr 2028'), findsWidgets);
+        }
         await back(tester);
         expect(find.byType(MonthScreen), findsOneWidget);
       }
@@ -604,6 +648,65 @@ void main() {
       expect((app.file, app.shared), (null, told));
     });
 
+    testWidgets('a payment that was made far ahead is not due', (tester) async {
+      final september = calendar.containing(Day(2027, 9, 15));
+      await store.addFixed(
+        period: september,
+        calendar: calendar,
+        name: 'Insurance',
+        planned: 900000,
+        categoryId: 'builtin-home',
+        rhythm: BillRhythm(BillRepeat.month, 12, Day(2027, 9, 15)),
+      );
+      await settings.setLinkSharing(const LinkSharing(dates: true));
+      await open(tester);
+      List<Object?> days() => [
+        for (final date in app.file!['dates']! as List) (date as Map)['day'],
+      ];
+      expect(days(), ['2027-09-15', '2028-09-15']);
+      final item = (await store.month(september, calendar)).fixed.single;
+      await store.markPaid(item.id);
+      await tester.pumpAndSettle();
+      expect(days(), ['2028-09-15', '2029-09-15']);
+    });
+
+    testWidgets('ends when Event Counter is gone, not when nobody knows', (
+      tester,
+    ) async {
+      await phone();
+      await settings.setLinkSharing(const LinkSharing(dates: true));
+      app.isUnsure = true;
+      await open(tester);
+      LinkSharing? sharing() =>
+          ProviderScope.containerOf(tester.element(find.byType(MonthScreen)))
+              .read(linkSharingProvider)
+              .value;
+      expect(sharing(), const LinkSharing(dates: true));
+      Future<void> comeBack() async {
+        leaveApp(tester);
+        await tester.pump();
+        returnToApp(tester);
+        await tester.pumpAndSettle();
+      }
+
+      app.isUnsure = false;
+      await comeBack();
+      expect(app.file, isNotNull);
+      app.isUnsure = true;
+      await comeBack();
+      expect(app.file, isNotNull);
+      app
+        ..isUnsure = false
+        ..isThere = false;
+      await comeBack();
+      expect(app.file, isNull);
+      // Installed once more, it has to be allowed again.
+      app.isThere = true;
+      await comeBack();
+      expect(app.file, isNull);
+      expect(sharing(), const LinkSharing());
+    });
+
     testWidgets('without Event Counter there is no row and no file', (
       tester,
     ) async {
@@ -627,7 +730,12 @@ void main() {
       await settings.setLinkSharing(
         const LinkSharing(dates: true, amounts: true),
       );
+      await settings.setAskedDraft('Cake', {'typed': '45'});
       final backup = await BackupStore(db).read();
+      expect(
+        jsonEncode(backup.tables['settings']),
+        isNot(contains('askedDrafts')),
+      );
       expect(
         jsonEncode(backup.tables['settings']),
         isNot(contains('linkSharing')),

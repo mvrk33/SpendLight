@@ -96,14 +96,16 @@
   ("ask") is kept in memory for a minute, like that to add an expense, and followed
   after the PIN by `EventCounterKeeper`. Going out of sight does not end it, because
   the phone may show a page of its own to unlock with (`WaitingWish`). It only fills in a form, and the form gets
-  the name from `askedFormsProvider`, not from its address. An expense it asked for
-  is not kept as a draft, or it would replace the one below it.
+  the name from `askedFormsProvider`, not from its address. A half-typed
+  expense it asked for is kept apart from the ordinary draft, which may wait below it,
+  and is saved only with the button, whatever was chosen for adding expenses.
 - `event_counter.json` is there only while dates are shared. `linkFile` decides what
   is in it, and without the second switch it has no amount and no part of a budget.
   "Hide amounts" takes the amounts away as well. A bill is kept
   with its next few days, so that it does not vanish when the app is not opened for
   a while. Whoever asks gets the first of them that has not passed. The choice to share stays out of backups and outlives a
-  restore. Which occasion belongs to which event is in the settings (`eventLinks`)
+  restore. It ends when Event Counter is certainly gone, so that sharing does not
+  begin again by itself. Which occasion belongs to which event is in the settings (`eventLinks`)
   and in backups.
 - The language is not in the database. `LanguageStore` keeps it in the phone's own
   setting for the app, or in a small file before Android 13. The app speaks English

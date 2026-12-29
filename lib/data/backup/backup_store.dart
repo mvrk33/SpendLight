@@ -16,6 +16,7 @@ class BackupStore {
   /// Only make sense on the phone they were saved on.
   static const _leftOut = {
     'entryDraft',
+    'askedDrafts',
     'typedBills',
     'setupDraft',
     'checkDeclined',

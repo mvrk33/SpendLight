@@ -104,10 +104,12 @@ void main() {
     List<(String, String)> next(
       List<ReminderBill> bills, [
       List<CopySource> sources = const [],
+      Map<String, Set<Day>> settled = const {},
     ]) => [
       for (final date in nextBills(
         bills: bills,
         sources: sources,
+        settled: settled,
         today: today,
         end: end,
       ))
@@ -151,6 +153,19 @@ void main() {
       );
     });
 
+    test('step over what was paid or skipped far ahead', () {
+      expect(
+        next(
+          [],
+          [yearly('car', Day(2026, 9, 15))],
+          {
+            'car': {Day(2027, 9, 15)},
+          },
+        ),
+        [('car', '2028-09-15'), ('car', '2029-09-15')],
+      );
+    });
+
     test('reach about three months ahead', () {
       final days = next(
         [bill('rent', Day(2027, 5, 1)), bill('rent', Day(2027, 6, 1))],
@@ -175,6 +190,7 @@ void main() {
         nextBills(
           bills: [bill('water', today, planned: 0)],
           sources: const [],
+          settled: const {},
           today: today,
           end: end,
         ).single.amount,

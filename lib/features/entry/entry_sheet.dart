@@ -225,15 +225,27 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   }
 
   /// A half-typed expense is kept only for the page that is opened to type one.
-  /// One that Event Counter asked for can lie on top of that, and must not take
-  /// its place.
-  bool get _hasDraft => _isNew && widget.askedNumber == null;
+  bool get _hasDraft => widget.entryId == null && widget.likeId == null;
 
-  /// Whether it begins without an amount and a category.
-  bool get _isNew => widget.entryId == null && widget.likeId == null;
+  /// What Event Counter asked for. Such a page can lie on top of an ordinary one,
+  /// so it keeps its draft apart, under this name.
+  late final String? _asked = switch (ref.read(
+    askedFormsProvider,
+  )[widget.askedNumber]) {
+    ExpenseWish(:final name) => name,
+    _ => null,
+  };
 
+  Future<void> _storeDraft(Map<String, Object?>? draft) => switch (_asked) {
+    final name? => _settings.setAskedDraft(name, draft),
+    null => _settings.setEntryDraft(draft),
+  };
+
+  /// Nothing that another app asked for is saved without the button.
   bool get _savesWithButton =>
-      !_isNew || (ref.read(quickEntryProvider).value?.hasSaveButton ?? false);
+      !_hasDraft ||
+      _asked != null ||
+      (ref.read(quickEntryProvider).value?.hasSaveButton ?? false);
 
   Typing get _now => (
     amount: _amount,
@@ -275,7 +287,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       onHide: _keepDraft,
       onShow: () => WidgetsBinding.instance.addPostFrameCallback((_) {
         // Gone when the app locked meanwhile. The draft is then still needed.
-        if (mounted && _hasDraft) _settings.setEntryDraft(null).ignore();
+        if (mounted && _hasDraft) _storeDraft(null).ignore();
       }),
     );
     _typing = ValueNotifier(_now);
@@ -304,7 +316,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     if (!_hasDraft || isSaving) return;
     if (_typed.value.isEmpty && _note.text.trim().isEmpty) return;
     // Nobody is there any more to be told if it fails.
-    _settings.setEntryDraft({
+    _storeDraft({
       'typed': _typed.value,
       'day': '$_day',
       'note': _note.text,
@@ -370,16 +382,12 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       _typed.value = _typedFrom(like.amount);
       _categoryId = like.categoryId;
       _note.text = like.note;
-    } else if (widget.askedNumber != null) {
-      // A page that comes back after the app was closed has nothing to begin
-      // with.
-      if (ref.read(askedFormsProvider)[widget.askedNumber] case ExpenseWish(
-        :final name,
-      )) {
-        _note.text = name;
-      }
     } else {
-      final draft = await _settings.takeEntryDraft();
+      final asked = _asked;
+      if (asked != null) _note.text = asked;
+      final draft = asked == null
+          ? await _settings.takeEntryDraft()
+          : await _settings.takeAskedDraft(asked);
       if (!mounted) return;
       // Someone who is that quick has begun with something else.
       if (draft != null && _typed.value.isEmpty) {

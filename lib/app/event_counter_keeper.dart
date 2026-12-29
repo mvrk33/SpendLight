@@ -153,10 +153,12 @@ class _EventCounterKeeperState extends ConsumerState<EventCounterKeeper> {
     final today = ref.read(todayProvider);
     final item = await store.paymentToShow(seriesId, today);
     if (item != null && item.isNext) return '/bills/item/${item.id}';
-    // Paid for now, and due again in a later month.
+    // Paid for now, and due again in a later month. Whichever month was looked
+    // at last has nothing to do with it.
+    final month = ref.read(currentPeriodProvider);
     final bill = await store.billWithRhythm(seriesId);
-    if (bill?.nextFrom(ref.read(shownPeriodProvider).end) != null) {
-      return '/bills/series/${bill!.seriesId}';
+    if (bill?.nextFrom(month.end) != null) {
+      return '/bills/series/${bill!.seriesId}?month=${month.id}';
     }
     return item == null ? null : '/bills/item/${item.id}';
   }
@@ -175,6 +177,13 @@ class _EventCounterKeeperState extends ConsumerState<EventCounterKeeper> {
   Future<void> _tell(LinkPlan plan) async {
     final app = ref.read(eventCounterProvider);
     if (app == null) return;
+    if (plan.isGone) {
+      // Or it would see everything again as soon as it is installed once more.
+      ref
+          .read(settingsStoreProvider)
+          .setLinkSharing(const LinkSharing())
+          .ignore();
+    }
     final file = plan.file;
     final all = file == null ? '' : jsonEncode(file);
     if (all == _told) return;

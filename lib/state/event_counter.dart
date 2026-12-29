@@ -36,21 +36,27 @@ final eventLinksProvider = StreamProvider<Map<String, String>>(
   (ref) => ref.watch(settingsStoreProvider).watchEventLinks(),
 );
 
-/// What Event Counter may see. [file] is null when that is nothing.
-typedef LinkPlan = ({Map<String, Object?>? file});
+/// What Event Counter may see. [file] is null when that is nothing. [isGone] means
+/// that something is shared with an app that is certainly not there any more.
+typedef LinkPlan = ({Map<String, Object?>? file, bool isGone});
 
 /// Null means that this is not known right now, such as while the app is locked,
 /// and that nothing may change.
 final linkPlanProvider = Provider.autoDispose<LinkPlan?>((ref) {
-  const nothing = (file: null);
+  const nothing = (file: null, isGone: false);
   final mayTell = ref.watch(mayTellPhoneProvider);
   if (mayTell == null) return null;
   if (!mayTell) return nothing;
   final sharing = ref.watch(linkSharingProvider).value;
-  final isInstalled = ref.watch(hasEventCounterProvider).value;
+  final installed = ref.watch(hasEventCounterProvider);
+  final isInstalled = installed.value;
   if (sharing == null || isInstalled == null) return null;
+  if (!sharing.dates) return nothing;
   // Nothing is kept outside the database for an app that is not there.
-  if (!sharing.dates || !isInstalled) return nothing;
+  if (!isInstalled) {
+    // An older answer, or one that failed, proves nothing.
+    return (file: null, isGone: !installed.isLoading && !installed.hasError);
+  }
 
   final isHidden = ref.watch(hideAmountsProvider).value;
   final bills = ref.watch(reminderInputProvider).value;
@@ -72,6 +78,7 @@ final linkPlanProvider = Provider.autoDispose<LinkPlan?>((ref) {
   if (!goals.hasValue) return null;
   final today = ref.watch(todayProvider);
   return (
+    isGone: false,
     file: linkFile(
       today: today,
       write: sharing.amounts && !isHidden

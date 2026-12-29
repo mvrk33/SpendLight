@@ -441,6 +441,7 @@ final class EarlierMonths {
 final class ReminderInput {
   const ReminderInput({
     required this.saved,
+    required this.settled,
     required this.before,
     required this.months,
     required this.calendar,
@@ -448,6 +449,9 @@ final class ReminderInput {
 
   /// Every open bill, in any month.
   final List<ReminderBill> saved;
+
+  /// From today on, those that were paid or skipped already, in any month.
+  final List<ReminderBill> settled;
 
   /// The latest earlier month with bills.
   final ReminderMonth? before;
@@ -463,9 +467,14 @@ final class ReminderInput {
       months: months,
       calendar: calendar,
     );
+    final settled = <String, Set<Day>>{};
+    for (final bill in this.settled) {
+      (settled[bill.seriesId] ??= {}).add(bill.dueDate!);
+    }
     return nextBills(
       bills: [...saved, ...expected.bills],
       sources: expected.sources,
+      settled: settled,
       today: today,
       end: months.last.period.end,
     );
@@ -1659,6 +1668,10 @@ class LedgerStore {
           return ReminderInput(
             saved: await _reminderBills(
               _db.fixedItems.status.equalsValue(FixedStatus.open),
+            ),
+            settled: await _reminderBills(
+              _db.fixedItems.status.equalsValue(FixedStatus.open).not() &
+                  _db.fixedItems.dueDate.isBiggerOrEqualValue('$today'),
             ),
             before: before == null ? null : await month(before.period),
             months: [
