@@ -21,6 +21,7 @@ import 'package:spendlight/features/month/decisions.dart';
 import 'package:spendlight/ui/page_start.dart';
 import 'package:spendlight/state/cloud.dart';
 import 'package:spendlight/state/files.dart';
+import 'package:spendlight/state/lock.dart';
 
 import '../data/cloud/fake_google.dart';
 import '../data/memory_key_vault.dart';
@@ -710,5 +711,123 @@ void main() {
     expect(find.textContaining('No connection'), findsNothing);
     await reachAndTap(tester, find.text('Change the backup password'));
     expect(tester.takeException(), isNull);
+  });
+
+  Future<FakeOpen> toErase(WidgetTester tester, MemoryKeyVault vault) async {
+    final app = await pumpApp(
+      tester,
+      DatabaseOpened(memoryDatabase(), isNew: false),
+      vault: vault,
+      safetyFolder: folder,
+      cloud: google.config,
+    );
+    await openCloud(tester, 'Turn on backup');
+    await tapFor(tester, 'Continue with Google', 'Choose a backup password');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    return app;
+  }
+
+  Future<void> tapErase(WidgetTester tester) async {
+    expect(find.byType(EraseScreen), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'DELETE');
+    await tester.pump();
+    google.isStuck = true;
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete everything'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  Future<void> finish(WidgetTester tester) async {
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(seconds: 1));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+    }
+  }
+
+  testWidgets('erasing is not left halfway', (tester) async {
+    final app = await toErase(tester, MemoryKeyVault());
+    await reachAndTap(tester, find.text('Delete everything'));
+    await tapErase(tester);
+    await tester.binding.handlePopRoute();
+    await finish(tester);
+    final erasures = app.erasures;
+    google.isStuck = false;
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 6));
+    expect(erasures, 1);
+  });
+
+  testWidgets('erasing goes on when the app locks', (tester) async {
+    final vault = MemoryKeyVault();
+    final app = await toErase(tester, vault);
+    await containerOf(tester)
+        .read(lockProvider.notifier)
+        .setPin(
+          '135790',
+          settings: const LockSettings(
+            useBiometrics: false,
+            delay: Duration.zero,
+          ),
+        );
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Delete everything'));
+    await typePin(tester, '135790');
+    await tapErase(tester);
+    leaveApp(tester);
+    await tester.pump();
+    returnToApp(tester);
+    await finish(tester);
+    final erasures = app.erasures;
+    google.isStuck = false;
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 6));
+    expect(erasures, 1);
+  });
+
+  testWidgets('an undo is remembered when the app is closed meanwhile', (
+    tester,
+  ) async {
+    await backedUp(tester);
+    await tester.pumpWidget(const SizedBox());
+    final db = memoryDatabase();
+    final vault = MemoryKeyVault();
+    await open(tester, db, vault);
+    await openCloud(tester, 'Turn on backup');
+    await tapFor(tester, 'Continue with Google', 'Enter your backup password');
+    await tester.enterText(find.byType(TextFormField), password);
+    await tapFor(tester, 'Continue', 'already has backups');
+    await tester.tap(find.textContaining('2 months'));
+    await tester.pump();
+    await settleForReal(tester, () => shows('On this phone now'));
+    await tester.tap(find.text('Restore'));
+    await tester.pump();
+    await settleForReal(tester, () => shows('Nothing has changed since then'));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await settleForReal(tester, () => shows('Undo the restore'));
+    google.isStuck = true;
+    containerOf(tester).read(cloudProvider.notifier).save().ignore();
+    await reachAndTap(tester, find.text('Undo the restore'));
+    await tester.tap(find.text('Undo the restore').last);
+    await tester.pump();
+    await settleForReal(tester, () => shows('Restore undone'));
+    expect(find.text('Restore undone'), findsOneWidget);
+    // The app is swiped away. Nothing in memory goes on.
+    final kept = Map.of(vault.secrets);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 6));
+    google.isStuck = false;
+    final later = MemoryKeyVault()..secrets.addAll(kept);
+    await open(tester, db, later);
+    await saveNow(tester);
+    final (pause, count) = (stateIn(later).pause, slots().length);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 6));
+    expect((pause, count), (CloudPause.otherPhone, 1));
   });
 }

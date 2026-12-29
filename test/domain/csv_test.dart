@@ -269,11 +269,6 @@ void main() {
         'Account No,12345,Branch,Pune\nName,Raj\n',
       ]) {
         final rows = read('$start$table');
-        // It could be a payment.
-        if (start.contains('12345')) {
-          expect(rows, hasLength(4));
-          continue;
-        }
         expect(rows.first.cells.first, 'Date', reason: start);
         expect(rows, hasLength(2));
         expect(rows.first.line, '\n'.allMatches(start).length + 1);

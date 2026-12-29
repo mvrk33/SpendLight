@@ -86,8 +86,9 @@ List<CsvRow> readCsv(String text, {String? separator}) {
         if (char == '\n') line++;
         cell.write(char);
       }
-    } else if (char == '"' && cell.toString().trim().isEmpty) {
-      // Some programs write a space between the separator and the quote.
+    } else if (char == '"' && const {'', '='}.contains('$cell'.trim())) {
+      // Some programs write a space between the separator and the quote, and
+      // some banks `="250.00"`, so that Excel leaves it as it is.
       cell.clear();
       isQuoted = true;
     } else if (char == separator) {

@@ -227,6 +227,8 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
         setAsideAt: setAsideAt,
         today: today,
       );
+      // The same page can be open once more below, or a bill for it.
+      if (mounted) ref.read(typedBillsProvider(_period).notifier).clear();
       HapticFeedback.lightImpact();
       showUndo(
         messenger,
@@ -324,10 +326,25 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     );
   }
 
+  /// Empty for the moment that reading takes, or with a way to try again.
+  Widget _waiting(String title, VoidCallback? onRetry) => HeroPage(
+    title: title,
+    slivers: [
+      if (onRetry != null)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 36),
+            child: ReadFailed(onRetry: onRetry),
+          ),
+        ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final data = ref.watch(monthDataProvider(_period)).value;
+    final reading = ref.watch(monthDataProvider(_period));
+    final data = reading.value;
     final calendar = ref.watch(calendarProvider).value;
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
@@ -335,7 +352,12 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     final month = shortMonthName(context, _period);
     final title = texts.newMonthTitle(month);
     if (data == null || calendar == null) {
-      return HeroPage(title: title, slivers: const []);
+      return _waiting(
+        title,
+        reading.hasError
+            ? () => ref.invalidate(monthDataProvider(_period))
+            : null,
+      );
     }
     if (data.copySources.isEmpty) {
       return HeroPage(
@@ -360,10 +382,19 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     }
 
     final from = _from ?? data.copySources.first;
-    final sources = ref.watch(copySourcesProvider(from)).value;
-    final goals = ref.watch(goalsProvider(data.period)).value;
+    final readingSources = ref.watch(copySourcesProvider(from));
+    final readingGoals = ref.watch(goalsProvider(data.period));
+    final sources = readingSources.value;
+    final goals = readingGoals.value;
     if (sources == null || goals == null) {
-      return HeroPage(title: title, slivers: const []);
+      return _waiting(
+        title,
+        readingSources.hasError || readingGoals.hasError
+            ? () => ref
+                ..invalidate(copySourcesProvider(from))
+                ..invalidate(goalsProvider(data.period))
+            : null,
+      );
     }
     final isAdding = _isAdding ??= data.isSetUp || data.fixed.isNotEmpty;
 

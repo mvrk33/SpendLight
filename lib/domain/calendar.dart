@@ -255,6 +255,20 @@ final class MonthCalendar {
     return result;
   }
 
+  /// How many months [to] comes after [from]. Below zero when it comes before.
+  /// Not the difference of their names, because after a change of the start day
+  /// one month can be as long as two.
+  int stepsBetween(Period from, Period to) {
+    var steps = 0;
+    for (var month = from; month.start < to.start; steps++) {
+      month = after(month);
+    }
+    for (var month = from; month.start > to.start; steps--) {
+      month = before(month);
+    }
+    return steps;
+  }
+
   /// Every date in [period] on which something due on [dueDay] falls.
   ///
   /// Always worked out from the original due day, never from last month's date,

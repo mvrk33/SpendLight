@@ -85,16 +85,22 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
     return isSaved ? texts.fileSaved : null;
   }
 
-  Future<String?> _undoRestore(Texts texts, String id) async {
+  Future<String?> _undoRestore(
+    Texts texts,
+    ({String id, DateTime madeAt}) copy,
+  ) async {
     final container = ProviderScope.containerOf(context);
     final store = ref.read(backupStoreProvider);
     final cloud = ref.read(cloudProvider.notifier);
     final copies = await ref.read(safetyCopyProvider.future);
-    await store.replaceWith(await copies.load(id));
-    // Backups in the cloud may have gone on from what was restored. Not waited
-    // for: one that is being made can take minutes.
-    cloud.undone().ignore();
-    await copies.delete(id);
+    await store.replaceWith(await copies.load(copy.id));
+    // Backups in the cloud may have gone on from what was restored.
+    try {
+      await cloud.undone(copy.madeAt);
+    } on Object catch (_) {
+      // The restore is undone in any case.
+    }
+    await copies.delete(copy.id);
     container.invalidate(safetyListProvider);
     return texts.restoreUndone;
   }
@@ -150,7 +156,7 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
                           () => _confirm(
                             texts.restoreUndo,
                             texts.restoreUndoBody,
-                            (texts) => _undoRestore(texts, copy.id),
+                            (texts) => _undoRestore(texts, copy),
                           ),
                           details: momentName(
                             context,

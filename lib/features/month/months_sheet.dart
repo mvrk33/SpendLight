@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/ledger_store.dart';
+import '../../domain/calendar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
 import '../../state/insights.dart';
@@ -44,41 +45,63 @@ class _MonthsSheetState extends ConsumerState<MonthsSheet> {
     closeSheet(context);
   }
 
+  /// The months named after [year], counted from [current]. Eleven when a change
+  /// of the start day made one of them as long as two.
+  static List<int> _offsetsOf(
+    MonthCalendar calendar,
+    Period current,
+    int year,
+  ) {
+    var month = current;
+    var offset = 0;
+    for (; month.label.year >= year; offset--) {
+      month = calendar.before(month);
+    }
+    for (; month.label.year < year; offset++) {
+      month = calendar.after(month);
+    }
+    final offsets = <int>[];
+    for (; month.label.year == year; offset++) {
+      offsets.add(offset);
+      month = calendar.after(month);
+    }
+    return offsets;
+  }
+
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final now = ref.watch(currentPeriodProvider).label;
+    final current = ref.watch(currentPeriodProvider);
+    final now = current.label;
+    final calendar =
+        ref.watch(calendarProvider).value ?? MonthCalendar(const StartDay(1));
+    final offsets = _offsetsOf(calendar, current, _year);
     final insights = widget.isForInsights
         ? ref.watch(shownInsightsProvider)
         : null;
     final shown = widget.isForInsights
         ? insights?.offset ?? 0
         : ref.watch(monthOffsetProvider);
-    int offsetOf(int month) => (_year - now.year) * 12 + month - now.month;
     final last = widget.isForInsights ? 0 : MonthOffsetNotifier.furthestAhead;
     // Insights begins with the first month that has anything in it.
-    final oldest = insights?.data.oldest?.label;
+    final oldest = insights?.data.oldest;
     final first = !widget.isForInsights
         ? null
         : oldest == null
         ? 0
-        : (oldest.year - now.year) * 12 + oldest.month - now.month;
+        : calendar.stepsBetween(current, oldest);
     bool canShow(int offset) =>
         offset <= last && (first == null || offset >= first);
 
     // Nothing is left yet of a month that is still to come.
-    final begin = max(offsetOf(1), first ?? offsetOf(1));
-    final count = min(offsetOf(12), -1) - begin + 1;
-    final calendar = ref.watch(calendarProvider).value;
-    final past = calendar == null || count <= 0
+    final begin = max(offsets.first, first ?? offsets.first);
+    final count = min(offsets.last, -1) - begin + 1;
+    final past = count <= 0
         ? null
         : ref
               .watch(
                 monthsDataProvider((
-                  last: calendar.step(
-                    ref.watch(currentPeriodProvider),
-                    begin + count - 1,
-                  ),
+                  last: calendar.step(current, begin + count - 1),
                   count: count,
                 )),
               )
@@ -94,7 +117,7 @@ class _MonthsSheetState extends ConsumerState<MonthsSheet> {
         Row(
           children: [
             IconButton(
-              onPressed: first != null && offsetOf(1) <= first
+              onPressed: first != null && offsets.first <= first
                   ? null
                   : () => setState(() => _year--),
               icon: const LineIcon(AppIcon.previous),
@@ -108,7 +131,7 @@ class _MonthsSheetState extends ConsumerState<MonthsSheet> {
               ),
             ),
             IconButton(
-              onPressed: offsetOf(12) >= last
+              onPressed: offsets.last >= last
                   ? null
                   : () => setState(() => _year++),
               icon: const LineIcon(AppIcon.next),
@@ -125,16 +148,14 @@ class _MonthsSheetState extends ConsumerState<MonthsSheet> {
           childAspectRatio: hasLargeText(context) ? 1.7 : 1.72,
           padding: const EdgeInsets.symmetric(vertical: 6),
           children: [
-            for (var month = 1; month <= 12; month++)
+            for (final offset in offsets)
               _Month(
-                key: ValueKey((_year, month)),
-                offset: offsetOf(month),
-                data: dataOf(offsetOf(month)),
-                isShown: offsetOf(month) == shown,
+                key: ValueKey((_year, offset)),
+                offset: offset,
+                data: dataOf(offset),
+                isShown: offset == shown,
                 isSpent: widget.isForInsights,
-                onTap: canShow(offsetOf(month))
-                    ? () => _go(offsetOf(month))
-                    : null,
+                onTap: canShow(offset) ? () => _go(offset) : null,
               ),
           ],
         ),

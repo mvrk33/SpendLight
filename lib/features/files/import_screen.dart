@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,6 +46,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   var _name = '';
   List<CsvRow> _rows = const [];
   Map<String, int> _existing = const {};
+
+  /// How many cells the widest row has. The first one can be a short title.
+  var _width = 0;
   var _hasHeader = true;
   int? _date;
   int? _amount;
@@ -120,6 +124,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     _existing = await ref.read(csvStoreProvider).existingKeys();
     _name = file.name;
     _rows = rows;
+    _width = rows.fold(0, (most, row) => max(most, row.cells.length));
     if (mounted) showStart(context, _scroll);
     if (!_isOwn) _guess();
   });
@@ -151,17 +156,17 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     _date = named(date);
     // Of two columns the one for what was spent.
     _amount =
-        named('debit|withdraw|निकासी', not: 'card|acc|a/c') ??
+        named('$_debit|निकासी', not: 'card|acc|a/c') ??
         named(
           'amount|betrag|importe|राशि|रकम',
-          not: 'credit|deposit|balance|जमा|शेष',
+          not: 'credit|deposit|balance|intl|foreign|international|जमा|शेष',
         ) ??
         named('value|sum');
     _note = named(
-      'note|descr|narrat|detail|payee|merchant|memo|title|name|विवरण|नोट|नाम',
+      'note|descr|narrat|detail|remark|particular|comment|payee|merchant|memo|title|name|विवरण|नोट|नाम',
     );
     _category = named('categ|type|श्रेणी|कैटेगरी|कैटेगिरी');
-    for (var i = 0; i < names.length && _date == null; i++) {
+    for (var i = 0; i < _width && _date == null; i++) {
       if (guessDateOrder(_column(i)) != null) _date = i;
     }
     if (_date case final date?) {
@@ -169,6 +174,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     }
     _guessAmounts();
   }
+
+  // Names of columns for money that went out, and for money that came in.
+  static const _debit = r'debit|withdraw|^dr\.?$';
+  static const _credit = r'credit|deposit|^cr\.?$';
 
   /// What is filled in below each other, without the name of the column.
   List<String> _column(int index) => [
@@ -179,7 +188,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
 
   bool _isNamed(int index, String pattern) =>
       _hasHeader &&
-      _rows.first.cells[index].toLowerCase().contains(RegExp(pattern));
+      (_rows.first.cells.elementAtOrNull(index) ?? '')
+          .trim()
+          .toLowerCase()
+          .contains(RegExp(pattern));
 
   /// How the chosen amounts are written, and which of them were spent.
   void _guessAmounts() {
@@ -193,26 +205,31 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         amounts,
         exponent: ref.read(moneyFormatProvider).exponent,
       );
+      final isDebit = _isNamed(amount, _debit);
+      final isCredit = _isNamed(amount, _credit);
+      final negative = amounts.where(isNegativeAmount).length;
       _spent = _direction != null
           ? SpentSign.column
           : amounts.any(hasBankMark)
           ? SpentSign.positive
-          : amounts.any(isNegativeAmount) ||
-                // Whoever chooses the deposits does not want them as spending.
-                _isNamed(amount, 'credit|deposit') &&
-                    !_isNamed(amount, 'debit|withdraw')
+          // Whoever chooses the deposits does not want them as spending.
+          : isCredit && !isDebit
           ? SpentSign.negative
-          : SpentSign.all;
+          : negative == 0
+          ? SpentSign.all
+          // A few with a minus among what was spent came back.
+          : isDebit && !isCredit && negative * 2 < amounts.length
+          ? SpentSign.positive
+          : SpentSign.negative;
     }
   }
 
   /// The nearest column with DR and CR in it. A balance can have one as well,
   /// and a column for what was spent needs none.
   int? _directionOf(int amount) {
-    final names = _rows.first.cells;
-    if (_isNamed(amount, 'debit|withdraw|credit|deposit')) return null;
+    if (_isNamed(amount, '$_debit|$_credit')) return null;
     int? nearest;
-    for (var i = 0; i < names.length; i++) {
+    for (var i = 0; i < _width; i++) {
       final distance = (i - amount).abs();
       if (i == amount ||
           !_hasHeader && distance > 1 ||
@@ -531,13 +548,16 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     Choice<T> named<T>(T value, String name) =>
         (value: value, name: name, details: null);
 
-    String nameOf(int column) => _hasHeader && first[column].trim().isNotEmpty
-        ? _short(first[column].trim())
-        : texts.importColumn(column + 1);
+    String nameOf(int column) {
+      final name = first.elementAtOrNull(column)?.trim() ?? '';
+      return _hasHeader && name.isNotEmpty
+          ? _short(name)
+          : texts.importColumn(column + 1);
+    }
 
     final columns = <Choice<int?>>[
       named(null, texts.importNone),
-      for (var i = 0; i < first.length; i++)
+      for (var i = 0; i < _width; i++)
         (value: i, name: nameOf(i), details: _sample(i)),
     ];
 

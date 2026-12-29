@@ -335,6 +335,9 @@ class TypedBillsNotifier extends Notifier<List<NewBill>> {
   List<NewBill> build() => const [];
 
   void add(NewBill bill) => state = [...state, bill];
+
+  /// Once they are saved.
+  void clear() => state = const [];
 }
 
 /// What was really paid, for `betterAmount`, by the series of the bill. Empty

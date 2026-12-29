@@ -357,9 +357,10 @@ mixin _StaysOnMonth on Notifier<int> {
   void stayOnMonth() => ref.listen(todayProvider, (before, today) {
     final calendar = ref.read(calendarProvider).value;
     if (before == null || calendar == null || state == 0) return;
-    final from = calendar.containing(before).label;
-    final to = calendar.containing(today).label;
-    state -= (to.year - from.year) * 12 + to.month - from.month;
+    state -= calendar.stepsBetween(
+      calendar.containing(before),
+      calendar.containing(today),
+    );
   });
 }
 

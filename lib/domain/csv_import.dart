@@ -99,6 +99,14 @@ final class ImportPlan {
     final duplicates = <ImportEntry>[];
     final rejected = <({int line, RejectReason reason})>[];
     final left = {...existing};
+    final marks = {
+      for (final row in rows)
+        if (columns.direction case final direction?
+            when direction < row.cells.length)
+          ?readDirection(row.cells[direction]),
+    };
+    // Statements of cards often mark only what was paid in.
+    final isBlankSpent = marks.length == 1 && marks.single;
 
     String cell(CsvRow row, int? column) =>
         column == null || column >= row.cells.length
@@ -124,7 +132,10 @@ final class ImportPlan {
               SpentSign.negative => amount > 0,
               SpentSign.positive => amount < 0,
               SpentSign.column => _isIncome(
-                cell(row, columns.direction),
+                switch (cell(row, columns.direction)) {
+                  '' when isBlankSpent => 'DR',
+                  final direction => direction,
+                },
                 text,
                 amount,
               ),
@@ -169,7 +180,8 @@ final class ImportPlan {
 }
 
 final _direction = RegExp(
-  r'^(?:(cr|credit(?:ed)?)|dr|debit(?:ed)?)\.?$',
+  r'^(?:(cr?|credit(?:ed)?|deposit(?:ed)?|received|income)|'
+  r'dr?|debit(?:ed)?|withdrawal|withdrawn|sent|expense)\.?$',
   caseSensitive: false,
 );
 
@@ -181,9 +193,18 @@ bool? readDirection(String text) =>
       null => null,
     };
 
-/// Whether every filled cell of a column is one [readDirection] reads.
-bool isDirectionColumn(Iterable<String> cells) =>
-    cells.isNotEmpty && cells.every((cell) => readDirection(cell) != null);
+/// Whether most of the filled [cells] of a column are ones [readDirection]
+/// reads. A footer, or the names once more on the next page, does not change
+/// what the others say.
+bool isDirectionColumn(List<String> cells) =>
+    cells.where((cell) => readDirection(cell) != null).length * 2 >
+    cells.length;
+
+/// Without the brackets of `250.00(Dr)`, which are no minus.
+String _plainMark(String text) => text.replaceAllMapped(
+  RegExp(r'\(\s*(cr|dr|credit|debit)\.?\s*\)', caseSensitive: false),
+  (match) => ' ${match[1]} ',
+);
 
 final _bankMark = RegExp(
   r'^(cr|dr|credit|debit)(?![a-z])|(?<![a-z])(cr|dr|credit|debit)\.?$',
@@ -192,7 +213,7 @@ final _bankMark = RegExp(
 
 /// The `Cr` or `Dr` beside an amount, read like [readDirection].
 bool? _markOf(String text) {
-  text = plainDigits(text).trim();
+  text = _plainMark(plainDigits(text)).trim();
   final match = _bankMark.firstMatch(text);
   return match == null || !text.contains(RegExp(r'\d'))
       ? null
@@ -214,7 +235,7 @@ bool? _isIncome(String direction, String text, int amount) {
 }
 
 /// Without currency signs, codes, `Rs.` and the Indian `/-`.
-String _bare(String text) => text
+String _bare(String text) => _plainMark(text)
     .replaceFirst(RegExp(r'/-\s*$'), '')
     .replaceAll(RegExp('[A-Za-z\u0900-\u0963]+\\.?'), '')
     .replaceAll(
@@ -227,8 +248,12 @@ String _bare(String text) => text
     )
     .trim();
 
-bool isNegativeAmount(String text) =>
-    _bare(text).contains(RegExp(r'^[-(\u2212]|-$'));
+/// Not for a `-` alone, which many banks write for nothing.
+bool isNegativeAmount(String text) {
+  final bare = _bare(plainDigits(text));
+  return bare.contains(RegExp(r'\d')) &&
+      bare.contains(RegExp(r'^[-(\u2212]|-$'));
+}
 
 final _wordBetweenDigits = RegExp('\\d[^\\d]*[A-Za-z\u0900-\u0963][^\\d]*\\d');
 
@@ -309,6 +334,7 @@ Day? readDate(String text, DateOrder order) {
   );
   final parts = RegExp(
     r'^(\d{1,4}|[A-Za-z]{3,9})[\s./,-]+(\d{1,2}|[A-Za-z]{3,9})[\s./,-]+(\d{4}|\d{1,2}(?!:))(?:\D.*)?$',
+    dotAll: true,
   ).firstMatch(text.trim());
   if (parts == null) return null;
   final cells = [parts.group(1)!, parts.group(2)!, parts.group(3)!];
@@ -400,22 +426,60 @@ int? _dataRow(List<CsvRow> rows) {
 /// Nothing is left out unless the names of the columns are found, nor when it
 /// could be a payment.
 List<CsvRow> _withoutStart(List<CsvRow> rows) {
-  int filled(CsvRow row) => row.cells.where((c) => c.trim().isNotEmpty).length;
+  final named = _namesRow(rows);
+  if (named != null) return rows.sublist(named);
   final data = _dataRow(rows) ?? 0;
   final names = rows
       .take(data)
       .toList()
-      .indexWhere(
+      // The nearest: an address above it can have as many cells.
+      .lastIndexWhere(
         (row) =>
-            filled(row) >= filled(rows[data]) &&
+            _filled(row) >= _filled(rows[data]) &&
             !row.cells.any((c) => _isDate(c) || _isAmount(c)),
       );
   final mayBePayment = rows
       .take(names < 0 ? 0 : names)
       .any(
-        (row) => filled(row) >= filled(rows[data]) && row.cells.any(_isAmount),
+        (row) =>
+            _filled(row) >= _filled(rows[data]) && row.cells.any(_isAmount),
       );
   return names < 0 || mayBePayment ? rows : rows.sublist(names);
+}
+
+int _filled(CsvRow row) => row.cells.where((c) => c.trim().isNotEmpty).length;
+
+final _dateName = RegExp('date|datum|fecha|तारीख|दिनांक|तिथि');
+final _moneyName = RegExp(
+  r'amount|debit|credit|withdraw|deposit|balance|betrag|importe|^[dc]r\b|'
+  'राशि|रकम|निकासी|जमा',
+);
+
+/// The row that names the columns in words that are known. Null without one, or
+/// when a payment could stand above it.
+int? _namesRow(List<CsvRow> rows) {
+  final start = rows.take(100).toList();
+  bool isPayment(CsvRow row) =>
+      row.cells.any(_isDate) && row.cells.any(_isAmount);
+  bool isNames(CsvRow row) {
+    if (row.cells.any((c) => _isDate(c) || _isAmount(c))) return false;
+    final names = [
+      for (final cell in row.cells) plainLetters(cell.trim().toLowerCase()),
+    ];
+    final date = names.indexWhere(_dateName.hasMatch);
+    return date >= 0 &&
+        names.indexed.any((n) => n.$1 != date && _moneyName.hasMatch(n.$2));
+  }
+
+  final first = start.indexWhere(isNames);
+  if (first < 0) return null;
+  final data = start.indexWhere(isPayment, first);
+  if (data < 0) return null;
+  final names = start.lastIndexWhere(isNames, data);
+  final isBelowPayment = start
+      .take(names)
+      .any((row) => isPayment(row) && _filled(row) >= _filled(start[data]));
+  return isBelowPayment ? null : names;
 }
 
 bool _isDate(String text) => guessDateOrder([text]) != null;

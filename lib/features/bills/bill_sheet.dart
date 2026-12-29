@@ -76,6 +76,9 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
   final _name = TextEditingController();
   final _planned = TextEditingController();
   final _actual = TextEditingController();
+
+  /// The amount paid as it was when the sheet opened.
+  var _shownActual = '';
   FixedItemRow? _item;
   var _ready = false;
   var _status = FixedStatus.open;
@@ -268,7 +271,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       _period = period!;
       _name.text = item.name;
       _planned.text = format.plain(item.planned);
-      _actual.text = format.plain(item.actual ?? item.planned);
+      _actual.text = _shownActual = format.plain(item.actual ?? item.planned);
       _status = item.status;
       _categoryId = item.categoryId;
       _setRhythm(series!.rhythm);
@@ -340,6 +343,14 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     BillPaysLoanException() => Texts.of(context).billPaysLoan,
     _ => null,
   };
+
+  /// Only then it is saved: the bill can have been paid on another page, after a
+  /// tap on a reminder, while this one was waiting.
+  bool _isStatusTouched(FixedItemRow item) =>
+      _status != item.status ||
+      _status == FixedStatus.paid &&
+          (_hasOwnActual != (item.actual != null) ||
+              _hasOwnActual && _actual.text != _shownActual);
 
   Future<void> _save(int? paidAt) async {
     if (_wouldVanish) throw const _NeverDueException();
@@ -413,7 +424,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       reminder: _reminder,
       goalId: _goalId,
       fromGoal: _fromGoal(_charge),
-      status: _status,
+      status: _isStatusTouched(item) ? _status : null,
       actual: _hasOwnActual ? format.parse(_actual.text) : null,
       paidAt: item.paidAt ?? paidAt,
     );

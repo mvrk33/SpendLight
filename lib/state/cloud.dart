@@ -211,11 +211,19 @@ class CloudNotifier extends AsyncNotifier<CloudView> {
   /// fails, whoever waits for it is told.
   Future<Snapshot> _readNow() => ref.read(backupStoreProvider).read()..ignore();
 
-  /// A restore was undone, whether it came from here or from a file.
-  Future<void> undone() async {
-    if (ref.read(cloudBackupProvider) == null) return;
-    final reading = _readNow();
-    await _alone((backup) async => backup.goBack(count: (await reading).size));
+  /// The restore of [restoredAt] was undone, whether it came from here or from a
+  /// file. Kept at once, because the app can be closed while a backup is still
+  /// going on, and once more after that, because a backup answers the question
+  /// that this may ask.
+  Future<void> undone(DateTime restoredAt) async {
+    final backup = ref.read(cloudBackupProvider);
+    if (backup == null) return;
+    final count = (await _readNow()).size;
+    final mustAsk = await backup.goBack(count: count, restoredAt: restoredAt);
+    _alone(
+      (backup) =>
+          backup.goBack(count: count, restoredAt: restoredAt, mustAsk: mustAsk),
+    ).ignore();
   }
 
   /// Backs up now. What went wrong is in [CloudView.problem], and a question to

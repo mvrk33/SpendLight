@@ -14,6 +14,7 @@ import '../../ui/big_amount.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
 import '../../ui/dates.dart';
+import '../../ui/empty_state.dart';
 import '../../ui/goal_page.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
@@ -199,7 +200,16 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
       return HeroPage(
         title: texts.goalsTitle,
         slivers: [
-          if (goals.hasValue)
+          if (goals.hasError && !goals.hasValue)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 36),
+                child: ReadFailed(
+                  onRetry: () => ref.invalidate(goalsProvider(period)),
+                ),
+              ),
+            )
+          else if (goals.hasValue)
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(28, 28, 28, 0),

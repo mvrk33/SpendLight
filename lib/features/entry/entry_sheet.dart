@@ -813,7 +813,9 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     // A page that was left open for a day is for the new one, as long as nothing
     // was typed. One to add again is always for today.
     ref.listen(todayProvider, (before, today) {
-      final isUntouched = widget.likeId != null || _typed.value.isEmpty;
+      final isUntouched =
+          widget.likeId != null ||
+          _typed.value.isEmpty && _note.text.trim().isEmpty;
       if (widget.entryId == null && isUntouched && _day == before) {
         _change(() => _day = today);
       }

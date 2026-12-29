@@ -97,6 +97,16 @@ class _ReminderKeeperState extends ConsumerState<ReminderKeeper> {
     // Something may be half typed in what is open. It waits below.
     final open = widget.router.routerDelegate.currentConfiguration.matches;
     if (open.length > 1) {
+      // The one that sets up a month waits there with what was typed for it. A
+      // second one above it would save the same bills once more.
+      if (open.any(
+        (match) =>
+            match is ImperativeRouteMatch &&
+            '${match.matches.uri}' == page &&
+            data.needsSetup,
+      )) {
+        return;
+      }
       if ('${widget.router.state.uri}' != page) {
         unawaited(widget.router.push(page));
       }

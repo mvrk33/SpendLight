@@ -296,8 +296,9 @@ void main() {
     await a.save(small(33));
 
     // Undoing one of its own asks nothing.
+    final undone = DateTime.now();
     await restore(a, await a.list(), 1);
-    await a.goBack(count: 33);
+    await a.goBack(count: 33, restoredAt: undone);
     expect((await a.state())!.pause, isNull);
     await a.save(small(33));
 
@@ -307,12 +308,46 @@ void main() {
     await b.unlock(password);
     await restore(b, await b.list(), 0);
     await b.save(small(33), onlyIfChanged: true);
-    await b.goBack(count: 50);
+    await b.goBack(count: 50, restoredAt: undone);
     await expectLater(b.save(small(50)), paused(CloudPause.otherPhone));
     await b.save(small(50), isConfirmed: true);
-    await b.goBack(count: 50);
+    await b.goBack(count: 50, restoredAt: undone);
     expect((await b.state())!.pause, isNull);
   });
+
+  test(
+    'undoing a file restored much later asks about no other phone',
+    () async {
+      final a = await readyPhone();
+      await a.save(small(30));
+      final b = phone();
+      await b.signIn('anu');
+      await b.unlock(password);
+      final seen = await b.list();
+      // Restored from the other phone, and used every day since.
+      await b.goOnFrom(
+        seen.first,
+        seen: seen,
+        print: await small(30).fingerprint(),
+        count: 30,
+        canUndo: true,
+      );
+      for (var day = 1; day <= 40; day++) {
+        google.now = google.now.add(const Duration(days: 1));
+        await b.save(small(30 + day), onlyIfChanged: true);
+      }
+      // A file is restored and undone: CloudNotifier.undone.
+      await b.goBack(
+        count: 70,
+        restoredAt: DateTime.now().add(const Duration(days: 40)),
+      );
+      expect((await b.state())!.pause, isNull);
+
+      // The one from the other phone still does.
+      await b.goBack(count: 5, restoredAt: DateTime(2020));
+      expect((await b.state())!.pause, CloudPause.otherPhone);
+    },
+  );
 
   test('swapped or changed data is refused', () async {
     final backup = await readyPhone();

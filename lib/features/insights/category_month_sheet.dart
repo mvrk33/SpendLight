@@ -78,9 +78,16 @@ class _CategoryMonthSheetState extends ConsumerState<CategoryMonthSheet> {
         GroupedList(margin: EdgeInsets.zero, lineStart: 17, children: children),
       ],
     );
-    // In place of this sheet, which would cover the Undo message.
-    VoidCallback opens(String path) =>
-        () => context.pushReplacement(path);
+    // On top of this sheet, which is there again for the next one. After
+    // something was deleted it goes, as it would cover the Undo message.
+    VoidCallback opens(String path, Future<Object?> Function() read) =>
+        () async {
+          if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+          await context.push(path);
+          if (!context.mounted || await read() != null) return;
+          if (context.mounted) closeSheet(context);
+        };
+    final store = ref.read(ledgerStoreProvider);
 
     Widget billRow(FixedItemRow bill) {
       final isSkipped = bill.status == FixedStatus.skipped;
@@ -109,7 +116,7 @@ class _CategoryMonthSheetState extends ConsumerState<CategoryMonthSheet> {
         ].join(', '),
         amount: format(isSkipped ? 0 : amount),
         isQuiet: isSkipped,
-        onTap: opens('/bills/item/${bill.id}'),
+        onTap: opens('/bills/item/${bill.id}', () => store.fixedItem(bill.id)),
       );
     }
 
@@ -134,7 +141,10 @@ class _CategoryMonthSheetState extends ConsumerState<CategoryMonthSheet> {
             : day,
         details: details.isEmpty ? null : details.join(', '),
         amount: '${cameBack ? '+' : ''}${format(entry.amount)}',
-        onTap: opens(cameBack ? '/back/${entry.id}' : '/entry/${entry.id}'),
+        onTap: opens(
+          cameBack ? '/back/${entry.id}' : '/entry/${entry.id}',
+          () => store.entry(entry.id),
+        ),
       );
     }
 

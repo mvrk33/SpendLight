@@ -18,7 +18,7 @@ final class CloudState {
     required this.session,
     this.every = CloudEvery.day,
     this.startedAt,
-    this.tookOther = false,
+    this.tookOtherAt,
     this.lastId,
     this.tryingId,
     this.lastAt,
@@ -38,7 +38,12 @@ final class CloudState {
       ),
       every: CloudEvery.values.asNameMap()[map['every']] ?? CloudEvery.day,
       startedAt: DateTime.tryParse('${map['startedAt']}')?.toLocal(),
-      tookOther: map['tookOther'] == true,
+      tookOtherAt: switch (map['tookOther']) {
+        // Until 1.5.2 it was not kept when. Then every undo asks.
+        true => DateTime(9999),
+        final String at => DateTime.tryParse(at)?.toLocal(),
+        _ => null,
+      },
       lastId: map['lastId'] as String?,
       tryingId: map['tryingId'] as String?,
       lastAt: DateTime.tryParse('${map['lastAt']}')?.toLocal(),
@@ -56,9 +61,10 @@ final class CloudState {
   /// that nobody goes on believing in a backup that is no longer made.
   final DateTime? startedAt;
 
-  /// Whether what is on this phone came from a backup of another phone. Undoing
-  /// that restore brings back the question which of the two to keep.
-  final bool tookOther;
+  /// When this phone last took over a backup of another phone. Undoing that
+  /// restore, or one before it, brings back the question which of the two to
+  /// keep.
+  final DateTime? tookOtherAt;
 
   /// The latest backup in the cloud that this phone made or knows of. A later
   /// one came from another phone.
@@ -93,7 +99,7 @@ final class CloudState {
     session: session ?? this.session,
     every: every ?? this.every,
     startedAt: startedAt ?? this.startedAt,
-    tookOther: tookOther,
+    tookOtherAt: tookOtherAt,
     lastId: lastId,
     tryingId: tryingId ?? this.tryingId,
     lastAt: lastAt,
@@ -110,12 +116,12 @@ final class CloudState {
     required DateTime? at,
     required int count,
     required String? print,
-    bool? tookOther,
+    DateTime? Function()? tookOtherAt,
   }) => CloudState(
     session: session,
     every: every,
     startedAt: startedAt,
-    tookOther: tookOther ?? this.tookOther,
+    tookOtherAt: tookOtherAt == null ? this.tookOtherAt : tookOtherAt(),
     lastId: id,
     lastAt: at,
     checkedAt: print == null ? null : DateTime.now(),
@@ -136,7 +142,7 @@ final class CloudState {
     'refresh': session.refreshToken,
     'every': every.name,
     'startedAt': startedAt?.toUtc().toIso8601String(),
-    'tookOther': tookOther,
+    'tookOther': tookOtherAt?.toUtc().toIso8601String(),
     'lastId': lastId,
     'tryingId': tryingId,
     'lastAt': lastAt?.toUtc().toIso8601String(),
@@ -638,7 +644,7 @@ class CloudBackup {
       count: count,
       print: print,
       // The user has chosen what is on this phone.
-      tookOther: isConfirmed ? false : null,
+      tookOtherAt: isConfirmed ? () => null : null,
     );
     await keepState(next);
     return next;
@@ -713,32 +719,46 @@ class CloudBackup {
         count: count,
         // After an older one, what is here now still has to be saved.
         print: !isOwnLater && copy.id == latest.id ? print : null,
-        tookOther:
-            canUndo &&
-            (state.tookOther ||
-                state.pause == CloudPause.otherPhone ||
-                (!isOwnLater && lastId != latest.id)),
+        tookOtherAt: () => !canUndo
+            ? null
+            : state.pause == CloudPause.otherPhone ||
+                  (!isOwnLater && lastId != latest.id)
+            ? DateTime.now()
+            : state.tookOtherAt,
       ),
     );
   }
 
-  /// After a restore was undone. [count] tells what is on this phone now.
-  Future<void> goBack({required int count}) async {
+  /// After the restore of [restoredAt] was undone. [count] tells what is on this
+  /// phone now.
+  ///
+  /// Says whether the user has to choose between this phone and another. When it
+  /// is done once more, after a backup that was still going on, [mustAsk] is what
+  /// it said the first time.
+  Future<bool> goBack({
+    required int count,
+    required DateTime restoredAt,
+    bool mustAsk = false,
+  }) async {
     final state = await this.state();
     final lastId = state?.lastId;
-    if (state == null || lastId == null) return;
+    if (state == null || lastId == null) return false;
+    final tookOtherAt = state.tookOtherAt;
+    final isFromOther =
+        mustAsk || (tookOtherAt != null && !restoredAt.isAfter(tookOtherAt));
     final next = state.after(
       id: lastId,
       at: state.lastAt,
       count: count,
       print: null,
-      tookOther: false,
+      tookOtherAt: isFromOther ? () => null : null,
     );
     await keepState(
-      state.tookOther
+      isFromOther
           ? next.change(pause: () => CloudPause.otherPhone)
           : next.change(pause: () => state.pause),
     );
+    return isFromOther;
   }
 
   void close() => _api.close();
