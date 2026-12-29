@@ -101,6 +101,9 @@ The data is made up. The app has a light, a dark and a true black theme.
   saved as a PDF if you like.
 - On Android, a home screen widget and quick ways to add an expense. The widget
   hides amounts until you turn them on.
+- On Android, works together with Event Counter, an app for dates of the same maker:
+  plan a budget from an event, and see bills there if you switch that on. See
+  [how](docs/how-it-works.md#together-with-event-counter).
 - Bill reminders that work offline and hide names and amounts by default.
 - Make it your own: colours that always stay readable, which tabs you see, what
   the Month screen shows and how you add expenses.

@@ -9,6 +9,7 @@
 | Renew the moving diagrams | `python tool/draw_diagrams.py`, and `--check` to see whether they are up to date |
 | Renew the pictures in the README | `flutter test --dart-define=README=true tool/preview_test.dart` |
 | Android key storage, reminders, the widget and updates, on a device | `cd android` then `./gradlew app:connectedDebugAndroidTest -PcheckApp=true` |
+| The link with Event Counter, as far as it needs no device | `cd android` then `./gradlew app:testDebugUnitTest` |
 | Rules of the cloud database, needs Java and the Firebase tools | `cd firebase` then `firebase emulators:exec --only firestore --project demo-spendlight "cd .. && flutter test tool/cloud_rules_test.dart"` |
 | Release build on a device | See below |
 
@@ -60,6 +61,15 @@ No test can put a widget on a real home screen, so look at these by hand:
 - With Hindi chosen in the app: the widget, the menu of the icon, the tile, and
   what TalkBack says on the plus. On a phone in Hindi without that choice, all of
   them stay English.
+
+## Together with Event Counter
+
+Needs both apps on one device, from the same computer or both as released:
+
+- Each way to ask, with Spendlight closed, in the background, locked, side by side
+  with Event Counter, and with an expense half typed.
+- Sharing off, on, and with amounts. *Hide amounts*. Then *Delete everything*.
+- The copy for checks (`checkApp`) is not asked, because it has another name.
 
 ## Release build check
 

@@ -74,9 +74,10 @@ class EventCounterLinkTest {
         )
         val told = JSONObject(LinkFile.stillToCome(shared, "2027-04-12"))
         assertEquals(1, told.getInt("version"))
-        assertEquals(setOf("version", "dates", "budgets"), told.keySet())
+        assertEquals(setOf("version", "dates", "budgets"), told.keys().asSequence().toSet())
         val dates = told.getJSONArray("dates")
-        assertEquals(listOf("bill:b", "goal:c"), dates.map { (it as JSONObject).getString("id") })
+        val ids = (0 until dates.length()).map { dates.getJSONObject(it).getString("id") }
+        assertEquals(listOf("bill:b", "goal:c"), ids)
         assertEquals("e", told.getJSONArray("budgets").getJSONObject(0).getString("eventId"))
         assertEquals(
             0, JSONObject(LinkFile.stillToCome(JSONObject("{}"), "2027-04-12"))

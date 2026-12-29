@@ -18,7 +18,9 @@ recorded.
 It is kept in an encrypted database. Its key is protected by the security of your
 phone (Android Keystore or iOS Keychain).
 
-Nobody else gets this data, including the people who make Spendlight.
+Nobody else gets this data, including the people who make Spendlight. The one
+exception is what you choose to share with Event Counter, another app on the same
+phone. See below.
 
 - **PIN:** only a scrambled form is kept, from which the PIN cannot be read.
 - **Fingerprint and face:** your phone checks them. Spendlight only learns
@@ -37,6 +39,19 @@ Nobody else gets this data, including the people who make Spendlight.
   screen. The widget asks Android to keep it off the lock screen. The file is
   deleted when you turn amounts off, hide amounts in the app, remove the last
   widget or delete everything.
+- **Event Counter (Android):** an app for dates by the same maker. If it is on your
+  phone, it can open a form here that is filled in with the name and the day of an
+  event. Nothing is saved until you tap Save, and it is not told what you did.
+  It sees nothing of your data unless you turn on *Share dates* in More, Event
+  Counter. Then it sees the name and the next day of each bill, the name of each
+  loan and when it should end, the name and the date of your goals, and the names of
+  budgets you made for its events. With *With amounts* it also sees what a bill
+  costs, what a goal needs, and what was planned and spent for those events. It can
+  show all this without the PIN of Spendlight. It is kept in a small file outside
+  the encrypted database, which is deleted when you turn sharing off, remove Event
+  Counter and open Spendlight again, or delete everything. Turning it off does not
+  delete what Event Counter has kept for itself. No other app gets an answer, and
+  nothing is sent over the internet for it.
 - **Language:** the one you choose is kept outside the encrypted database, so that
   the lock screen and the widget can use it. It is not part of a backup.
 - **Suggestions:** the app works them out on your phone, from what you entered.

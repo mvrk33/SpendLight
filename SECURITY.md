@@ -22,6 +22,10 @@ You should get an answer within a week. Only the latest version gets fixes.
 - **Adding from outside the app:** the widget, the app icon and the quick settings
   go through a part of the app that no other app can start, and the PIN still comes
   first. Links to pages hold only IDs, never names or amounts.
+- **Event Counter:** another app can only reach one small part of Spendlight. Each
+  call checks that it comes from the package of Event Counter, signed with its key or
+  with the same key as this copy. It can leave a wish for a form, which waits for the
+  PIN, and read what the user chose to share. It cannot read the database.
 - **Backup files and Google backup:** encrypted on the phone with
   XChaCha20-Poly1305. See [docs/cloud.md](docs/cloud.md) for what whoever runs
   the cloud can see.
@@ -44,6 +48,9 @@ You should get an answer within a week. Only the latest version gets fixes.
 - Amounts on the home screen widget, if you turn them on. They are kept in a small
   file outside the encrypted database, which only Spendlight can read, and anybody
   who sees the home screen sees them.
+- Dates that you share with Event Counter, and amounts if you share those too. They
+  are kept the same way, and Event Counter can show them without the PIN of
+  Spendlight.
 - Reminders with names or amounts, if you choose those. They are kept the same way.
 - Text that you copy, such as a message about what somebody owes you.
 - A weak or forgotten backup password. Nobody can recover one.

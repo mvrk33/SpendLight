@@ -90,6 +90,19 @@
   date. When new ones cannot be kept, the old ones are taken back. While the data
   is not open, no amount on the widget changes. The choice to show amounts is left
   out of backups and outlives a restore.
+- Event Counter, another app of the same maker, always starts the conversation, and
+  only on Android. `LinkProvider` is open to every app, so each call checks the
+  package and the signing certificate of the caller, which Android names. A wish
+  ("ask") is kept in memory for a minute, like that to add an expense, and followed
+  after the PIN by `EventCounterKeeper`. It only fills in a form, and the form gets
+  the name from `askedFormsProvider`, not from its address. An expense it asked for
+  is not kept as a draft, or it would replace the one below it.
+- `event_counter.json` is there only while dates are shared. `linkFile` decides what
+  is in it, and without the second switch it has no amount and no part of a budget.
+  "Hide amounts" takes the amounts away as well. Days that have passed are left out
+  when somebody asks. The choice to share stays out of backups and outlives a
+  restore. Which occasion belongs to which event is in the settings (`eventLinks`)
+  and in backups.
 - The language is not in the database. `LanguageStore` keeps it in the phone's own
   setting for the app, or in a small file before Android 13. The app speaks English
   until another one is chosen, whatever the phone speaks, and only
@@ -208,6 +221,23 @@
 - Notes of a release come from outside. `ReleaseNotes` takes only plain words from
   them, and the one link beside them is made by the app.
 - An update replaces only the app. Nothing closes or touches the database for it.
+
+## Together with Event Counter
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/link-dark.svg">
+  <img src="images/diagrams/link-light.svg" alt="Event Counter hands over a name and a day through one door that checks who is asking. Spendlight asks for its PIN and opens a form that is filled in, and nothing is saved until you tap Save. The other way, Event Counter sees the dates of bills, loans and goals only if you switch that on, and amounts only with a second switch. Both apps are on your phone, without a server." width="760">
+</picture>
+
+| Asked | Answer |
+|---|---|
+| `hello` | The version of the link, and whether dates and amounts are shared |
+| `ask` | Whether the wish was understood. It is only remembered |
+| `dates` | What is shared, from the file. Nothing when sharing is off |
+
+`EventCounterLink.kt` holds Android's side, `lib/domain/event_link.dart` the rules and
+`lib/state/event_counter.dart` what joins them. Both apps have to agree on a change.
+Readers leave out what they do not know, so a new field breaks nothing.
 
 ## Changing the tables
 
