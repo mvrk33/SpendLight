@@ -18,7 +18,6 @@ import '../../ui/icons.dart';
 import '../../ui/lamp_colours.dart';
 import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
-import '../../ui/money_card.dart';
 import '../../ui/money_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/section_header.dart';
@@ -205,9 +204,13 @@ class _Picture extends StatelessWidget {
     final title = styles.section.copyWith(color: palette.ink);
     final name = isLater ? texts.homeWidgetLater : texts.appName;
     final note = this.note;
-    return MoneyCard(
-      colour: palette.background,
+    return Container(
       padding: const EdgeInsets.fromLTRB(18, 14, 12, 14),
+      decoration: BoxDecoration(
+        color: palette.background,
+        borderRadius: BorderRadius.circular(Radii.sheet),
+        border: Border.all(color: palette.edge),
+      ),
       child: Column(
         spacing: 12,
         children: [

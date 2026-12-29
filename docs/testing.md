@@ -9,7 +9,7 @@
 | Renew the moving diagrams | `python tool/draw_diagrams.py`, and `--check` to see whether they are up to date |
 | Renew the pictures in the README | `flutter test --dart-define=README=true tool/preview_test.dart` |
 | Android key storage, reminders, the widget and updates, on a device | `cd android` then `./gradlew app:connectedDebugAndroidTest -PcheckApp=true` |
-| The link with Event Counter and the live notification, as far as they need no device | `cd android` then `./gradlew app:testDebugUnitTest` |
+| The link with Event Counter, the live notification and the inbox of the widget, as far as they need no device | `cd android` then `./gradlew app:testDebugUnitTest` |
 | Rules of the cloud database, needs Java and the Firebase tools | `cd firebase` then `firebase emulators:exec --only firestore --project demo-spendlight "cd .. && flutter test tool/cloud_rules_test.dart"` |
 | Release build on a device | See below |
 
@@ -56,6 +56,13 @@ No test can put a widget on a real home screen, so look at these by hand:
 
 - All three sizes and resizing, large text of the phone, and the first picture
   after adding it. Amounts on, off, and *Hide amounts* in the app.
+- The widget two places high: what you buy often, one tap, "added" with Undo, and back
+  after some seconds. Two quick taps on the same one add one. Then open the app: each is
+  there once, and none that was undone.
+- The small sheet: keyboard at once, "petrol 500", a tap beside it, back, turning the
+  phone, and the app open behind it. Without a lock, with one, and with *Add without the
+  PIN*. Turn a lock on and tap a widget that was drawn before.
+- A widget from an older version after the update, in all of its sizes.
 - Each way to add an expense: the plus, the app icon and the quick settings. Try
   each with the app closed, in the background, locked, and with a file picker open.
 - After the plus, and after a tap on a reminder: open a file picker in the app, press

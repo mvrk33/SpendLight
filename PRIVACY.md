@@ -38,7 +38,13 @@ phone. See below.
   amount, also while Spendlight is locked, and so does the app that draws your home
   screen. The widget asks Android to keep it off the lock screen. The file is
   deleted when you turn amounts off, hide amounts in the app, remove the last
-  widget or delete everything.
+  widget or delete everything. With *Show what you buy often* that file also has the
+  names and prices of up to three such things, and the widget shows them.
+- **Adding on the home screen (Android):** what you add with the widget waits, encrypted,
+  outside the database until you open Spendlight, and is deleted there once it is saved.
+  A small file with your currency, language, colours and the built-in categories lets it
+  do that. With an app lock your PIN comes first, unless you turn on *Add without the
+  PIN*. Nothing you have saved is shown there.
 - **Keep it in view (Android):** while a trip or a festival is going on, or while you
   shop with a limit just for now, you can start a notification that shows its name, the
   budget and what is spent, also while Spendlight is locked. It never starts by itself.

@@ -195,6 +195,77 @@ class HomeWidgetTest {
     }
 
     @Test
+    fun theUsualOnesAreThereAndMakeWayForWhatWasAdded() {
+        val usual = listOf(
+            HomeWidget.Usual("a", "Chai", "₹20", "cup"),
+            HomeWidget.Usual("b", "Auto", "₹60", "no/such"),
+        )
+        val content = HomeWidget.Content("", "Left to spend", "₹900", usual = usual)
+        val added = content.copy(added = "Chai ₹20 added", addedId = "x")
+        for ((shown, isRoomy) in listOf(content to false, added to false, added to true)) {
+            instrumentation.runOnMainSync {
+                val view = widget.views(R.layout.widget_usual, shown, isRoomy)
+                    .apply(context, FrameLayout(context))
+                fun isShown(id: Int) = view.findViewById<View>(id).visibility == View.VISIBLE
+                val isAdded = shown.added != null
+                assertEquals(isAdded, isShown(R.id.widget_added))
+                assertEquals(!isAdded || isRoomy, isShown(R.id.widget_usuals))
+                assertTrue(isShown(R.id.widget_usual_2))
+                assertFalse(isShown(R.id.widget_usual_3))
+                assertFalse(isShown(R.id.widget_picture_2))
+                assertTrue(view.findViewById<View>(R.id.widget_usual_1).hasOnClickListeners())
+                if (isAdded) assertTrue(view.findViewById<View>(R.id.widget_undo).hasOnClickListeners())
+            }
+        }
+        assertEquals(R.layout.widget_usual, HomeWidget.layoutFor(300, 180, hasUsual = true))
+        assertEquals(R.layout.widget_wide, HomeWidget.layoutFor(300, 90, hasUsual = true))
+    }
+
+    @Test
+    fun aLockTurnsAddingOffAtOnce() {
+        val quick = QuickAdd(context)
+        val lock = File(File(context.noBackupFilesDir, "vault"), "lock.bin")
+        val hadLock = lock.exists()
+        assumeTrue(!hadLock)
+        try {
+            quick.forbid()
+            assertFalse(quick.mayAdd())
+            quick.allow("{\"withoutPin\":false}")
+            assertTrue(quick.mayAdd())
+            lock.parentFile!!.mkdirs()
+            lock.writeText("x")
+            assertFalse(quick.mayAdd())
+            assertFalse(quick.add(JSONObject().put("id", java.util.UUID.randomUUID().toString()), ""))
+            assertFalse(quick.inbox.isWaiting())
+            quick.allow("{\"withoutPin\":true}")
+            assertTrue(quick.mayAdd())
+        } finally {
+            lock.delete()
+            quick.erase()
+        }
+    }
+
+    @Test
+    fun whatWaitsIsSealedWithAKeyOfThePhone() {
+        val inbox = QuickAdd(context).inbox
+        val id = java.util.UUID.randomUUID().toString()
+        try {
+            inbox.add(id, "{\"note\":\"Chai\"}")
+            assertEquals("{\"note\":\"Chai\"}", inbox.take().single { it.id == id }.json)
+        } finally {
+            inbox.clear()
+        }
+    }
+
+    @Test
+    fun noOtherAppCanAddOrUndo() {
+        val manager = context.packageManager
+        assertFalse(manager.getActivityInfo(ComponentName(context, QuickAddActivity::class.java), 0).exported)
+        assertFalse(manager.getReceiverInfo(ComponentName(context, QuickAddReceiver::class.java), 0).exported)
+        assertFalse(manager.getReceiverInfo(ComponentName(context, LiveReceiver::class.java), 0).exported)
+    }
+
+    @Test
     fun itsOwnWordsAreThoseOfTheApp() {
         fun words(): Pair<String?, String?> {
             var found: Pair<String?, String?> = null to null

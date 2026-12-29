@@ -196,7 +196,7 @@ class _QuickSheetState extends State<QuickSheet> {
                       _Card(
                         amount: _format(amount ?? 0),
                         said: said,
-                        icon: category == null
+                        icon: category == null || amount == null
                             ? null
                             : categoryIcon(builtIn: category),
                       ),

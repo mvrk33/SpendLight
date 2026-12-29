@@ -85,7 +85,8 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   encrypted database: in `reminders.json` on Android, and by iOS itself. By
   default it holds only how many bills are due and when. Anything more is the
   user's choice. While the data is not open, nothing about reminders changes.
-- `home_widget.json` is there only while a widget shows amounts. `planHomeWidget`
+- `home_widget.json` is there only while a widget shows amounts. What is bought often is in
+  it only if the user wants that as well. `planHomeWidget`
   works out each day until the month ends, and an amount is shown only on its own
   date. When new ones cannot be kept, the old ones are taken back. While the data
   is not open, no amount on the widget changes. The choice to show amounts is left
@@ -105,6 +106,20 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   `LedgerStore.watchSpentSince`: expenses of today that were added since it began, less
   what came back. Its buttons go the way of `AddExpense` and say only what is wanted,
   and which occasion that is, the app looks up after the PIN.
+- The widget adds expenses by itself (`QuickAdd.kt`): a usual one with one tap, or a line
+  such as "petrol 500" in a small sheet, `quickAdd` in `main.dart`. That sheet runs apart
+  from the app and never opens the database. It gets only the currency, the region, the
+  look and the built-in categories, from `quick_add.json`, and knows only the words of
+  `starter_words.dart`.
+- What was added there waits in an inbox. Each one is a file of its own, encrypted with
+  a Keystore key that is for nothing else, and its ID becomes the ID of the expense.
+  The file only goes once the expense is saved, and `LedgerStore.addOnce` knows the ID
+  if it comes again, so each counts exactly once. What the app has taken, Undo on the
+  widget no longer reaches. Until then the widget says that its amount is without the new
+  ones: it never works out an amount itself.
+- With an app lock, all of this goes through the app and its PIN unless the user allowed
+  it. `QuickAdd.mayAdd` looks up the lock itself each time, so that a new one counts at
+  once, and the permission ends with the lock that it was given for.
 - Event Counter, another app of the same maker, always starts the conversation, and
   only on Android. `LinkProvider` is open to every app, so each call checks the
   package and the signing certificate of the caller, which Android names. A wish
