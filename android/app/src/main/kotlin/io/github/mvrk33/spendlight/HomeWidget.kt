@@ -229,10 +229,16 @@ class HomeWidget(private val context: Context) {
                 SizeF(100f, TALL.toFloat()) to views(R.layout.widget_tall, content),
                 SizeF(WIDE.toFloat(), WIDE_HEIGHT.toFloat()) to views(R.layout.widget_wide, content),
             )
-            if (content.usual.isNotEmpty()) {
-                sizes[SizeF(WIDE.toFloat(), TILED.toFloat())] = views(R.layout.widget_usual, content)
-                sizes[SizeF(WIDE.toFloat(), ROOMY.toFloat())] =
-                    views(R.layout.widget_usual, content, isRoomy = true)
+            fun atHeight(height: Int, layout: Int, isRoomy: Boolean = false) {
+                sizes[SizeF(WIDE.toFloat(), height.toFloat())] = views(layout, content, isRoomy)
+            }
+            if (content.usual.isEmpty()) {
+                atHeight(BIG, R.layout.widget_big)
+                atHeight(BIG_ROOMY, R.layout.widget_big, isRoomy = true)
+            } else {
+                atHeight(TILED, R.layout.widget_usual)
+                atHeight(TILED_BIG, R.layout.widget_usual_big)
+                atHeight(ROOMY, R.layout.widget_usual_big, isRoomy = true)
             }
             return RemoteViews(sizes)
         }
@@ -242,11 +248,11 @@ class HomeWidget(private val context: Context) {
         val height = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
         return views(
             layoutFor(width, height, hasUsual = content.usual.isNotEmpty()), content,
-            isRoomy = height >= ROOMY,
+            isRoomy = height >= if (content.usual.isEmpty()) BIG_ROOMY else ROOMY,
         )
     }
 
-    /** With [isRoomy], what was just added stands below the usual ones. */
+    /** With [isRoomy], what was just added stands below everything else. */
     internal fun views(layout: Int, content: Content, isRoomy: Boolean = false): RemoteViews {
         val views = RemoteViews(context.packageName, layout)
         val amount = content.amount
@@ -269,14 +275,16 @@ class HomeWidget(private val context: Context) {
                 if (content.isLater) content.line else context.getString(R.string.widget_app),
             )
         }
-        if (layout == R.layout.widget_wide) {
+        val hasLine = layout == R.layout.widget_wide || layout == R.layout.widget_big ||
+            layout == R.layout.widget_usual_big
+        if (hasLine) {
             views.setProgressBar(R.id.widget_bar, WHOLE, content.lit, false)
             visible(R.id.widget_bar, hasAmount && content.lit > 0)
         }
         val line = when {
             content.isLater -> ""
-            // Only the wide one has room for it beside an amount.
-            hasAmount -> if (layout == R.layout.widget_wide) content.line else ""
+            // Not everywhere is room for it beside an amount.
+            hasAmount -> if (hasLine) content.line else ""
             else -> words.hidden
         }
         views.setTextViewText(R.id.widget_line, line)
@@ -291,21 +299,29 @@ class HomeWidget(private val context: Context) {
         views.setOnClickPendingIntent(
             R.id.widget_add, AddExpense.pending(context, REQUEST_ADD, AddExpense.QUICK),
         )
-        if (layout == R.layout.widget_usual) {
+        val hasTiles = layout == R.layout.widget_usual || layout == R.layout.widget_usual_big
+        // Where Undo has a place of its own, the plus stays a plus.
+        val hasPlaceForAdded = hasTiles || layout == R.layout.widget_big && isRoomy
+        if (layout == R.layout.widget_big) visible(R.id.widget_added, added != null && isRoomy)
+        if (undo != null && hasPlaceForAdded) {
+            views.setTextViewText(R.id.widget_added_text, added)
+            views.setTextViewText(R.id.widget_undo, words.undo)
+            views.setOnClickPendingIntent(R.id.widget_undo, undo)
+        }
+        if (hasTiles) {
+            val isShown = added == null || isRoomy
+            val single = content.usual.singleOrNull()
             visible(R.id.widget_added, added != null)
-            visible(R.id.widget_usuals, added == null || isRoomy)
-            if (undo != null) {
-                views.setTextViewText(R.id.widget_added_text, added)
-                views.setTextViewText(R.id.widget_undo, words.undo)
-                views.setOnClickPendingIntent(R.id.widget_undo, undo)
-            }
+            visible(R.id.widget_usuals, isShown && single == null)
+            visible(R.id.widget_single, isShown && single != null)
             val mayAdd = QuickAdd(context).mayAdd()
-            TILES.forEachIndexed { index, tile ->
+            if (single != null) drawUsual(views, SINGLE, single, 0, mayAdd)
+            else TILES.forEachIndexed { index, tile ->
                 val usual = content.usual.getOrNull(index)
                 visible(tile.root, usual != null)
                 if (usual != null) drawUsual(views, tile, usual, index, mayAdd)
             }
-        } else if (undo != null) {
+        } else if (undo != null && !hasPlaceForAdded) {
             // No room for more: what was added takes a line, and Undo the plus.
             if (layout == R.layout.widget_row && hasAmount) {
                 views.setTextViewText(R.id.widget_label, added)
@@ -386,6 +402,11 @@ class HomeWidget(private val context: Context) {
 
         private class Tile(val root: Int, val picture: Int, val name: Int, val amount: Int)
 
+        /** One alone is a row. As a tile it would be mostly empty. */
+        private val SINGLE = Tile(
+            R.id.widget_single, R.id.widget_picture_single, R.id.widget_name_single, R.id.widget_amount_single,
+        )
+
         private val TILES = listOf(
             Tile(R.id.widget_usual_1, R.id.widget_picture_1, R.id.widget_usual_name_1, R.id.widget_usual_amount_1),
             Tile(R.id.widget_usual_2, R.id.widget_picture_2, R.id.widget_usual_name_2, R.id.widget_usual_amount_2),
@@ -398,11 +419,16 @@ class HomeWidget(private val context: Context) {
         private const val WIDE_HEIGHT = 80
         private const val TALL = 120
 
-        /** High enough for the usual ones. */
-        private const val TILED = 132
+        /** High enough for a larger amount. */
+        private const val BIG = 128
 
-        /** High enough for the usual ones and what was just added. */
-        private const val ROOMY = 186
+        /** And for Undo below it. */
+        private const val BIG_ROOMY = 178
+
+        /** For the usual ones, for them with a larger amount, and with Undo below. */
+        private const val TILED = 140
+        private const val TILED_BIG = 178
+        private const val ROOMY = 232
 
         val HIDDEN = Content(line = "")
 
@@ -413,7 +439,9 @@ class HomeWidget(private val context: Context) {
         @Volatile var onChanged: (() -> Unit)? = null
 
         fun layoutFor(width: Int, height: Int, hasUsual: Boolean = false): Int = when {
+            hasUsual && width >= WIDE && height >= TILED_BIG -> R.layout.widget_usual_big
             hasUsual && width >= WIDE && height >= TILED -> R.layout.widget_usual
+            !hasUsual && width >= WIDE && height >= BIG -> R.layout.widget_big
             width >= WIDE && height >= WIDE_HEIGHT -> R.layout.widget_wide
             width < WIDE && height >= TALL -> R.layout.widget_tall
             else -> R.layout.widget_row

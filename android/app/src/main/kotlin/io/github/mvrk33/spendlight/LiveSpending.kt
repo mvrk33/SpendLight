@@ -227,7 +227,10 @@ class LiveSpending(private val context: Context) {
                     .addProgressSegment(NotificationCompat.ProgressStyle.Segment(LiveNote.WHOLE))
                     .setProgress(done),
             )
+            // As long as it is not opened up, a bar takes the place of the text there.
+            // The amount is what it is for, so that becomes the title.
             else -> builder.setProgress(LiveNote.WHOLE, done, false)
+                .setContentTitle(text).setContentText(note.title)
         }
         notifications.notify(TAG, ID, builder.build())
     }

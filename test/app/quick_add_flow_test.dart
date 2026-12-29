@@ -335,7 +335,7 @@ void main() {
           day: testToday.addDays(-i),
           calendar: calendar,
           categoryId: 'builtin-eatingOut',
-          note: 'Chai',
+          note: 'chai',
         );
       }
       await settings.setHomeAmounts(true);
@@ -347,6 +347,8 @@ void main() {
       await reachAndTap(tester, find.text('Show what you buy often'));
       final usual = widget.usual.single;
       expect((usual.label, usual.text, usual.amount), ('Chai', '₹20', 2000));
+      // The expense itself keeps the note as it was typed.
+      expect(usual.note, 'chai');
       expect((usual.categoryId, usual.icon), ('builtin-eatingOut', 'fork'));
       expect(widget.addedWhat, '{} added');
       // The page shows the same.

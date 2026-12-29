@@ -129,6 +129,9 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   is never replaced: new expenses get another one, and the old ones are only given up when
   they cannot be read in a second start of the app. Until then the widget says that its amount is without the new
   ones: it never works out an amount itself.
+- `MainActivity` never hands on the state that Android kept from an ended process.
+  Flutter's view would be put back by a number that each process counts anew, and it is
+  another one where the sheet was there first. The app then ran without any view.
 - With an app lock, all of this goes through the app and its PIN unless the user allowed
   it. `QuickAdd.mayAdd` looks up the lock itself each time, so that a new one counts at
   once, and the permission ends with the lock that it was given for.

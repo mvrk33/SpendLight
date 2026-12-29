@@ -242,16 +242,13 @@ class _Picture extends StatelessWidget {
                           ),
                         ),
                       ),
-                      // The usual ones take the room of these.
-                      if (usual.isEmpty) ...[
-                        if (note.lit > 0) ...[
-                          const SizedBox(height: 6),
-                          _LightBar(note.lit),
-                        ],
-                        if (note.line.isNotEmpty) ...[
-                          const SizedBox(height: 6),
-                          MoneyText(note.line, style: quiet),
-                        ],
+                      if (note.lit > 0) ...[
+                        const SizedBox(height: 6),
+                        _LightBar(note.lit),
+                      ],
+                      if (note.line.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        MoneyText(note.line, style: quiet),
                       ],
                     ],
                   ],
@@ -276,7 +273,9 @@ class _Picture extends StatelessWidget {
               ),
             ],
           ),
-          if (usual.isNotEmpty)
+          if (usual.length == 1)
+            _UsualRow(usual.single)
+          else if (usual.isNotEmpty)
             IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -320,6 +319,41 @@ class _UsualTile extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(text, style: style.copyWith(color: color)),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One alone is a row, as it would be a mostly empty tile.
+class _UsualRow extends StatelessWidget {
+  const _UsualRow(this.usual);
+
+  final HomeWidgetUsual usual;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyles.of(context).categoryName;
+    return MergeSemantics(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFFFF),
+          borderRadius: BorderRadius.circular(Radii.button),
+        ),
+        child: Row(
+          spacing: 12,
+          children: [
+            if (AppIcon.values.asNameMap()[usual.icon] case final icon?)
+              IconPicture(icon, size: 30),
+            Expanded(
+              child: Text(
+                usual.label,
+                style: style.copyWith(color: Palette.day.ink),
+              ),
+            ),
+            Text(usual.text, style: style.copyWith(color: Palette.day.muted)),
           ],
         ),
       ),

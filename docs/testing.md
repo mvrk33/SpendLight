@@ -62,6 +62,10 @@ No test can put a widget on a real home screen, so look at these by hand:
 - The small sheet: keyboard at once, "petrol 500", a tap beside it, back, turning the
   phone, and the app open behind it. Without a lock, with one, and with *Add without the
   PIN*. Turn a lock on and tap a widget that was drawn before.
+- The app after the sheet, in a process that Android has ended meanwhile. Open the app,
+  go home, `adb shell am kill io.github.mvrk33.spendlight`, add something with the plus,
+  and open the app: the month is there and not a blank page. Then the other way round:
+  the sheet first, home, `am kill`, and the app alone.
 - A widget from an older version after the update, in all of its sizes.
 - Each way to add an expense: the plus, the app icon and the quick settings. Try
   each with the app closed, in the background, locked, and with a file picker open.

@@ -73,7 +73,8 @@ final livePlanProvider = Provider.autoDispose<LivePlan?>((ref) {
 
 /// Puts it into words. No amount is in them while amounts are hidden.
 LiveNote liveNote(Texts texts, LiveState state, MoneyFormat format) {
-  final budget = state.budget;
+  // Nothing was typed yet on the sheet that starts it.
+  final budget = state.budget == 0 ? null : state.budget;
   final name = state.name ?? texts.liveShopping;
   final text = format.isHidden
       ? texts.homeWidgetHidden

@@ -201,6 +201,7 @@ void main() {
     await tapInSheet(tester, 'Keep it in view');
     // A limit is needed.
     expect(phone.started, 0);
+    expect(find.text('₹0 spent'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), '2000');
     await tester.pumpAndSettle();
     expect(find.text('₹0 of ₹2,000 spent'), findsOneWidget);

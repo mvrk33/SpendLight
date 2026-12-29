@@ -70,11 +70,14 @@ HomeWidgetUsual homeWidgetUsual(
 ) {
   final (:usual, :category) = one;
   final look = category.look;
+  final name = usual.label.isNotEmpty
+      ? usual.label
+      : categoryName(texts, name: look.name, builtIn: look.builtIn);
+  // Many type it small. The expense gets the note as the user writes it.
+  final first = name.characters.first;
   return HomeWidgetUsual(
     key: usual.key,
-    label: usual.label.isNotEmpty
-        ? usual.label
-        : categoryName(texts, name: look.name, builtIn: look.builtIn),
+    label: '${first.toUpperCase()}${name.substring(first.length)}',
     text: format(usual.amount!),
     note: usual.label,
     amount: usual.amount!,

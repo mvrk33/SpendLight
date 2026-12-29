@@ -173,7 +173,9 @@ class HomeWidgetTest {
     fun everySizeCanBeDrawnAndHidesWhatItShould() {
         val amount = HomeWidget.Content("₹500 a day", "Left to spend", "₹900", 400)
         val later = HomeWidget.Content("Open Spendlight", isLater = true)
-        for (layout in listOf(R.layout.widget_row, R.layout.widget_tall, R.layout.widget_wide)) {
+        for (layout in listOf(
+            R.layout.widget_row, R.layout.widget_tall, R.layout.widget_wide, R.layout.widget_big,
+        )) {
             for (content in listOf(amount, later, HomeWidget.HIDDEN)) {
                 instrumentation.runOnMainSync {
                     val view = widget.views(layout, content).apply(context, FrameLayout(context))
@@ -217,8 +219,27 @@ class HomeWidgetTest {
                 if (isAdded) assertTrue(view.findViewById<View>(R.id.widget_undo).hasOnClickListeners())
             }
         }
-        assertEquals(R.layout.widget_usual, HomeWidget.layoutFor(300, 180, hasUsual = true))
+        assertEquals(R.layout.widget_usual, HomeWidget.layoutFor(300, 150, hasUsual = true))
+        assertEquals(R.layout.widget_usual_big, HomeWidget.layoutFor(300, 180, hasUsual = true))
+        assertEquals(R.layout.widget_big, HomeWidget.layoutFor(300, 180))
         assertEquals(R.layout.widget_wide, HomeWidget.layoutFor(300, 90, hasUsual = true))
+    }
+
+    @Test
+    fun oneUsualThingAloneIsARow() {
+        val content = HomeWidget.Content(
+            "₹500 a day", "Left to spend", "₹900", 400,
+            usual = listOf(HomeWidget.Usual("a", "Chai", "₹20", "cup")),
+        )
+        instrumentation.runOnMainSync {
+            val view = widget.views(R.layout.widget_usual_big, content).apply(context, FrameLayout(context))
+            fun isShown(id: Int) = view.findViewById<View>(id).visibility == View.VISIBLE
+            assertTrue(isShown(R.id.widget_single))
+            assertFalse(isShown(R.id.widget_usuals))
+            assertTrue(view.findViewById<View>(R.id.widget_single).hasOnClickListeners())
+            // There is room for these again.
+            assertTrue(isShown(R.id.widget_bar) && isShown(R.id.widget_line))
+        }
     }
 
     @Test
