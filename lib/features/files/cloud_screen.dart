@@ -448,7 +448,8 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
             child: MainButton(
               texts.setupStart,
-              onPressed: () => Navigator.pop(context),
+              // The backup begins as soon as the first questions are done.
+              onPressed: () => Navigator.pop(context, true),
             ),
           ),
           centred([another]),

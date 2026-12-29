@@ -47,7 +47,7 @@ void main() {
 
   Future<void> begin(WidgetTester tester) async {
     await open(tester);
-    await tester.tap(find.text('Start'));
+    await tester.tap(find.text('Start without an account'));
     await tester.pumpAndSettle();
   }
 
@@ -170,6 +170,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Turn on the lock'));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('0'), 100);
     await tester.pumpAndSettle();
     await typePin(tester, '135790');
@@ -187,14 +189,17 @@ void main() {
   ) async {
     await begin(tester);
     await tester.enterText(find.byType(TextFormField), '60000');
-    for (final (button, step) in [('Next', 'Step 2'), ('Skip', 'Step 3')]) {
+    for (final (button, step) in [
+      ('Next', 'Step 2 of 3'),
+      ('Skip', 'Last step'),
+    ]) {
       final place = tester.getCenter(find.text(button));
       await tester.tapAt(place);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       await tester.tapAt(place);
       await tester.pumpAndSettle();
-      expect(find.text('$step of 3'), findsOneWidget);
+      expect(find.text(step), findsOneWidget);
     }
     // Nothing was saved by the second tap either.
     expect(await SettingsStore(db).currency(), isNull);
@@ -208,7 +213,7 @@ void main() {
       isSetUp: false,
       locale: const Locale('en', 'US'),
     );
-    await tester.tap(find.text('Start'));
+    await tester.tap(find.text('Start without an account'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Currency'));
     await tester.pumpAndSettle();
@@ -263,9 +268,11 @@ void main() {
       expect(find.text('1,500'), findsOneWidget);
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Turn on the lock'));
+      await tester.pumpAndSettle();
       await typePin(tester, '135790');
       await startAgain(tester);
-      expect(find.text('Step 3 of 3'), findsOneWidget);
+      expect(find.text('Last step'), findsOneWidget);
       expect('${await draft(tester)}', isNot(contains('135790')));
       // It is of use on this phone only.
       final copy = await whilePumping(tester, BackupStore(db).read());
@@ -344,58 +351,112 @@ void main() {
     // Nothing here gets as far as asking it anything.
     const cloud = CloudConfig(projectId: 'demo', apiKey: 'a', webClientId: 'b');
 
-    /// Goes through the first three steps, up to the one about a backup.
-    Future<void> toBackup(WidgetTester tester, {double textScale = 1}) async {
-      await open(tester, cloud: cloud, textScale: textScale);
-      expect(find.text('Continue with Google'), findsOneWidget);
+    testWidgets('Google is offered first, and nobody needs it', (tester) async {
+      await open(tester, cloud: cloud);
+      expect(
+        tester.getTopLeft(find.text('Continue with Google')).dy,
+        lessThan(tester.getTopLeft(find.text('Start without an account')).dy),
+      );
       expect(find.text('I have a backup file'), findsOneWidget);
-      await reachAndTap(tester, find.text('Start'));
-      for (final (step, button) in [(1, 'Skip'), (2, 'Skip'), (3, 'Not now')]) {
-        expect(find.text('Step $step of 4'), findsOneWidget);
+      await tester.tap(find.text('Start without an account'));
+      await tester.pumpAndSettle();
+      for (final button in ['Skip', 'Skip', 'Not now']) {
         await reachAndTap(tester, find.text(button));
       }
-      expect(find.text('Step 4 of 4'), findsOneWidget);
-      expect(find.text('Keep your data safe'), findsOneWidget);
-      // Nothing is saved before the end.
-      expect(await SettingsStore(db).currency(), isNull);
-    }
-
-    testWidgets('a backup can wait', (tester) async {
-      await toBackup(tester);
-      await tester.tap(find.text('Not now'));
-      await tester.pumpAndSettle();
       expect(find.byType(NavBar), findsOneWidget);
       expect(find.byType(CloudScreen), findsNothing);
       expect(await SettingsStore(db).currency(), 'INR');
     });
 
-    testWidgets('a backup is made as soon as the app is ready', (tester) async {
-      await toBackup(tester);
-      await tester.tap(find.text('Back up with Google'));
-      await tester.pumpAndSettle();
-      expect(await SettingsStore(db).currency(), 'INR');
-      expect(find.byType(CloudScreen), findsOneWidget);
-      // The app itself is behind it.
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.byType(NavBar), findsOneWidget);
-    });
-
-    testWidgets('back leads to the step before', (tester) async {
-      await toBackup(tester);
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
-      expect(find.text('Step 3 of 4'), findsOneWidget);
-    });
-
     for (final scale in [1.0, 2.0]) {
       testWidgets('everybody can use it at ${scale}x text', (tester) async {
         final handle = tester.ensureSemantics();
-        await toBackup(tester, textScale: scale);
+        await open(tester, cloud: cloud, textScale: scale);
         await expectAccessible(tester);
         handle.dispose();
       });
     }
+  });
+
+  testWidgets('without a cloud in the build there is no Google', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.text('Continue with Google'), findsNothing);
+    expect(find.text('Start without an account'), findsOneWidget);
+    expect(find.text('I have a backup file'), findsOneWidget);
+  });
+
+  group('the lock is recommended', () {
+    Future<FakeDevice> toLock(
+      WidgetTester tester, {
+      bool hasFinger = true,
+    }) async {
+      final device = FakeDevice()..biometrics = hasFinger;
+      await pumpApp(
+        tester,
+        DatabaseOpened(db, isNew: true),
+        vault: vault,
+        isSetUp: false,
+        device: device,
+      );
+      for (final button in ['Start without an account', 'Skip', 'Skip']) {
+        await reachAndTap(tester, find.text(button));
+      }
+      expect(find.text('Protect your money'), findsOneWidget);
+      return device;
+    }
+
+    List<bool> switches(WidgetTester tester) => [
+      for (final one in tester.widgetList<Switch>(find.byType(Switch)))
+        one.value,
+    ];
+
+    Future<LockSettings?> choose(WidgetTester tester) async {
+      await tester.tap(find.text('Turn on the lock'));
+      await tester.pumpAndSettle();
+      await typePin(tester, '135790');
+      await typePin(tester, '135790');
+      expect(find.byType(NavBar), findsOneWidget);
+      return quickLock(vault).settings();
+    }
+
+    testWidgets('with fingerprint and PIN on', (tester) async {
+      await toLock(tester);
+      expect(switches(tester), [true, true]);
+      expect((await choose(tester))!.useBiometrics, isTrue);
+    });
+
+    testWidgets('and the fingerprint can stay out', (tester) async {
+      await toLock(tester);
+      await tester.tap(find.text('Fingerprint or face'));
+      await tester.pumpAndSettle();
+      expect(switches(tester), [false, true]);
+      expect((await choose(tester))!.useBiometrics, isFalse);
+    });
+
+    testWidgets('but there is none without a PIN', (tester) async {
+      await toLock(tester);
+      await tester.tap(find.text('6-digit PIN'));
+      await tester.pumpAndSettle();
+      expect(switches(tester), [false, false]);
+      await tester.tap(find.text('Turn on the lock'));
+      await tester.pumpAndSettle();
+      expect(find.text('Protect your money'), findsOneWidget);
+      // One brings the other back.
+      await tester.tap(find.text('Fingerprint or face'));
+      await tester.pumpAndSettle();
+      expect(switches(tester), [true, true]);
+    });
+
+    testWidgets('with the PIN alone where the phone has no sensor', (
+      tester,
+    ) async {
+      await toLock(tester, hasFinger: false);
+      expect(find.text('Fingerprint or face'), findsNothing);
+      expect(switches(tester), [true]);
+      expect((await choose(tester))!.useBiometrics, isFalse);
+    });
   });
 
   testWidgets('no lock is left behind by a try that could not be saved', (
@@ -407,7 +468,7 @@ void main() {
     );
     await open(tester);
     await typePin(tester, '135790');
-    await tester.tap(find.text('Start'));
+    await tester.tap(find.text('Start without an account'));
     await tester.pumpAndSettle();
     for (final button in ['Skip', 'Skip', 'Not now']) {
       await tester.tap(find.text(button));
@@ -557,7 +618,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await open(tester, textScale: scale);
       await expectAccessible(tester);
-      await reachAndTap(tester, find.text('Start'));
+      await reachAndTap(tester, find.text('Start without an account'));
       await expectAccessible(tester);
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
@@ -572,8 +633,11 @@ void main() {
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
       await expectAccessible(tester);
-      await tester.tap(find.text('Not now'));
+      await reachAndTap(tester, find.text('Turn on the lock'));
+      await expectAccessible(tester);
+      await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('Not now'));
       await openMore(tester);
       await reachAndTap(tester, find.text('Categories'));
       await expectAccessible(tester);
@@ -595,7 +659,7 @@ void main() {
     expect(find.text('Step 1 of 3'), findsOneWidget);
     expect(await tester.binding.handlePopRoute(), isTrue);
     await tester.pumpAndSettle();
-    expect(find.text('Welcome to Spendlight'), findsOneWidget);
+    expect(find.text('Know what is left'), findsOneWidget);
   });
 
   testWidgets('a bill without an amount is noticed when scrolled away', (

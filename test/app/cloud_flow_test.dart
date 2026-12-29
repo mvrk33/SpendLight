@@ -584,6 +584,22 @@ void main() {
       account.next = 'anu';
       await tapFor(tester, 'Continue with Google', 'There is no backup');
       expect(asked, 2);
+
+      // The questions come first, and then the backup begins.
+      tester.view.physicalSize = tester.view.physicalSize.flipped;
+      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('Start'));
+      for (final button in ['Skip', 'Skip']) {
+        await reachAndTap(tester, find.text(button));
+      }
+      await tester.tap(find.text('Not now'));
+      await tester.pump();
+      await settleForReal(
+        tester,
+        () => find.text('Choose a backup password').evaluate().isNotEmpty,
+      );
+      expect(find.text('Choose a backup password'), findsOneWidget);
+      expect(asked, 2);
     },
   );
 

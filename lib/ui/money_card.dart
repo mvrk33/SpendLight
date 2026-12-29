@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'palette.dart';
 import 'surfaces.dart';
 import 'theme.dart';
 
@@ -78,10 +79,36 @@ class MoneyCard extends StatelessWidget {
   );
 }
 
+/// The same ground for a whole page. What stands on it is in [HeroColours].
+class WaveGround extends StatelessWidget {
+  const WaveGround({this.child, super.key});
+
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      RepaintBoundary(
+        child: CustomPaint(
+          painter: _CardPainter(
+            Palette.of(context).hero.background,
+            hasEdge: false,
+          ),
+        ),
+      ),
+      ?child,
+    ],
+  );
+}
+
 class _CardPainter extends CustomPainter {
-  const _CardPainter(this.fill);
+  const _CardPainter(this.fill, {this.hasEdge = true});
 
   final Color fill;
+
+  /// Light on the upper edge.
+  final bool hasEdge;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -99,7 +126,7 @@ class _CardPainter extends CustomPainter {
         line,
       );
     }
-    // Light on the upper edge.
+    if (!hasEdge) return;
     canvas.drawRect(
       Rect.fromLTWH(0, 0, size.width, 1),
       Paint()..color = const Color(0x38FFFFFF),

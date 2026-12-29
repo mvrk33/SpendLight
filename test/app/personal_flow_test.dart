@@ -36,6 +36,8 @@ void main() {
     store = LedgerStore(db);
     settings = SettingsStore(db);
     await store.setSalary(6000000, period: april, onlyThisMonth: false);
+    // These type amounts. The one line has its own tests.
+    await numberKeys(db);
   });
 
   Future<void> open(WidgetTester tester, {double textScale = 1}) =>
@@ -622,7 +624,7 @@ void main() {
       isSetUp: false,
       size: const Size(945, 1680),
     );
-    await tester.tap(find.text('Start'));
+    await tester.tap(find.text('Start without an account'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField), '60000');
     await tester.tap(find.text('Next'));
@@ -631,7 +633,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('Keep it private').hitTestable(), findsOneWidget);
+    expect(find.text('Last step').hitTestable(), findsOneWidget);
   });
 
   testWidgets('large text on a small phone keeps names and amounts whole', (

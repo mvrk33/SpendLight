@@ -28,6 +28,7 @@ import '../../ui/palette.dart';
 import '../../ui/pin_pad.dart';
 import '../../ui/problem_text.dart';
 import '../../ui/sheet.dart';
+import '../../ui/room_sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import '../../ui/theme.dart';
@@ -35,7 +36,8 @@ import '../../ui/wallet_picture.dart';
 import 'pickers.dart';
 import '../../ui/balanced_text.dart';
 
-/// A welcome and three short questions, each of which can be skipped. Everything
+/// A welcome and three short questions, the last of them about the lock, each of
+/// which can be skipped. Everything
 /// is saved together at the end. What was typed is kept when the app goes away,
 /// because the phone may end it there.
 class SetupScreen extends ConsumerStatefulWidget {
@@ -56,14 +58,21 @@ class SetupScreen extends ConsumerStatefulWidget {
 }
 
 class _SetupScreenState extends ConsumerState<SetupScreen> {
-  /// After the welcome, which is step 0.
-  int get _steps => _hasCloud ? 4 : 3;
+  /// After the welcome, which is step 0. The PIN belongs to the last of them.
+  static const _steps = 3;
 
   /// Whether this build of the app can keep a backup at Google.
   bool get _hasCloud => ref.read(cloudConfigProvider) != null;
 
   /// Chosen before the last step, and only set at the end.
   String? _pin;
+
+  /// Whether the app begins with the backup at Google.
+  var _wantsBackup = false;
+
+  /// The switches of the last step.
+  var _usesBiometrics = true;
+  var _hasPin = true;
 
   /// As bright as in the pictures of the app.
   static const _welcoming = 1.0;
@@ -129,6 +138,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     ];
     _currency = currency;
     _startDay = startDay;
+    _wantsBackup = draft['wantsBackup'] == true;
     _salary.text = salary;
     for (final bill in bills) {
       _bills[bill.id] = TextEditingController(text: bill.amount);
@@ -149,6 +159,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               : {
                   'region': '${ref.read(deviceLocaleProvider)}',
                   'step': _step,
+                  'wantsBackup': _wantsBackup,
                   'currency': _format.currency,
                   'startDay': _startDay.day,
                   'salary': _salary.text,
@@ -249,8 +260,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     if (isComplete(_form)) _go(_step + 1);
   }
 
-  /// With [backsUp] the page for the backup opens as soon as the app is ready.
-  Future<void> _finish({bool backsUp = false}) async {
+  Future<void> _finish() async {
     if (_isSaving) return;
     final pin = _pin;
     final texts = Texts.of(context);
@@ -266,7 +276,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             .setPin(
               pin,
               settings: LockSettings(
-                useBiometrics: _hasBiometrics ?? false,
+                useBiometrics: _usesBiometrics && (_hasBiometrics ?? false),
                 delay: const Duration(minutes: 1),
               ),
             );
@@ -293,7 +303,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     ),
             ],
           );
-      if (backsUp) ref.read(backupWishProvider.notifier).ask();
+      // The page for the backup opens as soon as the app is ready.
+      if (_wantsBackup) ref.read(backupWishProvider.notifier).ask();
       ref.read(needsSetupProvider.notifier).done();
     } on Object {
       if (mounted) {
@@ -344,8 +355,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               0 => _welcome(texts),
               1 => _salaryStep(texts),
               2 => _billsStep(texts),
-              3 => _lockStep(texts),
-              _ => _backupStep(texts),
+              3 => _protectStep(texts),
+              _ => _pinStep(texts),
             },
           ),
         ),
@@ -353,100 +364,127 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     );
   }
 
-  void _open(Widget page) =>
-      Navigator.push(context, AppPage(child: page).createRoute(context));
+  /// What the page answers when it closes, if anything.
+  Future<Object?> _open(Widget page) =>
+      Navigator.push(context, AppPage(child: page).createRoute(context))
+          as Future<Object?>;
 
-  Widget _welcome(Texts texts) => LampPage(
+  /// Gets a backup back, or goes on with the account that has none yet. Its
+  /// password is chosen once there is something to keep.
+  Future<void> _useGoogle() async {
+    final isNew = await _open(widget.cloudScreen);
+    if (isNew != true || !mounted) return;
+    _wantsBackup = true;
+    _go(1);
+  }
+
+  void _startWithout() {
+    _wantsBackup = false;
+    _go(1);
+  }
+
+  Widget _welcome(Texts texts) => RoomSheet(
     title: texts.welcomeTitle,
     text: texts.welcomeBody,
-    // The lamp goes on as the page comes.
-    light: _light,
+    // The sign lights up as the page comes.
     picture: WalletPicture(light: _light),
-    footer: Column(
-      children: [
-        MainButton(texts.setupStart, height: 56, onPressed: () => _go(1)),
-        if (_hasCloud) ...[
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: GoogleButton(
-              text: texts.cloudSignIn,
-              onPressed: () => _open(widget.cloudScreen),
-            ),
+    children: [
+      if (_hasCloud) ...[
+        GoogleButton(text: texts.cloudSignIn, onPressed: _useGoogle),
+        const SizedBox(height: 8),
+        Text(
+          texts.welcomeGoogle,
+          textAlign: TextAlign.center,
+          style: TextStyles.of(context).rowDetail,
+        ),
+        const SizedBox(height: 18),
+        FilledButton(
+          style: quietButton(context).copyWith(
+            minimumSize: const WidgetStatePropertyAll(Size(64, 56)),
+            foregroundColor: WidgetStatePropertyAll(Palette.of(context).ink),
           ),
-          const SizedBox(height: 12),
-          Text(
-            texts.welcomeGoogle,
-            textAlign: TextAlign.center,
-            style: TextStyles.of(context).rowDetail,
-          ),
-        ] else ...[
-          const SizedBox(height: 12),
-          LampNote(texts.welcomeNote),
-        ],
-        LinkButton(
-          _hasCloud ? texts.haveBackupFile : texts.haveBackup,
+          onPressed: _startWithout,
+          child: Text(texts.startWithout, textAlign: TextAlign.center),
+        ),
+      ] else
+        MainButton(texts.startWithout, height: 56, onPressed: _startWithout),
+      const SizedBox(height: 6),
+      Center(
+        child: LinkButton(
+          texts.haveBackupFile,
           onPressed: () => _open(widget.restoreScreen),
         ),
-      ],
-    ),
-  );
-
-  /// After the money, because only then is there something to lose.
-  Widget _backupStep(Texts texts) => _page(
-    title: texts.safeTitle,
-    body: texts.safeBody,
-    onSkip: null,
-    button: FilledButton(
-      style: quietButton(context),
-      onPressed: _isSaving ? null : _finish,
-      child: Text(texts.notNow),
-    ),
-    children: [
-      if (_failed)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          child: ProblemText(texts.saveFailed),
-        ),
-      Padding(
-        padding: cardMargin,
-        child: GoogleButton(
-          text: texts.safeGoogle,
-          onPressed: _isSaving ? null : () => _finish(backsUp: true),
-        ),
       ),
-      const SizedBox(height: 16),
-      GroupedList(
-        children: [
-          ListRow(
-            leading: const IconTile(AppIcon.shield),
-            title: texts.cloudIntroLockTitle,
-            details: texts.safeLocked,
-          ),
-          ListRow(
-            leading: const IconTile(AppIcon.lock),
-            title: texts.cloudChoose,
-            details: texts.safePassword,
-          ),
-          ListRow(
-            leading: const IconTile(AppIcon.file),
-            title: texts.safeFile,
-            details: texts.safeFileHint,
-          ),
-        ],
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(36, 18, 36, 12),
-        child: Balanced(
-          child: Text(
-            texts.safeLater,
-            textAlign: TextAlign.center,
-            style: TextStyles.of(context).rowDetail,
-          ),
-        ),
+      const SizedBox(height: 10),
+      Text(
+        texts.welcomeNote,
+        textAlign: TextAlign.center,
+        style: TextStyles.of(context).rowDetail,
       ),
     ],
   );
+
+  /// Recommended, so both ways to open it are switched on already. There is no
+  /// lock without a PIN: it is what remains when a finger does not work.
+  Widget _protectStep(Texts texts) {
+    final hasPin = _hasPin;
+    return RoomSheet(
+      above: texts.lastStep,
+      picture: const RoomDisc(
+        child: LineIcon(AppIcon.fingerprint, size: 56, color: Colors.white),
+      ),
+      title: texts.protectTitle,
+      text: texts.protectBody,
+      children: [
+        if (_failed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: ProblemText(texts.saveFailed),
+          ),
+        if (_hasBiometrics ?? false) ...[
+          GroupedList(
+            margin: EdgeInsets.zero,
+            children: [
+              SwitchRow(
+                title: texts.fingerprintOrFace,
+                details: texts.fingerprintHint,
+                isOn: hasPin && _usesBiometrics,
+                onChanged: (on) => setState(() {
+                  _usesBiometrics = on;
+                  if (on) _hasPin = true;
+                }),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
+        GroupedList(
+          margin: EdgeInsets.zero,
+          children: [
+            SwitchRow(
+              title: texts.sixDigitPin,
+              details: _hasBiometrics ?? false ? texts.sixDigitPinHint : null,
+              isOn: hasPin,
+              onChanged: (on) => setState(() => _hasPin = on),
+            ),
+          ],
+        ),
+        const SizedBox(height: 26),
+        MainButton(
+          texts.turnOnLock,
+          height: 56,
+          onPressed: hasPin && !_isSaving ? () => _go(4) : null,
+        ),
+        const SizedBox(height: 6),
+        Center(
+          child: LinkButton(
+            texts.notNow,
+            onPressed: _isSaving ? null : () => _locked(null),
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _page({
     required String title,
@@ -666,33 +704,19 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     );
   }
 
-  Future<void> _locked(String? pin) async {
+  Future<void> _locked(String? pin) {
     _pin = pin;
-    _hasCloud ? _go(4) : await _finish();
+    return _finish();
   }
 
-  Widget _lockStep(Texts texts) {
-    final styles = TextStyles.of(context);
-    final soft = Palette.of(context).muted;
+  Widget _pinStep(Texts texts) {
     return LampPage(
-      bar: Column(
-        children: [
-          LampBar(
-            title: texts.setupStep(_step, _steps),
-            onBack: _isSaving ? null : () => _go(_step - 1),
-            backLabel: texts.back,
-            action: LinkButton(
-              texts.notNow,
-              onPressed: _isSaving ? null : () => _locked(null),
-            ),
-          ),
-          _Progress(step: _step, steps: _steps),
-        ],
+      bar: LampBar(
+        onBack: _isSaving ? null : () => _go(_step - 1),
+        backLabel: texts.back,
       ),
-      barHeight: 62,
       more: 40,
-      title: texts.setupLockTitle,
-      text: texts.setupLockBody,
+      title: texts.setPin,
       light: _light,
       content: Padding(
         padding: const EdgeInsets.only(top: 16),
@@ -713,19 +737,15 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           ],
         ),
       ),
-      footer: Balanced(
-        child: Text(
-          [
-            switch (_hasScreenLock) {
-              true => texts.forgottenNote,
-              false => texts.noScreenLockNote,
-              null => null,
-            },
-            if (_hasBiometrics ?? false) texts.biometricsToo,
-          ].nonNulls.join(' '),
-          textAlign: TextAlign.center,
-          style: styles.rowDetail.copyWith(color: soft),
-        ),
+      footer: LampWords(
+        [
+          switch (_hasScreenLock) {
+            true => texts.forgottenNote,
+            false => texts.noScreenLockNote,
+            null => null,
+          },
+          if (_usesBiometrics && (_hasBiometrics ?? false)) texts.biometricsToo,
+        ].nonNulls.join(' '),
       ),
     );
   }

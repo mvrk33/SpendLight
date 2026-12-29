@@ -95,7 +95,7 @@ void main() {
 
     final db = memoryDatabase();
     await open(tester, db, isSetUp: false);
-    await tapText(tester, 'I have a backup');
+    await tapText(tester, 'I have a backup file');
     files.next = (name: 'my.slbackup', bytes: backup);
     await tapText(tester, 'Choose a file');
 

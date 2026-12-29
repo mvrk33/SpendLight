@@ -198,7 +198,7 @@ void main() {
           tester,
           language,
           LampPage(
-            title: texts.setupLockTitle,
+            title: texts.setPin,
             bar: LampBar(
               title: texts.setupStep(3, 4),
               onBack: () {},

@@ -59,6 +59,31 @@ class LampSign extends StatelessWidget {
   );
 }
 
+/// The sign as large as a page has room for, on its coloured ground.
+class RoomSign extends StatelessWidget {
+  const RoomSign({required this.height, required this.light, super.key});
+
+  final double height;
+  final double light;
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: TweenAnimationBuilder(
+      tween: Tween(end: light),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      builder: (context, light, _) => SizedBox.square(
+        dimension: height,
+        child: Center(
+          child: SignMark(height: height * 0.92, light: light),
+        ),
+      ),
+    ),
+  );
+}
+
 /// The sign alone, for a coloured card.
 class SignMark extends StatelessWidget {
   const SignMark({required this.height, this.light = LampSign.full, super.key});
@@ -202,7 +227,7 @@ class LampPlace {
   final bool isBeside;
 }
 
-/// The blue page with nothing but the sign. It lies over the app while something
+/// The coloured page with nothing but the sign. It lies over the app while something
 /// else is in front, and until the first page is there.
 class LampRoom extends StatelessWidget {
   const LampRoom({
@@ -222,12 +247,12 @@ class LampRoom extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ColoredBox(color: Palette.of(context).background),
+        const WaveGround(),
         Positioned.fromRect(
           rect: place,
           child: FadeTransition(
             opacity: sign,
-            child: LampSign(height: place.height, light: light),
+            child: RoomSign(height: place.height, light: light),
           ),
         ),
       ],
@@ -243,7 +268,6 @@ class LampPage extends StatelessWidget {
     required this.title,
     this.text,
     this.light = LampSign.resting,
-    this.picture,
     this.content,
     this.link,
     this.footer,
@@ -270,9 +294,6 @@ class LampPage extends StatelessWidget {
   /// See [LampSign.light].
   final double light;
 
-  /// In place of the sign, on a page without [content].
-  final Widget? picture;
-
   /// Below the words, such as the keys for a PIN. Without it the sign and the
   /// words stand in the middle of the page.
   final Widget? content;
@@ -293,8 +314,10 @@ class LampPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion(
-    value: barIconsFor(Palette.of(context)),
-    child: Builder(builder: _room),
+    value: barIconsFor(Palette.of(context).hero),
+    child: WaveGround(
+      child: HeroColours(child: Builder(builder: _room)),
+    ),
   );
 
   Widget _room(BuildContext context) {
@@ -314,10 +337,7 @@ class LampPage extends StatelessWidget {
 
     final words = [
       if (height > 0) ...[
-        if (picture case final picture? when isPlain)
-          picture
-        else
-          LampSign(height: height, light: light),
+        RoomSign(height: height, light: light),
         SizedBox(height: isPlain ? 34 : place.gap),
       ],
       Semantics(
@@ -438,7 +458,7 @@ class LampPage extends StatelessWidget {
     }
 
     return Material(
-      color: Palette.of(context).background,
+      type: MaterialType.transparency,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -518,6 +538,22 @@ class LampBar extends StatelessWidget {
             ),
         ],
       ),
+    ),
+  );
+}
+
+/// Quiet words at the bottom of such a page.
+class LampWords extends StatelessWidget {
+  const LampWords(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Balanced(
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: TextStyles.of(context).rowDetail,
     ),
   );
 }
