@@ -5024,6 +5024,9 @@ class TextsMr extends Texts {
   String get aboutLicences => 'यात वापरलेल्या गोष्टींचे परवाने';
 
   @override
+  String get aboutDeveloper => 'डेव्हलपर';
+
+  @override
   String get opensBrowser => 'ब्राउझर उघडतो';
 
   @override

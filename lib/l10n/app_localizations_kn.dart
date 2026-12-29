@@ -5026,6 +5026,9 @@ class TextsKn extends Texts {
   String get aboutLicences => 'ಆ್ಯಪ್‌ನಲ್ಲಿ ಬಳಸಿದ ಸಾಫ್ಟ್‌ವೇರ್‌ಗಳ ಲೈಸೆನ್ಸ್‌ಗಳು';
 
   @override
+  String get aboutDeveloper => 'ಡೆವಲಪರ್';
+
+  @override
   String get opensBrowser => 'ಬ್ರೌಸರ್ ತೆರೆಯುತ್ತದೆ';
 
   @override

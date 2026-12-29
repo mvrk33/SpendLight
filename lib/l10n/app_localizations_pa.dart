@@ -5025,6 +5025,9 @@ class TextsPa extends Texts {
   String get aboutLicences => 'ਜਿਨ੍ਹਾਂ ਚੀਜ਼ਾਂ ਨਾਲ ਐਪ ਬਣੀ ਹੈ, ਉਹਨਾਂ ਦੇ ਲਾਇਸੰਸ';
 
   @override
+  String get aboutDeveloper => 'ਡਿਵੈਲਪਰ';
+
+  @override
   String get opensBrowser => 'ਬ੍ਰਾਊਜ਼ਰ ਖੁੱਲ੍ਹੇਗਾ';
 
   @override

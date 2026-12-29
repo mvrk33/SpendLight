@@ -5066,6 +5066,9 @@ class TextsTa extends Texts {
   String get aboutLicences => 'இதில் பயன்படுத்தியவற்றின் லைசென்ஸ்கள்';
 
   @override
+  String get aboutDeveloper => 'டெவலப்பர்';
+
+  @override
   String get opensBrowser => 'பிரவுசரில் திறக்கும்';
 
   @override

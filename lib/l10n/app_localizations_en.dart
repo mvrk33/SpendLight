@@ -4988,6 +4988,9 @@ class TextsEn extends Texts {
   String get aboutLicences => 'Licences of what it is built with';
 
   @override
+  String get aboutDeveloper => 'Developer';
+
+  @override
   String get opensBrowser => 'Opens the browser';
 
   @override

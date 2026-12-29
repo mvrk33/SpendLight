@@ -5054,6 +5054,9 @@ class TextsMl extends Texts {
   String get aboutLicences => 'ആപ്പിൽ ഉപയോഗിച്ചവയുടെ ലൈസൻസുകൾ';
 
   @override
+  String get aboutDeveloper => 'ഡെവലപ്പർ';
+
+  @override
   String get opensBrowser => 'ബ്രൗസർ തുറക്കും';
 
   @override

@@ -5018,6 +5018,9 @@ class TextsGu extends Texts {
   String get aboutLicences => 'એપ જેનાથી બની છે તેનાં લાઇસન્સ';
 
   @override
+  String get aboutDeveloper => 'ડેવલપર';
+
+  @override
   String get opensBrowser => 'બ્રાઉઝર ખૂલશે';
 
   @override

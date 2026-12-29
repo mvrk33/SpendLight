@@ -4981,6 +4981,9 @@ class TextsBn extends Texts {
   String get aboutLicences => 'যা দিয়ে অ্যাপটি তৈরি, তার লাইসেন্স';
 
   @override
+  String get aboutDeveloper => 'ডেভেলপার';
+
+  @override
   String get opensBrowser => 'ব্রাউজার খুলবে';
 
   @override

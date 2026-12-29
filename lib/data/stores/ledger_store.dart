@@ -3517,13 +3517,16 @@ class LedgerStore {
   // Balance checks
 
   /// Records what the user really has, together with bills and salary they say
-  /// were already settled. Returns what is needed to undo it.
+  /// were already settled: just now, unless [paidAt] or [arrivedAt] knows better.
+  /// Returns what is needed to undo it.
   Future<BalanceUndo> checkBalance({
     required Period period,
     required Day day,
     required int inHand,
     Set<String> alsoPaid = const {},
+    Map<String, int> paidAt = const {},
     bool salaryArrived = false,
+    int? arrivedAt,
   }) => _db.transaction(() async {
     await _ensureMonth(period);
     final now = nowMillis();
@@ -3531,14 +3534,14 @@ class LedgerStore {
       _db.budgetMonths,
     )..where((m) => m.id.equals(period.id))).getSingle();
     for (final id in alsoPaid) {
-      await markPaid(id, paidAt: now);
+      await markPaid(id, paidAt: paidAt[id] ?? now);
     }
     if (salaryArrived) {
       await _writeMonth(
         period,
         BudgetMonthsCompanion(
           salaryState: const Value(SalaryState.received),
-          salaryReceivedAt: Value(now),
+          salaryReceivedAt: Value(arrivedAt ?? now),
         ),
       );
     }

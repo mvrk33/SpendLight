@@ -59,6 +59,15 @@ class AboutScreen extends ConsumerWidget {
             const SizedBox(height: 18),
             group([
               link(
+                AppIcon.person,
+                developerName,
+                developerUrl,
+                details: texts.aboutDeveloper,
+              ),
+            ]),
+            const SizedBox(height: 12),
+            group([
+              link(
                 AppIcon.lock,
                 texts.aboutPrivacy,
                 privacyUrl,

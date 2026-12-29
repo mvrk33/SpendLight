@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendlight/features/month/month_screen.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
@@ -466,6 +470,28 @@ void main() {
       await tapText(tester, 'Before the check');
       final before = (await store.month(last, calendar)).summary(testToday);
       expect((before.untracked, before.left), (0, 5900000));
+    });
+
+    testWidgets('a check asks it as well about what is ticked in it', (
+      tester,
+    ) async {
+      await checkedLast(11900000);
+      await open(tester);
+      unawaited(
+        GoRouter.of(tester.element(find.byType(MonthScreen))).push('/balance'),
+      );
+      await tester.pumpAndSettle();
+      await tapText(tester, 'My salary has arrived');
+      await tester.enterText(find.byType(TextFormField), '119000');
+      await tapText(tester, 'Save');
+      expect(find.text('When did your salary arrive?'), findsOneWidget);
+      await tapText(tester, 'Before the check');
+      final before = (await store.month(last, calendar)).summary(testToday);
+      expect((before.balanceAdjustment, before.left), (0, 5900000));
+      // The leftover is asked about again. Nothing is missing after that.
+      await store.decideCarry(now, decidedOn: 5900000, carryIn: 5900000);
+      final after = (await store.month(now, calendar)).summary(testToday);
+      expect((after.untracked, after.left), (0, 11900000));
     });
   });
 }

@@ -11,6 +11,7 @@ import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
+import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
@@ -50,7 +51,38 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
     super.dispose();
   }
 
-  Future<void> _save(int inHand) async {
+  var _isAsking = false;
+
+  /// A salary or a bill that is ticked here may have been part of what the check
+  /// of the month before found.
+  Future<void> _askAndSave(MonthData data, int inHand) async {
+    if (_isAsking || isSaving || !isComplete(_form)) return;
+    _isAsking = true;
+    try {
+      int? arrivedAt;
+      if (_salaryArrived) {
+        final when = await whenArrivedWithCheck(context, data, _today);
+        if (!when.go || !mounted) return;
+        arrivedAt = when.at;
+      }
+      final paidAt = <String, int>{};
+      for (final item in data.fixed) {
+        if (!_paid.contains(item.id)) continue;
+        final when = await whenPaidWithCheck(context, data, item, _today);
+        if (!when.go || !mounted) return;
+        if (when.at case final at?) paidAt[item.id] = at;
+      }
+      await saveOnce(() => _save(inHand, paidAt, arrivedAt));
+    } finally {
+      _isAsking = false;
+    }
+  }
+
+  Future<void> _save(
+    int inHand,
+    Map<String, int> paidAt,
+    int? arrivedAt,
+  ) async {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(ledgerStoreProvider);
@@ -59,7 +91,9 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
       day: _today,
       inHand: inHand,
       alsoPaid: _paid,
+      paidAt: paidAt,
       salaryArrived: _salaryArrived,
+      arrivedAt: arrivedAt,
     );
     showUndo(
       messenger,
@@ -142,9 +176,7 @@ class _BalanceSheetState extends ConsumerState<BalanceSheet> with SavesOnce {
               : () {
                   if (isComplete(_form)) {
                     final typed = format.parse(_inHand.text)!;
-                    saveOnce(
-                      () => _save(_withGoals ? typed - forGoals : typed),
-                    );
+                    _askAndSave(data, _withGoals ? typed - forGoals : typed);
                   }
                 },
         ),

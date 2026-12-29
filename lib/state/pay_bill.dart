@@ -88,6 +88,23 @@ Future<Moment> whenPaid(
   );
 }
 
+/// The same while the month of [data] is checked again. Its last check no longer
+/// matters then, but the one of the month before does.
+Future<Moment> whenPaidWithCheck(
+  BuildContext context,
+  MonthData data,
+  FixedItemRow item,
+  Day today,
+) async {
+  final check = _checkBefore(
+    data,
+    today,
+    amount: item.planned,
+    isIncome: false,
+  );
+  return check == null ? _now : _whenPaid(context, item.name, check);
+}
+
 /// The same for the EMI of a bill that is only being made, which was due on
 /// [day].
 Future<Moment> whenEmiPaid(
@@ -134,6 +151,21 @@ Future<Moment> whenArrived(
       return _whenArrived(context, check);
     },
   );
+}
+
+/// The same while the month of [data] is checked again.
+Future<Moment> whenArrivedWithCheck(
+  BuildContext context,
+  MonthData data,
+  Day today,
+) async {
+  final check = _checkBefore(
+    data,
+    today,
+    amount: data.salary ?? 0,
+    isIncome: true,
+  );
+  return check == null ? _now : _whenArrived(context, check);
 }
 
 Future<Moment> _whenArrived(BuildContext context, BalanceCheckRow check) async {

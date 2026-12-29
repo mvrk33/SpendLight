@@ -445,26 +445,30 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     if (item.status != FixedStatus.paid) {
       return saveOnce(() => _remove(item));
     }
-    final canKeep = await ref.read(ledgerStoreProvider).canBeSpending(item);
+    // Paid before its month began. As an expense of that month, a check of the
+    // one in progress would not know where the money went.
+    final isEarly = ref.read(todayProvider) < _period.start;
+    final canKeep =
+        !isEarly && await ref.read(ledgerStoreProvider).canBeSpending(item);
     if (!mounted) return;
     final amount = ref.read(moneyFormatProvider)(item.actual ?? item.planned);
     final loan = _loan;
     final isInLoan =
         loan != null && loan.steps.any((step) => step.payment.id == item.id);
+    final body = [
+      if (canKeep)
+        texts.deletePaidBody(amount)
+      else if (!isEarly)
+        texts.deletePaidChecked(amount),
+      // As an expense it is no EMI any more.
+      if (isInLoan) texts.deletePaidLoan,
+    ];
     final choice = await showDialog<_PaidChoice>(
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
         title: Text(texts.deletePaidTitle(item.name)),
-        content: Text(
-          [
-            canKeep
-                ? texts.deletePaidBody(amount)
-                : texts.deletePaidChecked(amount),
-            // As an expense it is no EMI any more.
-            if (isInLoan) texts.deletePaidLoan,
-          ].join('\n\n'),
-        ),
+        content: body.isEmpty ? null : Text(body.join('\n\n')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),

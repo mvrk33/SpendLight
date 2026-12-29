@@ -5020,6 +5020,9 @@ class TextsHi extends Texts {
   String get aboutLicences => 'इसमें इस्तेमाल हुई चीज़ों के लाइसेंस';
 
   @override
+  String get aboutDeveloper => 'डेवलपर';
+
+  @override
   String get opensBrowser => 'ब्राउज़र खुलेगा';
 
   @override

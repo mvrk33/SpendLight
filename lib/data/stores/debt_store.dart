@@ -234,12 +234,17 @@ class DebtStore {
     if (row.entryId != null) throw StateError('It belongs to an expense');
     await _write(id, DebtMovesCompanion(deletedAt: Value(nowMillis())));
     await _tidy({row.personId});
+    await _leaveIfLast(row);
+  });
+
+  /// After [row] was removed. Nothing may have happened since it was saved.
+  Future<void> _leaveIfLast(DebtMoveRow row) async {
     final data = await one(row.personId);
     if (data != null &&
         data.moves.every((move) => move.row.updatedAt < row.updatedAt)) {
       await _leaveAgain(row.personId, since: row.updatedAt);
     }
-  });
+  }
 
   /// Takes somebody out of the list who was brought back into it at [since], if
   /// nothing is open.
@@ -432,6 +437,8 @@ class DebtStore {
         (row: row, key: nameKey((await person(row.personId))!.name)),
     ];
     final touched = {for (final row in before) row.personId};
+    // How [removeShares] knows who came back with it.
+    final now = nowMillis();
     for (final part in owed) {
       final same = rest.indexWhere((r) => r.key == nameKey(part.name));
       if (same >= 0) {
@@ -442,7 +449,7 @@ class DebtStore {
         );
         continue;
       }
-      final personId = await _personNamed(part.name);
+      final personId = await _personNamed(part.name, at: now);
       touched.add(personId);
       await _db
           .into(_db.debtMoves)
@@ -457,6 +464,7 @@ class DebtStore {
               entryId: Value(expense.id),
               batchId: Value(expense.id),
               createdAt: Value(expense.createdAt),
+              updatedAt: Value(now),
             ),
           );
     }
@@ -467,13 +475,17 @@ class DebtStore {
   }
 
   /// [at] is when the expense was removed too, which is how [restoreShares]
-  /// finds them again.
+  /// finds them again. Somebody who came back into the list with it leaves again,
+  /// as in [remove].
   Future<void> removeShares(String entryId, {required int at}) async {
     final rows = await _sharesOf(entryId);
     for (final row in rows) {
       await _write(row.id, DebtMovesCompanion(deletedAt: Value(at)));
     }
     await _tidy({for (final row in rows) row.personId}, at: at);
+    for (final row in rows) {
+      await _leaveIfLast(row);
+    }
   }
 
   /// Somebody who was only brought back because the expense went, at [removedAt],

@@ -604,6 +604,10 @@ void main() {
     await tester.tap(find.text('Source code'));
     await tester.pumpAndSettle();
     expect(find.text(opened.last), findsOneWidget);
+    expect(find.text('Developer'), findsOneWidget);
+    await tester.tap(find.text('Venkata Rajesh Murala'));
+    await tester.pumpAndSettle();
+    expect(opened.last, 'https://github.com/mvrk33');
     await reachAndTap(tester, find.text('Licences of what it is built with'));
     expect(find.byType(LicensePage), findsOneWidget);
   });

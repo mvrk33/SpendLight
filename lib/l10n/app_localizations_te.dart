@@ -5033,6 +5033,9 @@ class TextsTe extends Texts {
   String get aboutLicences => 'ఇందులో వాడిన వాటి లైసెన్స్‌లు';
 
   @override
+  String get aboutDeveloper => 'డెవలపర్';
+
+  @override
   String get opensBrowser => 'బ్రౌజర్‌లో తెరుచుకుంటుంది';
 
   @override

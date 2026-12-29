@@ -689,6 +689,39 @@ void main() {
     await settleStreams();
     expect(seen, [0, 800, 0]);
   });
+
+  test(
+    'Undo of a new split bill leaves the list of people as it was',
+    () async {
+      final cal = MonthCalendar(const StartDay(1));
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final debts = DebtStore(db);
+      final day = Day(2027, 4, 3);
+      await debts.add(
+        name: 'Ravi',
+        kind: DebtMoveKind.lent,
+        amount: 300,
+        day: day,
+        calendar: cal,
+      );
+      final ravi = (await debts.all()).single.person.id;
+      await debts.settle(ravi, day: day, calendar: cal);
+      await debts.removePerson(ravi);
+      expect(await debts.all(), isEmpty);
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      final id = await LedgerStore(db).addEntry(
+        amount: 100,
+        day: day,
+        calendar: cal,
+        categoryId: 'builtin-home',
+        owed: [(name: 'Ravi', kind: DebtMoveKind.lent, amount: 100)],
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      await LedgerStore(db).deleteEntry(id);
+      expect(await debts.all(), isEmpty);
+    },
+  );
 }
 
 int balanceOfAll(List<PersonView> people) =>

@@ -7922,6 +7922,12 @@ abstract class Texts {
   /// **'Licences of what it is built with'**
   String get aboutLicences;
 
+  /// No description provided for @aboutDeveloper.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get aboutDeveloper;
+
   /// No description provided for @opensBrowser.
   ///
   /// In en, this message translates to:
