@@ -52,9 +52,25 @@ internal class AppWords(private val context: Context) {
     val hidden: String
         get() = file.getString(HIDDEN, null) ?: context.getString(R.string.widget_hidden)
 
-    fun write(add: String, hidden: String) {
-        if (add == this.add && hidden == this.hidden) return
-        if (!file.edit().putString(ADD, add).putString(HIDDEN, hidden).commit()) {
+    val undo: String get() = file.getString(UNDO, null) ?: context.getString(R.string.widget_undo)
+
+    /** After something was added. [what] is empty while amounts are hidden. */
+    fun added(what: String): String = if (what.isEmpty()) {
+        file.getString(ADDED, null) ?: context.getString(R.string.widget_added)
+    } else {
+        (file.getString(ADDED_WHAT, null) ?: context.getString(R.string.widget_added_what))
+            .replace(PLACE, what)
+    }
+
+    /** In place of the usual label, as long as something is not counted yet. */
+    val waiting: String
+        get() = file.getString(WAITING, null) ?: context.getString(R.string.widget_waiting)
+
+    /** What is missing in [words] stays English. */
+    fun write(words: Map<String, String>) {
+        val known = words.filterKeys { it in KNOWN }
+        if (known.all { (name, word) -> file.getString(name, null) == word }) return
+        if (!file.edit().apply { known.forEach { (name, word) -> putString(name, word) } }.commit()) {
             throw IllegalStateException("Could not store the words")
         }
         AddExpense.offerShortcut(context)
@@ -70,5 +86,13 @@ internal class AppWords(private val context: Context) {
     private companion object {
         const val ADD = "add"
         const val HIDDEN = "hidden"
+        const val UNDO = "undo"
+        const val ADDED = "added"
+        const val ADDED_WHAT = "addedWhat"
+        const val WAITING = "waiting"
+        val KNOWN = setOf(ADD, HIDDEN, UNDO, ADDED, ADDED_WHAT, WAITING)
+
+        /** Where a name goes. The app hands it over in the same place. */
+        const val PLACE = "{}"
     }
 }

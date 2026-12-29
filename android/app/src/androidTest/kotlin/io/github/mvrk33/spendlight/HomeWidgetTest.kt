@@ -208,7 +208,7 @@ class HomeWidgetTest {
         }
         // Whatever the phone speaks, because there are no other files of words.
         assertEquals("Amounts are hidden" to "Add expense", words())
-        AppWords(context).write(add = "खर्च जोड़ें", hidden = "रकम छिपी है")
+        AppWords(context).write(mapOf("add" to "खर्च जोड़ें", "hidden" to "रकम छिपी है"))
         assertEquals("रकम छिपी है" to "खर्च जोड़ें", words())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
             val shortcuts = context.getSystemService(android.content.pm.ShortcutManager::class.java)

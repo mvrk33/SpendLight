@@ -34,6 +34,12 @@ internal object AddExpense {
     const val ADD_LIVE = "addLive"
     const val OPEN_LIVE = "openLive"
 
+    /** A usual one that was tapped on the widget and waits for the PIN. */
+    const val ADD_USUAL = "addUsual"
+
+    /** In the small sheet, or in the app where the PIN comes first. */
+    const val QUICK = "quick"
+
     private var askedAt: Long? = null
     private var what = ADD
 
@@ -42,7 +48,7 @@ internal object AddExpense {
 
     /** Whatever is not known counts as an ordinary expense. */
     fun ask(what: String? = ADD) {
-        this.what = if (what == ADD_LIVE || what == OPEN_LIVE) what else ADD
+        this.what = if (what == ADD_LIVE || what == OPEN_LIVE || what == ADD_USUAL) what else ADD
         askedAt = SystemClock.elapsedRealtime()
     }
 
@@ -95,11 +101,26 @@ internal object AddExpense {
     }
 }
 
-/** Shows nothing. It remembers the wish and hands over to the app. */
+/** Shows nothing. It remembers the wish and hands over to the app, or to the sheet. */
 class AddExpenseActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        AddExpense.ask(intent.action)
+        val quick = QuickAdd(applicationContext)
+        when {
+            intent.action == AddExpense.QUICK && quick.mayAdd() -> {
+                startActivity(
+                    Intent(this, QuickAddActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+                return finish()
+            }
+            intent.action == AddExpense.ADD_USUAL -> {
+                val usual = intent.getStringExtra(QuickAddReceiver.EXTRA)
+                    ?.let(HomeWidget(applicationContext)::usual)
+                QuickAdd.held = usual?.let { QuickAdd.entryFrom(it, System.currentTimeMillis()).toString() }
+                AddExpense.ask(if (usual == null) AddExpense.ADD else AddExpense.ADD_USUAL)
+            }
+            else -> AddExpense.ask(intent.action)
+        }
         startActivity(AddExpense.appIntent(this))
         finish()
     }
