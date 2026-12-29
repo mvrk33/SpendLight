@@ -57,6 +57,17 @@ void main() {
     reads('€4 coffee', 400, 'coffee');
   });
 
+  test('a currency without a sign of its own', () {
+    expect(
+      parseQuickLine('iphone 15 CHF500', sign: 'CHF'),
+      const QuickLine(amount: 50000, note: 'iphone 15'),
+    );
+    expect(
+      quickLineOf(amount: 9000, note: '100 pipers', sign: 'kr'),
+      '100 pipers kr90',
+    );
+  });
+
   group('decimals and groups', () {
     reads('milk 27.50', 2750, 'milk');
     reads('milk 27.5', 2750, 'milk');
@@ -188,6 +199,25 @@ void main() {
       final amount = parseQuickLine(line).amount;
       expect(amount == null || amount > 0 && amount <= 2000, isTrue);
     }
+  });
+
+  group('a line for what is there already', () {
+    void makes(int amount, String note, String? line) =>
+        test('$amount for "$note" is "$line"', () {
+          expect(quickLineOf(amount: amount, note: note, sign: '₹'), line);
+        });
+
+    makes(2000, 'Chai', 'Chai 20');
+    makes(2750, 'Milk', 'Milk 27.50');
+    makes(2000, '', '20');
+    makes(0, 'Petrol', 'Petrol ');
+    makes(0, '', '');
+    makes(4000, '7 up', '7 up 40');
+    makes(9000, '100 pipers', '100 pipers ₹90');
+    makes(125050, 'Room 12', 'Room 12 ₹1250.50');
+    // It would read as an amount.
+    makes(0, 'Goa 2027', null);
+    makes(2000, 'gift ₹500', null);
   });
 
   test('digits are found in every language', () {

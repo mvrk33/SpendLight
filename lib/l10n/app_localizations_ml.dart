@@ -1494,15 +1494,14 @@ class TextsMl extends Texts {
   String get eraseFailed => 'എല്ലാം ഡിലീറ്റ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കൂ.';
 
   @override
-  String get welcomeTitle => 'Spendlight-ലേക്ക് സ്വാഗതം';
+  String get welcomeTitle => 'എത്ര ബാക്കിയുണ്ടെന്ന് അറിയൂ';
 
   @override
   String get welcomeBody =>
-      'ചെലവാക്കാൻ എത്ര ബാക്കിയുണ്ടെന്ന് എല്ലാ ദിവസവും കാണൂ.';
+      'നിങ്ങളുടെ ശമ്പളവും ബില്ലുകളും ലക്ഷ്യങ്ങളും ഒരിടത്ത്';
 
   @override
-  String get welcomeNote =>
-      'അക്കൗണ്ട് വേണ്ട. ഈ ഫോണിൽ എൻക്രിപ്റ്റ് ചെയ്തിരിക്കും.';
+  String get welcomeNote => 'പരസ്യമില്ല, ട്രാക്കിംഗ് ഇല്ല';
 
   @override
   String get setupSalaryTitle => 'മാസം എത്ര ശമ്പളം കൈയിൽ കിട്ടും?';
@@ -4341,7 +4340,7 @@ class TextsMl extends Texts {
 
   @override
   String get welcomeGoogle =>
-      'പുതിയ ഫോണിനായി Google ഒരു ലോക്ക് ചെയ്ത പകർപ്പ് സൂക്ഷിക്കും. ആപ്പ് ഉപയോഗിക്കാൻ അക്കൗണ്ട് വേണ്ട.';
+      'നിങ്ങളുടെ പണത്തിന്റെ വിവരം എൻക്രിപ്റ്റ് ചെയ്ത് ബാക്കപ്പ് ചെയ്യും';
 
   @override
   String get haveBackupFile => 'എന്റെ കൈയിൽ ബാക്കപ്പ് ഫയൽ ഉണ്ട്';
@@ -5945,4 +5944,71 @@ class TextsMl extends Texts {
 
   @override
   String get liveOver => 'ഇത് കഴിഞ്ഞു, അതിനാൽ കൺമുന്നിൽ വയ്ക്കാൻ ഒന്നുമില്ല.';
+
+  @override
+  String get numberKeys => 'നമ്പർ കീകൾ';
+
+  @override
+  String get typeLine => 'ഒറ്റ വരിയിൽ എഴുതുക';
+
+  @override
+  String get lineExample => 'ചായ 20';
+
+  @override
+  String get lineLabel => 'എന്ത് വാങ്ങി, എത്ര തുക';
+
+  @override
+  String get lineUsual => 'ടാപ്പ് ചെയ്താൽ ഉടൻ ചേർക്കും';
+
+  @override
+  String get lineOther => 'മറ്റൊരു കാറ്റഗറി?';
+
+  @override
+  String get lineNewWord =>
+      'പുതിയ വാക്ക്. കാറ്റഗറി ടാപ്പ് ചെയ്ത് സേവ് ചെയ്യൂ, അത് ഓർത്തുവയ്ക്കും.';
+
+  @override
+  String get lineNeedsAmount => 'സേവ് ചെയ്യാൻ തുക എഴുതുക';
+
+  @override
+  String lineUnclear(String sign) {
+    return 'ഇതിൽ തുക ഏതാണ്? അതിന് മുമ്പ് $sign എഴുതുക.';
+  }
+
+  @override
+  String get allCategories => 'എല്ലാം';
+
+  @override
+  String get split => 'പങ്കിടുക';
+
+  @override
+  String get startWithout => 'അക്കൗണ്ട് ഇല്ലാതെ തുടങ്ങുക';
+
+  @override
+  String get lastStep => 'അവസാന ഘട്ടം';
+
+  @override
+  String get protectTitle => 'നിങ്ങളുടെ പണവിവരം സുരക്ഷിതമാക്കൂ';
+
+  @override
+  String get protectBody =>
+      'ഈ ആപ്പിന് ലോക്ക് വയ്ക്കുന്നത് നല്ലതാണ്. തുകകൾ നിങ്ങൾക്ക് മാത്രം കാണാം.';
+
+  @override
+  String get fingerprintOrFace => 'വിരലടയാളം അല്ലെങ്കിൽ മുഖം';
+
+  @override
+  String get fingerprintHint => 'തൊട്ടാൽ തുറക്കും';
+
+  @override
+  String get sixDigitPin => '6 അക്ക PIN';
+
+  @override
+  String get sixDigitPinHint => 'വിരലടയാളം പ്രവർത്തിക്കാത്തപ്പോൾ';
+
+  @override
+  String get turnOnLock => 'ലോക്ക് ഓണാക്കുക';
+
+  @override
+  String get touchOrPin => 'സെൻസറിൽ തൊടുക അല്ലെങ്കിൽ നിങ്ങളുടെ PIN നൽകുക';
 }

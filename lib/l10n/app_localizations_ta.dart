@@ -1501,14 +1501,13 @@ class TextsTa extends Texts {
       'எல்லாவற்றையும் நீக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
-  String get welcomeTitle => 'Spendlight-க்கு வரவேற்கிறோம்';
+  String get welcomeTitle => 'எவ்வளவு மீதம் என்று அறியுங்கள்';
 
   @override
-  String get welcomeBody => 'செலவுக்கு எவ்வளவு மீதம் என்று தினமும் பாருங்கள்.';
+  String get welcomeBody => 'உங்கள் சம்பளம், பில்கள், இலக்குகள் ஒரே இடத்தில்';
 
   @override
-  String get welcomeNote =>
-      'கணக்கு தேவையில்லை. இந்த ஃபோனிலேயே என்க்ரிப்ட் செய்யப்பட்டிருக்கும்.';
+  String get welcomeNote => 'விளம்பரம் இல்லை, கண்காணிப்பு இல்லை';
 
   @override
   String get setupSalaryTitle => 'மாதம் கைக்கு எவ்வளவு சம்பளம் வருகிறது?';
@@ -4350,7 +4349,7 @@ class TextsTa extends Texts {
 
   @override
   String get welcomeGoogle =>
-      'புதிய ஃபோனுக்காக Google லாக் செய்யப்பட்ட நகலை வைத்திருக்கும். ஆப்பைப் பயன்படுத்த கணக்கு தேவையில்லை.';
+      'உங்கள் பண விவரங்களை என்க்ரிப்ட் செய்து பேக்கப் எடுக்கும்';
 
   @override
   String get haveBackupFile => 'என்னிடம் பேக்கப் ஃபைல் உள்ளது';
@@ -5962,4 +5961,71 @@ class TextsTa extends Texts {
   @override
   String get liveOver =>
       'இது முடிந்துவிட்டது, அதனால் கண்முன் வைக்க எதுவும் இல்லை.';
+
+  @override
+  String get numberKeys => 'எண் பட்டன்கள்';
+
+  @override
+  String get typeLine => 'ஒரே வரியில் எழுது';
+
+  @override
+  String get lineExample => 'டீ 20';
+
+  @override
+  String get lineLabel => 'என்ன வாங்கினீர்கள், எவ்வளவு';
+
+  @override
+  String get lineUsual => 'தட்டியதும் சேர்ந்துவிடும்';
+
+  @override
+  String get lineOther => 'வேறு வகையா?';
+
+  @override
+  String get lineNewWord =>
+      'புதிய சொல். அதன் வகையைத் தட்டிச் சேமியுங்கள், அது நினைவில் இருக்கும்.';
+
+  @override
+  String get lineNeedsAmount => 'சேமிக்க, தொகையை எழுதுங்கள்';
+
+  @override
+  String lineUnclear(String sign) {
+    return 'இதில் எது தொகை? அதன் முன் $sign எழுதுங்கள்.';
+  }
+
+  @override
+  String get allCategories => 'எல்லாம்';
+
+  @override
+  String get split => 'பிரி';
+
+  @override
+  String get startWithout => 'கணக்கு இல்லாமல் தொடங்கு';
+
+  @override
+  String get lastStep => 'கடைசிப் படி';
+
+  @override
+  String get protectTitle => 'உங்கள் பண விவரங்களைப் பாதுகாக்கவும்';
+
+  @override
+  String get protectBody =>
+      'இந்த ஆப்புக்கு லாக் இருப்பது நல்லது. தொகைகள் உங்களுக்கு மட்டுமே தெரியும்.';
+
+  @override
+  String get fingerprintOrFace => 'கைரேகை அல்லது முகம்';
+
+  @override
+  String get fingerprintHint => 'தொட்டதும் திறக்கும்';
+
+  @override
+  String get sixDigitPin => '6 இலக்க PIN';
+
+  @override
+  String get sixDigitPinHint => 'கைரேகை வேலை செய்யாதபோது';
+
+  @override
+  String get turnOnLock => 'லாக்கை ஆன் செய்';
+
+  @override
+  String get touchOrPin => 'சென்சாரைத் தொடுங்கள் அல்லது PIN-ஐ உள்ளிடுங்கள்';
 }

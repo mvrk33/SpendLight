@@ -1488,13 +1488,13 @@ class TextsPa extends Texts {
   String get eraseFailed => 'ਸਭ ਕੁਝ ਨਹੀਂ ਮਿਟਾਇਆ ਜਾ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
 
   @override
-  String get welcomeTitle => 'Spendlight ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ';
+  String get welcomeTitle => 'ਜਾਣੋ, ਕਿੰਨੇ ਬਾਕੀ ਹਨ';
 
   @override
-  String get welcomeBody => 'ਹਰ ਰੋਜ਼ ਦੇਖੋ ਕਿ ਖਰਚਣ ਲਈ ਕਿੰਨੇ ਬਾਕੀ ਹਨ।';
+  String get welcomeBody => 'ਤੁਹਾਡੀ ਤਨਖਾਹ, ਬਿੱਲ ਅਤੇ ਟੀਚੇ ਇੱਕੋ ਥਾਂ';
 
   @override
-  String get welcomeNote => 'ਖਾਤੇ ਦੀ ਲੋੜ ਨਹੀਂ। ਇਸ ਫ਼ੋਨ ’ਤੇ ਐਨਕ੍ਰਿਪਟਡ।';
+  String get welcomeNote => 'ਨਾ ਇਸ਼ਤਿਹਾਰ, ਨਾ ਟ੍ਰੈਕਿੰਗ';
 
   @override
   String get setupSalaryTitle => 'ਹਰ ਮਹੀਨੇ ਤੁਹਾਡੇ ਹੱਥ ਕਿੰਨੀ ਤਨਖਾਹ ਆਉਂਦੀ ਹੈ?';
@@ -4317,8 +4317,7 @@ class TextsPa extends Texts {
   }
 
   @override
-  String get welcomeGoogle =>
-      'ਨਵੇਂ ਫ਼ੋਨ ਲਈ Google ਇੱਕ ਲਾਕ ਕੀਤੀ ਕਾਪੀ ਰੱਖਦਾ ਹੈ। ਐਪ ਵਰਤਣ ਲਈ ਖਾਤਾ ਜ਼ਰੂਰੀ ਨਹੀਂ।';
+  String get welcomeGoogle => 'ਤੁਹਾਡੇ ਹਿਸਾਬ ਦਾ ਐਨਕ੍ਰਿਪਟਡ ਬੈਕਅੱਪ ਰੱਖਦਾ ਹੈ';
 
   @override
   String get haveBackupFile => 'ਮੇਰੇ ਕੋਲ ਬੈਕਅੱਪ ਫ਼ਾਈਲ ਹੈ';
@@ -5913,4 +5912,71 @@ class TextsPa extends Texts {
 
   @override
   String get liveOver => 'ਇਹ ਖਤਮ ਹੋ ਗਿਆ ਹੈ, ਇਸ ਲਈ ਸਾਹਮਣੇ ਰੱਖਣ ਲਈ ਕੁਝ ਨਹੀਂ ਹੈ।';
+
+  @override
+  String get numberKeys => 'ਨੰਬਰ ਬਟਨ';
+
+  @override
+  String get typeLine => 'ਇੱਕ ਲਾਈਨ ਵਿੱਚ ਲਿਖੋ';
+
+  @override
+  String get lineExample => 'ਚਾਹ 20';
+
+  @override
+  String get lineLabel => 'ਕੀ ਖਰੀਦਿਆ ਅਤੇ ਕਿੰਨੇ ਦਾ';
+
+  @override
+  String get lineUsual => 'ਟੈਪ ਕਰਦੇ ਹੀ ਜੁੜ ਜਾਵੇਗਾ';
+
+  @override
+  String get lineOther => 'ਕੋਈ ਹੋਰ ਕੈਟੇਗਰੀ?';
+
+  @override
+  String get lineNewWord =>
+      'ਨਵਾਂ ਸ਼ਬਦ। ਕੈਟੇਗਰੀ ’ਤੇ ਟੈਪ ਕਰਕੇ ਸੇਵ ਕਰੋ, ਇਹ ਯਾਦ ਰਹੇਗੀ।';
+
+  @override
+  String get lineNeedsAmount => 'ਸੇਵ ਕਰਨ ਲਈ ਰਕਮ ਲਿਖੋ';
+
+  @override
+  String lineUnclear(String sign) {
+    return 'ਰਕਮ ਕਿਹੜੀ ਹੈ? ਉਸ ਤੋਂ ਪਹਿਲਾਂ $sign ਲਿਖੋ।';
+  }
+
+  @override
+  String get allCategories => 'ਸਾਰੀਆਂ';
+
+  @override
+  String get split => 'ਵੰਡੋ';
+
+  @override
+  String get startWithout => 'ਬਿਨਾਂ ਖਾਤੇ ਦੇ ਸ਼ੁਰੂ ਕਰੋ';
+
+  @override
+  String get lastStep => 'ਆਖਰੀ ਕਦਮ';
+
+  @override
+  String get protectTitle => 'ਆਪਣਾ ਹਿਸਾਬ ਸੁਰੱਖਿਅਤ ਰੱਖੋ';
+
+  @override
+  String get protectBody =>
+      'ਇਸ ਐਪ ’ਤੇ ਲਾਕ ਲਾਉਣਾ ਚੰਗਾ ਹੈ। ਰਕਮਾਂ ਸਿਰਫ਼ ਤੁਹਾਨੂੰ ਦਿਸਣਗੀਆਂ।';
+
+  @override
+  String get fingerprintOrFace => 'ਫਿੰਗਰਪ੍ਰਿੰਟ ਜਾਂ ਚਿਹਰਾ';
+
+  @override
+  String get fingerprintHint => 'ਛੂਹਦੇ ਹੀ ਖੁੱਲ੍ਹ ਜਾਂਦਾ ਹੈ';
+
+  @override
+  String get sixDigitPin => '6 ਅੰਕਾਂ ਦਾ PIN';
+
+  @override
+  String get sixDigitPinHint => 'ਜਦੋਂ ਫਿੰਗਰਪ੍ਰਿੰਟ ਕੰਮ ਨਾ ਕਰੇ';
+
+  @override
+  String get turnOnLock => 'ਲਾਕ ਚਾਲੂ ਕਰੋ';
+
+  @override
+  String get touchOrPin => 'ਸੈਂਸਰ ਛੂਹੋ ਜਾਂ ਆਪਣਾ PIN ਪਾਓ';
 }

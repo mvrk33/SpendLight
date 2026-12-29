@@ -84,6 +84,7 @@ void main() {
       hasNote: false,
       hasSaveButton: true,
       isLeftHanded: true,
+      hasKeys: true,
     );
     expect(QuickEntry.fromStored(own.toStored()), own);
     expect(

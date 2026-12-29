@@ -1478,13 +1478,13 @@ class TextsBn extends Texts {
   String get eraseFailed => 'সব কিছু মোছা যায়নি। আবার চেষ্টা করুন।';
 
   @override
-  String get welcomeTitle => 'Spendlight-এ স্বাগত';
+  String get welcomeTitle => 'কত আছে, জেনে নিন';
 
   @override
-  String get welcomeBody => 'খরচের জন্য হাতে কত আছে, রোজ দেখে নিন।';
+  String get welcomeBody => 'আপনার মাইনে, বিল আর লক্ষ্য এক জায়গায়';
 
   @override
-  String get welcomeNote => 'কোনো অ্যাকাউন্ট লাগে না। এই ফোনেই এনক্রিপ্ট করা।';
+  String get welcomeNote => 'বিজ্ঞাপন নেই, ট্র্যাকিং নেই';
 
   @override
   String get setupSalaryTitle => 'মাসে হাতে কত টাকা পান?';
@@ -4275,8 +4275,7 @@ class TextsBn extends Texts {
   }
 
   @override
-  String get welcomeGoogle =>
-      'নতুন ফোনের জন্য Google একটি লক করা কপি রাখে। অ্যাপ ব্যবহার করতে অ্যাকাউন্ট লাগে না।';
+  String get welcomeGoogle => 'আপনার হিসাবের এনক্রিপ্ট করা ব্যাকআপ রাখে';
 
   @override
   String get haveBackupFile => 'আমার ব্যাকআপ ফাইল আছে';
@@ -5862,4 +5861,71 @@ class TextsBn extends Texts {
 
   @override
   String get liveOver => 'এটি শেষ হয়ে গেছে, তাই সামনে রাখার কিছু নেই।';
+
+  @override
+  String get numberKeys => 'নম্বর বোতাম';
+
+  @override
+  String get typeLine => 'এক লাইনে লিখুন';
+
+  @override
+  String get lineExample => 'চা 20';
+
+  @override
+  String get lineLabel => 'কী কিনলেন আর কত টাকা';
+
+  @override
+  String get lineUsual => 'ট্যাপ করলেই যোগ হবে';
+
+  @override
+  String get lineOther => 'অন্য ক্যাটেগরি?';
+
+  @override
+  String get lineNewWord =>
+      'নতুন শব্দ। ক্যাটেগরিতে ট্যাপ করে সেভ করুন, এটি মনে থাকবে।';
+
+  @override
+  String get lineNeedsAmount => 'সেভ করতে টাকার অঙ্ক লিখুন';
+
+  @override
+  String lineUnclear(String sign) {
+    return 'কোনটি টাকার অঙ্ক? তার আগে $sign লিখুন।';
+  }
+
+  @override
+  String get allCategories => 'সব';
+
+  @override
+  String get split => 'ভাগ করুন';
+
+  @override
+  String get startWithout => 'অ্যাকাউন্ট ছাড়াই শুরু করুন';
+
+  @override
+  String get lastStep => 'শেষ ধাপ';
+
+  @override
+  String get protectTitle => 'আপনার হিসাব সুরক্ষিত রাখুন';
+
+  @override
+  String get protectBody =>
+      'এই অ্যাপে লক রাখা ভালো। টাকার অঙ্ক শুধু আপনিই দেখবেন।';
+
+  @override
+  String get fingerprintOrFace => 'ফিঙ্গারপ্রিন্ট বা ফেস';
+
+  @override
+  String get fingerprintHint => 'ছুঁলেই খুলে যায়';
+
+  @override
+  String get sixDigitPin => '6 সংখ্যার PIN';
+
+  @override
+  String get sixDigitPinHint => 'ফিঙ্গারপ্রিন্ট কাজ না করলে';
+
+  @override
+  String get turnOnLock => 'লক চালু করুন';
+
+  @override
+  String get touchOrPin => 'সেন্সর ছুঁয়ে দেখুন বা আপনার PIN দিন';
 }

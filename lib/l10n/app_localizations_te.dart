@@ -1490,14 +1490,13 @@ class TextsTe extends Texts {
   String get eraseFailed => 'అన్నిటినీ తొలగించలేకపోయాం. మళ్లీ ప్రయత్నించండి.';
 
   @override
-  String get welcomeTitle => 'Spendlightకు స్వాగతం';
+  String get welcomeTitle => 'ఎంత మిగిలిందో తెలుసుకోండి';
 
   @override
-  String get welcomeBody => 'ఖర్చుకు ఎంత మిగిలిందో ప్రతిరోజూ చూడండి.';
+  String get welcomeBody => 'మీ జీతం, బిల్లులు, లక్ష్యాలు ఒకే చోట';
 
   @override
-  String get welcomeNote =>
-      'అకౌంట్ అక్కర్లేదు. ఈ ఫోన్‌లోనే ఎన్‌క్రిప్ట్ అయి ఉంటుంది.';
+  String get welcomeNote => 'యాడ్స్ లేవు, ట్రాకింగ్ లేదు';
 
   @override
   String get setupSalaryTitle => 'నెలకు మీ చేతికి ఎంత వస్తుంది?';
@@ -4326,7 +4325,7 @@ class TextsTe extends Texts {
 
   @override
   String get welcomeGoogle =>
-      'కొత్త ఫోన్ కోసం Google లాక్ చేసిన కాపీని ఉంచుతుంది. యాప్ వాడటానికి అకౌంట్ అక్కర్లేదు.';
+      'మీ డబ్బు వివరాలను ఎన్‌క్రిప్ట్ చేసి బ్యాకప్ ఉంచుతుంది';
 
   @override
   String get haveBackupFile => 'నా దగ్గర బ్యాకప్ ఫైల్ ఉంది';
@@ -5932,4 +5931,71 @@ class TextsTe extends Texts {
   @override
   String get liveOver =>
       'ఇది ముగిసింది, కాబట్టి కళ్ల ముందు ఉంచడానికి ఏమీ లేదు.';
+
+  @override
+  String get numberKeys => 'నంబర్ బటన్లు';
+
+  @override
+  String get typeLine => 'ఒకే లైన్‌లో రాయండి';
+
+  @override
+  String get lineExample => 'టీ 20';
+
+  @override
+  String get lineLabel => 'ఏం కొన్నారు, ఎంత అయింది';
+
+  @override
+  String get lineUsual => 'నొక్కగానే చేరుతుంది';
+
+  @override
+  String get lineOther => 'వేరే కేటగిరీ?';
+
+  @override
+  String get lineNewWord =>
+      'కొత్త పదం. దాని కేటగిరీని నొక్కి సేవ్ చేయండి, అది గుర్తుంటుంది.';
+
+  @override
+  String get lineNeedsAmount => 'సేవ్ చేయడానికి అమౌంట్ రాయండి';
+
+  @override
+  String lineUnclear(String sign) {
+    return 'ఇందులో అమౌంట్ ఏది? దాని ముందు $sign రాయండి.';
+  }
+
+  @override
+  String get allCategories => 'అన్నీ';
+
+  @override
+  String get split => 'పంచుకోండి';
+
+  @override
+  String get startWithout => 'అకౌంట్ లేకుండా మొదలుపెట్టండి';
+
+  @override
+  String get lastStep => 'చివరి స్టెప్';
+
+  @override
+  String get protectTitle => 'మీ డబ్బు వివరాలను కాపాడుకోండి';
+
+  @override
+  String get protectBody =>
+      'ఈ యాప్‌కు లాక్ ఉంటే మంచిది. అమౌంట్‌లు మీకు మాత్రమే కనిపిస్తాయి.';
+
+  @override
+  String get fingerprintOrFace => 'వేలిముద్ర లేదా ముఖం';
+
+  @override
+  String get fingerprintHint => 'తాకగానే తెరుచుకుంటుంది';
+
+  @override
+  String get sixDigitPin => '6 అంకెల PIN';
+
+  @override
+  String get sixDigitPinHint => 'వేలిముద్ర పనిచేయనప్పుడు';
+
+  @override
+  String get turnOnLock => 'లాక్ ఆన్ చేయండి';
+
+  @override
+  String get touchOrPin => 'సెన్సర్‌ను తాకండి లేదా మీ PIN ఎంటర్ చేయండి';
 }

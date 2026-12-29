@@ -1482,13 +1482,13 @@ class TextsEn extends Texts {
   String get eraseFailed => 'Not everything could be deleted. Try again.';
 
   @override
-  String get welcomeTitle => 'Welcome to Spendlight';
+  String get welcomeTitle => 'Know what is left';
 
   @override
-  String get welcomeBody => 'See what is left to spend, every day.';
+  String get welcomeBody => 'Your salary, bills and goals in one place';
 
   @override
-  String get welcomeNote => 'No account needed. Encrypted on this phone.';
+  String get welcomeNote => 'No ads and no tracking';
 
   @override
   String get setupSalaryTitle => 'What do you take home each month?';
@@ -4279,8 +4279,7 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get welcomeGoogle =>
-      'Google keeps a locked copy for a new phone. No account is needed to use the app.';
+  String get welcomeGoogle => 'Keeps an encrypted backup of your money';
 
   @override
   String get haveBackupFile => 'I have a backup file';
@@ -5876,4 +5875,71 @@ class TextsEn extends Texts {
 
   @override
   String get liveOver => 'This is over, so there is nothing to keep in view.';
+
+  @override
+  String get numberKeys => 'Number keys';
+
+  @override
+  String get typeLine => 'Type in one line';
+
+  @override
+  String get lineExample => 'chai 20';
+
+  @override
+  String get lineLabel => 'What you bought and the amount';
+
+  @override
+  String get lineUsual => 'Tap to add at once';
+
+  @override
+  String get lineOther => 'Another category?';
+
+  @override
+  String get lineNewWord =>
+      'New word. Tap its category to save, it is remembered.';
+
+  @override
+  String get lineNeedsAmount => 'Add the amount to save it';
+
+  @override
+  String lineUnclear(String sign) {
+    return 'Which number is the amount? Write $sign before it.';
+  }
+
+  @override
+  String get allCategories => 'All';
+
+  @override
+  String get split => 'Split';
+
+  @override
+  String get startWithout => 'Start without an account';
+
+  @override
+  String get lastStep => 'Last step';
+
+  @override
+  String get protectTitle => 'Protect your money';
+
+  @override
+  String get protectBody =>
+      'We recommend a lock for this app. Only you see your amounts.';
+
+  @override
+  String get fingerprintOrFace => 'Fingerprint or face';
+
+  @override
+  String get fingerprintHint => 'Opens at a touch';
+
+  @override
+  String get sixDigitPin => '6-digit PIN';
+
+  @override
+  String get sixDigitPinHint => 'For when the finger does not work';
+
+  @override
+  String get turnOnLock => 'Turn on the lock';
+
+  @override
+  String get touchOrPin => 'Touch the sensor or enter your PIN';
 }

@@ -1489,14 +1489,13 @@ class TextsKn extends Texts {
   String get eraseFailed => 'ಎಲ್ಲವನ್ನೂ ಅಳಿಸಲು ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
-  String get welcomeTitle => 'Spendlight ಆ್ಯಪ್‌ಗೆ ಸ್ವಾಗತ';
+  String get welcomeTitle => 'ಎಷ್ಟು ಉಳಿದಿದೆ ಎಂದು ತಿಳಿಯಿರಿ';
 
   @override
-  String get welcomeBody => 'ಖರ್ಚಿಗೆ ಎಷ್ಟು ಉಳಿದಿದೆ ಎಂದು ಪ್ರತಿದಿನ ನೋಡಿ.';
+  String get welcomeBody => 'ನಿಮ್ಮ ಸಂಬಳ, ಬಿಲ್ ಮತ್ತು ಗುರಿಗಳು ಒಂದೇ ಕಡೆ';
 
   @override
-  String get welcomeNote =>
-      'ಖಾತೆ ಬೇಕಿಲ್ಲ. ಎಲ್ಲವೂ ಈ ಫೋನ್‌ನಲ್ಲೇ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆಗಿರುತ್ತದೆ.';
+  String get welcomeNote => 'ಜಾಹೀರಾತು ಇಲ್ಲ, ಟ್ರ್ಯಾಕಿಂಗ್ ಇಲ್ಲ';
 
   @override
   String get setupSalaryTitle => 'ಪ್ರತಿ ತಿಂಗಳು ನಿಮ್ಮ ಕೈಗೆ ಎಷ್ಟು ಸಂಬಳ ಬರುತ್ತದೆ?';
@@ -4318,7 +4317,7 @@ class TextsKn extends Texts {
 
   @override
   String get welcomeGoogle =>
-      'ಹೊಸ ಫೋನ್‌ಗಾಗಿ Google ಲಾಕ್ ಮಾಡಿದ ಪ್ರತಿಯನ್ನು ಇಡುತ್ತದೆ. ಆ್ಯಪ್ ಬಳಸಲು ಖಾತೆ ಬೇಕಿಲ್ಲ.';
+      'ನಿಮ್ಮ ಹಣದ ವಿವರಗಳ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆದ ಬ್ಯಾಕಪ್ ಇಡುತ್ತದೆ';
 
   @override
   String get haveBackupFile => 'ನನ್ನ ಬಳಿ ಬ್ಯಾಕಪ್ ಫೈಲ್ ಇದೆ';
@@ -5919,4 +5918,71 @@ class TextsKn extends Texts {
 
   @override
   String get liveOver => 'ಇದು ಮುಗಿದಿದೆ, ಆದ್ದರಿಂದ ಕಣ್ಣ ಮುಂದೆ ಇಡಲು ಏನೂ ಇಲ್ಲ.';
+
+  @override
+  String get numberKeys => 'ಸಂಖ್ಯೆ ಕೀಗಳು';
+
+  @override
+  String get typeLine => 'ಒಂದೇ ಸಾಲಿನಲ್ಲಿ ಬರೆಯಿರಿ';
+
+  @override
+  String get lineExample => 'ಚಹಾ 20';
+
+  @override
+  String get lineLabel => 'ಏನು ಖರೀದಿಸಿದಿರಿ ಮತ್ತು ಮೊತ್ತ';
+
+  @override
+  String get lineUsual => 'ಟ್ಯಾಪ್ ಮಾಡಿದರೆ ಸೇರುತ್ತದೆ';
+
+  @override
+  String get lineOther => 'ಬೇರೆ ಕೆಟಗರಿ?';
+
+  @override
+  String get lineNewWord =>
+      'ಹೊಸ ಪದ. ಕೆಟಗರಿ ಟ್ಯಾಪ್ ಮಾಡಿ ಸೇವ್ ಮಾಡಿ, ಅದು ನೆನಪಿರುತ್ತದೆ.';
+
+  @override
+  String get lineNeedsAmount => 'ಸೇವ್ ಮಾಡಲು ಮೊತ್ತ ಬರೆಯಿರಿ';
+
+  @override
+  String lineUnclear(String sign) {
+    return 'ಇದರಲ್ಲಿ ಮೊತ್ತ ಯಾವುದು? ಅದರ ಮುಂದೆ $sign ಬರೆಯಿರಿ.';
+  }
+
+  @override
+  String get allCategories => 'ಎಲ್ಲ';
+
+  @override
+  String get split => 'ಹಂಚಿಕೊಳ್ಳಿ';
+
+  @override
+  String get startWithout => 'ಖಾತೆ ಇಲ್ಲದೆ ಪ್ರಾರಂಭಿಸಿ';
+
+  @override
+  String get lastStep => 'ಕೊನೆಯ ಹಂತ';
+
+  @override
+  String get protectTitle => 'ನಿಮ್ಮ ಹಣದ ವಿವರ ಸುರಕ್ಷಿತವಾಗಿಡಿ';
+
+  @override
+  String get protectBody =>
+      'ಈ ಆ್ಯಪ್‌ಗೆ ಲಾಕ್ ಇಡುವುದು ಒಳ್ಳೆಯದು. ಮೊತ್ತಗಳು ನಿಮಗೆ ಮಾತ್ರ ಕಾಣಿಸುತ್ತವೆ.';
+
+  @override
+  String get fingerprintOrFace => 'ಬೆರಳಚ್ಚು ಅಥವಾ ಮುಖ';
+
+  @override
+  String get fingerprintHint => 'ಮುಟ್ಟಿದರೆ ತೆರೆಯುತ್ತದೆ';
+
+  @override
+  String get sixDigitPin => '6 ಅಂಕಿಯ PIN';
+
+  @override
+  String get sixDigitPinHint => 'ಬೆರಳಚ್ಚು ಕೆಲಸ ಮಾಡದಿದ್ದಾಗ';
+
+  @override
+  String get turnOnLock => 'ಲಾಕ್ ಆನ್ ಮಾಡಿ';
+
+  @override
+  String get touchOrPin => 'ಸೆನ್ಸರ್ ಮುಟ್ಟಿ ಅಥವಾ ನಿಮ್ಮ PIN ನಮೂದಿಸಿ';
 }

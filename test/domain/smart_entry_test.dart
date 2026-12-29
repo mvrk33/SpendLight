@@ -155,9 +155,11 @@ void main() {
       String note, {
       Set<String> offered = offered,
       String? Function(String key)? builtIn,
+      bool isOnceEnough = false,
     }) => categoryFor(
       history(expenses),
       note,
+      isOnceEnough: isOnceEnough,
       offered: offered,
       builtIn: builtIn ?? (key) => {'eatingOut': 'food'}[key] ?? key,
     );
@@ -182,6 +184,48 @@ void main() {
       expect((corrected.reason, corrected.times), (MemoryReason.always, 2));
       final once = [...petrol, spent('Petrol', ago: 5, category: 'shopping')];
       expect(found(once, 'Petrol')!.reason, MemoryReason.mostly);
+    });
+
+    test('once is enough where the category is only filled in', () {
+      RememberedCategory? once(List<PastExpense> past, String note) =>
+          found(past, note, isOnceEnough: true);
+      final kunafa = [spent('Kunafa')];
+      expect(found(kunafa, 'kunafa'), isNull);
+      expect(once(kunafa, 'kunafa')!.categoryId, 'food');
+      expect(once(kunafa, 'kunafa with nuts')!.categoryId, 'food');
+      // More than what the word usually means.
+      final chai = [spent('Chai', category: 'groceries')];
+      expect(once(chai, 'chai')!.categoryId, 'groceries');
+      // The later one is a correction.
+      final moved = [
+        spent('Kunafa', category: 'shopping'),
+        spent('Kunafa', ago: 5),
+      ];
+      expect(once(moved, 'kunafa')!.categoryId, 'shopping');
+      final split = [
+        for (final (i, c) in ['food', 'shopping', 'groceries'].indexed)
+          spent('Amazon', ago: i + 1, category: c),
+      ];
+      expect(once(split, 'amazon'), isNull);
+      expect(once([], 'kunafa'), isNull);
+    });
+
+    test('the likeliest categories come first', () {
+      final past = [
+        for (var i = 1; i <= 3; i++) spent('a', ago: i, category: 'shopping'),
+        spent('b', category: 'transport'),
+        // Too long ago.
+        for (var i = 61; i <= 70; i++) spent('c', ago: i, category: 'food'),
+      ];
+      expect(
+        likelyCategories(history(past), [
+          'food',
+          'groceries',
+          'transport',
+          'shopping',
+        ], today: today),
+        ['shopping', 'transport', 'food', 'groceries'],
+      );
     });
 
     test('stay silent when it is split on purpose', () {

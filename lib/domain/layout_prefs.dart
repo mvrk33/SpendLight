@@ -146,6 +146,7 @@ final class QuickEntry {
     this.hasGoal = true,
     this.hasSaveButton = true,
     this.isLeftHanded = false,
+    this.hasKeys = false,
   });
 
   factory QuickEntry.fromStored(Object? stored) {
@@ -165,6 +166,7 @@ final class QuickEntry {
       hasGoal: read('goal', usual.hasGoal),
       hasSaveButton: read('saveButton', usual.hasSaveButton),
       isLeftHanded: read('leftHanded', usual.isLeftHanded),
+      hasKeys: read('keys', usual.hasKeys),
     );
   }
 
@@ -180,6 +182,9 @@ final class QuickEntry {
   final bool hasSaveButton;
   final bool isLeftHanded;
 
+  /// Number keys and a note instead of one line such as "chai 20".
+  final bool hasKeys;
+
   QuickEntry change({
     int? columns,
     bool? hasDate,
@@ -187,6 +192,7 @@ final class QuickEntry {
     bool? hasGoal,
     bool? hasSaveButton,
     bool? isLeftHanded,
+    bool? hasKeys,
   }) => QuickEntry(
     columns: columns ?? this.columns,
     hasDate: hasDate ?? this.hasDate,
@@ -194,6 +200,7 @@ final class QuickEntry {
     hasGoal: hasGoal ?? this.hasGoal,
     hasSaveButton: hasSaveButton ?? this.hasSaveButton,
     isLeftHanded: isLeftHanded ?? this.isLeftHanded,
+    hasKeys: hasKeys ?? this.hasKeys,
   );
 
   Object toStored() => {
@@ -203,6 +210,7 @@ final class QuickEntry {
     'goal': hasGoal,
     'saveButton': hasSaveButton,
     'leftHanded': isLeftHanded,
+    'keys': hasKeys,
   };
 
   @override
@@ -213,7 +221,8 @@ final class QuickEntry {
       other.hasNote == hasNote &&
       other.hasGoal == hasGoal &&
       other.hasSaveButton == hasSaveButton &&
-      other.isLeftHanded == isLeftHanded;
+      other.isLeftHanded == isLeftHanded &&
+      other.hasKeys == hasKeys;
 
   @override
   int get hashCode => Object.hash(
@@ -223,6 +232,7 @@ final class QuickEntry {
     hasGoal,
     hasSaveButton,
     isLeftHanded,
+    hasKeys,
   );
 }
 

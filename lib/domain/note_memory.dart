@@ -41,6 +41,7 @@ final class RememberedCategory {
 }
 
 const _completionDays = 180;
+const _likelyDays = 60;
 
 /// Notes that go on from what was typed, as they are usually written.
 List<String> completeNote(
@@ -70,11 +71,15 @@ List<String> completeNote(
 /// The category for [note], or null when it is not clear. [offered] are the
 /// categories that may be suggested and [builtIn] finds a built-in one that
 /// still has its own name.
+///
+/// A note counts once it was there twice. With [isOnceEnough] a single time does,
+/// for places that only fill in the category and say which one it is.
 RememberedCategory? categoryFor(
   SpendingHistory history,
   String note, {
   required Set<String> offered,
   required String? Function(String key) builtIn,
+  bool isOnceEnough = false,
 }) {
   final key = noteKey(note);
   if (key.isEmpty) return null;
@@ -84,10 +89,13 @@ RememberedCategory? categoryFor(
       for (final expense in history.withKey(remembered))
         if (offered.contains(expense.categoryId)) expense,
     ];
-    if (past.length < 2) return null;
+    if (past.length < (isOnceEnough ? 1 : 2)) return null;
     final about = history.labelOf(remembered);
     final latest = past.first.categoryId!;
-    if (past[1].categoryId == latest) {
+    // Of two different ones the later one is a correction.
+    if (past.length < 2 ||
+        past[1].categoryId == latest ||
+        isOnceEnough && past.length == 2) {
       final times = past.takeWhile((e) => e.categoryId == latest).length;
       final count = past.where((e) => e.categoryId == latest).length;
       return RememberedCategory(
@@ -127,7 +135,9 @@ RememberedCategory? categoryFor(
   final words = key.split(' ');
   for (var count = words.length - 1; count > 0; count--) {
     final start = words.take(count).join(' ');
-    if (history.withKey(start).length >= 2) return from(start);
+    if (history.withKey(start).length >= (isOnceEnough ? 1 : 2)) {
+      return from(start);
+    }
   }
   String? category;
   String? word;
@@ -145,6 +155,27 @@ RememberedCategory? categoryFor(
           reason: MemoryReason.word,
           about: word!,
         );
+}
+
+/// The categories in [offered] that are used most these days, in its own order
+/// where that is a draw.
+List<String> likelyCategories(
+  SpendingHistory history,
+  List<String> offered, {
+  required Day today,
+}) {
+  final counts = <String, int>{};
+  for (final expense in history.newestFirst) {
+    final id = expense.categoryId;
+    if (id == null || today.daysSince(expense.day) > _likelyDays) continue;
+    counts[id] = (counts[id] ?? 0) + 1;
+  }
+  return [...offered]..sort((a, b) {
+    final byCount = (counts[b] ?? 0).compareTo(counts[a] ?? 0);
+    return byCount != 0
+        ? byCount
+        : offered.indexOf(a).compareTo(offered.indexOf(b));
+  });
 }
 
 /// The other expenses to offer moving too, after one was changed from [before]

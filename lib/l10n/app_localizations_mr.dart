@@ -1492,13 +1492,13 @@ class TextsMr extends Texts {
   String get eraseFailed => 'सर्व काही पुसता आले नाही. पुन्हा प्रयत्न करा.';
 
   @override
-  String get welcomeTitle => 'Spendlight मध्ये स्वागत आहे';
+  String get welcomeTitle => 'किती शिल्लक आहे ते जाणून घ्या';
 
   @override
-  String get welcomeBody => 'खर्चासाठी किती शिल्लक आहे ते रोज पाहा.';
+  String get welcomeBody => 'तुमचा पगार, बिले आणि ध्येये एकाच ठिकाणी';
 
   @override
-  String get welcomeNote => 'खाते उघडण्याची गरज नाही. या फोनवर एन्क्रिप्टेड.';
+  String get welcomeNote => 'जाहिराती नाहीत, ट्रॅकिंग नाही';
 
   @override
   String get setupSalaryTitle => 'दर महिन्याला हातात किती पैसे येतात?';
@@ -4317,8 +4317,7 @@ class TextsMr extends Texts {
   }
 
   @override
-  String get welcomeGoogle =>
-      'नवीन फोनसाठी Google एक लॉक केलेली प्रत ठेवते. ॲप वापरण्यासाठी खाते लागत नाही.';
+  String get welcomeGoogle => 'तुमच्या हिशोबाचा एन्क्रिप्टेड बॅकअप ठेवते';
 
   @override
   String get haveBackupFile => 'माझ्याकडे बॅकअप फाइल आहे';
@@ -5907,4 +5906,71 @@ class TextsMr extends Texts {
 
   @override
   String get liveOver => 'हे संपले आहे, त्यामुळे समोर ठेवण्यासारखे काही नाही.';
+
+  @override
+  String get numberKeys => 'नंबरची बटणे';
+
+  @override
+  String get typeLine => 'एका ओळीत लिहा';
+
+  @override
+  String get lineExample => 'चहा 20';
+
+  @override
+  String get lineLabel => 'काय घेतले आणि कितीला';
+
+  @override
+  String get lineUsual => 'टॅप करताच जोडले जाईल';
+
+  @override
+  String get lineOther => 'दुसरी कॅटेगरी?';
+
+  @override
+  String get lineNewWord =>
+      'नवीन शब्द. कॅटेगरीवर टॅप करून सेव्ह करा, ती लक्षात राहील.';
+
+  @override
+  String get lineNeedsAmount => 'सेव्ह करण्यासाठी रक्कम लिहा';
+
+  @override
+  String lineUnclear(String sign) {
+    return 'यातली रक्कम कोणती? तिच्या आधी $sign लिहा.';
+  }
+
+  @override
+  String get allCategories => 'सर्व';
+
+  @override
+  String get split => 'वाटून घ्या';
+
+  @override
+  String get startWithout => 'खात्याशिवाय सुरू करा';
+
+  @override
+  String get lastStep => 'शेवटची पायरी';
+
+  @override
+  String get protectTitle => 'तुमचा हिशोब सुरक्षित ठेवा';
+
+  @override
+  String get protectBody =>
+      'या ॲपला लॉक असणे चांगले. रकमा फक्त तुम्हालाच दिसतील.';
+
+  @override
+  String get fingerprintOrFace => 'फिंगरप्रिंट किंवा चेहरा';
+
+  @override
+  String get fingerprintHint => 'स्पर्श करताच उघडते';
+
+  @override
+  String get sixDigitPin => '6 अंकी PIN';
+
+  @override
+  String get sixDigitPinHint => 'फिंगरप्रिंट चालत नाही तेव्हा';
+
+  @override
+  String get turnOnLock => 'लॉक चालू करा';
+
+  @override
+  String get touchOrPin => 'सेन्सरला स्पर्श करा किंवा तुमचा PIN टाका';
 }

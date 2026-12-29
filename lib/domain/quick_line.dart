@@ -140,12 +140,19 @@ class _Word {
 ///   amount, and [QuickLine.isUnclear] says so.
 /// - A number with a minus, or with more decimals than the currency has, is not
 ///   rounded or turned around either.
+///
+/// [sign] is what the user's currency is written with, for those without a sign
+/// of their own, such as "CHF".
 QuickLine parseQuickLine(
   String text, {
+  String sign = '',
   int exponent = 2,
   String decimalSeparator = '.',
   String groupSeparator = ',',
 }) {
+  final own = sign.trim().toLowerCase().replaceFirst(RegExp(r'\.$'), '');
+  bool isCurrency(String word) =>
+      _money.contains(word) || own.isNotEmpty && word == own;
   final whole = text.trim().replaceAll(_spaces, ' ');
   if (whole.isEmpty) return const QuickLine();
   final words = [
@@ -181,13 +188,13 @@ QuickLine parseQuickLine(
     final before = (match[1] ?? '').replaceFirst(RegExp(r'\.$'), '');
     final after = match[3] ?? '';
     final isSigned = _sign.hasMatch(before);
-    if (before.isNotEmpty && !isSigned && !_money.contains(before)) continue;
+    if (before.isNotEmpty && !isSigned && !isCurrency(before)) continue;
     var zeros = 0;
     if (_zerosOf[after] case final more?) {
       zeros = more;
     } else if (after.startsWith('/') ||
         _sign.hasMatch(after) ||
-        _money.contains(after)) {
+        isCurrency(after)) {
       word.isMoney = true;
     } else if (after.isNotEmpty) {
       continue;
@@ -212,7 +219,7 @@ QuickLine parseQuickLine(
   for (var i = 0; i < words.length; i++) {
     final plain = wordAt(i);
     final isSign = plain.length == 1 && _sign.hasMatch(plain);
-    if (!isSign && !_money.contains(plain)) continue;
+    if (!isSign && !isCurrency(plain)) continue;
     final before = [
       for (var at = 0; at < i; at++)
         if (isAmount(at) && words[at].last == i - 1) at,
@@ -286,6 +293,45 @@ QuickLine parseQuickLine(
     amount: amount,
     note: rest.join(' ').replaceFirst(RegExp(r'[,;:]+$'), ''),
   );
+}
+
+/// The line that says [amount] for [note], to go on with what was entered
+/// elsewhere. Null when no line would be read like that, as with a note that has
+/// numbers of its own. Without an amount there is room to type one.
+String? quickLineOf({
+  required int amount,
+  required String note,
+  required String sign,
+  int exponent = 2,
+  String decimalSeparator = '.',
+  String groupSeparator = ',',
+}) {
+  final name = note.trim().replaceAll(_spaces, ' ');
+  final size = pow10(exponent);
+  final fraction = amount % size;
+  final number = fraction == 0
+      ? '${amount ~/ size}'
+      : '${amount ~/ size}$decimalSeparator'
+            '${'$fraction'.padLeft(exponent, '0')}';
+  final wanted = QuickLine(amount: amount == 0 ? null : amount, note: name);
+  for (final line in [
+    if (amount == 0)
+      name.isEmpty ? '' : '$name '
+    else ...[
+      name.isEmpty ? number : '$name $number',
+      '$name $sign$number',
+    ],
+  ]) {
+    final read = parseQuickLine(
+      line,
+      sign: sign,
+      exponent: exponent,
+      decimalSeparator: decimalSeparator,
+      groupSeparator: groupSeparator,
+    );
+    if (read == wanted) return line;
+  }
+  return null;
 }
 
 /// Whether [text] has a digit of any of the app's languages.

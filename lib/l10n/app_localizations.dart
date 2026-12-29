@@ -2417,19 +2417,19 @@ abstract class Texts {
   /// No description provided for @welcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Spendlight'**
+  /// **'Know what is left'**
   String get welcomeTitle;
 
   /// No description provided for @welcomeBody.
   ///
   /// In en, this message translates to:
-  /// **'See what is left to spend, every day.'**
+  /// **'Your salary, bills and goals in one place'**
   String get welcomeBody;
 
   /// No description provided for @welcomeNote.
   ///
   /// In en, this message translates to:
-  /// **'No account needed. Encrypted on this phone.'**
+  /// **'No ads and no tracking'**
   String get welcomeNote;
 
   /// No description provided for @setupSalaryTitle.
@@ -6689,7 +6689,7 @@ abstract class Texts {
   /// No description provided for @welcomeGoogle.
   ///
   /// In en, this message translates to:
-  /// **'Google keeps a locked copy for a new phone. No account is needed to use the app.'**
+  /// **'Keeps an encrypted backup of your money'**
   String get welcomeGoogle;
 
   /// No description provided for @haveBackupFile.
@@ -9282,6 +9282,132 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'This is over, so there is nothing to keep in view.'**
   String get liveOver;
+
+  /// No description provided for @numberKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Number keys'**
+  String get numberKeys;
+
+  /// No description provided for @typeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Type in one line'**
+  String get typeLine;
+
+  /// No description provided for @lineExample.
+  ///
+  /// In en, this message translates to:
+  /// **'chai 20'**
+  String get lineExample;
+
+  /// No description provided for @lineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What you bought and the amount'**
+  String get lineLabel;
+
+  /// No description provided for @lineUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add at once'**
+  String get lineUsual;
+
+  /// No description provided for @lineOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another category?'**
+  String get lineOther;
+
+  /// No description provided for @lineNewWord.
+  ///
+  /// In en, this message translates to:
+  /// **'New word. Tap its category to save, it is remembered.'**
+  String get lineNewWord;
+
+  /// No description provided for @lineNeedsAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the amount to save it'**
+  String get lineNeedsAmount;
+
+  /// No description provided for @lineUnclear.
+  ///
+  /// In en, this message translates to:
+  /// **'Which number is the amount? Write {sign} before it.'**
+  String lineUnclear(String sign);
+
+  /// No description provided for @allCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allCategories;
+
+  /// No description provided for @split.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get split;
+
+  /// No description provided for @startWithout.
+  ///
+  /// In en, this message translates to:
+  /// **'Start without an account'**
+  String get startWithout;
+
+  /// No description provided for @lastStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Last step'**
+  String get lastStep;
+
+  /// No description provided for @protectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect your money'**
+  String get protectTitle;
+
+  /// No description provided for @protectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We recommend a lock for this app. Only you see your amounts.'**
+  String get protectBody;
+
+  /// No description provided for @fingerprintOrFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint or face'**
+  String get fingerprintOrFace;
+
+  /// No description provided for @fingerprintHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens at a touch'**
+  String get fingerprintHint;
+
+  /// No description provided for @sixDigitPin.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit PIN'**
+  String get sixDigitPin;
+
+  /// No description provided for @sixDigitPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For when the finger does not work'**
+  String get sixDigitPinHint;
+
+  /// No description provided for @turnOnLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the lock'**
+  String get turnOnLock;
+
+  /// No description provided for @touchOrPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch the sensor or enter your PIN'**
+  String get touchOrPin;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

@@ -1257,9 +1257,9 @@
   "eraseWord": "DELETE",
   "eraseStays": "What stays",
   "eraseFailed": "Not everything could be deleted. Try again.",
-  "welcomeTitle": "Welcome to Spendlight",
-  "welcomeBody": "See what is left to spend, every day.",
-  "welcomeNote": "No account needed. Encrypted on this phone.",
+  "welcomeTitle": "Know what is left",
+  "welcomeBody": "Your salary, bills and goals in one place",
+  "welcomeNote": "No ads and no tracking",
   "setupSalaryTitle": "What do you take home each month?",
   "setupSalaryBody": "An estimate is fine.",
   "setupBillsTitle": "What do you pay every month?",
@@ -3511,7 +3511,7 @@
       }
     }
   },
-  "welcomeGoogle": "Google keeps a locked copy for a new phone. No account is needed to use the app.",
+  "welcomeGoogle": "Keeps an encrypted backup of your money",
   "haveBackupFile": "I have a backup file",
   "safeNone": "No backup yet",
   "safeLater": "You will be reminded once, in a week.",
@@ -4722,5 +4722,33 @@
   "liveReplaces": "This ends what is in view now.",
   "liveAppHides": "\"Hide amounts\" is on under More, so no amounts are shown.",
   "liveBlocked": "Your phone does not let Spendlight show this. Allow notifications in its settings, then try again.",
-  "liveOver": "This is over, so there is nothing to keep in view."
+  "liveOver": "This is over, so there is nothing to keep in view.",
+  "numberKeys": "Number keys",
+  "typeLine": "Type in one line",
+  "lineExample": "chai 20",
+  "lineLabel": "What you bought and the amount",
+  "lineUsual": "Tap to add at once",
+  "lineOther": "Another category?",
+  "lineNewWord": "New word. Tap its category to save, it is remembered.",
+  "lineNeedsAmount": "Add the amount to save it",
+  "lineUnclear": "Which number is the amount? Write {sign} before it.",
+  "@lineUnclear": {
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "allCategories": "All",
+  "split": "Split",
+  "startWithout": "Start without an account",
+  "lastStep": "Last step",
+  "protectTitle": "Protect your money",
+  "protectBody": "We recommend a lock for this app. Only you see your amounts.",
+  "fingerprintOrFace": "Fingerprint or face",
+  "fingerprintHint": "Opens at a touch",
+  "sixDigitPin": "6-digit PIN",
+  "sixDigitPinHint": "For when the finger does not work",
+  "turnOnLock": "Turn on the lock",
+  "touchOrPin": "Touch the sensor or enter your PIN"
 }
