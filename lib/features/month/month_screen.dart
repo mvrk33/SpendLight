@@ -336,7 +336,11 @@ class _MonthBody extends ConsumerWidget {
     // What needs a decision cannot be hidden. About money there is one at a
     // time: what the month before left is part of what one has now, and both can
     // change whether anything is missing.
-    final carry = data.needsSetup ? null : data.undecidedCarry(today);
+    // The oldest first: its answer changes the month after it.
+    final asking = isNow && !data.needsSetup
+        ? ref.watch(earlierCarryProvider).value ?? data
+        : data;
+    final carry = data.needsSetup ? null : asking.undecidedCarry(today);
     final offersCheck = data.offersCheck(
       today,
       declinedOn: ref.watch(checkDeclinedProvider).value,
@@ -346,7 +350,7 @@ class _MonthBody extends ConsumerWidget {
       if (ref.watch(cloudProvider).value?.needsUser ?? false)
         const BackupDecision(),
       if (carry != null)
-        CarryDecision(data: data, left: carry, format: format)
+        CarryDecision(data: asking, left: carry, format: format)
       else if (offersCheck)
         CheckDecision(today: today)
       else if (canCover)

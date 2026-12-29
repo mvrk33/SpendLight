@@ -153,6 +153,22 @@ Future<Moment> whenArrived(
   );
 }
 
+/// Whether a salary that becomes [amount] can be a raise that came after a check,
+/// which saw the salary as it was.
+bool isRaiseAsked(MonthData data, int amount) {
+  final check = data.check;
+  final before = data.salary ?? 0;
+  return check != null &&
+      before > 0 &&
+      amount > before &&
+      data.salaryState == SalaryState.received &&
+      (data.salaryReceivedAt ?? 0) <= check.checkedAt;
+}
+
+/// When that part of it came.
+Future<Moment> whenRaised(BuildContext context, MonthData data) =>
+    _whenArrived(context, data.check!);
+
 /// The same while the month of [data] is checked again.
 Future<Moment> whenArrivedWithCheck(
   BuildContext context,

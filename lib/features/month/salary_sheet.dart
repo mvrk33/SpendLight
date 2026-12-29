@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/ledger_store.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
@@ -43,11 +44,41 @@ class _SalarySheetState extends ConsumerState<SalarySheet> with SavesOnce {
     super.dispose();
   }
 
-  Future<void> _save() async {
+  /// More than before, after a balance check, can be a raise or only a mistake put
+  /// right.
+  void _askAndSave() {
+    final data = widget.data;
+    final amount = ref.read(moneyFormatProvider).parse(_amount.text)!;
+    if (!isRaiseAsked(data, amount)) {
+      saveOnce(() => _save(isRaise: false));
+      return;
+    }
+    // Before the check it was seen already.
+    askAndSave(
+      () => whenRaised(context, data),
+      (at) => _save(isRaise: at == null),
+    );
+  }
+
+  Future<void> _save({required bool isRaise}) async {
     final format = ref.read(moneyFormatProvider);
     // Kept from now on, so a phone set to another region later does not
     // relabel the amounts.
     await ref.read(settingsStoreProvider).setCurrency(format.currency);
+    if (isRaise) {
+      final today = ref.read(todayProvider);
+      await ref
+          .read(ledgerStoreProvider)
+          .raiseSalary(
+            format.parse(_amount.text)!,
+            before: _before!,
+            period: _period,
+            day: _period.contains(today) ? today : _period.lastDay,
+            calendar: await ref.read(settingsStoreProvider).calendar(),
+            onlyThisMonth: _onlyThisMonth,
+          );
+      return;
+    }
     await ref
         .read(ledgerStoreProvider)
         .setSalary(
@@ -81,7 +112,7 @@ class _SalarySheetState extends ConsumerState<SalarySheet> with SavesOnce {
           onPressed: isSaving
               ? null
               : () {
-                  if (isComplete(_form)) saveOnce(_save);
+                  if (isComplete(_form)) _askAndSave();
                 },
         ),
         children: [

@@ -406,6 +406,79 @@ void main() {
     expect(findLeft('₹58,500'), findsOneWidget);
   });
 
+  testWidgets('a correction of an old month reaches this one', (tester) async {
+    final march = calendar.before(april);
+    final february = calendar.before(march);
+    await store.setSalary(6000000, period: february, onlyThisMonth: false);
+    final id = await store.addEntry(
+      amount: 5000000,
+      day: february.start,
+      calendar: calendar,
+      categoryId: 'builtin-fun',
+    );
+    for (final month in [march, april]) {
+      final left = (await store.month(
+        month,
+        calendar,
+      )).undecidedCarry(testToday)!;
+      await store.decideCarry(month, decidedOn: left, carryIn: left);
+    }
+    await open(tester);
+    expect(find.text('Decide'), findsNothing);
+    // It was a nought too many.
+    await store.updateEntry(
+      id,
+      amount: 500000,
+      day: february.start,
+      calendar: calendar,
+      categoryId: 'builtin-fun',
+      note: '',
+    );
+    await tester.pumpAndSettle();
+    for (final month in ['March', 'April']) {
+      await tapText(tester, 'Decide');
+      await tapText(tester, 'Bring it into $month');
+    }
+    expect(find.text('Decide'), findsNothing);
+    final summary = (await store.month(april, calendar)).summary(testToday);
+    expect(summary.left, 17500000);
+  });
+
+  group('a salary that grows after a check', () {
+    Future<void> grow(WidgetTester tester, String answer) async {
+      await store.setSalaryState(SalaryState.received, period: april);
+      await store.checkBalance(period: april, day: testToday, inHand: 6000000);
+      await open(tester);
+      unawaited(
+        GoRouter.of(tester.element(find.byType(MonthScreen))).push('/salary'),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '80000');
+      await tapText(tester, 'Save');
+      expect(find.text('When did your salary arrive?'), findsOneWidget);
+      await tapText(tester, answer);
+    }
+
+    testWidgets('leaves more when it came later', (tester) async {
+      await grow(tester, 'After it');
+      final data = await store.month(april, calendar);
+      final summary = data.summary(testToday);
+      expect((summary.left, summary.untracked), (8000000, 0));
+      // From now on it is the new one.
+      expect(
+        (await store.month(calendar.after(april), calendar)).salary,
+        8000000,
+      );
+    });
+
+    testWidgets('leaves the same when it was there already', (tester) async {
+      await grow(tester, 'Before the check');
+      final summary = (await store.month(april, calendar)).summary(testToday);
+      expect(summary.left, 6000000);
+      expect((await store.month(april, calendar)).salary, 8000000);
+    });
+  });
+
   group('before the first day of its month', () {
     // Months start on the 10th, so the last one ended three days ago.
     final calendar = MonthCalendar(const StartDay(10));

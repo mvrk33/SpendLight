@@ -92,6 +92,29 @@ final _reminderSinceProvider = StreamProvider.autoDispose<Day?>(
   (ref) => ref.watch(settingsStoreProvider).watchBackupReminder(),
 );
 
+/// The oldest of the last months that brought something over which was corrected
+/// since. Until that is decided again, the correction does not reach the current
+/// month. Null when all is well. Months where nothing was brought over stay
+/// quiet.
+final earlierCarryProvider = Provider.autoDispose<AsyncValue<MonthData?>>((
+  ref,
+) {
+  final today = ref.watch(todayProvider);
+  return ref
+      .watch(_earlierMonthsProvider(ref.watch(currentPeriodProvider)))
+      .whenData(
+        (earlier) => earlier.months
+            .where(
+              (month) =>
+                  month.carryDecidedOn != null &&
+                  (month.carryIn != 0 || month.carryDecidedOn == 0) &&
+                  !month.needsSetup &&
+                  month.undecidedCarry(today) != null,
+            )
+            .firstOrNull,
+      );
+});
+
 /// Whether the Month screen asks for something else already: a backup that
 /// stopped, a balance check, last month's money, or covering what was
 /// overspent. True as long as that is not known, or a card would show and
@@ -109,6 +132,10 @@ final _hasOtherRowProvider = Provider.autoDispose<bool>((ref) {
   final today = ref.watch(todayProvider);
   if (data.offersCheck(today, declinedOn: declined.value)) return true;
   if (data.undecidedCarry(today) != null) return true;
+  final earlier = ref.watch(earlierCarryProvider);
+  if (!earlier.hasValue && !earlier.hasError || earlier.value != null) {
+    return true;
+  }
 
   final summary = data.summary(today);
   if (!summary.hasSalary || !summary.isOver) return false;

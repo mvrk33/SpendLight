@@ -245,7 +245,7 @@ class CarryDecision extends StatelessWidget {
       format,
     ).replaceFirst(RegExp(r' (?=\S+$)'), '\u00a0'),
     action: Texts.of(context).decide,
-    onAction: () => context.push('/carry'),
+    onAction: () => context.push('/carry?month=${data.period.id}'),
   );
 }
 

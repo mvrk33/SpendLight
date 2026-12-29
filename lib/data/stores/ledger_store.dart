@@ -1162,6 +1162,28 @@ class LedgerStore {
     );
   });
 
+  /// A raise or a bonus that came after the balance check of [period]. The check
+  /// has seen [before], so for this month the rest is income of its own.
+  Future<void> raiseSalary(
+    int amount, {
+    required int before,
+    required Period period,
+    required Day day,
+    required MonthCalendar calendar,
+    required bool onlyThisMonth,
+  }) => _db.transaction(() async {
+    if (!onlyThisMonth) {
+      await setSalary(amount, period: period, onlyThisMonth: false);
+    }
+    await setSalary(before, period: period, onlyThisMonth: true);
+    await addEntry(
+      kind: EntryKind.income,
+      amount: amount - before,
+      day: day,
+      calendar: calendar,
+    );
+  });
+
   /// [receivedAt] is now unless it is known to have been earlier.
   Future<void> setSalaryState(
     SalaryState state, {

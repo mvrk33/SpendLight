@@ -95,7 +95,7 @@ Widget _month({
       actions: [
         if (!isLarge) _icon(AppIcon.previous, 'Previous month'),
         if (!isLarge) _icon(AppIcon.next, 'Next month'),
-        _icon(AppIcon.gear, 'Settings'),
+        _icon(AppIcon.wrench, 'Settings'),
       ],
       folded: FoldedLamp(summary: month, format: _money),
       hasOwnCard: true,
@@ -382,7 +382,7 @@ Widget _plan() => _tab(
   1,
   HeroPage(
     title: 'Plan',
-    actions: [_icon(AppIcon.gear, 'Settings')],
+    actions: [_icon(AppIcon.wrench, 'Settings')],
     hero: Builder(
       builder: (context) {
         final styles = TextStyles.of(context);
@@ -603,7 +603,7 @@ Widget _insights() => _tab(
     actions: [
       _icon(AppIcon.previous, 'Previous month'),
       _icon(AppIcon.table, 'Show as tables'),
-      _icon(AppIcon.gear, 'Settings'),
+      _icon(AppIcon.wrench, 'Settings'),
     ],
     hero: Builder(
       builder: (context) => Padding(

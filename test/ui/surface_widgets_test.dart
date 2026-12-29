@@ -42,7 +42,7 @@ Widget _everything(MoneyFormat money) => HeroPage(
   actions: [
     IconButton(
       onPressed: _nothing,
-      icon: const LineIcon(AppIcon.gear),
+      icon: const LineIcon(AppIcon.wrench),
       tooltip: 'Settings',
     ),
   ],
