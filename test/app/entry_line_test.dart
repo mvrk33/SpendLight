@@ -430,6 +430,18 @@ void main() {
     expect(await hasKeys(tester), isFalse);
   });
 
+  testWidgets('the settings offer the line and the number keys', (
+    tester,
+  ) async {
+    await open(tester);
+    GoRouter.of(tester.element(find.byType(NavBar))).go('/settings/adding');
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Number keys'));
+    expect(await hasKeys(tester), isTrue);
+    await reachAndTap(tester, find.text('Type in one line'));
+    expect(await hasKeys(tester), isFalse);
+  });
+
   testWidgets('a half-typed line comes back after the app was away', (
     tester,
   ) async {

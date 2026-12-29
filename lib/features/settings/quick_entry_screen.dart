@@ -44,16 +44,20 @@ class QuickEntryScreen extends ConsumerWidget {
     void change(QuickEntry Function(QuickEntry now) change) =>
         store.changeQuickEntry(change);
 
-    Widget saving(String name, {required bool hasButton}) => Semantics(
+    Widget choice(
+      String name, {
+      required bool isChosen,
+      required VoidCallback onTap,
+    }) => Semantics(
       inMutuallyExclusiveGroup: true,
-      selected: prefs.hasSaveButton == hasButton,
+      selected: isChosen,
       child: ListRow(
         title: name,
         minHeight: 50,
         padding: const EdgeInsetsDirectional.only(start: 17, end: 15),
         trailing: SizedBox(
           width: 22,
-          child: prefs.hasSaveButton == hasButton
+          child: isChosen
               ? LineIcon(
                   AppIcon.check,
                   size: 22,
@@ -61,8 +65,18 @@ class QuickEntryScreen extends ConsumerWidget {
                 )
               : null,
         ),
-        onTap: () => change((now) => now.change(hasSaveButton: hasButton)),
+        onTap: onTap,
       ),
+    );
+    Widget saving(String name, {required bool hasButton}) => choice(
+      name,
+      isChosen: prefs.hasSaveButton == hasButton,
+      onTap: () => change((now) => now.change(hasSaveButton: hasButton)),
+    );
+    Widget typing(String name, {required bool hasKeys}) => choice(
+      name,
+      isChosen: prefs.hasKeys == hasKeys,
+      onTap: () => change((now) => now.change(hasKeys: hasKeys)),
     );
 
     return HeroPage(
@@ -77,6 +91,14 @@ class QuickEntryScreen extends ConsumerWidget {
       slivers: [
         SliverList.list(
           children: [
+            GroupTitle(texts.add),
+            GroupedList(
+              lineStart: 17,
+              children: [
+                typing(texts.typeLine, hasKeys: false),
+                typing(texts.numberKeys, hasKeys: true),
+              ],
+            ),
             GroupTitle(texts.quickEntrySaving),
             GroupedList(
               lineStart: 17,
@@ -291,6 +313,8 @@ class _Preview extends StatelessWidget {
           child: SizedBox(height: height, width: double.infinity),
         );
 
+    // The likely ones below the line do not follow the number of columns.
+    final columns = prefs.hasKeys ? this.columns : 4;
     final shown = categories.take(columns * 2).toList();
     return ExcludeSemantics(
       child: Center(
@@ -330,7 +354,22 @@ class _Preview extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (prefs.hasDate || prefs.hasNote)
+                if (!prefs.hasKeys)
+                  Container(
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: palette.card,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: palette.link, width: 1.5),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 9),
+                    alignment: AlignmentDirectional.centerStart,
+                    child: SizedBox(
+                      width: 60,
+                      child: bar(height: 7, color: palette.muted),
+                    ),
+                  )
+                else if (prefs.hasDate || prefs.hasNote)
                   Row(
                     spacing: 6,
                     children: [
@@ -376,26 +415,27 @@ class _Preview extends StatelessWidget {
                     );
                   },
                 ),
-                Row(
-                  spacing: 5,
-                  children: [
-                    for (var i = 0; i < 3; i++)
-                      Expanded(
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            bar(height: 20),
-                            if (i == (prefs.isLeftHanded ? 0 : 2))
-                              LineIcon(
-                                AppIcon.backspace,
-                                size: 14,
-                                color: palette.ink,
-                              ),
-                          ],
+                if (prefs.hasKeys)
+                  Row(
+                    spacing: 5,
+                    children: [
+                      for (var i = 0; i < 3; i++)
+                        Expanded(
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              bar(height: 20),
+                              if (i == (prefs.isLeftHanded ? 0 : 2))
+                                LineIcon(
+                                  AppIcon.backspace,
+                                  size: 14,
+                                  color: palette.ink,
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
-                ),
+                    ],
+                  ),
                 if (prefs.hasSaveButton)
                   bar(height: 20, radius: 10, color: palette.accent),
               ],

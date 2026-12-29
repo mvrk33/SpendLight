@@ -90,6 +90,8 @@ The data is made up. The app has a light, a dark and a true black theme.
 
 ## What it does
 
+- Add an expense in one line, such as "chai 20": it finds the amount and the category,
+  and learns new words from you. What you buy often is one tap.
 - Copy bills into the next month in one go. They can come every month, every few
   weeks or months, or once a year.
 - Loans and EMIs: about how much is still owed, when a loan ends, and what paying
@@ -118,7 +120,7 @@ The data is made up. The app has a light, a dark and a true black theme.
 - Optional Google backup, encrypted on the phone with a password only you know.
 
 - Data is encrypted on the phone.
-- Optional app lock with a PIN, fingerprint or face.
+- An app lock with a PIN, fingerprint or face, recommended at the start.
 - Encrypted backup file, and CSV import and export.
 - No ads, analytics or tracking.
 
