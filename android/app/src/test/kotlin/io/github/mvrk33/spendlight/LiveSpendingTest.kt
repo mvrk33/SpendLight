@@ -55,6 +55,20 @@ class LiveSpendingTest {
     }
 
     @Test
+    fun itSaysWhenSomethingFromTheWidgetIsNotCounted() {
+        val shopping = LiveNote.from(json { put("waiting", "₹1,250 spent, without the new ones") })!!
+        assertEquals("₹1,250 spent, without the new ones", shopping.textFor(isWaiting = true))
+        assertEquals("₹1,250+", shopping.shortFor(isWaiting = true))
+        assertEquals(shopping.text, shopping.textFor(isWaiting = false))
+        assertEquals("₹1,250", shopping.shortFor(isWaiting = false))
+        // No room for the plus.
+        assertEquals("₹12,500", shopping.copy(short = "₹12,500").shortFor(isWaiting = true))
+        // For a trip those do not count anyway.
+        assertEquals(note.text, note.textFor(isWaiting = true))
+        assertEquals(note.short, note.shortFor(isWaiting = true))
+    }
+
+    @Test
     fun aDamagedOneCountsAsNone() {
         assertNull(LiveNote.from(JSONObject("{}")))
         assertNull(LiveNote.from(json { remove("title") }))

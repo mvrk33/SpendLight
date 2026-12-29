@@ -6023,4 +6023,9 @@ class TextsTe extends Texts {
   @override
   String get homeLost =>
       'హోమ్ స్క్రీన్‌లో జోడించిన ఒక ఖర్చును చదవలేకపోయాం. దయచేసి దాన్ని మళ్లీ జోడించండి.';
+
+  @override
+  String liveWaiting(String text) {
+    return '$text, కొత్త ఖర్చులు లేకుండా';
+  }
 }

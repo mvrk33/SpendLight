@@ -5998,4 +5998,9 @@ class TextsMr extends Texts {
   @override
   String get homeLost =>
       'होम स्क्रीनवरचा एक खर्च वाचता आला नाही. कृपया तो पुन्हा जोडा.';
+
+  @override
+  String liveWaiting(String text) {
+    return '$text, नवीन खर्चाशिवाय';
+  }
 }

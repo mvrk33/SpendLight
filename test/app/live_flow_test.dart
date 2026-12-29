@@ -115,6 +115,7 @@ void main() {
     expect(note.title, 'Goa trip, today');
     expect(note.text, '₹1,250 of ₹3,000 spent');
     expect((note.short, note.done), ('₹1,250', 416));
+    expect(note.waiting, isEmpty);
     expect(note.until, '2027-04-15');
     expect((note.add, note.end), ('Add expense', 'End'));
     expect(note.isOnLockScreen, isFalse);
@@ -207,6 +208,8 @@ void main() {
     await tapInSheet(tester, 'Keep it in view');
     expect(phone.note!.title, 'Shopping, today');
     expect(phone.note!.text, '₹0 of ₹2,000 spent');
+    // What the widget adds counts here, but not for a trip.
+    expect(phone.note!.waiting, '₹0 of ₹2,000 spent, without the new ones');
     expect(phone.note!.until, '$testToday');
     expect(phone.note!.isOnLockScreen, isTrue);
     await spend(45000);

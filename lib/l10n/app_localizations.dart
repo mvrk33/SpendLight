@@ -9426,6 +9426,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'An expense from your home screen could not be read. Please add it again.'**
   String get homeLost;
+
+  /// While expenses from the widget wait: ₹450 of ₹2,000 spent, without the new ones
+  ///
+  /// In en, this message translates to:
+  /// **'{text}, without the new ones'**
+  String liveWaiting(String text);
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

@@ -36,6 +36,7 @@ class _QuickAddKeeperState extends ConsumerState<QuickAddKeeper> {
   @override
   void initState() {
     super.initState();
+    ref.read(quickAddProvider)?.listen(() => _take().ignore());
     _lifecycle = AppLifecycleListener(onResume: () => _take().ignore());
   }
 

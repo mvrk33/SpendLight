@@ -4,7 +4,8 @@ import 'package:flutter/services.dart';
 
 import '../../domain/quick_entry.dart';
 
-/// One that waited. Without an [entry] it can never be read again.
+/// One that waited. Without an [entry] it can never be read again, which Android's
+/// side only says after a second start of the app.
 typedef Waiting = ({String id, QuickEntry? entry});
 
 /// Adding on the home screen, and the encrypted inbox where new expenses wait
@@ -25,8 +26,17 @@ abstract interface class QuickAdd {
   /// Only once they are saved.
   Future<void> done(List<String> ids);
 
+  /// IDs of those that were undone on the widget after the app had taken them.
+  /// They come again until [forgetUndone].
+  Future<List<String>> undone();
+
+  Future<void> forgetUndone(List<String> ids);
+
   /// The usual one that was tapped where the PIN comes first. Only told once.
   Future<QuickEntry?> takeHeld();
+
+  /// [onUndone] is called when that happens while the app is running.
+  void listen(void Function() onUndone);
 }
 
 class PlatformQuickAdd implements QuickAdd {
@@ -64,6 +74,20 @@ class PlatformQuickAdd implements QuickAdd {
 
   @override
   Future<void> done(List<String> ids) => _channel.invokeMethod('done', ids);
+
+  @override
+  Future<List<String>> undone() async =>
+      await _channel.invokeListMethod<String>('undone') ?? const [];
+
+  @override
+  Future<void> forgetUndone(List<String> ids) =>
+      _channel.invokeMethod('forgetUndone', ids);
+
+  @override
+  void listen(void Function() onUndone) =>
+      _channel.setMethodCallHandler((call) async {
+        if (call.method == 'undone') onUndone();
+      });
 
   @override
   Future<QuickEntry?> takeHeld() async =>

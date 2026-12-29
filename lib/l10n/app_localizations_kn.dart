@@ -6010,4 +6010,9 @@ class TextsKn extends Texts {
   @override
   String get homeLost =>
       'ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನ ಒಂದು ಖರ್ಚನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಅದನ್ನು ಮತ್ತೆ ಸೇರಿಸಿ.';
+
+  @override
+  String liveWaiting(String text) {
+    return '$text, ಹೊಸ ಖರ್ಚುಗಳಿಲ್ಲದೆ';
+  }
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/quick/quick_add.dart';
+import '../data/stores/ledger_store.dart';
 import '../domain/quick_entry.dart';
 import 'home_widget.dart';
 import 'language.dart';
@@ -72,17 +73,14 @@ class QuickTaker {
   QuickTaker(this._ref);
 
   final Ref _ref;
-  Future<Taken>? _taking;
+  Future<void> _last = Future.value();
 
-  /// Everything that waits. Two that ask at the same time get the same answer
-  /// only once: the second one gets nothing.
-  Future<Taken> takeAll() async {
-    if (_taking != null) return (added: const <QuickEntry>[], lost: 0);
-    try {
-      return await (_taking = _takeAll());
-    } finally {
-      _taking = null;
-    }
+  /// Everything that waits. One after the other: whoever asks second only gets
+  /// what came in since.
+  Future<Taken> takeAll() {
+    final taken = _last.then((_) => _takeAll());
+    _last = taken.then((_) {}, onError: (_) {});
+    return taken;
   }
 
   Future<Taken> _takeAll() async {
@@ -91,6 +89,7 @@ class QuickTaker {
     // Read now, because the app may be locked by the time it is needed. Saving
     // then fails, and they stay where they are.
     final save = _saver();
+    final store = _ref.read(ledgerStoreProvider);
     final added = <QuickEntry>[];
     var lost = 0;
     for (final (:id, :entry) in await phone.take()) {
@@ -100,6 +99,13 @@ class QuickTaker {
         added.add(entry);
       }
       await phone.done([id]);
+    }
+    // Undone on the widget while they were on their way, or since.
+    final undone = await phone.undone();
+    if (undone.isNotEmpty) {
+      await _takeBack(store, undone);
+      await phone.forgetUndone(undone);
+      added.removeWhere((entry) => undone.contains(entry.id));
     }
     return (added: added, lost: lost);
   }
@@ -121,10 +127,15 @@ class QuickTaker {
     };
   }
 
-  Future<void> undo(List<QuickEntry> entries) async {
-    final store = _ref.read(ledgerStoreProvider);
-    for (final entry in entries) {
-      await store.deleteEntry(entry.id);
+  Future<void> undo(List<QuickEntry> entries) => _takeBack(
+    _ref.read(ledgerStoreProvider),
+    [for (final entry in entries) entry.id],
+  );
+
+  static Future<void> _takeBack(LedgerStore store, List<String> ids) async {
+    for (final id in ids) {
+      // It may never have been saved, or be deleted already.
+      if (await store.entry(id) != null) await store.deleteEntry(id);
     }
   }
 }

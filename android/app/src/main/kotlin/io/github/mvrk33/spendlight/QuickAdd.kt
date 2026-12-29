@@ -97,10 +97,21 @@ internal class QuickAdd(private val context: Context) {
         return true
     }
 
+    /** Also when the app has it already, which then takes it back. */
     fun undo(id: String) {
-        inbox.undo(id)
+        val isTaken = inbox.undo(id)
         if (added?.id == id) added = null
         redraw()
+        if (isTaken) onUndone?.invoke()
+    }
+
+    /** Keeps the usual one with this [key] until the PIN was entered. */
+    fun hold(key: String, id: String?): Boolean {
+        val usual = HomeWidget(context).usual(key)
+        held = usual?.let { entryFrom(it, System.currentTimeMillis(), id).toString() }
+        // The next tap is another expense.
+        redraw()
+        return usual != null
     }
 
     /** From here on Undo is in the app, and no longer on the widget. */
@@ -109,10 +120,18 @@ internal class QuickAdd(private val context: Context) {
         return inbox.take()
     }
 
-    fun redraw() = try {
-        HomeWidget(context).draw()
-    } catch (_: Exception) {
-        // It is drawn again a few times a day in any case.
+    /** The widget, and the live notification, which may not count it yet either. */
+    fun redraw() {
+        try {
+            HomeWidget(context).draw()
+        } catch (_: Exception) {
+            // It is drawn again a few times a day in any case.
+        }
+        try {
+            LiveSpending(context).check()
+        } catch (_: Exception) {
+            // The app tells it anew when it is open.
+        }
     }
 
     data class Added(val id: String, val said: String, val at: Long)
@@ -127,14 +146,24 @@ internal class QuickAdd(private val context: Context) {
         /** A usual one that was tapped and waits for the PIN, only in memory. */
         @Volatile var held: String? = null
 
+        /** Told when the open app has to take one back. */
+        @Volatile var onUndone: (() -> Unit)? = null
+
+        /** For every way in which a usual one can be tapped. */
+        val taps = Taps(SystemClock::elapsedRealtime)
+
         val justAdded: Added?
             get() = added?.takeIf { SystemClock.elapsedRealtime() - it.at < SHOWN_FOR }
 
         fun mayAdd(isAllowedWithoutPin: Boolean, hasLock: Boolean) = !hasLock || isAllowedWithoutPin
 
-        /** A new expense like the usual one that was tapped. */
-        fun entryFrom(usual: JSONObject, now: Long): JSONObject = JSONObject()
-            .put("id", UUID.randomUUID().toString())
+        /**
+         * A new expense like the usual one that was tapped. Each drawing of the
+         * widget brings an [id] for it, so that two taps on the same drawing are
+         * one expense, however late the second one arrives.
+         */
+        fun entryFrom(usual: JSONObject, now: Long, id: String?): JSONObject = JSONObject()
+            .put("id", id ?: UUID.randomUUID().toString())
             .put("amount", usual.getLong("amount"))
             .put("note", usual.getString("note"))
             .put("category", usual.getString("category"))
@@ -143,7 +172,31 @@ internal class QuickAdd(private val context: Context) {
     }
 }
 
-/** A usual expense or Undo, tapped on the widget. No other app can send either. */
+/** Tells a finger that slipped from a second expense. */
+internal class Taps(private val clock: () -> Long) {
+    private var last: String? = null
+    private var at = 0L
+
+    /** Whether the same one was tapped a moment ago. */
+    fun isSlip(key: String): Boolean = synchronized(this) {
+        val now = clock()
+        val isSlip = key == last && now - at < SLIP
+        if (!isSlip) {
+            last = key
+            at = now
+        }
+        isSlip
+    }
+
+    companion object {
+        const val SLIP = 1_200L
+    }
+}
+
+/**
+ * A usual expense or Undo, tapped on the widget. No other app can send either.
+ * It is done at once: Android holds back the next tap until then.
+ */
 class QuickAddReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
@@ -152,20 +205,13 @@ class QuickAddReceiver : BroadcastReceiver() {
         try {
             when (intent.action) {
                 ACTION_USUAL -> {
-                    // The same one twice within a moment is a finger that slipped.
-                    val now = SystemClock.elapsedRealtime()
-                    if (about == last && now - lastAt < SLIP) return
-                    last = about
-                    lastAt = now
+                    if (QuickAdd.taps.isSlip(about)) return
                     val usual = HomeWidget(app).usual(about)
                     val isAdded = usual != null && quick.add(
-                        QuickAdd.entryFrom(usual, System.currentTimeMillis()),
+                        QuickAdd.entryFrom(usual, System.currentTimeMillis(), intent.getStringExtra(EXTRA_ID)),
                         said = usual.getString("label") + " " + usual.getString("text"),
                     )
-                    if (!isAdded) return quick.redraw()
-                    // Keeps the app awake until the widget is back to normal.
-                    val pending = goAsync()
-                    Handler(Looper.getMainLooper()).postDelayed({ pending.finish() }, QuickAdd.SHOWN_FOR + 500)
+                    if (!isAdded) quick.redraw()
                 }
                 ACTION_UNDO -> quick.undo(about)
             }
@@ -179,16 +225,18 @@ class QuickAddReceiver : BroadcastReceiver() {
         const val ACTION_USUAL = "io.github.mvrk33.spendlight.ADD_USUAL"
         const val ACTION_UNDO = "io.github.mvrk33.spendlight.UNDO_ADDED"
         const val EXTRA = "about"
-        private const val SLIP = 1_200L
-        private var last: String? = null
-        private var lastAt = 0L
 
-        fun pending(context: Context, request: Int, action: String, about: String): PendingIntent =
-            PendingIntent.getBroadcast(
-                context, request,
-                Intent(context, QuickAddReceiver::class.java).setAction(action).putExtra(EXTRA, about),
-                HomeWidget.FLAGS,
-            )
+        /** The ID for the expense, new with each drawing. */
+        const val EXTRA_ID = "id"
+
+        fun pending(
+            context: Context, request: Int, action: String, about: String, id: String? = null,
+        ): PendingIntent = PendingIntent.getBroadcast(
+            context, request,
+            Intent(context, QuickAddReceiver::class.java).setAction(action)
+                .putExtra(EXTRA, about).putExtra(EXTRA_ID, id),
+            HomeWidget.FLAGS,
+        )
     }
 }
 
@@ -256,8 +304,10 @@ class QuickAddActivity : FlutterActivity() {
 class QuickAddChannel(context: Context) {
     private val quick = QuickAdd(context)
     private var channel: MethodChannel? = null
+    private val undone: () -> Unit = { channel?.invokeMethod("undone", null) }
 
     fun attach(messenger: BinaryMessenger) {
+        QuickAdd.onUndone = undone
         channel = MethodChannel(messenger, "spendlight/quick").apply {
             setMethodCallHandler { call, result ->
                 try {
@@ -281,6 +331,13 @@ class QuickAddChannel(context: Context) {
                             quick.redraw()
                             result.success(null)
                         }
+                        "undone" -> result.success(quick.inbox.undone())
+                        "forgetUndone" -> {
+                            @Suppress("UNCHECKED_CAST")
+                            quick.inbox.forgetUndone(call.arguments as List<String>)
+                            quick.redraw()
+                            result.success(null)
+                        }
                         "takeHeld" -> {
                             result.success(QuickAdd.held)
                             QuickAdd.held = null
@@ -295,7 +352,9 @@ class QuickAddChannel(context: Context) {
         }
     }
 
+    /** Another activity may have taken over by now. */
     fun detach() {
+        if (QuickAdd.onUndone === undone) QuickAdd.onUndone = null
         channel?.setMethodCallHandler(null)
         channel = null
     }
