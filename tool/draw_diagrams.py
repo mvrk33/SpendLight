@@ -496,15 +496,36 @@ def updates():
 
 def link():
     d = Diagram(
-        "link", 760, 560, 17, "How Spendlight and Event Counter work together",
-        "Event Counter hands over a name and a day through one door that checks who "
+        "link", 760, 560, 19, "How Spendlight and Event Counter work together",
+        "A tap on Plan the money for a trip in Event Counter hands over its name and "
+        "day through one door that checks who "
         "is asking. Spendlight asks for its PIN and opens a form that is filled in, "
         "and nothing is saved until you tap Save. The other way, Event Counter sees "
-        "the dates of bills, loans and goals only if you switch that on, and amounts "
-        "only with a second switch. Both apps are on your phone, without a server.",
+        "the dates of bills, loans and goals only if you switch that on, such as the "
+        "rent in 3 days, and amounts only with a second switch. Both apps are on your phone, without a server.",
     )  # fmt: skip
     # The two ways lie below each other, with Event Counter beside both.
-    d.box(28, 72, 180, 316, "Event Counter", "Your dates and", "reminders", fill="tint", at="middle", size=19)
+    d.rect(28, 72, 180, 316, fill="tint")
+    d.text(118, 101, "Event Counter", 18, bold=True, at="middle")
+    d.rect(40, 114, 156, 104, r=12)
+    d.text(54, 140, "Goa trip", 17, bold=True)
+    d.text(54, 160, "12 May", 15, "soft")
+    d.rect(50, 172, 136, 34, fill="accent", stroke="accent", r=17)
+    d.text(118, 194, "Plan the money", 15, "on", bold=True, at="middle")
+    d.text(42, 252, "It can show", 15, "soft")
+
+    # What only comes with the switches.
+    def rent():
+        d.rect(40, 264, 156, 44, r=12)
+        d.text(54, 292, "Rent, in 3 days", 15, bold=True)
+
+    def spent():
+        d.rect(40, 316, 156, 60, r=12)
+        d.text(54, 341, "Goa trip", 15, bold=True)
+        d.text(54, 362, "₹18,000 of ₹50,000", 14, "soft")
+
+    d.appear(13, d.collected(rent))
+    d.appear(15.5, d.collected(spent))
     d.text(28, 48, "Plan something for an event", 18, bold=True)
     d.box(276, 72, 208, 92, "One door", "Checks which app asks", "Name and day only", size=18)
     d.box(524, 72, 208, 92, "Your PIN first", "If you use the", "app lock", size=18)
@@ -523,7 +544,9 @@ def link():
     d.text(380, 518, "Both apps are on your phone. There is no server in between.", 17, bold=True, at="middle")
     whens = [(0.3, 1.9), (2.7, 4.3), (5.1, 6.7), (7.5, 9.3)]
     places = [(276, 72, 92), (524, 72, 92), (524, 208, 76), (276, 208, 76)]
-    d.glow(28, 72, 180, 316, (0.1, 1.2), (13.4, 16.6))
+    d.glow(50, 172, 136, 34, (0.1, 1.2), r=17, color="dot")
+    d.glow(40, 264, 156, 44, (13.1, 14.6), r=12)
+    d.glow(40, 316, 156, 60, (15.6, 17.6), r=12)
     for index, ((x, y, h), (start, end)) in enumerate(zip(places, whens)):
         lit = (start + 1.1, end + 0.5)
         d.step(x + 18, y, index + 1, on=lit)

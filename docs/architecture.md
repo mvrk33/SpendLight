@@ -5,7 +5,7 @@
   <img src="images/diagrams/architecture-light.svg" alt="An expense goes from the screens through state and stores into the encrypted database. The stores read the month again, the money rules add it up, and the new amount goes back up to the screens. The internet is only used for a backup and for updates, and only after a yes." width="760">
 </picture>
 
-[how-it-works.md](how-it-works.md) explains the rest of the app in pictures.
+The [README](../README.md#how-it-works) explains the rest of the app in pictures.
 
 | Folder | Holds | May import |
 |---|---|---|
@@ -230,7 +230,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/link-dark.svg">
-  <img src="images/diagrams/link-light.svg" alt="Event Counter hands over a name and a day through one door that checks who is asking. Spendlight asks for its PIN and opens a form that is filled in, and nothing is saved until you tap Save. The other way, Event Counter sees the dates of bills, loans and goals only if you switch that on, and amounts only with a second switch. Both apps are on your phone, without a server." width="760">
+  <img src="images/diagrams/link-light.svg" alt="A tap on Plan the money for a trip in Event Counter hands over its name and day through one door that checks who is asking. Spendlight asks for its PIN and opens a form that is filled in, and nothing is saved until you tap Save. The other way, Event Counter sees the dates of bills, loans and goals only if you switch that on, such as the rent in 3 days, and amounts only with a second switch. Both apps are on your phone, without a server." width="760">
 </picture>
 
 | Asked | Answer |

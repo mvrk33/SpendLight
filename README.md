@@ -103,9 +103,8 @@ The data is made up. The app has a light, a dark and a true black theme.
   saved as a PDF if you like.
 - On Android, a home screen widget and quick ways to add an expense. The widget
   hides amounts until you turn them on.
-- On Android, works together with Event Counter:
-  plan a budget from an event, and see bills there if you switch that on. See
-  [how](docs/how-it-works.md#together-with-event-counter).
+- On Android, works [together with Event Counter](#together-with-event-counter):
+  plan a budget from an event, and see bills there if you switch that on.
 - Bill reminders that work offline and hide names and amounts by default.
 - Make it your own: colours that always stay readable, which tabs you see, what
   the Month screen shows and how you add expenses.
@@ -121,24 +120,167 @@ The data is made up. The app has a light, a dark and a true black theme.
 - Encrypted backup file, and CSV import and export.
 - No ads, analytics or tracking.
 
+## Together with Event Counter
+
+[Event Counter](https://github.com/mvrk33/EventCounter) counts the days to what is
+coming. With both apps on one Android phone, it knows when something happens and
+Spendlight what it costs.
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/link-event-dark.png">
+        <img src="docs/images/screens/link-event-light.png" alt="The page of a trip in Event Counter, with the button Plan the money" width="190">
+      </picture>
+      <br>1. Plan the money of a trip
+    </td>
+    <td align="center" width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/link-form-dark.png">
+        <img src="docs/images/screens/link-form-light.png" alt="The form for a new event in Spendlight, with the name, the day and the kind filled in" width="190">
+      </picture>
+      <br>2. Name and day are there already
+    </td>
+    <td align="center" width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/link-sharing-dark.png">
+        <img src="docs/images/screens/link-sharing-light.png" alt="The page Event Counter in Spendlight, with a switch for dates and one for amounts" width="190">
+      </picture>
+      <br>3. Share dates, if you want
+    </td>
+    <td align="center" width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/link-list-dark.png">
+        <img src="docs/images/screens/link-list-light.png" alt="The list of Event Counter with the rent between a birthday and a trip" width="190">
+      </picture>
+      <br>4. See the rent among your dates
+    </td>
+  </tr>
+</table>
+
+You can also save for a gift from a birthday, and add the expense after a reminder such
+as the vet. This needs Spendlight 1.6.0 and Event Counter 1.8.0, or later ones.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/link-dark.svg">
+  <img src="docs/images/diagrams/link-light.svg" alt="A tap on Plan the money for a trip in Event Counter hands over its name and day through one door that checks who is asking. Spendlight asks for its PIN and opens a form that is filled in, and nothing is saved until you tap Save. The other way, Event Counter sees the dates of bills, loans and goals only if you switch that on, such as the rent in 3 days, and amounts only with a second switch. Both apps are on your phone, without a server." width="760">
+</picture>
+
+Both switches are off until you turn them on.
+
+<details>
+<summary><b>What is shared, and where it is kept</b></summary>
+<br>
+
+Event Counter hands over a name and a day, or asks to open something it knows about. It
+is never told what you did with the form.
+
+The other way is off until you switch it on in More, Event Counter. The app then
+writes a small file outside the encrypted database, because Event Counter can ask while
+Spendlight is locked. It holds the next few days of each bill, and Event Counter gets
+the first that has not passed. The file goes when you switch it off or delete everything.
+[PRIVACY.md](PRIVACY.md) says exactly what is in it.
+
+</details>
+
 ## How it works
 
-What is left to spend is one sum, and the whole app uses the same one:
+What is left to spend is one sum, and the whole app uses the same one. The pictures
+move on their own, and stand still if your device is set to show less movement.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/money-dark.svg">
   <img src="docs/images/diagrams/money-light.svg" alt="Money in of 60,000 rupees, less 32,000 for bills, 10,000 for goals and 9,500 already spent, leaves 8,500. With 19 days to go that is 447 a day." width="760">
 </picture>
 
-An expense goes down into the encrypted database, and the new amount comes back up:
+- **Money in** is the salary, other income and what you brought over from the month
+  before.
+- **Bills** count with their planned amount until they are paid, and then with what
+  you really paid. A bill you skip counts nothing.
+- **Goals** count once, when you set the money aside. What a goal pays for later
+  takes nothing more from the month.
+- **Spent** is everything else, less money that came back.
+- Money you lend or borrow is neither spending nor income. It changes what is left
+  as a line of its own, which the picture leaves out.
+
+Tap a line to open it:
+
+<details>
+<summary><b>A month from start to end</b></summary>
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/month-dark.svg">
+  <img src="docs/images/diagrams/month-light.svg" alt="Copy the bills, log what you spend, check your balance when you like, and when the month ends decide what happens to what is left. Then the next month starts." width="760">
+</picture>
+
+Nothing is copied or brought over by itself: you decide each time. Bills can also
+come every few weeks or months, or once a year, and show up in the month they are due.
+If you correct an older month later, the app asks again about what it left.
+
+</details>
+
+<details>
+<summary><b>How the app is built</b></summary>
+<br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/architecture-dark.svg">
   <img src="docs/images/diagrams/architecture-light.svg" alt="An expense goes from the screens through state and stores into the encrypted database. The stores read the month again, the money rules add it up, and the new amount goes back up to the screens. The internet is only used for a backup and for updates, and only after a yes." width="760">
 </picture>
 
-[How it works, in pictures](docs/how-it-works.md) also shows a whole month, how your
-data is protected, the Google backup, and updates.
+Screens never add up money and never touch the database. They watch the state, and
+the state gets everything from the stores. When something is saved, the stores read
+the month again, the money rules add it up, and every page that shows it changes.
+The rules are plain Dart without a phone or a network, so they can be tested
+thoroughly. [docs/architecture.md](docs/architecture.md) has the details.
+
+</details>
+
+<details>
+<summary><b>How your data is protected on the phone</b></summary>
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/phone-dark.svg">
+  <img src="docs/images/diagrams/phone-light.svg" alt="The app lock checks who you are. The database stays encrypted all the time, and its key is protected by Android Keystore or the iOS Keychain. When the app locks, the database closes." width="760">
+</picture>
+
+The app lock and the encryption are two separate things. The lock is optional and
+checks who you are. The encryption is always on, also without a lock.
+[SECURITY.md](SECURITY.md) also says what is not protected.
+
+</details>
+
+<details>
+<summary><b>The Google backup</b></summary>
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/backup-dark.svg">
+  <img src="docs/images/diagrams/backup-light.svg" alt="Your data is packed and encrypted on the phone with a random key. Your backup password locks that key. Only the encrypted copies and the locked key go to Google. The password never leaves the phone." width="760">
+</picture>
+
+It is off until you turn it on. To restore on a new phone, you sign in and type the
+backup password, which opens the locked key, and the key opens the backup. Nobody can
+recover a forgotten password. Google does see your account, when a backup is made and
+roughly how large it is. More in [docs/cloud.md](docs/cloud.md).
+
+</details>
+
+<details>
+<summary><b>Updates</b></summary>
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/updates-dark.svg">
+  <img src="docs/images/diagrams/updates-light.svg" alt="After your yes the app reads the list of versions at GitHub once a day. It downloads only when you tap, checks size and SHA-256, then the name, version and signing key, and Android asks you before anything is installed. A file that fails a check is thrown away." width="760">
+</picture>
+
+A copy from Google Play would get its updates there and has none of this.
+
+</details>
 
 ## Run it
 

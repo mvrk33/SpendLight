@@ -1198,7 +1198,7 @@ void main() {
     await stage.shoot('on-hidden');
     await SettingsStore(home.db).setHideAmounts(false);
     await stage.rest();
-    await stage.shoot('on');
+    await stage.shoot('on', readme: 'link-sharing');
     await stage.back();
     for (final (name, wish) in [
       (
@@ -1211,12 +1211,25 @@ void main() {
           'eventId': 'd',
         },
       ),
+      (
+        'trip',
+        {
+          'what': 'occasion',
+          'name': 'Goa trip',
+          'day': '2027-05-12',
+          'kind': 'trip',
+          'eventId': 'g',
+        },
+      ),
       ('goal', {'what': 'goal', 'name': 'Gift for Anu', 'day': '2027-08-20'}),
       ('expense', {'what': 'expense', 'name': 'Birthday of Anu'}),
     ]) {
       stage.eventCounter.ask(wish);
       await stage.rest();
-      await stage.shoot('ask-$name');
+      await stage.shoot(
+        'ask-$name',
+        readme: name == 'trip' ? 'link-form' : null,
+      );
       await stage.back();
     }
   });
