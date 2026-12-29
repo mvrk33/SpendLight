@@ -47,6 +47,9 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
   var _backs = const <EntryRow>[];
   var _most = 0;
 
+  /// The amount that was filled in, to tell whether anything was typed.
+  var _filled = '';
+
   /// Then the expense is only the user's own share of a bill.
   var _isSplit = false;
   late Day _day = ref.read(todayProvider);
@@ -81,7 +84,9 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
       _entry = entry;
       _most = most;
       _day = entry?.day ?? _day;
-      _amount.text = ref.read(moneyFormatProvider).plain(entry?.amount ?? most);
+      _amount.text = _filled = ref
+          .read(moneyFormatProvider)
+          .plain(entry?.amount ?? most);
     });
   }
 
@@ -147,6 +152,13 @@ class _MoneyBackSheetState extends ConsumerState<MoneyBackSheet>
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
+    // A sheet that was left open for a day is for the new one, as long as nothing
+    // was typed.
+    ref.listen(todayProvider, (before, today) {
+      if (widget.entryId == null && _amount.text == _filled && _day == before) {
+        setState(() => _day = today);
+      }
+    });
     final categories = ref.watch(allCategoriesProvider);
     // Its category would be missing for a moment.
     if (_expense == null || !categories.hasValue && !categories.hasError) {

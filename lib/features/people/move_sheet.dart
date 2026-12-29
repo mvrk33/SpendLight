@@ -65,6 +65,9 @@ class _MoveSheetState extends ConsumerState<MoveSheet> with SavesOnce {
   bool get _counts => _countsInMonth || !_canBeOld;
   var _isReady = false;
 
+  /// The amount that was filled in, to tell whether anything was typed.
+  var _filled = '';
+
   /// While a tap on Save is being dealt with, which can take a question.
   var _isBusy = false;
 
@@ -108,6 +111,7 @@ class _MoveSheetState extends ConsumerState<MoveSheet> with SavesOnce {
         selection: TextSelection(baseOffset: 0, extentOffset: text.length),
       );
     }
+    _filled = _amount.text;
     setState(() => _isReady = true);
   }
 
@@ -202,6 +206,13 @@ class _MoveSheetState extends ConsumerState<MoveSheet> with SavesOnce {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
+    // A sheet that was left open for a day is for the new one, as long as nothing
+    // was typed.
+    ref.listen(todayProvider, (before, today) {
+      if (widget.moveId == null && _amount.text == _filled && _day == before) {
+        setState(() => _day = today);
+      }
+    });
     if (!_isReady) return const SizedBox(height: 200);
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);

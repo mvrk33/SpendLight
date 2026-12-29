@@ -1,9 +1,10 @@
-# Apart from the other checks, as GitHub often has no free Mac for a while.
+# Apart from the other checks, as GitHub often has no free Mac for a while. Not
+# run on main, where that would mark good work as failed. Start it by hand with
+# `gh workflow run ios.yml`.
 name: iPhone
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
   pull_request:
 
 permissions:

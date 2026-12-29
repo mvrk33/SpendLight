@@ -152,10 +152,11 @@ class _AmountFieldState extends State<AmountField> {
     final sign = isLarge ? quiet.sign : quiet;
     final around = format.signAround;
     final decoration = InputDecoration(
-      label: Text(
-        widget.label,
-        semanticsLabel: widget.spokenLabel,
-        overflow: TextOverflow.ellipsis,
+      // Smaller rather than cut off, with large text on a small phone.
+      label: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(widget.label, semanticsLabel: widget.spokenLabel),
       ),
       errorMaxLines: 3,
       helperText: widget.helper,

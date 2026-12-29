@@ -149,6 +149,13 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
+    // A sheet that was left open for a day is for the new one, as long as nothing
+    // was typed.
+    ref.listen(todayProvider, (before, today) {
+      if (widget.entryId == null && _amount.text.isEmpty && _day == before) {
+        setState(() => _day = today);
+      }
+    });
     final styles = TextStyles.of(context);
     if (!_ready) return const SizedBox(height: 200);
     final format = ref.watch(moneyFormatProvider);

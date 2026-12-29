@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/security/app_lock.dart';
+import 'package:spendlight/data/stores/debt_store.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
@@ -15,6 +16,7 @@ import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/features/month/month_screen.dart';
 import 'package:spendlight/features/new_month/new_month_screen.dart';
 import 'package:spendlight/state/providers.dart';
+import 'package:spendlight/ui/amount_field.dart';
 import 'package:spendlight/ui/keypad.dart';
 
 import '../data/memory_key_vault.dart';
@@ -325,5 +327,66 @@ void main() {
       final entry = await db.select(db.entries).getSingle();
       expect(entry.day, testToday);
     });
+  });
+
+  group('a sheet that is open for a day', () {
+    Future<void> pass(
+      WidgetTester tester,
+      String path, {
+      required bool isTyped,
+    }) async {
+      await pumpApp(tester, DatabaseOpened(db, isNew: false));
+      await push(tester, path);
+      final amount = find.byType(AmountField);
+      if (isTyped) await tester.enterText(amount, '300');
+      setToday(container(tester), testToday.addDays(1));
+      await tester.pumpAndSettle();
+      await tester.enterText(amount, '300');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+    }
+
+    for (final isTyped in [false, true]) {
+      final day = isTyped ? testToday : testToday.addDays(1);
+      final whose = isTyped
+          ? 'keeps the day of what was typed'
+          : 'is for the new day';
+
+      testWidgets('for income $whose', (tester) async {
+        await pass(tester, '/income/new', isTyped: isTyped);
+        expect((await db.select(db.entries).getSingle()).day, day);
+      });
+
+      testWidgets('for money back $whose', (tester) async {
+        final id = await store.addEntry(
+          kind: EntryKind.expense,
+          amount: 50000,
+          day: testToday,
+          calendar: calendar,
+          categoryId: 'builtin-home',
+        );
+        await pass(tester, '/entry/$id/back', isTyped: isTyped);
+        final rows = await db.select(db.entries).get();
+        expect(rows.singleWhere((e) => e.refersTo == id).day, day);
+      });
+
+      testWidgets('for money lent $whose', (tester) async {
+        final first = await DebtStore(db).add(
+          name: 'Asha',
+          kind: DebtMoveKind.lent,
+          amount: 10000,
+          day: testToday,
+          calendar: calendar,
+        );
+        final person = (await db.select(db.people).getSingle()).id;
+        await pass(
+          tester,
+          '/people/move/new?kind=lent&person=$person',
+          isTyped: isTyped,
+        );
+        final moves = await db.select(db.debtMoves).get();
+        expect(moves.singleWhere((move) => move.id != first).day, day);
+      });
+    }
   });
 }
