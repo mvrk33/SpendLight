@@ -29,7 +29,8 @@ flutter test tool/preview_test.dart --plain-name "plan in dark"
 ```
 
 The pictures `link-event` and `link-list` in the README show Event Counter, so they are
-drawn in its repository.
+drawn in its repository. The widget, its small sheet, the notification and `settings` were taken
+on an emulator with made-up data, as only a phone draws them.
 
 A page that breaks or runs out of room fails here. Whether it looks right only a
 person can say, so look at the pictures after changing a page. A new page or state

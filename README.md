@@ -81,7 +81,57 @@ It is new, so keep a backup of anything you cannot lose.
   </tr>
 </table>
 
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/welcome-dark.png">
+        <img src="docs/images/screens/welcome-light.png" alt="The first page: continue with Google, start without an account, or open a backup file" width="190">
+      </picture>
+      <br>Start with Google or without
+    </td>
+    <td align="center" width="33%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/lock-dark.png">
+        <img src="docs/images/screens/lock-light.png" alt="The lock page with a PIN and a finger" width="190">
+      </picture>
+      <br>Locked with a PIN or a finger
+    </td>
+    <td align="center" width="33%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/settings-dark.png">
+        <img src="docs/images/screens/settings-light.png" alt="More, with the backup on top, tiles and settings" width="190">
+      </picture>
+      <br>Everything in its place
+    </td>
+  </tr>
+</table>
+
 The data is made up. The app has a light, a dark and a true black theme.
+
+## From your home screen
+
+Android only. The widget shows what is left, and adds an expense without opening the app.
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/screens/widget.png" alt="Widget: 59,464 rupees left to spend, a plus, and milk, auto and chai to add with one tap" width="270">
+      <br>What you buy often, in one tap
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/screens/widget-undo.png" alt="Widget: Chai 20 rupees added, with Undo" width="270">
+      <br>A wrong tap is undone
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/screens/widget-sheet.png" alt="A small sheet: petrol 500 is 500 rupees for transport, today" width="270">
+      <br>Or type it in one line
+    </td>
+  </tr>
+</table>
+
+Amounts and names are only on it if you switch that on. With an app lock your PIN comes first,
+unless you allow adding without it.
 
 | Platform | Status |
 |---|---|
@@ -195,6 +245,8 @@ Android only. On the page of a trip, a festival or another event that is going o
 and a button to add the next expense. On Android 16 and later it can also be a small
 capsule at the top of the screen, with the amount in it. For the shops, tap *Limits*,
 then *Shopping*, and set a limit just for now.
+
+<img src="docs/images/screens/in-view.png" alt="Notification: 1,250 of 3,000 rupees spent, shopping, today, with the buttons Add expense and End" width="380">
 
 It starts only when you tap, and ends when you tap *End*, swipe it away, or the day is
 over. The lock screen shows none of it unless you allow that, and *Hide amounts* hides the
