@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -161,9 +163,21 @@ class _Preview extends StatelessWidget {
         MovedNote(moved, usual: texts.sectionTopHint),
       ],
     );
+    final styles = TextStyles.of(context);
+    final longest = math.max(
+      widthOfLongestWord(context, texts.sectionTop, styles.section),
+      widthOfLongestWord(
+        context,
+        moved ?? texts.sectionTopHint,
+        styles.bodySoft,
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
-      child: hasLargeText(context)
+      // Beside the phone, its frame and the gap, unless that breaks a word.
+      child:
+          hasLargeText(context) ||
+              longest > MediaQuery.widthOf(context) - width - 108
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [phone, const SizedBox(height: 14), words],

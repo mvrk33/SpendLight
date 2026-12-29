@@ -852,7 +852,7 @@ class TextsMl extends Texts {
 
   @override
   String monthStartDay(int day) {
-    return '$day-ാം തീയതി';
+    return '$day-ആം തീയതി';
   }
 
   @override
@@ -4372,7 +4372,7 @@ class TextsMl extends Texts {
 
   @override
   String movedTo(String name, int position, int count) {
-    return '$name: ഇപ്പോൾ $count എണ്ണത്തിൽ $position-ാമത്';
+    return '$name: ഇപ്പോൾ $count എണ്ണത്തിൽ $position-ആമത്';
   }
 
   @override
@@ -5515,7 +5515,7 @@ class TextsMl extends Texts {
 
   @override
   String monthly(String name, String amount, String day) {
-    return '$name: ഏകദേശം $amount, $day-ാം തീയതിയോടടുത്ത്. ഇത് ബില്ലാക്കണോ?';
+    return '$name: ഏകദേശം $amount, $day-ആം തീയതിയോടടുത്ത്. ഇത് ബില്ലാക്കണോ?';
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'field_label.dart';
 import 'icons.dart';
 import 'money_format.dart';
 import 'palette.dart';
@@ -152,12 +153,7 @@ class _AmountFieldState extends State<AmountField> {
     final sign = isLarge ? quiet.sign : quiet;
     final around = format.signAround;
     final decoration = InputDecoration(
-      // Smaller rather than cut off, with large text on a small phone.
-      label: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(widget.label, semanticsLabel: widget.spokenLabel),
-      ),
+      label: FieldLabel(widget.label, spoken: widget.spokenLabel),
       errorMaxLines: 3,
       helperText: widget.helper,
       helperMaxLines: 3,

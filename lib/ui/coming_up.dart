@@ -248,7 +248,7 @@ class ComingUpTile extends StatelessWidget {
         ),
         Text(
           details,
-          maxLines: isLarge ? 3 : 1,
+          maxLines: isLarge ? 3 : 2,
           overflow: TextOverflow.ellipsis,
           style: styles.rowDetail,
         ),

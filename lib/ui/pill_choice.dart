@@ -6,8 +6,8 @@ import 'palette.dart';
 import 'surfaces.dart';
 import 'text_styles.dart';
 
-/// One of a few short answers, all to be seen at once. Large words stand below
-/// each other.
+/// One of a few short answers, all to be seen at once. Large or long words
+/// stand below each other.
 class PillChoice<T> extends StatelessWidget {
   const PillChoice({
     required this.choices,
@@ -26,8 +26,20 @@ class PillChoice<T> extends StatelessWidget {
   final MoneyTint Function(T value)? tintOf;
 
   @override
-  Widget build(BuildContext context) {
-    final isLarge = hasLargeText(context);
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => _build(
+      context,
+      isBelow: !shareLine(
+        context,
+        [for (final (_, name) in choices) name],
+        TextStyles.of(context).smallButton,
+        width: box.maxWidth - 10,
+        around: 13,
+      ),
+    ),
+  );
+
+  Widget _build(BuildContext context, {required bool isBelow}) {
     final parts = [
       for (final (value, name) in choices)
         _Part(
@@ -46,9 +58,9 @@ class PillChoice<T> extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: 5,
-            vertical: isLarge ? 5 : 0,
+            vertical: isBelow ? 5 : 0,
           ),
-          child: isLarge
+          child: isBelow
               ? Column(children: parts)
               : Row(
                   children: [for (final part in parts) Expanded(child: part)],

@@ -23,6 +23,7 @@ import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
 import 'occasion_texts.dart';
+import '../../ui/field_label.dart';
 
 /// Makes an occasion, or changes one. What it costs is added on its own page,
 /// apart from a first list of names.
@@ -238,7 +239,10 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
             // Keyboards learn from what is typed.
             enableIMEPersonalizedLearning: false,
             textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: texts.name, counterText: ''),
+            decoration: InputDecoration(
+              label: FieldLabel(texts.name),
+              counterText: '',
+            ),
             autovalidateMode: AutovalidateMode.onUserInteractionIfError,
             validator: (text) =>
                 (text ?? '').trim().isEmpty ? texts.nameMissing : null,

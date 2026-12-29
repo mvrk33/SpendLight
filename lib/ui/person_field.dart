@@ -5,6 +5,7 @@ import '../domain/debts.dart';
 import '../l10n/app_localizations.dart';
 import 'icons.dart';
 import 'large_text.dart';
+import 'field_label.dart';
 
 /// The name of somebody, typed or picked from those who are known already. The
 /// app never asks for the contacts of the phone.
@@ -72,7 +73,7 @@ class PersonField extends StatelessWidget {
               autovalidateMode: AutovalidateMode.onUserInteractionIfError,
               validator: validator,
               decoration: InputDecoration(
-                labelText: label,
+                label: FieldLabel(label),
                 helperText: known.isEmpty ? texts.debtNameHelper : null,
                 helperMaxLines: 3,
                 errorMaxLines: 3,

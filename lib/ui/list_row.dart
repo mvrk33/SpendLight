@@ -64,12 +64,21 @@ class ListRow extends StatelessWidget {
               styles.rowTitle,
               width: width - widthOfText(context, amount, money),
             ),
+      detailsFit: amount == null || details == null
+          ? null
+          : (width) =>
+                widthOfLongestWord(context, details!, styles.rowDetail) <=
+                width - widthOfText(context, amount, money),
       leading: leading,
-      title: Text(
+      title: WholeWords(
         title,
-        style: seen(styles.rowTitle),
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
+        styles.rowTitle,
+        child: Text(
+          title,
+          style: seen(styles.rowTitle),
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
       details: switch (details) {
         final details? => MoneyText(details, style: seen(styles.rowDetail)),
@@ -246,6 +255,7 @@ class _Row extends StatelessWidget {
     this.details,
     this.end,
     this.hasRoom,
+    this.detailsFit,
     this.isEndBelow = false,
     this.trailing,
     this.fitsTrailing,
@@ -267,6 +277,10 @@ class _Row extends StatelessWidget {
   /// always has.
   final bool Function(double width)? hasRoom;
 
+  /// Whether the longest word of [details] has room beside [end]. Where it has
+  /// not, [end] has a line of its own.
+  final bool Function(double width)? detailsFit;
+
   /// Where there is no room beside the title, [end] begins below it.
   final bool isEndBelow;
   final Widget? trailing;
@@ -284,8 +298,15 @@ class _Row extends StatelessWidget {
     final words = hasRoom == null || hasLargeText(context)
         ? _words(context)
         : LayoutBuilder(
-            builder: (context, box) =>
-                _words(context, isTight: !hasRoom(box.maxWidth - _endGap)),
+            builder: (context, box) {
+              final width = box.maxWidth - _endGap;
+              final isAlone = !(detailsFit?.call(width) ?? true);
+              return _words(
+                context,
+                isTight: isAlone || !hasRoom(width),
+                isEndAlone: isAlone,
+              );
+            },
           );
 
     final fitsTrailing = this.fitsTrailing;
@@ -370,7 +391,11 @@ class _Row extends StatelessWidget {
 
   /// [isTight] gives the title the whole width, with the amount at the end of
   /// the line below.
-  Widget _words(BuildContext context, {bool isTight = false}) {
+  Widget _words(
+    BuildContext context, {
+    bool isTight = false,
+    bool isEndAlone = false,
+  }) {
     final isLarge = hasLargeText(context);
     final gap = isLarge ? 2.0 : 0.0;
     // High enough for a finger, also where a screen reader outlines it.
@@ -386,11 +411,16 @@ class _Row extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   title,
+                  if (isEndAlone) ?details,
                   if (end case final end? when isTight && !isEndBelow)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Expanded(child: details ?? const SizedBox.shrink()),
+                        Expanded(
+                          child: isEndAlone
+                              ? const SizedBox.shrink()
+                              : details ?? const SizedBox.shrink(),
+                        ),
                         const SizedBox(width: _endGap),
                         end,
                       ],

@@ -9,6 +9,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import '../../ui/balanced_text.dart';
 import '../../ui/day_grid.dart';
+import '../../ui/field_label.dart';
 
 /// Lets a day of the month be tapped, as on a calendar. [other] is what can be
 /// chosen instead of a day.
@@ -183,7 +184,7 @@ class PickField extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(Radii.button),
         child: InputDecorator(
-          decoration: InputDecoration(labelText: label),
+          decoration: InputDecoration(label: FieldLabel(label)),
           child: Text(
             value,
             maxLines: 1,

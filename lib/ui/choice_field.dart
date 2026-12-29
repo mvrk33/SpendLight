@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'icons.dart';
 import 'palette.dart';
 import 'surfaces.dart';
+import 'field_label.dart';
 
 /// A field that opens a list to choose from, right on top of it.
 class ChoiceField<T> extends StatelessWidget {
@@ -91,7 +92,7 @@ class ChoiceField<T> extends StatelessWidget {
           child: InputDecorator(
             isEmpty: name == null,
             decoration: InputDecoration(
-              labelText: label,
+              label: FieldLabel(label),
               helperText: helper,
               helperMaxLines: 8,
               errorText: problem,

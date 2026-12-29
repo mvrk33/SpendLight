@@ -33,6 +33,7 @@ import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import '../../ui/balanced_text.dart';
 import 'goal_row.dart';
+import '../../ui/field_label.dart';
 
 enum _Pace { date, monthly, later }
 
@@ -312,7 +313,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
                   enableIMEPersonalizedLearning: false,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
-                    labelText: texts.name,
+                    label: FieldLabel(texts.name),
                     counterText: '',
                   ),
                   autovalidateMode: AutovalidateMode.onUserInteractionIfError,

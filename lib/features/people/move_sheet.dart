@@ -25,6 +25,7 @@ import '../../ui/money_text.dart';
 import '../../ui/person_field.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/field_label.dart';
 
 /// Writes down that something was lent, borrowed or given back, or changes it.
 class MoveSheet extends ConsumerStatefulWidget {
@@ -284,7 +285,7 @@ class _MoveSheetState extends ConsumerState<MoveSheet> with SavesOnce {
             enableIMEPersonalizedLearning: false,
             inputFormatters: [LengthLimitingTextInputFormatter(200)],
             decoration: InputDecoration(
-              labelText: texts.debtNote,
+              label: FieldLabel(texts.debtNote),
               helperText: texts.notNeeded,
             ),
           ),

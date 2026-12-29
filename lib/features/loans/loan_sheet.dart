@@ -23,6 +23,7 @@ import '../../ui/money_text.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
 import 'rate_field.dart';
+import '../../ui/field_label.dart';
 
 /// Which bill pays the loan.
 sealed class _BillChoice {
@@ -400,7 +401,7 @@ class _LoanSheetState extends ConsumerState<LoanSheet> with SavesOnce {
                   textCapitalization: TextCapitalization.sentences,
                   maxLength: 40,
                   decoration: InputDecoration(
-                    labelText: texts.name,
+                    label: FieldLabel(texts.name),
                     counterText: '',
                   ),
                   autovalidateMode: AutovalidateMode.onUserInteractionIfError,

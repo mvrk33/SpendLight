@@ -6,6 +6,7 @@ import 'day_choice.dart';
 import 'icons.dart';
 import 'surfaces.dart';
 import 'text_styles.dart';
+import 'field_label.dart';
 
 /// A day that looks like the other fields and opens the calendar. Without a
 /// [day] it is empty, and the calendar opens at [from].
@@ -55,7 +56,7 @@ class DayField extends StatelessWidget {
         child: InputDecorator(
           isEmpty: day == null,
           decoration: InputDecoration(
-            labelText: label,
+            label: FieldLabel(label),
             errorText: problem,
             errorMaxLines: 3,
             helperText: helper,

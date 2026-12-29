@@ -306,6 +306,9 @@ def main(folder: str, *more: str) -> None:
     for name, script in SCRIPTS.items():
         original = next(Path(folder).glob(f"Anek{name}*.ttf"))
         target = FONTS / f"Anek{name}.ttf"
+        # Hindi is cut by cut_font.py.
+        if words and not target.exists():
+            continue
         if not words:
             font = only_two_weights(cut(original, script, joined.get(name, [])), target)
             as_high_as_latin(font)

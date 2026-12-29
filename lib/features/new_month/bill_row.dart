@@ -99,22 +99,33 @@ class BillRow extends StatelessWidget {
       final end = hasField
           ? math.max(_fieldWidth(context), money + _aroundMoney) + lineEnd
           : money + _textEnd;
-      final isTight =
+      final rest = box.maxWidth - start - _gap - end;
+      final isAlone =
           !isLarge &&
           amount != null &&
-          !namesFit(
-            context,
-            name,
-            TextStyles.of(context).rowTitle,
-            width: box.maxWidth - start - _gap - end,
-          );
+          widthOfLongestWord(
+                context,
+                details,
+                TextStyles.of(context).rowDetail,
+              ) >
+              rest;
+      final isTight =
+          isAlone ||
+          !isLarge &&
+              amount != null &&
+              !namesFit(
+                context,
+                name,
+                TextStyles.of(context).rowTitle,
+                width: rest,
+              );
       final field = hasField ? _field(context, money) : null;
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (field == null)
-            _words(context, isTight: isTight)
+            _words(context, isTight: isTight, isAlone: isAlone)
           else if (isLarge) ...[
             _words(context),
             Padding(
@@ -133,7 +144,7 @@ class BillRow extends StatelessWidget {
             Stack(
               alignment: AlignmentDirectional.bottomEnd,
               children: [
-                _words(context, isTight: true, keepFree: end),
+                _words(context, isTight: true, isAlone: isAlone, keepFree: end),
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: lineEnd),
                   child: field,
@@ -164,10 +175,11 @@ class BillRow extends StatelessWidget {
 
   /// The check and the words are one thing, for a finger and a screen reader.
   /// In a tight row the name has a line of its own, with [keepFree] below it for
-  /// the field.
+  /// the field. So have the details when [isAlone].
   Widget _words(
     BuildContext context, {
     bool isTight = false,
+    bool isAlone = false,
     double keepFree = 0,
   }) {
     final styles = TextStyles.of(context);
@@ -225,6 +237,7 @@ class BillRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         MoneyText(name, style: seen(styles.rowTitle)),
+                        if (isAlone) ?details,
                         if (isTight)
                           ConstrainedBox(
                             constraints: BoxConstraints(
@@ -233,7 +246,9 @@ class BillRow extends StatelessWidget {
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: details ?? const SizedBox.shrink(),
+                                  child: isAlone
+                                      ? const SizedBox.shrink()
+                                      : details ?? const SizedBox.shrink(),
                                 ),
                                 const SizedBox(width: _gap),
                                 amount ?? SizedBox(width: keepFree),

@@ -8,6 +8,7 @@ import '../../state/people.dart';
 import '../../ui/buttons.dart';
 import '../../ui/person_field.dart';
 import '../../ui/sheet.dart';
+import '../../ui/field_label.dart';
 
 /// Another name for somebody.
 class NameSheet extends ConsumerStatefulWidget {
@@ -84,7 +85,7 @@ class _NameSheetState extends ConsumerState<NameSheet> with SavesOnce {
             inputFormatters: [
               LengthLimitingTextInputFormatter(PersonField.longest),
             ],
-            decoration: InputDecoration(labelText: texts.name),
+            decoration: InputDecoration(label: FieldLabel(texts.name)),
             autovalidateMode: AutovalidateMode.onUserInteractionIfError,
             validator: (text) =>
                 (text ?? '').trim().isEmpty ? texts.nameMissing : null,

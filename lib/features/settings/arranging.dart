@@ -53,7 +53,11 @@ class ArrangeRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(name, style: styles.rowTitle),
+              WholeWords(
+                name,
+                styles.rowTitle,
+                child: Text(name, style: styles.rowTitle),
+              ),
               if (hint != null)
                 Balanced(child: Text(hint, style: styles.rowDetail)),
             ],

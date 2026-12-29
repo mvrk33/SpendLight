@@ -15,6 +15,7 @@ import '../../ui/money_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/field_label.dart';
 
 /// Adds one cost to the list of an occasion, or changes it.
 class CostSheet extends ConsumerStatefulWidget {
@@ -144,7 +145,10 @@ class _CostSheetState extends ConsumerState<CostSheet> with SavesOnce {
             // Keyboards learn from what is typed.
             enableIMEPersonalizedLearning: false,
             textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: texts.name, counterText: ''),
+            decoration: InputDecoration(
+              label: FieldLabel(texts.name),
+              counterText: '',
+            ),
             autovalidateMode: AutovalidateMode.onUserInteractionIfError,
             validator: (text) =>
                 (text ?? '').trim().isEmpty ? texts.nameMissing : null,

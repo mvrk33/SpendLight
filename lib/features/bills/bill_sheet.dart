@@ -34,6 +34,7 @@ import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'loans_section.dart';
+import '../../ui/field_label.dart';
 
 /// Adds a bill, or edits one in the month being shown.
 class BillSheet extends ConsumerStatefulWidget {
@@ -673,7 +674,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
             // Keyboards learn from what is typed.
             enableIMEPersonalizedLearning: false,
             textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: texts.name),
+            decoration: InputDecoration(label: FieldLabel(texts.name)),
             maxLength: 60,
             buildCounter: (
               _, {
@@ -842,7 +843,7 @@ class _DayField extends StatelessWidget {
         borderRadius: BorderRadius.circular(Radii.field),
         child: InputDecorator(
           decoration: InputDecoration(
-            labelText: label,
+            label: FieldLabel(label),
             helper: switch (helper) {
               final helper? => MoneyText(
                 helper,
@@ -873,8 +874,8 @@ class _DayField extends StatelessWidget {
   );
 }
 
-/// Whether a bill is still to pay, paid or skipped. With large text they stand
-/// below each other.
+/// Whether a bill is still to pay, paid or skipped. With large or long words they
+/// stand below each other.
 class _StatusChoice extends StatelessWidget {
   const _StatusChoice({required this.status, required this.onChanged});
 
@@ -886,63 +887,78 @@ class _StatusChoice extends StatelessWidget {
     final texts = Texts.of(context);
     final palette = Palette.of(context);
     final styles = TextStyles.of(context);
-    final isLarge = hasLargeText(context);
-    final radius = BorderRadius.circular(isLarge ? Radii.key : 24);
-    final parts = [
-      for (final (value, name) in [
-        (FixedStatus.open, texts.statusOpen),
-        (FixedStatus.paid, texts.statusPaid),
-        (FixedStatus.skipped, texts.statusSkipped),
-      ])
-        MergeSemantics(
-          child: Semantics(
-            button: true,
-            selected: value == status,
-            inMutuallyExclusiveGroup: true,
-            child: InkWell(
-              onTap: () => onChanged(value),
-              borderRadius: radius,
-              child: Padding(
-                // The part itself is smaller than what reacts to a finger.
-                padding: const EdgeInsets.all(4),
-                child: AnimatedContainer(
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 150),
-                  constraints: const BoxConstraints(minHeight: 40),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: radius,
-                    color: value == status
-                        ? palette.chosen
-                        : palette.chosen.withValues(alpha: 0),
-                  ),
-                  child: Text(
-                    name,
-                    textAlign: TextAlign.center,
-                    style: styles.smallButton.copyWith(
-                      color: value == status ? palette.onChosen : palette.muted,
+    final choices = [
+      (FixedStatus.open, texts.statusOpen),
+      (FixedStatus.paid, texts.statusPaid),
+      (FixedStatus.skipped, texts.statusSkipped),
+    ];
+    return LayoutBuilder(
+      builder: (context, box) {
+        final isBelow = !shareLine(
+          context,
+          [for (final (_, name) in choices) name],
+          styles.smallButton,
+          width: box.maxWidth,
+          around: 25,
+        );
+        final radius = BorderRadius.circular(isBelow ? Radii.key : 24);
+        final parts = [
+          for (final (value, name) in choices)
+            MergeSemantics(
+              child: Semantics(
+                button: true,
+                selected: value == status,
+                inMutuallyExclusiveGroup: true,
+                child: InkWell(
+                  onTap: () => onChanged(value),
+                  borderRadius: radius,
+                  child: Padding(
+                    // The part itself is smaller than what reacts to a finger.
+                    padding: const EdgeInsets.all(4),
+                    child: AnimatedContainer(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 150),
+                      constraints: const BoxConstraints(minHeight: 40),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: radius,
+                        color: value == status
+                            ? palette.chosen
+                            : palette.chosen.withValues(alpha: 0),
+                      ),
+                      child: Text(
+                        name,
+                        textAlign: TextAlign.center,
+                        style: styles.smallButton.copyWith(
+                          color: value == status
+                              ? palette.onChosen
+                              : palette.muted,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ),
-    ];
-    return Material(
-      color: palette.field,
-      borderRadius: radius,
-      child: isLarge
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: parts,
-            )
-          : Row(children: [for (final part in parts) Expanded(child: part)]),
+        ];
+        return Material(
+          color: palette.field,
+          borderRadius: radius,
+          child: isBelow
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: parts,
+                )
+              : Row(
+                  children: [for (final part in parts) Expanded(child: part)],
+                ),
+        );
+      },
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/money.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/money_format.dart';
+import '../../ui/field_label.dart';
 
 /// 850 as 8.5, with the decimal sign of the phone.
 String rateText(int rate, MoneyFormat format) {
@@ -48,7 +49,7 @@ class RateField extends StatelessWidget {
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [LengthLimitingTextInputFormatter(7)],
       decoration: InputDecoration(
-        labelText: texts.loanRate,
+        label: FieldLabel(texts.loanRate),
         helperText: texts.loanRateHint,
         helperMaxLines: 3,
         errorMaxLines: 3,

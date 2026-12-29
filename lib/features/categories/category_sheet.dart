@@ -18,6 +18,7 @@ import '../../ui/pill_choice.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
+import '../../ui/field_label.dart';
 
 class CategorySheet extends ConsumerStatefulWidget {
   const CategorySheet({this.categoryId, super.key});
@@ -203,7 +204,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
               enableIMEPersonalizedLearning: false,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                labelText: texts.name,
+                label: FieldLabel(texts.name),
                 counterText: '',
               ),
               autovalidateMode: AutovalidateMode.onUserInteractionIfError,

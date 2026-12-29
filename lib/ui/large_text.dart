@@ -37,6 +37,22 @@ double widthOfLongestWord(BuildContext context, String text, TextStyle style) =>
       read: (painter) => painter.minIntrinsicWidth,
     );
 
+/// Whether each of [names] keeps its words whole when they share [width], with
+/// [around] beside each. Where one would not, they stand below each other.
+bool shareLine(
+  BuildContext context,
+  Iterable<String> names,
+  TextStyle style, {
+  required double width,
+  required double around,
+}) =>
+    !hasLargeText(context) &&
+    names.every(
+      (name) =>
+          widthOfLongestWord(context, name, style) <=
+          width / names.length - around,
+    );
+
 /// Text that is a little smaller where [width] would break its longest word, which
 /// is common in the south of India. Null where all is well. A word that would
 /// become too small to read is broken after all.

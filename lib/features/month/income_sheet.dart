@@ -15,6 +15,7 @@ import '../../ui/goal_field.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text_styles.dart';
 import '../../ui/balanced_text.dart';
+import '../../ui/field_label.dart';
 
 /// Money besides the salary, such as a bonus.
 class IncomeSheet extends ConsumerStatefulWidget {
@@ -188,7 +189,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
             enableSuggestions: false,
             enableIMEPersonalizedLearning: false,
             decoration: InputDecoration(
-              labelText: texts.incomeLabel,
+              label: FieldLabel(texts.incomeLabel),
               counterText: '',
             ),
           ),

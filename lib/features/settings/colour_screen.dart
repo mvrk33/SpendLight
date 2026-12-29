@@ -20,6 +20,7 @@ import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import '../../ui/theme.dart';
+import '../../ui/field_label.dart';
 
 /// Mixes an own accent or background. There is no way to make one that cannot
 /// be read: how light it is, is not a choice, and the page says so when a
@@ -186,7 +187,7 @@ class _ColourScreenState extends ConsumerState<ColourScreen> {
                     textCapitalization: TextCapitalization.characters,
                     inputFormatters: [LengthLimitingTextInputFormatter(7)],
                     decoration: InputDecoration(
-                      labelText: texts.colourCode,
+                      label: FieldLabel(texts.colourCode),
                       helperText: texts.colourCodeHint,
                       helperMaxLines: 3,
                       errorText: isBadCode ? texts.colourCodeWrong : null,
@@ -272,7 +273,16 @@ class _Preview extends StatelessWidget {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
     // Three beside each other would leave the button no room for its word.
-    final isNarrow = hasLargeText(context) || MediaQuery.widthOf(context) < 350;
+    var words = 0.0;
+    for (final (text, style) in [
+      (texts.save, styles.smallButton),
+      (texts.today, styles.smallButton),
+      (texts.change, styles.linkText),
+    ]) {
+      words += widthOfText(context, text, style);
+    }
+    final isNarrow =
+        hasLargeText(context) || MediaQuery.widthOf(context) < words + 190;
     final button = MainButton(texts.save, height: 40, onPressed: () {});
     final others = [
       DecoratedBox(

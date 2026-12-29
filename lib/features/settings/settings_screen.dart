@@ -310,6 +310,7 @@ class _Pages extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (context, size) {
           final inRow = hasLargeText(context) ? 2 : 3;
+          final width = (size.maxWidth - 10 * (inRow - 1)) / inRow;
           return Column(
             spacing: 10,
             children: [
@@ -322,7 +323,7 @@ class _Pages extends ConsumerWidget {
                       for (var k = i; k < i + inRow; k++)
                         Expanded(
                           child: k < tiles.length
-                              ? tiles[k]
+                              ? tiles[k].within(width)
                               : const SizedBox.shrink(),
                         ),
                     ],
@@ -414,7 +415,7 @@ class _BackupCard extends ConsumerWidget {
 }
 
 class _PageTile extends StatelessWidget {
-  const _PageTile(this.icon, this.name, this.path, {this.label});
+  const _PageTile(this.icon, this.name, this.path, {this.label, this.width});
 
   final AppIcon icon;
   final String name;
@@ -422,6 +423,12 @@ class _PageTile extends StatelessWidget {
 
   /// For a screen reader, where one short word says too little.
   final String? label;
+
+  /// Known from outside, as tiles in a row are as high as the highest.
+  final double? width;
+
+  _PageTile within(double width) =>
+      _PageTile(icon, name, path, label: label, width: width);
 
   @override
   Widget build(BuildContext context) => SurfaceCard(
@@ -439,6 +446,15 @@ class _PageTile extends StatelessWidget {
           semanticsLabel: label,
           textAlign: TextAlign.center,
           style: TextStyles.of(context).categoryName,
+          textScaler: switch (width) {
+            final width? => scalerForWholeWords(
+              context,
+              name,
+              TextStyles.of(context).categoryName,
+              width: width - 13,
+            ),
+            null => null,
+          },
         ),
       ],
     ),

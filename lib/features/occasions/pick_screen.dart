@@ -19,6 +19,7 @@ import '../../ui/icons.dart';
 import '../../ui/list_row.dart';
 import '../../ui/money_format.dart';
 import '../../ui/sheet.dart';
+import '../../ui/field_label.dart';
 
 /// Picks expenses that were logged before, from any month, for an occasion.
 class PickExpensesScreen extends ConsumerStatefulWidget {
@@ -177,7 +178,7 @@ class _PickExpensesScreenState extends ConsumerState<PickExpensesScreen> {
                     inputFormatters: [LengthLimitingTextInputFormatter(60)],
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      labelText: texts.search,
+                      label: FieldLabel(texts.search),
                       prefixIcon: const LineIcon(AppIcon.search, size: 22),
                     ),
                   ),

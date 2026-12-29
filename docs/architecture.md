@@ -92,7 +92,9 @@
 - Insights compares equal numbers of finished days and says nothing when a
   comparison would not be fair. It shows amounts, never scores.
 - `year_review.dart` puts months together, and every amount still comes from
-  `MonthSummary`. What one month carried to the next counts once. Years are compared
+  `MonthSummary`. What one month carried to the next counts once. When a
+  month of the last half year is corrected later, the Month screen asks again about
+  what it left, month after month, until the current one is right. Years are compared
   only by months that are complete in both and have the bills of every month in both
   or in neither. A month with a yearly bill is left out when that bill came in
   another month of the other year that is not compared. A price that went up needs
