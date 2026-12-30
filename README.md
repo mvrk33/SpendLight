@@ -17,10 +17,12 @@ widget, bills that are not monthly, and a whole year on one page.
 Since version 1.2.0 it can update itself: if you say yes, it looks at GitHub once
 a day, shows what is new, and installs it once you agree.
 
-<a href="https://github.com/mvrk33/SpendLight/releases/download/v1.9.0/spendlight-1.9.0-arm64.apk"><img src="docs/images/download.svg" width="300" alt="Download Spendlight for Android"></a>
+<a href="https://github.com/mvrk33/SpendLight/releases/download/v1.9.0/spendlight-1.9.0-arm64.apk"><img src="docs/images/download.svg" width="250" alt="Download Spendlight for most phones"></a>
+<a href="https://github.com/mvrk33/SpendLight/releases/download/v1.9.0/spendlight-1.9.0-older-phones.apk"><img src="docs/images/download-older.svg" width="250" alt="Download Spendlight: Older phones, 32-bit"></a>
+<a href="https://github.com/mvrk33/SpendLight/releases/download/v1.9.0/spendlight-1.9.0-emulator.apk"><img src="docs/images/download-x86.svg" width="250" alt="Download Spendlight: Emulator, or Chromebook (x86)"></a>
 
-The download starts right away (35 MB). Then open the file and allow the installation.
-If the phone says that the app does not fit, take [the file for older phones](https://github.com/mvrk33/SpendLight/releases/download/v1.9.0/spendlight-1.9.0-older-phones.apk).
+They need Android 7 or newer. The download starts right away (about 35 MB). Then open the file and allow the installation.
+Not sure which one? Take the first. If the phone says that the app does not fit, take the second.
 [All versions](https://github.com/mvrk33/SpendLight/releases)
 
 It is new, so keep a backup of anything you cannot lose.
