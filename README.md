@@ -7,6 +7,8 @@ It starts in rupees and follows where your phone is, and other currencies work
 too. Plan the month from your salary and bills, log what you spend, and
 see what is left.
 
+Version 1.9 starts with one number and a line that says how the month is going, shows
+what comes in the next two weeks, and reads the receipts you share from payment apps.
 Version 1.6 works together with [Event Counter](https://github.com/mvrk33/EventCounter),
 an app for dates and reminders of the same maker. Version 1.5 brought a new look, with
 cards like those in a wallet, pictures for every category, and fewer taps for what you
@@ -17,7 +19,7 @@ a day, shows what is new, and installs it once you agree.
 
 <a href="https://github.com/mvrk33/SpendLight/releases/download/v1.8.0/spendlight-1.8.0-arm64.apk"><img src="docs/images/download.svg" width="300" alt="Download Spendlight for Android"></a>
 
-The download starts right away (31 MB). Then open the file and allow the installation.
+The download starts right away (35 MB). Then open the file and allow the installation.
 If the phone says that the app does not fit, take [the file for older phones](https://github.com/mvrk33/SpendLight/releases/download/v1.8.0/spendlight-1.8.0-older-phones.apk).
 [All versions](https://github.com/mvrk33/SpendLight/releases)
 
@@ -28,7 +30,7 @@ It is new, so keep a backup of anything you cannot lose.
     <td align="center" width="25%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/month-dark.png">
-        <img src="docs/images/screens/month-light.png" alt="The month: ₹23,410.50 left to spend, a suggestion, bills and spending" width="190">
+        <img src="docs/images/screens/month-light.png" alt="Home: ₹23,410.50 left to spend, a line that is below the plan, and what is coming up" width="190">
       </picture>
       <br>See what is left
     </td>
@@ -72,16 +74,16 @@ It is new, so keep a backup of anything you cannot lose.
     <td align="center" width="25%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/insights-dark.png">
-        <img src="docs/images/screens/insights-light.png" alt="Where the money went, by category and over six months" width="190">
+        <img src="docs/images/screens/insights-light.png" alt="Six months as bars, and where the money went as a ring with its categories" width="190">
       </picture>
       <br>See where it went
     </td>
     <td align="center" width="25%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/plan-dark.png">
-        <img src="docs/images/screens/plan-light.png" alt="Goals such as a trip and a gift, with when each is ready" width="190">
+        <img src="docs/images/screens/plan-light.png" alt="The whole pay in four parts: payments, needs, wants and for later" width="190">
       </picture>
-      <br>Plan goals in order
+      <br>Give your pay a place
     </td>
   </tr>
 </table>
@@ -105,7 +107,7 @@ It is new, so keep a backup of anything you cannot lose.
     <td align="center" width="33%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens/settings-dark.png">
-        <img src="docs/images/screens/settings-light.png" alt="More, with the backup on top, tiles and settings" width="190">
+        <img src="docs/images/screens/settings-light.png" alt="The settings, with the backup on top" width="190">
       </picture>
       <br>Everything in its place
     </td>
@@ -135,7 +137,7 @@ Android only. The widget shows what is left, and adds an expense without opening
   </tr>
 </table>
 
-Eleven smaller ones are there as well, under More, Widgets:
+Eleven smaller ones are there as well, under *Settings*, *Widgets*:
 
 <img src="docs/images/screens/widgets.png" alt="Eleven widgets: today, the next bill with Paid, quick add with four categories, goals, a festival with the days left, this week as bars, festivals this month, where it went, a split with Got it, a loan, and a slim bar" width="810">
 
@@ -151,6 +153,13 @@ unless you allow adding without it.
 
 - Add an expense in one line, such as "chai 20": it finds the amount and the category,
   and learns new words from you. What you buy often is one tap.
+- Share a screenshot of a payment from PhonePe, Google Pay, Amazon Pay or CRED (Android).
+  Spendlight reads it on the phone, adds the expense, and says so with Undo. While it is
+  locked it says that the receipt has arrived, and adds it once you open the app.
+- Link who you pay to a bill, an EMI or something planned, and the next receipt ticks it
+  off by itself.
+- Plan what you will pay, once or a number of times: the bike service, gold, an insurance.
+- See the next two weeks with every payment, and what comes in the months after.
 - Copy bills into the next month in one go. They can come every month, every few
   weeks or months, or once a year.
 - Loans and EMIs: about how much is still owed, when a loan ends, and what paying
@@ -175,7 +184,7 @@ unless you allow adding without it.
   plan a budget from an event, and see bills there if you switch that on.
 - Bill reminders that work offline and hide names and amounts by default.
 - Make it your own: colours that always stay readable, which tabs you see, what
-  the Month screen shows and how you add expenses.
+  Home shows and how you add expenses.
 - Speaks English, and if you choose it Hindi, Marathi, Bengali, Tamil, Telugu,
   Gujarati, Kannada, Malayalam or Punjabi. These translations are new, and no
   native speaker has checked them yet.
@@ -245,7 +254,7 @@ Both switches are off until you turn them on.
 Event Counter hands over a name and a day, or asks to open something it knows about. It
 is never told what you did with the form.
 
-The other way is off until you switch it on in More, Event Counter. The app then
+The other way is off until you switch it on in *Settings*, *Event Counter*. The app then
 writes a small file outside the encrypted database, because Event Counter can ask while
 Spendlight is locked. It holds the next few days of each bill, and Event Counter gets
 the first that has not passed. The file goes when you switch it off or delete everything.

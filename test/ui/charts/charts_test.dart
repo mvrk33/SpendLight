@@ -4,7 +4,7 @@ import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/ui/limit_bar.dart';
 import 'package:spendlight/ui/charts/plan_blocks.dart';
 import 'package:spendlight/ui/charts/chart_parts.dart';
-import 'package:spendlight/ui/charts/money_blocks.dart';
+import 'package:spendlight/ui/charts/money_ring.dart';
 import 'package:spendlight/ui/drawing.dart';
 import 'package:spendlight/ui/money_tint.dart';
 import 'package:spendlight/ui/icons.dart';
@@ -105,25 +105,17 @@ void main() {
     handle.dispose();
   });
 
-  group('the blocks', () {
-    testWidgets('are as large as their money', (tester) async {
+  group('the ring', () {
+    testWidgets('has the largest first, with their part', (tester) async {
       setSize(tester, 390, 800);
       await tester.pumpWidget(chartPage(card(blocks(aprilMonth))));
-      expect(find.text('49%'), findsOneWidget);
+      expect(find.textContaining('49%'), findsOneWidget);
       expect(find.text('3 more'), findsOneWidget);
       expect(find.text('₹2,139.50'), findsOneWidget);
-      double areaOf(String name) {
-        final size = tester.getSize(
-          find.ancestor(of: find.text(name), matching: find.byType(InkWell)),
-        );
-        return size.width * size.height;
-      }
-
-      expect(areaOf('Home'), greaterThan(areaOf('Loans')));
-      expect(areaOf('Loans'), greaterThan(areaOf('Utilities')));
-      expect(areaOf('Utilities'), closeTo(areaOf('Family'), 40));
-      expect(areaOf('Utilities'), greaterThan(areaOf('Groceries')));
-      expect(areaOf('Home') / areaOf('Loans'), closeTo(18 / 7, 0.25));
+      double topOf(String name) => tester.getTopLeft(find.text(name)).dy;
+      final names = ['Home', 'Loans', 'Utilities', 'Groceries', '3 more'];
+      final places = [for (final name in names) topOf(name)];
+      expect(places, [...places]..sort());
     });
 
     testWidgets('open their category', (tester) async {
@@ -149,7 +141,7 @@ void main() {
       expect(find.text('₹710'), findsOneWidget);
       expect(find.text('₹180.50'), findsOneWidget);
       expect(
-        tester.getSemantics(find.bySemanticsLabel('3 more, ₹2,139.50')),
+        tester.getSemantics(find.bySemanticsLabel(RegExp('^3 more'))),
         isSemantics(isButton: true, isExpanded: true, hasExpandedState: true),
       );
       await tester.tap(find.text('3 more'));
@@ -178,7 +170,7 @@ void main() {
       double bottomOf(Finder text) => tester
           .getRect(find.ancestor(of: text, matching: find.byType(InkWell)))
           .bottom;
-      final end = tester.getRect(find.byType(MoneyBlocks)).bottom;
+      final end = tester.getRect(find.byType(MoneyRing)).bottom;
       expect(bottomOf(find.textContaining(' more')), closeTo(end, 1));
     });
 
@@ -187,9 +179,8 @@ void main() {
       setSize(tester, 390, 800);
       await tester.pumpWidget(chartPage(card(blocks(aprilMonth))));
       for (final label in [
-        'Home, ₹18,000, 49%',
-        'Loans, ₹7,000',
-        'Utilities, ₹3,500, ₹3,500 not paid yet',
+        'Home\n₹18,000\n49%',
+        'Utilities\n₹3,500\n10%, ₹3,500 not paid yet',
         'Bills not paid yet, ₹7,000',
       ]) {
         expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
@@ -240,7 +231,7 @@ void main() {
         ],
       );
       await tester.pumpWidget(chartPage(card(blocks(month))));
-      expect(find.text('Not logged'), findsOneWidget);
+      expect(find.text('Spending you did not log'), findsOneWidget);
       expect(find.text('More came back than was spent'), findsOneWidget);
       expect(find.text('−₹300'), findsOneWidget);
 

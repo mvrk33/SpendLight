@@ -465,6 +465,40 @@ class GoalStore {
     return true;
   });
 
+  /// Deletes a goal with everything that was set aside for it, which is then back
+  /// in its months. The IDs of those moves are for [undoDelete]. Null, and nothing
+  /// changes, when something was paid from it: that would no longer add up.
+  Future<List<String>?> deleteWithMoves(String id) => _db.transaction(() async {
+    final isPaidFrom = await _db
+        .customSelect(
+          'SELECT EXISTS(SELECT 1 FROM entries WHERE goal_id = ?1 '
+          'AND deleted_at IS NULL) OR EXISTS(SELECT 1 FROM fixed_items '
+          'WHERE goal_id = ?1 AND deleted_at IS NULL) AS used',
+          variables: [Variable(id)],
+        )
+        .getSingle();
+    if (isPaidFrom.read<int>('used') == 1) return null;
+    final moves = await (_db.select(
+      _db.goalMoves,
+    )..where((m) => m.goalId.equals(id) & m.deletedAt.isNull())).get();
+    final ids = [for (final move in moves) move.id];
+    // All of them at once, so that it is never below zero.
+    await (_db.update(_db.goalMoves)..where((m) => m.id.isIn(ids))).write(
+      GoalMovesCompanion(
+        deletedAt: Value(nowMillis()),
+        updatedAt: Value(nowMillis()),
+      ),
+    );
+    await _write(id, GoalsCompanion(deletedAt: Value(nowMillis())));
+    return ids;
+  });
+
+  Future<void> undoDelete(String id, List<String> moves) =>
+      _db.transaction(() async {
+        await restore(id);
+        await restoreMoves(moves);
+      });
+
   Future<void> restore(String id) =>
       _write(id, const GoalsCompanion(deletedAt: Value(null)));
 

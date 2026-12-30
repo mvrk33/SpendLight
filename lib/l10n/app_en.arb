@@ -3,7 +3,7 @@
   "appName": "Spendlight",
   "tabMonth": "Month",
   "tabPlan": "Plan",
-  "tabInsights": "Insights",
+  "tabInsights": "Spending",
   "settings": "Settings",
   "insightsEmptyTitle": "Nothing to compare yet",
   "insightsEmptyBody": "Once you have logged some spending, this shows where it went.",
@@ -3045,7 +3045,7 @@
   "remindersNames": "Their names",
   "remindersAmounts": "Names and amounts",
   "remindersCountNote": "To show this while Spendlight is locked, your phone keeps the number of bills and their dates outside the encrypted data.",
-  "remindersAppHides": "\"Hide amounts\" is on under More, so reminders show only the names.",
+  "remindersAppHides": "\"Hide amounts\" is on under Settings, so reminders show only the names.",
   "remindersNamesNote": "To show this while Spendlight is locked, your phone keeps it outside the encrypted data. Other people may see it on your screen.",
   "remindersMissing": "Reminders not arriving?",
   "remindersMissingBody": "Some phones stop apps that are not in use, which also stops reminders. In the settings of your phone, let Spendlight start by itself and use the battery without limits. Reminders also need you to open Spendlight at least once every two months.",
@@ -3480,7 +3480,7 @@
   "homeWidgetShowHint": "Amounts and names, also while Spendlight is locked",
   "homeWidgetHiddenNote": "Without amounts, widgets show dots instead, and no names.",
   "homeWidgetWarning": "With amounts on, anybody who sees your home screen sees them, also while Spendlight is locked. They are then kept outside your encrypted data.",
-  "homeWidgetAppHides": "\"Hide amounts\" is on under More, so the widget hides them as well.",
+  "homeWidgetAppHides": "\"Hide amounts\" is on under Settings, so the widget hides them as well.",
   "eventCounter": "Event Counter",
   "eventCounterOn": "Shares dates",
   "eventCounterOff": "Shares nothing",
@@ -3491,7 +3491,7 @@
   "eventCounterSees": "Event Counter then sees the name of each bill, loan and goal, and the day it is due, ends or should be ready. It also sees the names of budgets you made here for its events.",
   "eventCounterWarning": "It can show all this without the PIN of Spendlight. It is then kept in a small file outside your encrypted data.",
   "eventCounterForms": "Also with sharing off, Event Counter can open a form here that is filled in with a name and a day. Nothing is saved until you tap Save, and it is not told what you do.",
-  "eventCounterAppHides": "\"Hide amounts\" is on under More, so Event Counter sees none.",
+  "eventCounterAppHides": "\"Hide amounts\" is on under Settings, so Event Counter sees none.",
   "quickAddMore": "More ways to add an expense",
   "quickAddIcon": "From the app icon",
   "quickAddIconHint": "Hold the Spendlight icon and choose \"Add expense\".",
@@ -3560,8 +3560,7 @@
   },
   "tabs": "Tabs",
   "tabsShown": "At the bottom",
-  "tabMore": "More",
-  "tabsRoom": "Month, More, and up to two between them",
+  "tabsRoom": "Home, and up to three more",
   "tabsMonthHint": "Always comes first",
   "tabsBillsHint": "Rent, EMIs and other bills that come again",
   "tabsRemove": "Take {name} out",
@@ -3581,13 +3580,13 @@
     }
   },
   "tabsOthers": "Not at the bottom",
-  "tabsOthersHint": "You can still open these from More.",
-  "tabsFull": "Two fit between Month and More. Take one out to add another. You can always open these from More.",
+  "tabsOthersHint": "You can still open these from Settings.",
+  "tabsFull": "Three fit beside Home. Take one out to add another. You can always open these from Settings.",
   "layoutUsual": "Back to the usual layout",
   "layoutReset": "The usual layout is back",
   "layoutIsUsual": "The usual layout",
   "layoutIsOwn": "Your own layout",
-  "monthLayout": "Month screen",
+  "monthLayout": "Home page",
   "arrangePage": "Arrange this page",
   "sectionTop": "Left to spend, and anything to decide",
   "sectionTopHint": "Always at the top",
@@ -4571,7 +4570,7 @@
   "updatesAskBody": "About once a day it asks GitHub for the newest version. GitHub then sees the internet address of your phone, as with any visit. Nothing about you or your money is sent.",
   "updatesYes": "Yes",
   "updatesNo": "No",
-  "updatesAnswered": "You can change this in More, under Updates.",
+  "updatesAnswered": "You can change this in Settings, under Updates.",
   "updatesFound": "Version {version} is here",
   "@updatesFound": {
     "placeholders": {
@@ -4583,7 +4582,7 @@
   "updatesStays": "An update only replaces the app. Your data stays.",
   "updatesSee": "What is new",
   "updatesSkip": "Skip this version",
-  "updatesSkipped": "You skipped this version, so the Month screen does not mention it.",
+  "updatesSkipped": "You skipped this version, so Home does not mention it.",
   "updatesInstall": "Install",
   "updatesNewest": "You have the newest version",
   "updatesNever": "Spendlight has not looked for a newer one yet.",
@@ -4718,7 +4717,7 @@
   "liveLock": "Show on the lock screen",
   "liveLockHint": "Otherwise it is not there while your phone is locked",
   "liveReplaces": "This ends what is in view now.",
-  "liveAppHides": "\"Hide amounts\" is on under More, so no amounts are shown.",
+  "liveAppHides": "\"Hide amounts\" is on under Settings, so no amounts are shown.",
   "liveBlocked": "Your phone does not let Spendlight show this. Allow notifications in its settings, then try again.",
   "liveOver": "This is over, so there is nothing to keep in view.",
   "numberKeys": "Number keys",
@@ -4785,7 +4784,7 @@
       }
     }
   },
-  "homeTaken": "{count, plural, =1{1 expense from your home screen added} other{{count} expenses from your home screen added}}",
+  "homeTaken": "{count, plural, =1{1 expense added} other{{count} expenses added}}",
   "@homeTaken": {
     "placeholders": {
       "count": {
@@ -5371,7 +5370,7 @@
   "widgetWhich": "Which one should it show?",
   "widgetNextOne": "The next one",
   "widgetNextOneHint": "Changes by itself when one is over",
-  "homeTakenSeveral": "{count, plural, =1{1 thing from your home screen saved} other{{count} things from your home screen saved}}",
+  "homeTakenSeveral": "{count, plural, =1{1 thing saved} other{{count} things saved}}",
   "@homeTakenSeveral": {
     "description": "Expenses, bills that were paid and money that came back, together",
     "placeholders": {
@@ -5384,8 +5383,134 @@
   "cloudNoneTitle": "No backup here yet",
   "cloudLooking": "Looking for your backup",
   "linkAsk": "Show this in Event Counter?",
-  "linkAskBody": "It then shows your budgets beside your events, and the days of your bills, loans and goals. It can show them without your PIN. You can change this under More.",
+  "linkAskBody": "It then shows your budgets beside your events, and the days of your bills, loans and goals. It can show them without your PIN. You can change this under Settings.",
   "linkAskAll": "Yes, with amounts",
   "linkAskDates": "Only names and days",
-  "linkAskNo": "Do not show"
+  "linkAskNo": "Do not show",
+  "receiptWaits": "Received. Unlock Spendlight to add it.",
+  "receiptFailed": "The payment failed, so nothing was added.",
+  "receiptCameIn": "This is money you received, so it was not added.",
+  "receiptUnclear": "The amount could not be read for sure",
+  "receiptUnclearBody": "Open Spendlight and enter it yourself.",
+  "receiptByCard": "Paid by credit card. It comes with your card bill, so it was not added.",
+  "receiptCount": "Add it anyway",
+  "receiptTitle": "{amount}, {name}",
+  "@receiptTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptAdded": "Added",
+  "billOnce": "Once",
+  "billTimes": "How many times",
+  "billTimesCount": "{count} times",
+  "@billTimesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billTimesOpen": "Until I end it",
+  "addPaid": "Paid",
+  "addPlanned": "To pay",
+  "planPayment": "Plan a payment",
+  "paysBill": "Pays a bill",
+  "paysBillWhich": "Which bill was this?",
+  "paysBillBody": "It is then ticked off. The next time you share a receipt of {name}, that happens by itself.",
+  "@paysBillBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDelete": "Delete this goal",
+  "goalDeleteBody": "For a goal that was a mistake. Its history goes with it, and what was set aside for it is back in the months it came from.",
+  "goalDeleted": "{name} deleted",
+  "@goalDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDeletePaid": "Something was paid from this goal, so it can only be ended.",
+  "tabHome": "Home",
+  "tabComing": "Coming up",
+  "paceWell": "You are doing well",
+  "paceFast": "A little faster than planned",
+  "paceUnder": "{amount} under plan",
+  "@paceUnder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paceOver": "{amount} over plan",
+  "@paceOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stillSpend": "What you can still spend",
+  "amountOver": "{amount} over",
+  "@amountOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "friends": "Friends",
+  "friendsNone": "Share a bill with friends",
+  "friendsHint": "A dinner, a trip or petrol, and who owes whom",
+  "comingSum": "{count, plural, =1{1 payment} other{{count} payments}} for {amount} before your next pay",
+  "@comingSum": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "comingNone": "Nothing more to pay before your next pay",
+  "planPay": "Your pay",
+  "planPayments": "Payments",
+  "planLater": "For later",
+  "planAllPlaced": "Every rupee has a place",
+  "planFree": "{amount} has no place yet",
+  "@planFree": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planTooMuch": "{amount} more planned than there is",
+  "@planTooMuch": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planSoFar": "{amount} spent so far",
+  "@planSoFar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

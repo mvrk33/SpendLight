@@ -11,7 +11,7 @@ import '../../ui/cards.dart';
 import '../../ui/category_look.dart';
 import '../../ui/charts/chart_parts.dart';
 import '../../ui/charts/day_by_day.dart';
-import '../../ui/charts/money_blocks.dart';
+import '../../ui/charts/money_ring.dart';
 import '../../ui/charts/six_months.dart';
 import '../../ui/dates.dart';
 import '../../ui/empty_state.dart';
@@ -62,6 +62,8 @@ class InsightsScreen extends ConsumerWidget {
     final room =
         MediaQuery.widthOf(context) -
         32 -
+        // The button for the settings.
+        (TabPlace.isAround(context) ? 46 : 0) -
         Lettering.of(context)
             .widthOf(texts.tabInsights, TextStyles.of(context).monthTitle);
     final hasArrowsAbove = room >= 3 * 48;
@@ -94,13 +96,38 @@ class InsightsScreen extends ConsumerWidget {
               onShow: () =>
                   ref.read(settingsStoreProvider).setHideAmounts(false),
             )
-          : _hasBlocks(month)
-          ? _Categories(shown: shown, month: month, asTable: asTables)
-          : null,
+          : SurfaceCard(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 11),
+              child: SixMonths(
+                months: months,
+                chosen: shown.index,
+                today: today,
+                firstLogged: shown.data.firstLogged,
+                oldest: oldest,
+                format: format,
+                planned: [
+                  for (final data in shown.data.months)
+                    if (data.period.contains(today)) ?data.goalAmount,
+                ].firstOrNull,
+                asTable: asTables,
+                onChosen: (index) => ref
+                    .read(insightsOffsetProvider.notifier)
+                    .show(shown.offset + index - shown.index),
+              ),
+            ),
       slivers: [
         SliverList.list(
           children: [
             if (!format.isHidden) ...[
+              if (_hasBlocks(month))
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: _Categories(
+                    shown: shown,
+                    month: month,
+                    asTable: asTables,
+                  ),
+                ),
               if (month.hasSpending)
                 _ChartCard(
                   DayByDay(
@@ -112,24 +139,6 @@ class InsightsScreen extends ConsumerWidget {
                     asTable: asTables,
                   ),
                 ),
-              _ChartCard(
-                SixMonths(
-                  months: months,
-                  chosen: shown.index,
-                  today: today,
-                  firstLogged: shown.data.firstLogged,
-                  oldest: oldest,
-                  format: format,
-                  planned: [
-                    for (final data in shown.data.months)
-                      if (data.period.contains(today)) ?data.goalAmount,
-                  ].firstOrNull,
-                  asTable: asTables,
-                  onChosen: (index) => ref
-                      .read(insightsOffsetProvider.notifier)
-                      .show(shown.offset + index - shown.index),
-                ),
-              ),
             ],
             Padding(
               padding: const EdgeInsets.only(top: 10),
@@ -297,8 +306,8 @@ class _Categories extends ConsumerWidget {
     final texts = Texts.of(context);
     final categories = shown.month.categories;
     return SurfaceCard(
-      padding: const EdgeInsets.fromLTRB(13, 13, 13, 11),
-      child: MoneyBlocks(
+      padding: const EdgeInsets.fromLTRB(16, 13, 16, 11),
+      child: MoneyRing(
         // Starts folded again in another month.
         key: ValueKey(month.period),
         summary: month.summary,

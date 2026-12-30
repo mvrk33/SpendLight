@@ -174,7 +174,7 @@ void main() {
     await open(tester);
     await tester.tap(find.text('All bills'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Electricity'));
+    await tester.tap(find.text('Electricity').first);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(1), '620');
     await tester.tap(find.text('Paid'));
@@ -399,10 +399,10 @@ void main() {
         of: find.byType(BillsScreen),
         matching: find.text(text),
       );
-      expect(here('Rent'), findsOneWidget);
+      expect(here('Rent'), findsWidgets);
       await hide(tester, isHidden: true);
       await touch(tester);
-      expect(here('Rent'), findsOneWidget);
+      expect(here('Rent'), findsWidgets);
       await tester.tap(
         find.descendant(
           of: find.byType(BillsScreen),

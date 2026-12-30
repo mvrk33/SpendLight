@@ -77,7 +77,7 @@ void main() {
     expect(find.text('₹2,500'), findsWidgets);
     expect(find.byType(CheckCircle), findsNothing);
 
-    await tester.tap(find.text('Maid'));
+    await tester.tap(find.text('Maid').first);
     await tester.pumpAndSettle();
     expect(find.byType(CheckCircle), findsNWidgets(5));
     await tester.tap(find.byType(CheckCircle).at(1));
@@ -119,7 +119,7 @@ void main() {
       GoRouter.of(tester.element(find.byType(Scaffold).last)).push('/bills'),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Not in April'), findsOneWidget);
+    expect(find.text('May'), findsOneWidget);
     expect(find.text('Every year, next on 20 May'), findsOneWidget);
     await reachAndTap(tester, find.text('Insurance'));
     expect(find.text('Edit bill'), findsOneWidget);
@@ -132,9 +132,70 @@ void main() {
     await reachAndTap(tester, find.text('Insurance'));
     await reachAndTap(tester, find.text('End this bill'));
     expect(find.text('Insurance has ended'), findsOneWidget);
-    expect(find.text('Not in April'), findsNothing);
+    expect(find.text('Insurance'), findsNothing);
     await undo(tester);
-    expect(find.text('Not in April'), findsOneWidget);
+    expect(find.text('Insurance'), findsOneWidget);
+  });
+
+  testWidgets('something is planned once, from the page for an expense', (
+    tester,
+  ) async {
+    await maid();
+    await open(tester, '/entry/new');
+    await tester.enterText(
+      find.byType(EditableText).first,
+      'bike service 1500',
+    );
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('To pay'));
+    expect(find.text('Plan a payment'), findsOneWidget);
+    expect(find.text('Once'), findsOneWidget);
+    expect(find.text('Last payment month'), findsNothing);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final item = (await store.month(
+      april,
+      calendar,
+    )).fixed.singleWhere((item) => item.name.toLowerCase().startsWith('bike'));
+    expect(item.planned, 150000);
+    final series = await store.seriesOf(item);
+    expect(series.rhythm.isOnce, isTrue);
+    expect(series.rhythm.isYearly, isFalse);
+    // It is not there again a year later.
+    final later = calendar.containing(Day(2028, 4, 15));
+    expect(
+      (await store.billWithRhythm(item.seriesId))?.nextFrom(later.start),
+      isNull,
+    );
+  });
+
+  testWidgets('a scheme ends after so many payments', (tester) async {
+    await maid();
+    await open(tester, '/bills/new');
+    await tester.enterText(find.byType(EditableText).at(0), 'Gold');
+    await tester.enterText(find.byType(EditableText).at(1), '5,000');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('No due day'));
+    await tester.tap(find.text('5').hitTestable().last);
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Until I end it'));
+    await tester.scrollUntilVisible(
+      find.text('11 times'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('11 times').hitTestable());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final item = (await store.month(
+      april,
+      calendar,
+    )).fixed.singleWhere((item) => item.name == 'Gold');
+    final last = (await store.seriesOf(item)).lastDay!;
+    // Today is 12 April, so the first is in May.
+    expect(last, Day(2028, 3, 5));
   });
 
   testWidgets('an ordinary bill keeps its sheet, with one row more', (
@@ -238,7 +299,7 @@ void main() {
   ) async {
     await bill('Insurance', 900, BillRepeat.month, 12, Day(2027, 5, 20));
     await open(tester, '/bills');
-    expect(find.text('Not in April'), findsOneWidget);
+    expect(find.text('May'), findsOneWidget);
     expect(find.text('Insurance'), findsOneWidget);
   });
 

@@ -38,6 +38,7 @@ class PeopleScreen extends ConsumerWidget {
     final isLarge = hasLargeText(context);
     final lent = MainButton(
       texts.debtLent,
+      kind: MainButtonKind.outline,
       height: 56,
       onPressed: () => context.push('/people/move/new?kind=lent'),
     );
@@ -49,7 +50,7 @@ class PeopleScreen extends ConsumerWidget {
     );
 
     return HeroPage(
-      title: texts.lineLent,
+      title: texts.friends,
       space: 26,
       hero: totals == null || isEmpty
           ? null
@@ -60,6 +61,17 @@ class PeopleScreen extends ConsumerWidget {
           ? lent
           : TwoButtons(other: borrowed, main: lent),
       slivers: [
+        if (all != null)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+              child: MainButton(
+                texts.splitBill,
+                height: 56,
+                onPressed: () => context.push('/entry/new?split=1'),
+              ),
+            ),
+          ),
         if (all != null && isLarge)
           SliverToBoxAdapter(
             child: Padding(

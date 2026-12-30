@@ -67,15 +67,15 @@ void main() {
   testWidgets('what is not in the bar stands on tiles', (tester) async {
     await openSettings(tester);
     Finder tile(String name) => find.widgetWithText(SurfaceCard, name);
-    for (final name in ['Insights', 'Activity', 'Split', 'Loans', 'Limits']) {
+    for (final name in ['Activity', 'Split', 'Loans', 'Limits']) {
       expect(tile(name), findsOneWidget, reason: name);
     }
-    expect(tile('Bills'), findsNothing);
+    expect(tile('Coming up'), findsNothing);
 
     await settings.changeTabs((_) => const TabLayout([]));
     await tester.pumpAndSettle();
     expect(tile('Plan'), findsOneWidget);
-    await tapText(tester, 'Bills');
+    await tapText(tester, 'Coming up');
     expect(find.byTooltip('Back'), findsOneWidget);
     expect(find.text('Add a bill'), findsOneWidget);
   });
@@ -169,17 +169,17 @@ void main() {
     await tapText(tester, 'Tabs');
     Finder shown(String name) =>
         find.descendant(of: find.byType(NavBar), matching: find.text(name));
-    expect(shown('Bills'), findsOneWidget);
-    await tester.tap(find.byTooltip('Take Bills out'));
+    expect(shown('Coming up'), findsOneWidget);
+    await tester.tap(find.byTooltip('Take Coming up out'));
     await tester.pumpAndSettle();
-    expect(shown('Bills'), findsNothing);
-    await reachAndTap(tester, find.byTooltip('Add Insights'));
-    expect(shown('Insights'), findsOneWidget);
+    expect(shown('Coming up'), findsNothing);
+    await reachAndTap(tester, find.byTooltip('Add Activity'));
+    expect(shown('Activity'), findsOneWidget);
   });
 
   testWidgets('rows can be dragged into another order', (tester) async {
     await openSettings(tester);
-    await tapText(tester, 'Month screen');
+    await tapText(tester, 'Home page');
     final grips = findIcon(AppIcon.grip);
     final drag = await tester.startGesture(tester.getCenter(grips.first));
     await tester.pump(const Duration(milliseconds: 100));
@@ -193,8 +193,8 @@ void main() {
       tester,
       settings.watchMonthLayout().first,
     );
-    expect(layout.order.last, MonthSection.goals);
-    expect(find.text('Money for goals: now 5 of 5'), findsOneWidget);
+    expect(layout.order.last, MonthSection.bills);
+    expect(find.text('Coming up: now 5 of 5'), findsOneWidget);
   });
 
   testWidgets('a reminder is shown the way the phone will show it', (
@@ -319,7 +319,7 @@ void main() {
         'Bill reminders',
         'Suggestions',
         'Theme and colours',
-        'Month screen',
+        'Home page',
         'Tabs',
         'About',
       ]) {

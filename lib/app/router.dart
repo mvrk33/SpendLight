@@ -82,6 +82,7 @@ import '../l10n/app_localizations.dart';
 import '../state/layout.dart';
 import '../ui/app_page.dart';
 import '../ui/card_page.dart';
+import '../ui/hero_page.dart';
 import '../ui/nav_bar.dart';
 import '../ui/sheet.dart';
 import '../ui/tab_look.dart';
@@ -112,7 +113,6 @@ GoRouter createRouter() => GoRouter(
         _branch('/tab/insights', const InsightsScreen()),
         _branch('/tab/bills', const BillsScreen()),
         _branch('/tab/activity', const ActivityScreen()),
-        _branch('/tab/more', const SettingsScreen()),
       ],
     ),
     _page('/settings', (_) => const SettingsScreen()),
@@ -322,6 +322,13 @@ GoRouter createRouter() => GoRouter(
       (state) => BillSheet(
         monthId: state.month,
         isForLater: state.uri.queryParameters.containsKey('later'),
+        // Typed on the page for an expense, and not in the address, which is
+        // told to the phone.
+        draft: switch (state.extra) {
+          final BillDraft draft => draft,
+          _ => null,
+        },
+        isPlan: state.uri.queryParameters.containsKey('plan'),
       ),
     ),
     _sheet('/bills/item/:id', (state) => BillSheet(itemId: state.id)),
@@ -357,6 +364,7 @@ GoRouter createRouter() => GoRouter(
         ),
         askedNumber: state.asked,
         builtIn: state.uri.queryParameters['category'],
+        isSplit: state.uri.queryParameters.containsKey('split'),
       ),
     ),
     _sheet(
@@ -441,11 +449,7 @@ class _TabShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
     final layout = ref.watch(tabLayoutProvider).value ?? const TabLayout();
-    final branches = [
-      0,
-      for (final tab in layout.tabs) 1 + tab.index,
-      1 + AppTab.values.length,
-    ];
+    final branches = [0, for (final tab in layout.tabs) 1 + tab.index];
     final selected = branches.indexOf(shell.currentIndex);
     if (selected < 0 && (ModalRoute.isCurrentOf(context) ?? true)) {
       // The page that was open has left the bar. Not while a page such as the
@@ -458,7 +462,7 @@ class _TabShell extends ConsumerWidget {
       // The pages scroll on beneath the bar and learn from the padding how much
       // of them it covers.
       extendBody: true,
-      body: shell,
+      body: TabPlace(child: shell),
       bottomNavigationBar: NavBar(
         isLeftHanded:
             ref.watch(quickEntryProvider).value?.isLeftHanded ?? false,

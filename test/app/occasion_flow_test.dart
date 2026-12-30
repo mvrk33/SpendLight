@@ -56,8 +56,13 @@ void main() {
     await numberKeys(db);
   });
 
-  Future<void> open(WidgetTester tester, {double textScale = 1}) =>
-      pumpApp(tester, DatabaseOpened(db, isNew: false), textScale: textScale);
+  Future<void> open(WidgetTester tester, {double textScale = 1}) => pumpApp(
+    tester,
+    DatabaseOpened(db, isNew: false),
+    textScale: textScale,
+    // Everything on a page is in sight.
+    size: const Size(1080, 4200),
+  );
 
   Future<void> tapText(WidgetTester tester, String text) =>
       reachAndTap(tester, find.text(text));

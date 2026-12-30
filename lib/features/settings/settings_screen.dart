@@ -65,7 +65,7 @@ class SettingsScreen extends ConsumerWidget {
         GroupedList(lineStart: GroupedList.settingLine, children: rows);
 
     return HeroPage(
-      title: texts.tabMore,
+      title: texts.settings,
       hasOwnCard: true,
       hero: const _BackupCard(),
       slivers: [
@@ -73,10 +73,6 @@ class SettingsScreen extends ConsumerWidget {
           children: [
             const SizedBox(height: 14),
             _Pages(tabs.others),
-            Padding(
-              padding: const EdgeInsets.only(top: 18),
-              child: SectionHeader(title: texts.settings),
-            ),
             GroupTitle(texts.settingsMonths),
             group([
               SettingRow(
@@ -187,7 +183,7 @@ class SettingsScreen extends ConsumerWidget {
                 title: texts.tabs,
                 // Below, because three names need the whole row.
                 details: [
-                  texts.tabMonth,
+                  texts.tabHome,
                   for (final tab in tabs.tabs) tabName(texts, tab),
                 ].join(', '),
                 onTap: () => context.push('/settings/tabs'),

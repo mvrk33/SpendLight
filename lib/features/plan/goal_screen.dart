@@ -13,6 +13,7 @@ import '../../state/providers.dart';
 import '../../ui/big_amount.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
+import '../../ui/confirm.dart';
 import '../../ui/dates.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/goal_page.dart';
@@ -75,6 +76,38 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
       texts.goalPaceSaved(amount),
       () => store.undoMonthly(goal.id, from: pace.monthly, to: goal.monthly),
     );
+  }
+
+  Future<void> _delete(GoalView view) async {
+    final texts = Texts.of(context);
+    if (!await confirm(
+          context,
+          texts.goalDelete,
+          texts.goalDeleteBody,
+          isDangerous: true,
+        ) ||
+        !mounted) {
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    final store = ref.read(goalStoreProvider);
+    final id = view.goal.id;
+    final moves = await store.deleteWithMoves(id);
+    if (moves == null) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(texts.goalDeletePaid)));
+      return;
+    }
+    showUndo(
+      messenger,
+      texts,
+      texts.goalDeleted(view.goal.name),
+      () => store.undoDelete(id, moves),
+    );
+    if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+      Navigator.pop(context);
+    }
   }
 
   /// Says what will happen first, because it ends this goal.
@@ -266,6 +299,7 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
                 ),
           ),
           onEnd: () => _once(() => _end(view)),
+          onDelete: () => _once(() => _delete(view)),
         ),
       ],
       amounts: _Amounts(view: view, format: format),
@@ -396,6 +430,7 @@ class _Menu extends StatelessWidget {
     required this.onEdit,
     required this.onPause,
     required this.onEnd,
+    required this.onDelete,
   });
 
   final bool isDone;
@@ -403,6 +438,7 @@ class _Menu extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onPause;
   final VoidCallback onEnd;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -419,6 +455,7 @@ class _Menu extends StatelessWidget {
           child: Text(isPaused ? texts.goalResume : texts.goalPause),
         ),
         if (!isDone) PopupMenuItem(value: onEnd, child: Text(texts.goalEnd)),
+        PopupMenuItem(value: onDelete, child: Text(texts.goalDelete)),
       ],
     );
   }

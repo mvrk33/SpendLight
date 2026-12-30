@@ -129,7 +129,7 @@ void main() {
       language.chosen = chosen;
       await tester.pumpWidget(const SizedBox());
       await open(tester);
-      final title = lookupTexts(Locale(chosen)).tabMonth;
+      final title = lookupTexts(Locale(chosen)).tabHome;
       final styles = TextStyles.of(tester.element(find.text(title).first));
       expect(styles.script, Script.of(chosen));
       // Only this one is read at the start.

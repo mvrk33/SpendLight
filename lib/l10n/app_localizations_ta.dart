@@ -19,7 +19,7 @@ class TextsTa extends Texts {
   String get tabPlan => 'திட்டம்';
 
   @override
-  String get tabInsights => 'அலசல்';
+  String get tabInsights => 'செலவு';
 
   @override
   String get settings => 'அமைப்புகள்';
@@ -3756,7 +3756,7 @@ class TextsTa extends Texts {
 
   @override
   String get remindersAppHides =>
-      '“மேலும்” பகுதியில் “தொகைகளை மறை” ஆனில் உள்ளது, அதனால் நினைவூட்டல்களில் பெயர்கள் மட்டுமே காட்டப்படும்.';
+      '“அமைப்புகள்” பகுதியில் “தொகைகளை மறை” ஆனில் உள்ளது, அதனால் நினைவூட்டல்களில் பெயர்கள் மட்டுமே காட்டப்படும்.';
 
   @override
   String get remindersNamesNote =>
@@ -4264,7 +4264,7 @@ class TextsTa extends Texts {
 
   @override
   String get homeWidgetAppHides =>
-      '“மேலும்” பகுதியில் “தொகைகளை மறை” ஆனில் உள்ளது, அதனால் விட்ஜெட்டும் அவற்றை மறைக்கிறது.';
+      '“அமைப்புகள்” பகுதியில் “தொகைகளை மறை” ஆனில் உள்ளது, அதனால் விட்ஜெட்டும் அவற்றை மறைக்கிறது.';
 
   @override
   String get eventCounter => 'Event Counter';
@@ -4303,7 +4303,7 @@ class TextsTa extends Texts {
 
   @override
   String get eventCounterAppHides =>
-      '“மேலும்” பகுதியில் “தொகைகளை மறை” ஆனில் உள்ளது, அதனால் Event Counter-க்குத் தொகைகள் தெரியாது.';
+      '“அமைப்புகள்” பகுதியில் “தொகைகளை மறை” ஆனில் உள்ளது, அதனால் Event Counter-க்குத் தொகைகள் தெரியாது.';
 
   @override
   String get quickAddMore => 'செலவு சேர்க்க மேலும் சில வழிகள்';
@@ -4403,10 +4403,7 @@ class TextsTa extends Texts {
   String get tabsShown => 'கீழே தெரிபவை';
 
   @override
-  String get tabMore => 'மேலும்';
-
-  @override
-  String get tabsRoom => 'மாதம், மேலும், இடையில் இரண்டு வரை';
+  String get tabsRoom => 'முகப்பு, மேலும் மூன்று வரை';
 
   @override
   String get tabsMonthHint => 'எப்போதும் முதலில் வரும்';
@@ -4429,11 +4426,11 @@ class TextsTa extends Texts {
 
   @override
   String get tabsOthersHint =>
-      'இவற்றை “மேலும்” பகுதியிலிருந்து எப்போதும் திறக்கலாம்.';
+      'இவற்றை “அமைப்புகள்” பகுதியிலிருந்து எப்போதும் திறக்கலாம்.';
 
   @override
   String get tabsFull =>
-      '“மாதம்”, “மேலும்” இடையே இரண்டுக்கு மட்டுமே இடம் உள்ளது. வேறொன்றைச் சேர்க்க, ஒன்றை அகற்றுங்கள். இவற்றை “மேலும்” பகுதியிலிருந்து எப்போதும் திறக்கலாம்.';
+      'முகப்புடன் மூன்று பொருந்தும். இன்னொன்றைச் சேர்க்க ஒன்றை நீக்குங்கள். இவற்றை “அமைப்புகள்” பகுதியிலிருந்து எப்போதும் திறக்கலாம்.';
 
   @override
   String get layoutUsual => 'வழக்கமான லேஅவுட்டுக்குத் திரும்பு';
@@ -4448,7 +4445,7 @@ class TextsTa extends Texts {
   String get layoutIsOwn => 'உங்கள் சொந்த லேஅவுட்';
 
   @override
-  String get monthLayout => 'மாதத் திரை';
+  String get monthLayout => 'முகப்புப் பக்கம்';
 
   @override
   String get arrangePage => 'இந்தப் பக்கத்தை ஒழுங்குபடுத்து';
@@ -5700,7 +5697,7 @@ class TextsTa extends Texts {
 
   @override
   String get updatesAnswered =>
-      'இதை “மேலும்” பகுதியில் “அப்டேட்கள்” என்பதில் மாற்றலாம்.';
+      'இதை “அமைப்புகள்” பகுதியில் “அப்டேட்கள்” என்பதில் மாற்றலாம்.';
 
   @override
   String updatesFound(String version) {
@@ -5719,7 +5716,7 @@ class TextsTa extends Texts {
 
   @override
   String get updatesSkipped =>
-      'இந்த வெர்ஷனைத் தவிர்த்துவிட்டீர்கள், அதனால் மாதத் திரையில் இது காட்டப்படாது.';
+      'இந்த வெர்ஷனைத் தவிர்த்துவிட்டீர்கள், அதனால் முகப்பில் இது காட்டப்படாது.';
 
   @override
   String get updatesInstall => 'இன்ஸ்டால் செய்';
@@ -5925,7 +5922,7 @@ class TextsTa extends Texts {
 
   @override
   String get liveAppHides =>
-      '“மேலும்” பகுதியில் “தொகைகளை மறை” ஆனில் உள்ளது, அதனால் தொகைகள் காட்டப்படாது.';
+      '“அமைப்புகள்” பகுதியில் “தொகைகளை மறை” ஆனில் உள்ளது, அதனால் தொகைகள் காட்டப்படாது.';
 
   @override
   String get liveBlocked =>
@@ -6045,9 +6042,9 @@ class TextsTa extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'ஹோம் ஸ்கிரீனிலிருந்து $count செலவுகள் சேர்க்கப்பட்டன',
-      one: 'ஹோம் ஸ்கிரீனிலிருந்து 1 செலவு சேர்க்கப்பட்டது',
-      zero: 'ஹோம் ஸ்கிரீனிலிருந்து 0 செலவுகள் சேர்க்கப்பட்டன',
+      other: '$count செலவுகள் சேர்க்கப்பட்டன',
+      one: '1 செலவு சேர்க்கப்பட்டது',
+      zero: '0 செலவுகள் சேர்க்கப்பட்டன',
     );
     return '$_temp0';
   }
@@ -6991,9 +6988,9 @@ class TextsTa extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'ஹோம் ஸ்கிரீனிலிருந்து $count பதிவுகள் சேர்ந்தன',
-      one: 'ஹோம் ஸ்கிரீனிலிருந்து 1 பதிவு சேர்ந்தது',
-      zero: 'ஹோம் ஸ்கிரீனிலிருந்து 0 பதிவுகள் சேர்ந்தன',
+      other: '$count பதிவுகள் சேர்ந்தன',
+      one: '1 பதிவு சேர்ந்தது',
+      zero: '0 பதிவுகள் சேர்ந்தன',
     );
     return '$_temp0';
   }
@@ -7012,7 +7009,7 @@ class TextsTa extends Texts {
 
   @override
   String get linkAskBody =>
-      'அப்போது அது உங்கள் நிகழ்வுகளுடன் பட்ஜெட்டையும், பில், கடன், இலக்கு நாட்களையும் காட்டும். உங்கள் PIN இல்லாமலே காட்ட முடியும். ‘மேலும்’ பகுதியில் மாற்றலாம்.';
+      'அப்போது அது உங்கள் நிகழ்வுகளுடன் பட்ஜெட்டையும், பில், கடன், இலக்கு நாட்களையும் காட்டும். உங்கள் PIN இல்லாமலே காட்ட முடியும். ‘அமைப்புகள்’ பகுதியில் மாற்றலாம்.';
 
   @override
   String get linkAskAll => 'ஆம், தொகையுடன்';
@@ -7022,4 +7019,168 @@ class TextsTa extends Texts {
 
   @override
   String get linkAskNo => 'காட்ட வேண்டாம்';
+
+  @override
+  String get receiptWaits => 'கிடைத்தது. சேர்க்க Spendlight-ஐத் திறக்கவும்.';
+
+  @override
+  String get receiptFailed =>
+      'பணம் செலுத்தப்படவில்லை, அதனால் எதுவும் சேர்க்கவில்லை.';
+
+  @override
+  String get receiptCameIn => 'இது உங்களுக்கு வந்த பணம், அதனால் சேர்க்கவில்லை.';
+
+  @override
+  String get receiptUnclear => 'தொகையைச் சரியாகப் படிக்க முடியவில்லை';
+
+  @override
+  String get receiptUnclearBody => 'Spendlight-ஐத் திறந்து நீங்களே எழுதுங்கள்.';
+
+  @override
+  String get receiptByCard =>
+      'கிரெடிட் கார்டில் செலுத்தியது. இது கார்டு பில்லில் வரும், அதனால் சேர்க்கவில்லை.';
+
+  @override
+  String get receiptCount => 'இருந்தாலும் சேர்';
+
+  @override
+  String receiptTitle(String amount, String name) {
+    return '$amount, $name';
+  }
+
+  @override
+  String get receiptAdded => 'சேர்க்கப்பட்டது';
+
+  @override
+  String get billOnce => 'ஒரு முறை';
+
+  @override
+  String get billTimes => 'எத்தனை முறை';
+
+  @override
+  String billTimesCount(int count) {
+    return '$count முறை';
+  }
+
+  @override
+  String get billTimesOpen => 'நான் நிறுத்தும் வரை';
+
+  @override
+  String get addPaid => 'செலுத்தியது';
+
+  @override
+  String get addPlanned => 'செலுத்த வேண்டியது';
+
+  @override
+  String get planPayment => 'கட்டணத் திட்டம்';
+
+  @override
+  String get paysBill => 'பில் கட்டணம்';
+
+  @override
+  String get paysBillWhich => 'இது எந்த பில்?';
+
+  @override
+  String paysBillBody(String name) {
+    return 'பிறகு அது குறிக்கப்படும். அடுத்த முறை $name ரசீதைப் பகிரும்போது இது தானாக நடக்கும்.';
+  }
+
+  @override
+  String get goalDelete => 'இந்த இலக்கை நீக்கு';
+
+  @override
+  String get goalDeleteBody =>
+      'தவறாக உருவாக்கிய இலக்கிற்கு. அதன் வரலாறும் நீங்கும், ஒதுக்கிய பணம் வந்த மாதங்களுக்கே திரும்பும்.';
+
+  @override
+  String goalDeleted(String name) {
+    return '$name நீக்கப்பட்டது';
+  }
+
+  @override
+  String get goalDeletePaid =>
+      'இந்த இலக்கிலிருந்து ஏதோ செலுத்தப்பட்டுள்ளது, அதனால் முடிக்க மட்டுமே முடியும்.';
+
+  @override
+  String get tabHome => 'முகப்பு';
+
+  @override
+  String get tabComing => 'வருபவை';
+
+  @override
+  String get paceWell => 'நன்றாகப் போகிறது';
+
+  @override
+  String get paceFast => 'திட்டத்தை விட சற்று வேகம்';
+
+  @override
+  String paceUnder(String amount) {
+    return 'திட்டத்தை விட $amount குறைவு';
+  }
+
+  @override
+  String paceOver(String amount) {
+    return 'திட்டத்தை விட $amount அதிகம்';
+  }
+
+  @override
+  String get stillSpend => 'இன்னும் எவ்வளவு செலவிடலாம்';
+
+  @override
+  String amountOver(String amount) {
+    return '$amount அதிகம்';
+  }
+
+  @override
+  String get friends => 'நண்பர்கள்';
+
+  @override
+  String get friendsNone => 'நண்பர்களுடன் பில்லைப் பகிருங்கள்';
+
+  @override
+  String get friendsHint =>
+      'சாப்பாடு, பயணம், பெட்ரோல், யார் யாருக்குத் தர வேண்டும்';
+
+  @override
+  String comingSum(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count கட்டணங்கள்',
+      one: '1 கட்டணம்',
+      zero: '0 கட்டணங்கள்',
+    );
+    return 'அடுத்த சம்பளத்துக்கு முன் $_temp0, மொத்தம் $amount';
+  }
+
+  @override
+  String get comingNone =>
+      'அடுத்த சம்பளத்துக்கு முன் இனி எதுவும் கட்ட வேண்டியதில்லை';
+
+  @override
+  String get planPay => 'உங்கள் சம்பளம்';
+
+  @override
+  String get planPayments => 'கட்டணங்கள்';
+
+  @override
+  String get planLater => 'பிறகுக்காக';
+
+  @override
+  String get planAllPlaced => 'ஒவ்வொரு ரூபாய்க்கும் இடம் உண்டு';
+
+  @override
+  String planFree(String amount) {
+    return '$amountக்கு இன்னும் இடமில்லை';
+  }
+
+  @override
+  String planTooMuch(String amount) {
+    return 'இருப்பதை விட $amount அதிகம் திட்டமிடப்பட்டுள்ளது';
+  }
+
+  @override
+  String planSoFar(String amount) {
+    return 'இதுவரை $amount செலவு';
+  }
 }

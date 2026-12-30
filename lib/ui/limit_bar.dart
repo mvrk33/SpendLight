@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import 'drawing.dart';
+import 'large_text.dart';
 import 'money_format.dart';
 import 'money_text.dart';
 import 'palette.dart';
@@ -21,6 +22,8 @@ class LimitBar extends StatelessWidget {
     required this.tint,
     required this.format,
     this.canBeOver = true,
+    this.saysLeft = false,
+    this.leading,
     this.onTap,
     super.key,
   });
@@ -35,6 +38,12 @@ class LimitBar extends StatelessWidget {
 
   /// Saving more than planned is no problem.
   final bool canBeOver;
+
+  /// Says what is still there, and not what was used.
+  final bool saysLeft;
+
+  /// Such as the icon of a category.
+  final Widget? leading;
   final VoidCallback? onTap;
 
   @override
@@ -42,7 +51,7 @@ class LimitBar extends StatelessWidget {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
     final limit = this.limit;
-    final row = Padding(
+    final bar = Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -61,6 +70,10 @@ class LimitBar extends StatelessWidget {
               MoneyText(
                 limit == null
                     ? format(amount)
+                    : saysLeft
+                    ? amount > limit
+                          ? texts.amountOver(format(amount - limit))
+                          : texts.amountLeft(format(limit - amount))
                     : texts.ofAmount(format(amount), format(limit)),
                 style: styles.body.copyWith(
                   color: styles.muted,
@@ -79,6 +92,15 @@ class LimitBar extends StatelessWidget {
         ],
       ),
     );
+    final row = leading == null || hasLargeText(context)
+        ? bar
+        : Row(
+            spacing: 12,
+            children: [
+              leading!,
+              Expanded(child: bar),
+            ],
+          );
     return MergeSemantics(
       child: onTap == null
           ? row

@@ -77,6 +77,7 @@ void main() {
     DatabaseOpened(db, isNew: false),
     textScale: textScale,
     clock: () => DateTime(2027, 4, 12, 9, 10),
+    size: const Size(1080, 4200),
   );
 
   Future<void> go(WidgetTester tester, String path) async {
@@ -178,7 +179,7 @@ void main() {
       expect(find.text('You owe ₹200'), findsOneWidget);
       await tester.tap(find.text('You get back ₹500'));
       await tester.pumpAndSettle();
-      expect(find.text('Lent and borrowed'), findsOneWidget);
+      expect(find.text('Friends'), findsOneWidget);
       await expectAccessible(tester);
     });
 
@@ -442,6 +443,9 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       // Ten times as much is shared like before.
+      // As high as a phone again, or the keys would not be where they are.
+      tester.view.physicalSize = const Size(1080, 2400);
+      await tester.pumpAndSettle();
       await type(tester, '0');
       expect(here('Your share ₹3,000, lent ₹9,000'), findsOneWidget);
       await tester.tap(find.text('Save'));

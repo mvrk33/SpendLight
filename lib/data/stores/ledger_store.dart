@@ -371,7 +371,13 @@ extension on FixedItemRow {
 }
 
 extension SeriesRhythm on FixedSeriesRow {
-  BillRhythm get rhythm => BillRhythm(repeat, every, firstDue, dueDay: dueDay);
+  BillRhythm get rhythm => BillRhythm(
+    repeat,
+    every,
+    firstDue,
+    dueDay: dueDay,
+    isOnce: firstDue != null && firstDue == lastDay,
+  );
 }
 
 /// A bill with its payments in one month: mostly one, and four or five of a

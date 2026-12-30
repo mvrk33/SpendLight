@@ -250,6 +250,33 @@
         <receiver
             android:name=".QuickAddReceiver"
             android:exported="false"/>
+        <!-- In the list of apps to share a picture with, for receipts of payment
+             apps. Whatever comes in is said in a notification, with Undo. -->
+        <activity
+            android:name=".ReceiptActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="${appLabel}"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="image/*"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="image/*"/>
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".ReceiptService"
+            android:exported="false"/>
+        <receiver
+            android:name=".ReceiptReceiver"
+            android:exported="false"/>
         <!-- The permission is one that only Android itself has. -->
         <service
             android:name=".AddExpenseTile"

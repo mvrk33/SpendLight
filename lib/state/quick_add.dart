@@ -2,9 +2,13 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/db/app_database.dart';
 import '../data/quick/quick_add.dart';
 import '../data/stores/ledger_store.dart';
 import '../data/stores/tick_store.dart';
+import '../domain/models.dart';
+import '../domain/note_key.dart';
+import '../domain/note_memory.dart';
 import '../domain/quick_entry.dart';
 import '../domain/spending_history.dart';
 import '../domain/widget_cards.dart';
@@ -159,6 +163,22 @@ class QuickTaker {
           switch (entry) {
             case final QuickEntry entry:
               if (await save(entry)) added.add(entry);
+            case final SharedReceipt receipt:
+              if (await ticks.knows(receipt.id)) break;
+              final bill = await _billOf(receipt);
+              final paid = bill == null
+                  ? null
+                  : await ticks.save(bill, isExact: true);
+              if (paid != null) {
+                ticked.add(paid);
+                break;
+              }
+              final entry = await _sorted(receipt);
+              if (entry == null) {
+                lost++;
+              } else if (await save(entry)) {
+                added.add(entry);
+              }
             case final HomeTick tick:
               if (await ticks.save(tick) case final saved?) ticked.add(saved);
           }
@@ -180,6 +200,95 @@ class QuickTaker {
     return (added: added, ticked: ticked, lost: lost);
   }
 
+  /// The open bill that [receipt] pays: the one that was chosen for this name
+  /// before, one with the same name, or the only bill of a card. Null when there
+  /// is none.
+  Future<HomeTick?> _billOf(SharedReceipt receipt) async {
+    final settings = _ref.read(settingsStoreProvider);
+    final store = _ref.read(ledgerStoreProvider);
+    if (await _currency() != 'INR') return null;
+    final calendar = await settings.calendar();
+    final chosen = (await settings.payeeBills())[noteKey(receipt.note)];
+    final period = calendar.containing(receipt.day);
+    for (final month in [period, calendar.after(period)]) {
+      final open = [
+        for (final item in (await store.month(month, calendar)).fixed)
+          if (item.status == FixedStatus.open && item.fromGoal == 0)
+            // Rent for the first is often paid a few days before.
+            if (month == period ||
+                (item.dueDate?.daysSince(receipt.day) ?? 99) <= 7)
+              item,
+      ];
+      final cards = [
+        for (final item in open)
+          if (item.categoryId == 'builtin-cardBill') item,
+      ];
+      final found =
+          open.where((item) => item.seriesId == chosen).firstOrNull ??
+          open
+              .where(
+                (item) =>
+                    chosen == null &&
+                    matchNames(item.name, receipt.note) == NameMatch.exact,
+              )
+              .firstOrNull ??
+          (receipt.isCardBill && chosen == null && cards.length == 1
+              ? cards.single
+              : null);
+      if (found == null) continue;
+      return HomeTick(
+        id: receipt.id,
+        kind: TickKind.paid,
+        about: found.id,
+        amount: receipt.amount,
+        day: receipt.day,
+        at: await store.paidAtOn(
+          receipt.day,
+          monthId: found.monthId,
+          recordedAt: receipt.at,
+        ),
+      );
+    }
+    return null;
+  }
+
+  /// With the category that the same name had before, or what its words say. Null
+  /// where the app counts in another currency.
+  Future<QuickEntry?> _sorted(SharedReceipt receipt) async {
+    if (await _currency() != 'INR') return null;
+    // Without a listener they would be gone again before they are there.
+    final keptCategories = _ref.listen(categoriesProvider.future, (_, _) {});
+    final keptHistory = _ref.listen(historyProvider.future, (_, _) {});
+    final SpendingHistory history;
+    final List<CategoryRow> all;
+    try {
+      all = await keptCategories.read();
+      history = await keptHistory.read();
+    } finally {
+      keptCategories.close();
+      keptHistory.close();
+    }
+    final categories = suggestedCategories(all);
+    String? builtIn(String key, [Iterable<CategoryRow>? among]) =>
+        (among ?? categories.values)
+            .where((c) => c.builtIn == key && c.name == null)
+            .firstOrNull
+            ?.id;
+    // These say nothing about what was bought, so they are never suggested.
+    final kept = all.where((c) => c.archivedAt == null);
+    if (receipt.isCardBill) {
+      return receipt.inCategory(builtIn('cardBill', kept));
+    }
+    final remembered = categoryFor(
+      history,
+      receipt.note,
+      offered: {...categories.keys},
+      builtIn: builtIn,
+      isOnceEnough: true,
+    );
+    return receipt.inCategory(remembered?.categoryId ?? builtIn('other', kept));
+  }
+
   /// The usual one that was tapped before the PIN.
   Future<Taken> takeHeld() async {
     final entry = await _ref.read(quickAddProvider)?.takeHeld();
@@ -187,12 +296,19 @@ class QuickTaker {
     return (added: [if (isAdded) entry], ticked: const <SavedTick>[], lost: 0);
   }
 
+  /// Asked for directly. Right after the start the money format still has the
+  /// currency of the region of the phone.
+  Future<String> _currency() async {
+    final usual = _ref.read(defaultCurrencyProvider);
+    return await _ref.read(settingsStoreProvider).currency() ?? usual;
+  }
+
   Future<bool> Function(QuickEntry entry) _saver() {
     final settings = _ref.read(settingsStoreProvider);
     final store = _ref.read(ledgerStoreProvider);
-    final currency = _ref.read(moneyFormatProvider).currency;
+    final currency = _currency();
     return (entry) async {
-      await settings.setCurrency(currency);
+      await settings.setCurrency(await currency);
       return store.addOnce(entry, calendar: await settings.calendar());
     };
   }

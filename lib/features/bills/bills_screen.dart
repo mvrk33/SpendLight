@@ -38,6 +38,7 @@ import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'bills_bar.dart';
+import 'coming_card.dart';
 import 'loans_section.dart';
 
 /// Every bill of the month being shown.
@@ -113,7 +114,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
         ref.watch(reminderStatusProvider).value?.allowed == false;
 
     return HeroPage(
-      title: texts.tabBills,
+      title: texts.comingUp,
       actions: [
         IconButton(
           onPressed: () => months.move(-1),
@@ -129,7 +130,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
           tooltip: texts.nextMonth,
         ),
       ],
-      hero: hasBills
+      // The month in progress has a card with the next days instead.
+      hero: hasBills && !data.period.contains(today)
           ? _Hero(data: data, summary: data.summary(today), format: format)
           : null,
       colour: CardColours.bills,
@@ -141,6 +143,13 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
             )
           : null,
       slivers: [
+        if (hasBills && data.period.contains(today))
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(top: offersReminders ? 10 : 4),
+              child: ComingCard(data: data),
+            ),
+          ),
         if (isBlocked) const SliverToBoxAdapter(child: _Blocked()),
         if (month.hasError && data == null)
           SliverToBoxAdapter(
@@ -290,8 +299,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
 /// Without an item it stands for all payments of the bill together.
 typedef _BillsRow = ({MonthBill bill, FixedItemRow? item});
 
-/// Bills that come again, but not in this month. They are not missing, and here
-/// they can be changed or ended.
+/// What comes after this month, under the month it is in. For each bill the next
+/// payment, and here those that do not come every month can be changed or ended.
 class _Later extends ConsumerWidget {
   const _Later({required this.data});
 
@@ -301,54 +310,65 @@ class _Later extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
     final format = ref.watch(moneyFormatProvider);
-    final here = {for (final item in data.fixed) item.seriesId};
     final later =
         <({CopySource bill, Day next})>[
           for (final bill
-              in ref.watch(billsWithRhythmProvider).value ??
+              in ref.watch(copySourcesProvider(data.period)).value ??
                   const <CopySource>[])
-            if (bill.nextFrom(data.period.end) case final next?
-                when !here.contains(bill.seriesId))
+            if (bill.nextFrom(data.period.end) case final next?)
               (bill: bill, next: next),
         ]..sort((a, b) {
           final byDay = a.next.compareTo(b.next);
           return byDay != 0 ? byDay : a.bill.name.compareTo(b.bill.name);
         });
-    if (later.isEmpty) return const SliverToBoxAdapter();
+    final calendar = ref.watch(calendarProvider).value;
+    if (later.isEmpty || calendar == null) return const SliverToBoxAdapter();
+    final months = <Period, List<({CopySource bill, Day next})>>{};
+    for (final one in later) {
+      final month = calendar.containing(one.next);
+      final same = months.keys.where((m) => m.id == month.id).firstOrNull;
+      (months[same ?? month] ??= []).add(one);
+    }
     String date(Day day) => day.year == data.period.start.year
         ? shortDate(context, day)
         : fullDate(context, day);
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.only(top: 14),
-        child: Section(
-          header: SectionHeader(
-            title: texts.billsLater(shortMonthName(context, data.period)),
-          ),
-          child: GroupedList(
-            children: [
-              for (final (:bill, :next) in later)
-                ListRow(
-                  key: ValueKey(bill.seriesId),
-                  leading: IconTile(
-                    billIcon(
-                      bill.name,
-                      icon: data.categories[bill.categoryId]?.icon,
-                      builtIn: data.categories[bill.categoryId]?.builtIn,
+    return SliverList.list(
+      children: [
+        for (final MapEntry(key: month, value: later) in months.entries)
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: Section(
+              header: SectionHeader(
+                title: month.label.year == data.period.label.year
+                    ? shortMonthName(context, month)
+                    : monthName(context, month),
+              ),
+              child: GroupedList(
+                children: [
+                  for (final (:bill, :next) in later)
+                    ListRow(
+                      key: ValueKey(bill.seriesId),
+                      leading: IconTile(
+                        billIcon(
+                          bill.name,
+                          icon: data.categories[bill.categoryId]?.icon,
+                          builtIn: data.categories[bill.categoryId]?.builtIn,
+                        ),
+                        tint: MoneyTint.neutral,
+                      ),
+                      title: bill.name,
+                      details:
+                          '${bill.rhythm.nameIn(texts)}, '
+                          '${texts.billNext(date(next))}',
+                      amount: format(bill.planned),
+                      onTap: () =>
+                          context.push('/bills/series/${bill.seriesId}'),
                     ),
-                    tint: MoneyTint.neutral,
-                  ),
-                  title: bill.name,
-                  details:
-                      '${bill.rhythm.nameIn(texts)}, '
-                      '${texts.billNext(date(next))}',
-                  amount: format(bill.planned),
-                  onTap: () => context.push('/bills/series/${bill.seriesId}'),
-                ),
-            ],
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+      ],
     );
   }
 }

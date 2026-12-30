@@ -81,26 +81,21 @@ void main() {
     ) async {
       await open(tester);
       await openSettings(tester, 'Tabs');
-      await tapTip(tester, 'Take Bills out');
+      await tapTip(tester, 'Take Coming up out');
       await tapTip(tester, 'Add Activity');
-      expect(
-        find.textContaining('Two fit between Month and More.'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Three fit beside Home.'), findsOneWidget);
       // Moving without dragging, and saying where it went.
       await tapTip(tester, 'Move Activity');
       await tapText(tester, 'Move to the top');
-      expect(find.text('Activity: now 1 of 2'), findsOneWidget);
+      expect(find.text('Activity: now 1 of 3'), findsOneWidget);
       // It goes as soon as it is no longer true.
       await tapTip(tester, 'Take Plan out');
-      expect(find.text('Activity: now 1 of 2'), findsNothing);
-      await tapTip(tester, 'Add Bills');
+      expect(find.text('Activity: now 1 of 3'), findsNothing);
+      await tapTip(tester, 'Add Coming up');
       await back(tester);
-      expect(find.text('Month, Activity, Bills'), findsOneWidget);
-      await reachAndTap(tester, find.text('Insights'));
-      expect(find.text('Nothing to compare yet'), findsOneWidget);
+      expect(find.text('Home, Activity, Spending, Coming up'), findsOneWidget);
       await back(tester);
-      await tester.tap(tab('Bills'));
+      await tester.tap(tab('Coming up'));
       await tester.pumpAndSettle();
       expect(find.text('Add a bill'), findsOneWidget);
     });
@@ -119,11 +114,11 @@ void main() {
       expect(tab('Plan'), findsNothing);
     });
 
-    testWidgets('Month and More are always there', (tester) async {
+    testWidgets('Home and the settings are always there', (tester) async {
       await settings.changeTabs((_) => const TabLayout([]));
       await open(tester);
-      expect(tab('Month'), findsOneWidget);
-      expect(tab('More'), findsOneWidget);
+      expect(tab('Home'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
       await tester.tap(find.byTooltip('Add expense'));
       await tester.pumpAndSettle();
       expect(find.byType(Keypad), findsOneWidget);
@@ -143,11 +138,12 @@ void main() {
       testWidgets('four of them fit at text size $scale', (tester) async {
         final handle = tester.ensureSemantics();
         await settings.changeTabs(
-          (_) => const TabLayout([AppTab.insights, AppTab.activity]),
+          (_) =>
+              const TabLayout([AppTab.insights, AppTab.activity, AppTab.bills]),
         );
         await open(tester, textScale: scale);
         await expectAccessible(tester);
-        for (final name in ['Insights', 'Activity', 'More', 'Month']) {
+        for (final name in ['Spending', 'Activity', 'Coming up', 'Home']) {
           await tester.tap(tab(name));
           await tester.pumpAndSettle();
         }
@@ -161,10 +157,9 @@ void main() {
       await GoalStore(db).setLimits({'want': 5000}, period: april);
       await spend(7000);
       await open(tester);
-      expect(find.byType(LimitBar), findsNothing);
-      await tapText(tester, 'Arrange this page');
-      await tester.tap(find.byType(Switch).at(2));
-      await tester.tap(find.byType(Switch).at(3));
+      expect(find.byType(LimitBar), findsOneWidget);
+      await reachAndTap(tester, find.text('Arrange this page'));
+      await tester.tap(find.byType(Switch).first);
       await tester.pumpAndSettle();
       await tapTip(tester, 'Move Spending');
       await tapText(tester, 'Move to the top');
@@ -172,13 +167,10 @@ void main() {
       expect(find.text('All bills'), findsNothing);
       // Whether the salary is there still has to be said somewhere.
       expect(find.text('Not in yet'), findsOneWidget);
-      expect(find.text('₹70 of ₹50'), findsOneWidget);
-      final spending = tester.getTopLeft(find.text('Spending')).dy;
-      // The first one is the shortcut.
-      expect(find.text('Limits'), findsNWidgets(2));
+      expect(find.text('₹20 over'), findsOneWidget);
       expect(
-        spending,
-        lessThan(tester.getTopLeft(find.text('Limits').last).dy),
+        tester.getTopLeft(find.text('Spending').first).dy,
+        lessThan(tester.getTopLeft(find.text('What you can still spend')).dy),
       );
     });
 
@@ -557,7 +549,7 @@ void main() {
         'Suggestions',
         'Theme and colours',
         'Tabs',
-        'Month screen',
+        'Home page',
         'Adding expenses',
         'Activity',
       ]) {

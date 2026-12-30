@@ -131,7 +131,7 @@ abstract class Texts {
   /// No description provided for @tabInsights.
   ///
   /// In en, this message translates to:
-  /// **'Insights'**
+  /// **'Spending'**
   String get tabInsights;
 
   /// No description provided for @settings.
@@ -5813,7 +5813,7 @@ abstract class Texts {
   /// No description provided for @remindersAppHides.
   ///
   /// In en, this message translates to:
-  /// **'\"Hide amounts\" is on under More, so reminders show only the names.'**
+  /// **'\"Hide amounts\" is on under Settings, so reminders show only the names.'**
   String get remindersAppHides;
 
   /// No description provided for @remindersNamesNote.
@@ -6545,7 +6545,7 @@ abstract class Texts {
   /// No description provided for @homeWidgetAppHides.
   ///
   /// In en, this message translates to:
-  /// **'\"Hide amounts\" is on under More, so the widget hides them as well.'**
+  /// **'\"Hide amounts\" is on under Settings, so the widget hides them as well.'**
   String get homeWidgetAppHides;
 
   /// No description provided for @eventCounter.
@@ -6611,7 +6611,7 @@ abstract class Texts {
   /// No description provided for @eventCounterAppHides.
   ///
   /// In en, this message translates to:
-  /// **'\"Hide amounts\" is on under More, so Event Counter sees none.'**
+  /// **'\"Hide amounts\" is on under Settings, so Event Counter sees none.'**
   String get eventCounterAppHides;
 
   /// No description provided for @quickAddMore.
@@ -6776,16 +6776,10 @@ abstract class Texts {
   /// **'At the bottom'**
   String get tabsShown;
 
-  /// No description provided for @tabMore.
-  ///
-  /// In en, this message translates to:
-  /// **'More'**
-  String get tabMore;
-
   /// No description provided for @tabsRoom.
   ///
   /// In en, this message translates to:
-  /// **'Month, More, and up to two between them'**
+  /// **'Home, and up to three more'**
   String get tabsRoom;
 
   /// No description provided for @tabsMonthHint.
@@ -6821,13 +6815,13 @@ abstract class Texts {
   /// No description provided for @tabsOthersHint.
   ///
   /// In en, this message translates to:
-  /// **'You can still open these from More.'**
+  /// **'You can still open these from Settings.'**
   String get tabsOthersHint;
 
   /// No description provided for @tabsFull.
   ///
   /// In en, this message translates to:
-  /// **'Two fit between Month and More. Take one out to add another. You can always open these from More.'**
+  /// **'Three fit beside Home. Take one out to add another. You can always open these from Settings.'**
   String get tabsFull;
 
   /// No description provided for @layoutUsual.
@@ -6857,7 +6851,7 @@ abstract class Texts {
   /// No description provided for @monthLayout.
   ///
   /// In en, this message translates to:
-  /// **'Month screen'**
+  /// **'Home page'**
   String get monthLayout;
 
   /// No description provided for @arrangePage.
@@ -8854,7 +8848,7 @@ abstract class Texts {
   /// No description provided for @updatesAnswered.
   ///
   /// In en, this message translates to:
-  /// **'You can change this in More, under Updates.'**
+  /// **'You can change this in Settings, under Updates.'**
   String get updatesAnswered;
 
   /// No description provided for @updatesFound.
@@ -8884,7 +8878,7 @@ abstract class Texts {
   /// No description provided for @updatesSkipped.
   ///
   /// In en, this message translates to:
-  /// **'You skipped this version, so the Month screen does not mention it.'**
+  /// **'You skipped this version, so Home does not mention it.'**
   String get updatesSkipped;
 
   /// No description provided for @updatesInstall.
@@ -9214,7 +9208,7 @@ abstract class Texts {
   /// No description provided for @liveAppHides.
   ///
   /// In en, this message translates to:
-  /// **'\"Hide amounts\" is on under More, so no amounts are shown.'**
+  /// **'\"Hide amounts\" is on under Settings, so no amounts are shown.'**
   String get liveAppHides;
 
   /// No description provided for @liveBlocked.
@@ -9418,7 +9412,7 @@ abstract class Texts {
   /// No description provided for @homeTaken.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 expense from your home screen added} other{{count} expenses from your home screen added}}'**
+  /// **'{count, plural, =1{1 expense added} other{{count} expenses added}}'**
   String homeTaken(int count);
 
   /// No description provided for @homeLost.
@@ -11002,7 +10996,7 @@ abstract class Texts {
   /// Expenses, bills that were paid and money that came back, together
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 thing from your home screen saved} other{{count} things from your home screen saved}}'**
+  /// **'{count, plural, =1{1 thing saved} other{{count} things saved}}'**
   String homeTakenSeveral(int count);
 
   /// No description provided for @cloudBegun.
@@ -11032,7 +11026,7 @@ abstract class Texts {
   /// No description provided for @linkAskBody.
   ///
   /// In en, this message translates to:
-  /// **'It then shows your budgets beside your events, and the days of your bills, loans and goals. It can show them without your PIN. You can change this under More.'**
+  /// **'It then shows your budgets beside your events, and the days of your bills, loans and goals. It can show them without your PIN. You can change this under Settings.'**
   String get linkAskBody;
 
   /// No description provided for @linkAskAll.
@@ -11052,6 +11046,264 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Do not show'**
   String get linkAskNo;
+
+  /// No description provided for @receiptWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'Received. Unlock Spendlight to add it.'**
+  String get receiptWaits;
+
+  /// No description provided for @receiptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment failed, so nothing was added.'**
+  String get receiptFailed;
+
+  /// No description provided for @receiptCameIn.
+  ///
+  /// In en, this message translates to:
+  /// **'This is money you received, so it was not added.'**
+  String get receiptCameIn;
+
+  /// No description provided for @receiptUnclear.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount could not be read for sure'**
+  String get receiptUnclear;
+
+  /// No description provided for @receiptUnclearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Spendlight and enter it yourself.'**
+  String get receiptUnclearBody;
+
+  /// No description provided for @receiptByCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by credit card. It comes with your card bill, so it was not added.'**
+  String get receiptByCard;
+
+  /// No description provided for @receiptCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it anyway'**
+  String get receiptCount;
+
+  /// No description provided for @receiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}, {name}'**
+  String receiptTitle(String amount, String name);
+
+  /// No description provided for @receiptAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get receiptAdded;
+
+  /// No description provided for @billOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once'**
+  String get billOnce;
+
+  /// No description provided for @billTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'How many times'**
+  String get billTimes;
+
+  /// No description provided for @billTimesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times'**
+  String billTimesCount(int count);
+
+  /// No description provided for @billTimesOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Until I end it'**
+  String get billTimesOpen;
+
+  /// No description provided for @addPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get addPaid;
+
+  /// No description provided for @addPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get addPlanned;
+
+  /// No description provided for @planPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a payment'**
+  String get planPayment;
+
+  /// No description provided for @paysBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Pays a bill'**
+  String get paysBill;
+
+  /// No description provided for @paysBillWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which bill was this?'**
+  String get paysBillWhich;
+
+  /// No description provided for @paysBillBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is then ticked off. The next time you share a receipt of {name}, that happens by itself.'**
+  String paysBillBody(String name);
+
+  /// No description provided for @goalDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this goal'**
+  String get goalDelete;
+
+  /// No description provided for @goalDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For a goal that was a mistake. Its history goes with it, and what was set aside for it is back in the months it came from.'**
+  String get goalDeleteBody;
+
+  /// No description provided for @goalDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String goalDeleted(String name);
+
+  /// No description provided for @goalDeletePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Something was paid from this goal, so it can only be ended.'**
+  String get goalDeletePaid;
+
+  /// No description provided for @tabHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
+  /// No description provided for @tabComing.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get tabComing;
+
+  /// No description provided for @paceWell.
+  ///
+  /// In en, this message translates to:
+  /// **'You are doing well'**
+  String get paceWell;
+
+  /// No description provided for @paceFast.
+  ///
+  /// In en, this message translates to:
+  /// **'A little faster than planned'**
+  String get paceFast;
+
+  /// No description provided for @paceUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} under plan'**
+  String paceUnder(String amount);
+
+  /// No description provided for @paceOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over plan'**
+  String paceOver(String amount);
+
+  /// No description provided for @stillSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'What you can still spend'**
+  String get stillSpend;
+
+  /// No description provided for @amountOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over'**
+  String amountOver(String amount);
+
+  /// No description provided for @friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get friends;
+
+  /// No description provided for @friendsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a bill with friends'**
+  String get friendsNone;
+
+  /// No description provided for @friendsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A dinner, a trip or petrol, and who owes whom'**
+  String get friendsHint;
+
+  /// No description provided for @comingSum.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payment} other{{count} payments}} for {amount} before your next pay'**
+  String comingSum(int count, String amount);
+
+  /// No description provided for @comingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing more to pay before your next pay'**
+  String get comingNone;
+
+  /// No description provided for @planPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pay'**
+  String get planPay;
+
+  /// No description provided for @planPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get planPayments;
+
+  /// No description provided for @planLater.
+  ///
+  /// In en, this message translates to:
+  /// **'For later'**
+  String get planLater;
+
+  /// No description provided for @planAllPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Every rupee has a place'**
+  String get planAllPlaced;
+
+  /// No description provided for @planFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} has no place yet'**
+  String planFree(String amount);
+
+  /// No description provided for @planTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more planned than there is'**
+  String planTooMuch(String amount);
+
+  /// No description provided for @planSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} spent so far'**
+  String planSoFar(String amount);
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

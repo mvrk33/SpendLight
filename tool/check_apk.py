@@ -14,7 +14,8 @@ import zipfile
 import zlib
 
 PAGE = 16 * 1024
-WARN_MB, FAIL_MB = 25, 35
+# The reader of shared receipts alone is about 16 MB of it.
+WARN_MB, FAIL_MB = 36, 40
 NEEDED = {"libflutter.so", "libapp.so", "libsqlite3mc.so"}
 
 
@@ -63,8 +64,8 @@ def main(path, is_release):
                     problems.append("not aligned inside the APK")
             print(f"{'FAIL' if problems else 'ok  '} {info.filename} {', '.join(problems)}")
             failures += problems
-        # Libraries lie in the APK unpacked, so that the phone can use them from
-        # there. Stores compress them for the download.
+        # For a store the libraries lie in the APK unpacked, so that the phone can use
+        # them from there, and the store compresses them for the download.
         megabytes = sum(
             len(zlib.compress(apk.read(i))) if i.compress_type == zipfile.ZIP_STORED
             else i.compress_size

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
@@ -10,6 +11,29 @@ import 'palette.dart';
 import 'surfaces.dart';
 import 'text_styles.dart';
 import 'theme.dart';
+
+/// Marks the pages of the bar. They have a button for the settings where others
+/// have the one that goes back.
+class TabPlace extends InheritedWidget {
+  const TabPlace({required super.child, super.key});
+
+  static bool isAround(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<TabPlace>() != null;
+
+  @override
+  bool updateShouldNotify(TabPlace old) => false;
+}
+
+class _SettingsButton extends StatelessWidget {
+  const _SettingsButton();
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    onPressed: () => context.push('/settings'),
+    icon: const LineIcon(AppIcon.sliders),
+    tooltip: Texts.of(context).settings,
+  );
+}
 
 /// A page with a title, a coloured card with what it is about, and white cards
 /// below that.
@@ -30,6 +54,7 @@ class HeroPage extends StatefulWidget {
     this.space = 18,
     this.colour,
     this.hasOwnCard = false,
+    this.isFlooded = false,
     this.before,
     this.after,
     this.onTitle,
@@ -57,7 +82,7 @@ class HeroPage extends StatefulWidget {
   /// month.
   final bool isTitleLive;
 
-  /// At the end of the title row. The settings are always the last one.
+  /// At the end of the title row.
   final List<Widget> actions;
 
   /// In place of the back button.
@@ -75,6 +100,10 @@ class HeroPage extends StatefulWidget {
 
   /// Whether [hero] brings its own card, or several.
   final bool hasOwnCard;
+
+  /// Fills the whole top of the page with the colour, the title row as well. The
+  /// hero then has no card.
+  final bool isFlooded;
 
   /// Right beside the title, such as the arrows for another month.
   final Widget? before;
@@ -184,13 +213,14 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
     final palette = Palette.of(context);
     final hasBack =
         widget.leading != null || (ModalRoute.canPopOf(context) ?? false);
-    final ground = palette.background;
+    final ground = widget.isFlooded ? _flood(context) : palette.background;
     final footer = widget.footer;
     final isTyping = MediaQuery.viewInsetsOf(context).bottom > 0;
     final isLifted = widget.liftsFooter && isTyping;
 
     return AnnotatedRegion(
-      value: barIconsFor(palette),
+      // The filled top is dark in both themes.
+      value: barIconsFor(widget.isFlooded ? Palette.night : palette),
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -251,7 +281,18 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _pinned(Color ground, double side, bool hasBack) => Stack(
+  Color _flood(BuildContext context) =>
+      widget.colour ?? Palette.of(context).hero.background;
+
+  /// In the light colours where the top of the page is filled.
+  Widget _coloured(Widget child) => widget.isFlooded
+      ? HeroColours(isColoured: widget.colour != null, child: child)
+      : child;
+
+  Widget _pinned(Color ground, double side, bool hasBack) =>
+      _coloured(_titleAndFolded(ground, side, hasBack));
+
+  Widget _titleAndFolded(Color ground, double side, bool hasBack) => Stack(
     key: _header,
     clipBehavior: Clip.none,
     children: [
@@ -274,7 +315,14 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
           note: widget.note,
           isLive: widget.isTitleLive,
           leading: widget.leading ?? (hasBack ? const _BackButton() : null),
-          before: widget.before,
+          before: !hasBack && TabPlace.isAround(context)
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 6,
+                  children: [const _SettingsButton(), ?widget.before],
+                )
+              : widget.before,
+          isFlooded: widget.isFlooded,
           after: widget.after,
           onTitle: widget.onTitle,
           actions: widget.actions,
@@ -319,45 +367,69 @@ class _HeroPageState extends State<HeroPage> with TickerProviderStateMixin {
   Widget _hero(double side) {
     final hero = widget.hero;
     final sides = EdgeInsets.symmetric(
-      horizontal: side + (widget.hasOwnCard ? 0 : 16),
+      horizontal: side + (widget.hasOwnCard || widget.isFlooded ? 0 : 16),
     );
+    final content = Padding(
+      key: _content,
+      padding: sides.copyWith(top: hero == null ? 0 : 4),
+      child: hero == null || widget.hasOwnCard || widget.isFlooded
+          ? (hero == null ? null : _coloured(hero))
+          : MoneyCard(
+              colour: widget.colour,
+              padding: EdgeInsets.fromLTRB(
+                0,
+                14,
+                0,
+                widget.space.clamp(16, 20),
+              ),
+              child: SizedBox(width: double.infinity, child: hero),
+            ),
+    );
+    final card = AnimatedBuilder(
+      animation: _cardSize,
+      builder: (context, _) {
+        final size = _cardSize.value;
+        if (size == 0 || _card == null) return const SizedBox.shrink();
+        return ClipRect(
+          // Only while it folds. The shadow of the card is outside of it.
+          clipBehavior: size < 1 ? Clip.hardEdge : Clip.none,
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            heightFactor: size,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(side, 14, side, 0),
+              child: _card,
+            ),
+          ),
+        );
+      },
+    );
+    if (!widget.isFlooded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [content, card],
+      );
+    }
+    final flood = _flood(context);
+    // Behind the words it is filled. It fades into the page behind the white
+    // card, or right below them.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          key: _content,
-          padding: sides.copyWith(top: hero == null ? 0 : 4),
-          child: hero == null || widget.hasOwnCard
-              ? hero
-              : MoneyCard(
-                  colour: widget.colour,
-                  padding: EdgeInsets.fromLTRB(
-                    0,
-                    14,
-                    0,
-                    widget.space.clamp(16, 20),
-                  ),
-                  child: SizedBox(width: double.infinity, child: hero),
-                ),
-        ),
-        AnimatedBuilder(
-          animation: _cardSize,
-          builder: (context, _) {
-            final size = _cardSize.value;
-            if (size == 0 || _card == null) return const SizedBox.shrink();
-            return ClipRect(
-              // Only while it folds. The shadow of the card is outside of it.
-              clipBehavior: size < 1 ? Clip.hardEdge : Clip.none,
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                heightFactor: size,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(side, 14, side, 0),
-                  child: _card,
-                ),
-              ),
-            );
-          },
+        ColoredBox(color: flood, child: content),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: const [0.3, 0.97],
+              colors: [flood, Palette.of(context).background],
+            ),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 26),
+            child: card,
+          ),
         ),
       ],
     );
@@ -448,6 +520,7 @@ class _TitleRow extends StatelessWidget {
     required this.isLive,
     required this.leading,
     required this.before,
+    required this.isFlooded,
     required this.after,
     required this.onTitle,
     required this.actions,
@@ -459,6 +532,7 @@ class _TitleRow extends StatelessWidget {
   final bool isLive;
   final Widget? leading;
   final Widget? before;
+  final bool isFlooded;
   final Widget? after;
   final VoidCallback? onTitle;
   final List<Widget> actions;
@@ -526,7 +600,9 @@ class _TitleRow extends StatelessWidget {
           child: IconButtonTheme(
             data: IconButtonThemeData(
               style: ButtonStyle(
-                backgroundColor: WidgetStatePropertyAll(palette.card),
+                backgroundColor: WidgetStatePropertyAll(
+                  isFlooded ? const Color(0x2EFFFFFF) : palette.card,
+                ),
                 fixedSize: const WidgetStatePropertyAll(Size.square(40)),
                 minimumSize: const WidgetStatePropertyAll(Size.square(40)),
                 padding: const WidgetStatePropertyAll(EdgeInsets.zero),

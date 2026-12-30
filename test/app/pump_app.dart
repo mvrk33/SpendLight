@@ -780,15 +780,26 @@ Future<void> showKeys(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Opens the last page of the bar, in any language. The settings are there, and
-/// what has no place in the bar.
+/// Opens the settings from a page of the bar, in any language. What has no place
+/// in the bar is there as well.
 Future<void> openMore(WidgetTester tester) async {
-  await tester.tap(_barPictures.last);
+  await tester.tap(
+    find
+        .byWidgetPredicate(
+          (widget) => widget is LineIcon && widget.icon == AppIcon.sliders,
+        )
+        .hitTestable()
+        .first,
+  );
   await tester.pumpAndSettle();
 }
 
-/// Back to the first page of the bar.
+/// Back to the first page of the bar, also from the settings.
 Future<void> openMonth(WidgetTester tester) async {
+  while (_barPictures.hitTestable().evaluate().isEmpty) {
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+  }
   await tester.tap(_barPictures.first);
   await tester.pumpAndSettle();
 }
@@ -798,10 +809,10 @@ Finder get _barPictures => find.descendant(
   matching: find.byType(IconPicture),
 );
 
-/// Insights has no place in the usual bar.
+/// The third picture of the usual bar.
 Future<void> openInsights(WidgetTester tester) async {
-  await openMore(tester);
-  await reachAndTap(tester, find.text('Insights'));
+  await tester.tap(_barPictures.at(2));
+  await tester.pumpAndSettle();
 }
 
 Future<void> expectAccessible(WidgetTester tester) async {

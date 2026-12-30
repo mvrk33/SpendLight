@@ -9,6 +9,7 @@ import '../domain/copy_plan.dart';
 import '../domain/double_check.dart';
 import '../domain/insight_rules.dart';
 import '../domain/models.dart';
+import '../domain/month_pace.dart';
 import '../domain/month_range.dart';
 import '../domain/note_key.dart';
 import '../domain/suggestions.dart';
@@ -313,6 +314,32 @@ final _earlierProvider = Provider.autoDispose.family<_Earlier?, Period>((
   return (
     months: [for (final month in earlier.months) insightMonth(month, today)],
     firstLogged: earlier.firstLogged,
+  );
+});
+
+/// How the month in progress is going against its plan. Null while that is not
+/// known, or when there is nothing to compare.
+final monthPaceProvider = Provider.autoDispose<MonthPace?>((ref) {
+  if (ref.watch(monthOffsetProvider) != 0) return null;
+  if (ref.watch(moneyFormatProvider).isHidden) return null;
+  final period = ref.watch(currentPeriodProvider);
+  final data = ref.watch(monthDataProvider(period)).value;
+  if (data == null || data.needsSetup || data.salary == null) return null;
+  final earlier = ref.watch(_earlierProvider(period));
+  if (earlier == null) return null;
+  final today = ref.watch(todayProvider);
+  // The first expense of all can be one of this month, which is newer than what
+  // was read of the earlier ones.
+  final first = [
+    ?earlier.firstLogged,
+    for (final entry in data.entries)
+      if (entry.kind != EntryKind.income) entry.day,
+  ].fold<Day?>(null, (a, b) => a == null || b < a ? b : a);
+  return MonthPace.of(
+    data.summary(today),
+    period: period,
+    today: today,
+    firstLogged: first,
   );
 });
 

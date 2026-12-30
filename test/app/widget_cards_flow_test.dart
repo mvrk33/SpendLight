@@ -523,7 +523,7 @@ void main() {
       at: 6000,
     );
     await comeBack(tester);
-    expect(find.text('2 things from your home screen saved'), findsOneWidget);
+    expect(find.text('2 things saved'), findsOneWidget);
     final people = await DebtStore(db).all();
     expect(people.single.balance, 0);
     expect(on('split')['line'], 'Nobody owes anything');

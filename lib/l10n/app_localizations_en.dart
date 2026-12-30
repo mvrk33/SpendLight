@@ -19,7 +19,7 @@ class TextsEn extends Texts {
   String get tabPlan => 'Plan';
 
   @override
-  String get tabInsights => 'Insights';
+  String get tabInsights => 'Spending';
 
   @override
   String get settings => 'Settings';
@@ -3701,7 +3701,7 @@ class TextsEn extends Texts {
 
   @override
   String get remindersAppHides =>
-      '\"Hide amounts\" is on under More, so reminders show only the names.';
+      '\"Hide amounts\" is on under Settings, so reminders show only the names.';
 
   @override
   String get remindersNamesNote =>
@@ -4197,7 +4197,7 @@ class TextsEn extends Texts {
 
   @override
   String get homeWidgetAppHides =>
-      '\"Hide amounts\" is on under More, so the widget hides them as well.';
+      '\"Hide amounts\" is on under Settings, so the widget hides them as well.';
 
   @override
   String get eventCounter => 'Event Counter';
@@ -4235,7 +4235,7 @@ class TextsEn extends Texts {
 
   @override
   String get eventCounterAppHides =>
-      '\"Hide amounts\" is on under More, so Event Counter sees none.';
+      '\"Hide amounts\" is on under Settings, so Event Counter sees none.';
 
   @override
   String get quickAddMore => 'More ways to add an expense';
@@ -4334,10 +4334,7 @@ class TextsEn extends Texts {
   String get tabsShown => 'At the bottom';
 
   @override
-  String get tabMore => 'More';
-
-  @override
-  String get tabsRoom => 'Month, More, and up to two between them';
+  String get tabsRoom => 'Home, and up to three more';
 
   @override
   String get tabsMonthHint => 'Always comes first';
@@ -4359,11 +4356,11 @@ class TextsEn extends Texts {
   String get tabsOthers => 'Not at the bottom';
 
   @override
-  String get tabsOthersHint => 'You can still open these from More.';
+  String get tabsOthersHint => 'You can still open these from Settings.';
 
   @override
   String get tabsFull =>
-      'Two fit between Month and More. Take one out to add another. You can always open these from More.';
+      'Three fit beside Home. Take one out to add another. You can always open these from Settings.';
 
   @override
   String get layoutUsual => 'Back to the usual layout';
@@ -4378,7 +4375,7 @@ class TextsEn extends Texts {
   String get layoutIsOwn => 'Your own layout';
 
   @override
-  String get monthLayout => 'Month screen';
+  String get monthLayout => 'Home page';
 
   @override
   String get arrangePage => 'Arrange this page';
@@ -5620,7 +5617,8 @@ class TextsEn extends Texts {
   String get updatesNo => 'No';
 
   @override
-  String get updatesAnswered => 'You can change this in More, under Updates.';
+  String get updatesAnswered =>
+      'You can change this in Settings, under Updates.';
 
   @override
   String updatesFound(String version) {
@@ -5639,7 +5637,7 @@ class TextsEn extends Texts {
 
   @override
   String get updatesSkipped =>
-      'You skipped this version, so the Month screen does not mention it.';
+      'You skipped this version, so Home does not mention it.';
 
   @override
   String get updatesInstall => 'Install';
@@ -5842,7 +5840,7 @@ class TextsEn extends Texts {
 
   @override
   String get liveAppHides =>
-      '\"Hide amounts\" is on under More, so no amounts are shown.';
+      '\"Hide amounts\" is on under Settings, so no amounts are shown.';
 
   @override
   String get liveBlocked =>
@@ -5961,8 +5959,8 @@ class TextsEn extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count expenses from your home screen added',
-      one: '1 expense from your home screen added',
+      other: '$count expenses added',
+      one: '1 expense added',
     );
     return '$_temp0';
   }
@@ -6899,8 +6897,8 @@ class TextsEn extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count things from your home screen saved',
-      one: '1 thing from your home screen saved',
+      other: '$count things saved',
+      one: '1 thing saved',
     );
     return '$_temp0';
   }
@@ -6919,7 +6917,7 @@ class TextsEn extends Texts {
 
   @override
   String get linkAskBody =>
-      'It then shows your budgets beside your events, and the days of your bills, loans and goals. It can show them without your PIN. You can change this under More.';
+      'It then shows your budgets beside your events, and the days of your bills, loans and goals. It can show them without your PIN. You can change this under Settings.';
 
   @override
   String get linkAskAll => 'Yes, with amounts';
@@ -6929,4 +6927,165 @@ class TextsEn extends Texts {
 
   @override
   String get linkAskNo => 'Do not show';
+
+  @override
+  String get receiptWaits => 'Received. Unlock Spendlight to add it.';
+
+  @override
+  String get receiptFailed => 'The payment failed, so nothing was added.';
+
+  @override
+  String get receiptCameIn =>
+      'This is money you received, so it was not added.';
+
+  @override
+  String get receiptUnclear => 'The amount could not be read for sure';
+
+  @override
+  String get receiptUnclearBody => 'Open Spendlight and enter it yourself.';
+
+  @override
+  String get receiptByCard =>
+      'Paid by credit card. It comes with your card bill, so it was not added.';
+
+  @override
+  String get receiptCount => 'Add it anyway';
+
+  @override
+  String receiptTitle(String amount, String name) {
+    return '$amount, $name';
+  }
+
+  @override
+  String get receiptAdded => 'Added';
+
+  @override
+  String get billOnce => 'Once';
+
+  @override
+  String get billTimes => 'How many times';
+
+  @override
+  String billTimesCount(int count) {
+    return '$count times';
+  }
+
+  @override
+  String get billTimesOpen => 'Until I end it';
+
+  @override
+  String get addPaid => 'Paid';
+
+  @override
+  String get addPlanned => 'To pay';
+
+  @override
+  String get planPayment => 'Plan a payment';
+
+  @override
+  String get paysBill => 'Pays a bill';
+
+  @override
+  String get paysBillWhich => 'Which bill was this?';
+
+  @override
+  String paysBillBody(String name) {
+    return 'It is then ticked off. The next time you share a receipt of $name, that happens by itself.';
+  }
+
+  @override
+  String get goalDelete => 'Delete this goal';
+
+  @override
+  String get goalDeleteBody =>
+      'For a goal that was a mistake. Its history goes with it, and what was set aside for it is back in the months it came from.';
+
+  @override
+  String goalDeleted(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String get goalDeletePaid =>
+      'Something was paid from this goal, so it can only be ended.';
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get tabComing => 'Coming up';
+
+  @override
+  String get paceWell => 'You are doing well';
+
+  @override
+  String get paceFast => 'A little faster than planned';
+
+  @override
+  String paceUnder(String amount) {
+    return '$amount under plan';
+  }
+
+  @override
+  String paceOver(String amount) {
+    return '$amount over plan';
+  }
+
+  @override
+  String get stillSpend => 'What you can still spend';
+
+  @override
+  String amountOver(String amount) {
+    return '$amount over';
+  }
+
+  @override
+  String get friends => 'Friends';
+
+  @override
+  String get friendsNone => 'Share a bill with friends';
+
+  @override
+  String get friendsHint => 'A dinner, a trip or petrol, and who owes whom';
+
+  @override
+  String comingSum(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments',
+      one: '1 payment',
+    );
+    return '$_temp0 for $amount before your next pay';
+  }
+
+  @override
+  String get comingNone => 'Nothing more to pay before your next pay';
+
+  @override
+  String get planPay => 'Your pay';
+
+  @override
+  String get planPayments => 'Payments';
+
+  @override
+  String get planLater => 'For later';
+
+  @override
+  String get planAllPlaced => 'Every rupee has a place';
+
+  @override
+  String planFree(String amount) {
+    return '$amount has no place yet';
+  }
+
+  @override
+  String planTooMuch(String amount) {
+    return '$amount more planned than there is';
+  }
+
+  @override
+  String planSoFar(String amount) {
+    return '$amount spent so far';
+  }
 }

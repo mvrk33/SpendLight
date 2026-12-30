@@ -19,6 +19,16 @@ void main() {
       expect(tabs.without(all.first).tabs, all.take(most).skip(1));
     });
 
+    test('of an older version stay, but not its usual ones', () {
+      expect(TabLayout.fromStored(['plan', 'bills']), const TabLayout());
+      expect(TabLayout.fromStored(['bills', 'plan']).tabs, [
+        AppTab.bills,
+        AppTab.plan,
+      ]);
+      const same = TabLayout([AppTab.plan, AppTab.bills]);
+      expect(TabLayout.fromStored(same.toStored()), same);
+    });
+
     test('are read back, whatever a newer version wrote', () {
       const own = TabLayout([AppTab.activity, AppTab.plan]);
       expect(TabLayout.fromStored(own.toStored()), own);
@@ -41,24 +51,46 @@ void main() {
     test('are hidden and moved', () {
       const usual = MonthLayout();
       expect(usual.shown, [
+        MonthSection.bills,
+        MonthSection.limits,
         MonthSection.goals,
         MonthSection.festivals,
-        MonthSection.bills,
         MonthSection.spending,
       ]);
       final own = usual
-          .showing(MonthSection.limits, isShown: true)
           .showing(MonthSection.bills, isShown: false)
           .moved(MonthSection.spending, 0);
       expect(own.shown, [
         MonthSection.spending,
+        MonthSection.limits,
         MonthSection.goals,
         MonthSection.festivals,
-        MonthSection.limits,
       ]);
       expect(MonthLayout.fromStored(own.toStored()), own);
       // A hidden one keeps its place.
       expect(own.showing(MonthSection.bills, isShown: true).order, own.order);
+    });
+
+    test('of an older version keep only what was changed', () {
+      const before = ['goals', 'festivals', 'bills', 'limits', 'spending'];
+      expect(
+        MonthLayout.fromStored({
+          'order': before,
+          'hidden': ['limits'],
+        }),
+        const MonthLayout(),
+      );
+      final read = MonthLayout.fromStored({
+        'order': before,
+        'hidden': ['limits', 'festivals'],
+      });
+      expect(read.order, const MonthLayout().order);
+      expect(read.hidden, {MonthSection.festivals});
+      final own = const MonthLayout().showing(
+        MonthSection.limits,
+        isShown: false,
+      );
+      expect(MonthLayout.fromStored(own.toStored()), own);
     });
 
     test('a section that is missing takes its usual place', () {
@@ -67,14 +99,13 @@ void main() {
         'hidden': ['spending', 7],
       });
       expect(read.order, [
+        MonthSection.bills,
+        MonthSection.limits,
         MonthSection.spending,
         MonthSection.goals,
         MonthSection.festivals,
-        MonthSection.bills,
-        MonthSection.limits,
       ]);
-      // Limits are off by default, and bills are on.
-      expect(read.hidden, {MonthSection.spending, MonthSection.limits});
+      expect(read.hidden, {MonthSection.spending});
       for (final odd in [null, 'x', <Object>[]]) {
         expect(MonthLayout.fromStored(odd), const MonthLayout());
       }

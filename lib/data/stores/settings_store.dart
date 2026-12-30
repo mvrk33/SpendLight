@@ -47,6 +47,7 @@ class SettingsStore {
   /// Left out of backups, because it is about another app on this phone.
   static const _linkSharing = 'linkSharing';
   static const _eventLinks = 'eventLinks';
+  static const _payeeBills = 'payeeBills';
   static const _festivalGroups = 'festivalGroups';
   static const _festivalLinks = 'festivalLinks';
 
@@ -274,6 +275,18 @@ class SettingsStore {
         final id = await add();
         await _write(_eventLinks, {...await eventLinks(), eventId: id});
         return id;
+      });
+
+  /// The bill, by its series, that a payment to somebody is for. The key is that
+  /// of the name, see `noteKey`.
+  Future<Map<String, String>> payeeBills() async =>
+      eventLinksFrom(await _readKindly(_payeeBills));
+
+  /// With null it is forgotten again.
+  Future<void> linkPayee(String key, String? seriesId) =>
+      _db.transaction(() async {
+        final all = {...await payeeBills()}..remove(key);
+        await _write(_payeeBills, {...all, key: ?seriesId});
       });
 
   /// Whose festivals are listed. Null until the user has chosen.

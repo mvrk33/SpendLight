@@ -58,6 +58,9 @@ android {
                 if (asked != null && platform !in asked) excludes += "lib/$folder/**"
             }
             excludes += "lib/x86/**"
+            // Compressed, because most people download the file itself and not from a
+            // store: the reader of receipts alone is 35 MB, and 11 like this.
+            useLegacyPackaging = !isForPlay
         }
     }
 
@@ -112,6 +115,8 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.1")
     // Live notifications, see LiveSpending.kt.
     implementation("androidx.core:core:1.18.0")
+    // Runs the two models that read a shared receipt, see PictureReader.kt.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
     // For what needs no phone. Android's own JSON is only an empty shell there.
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")

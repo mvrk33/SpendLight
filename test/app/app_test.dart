@@ -52,7 +52,7 @@ void main() {
       const DatabaseUnreadable(UnreadableReason.keyUnavailable, null),
     );
     expect(find.text('Your data did not open'), findsOneWidget);
-    expect(find.text('Month'), findsNothing);
+    expect(find.text('Home'), findsNothing);
 
     await tester.tap(find.text('Start fresh'));
     await tester.pumpAndSettle();
@@ -87,6 +87,8 @@ void main() {
           opened(),
           textScale: scale,
           brightness: brightness,
+          // Nothing half below the bar, where it fades out.
+          size: const Size(1080, 6000),
         );
         await expectAccessible(tester);
         await openMore(tester);

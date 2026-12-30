@@ -49,8 +49,13 @@ void main() {
     await numberKeys(db);
   });
 
-  Future<void> open(WidgetTester tester, {double textScale = 1}) =>
-      pumpApp(tester, DatabaseOpened(db, isNew: false), textScale: textScale);
+  Future<void> open(WidgetTester tester, {double textScale = 1}) => pumpApp(
+    tester,
+    DatabaseOpened(db, isNew: false),
+    textScale: textScale,
+    // Everything on a page is in sight.
+    size: const Size(1080, 4200),
+  );
 
   Future<void> tapText(WidgetTester tester, String text) =>
       reachAndTap(tester, find.text(text));
@@ -204,8 +209,7 @@ void main() {
     final id = await trip();
     await goals.setMonthlyAmount(1000000, period: april);
     await open(tester);
-    // The card behind the lamp leads there.
-    await tapText(tester, 'Goals');
+    await tapText(tester, 'Set aside ₹10,000 for goals');
     await tapText(tester, 'Set aside ₹10,000');
     expect(findLeft('₹50,000'), findsOneWidget);
 
@@ -268,6 +272,31 @@ void main() {
     await tapText(tester, 'Save');
     expect(await left(), 6000000);
     expect((await view(id)).balance, 200000);
+  });
+
+  testWidgets('a goal that was a mistake is deleted, with Undo', (
+    tester,
+  ) async {
+    final id = await trip();
+    await goals.addMove(
+      id,
+      kind: GoalMoveKind.setAside,
+      amount: 500000,
+      period: april,
+      day: testToday,
+    );
+    await open(tester);
+    await tapText(tester, 'Plan');
+    await tapText(tester, 'Goa');
+    await choose(tester, 'Delete this goal');
+    expect(find.textContaining('goal that was a mistake'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Delete this goal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Goa'), findsNothing);
+    expect(await left(), 6000000);
+    await tapText(tester, 'Undo');
+    expect(find.text('Goa'), findsOneWidget);
+    expect(await left(), 5500000);
   });
 
   testWidgets('ending a goal asks where its money goes', (tester) async {
@@ -627,6 +656,9 @@ void main() {
     expect(find.textContaining('₹5,000 into a goal'), findsOneWidget);
     await reachAndTap(tester, find.textContaining('₹7,000 from a goal'));
     // 10,000 becomes 10,001.
+    // As high as a phone again, or the keys would not be where they are.
+    tester.view.physicalSize = const Size(1080, 2400);
+    await tester.pumpAndSettle();
     await showKeys(tester);
     await reachAndTap(
       tester,
@@ -1097,11 +1129,11 @@ void main() {
       await open(tester);
       await tapText(tester, 'Plan');
       await tapText(tester, 'Stop these');
-      expect(find.text('Coming up'), findsNothing);
+      expect(find.text('Save for it'), findsNothing);
       await tapText(tester, 'Undo');
-      expect(find.text('Coming up'), findsOneWidget);
+      expect(find.text('Save for it'), findsOneWidget);
       await tapText(tester, 'Not this year');
-      expect(find.text('Coming up'), findsNothing);
+      expect(find.text('Save for it'), findsNothing);
       expect(await goals.all(april), isEmpty);
     });
   });
@@ -1156,8 +1188,7 @@ void main() {
     await goals.setMonthlyAmount(1000000, period: april);
     await SettingsStore(db).setHideAmounts(true);
     await open(tester);
-    // The card behind the lamp leads there.
-    await tapText(tester, 'Goals');
+    await reachAndTap(tester, find.textContaining(' for goals'));
     expect(find.text('Set aside for goals'), findsOneWidget);
     expect(
       tester.widget<TextFormField>(find.byType(TextFormField)).controller!.text,

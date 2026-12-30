@@ -15,8 +15,8 @@ import '../../state/month_hints.dart';
 import '../../state/providers.dart';
 import '../../state/suggestion_texts.dart';
 import '../../ui/buttons.dart';
-import '../../ui/card_stack.dart';
 import '../../ui/cards.dart';
+import '../../ui/charts/pace_card.dart';
 import '../../ui/dates.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/hero_page.dart';
@@ -73,6 +73,7 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
     final layout = ref.watch(monthLayoutProvider).value;
     final today = ref.watch(todayProvider);
     final format = ref.watch(moneyFormatProvider);
+    final pace = ref.watch(monthPaceProvider);
 
     if (month.value case final data?) _last = data;
     // What was read before is still right enough. Another month is not.
@@ -119,7 +120,16 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
             tooltip: texts.search,
           ),
         ],
-        hasOwnCard: true,
+        isFlooded: true,
+        colour: hasAmounts && summary!.isOver ? CardColours.over : null,
+        overlapping: pace == null || isOld || !hasAmounts || summary!.isOver
+            ? null
+            : PaceCard(
+                pace: pace,
+                period: period,
+                format: format,
+                onTap: () => context.push('/insights'),
+              ),
         folded: hasAmounts
             ? FoldedLamp(summary: summary!, format: format)
             : null,
@@ -127,14 +137,15 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
             ? null
             : data == null
             // As high as usual, so that nothing jumps.
-            ? const SizedBox(height: 278)
+            ? const SizedBox(height: 118)
             : IgnorePointer(
                 ignoring: isOld,
-                child: _MonthCards(
+                child: _Top(
                   data: data,
                   summary: summary!,
-                  offersGoals: layout!.shown.contains(MonthSection.goals),
-                  showsFestivals: layout.shown.contains(MonthSection.festivals),
+                  showsFestivals: layout!.shown.contains(
+                    MonthSection.festivals,
+                  ),
                 ),
               ),
         slivers: [
@@ -189,18 +200,16 @@ class _Unfolding extends StatelessWidget {
   );
 }
 
-/// What is left, with the bills and the goals behind it.
-class _MonthCards extends ConsumerWidget {
-  const _MonthCards({
+/// What is left, and what that makes for a day.
+class _Top extends ConsumerWidget {
+  const _Top({
     required this.data,
     required this.summary,
-    required this.offersGoals,
     required this.showsFestivals,
   });
 
   final MonthData data;
   final MonthSummary summary;
-  final bool offersGoals;
   final bool showsFestivals;
 
   @override
@@ -209,20 +218,10 @@ class _MonthCards extends ConsumerWidget {
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
     final isNow = data.period.contains(today);
-    final suggested = ref.watch(goalPlanProvider(data.period))?.suggested ?? 0;
-    // Setting more aside than is left would only make the month go over.
-    final canSetAside =
-        offersGoals &&
-        isNow &&
-        summary.hasSalary &&
-        summary.goals == 0 &&
-        suggested > 0 &&
-        suggested <= summary.left;
-    final planned = data.goalAmount ?? 0;
     final keepsFestivals =
         showsFestivals && ref.watch(areFestivalsKeptProvider(data.period));
     // "Left to spend" would look far too good before the bills are known.
-    final front = Lamp(
+    final top = Lamp(
       summary: summary,
       format: format,
       period: data.period,
@@ -240,37 +239,19 @@ class _MonthCards extends ConsumerWidget {
           ? SetupPrompt(data: data, spent: summary.spent)
           : null,
     );
-    return CardStack(
-      front: front,
-      colour: summary.isOver && !data.needsSetup ? CardColours.over : null,
-      onSwipe: ref.read(monthOffsetProvider.notifier).move,
-      behind: data.needsSetup
-          ? const []
-          : [
-              (
-                icon: AppIcon.plane,
-                name: texts.goalsTitle,
-                amount: planned > 0
-                    ? texts.ofAmount(format(summary.goals), format(planned))
-                    : format(summary.goals),
-                colour: CardColours.goals,
-                // The plan is always about the month in progress.
-                onTap: !isNow
-                    ? null
-                    : () => context.push(
-                        canSetAside ? '/goals/set-aside' : '/plan',
-                      ),
-              ),
-              (
-                icon: AppIcon.calendar,
-                name: texts.tabBills,
-                amount: summary.fixedOpen > 0
-                    ? texts.toPay(format(summary.fixedOpen))
-                    : format(summary.fixed),
-                colour: CardColours.bills,
-                onTap: () => context.push('/bills'),
-              ),
-            ],
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragEnd: (drag) {
+        final speed = drag.primaryVelocity ?? 0;
+        if (speed.abs() < 200) return;
+        final isForward =
+            (speed < 0) == (Directionality.of(context) == TextDirection.ltr);
+        ref.read(monthOffsetProvider.notifier).move(isForward ? 1 : -1);
+      },
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(0, 8, 0, 6),
+        child: top,
+      ),
     );
   }
 }
@@ -370,6 +351,17 @@ class _MonthBody extends ConsumerWidget {
       ?update,
     ];
 
+    // Before the list of what was spent, which can be long, and otherwise last.
+    final spendingAt = sections.indexOf(MonthSection.spending);
+    final friendsAt = spendingAt < 0 ? sections.length : spendingAt;
+    final friends = SliverList.list(
+      children: [
+        if (isNow) const FriendsSection(),
+        if (isNow) const MonthShortcuts(),
+        if (isNow && suggestion == null) const _OutlookRow(),
+      ],
+    );
+
     return SliverMainAxisGroup(
       slivers: [
         SliverList.list(
@@ -397,12 +389,10 @@ class _MonthBody extends ConsumerWidget {
             // So that a salary can be marked as received in any case.
             if (!showsBills && BillsSection.hasSalaryTile(data, summary, today))
               bills(hasBills: false),
-            if (isNow) const MonthShortcuts(),
-            if (isNow && suggestion == null) const _OutlookRow(),
-            if (isNow) const DebtsRow(),
           ],
         ),
-        for (final (index, section) in sections.indexed)
+        for (final (index, section) in sections.indexed) ...[
+          if (index == friendsAt) friends,
           ...switch (section) {
             MonthSection.goals => [
               if (!data.needsSetup && isNow)
@@ -438,6 +428,8 @@ class _MonthBody extends ConsumerWidget {
               ),
             ],
           },
+        ],
+        if (friendsAt == sections.length) friends,
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.only(top: 12),

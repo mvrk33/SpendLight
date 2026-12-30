@@ -49,6 +49,14 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   is known by ID wherever there is a page of them, and by name only when typed: a
   file can bring in two with the same one. Whoever was taken out of the list comes
   back as soon as something is open with them.
+- A shared receipt is read by `PictureReader` with ONNX Runtime and the small models of
+  PP-OCRv6 in `android/app/src/main/assets/reader`. `readReceipt` in
+  `lib/domain/payment_receipt.dart` finds out what the lines say, and is tested without a
+  phone. Only a payment that is said to have gone through is added. What was paid with a
+  credit card is offered and not added, because the bill of the card counts already. The
+  number of the payment keeps the same receipt from being added twice.
+- `SettingsStore.payeeBills` remembers which bill somebody who is paid belongs to. The next
+  receipt then ticks that bill off, and is no expense beside it.
 - An occasion or a loan only groups expenses and never changes what is left. What
   was spent on an occasion is worked out each time, after money back, and the link
   stands only on the expense. Its goal pays for a new expense by itself only until

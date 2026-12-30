@@ -6,12 +6,12 @@ import 'nav_bar.dart';
 String tabName(Texts texts, AppTab tab) => switch (tab) {
   AppTab.plan => texts.tabPlan,
   AppTab.insights => texts.tabInsights,
-  AppTab.bills => texts.tabBills,
+  AppTab.bills => texts.tabComing,
   AppTab.activity => texts.tabActivity,
 };
 
 AppIcon tabIcon(AppTab tab) => switch (tab) {
-  AppTab.plan => AppIcon.plane,
+  AppTab.plan => AppIcon.wallet,
   AppTab.insights => AppIcon.bars,
   AppTab.bills => AppIcon.calendar,
   AppTab.activity => AppIcon.history,
@@ -20,10 +20,9 @@ AppIcon tabIcon(AppTab tab) => switch (tab) {
 /// The page itself, for opening it from anywhere. The bar has its own copies.
 String tabPath(AppTab tab) => '/${tab.name}';
 
-/// All that stands at the bottom, from Month to More.
+/// All that stands at the bottom.
 List<NavTab> navTabs(Texts texts, TabLayout layout) => [
-  (icon: AppIcon.wallet, name: texts.tabMonth),
+  (icon: AppIcon.home, name: texts.tabHome),
   for (final tab in layout.tabs)
     (icon: tabIcon(tab), name: tabName(texts, tab)),
-  (icon: AppIcon.grid, name: texts.tabMore),
 ];

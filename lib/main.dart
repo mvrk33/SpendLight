@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
 import 'app/quick_add_app.dart';
+import 'app/receipt_answer.dart';
 
 void main() {
   _keepQuiet();
@@ -27,6 +28,8 @@ void main() {
       (['Phosphor Icons'], 'phosphor'),
       (['Poppins'], 'poppins'),
       (['Fluent Emoji'], 'fluent_emoji'),
+      (['ONNX Runtime'], 'onnxruntime'),
+      (['PP-OCRv6'], 'ppocr'),
     ]) {
       yield LicenseEntryWithLineBreaks(
         names,
@@ -49,6 +52,13 @@ void main() {
 void quickAdd() {
   _keepQuiet();
   runApp(const QuickAddApp());
+}
+
+/// Understands a shared receipt while the app is closed, see ReceiptService.
+@pragma('vm:entry-point')
+void receipt() {
+  _keepQuiet();
+  answerReceipt();
 }
 
 void _keepQuiet() {

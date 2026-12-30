@@ -10,15 +10,30 @@ import 'models.dart';
 /// Every date is worked out from [firstDue] and never from the date before, so
 /// the 31st returns after a short month.
 final class BillRhythm {
-  const BillRhythm(this.repeat, this.every, this.firstDue, {this.dueDay})
-    : assert(every >= 1 && every <= 12),
-      assert(dueDay == null || (dueDay >= 1 && dueDay <= 31));
+  const BillRhythm(
+    this.repeat,
+    this.every,
+    this.firstDue, {
+    this.dueDay,
+    this.isOnce = false,
+  }) : assert(every >= 1 && every <= 12),
+       assert(dueDay == null || (dueDay >= 1 && dueDay <= 31));
 
   /// Every month on [dueDay], or without any day.
   const BillRhythm.monthly(this.dueDay)
     : repeat = BillRepeat.month,
       every = 1,
+      isOnce = false,
       firstDue = null;
+
+  /// A single payment on [day]. It is stored as a yearly bill whose last day is
+  /// its first, so that older versions understand it as well.
+  BillRhythm.once(Day day)
+    : repeat = BillRepeat.month,
+      every = 12,
+      isOnce = true,
+      firstDue = day,
+      dueDay = day.day;
 
   /// What can be chosen for a bill, the usual one first. Not all of them fit into
   /// a list at once, and more bills come once a year than every few weeks.
@@ -39,6 +54,9 @@ final class BillRhythm {
   /// Every so many months or weeks.
   final int every;
 
+  /// Whether it never comes again.
+  final bool isOnce;
+
   /// Null for an ordinary monthly bill, which has always been there. Nothing
   /// else can be counted without a first day.
   final Day? firstDue;
@@ -54,7 +72,7 @@ final class BillRhythm {
   /// Once a month, whatever day it is counted from.
   bool get isMonthly => repeat == BillRepeat.month && every == 1;
 
-  bool get isYearly => repeat == BillRepeat.month && every == 12;
+  bool get isYearly => repeat == BillRepeat.month && every == 12 && !isOnce;
 
   /// About how many days are between two payments.
   int get daysApart => switch (repeat) {
@@ -149,8 +167,9 @@ final class BillRhythm {
       other.repeat == repeat &&
       other.every == every &&
       other.firstDue == firstDue &&
+      other.isOnce == isOnce &&
       other.dueDay == dueDay;
 
   @override
-  int get hashCode => Object.hash(repeat, every, firstDue, dueDay);
+  int get hashCode => Object.hash(repeat, every, firstDue, dueDay, isOnce);
 }

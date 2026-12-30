@@ -8,7 +8,6 @@ import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/layout_prefs.dart';
 import 'package:spendlight/domain/models.dart';
-import 'package:spendlight/ui/card_stack.dart';
 import 'package:spendlight/ui/coming_up.dart';
 import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/lamp.dart';
@@ -104,7 +103,7 @@ void main() {
       await fillPast();
       await open(tester);
       expect(find.byType(SuggestionCard), findsNothing);
-      expect(find.text('If it goes like your last 4 months'), findsOneWidget);
+      await reach(tester, find.text('If it goes like your last 4 months'));
       await tester.tap(find.textContaining('left at the end'));
       await tester.pumpAndSettle();
       expect(find.text('How the month may end'), findsOneWidget);
@@ -116,7 +115,7 @@ void main() {
       expect(find.textContaining('If it goes like'), findsNothing);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('If it goes like'), findsOneWidget);
+      await reach(tester, find.textContaining('If it goes like'));
     });
 
     testWidgets('waits while there is a question', (tester) async {
@@ -203,7 +202,7 @@ void main() {
       await bill('Internet', 100000, day: 12);
       await open(tester);
       final finger = await tester.startGesture(
-        tester.getCenter(find.text('Coming up')),
+        tester.getCenter(find.text('Coming up').first),
       );
       await spend(100000, testToday, note: 'Internet');
       // Time enough for past expenses to be read again.
@@ -262,8 +261,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Internet'), findsNothing);
       expect(tester.getTopLeft(find.text('Power')), first);
-      // On the card of the bills, and above the list.
-      expect(find.text('₹2,000 to pay'), findsNWidgets(2));
+      expect(find.text('₹2,000 to pay'), findsOneWidget);
 
       await tester.pump(const Duration(milliseconds: 600));
       await reachAndTap(tester, find.bySemanticsLabel('Mark Power as paid'));
@@ -332,7 +330,7 @@ void main() {
     expect(find.textContaining('a day for'), findsNothing);
   });
 
-  testWidgets('the goals card leads to setting aside until they are hidden', (
+  testWidgets('a row leads to setting aside until the goals are hidden', (
     tester,
   ) async {
     await store.setSalary(6000000, period: april, onlyThisMonth: false);
@@ -345,16 +343,11 @@ void main() {
     );
     await goals.setMonthlyAmount(1000000, period: april);
     await open(tester);
-    Future<void> expectCardOpens(String title) async {
-      await tester.tap(find.text('Goals').first);
-      await tester.pumpAndSettle();
-      expect(find.text(title), findsWidgets);
-      Navigator.of(tester.element(find.text(title).last)).pop();
-      await tester.pumpAndSettle();
-    }
-
-    await expectCardOpens('Set aside for goals');
-    // Once a part is set aside, the rest has a card of its own.
+    await reachAndTap(tester, find.text('Set aside ₹10,000 for goals'));
+    expect(find.text('Set aside for goals'), findsWidgets);
+    Navigator.of(tester.element(find.text('Set aside for goals').last)).pop();
+    await tester.pumpAndSettle();
+    // Once a part is set aside, it is about the rest.
     await goals.setAside({trip: 400000}, period: april, day: testToday);
     await tester.pumpAndSettle();
     expect(find.text('Set aside ₹6,000 for goals'), findsOneWidget);
@@ -364,9 +357,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Set aside ₹6,000 for goals'), findsNothing);
-    await goals.setAside({trip: 0}, period: april, day: testToday);
-    await tester.pumpAndSettle();
-    await expectCardOpens('Plan');
   });
 
   /// Something to decide, a long name and an amount of ten lakh and more.
@@ -411,7 +401,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await fillPast();
     await open(tester, size: const Size(840, 1680));
-    final top = tester.getTopLeft(find.byType(CardStack)).dy;
+    final top = tester.getTopLeft(find.byType(Lamp)).dy;
     for (var i = 0; i < 7; i++) {
       await tester.tap(find.byTooltip('Previous month'));
       await tester.pumpAndSettle();
@@ -419,7 +409,7 @@ void main() {
     expect(find.text('Sept 2026'), findsOneWidget);
     // It is still read out in full.
     expect(find.bySemanticsLabel('September 2026'), findsOneWidget);
-    expect(tester.getTopLeft(find.byType(CardStack)).dy, top);
+    expect(tester.getTopLeft(find.byType(Lamp)).dy, top);
     handle.dispose();
   });
 
@@ -440,9 +430,7 @@ void main() {
     }
   });
 
-  testWidgets('a phone on its side shows what is left and the cards behind', (
-    tester,
-  ) async {
+  testWidgets('a phone on its side shows what is left', (tester) async {
     await store.setSalary(6000000, period: april, onlyThisMonth: false);
     await bill('Internet', 100000, day: 15);
     await open(tester, size: const Size(1680, 945));
@@ -451,8 +439,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     final amount = tester.getRect(findLeft('₹59,000'));
-    final behind = tester.getRect(find.text('Bills').first);
-    expect(amount.top - behind.bottom, greaterThan(8));
     expect(
       amount.bottom,
       lessThan(tester.getTopLeft(find.byTooltip('Add expense')).dy),
@@ -524,19 +510,15 @@ void main() {
     });
   }
 
-  testWidgets('the shortcuts lead to bills, people, loans and events', (
-    tester,
-  ) async {
+  testWidgets('the shortcuts lead to people, loans and events', (tester) async {
     await store.setSalary(6000000, period: april, onlyThisMonth: false);
     await open(tester);
     for (final (name, there) in [
-      ('Bills', 'No bills in April 2027'),
       ('Split', 'Nothing lent, nothing borrowed'),
       ('Loans', 'Add a loan'),
       ('Events', 'Festivals and events'),
     ]) {
-      await tester.tap(find.text(name).first);
-      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text(name));
       expect(tester.takeException(), isNull);
       expect(find.text(there), findsWidgets);
       Navigator.of(tester.element(find.byType(Text).last)).pop();

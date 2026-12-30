@@ -16,6 +16,7 @@ import '../../domain/debts.dart';
 import '../../domain/event_link.dart';
 import '../../domain/layout_prefs.dart';
 import '../../domain/money.dart';
+import '../../domain/models.dart';
 import '../../domain/note_key.dart';
 import '../../domain/occasions.dart';
 import '../../domain/quick_line.dart';
@@ -50,6 +51,7 @@ import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/theme.dart';
+import '../../ui/paid_or_planned.dart';
 import 'amount_head.dart';
 import 'category_cards.dart';
 import 'category_grid.dart';
@@ -74,6 +76,7 @@ class EntrySheet extends ConsumerStatefulWidget {
     this.occasion = nowhere,
     this.askedNumber,
     this.builtIn,
+    this.isSplit = false,
     super.key,
   });
 
@@ -91,6 +94,9 @@ class EntrySheet extends ConsumerStatefulWidget {
 
   /// The built-in category that a new expense begins with.
   final String? builtIn;
+
+  /// Asks right away who shares the bill.
+  final bool isSplit;
 
   @override
   ConsumerState<EntrySheet> createState() => _EntrySheetState();
@@ -341,6 +347,11 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     );
     _typing = ValueNotifier(_now);
     _open();
+    if (widget.isSplit) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _once(_pickSplit);
+      });
+    }
   }
 
   late final SettingsStore _settings;
@@ -1007,6 +1018,47 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     }
   }
 
+  /// Makes the payment of a bill out of the expense, and remembers whose it is.
+  Future<void> _linkBill(EntryRow entry) async {
+    final texts = Texts.of(context);
+    final format = ref.read(moneyFormatProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final store = ref.read(ledgerStoreProvider);
+    final settings = ref.read(settingsStoreProvider);
+    final name = entry.note.trim();
+    final bill = await showDialog<FixedItemRow>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(texts.paysBillWhich),
+        children: [
+          if (name.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+              child: Text(texts.paysBillBody(name)),
+            ),
+          for (final item in ref.read(_openBillsProvider(entry.monthId)))
+            SimpleDialogOption(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              onPressed: () => Navigator.pop(context, item),
+              child: Text('${item.name}, ${format(item.planned)}'),
+            ),
+        ],
+      ),
+    );
+    if (bill == null || !mounted) return;
+    await saveOnce(() async {
+      final undo = await store.payWithEntry(billId: bill.id, entryId: entry.id);
+      if (undo == null) throw StateError('They no longer fit');
+      final key = noteKey(name);
+      final before = (await settings.payeeBills())[key];
+      if (key.isNotEmpty) await settings.linkPayee(key, bill.seriesId);
+      showUndo(messenger, texts, texts.billTicked(bill.name), () async {
+        await store.undoPayWithEntry(undo);
+        if (key.isNotEmpty) await settings.linkPayee(key, before);
+      });
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
@@ -1282,6 +1334,12 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
           else if (entry != null)
             _Actions(
               isCompact: isCompact,
+              onBill:
+                  isSaving ||
+                      entry.kind != EntryKind.expense ||
+                      ref.watch(_openBillsProvider(entry.monthId)).isEmpty
+                  ? null
+                  : () => _once(() => _linkBill(entry)),
               onAgain: () =>
                   context.pushReplacement('/entry/new?like=${entry.id}'),
               onMoneyBack: () =>
@@ -1441,6 +1499,19 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
 
     return LineLayout(
       title: texts.add,
+      top: isAsked || widget.occasion.id != null
+          ? null
+          : PaidOrPlanned(
+              isPlanned: false,
+              onChanged: (_) => context.pushReplacement(
+                '/bills/new?plan',
+                extra: (
+                  name: _note.text.trim(),
+                  amount: _amount,
+                  categoryId: chosenId,
+                ),
+              ),
+            ),
       card: ({required isCompact}) => GestureDetector(
         // Back to the line.
         onTap: _lineFocus.requestFocus,
@@ -1795,15 +1866,30 @@ class _PageRow extends StatelessWidget {
 }
 
 /// What else can be done with an expense that exists.
+/// The bills of a month that nobody has paid yet, and no goal pays.
+final _openBillsProvider = Provider.autoDispose
+    .family<List<FixedItemRow>, String>((ref, monthId) {
+      final data = ref.watch(shownMonthProvider).value;
+      return [
+        if (data != null && data.period.id == monthId)
+          for (final item in data.fixed)
+            if (item.status == FixedStatus.open && item.fromGoal == 0) item,
+      ];
+    });
+
 class _Actions extends StatelessWidget {
   const _Actions({
     required this.isCompact,
+    required this.onBill,
     required this.onAgain,
     required this.onMoneyBack,
     required this.onDelete,
   });
 
   final bool isCompact;
+
+  /// Null where no bill is open.
+  final VoidCallback? onBill;
   final VoidCallback onAgain;
   final VoidCallback onMoneyBack;
   final VoidCallback onDelete;
@@ -1816,6 +1902,8 @@ class _Actions extends StatelessWidget {
       child: Wrap(
         spacing: 6,
         children: [
+          if (onBill case final onBill?)
+            PillButton(texts.paysBill, isNarrow: true, onPressed: onBill),
           PillButton(texts.addAgain, isNarrow: true, onPressed: onAgain),
           PillButton(texts.moneyBack, isNarrow: true, onPressed: onMoneyBack),
           PillButton(texts.delete, isNarrow: true, onPressed: onDelete),

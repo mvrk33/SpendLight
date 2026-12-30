@@ -188,7 +188,7 @@ void main() {
     expect(phone.replaced, 1);
     // The tap waited for the PIN.
     expect(find.byType(BillsScreen), findsOneWidget);
-    expect(find.text('Rent'), findsOneWidget);
+    expect(find.text('Rent'), findsWidgets);
     // The month is below it.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -220,7 +220,8 @@ void main() {
     await turnOn();
     await open(tester);
     await reachAndTap(tester, find.text('All bills'));
-    await tapText(tester, 'Rent');
+    await tester.tap(find.text('Rent').first);
+    await tester.pumpAndSettle();
     await tapText(tester, 'Remind me to pay');
     await tapText(tester, 'No reminder');
     await tapText(tester, 'Save');
@@ -278,7 +279,7 @@ void main() {
     await turnOn();
     phone.tap = 'bills/${now.id}';
     await open(tester);
-    expect(find.text('Rent'), findsOneWidget);
+    expect(find.text('Rent'), findsWidgets);
     expect(find.text('Add a bill'), findsOneWidget);
     // There is a way back, also right after the start.
     await tester.tap(find.byTooltip('Back'));

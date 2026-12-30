@@ -11,7 +11,9 @@ sealed class FromHome {
 
   /// Null for anything that is not clear.
   static FromHome? fromJson(Object? json) =>
-      QuickEntry.fromJson(json) ?? HomeTick.fromJson(json);
+      QuickEntry.fromJson(json) ??
+      SharedReceipt.fromJson(json) ??
+      HomeTick.fromJson(json);
 
   /// Nothing with the same one counts twice.
   final String id;
@@ -124,6 +126,66 @@ final class QuickEntry extends FromHome {
     'amount': amount,
     'note': note,
     'category': categoryId,
+    'day': '$day',
+    'at': at,
+  };
+}
+
+/// A payment from the receipt of a payment app. Its category is only chosen once
+/// the app is open, because what was bought there before is in the database. It is
+/// always in rupees.
+final class SharedReceipt extends FromHome {
+  const SharedReceipt({
+    required super.id,
+    required this.amount,
+    required this.note,
+    required this.isCardBill,
+    required super.day,
+    required super.at,
+  });
+
+  static SharedReceipt? fromJson(Object? json) => switch (json) {
+    {
+      'id': final String id,
+      'receipt': final int amount,
+      'note': final String note,
+      'cardBill': final bool isCardBill,
+      'day': final String day,
+      'at': final int at,
+    }
+        when id.isNotEmpty && amount > 0 =>
+      switch (Day.tryParse(day)) {
+        final day? => SharedReceipt(
+          id: id,
+          amount: amount,
+          note: note,
+          isCardBill: isCardBill,
+          day: day,
+          at: at,
+        ),
+        null => null,
+      },
+    _ => null,
+  };
+
+  final int amount;
+  final String note;
+  final bool isCardBill;
+
+  QuickEntry inCategory(String? categoryId) => QuickEntry(
+    id: id,
+    amount: amount,
+    note: note,
+    categoryId: categoryId,
+    day: day,
+    at: at,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'receipt': amount,
+    'note': note,
+    'cardBill': isCardBill,
     'day': '$day',
     'at': at,
   };

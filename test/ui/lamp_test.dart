@@ -110,7 +110,7 @@ void main() {
                 ),
             ],
           ),
-          today: today,
+          today: Day(2027, 5, 2),
         );
     const taken = GoalMove(kind: GoalMoveKind.takeOut, amount: 1000000);
     for (final (summary, left, whole) in [
@@ -118,7 +118,8 @@ void main() {
       (after(back: 50000), '₹60,500', 'of ₹60,500 this month'),
       (after(), '₹60,000', 'of ₹60,000 salary'),
     ]) {
-      await show(tester, month(summary), width: 800);
+      // Once it is over, nothing is said for each day.
+      await show(tester, month(summary, on: Day(2027, 5, 2)), width: 800);
       expect(find.text(left), findsOneWidget);
       expect(find.text(whole), findsOneWidget);
     }
@@ -240,13 +241,13 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('has a bar as soon as there is a salary', (tester) async {
-    for (final name in ['the usual month', 'a plan']) {
-      await show(tester, states[name]!);
-      expect(find.byType(Beam), findsOneWidget, reason: name);
-    }
+  testWidgets('has a bar while a month is planned with a salary', (
+    tester,
+  ) async {
+    await show(tester, states['a plan']!);
+    expect(find.byType(Beam), findsOneWidget);
     // An empty one would say nothing.
-    for (final name in ['no salary', 'a plan without salary']) {
+    for (final name in ['the usual month', 'a plan without salary']) {
       await show(tester, states[name]!);
       expect(find.byType(Beam), findsNothing, reason: name);
     }

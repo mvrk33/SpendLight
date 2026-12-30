@@ -83,9 +83,9 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
           count: layout.tabs.length,
           onMove: move,
           top: ArrangeRow(
-            name: texts.tabMonth,
+            name: texts.tabHome,
             hint: texts.tabsMonthHint,
-            icon: AppIcon.wallet,
+            icon: AppIcon.home,
           ),
           itemBuilder: (context, index) {
             final tab = layout.tabs[index];

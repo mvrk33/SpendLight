@@ -15,6 +15,7 @@ import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/features/entry/category_grid.dart';
 import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/features/lock/lock_screen.dart';
+import 'package:spendlight/features/month/bills_section.dart';
 import 'package:spendlight/features/month/debts_row.dart';
 import 'package:spendlight/features/month/decisions.dart';
 import 'package:spendlight/features/month/shortcuts.dart';
@@ -344,11 +345,11 @@ void main() {
       double at(Finder finder) => tester.getTopLeft(finder.first).dy;
       final order = [
         at(find.byType(CarryDecision)),
-        at(find.byType(MonthShortcuts)),
-        at(find.byType(DebtsRow)),
-        at(find.text('Coming up')),
+        at(find.byType(BillsSection)),
         at(find.text('Maid')),
-        at(find.text('Spending')),
+        at(find.byType(FriendsSection)),
+        at(find.byType(MonthShortcuts)),
+        at(find.text('Spending').first),
         at(find.text('Gifts')),
       ];
       expect(order, [...order]..sort());

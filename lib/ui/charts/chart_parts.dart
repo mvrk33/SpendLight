@@ -148,6 +148,7 @@ class ChartRow extends StatelessWidget {
     this.amount, {
     this.note,
     this.icon,
+    this.colour,
     this.onTap,
     super.key,
   });
@@ -157,6 +158,10 @@ class ChartRow extends StatelessWidget {
   final String? note;
 
   final AppIcon? icon;
+
+  /// Of its piece in the chart. Then the icon stands on a tile with an edge in
+  /// that colour.
+  final Color? colour;
   final VoidCallback? onTap;
 
   @override
@@ -176,7 +181,16 @@ class ChartRow extends StatelessWidget {
               children: [
                 if (icon case final icon?)
                   ExcludeSemantics(
-                    child: LineIcon(icon, size: 24, color: palette.muted),
+                    child: colour == null
+                        ? LineIcon(icon, size: 24, color: palette.muted)
+                        : DecoratedBox(
+                            position: DecorationPosition.foreground,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(13),
+                              border: Border.all(color: colour!, width: 2),
+                            ),
+                            child: IconTile(icon, size: 38),
+                          ),
                   ),
                 Expanded(
                   child: Column(
@@ -191,7 +205,7 @@ class ChartRow extends StatelessWidget {
                           MoneyText(amount, style: styles.fieldMoney),
                         ],
                       ),
-                      if (note case final note?)
+                      if (note case final note? when note.isNotEmpty)
                         Text(note, style: styles.rowDetail),
                     ],
                   ),

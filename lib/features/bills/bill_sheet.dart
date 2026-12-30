@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
@@ -34,7 +35,14 @@ import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'loans_section.dart';
+import '../../ui/paid_or_planned.dart';
 import '../../ui/field_label.dart';
+
+/// What was typed before it became a payment to come.
+typedef BillDraft = ({String name, int amount, String? categoryId});
+
+/// How [BillRhythm.isOnce] stands among [BillRhythm.choices].
+const _once = (BillRepeat.month, 0);
 
 /// Adds a bill, or edits one in the month being shown.
 class BillSheet extends ConsumerStatefulWidget {
@@ -43,6 +51,8 @@ class BillSheet extends ConsumerStatefulWidget {
     this.seriesId,
     this.monthId,
     this.isForLater = false,
+    this.isPlan = false,
+    this.draft,
     super.key,
   });
 
@@ -56,6 +66,11 @@ class BillSheet extends ConsumerStatefulWidget {
 
   /// Hands a new bill to the page that sets up a month, which saves it.
   final bool isForLater;
+
+  /// Something that has to be paid once, such as a service of the bike, unless
+  /// the user chooses otherwise.
+  final bool isPlan;
+  final BillDraft? draft;
 
   @override
   ConsumerState<BillSheet> createState() => _BillSheetState();
@@ -89,27 +104,34 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
   /// How often it comes, as it was when the sheet opened and as chosen now.
   var _before = const BillRhythm.monthly(null);
   var _often = BillRhythm.choices.first;
+  var _isOnce = false;
 
   /// The next payment, once somebody has chosen it.
   Day? _pickedNext;
   Day? _lastDay;
+
+  /// The last day that something is due. One that comes once ends with it.
+  Day? get _until => _isOnce ? _next : _lastDay;
   var _reminder = BillReminder.toPay;
 
   /// Whether this is about a bill that is not due in this month.
   bool get _isResting => widget.seriesId != null;
 
-  bool get _isOften => _often == (_before.repeat, _before.every);
+  bool get _isOften =>
+      _isOnce == _before.isOnce && _often == (_before.repeat, _before.every);
 
   /// An ordinary monthly bill has a due day. Any other is counted from the day
   /// of its next payment.
   bool get _hasDueDay =>
       !_isResting &&
+      !_isOnce &&
       _often == BillRhythm.choices.first &&
       (_before.isOrdinary || !_isOften);
 
   /// Where counting begins as long as no day was chosen.
   Day get _usualNext {
     final today = ref.read(todayProvider);
+    if (_isOnce && _before.isOnce) return _before.firstDue!;
     final (repeat, every) = _often;
     if (_isResting) return _before.nextFrom(_period.end)!;
     final item = _item;
@@ -139,6 +161,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
         (picked == null || picked == _usualNext)) {
       return _before;
     }
+    if (_isOnce) return BillRhythm.once(_next);
     final (repeat, every) = _often;
     return BillRhythm(
       repeat,
@@ -153,7 +176,10 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
   void _setOften((BillRepeat, int) often) => setState(() {
     final next = _next;
     final picked = _pickedNext;
-    _often = often;
+    _isOnce = often == _once;
+    // A single payment keeps the end that was chosen for others out of it.
+    if (_isOnce != _before.isOnce) _lastDay = null;
+    _often = _isOnce ? (BillRepeat.month, 12) : often;
     // The day that was there goes on, now as a day of the month.
     if (_hasDueDay && (picked != null || !_before.isOrdinary)) {
       _dueDay = picked == null ? _dueDay ?? next.day : picked.day;
@@ -167,11 +193,11 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     calendar:
         ref.read(calendarProvider).value ?? MonthCalendar(const StartDay(1)),
     rhythm: _rhythm,
-    lastDay: _lastDay,
+    lastDay: _until,
   );
 
   /// Whether the last payment comes before the next one.
-  bool get _isOver => switch (_lastDay) {
+  bool get _isOver => switch (_until) {
     final last? when !_hasDueDay => _next > last,
     _ => false,
   };
@@ -236,6 +262,17 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     _planned.addListener(() {
       if (!_hasOwnActual) _actual.text = _planned.text;
     });
+    if (widget.isPlan) {
+      _isOnce = true;
+      _often = (BillRepeat.month, 12);
+    }
+    if (widget.draft case final draft?) {
+      _name.text = draft.name;
+      if (draft.amount > 0) {
+        _planned.text = ref.read(moneyFormatProvider).plain(draft.amount);
+      }
+      _categoryId = draft.categoryId ?? _categoryId;
+    }
     _load();
   }
 
@@ -288,6 +325,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     _before = rhythm;
     _often = (rhythm.repeat, rhythm.every);
     _dueDay = rhythm.dueDay;
+    _isOnce = rhythm.isOnce;
   }
 
   @override
@@ -374,7 +412,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
               planned: planned,
               dueDay: _dueDay,
               rhythm: _rhythm,
-              lastDay: _lastDay,
+              lastDay: _until,
               reminder: _reminder,
               isTyped: true,
             ),
@@ -391,7 +429,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
         planned: planned,
         categoryId: _categoryId,
         rhythm: _rhythm,
-        lastDay: _lastDay,
+        lastDay: _until,
         reminder: _reminder,
       );
       return;
@@ -405,7 +443,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
         planned: planned,
         categoryId: _categoryId,
         rhythm: _rhythm,
-        lastDay: _lastDay,
+        lastDay: _until,
         reminder: _reminder,
         goalId: _goalId,
         fromGoal: _fromGoal(planned),
@@ -421,7 +459,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       categoryId: _categoryId,
       dueDay: _dueDay,
       rhythm: _rhythm,
-      lastDay: _lastDay,
+      lastDay: _until,
       reminder: _reminder,
       goalId: _goalId,
       fromGoal: _fromGoal(_charge),
@@ -584,10 +622,38 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     }
     if (_isLater && payments.isEmpty) return texts.billNotIn(month);
     final after = rhythm.nextFrom(_next.addDays(1))!;
-    return switch (_lastDay) {
+    return switch (_until) {
       final last? when after > last => null,
       _ => texts.billThen(fullDate(context, after)),
     };
+  }
+
+  /// The day of the payment that is [times] from now, with the next one as the
+  /// first.
+  Day? _dayOf(int times) {
+    final rhythm = _rhythm;
+    var day = rhythm.nextFrom(_next);
+    for (var i = 1; i < times && day != null; i++) {
+      day = rhythm.nextFrom(day.addDays(1));
+    }
+    return day;
+  }
+
+  /// How many payments are left, or null without an end, or with one so far away
+  /// that nobody counts.
+  int? get _times {
+    final last = _lastDay;
+    if (last == null) return null;
+    final rhythm = _rhythm;
+    var day = rhythm.nextFrom(_next);
+    for (var times = 1; times <= 60 && day != null; times++) {
+      final next = rhythm.nextFrom(day.addDays(1));
+      if (day <= last && (next == null || next > last)) {
+        return times < 2 ? null : times;
+      }
+      day = next;
+    }
+    return null;
   }
 
   /// The months that can hold the last payment: the one shown and the ten years
@@ -640,13 +706,22 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     return Form(
       key: _form,
       child: SheetBody(
-        title: item == null && !_isResting ? texts.addBill : texts.editBill,
+        title: widget.isPlan
+            ? texts.planPayment
+            : item == null && !_isResting
+            ? texts.addBill
+            : texts.editBill,
         problem: saveError,
         button: MainButton(
           texts.save,
           onPressed: isSaving ? null : _saveTapped,
         ),
         children: [
+          if (widget.isPlan)
+            PaidOrPlanned(
+              isPlanned: true,
+              onChanged: (_) => context.pushReplacement('/entry/new'),
+            ),
           // What an open bill is opened for most often comes first.
           if (item != null) ...[
             // Which one of a weekly bill, for example.
@@ -717,8 +792,9 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
             label: texts.billRepeat,
             // An EMI comes every month, so there is nothing else to choose.
             helper: isEmi ? texts.billPaysLoan : null,
-            chosen: _often,
+            chosen: _isOnce ? _once : _often,
             choices: [
+              if (!isEmi) (_once, Text(texts.billOnce)),
               for (final (repeat, every) in {...BillRhythm.choices, _often})
                 ((repeat, every), Text(rhythmName(texts, repeat, every))),
             ],
@@ -757,15 +833,30 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
               ],
               onChanged: (reminder) => setState(() => _reminder = reminder),
             ),
-          ChoiceField<Day?>(
-            label: texts.lastPayment,
-            chosen: _lastDay,
-            choices: [
-              (null, Text(texts.noLastPayment)),
-              for (final (day, name) in _endMonths(context)) (day, Text(name)),
-            ],
-            onChanged: (day) => setState(() => _lastDay = day),
-          ),
+          if (!_isOnce && !isEmi && _next >= _period.start)
+            ChoiceField<int?>(
+              label: texts.billTimes,
+              chosen: _times,
+              choices: [
+                (null, Text(texts.billTimesOpen)),
+                for (var times = 2; times <= 60; times++)
+                  (times, Text(texts.billTimesCount(times))),
+              ],
+              onChanged: (times) => setState(
+                () => _lastDay = times == null ? null : _dayOf(times),
+              ),
+            ),
+          if (!_isOnce)
+            ChoiceField<Day?>(
+              label: texts.lastPayment,
+              chosen: _lastDay,
+              choices: [
+                (null, Text(texts.noLastPayment)),
+                for (final (day, name) in _endMonths(context))
+                  (day, Text(name)),
+              ],
+              onChanged: (day) => setState(() => _lastDay = day),
+            ),
           // What a goal has can change until the month is started.
           if (choices.isNotEmpty &&
               _status != FixedStatus.skipped &&
@@ -806,7 +897,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
                     onPressed: isSaving ? null : () => _delete(item),
                   ),
                 // One that comes every month is not copied once it is deleted.
-                if (isRhythm)
+                if (isRhythm && !_before.isOnce)
                   LinkButton(
                     texts.endBill,
                     color: Palette.of(context).over,

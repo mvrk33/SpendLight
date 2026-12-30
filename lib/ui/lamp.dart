@@ -71,10 +71,8 @@ class Lamp extends StatelessWidget {
   /// What the amount for a day has taken care of already.
   final String? note;
 
-  /// Of the eye and the wallet, at the end of the first line.
+  /// The button at the end of the first line.
   static const _eye = 48.0;
-  static const _wallet = 44.0;
-  static const _buttonsEnd = 14.0;
   static const _side = 22.0;
 
   @override
@@ -89,122 +87,80 @@ class Lamp extends StatelessWidget {
       format: format,
       style: styles.heroMoney,
       isShort: onTap != null,
+      alignment: label == null
+          ? Alignment.center
+          : AlignmentDirectional.centerStart,
     );
     final perDay = switch (perDayIn(texts)) {
       final perDay? => Balanced(
         child: MoneyText(
           perDay.text,
           strong: [perDay.amount],
+          textAlign: label == null ? TextAlign.center : null,
           style: styles.body.copyWith(fontWeight: FontWeight.w500),
         ),
       ),
       null => null,
     };
-    final isWide = MediaQuery.widthOf(context) >= 480 && !hasLargeText(context);
-    final whole = perDay == null || isWide ? wholeIn(context) : null;
+    // The page of a month has it in the middle, that of a new month at the side.
+    final isMonth = label == null;
+    final whole = perDay == null ? wholeIn(context) : null;
     final note = perDay == null || this.note == null
         ? null
         : Balanced(
             child: Text(
               this.note!,
               style: styles.sectionNote.copyWith(fontWeight: FontWeight.w400),
+              textAlign: isMonth ? TextAlign.center : null,
             ),
           );
-    // The figures reach up to the wallet, which gives way to them. Large words
-    // need its place on a small phone.
-    final hasWallet =
-        (!hasLargeText(context) || MediaQuery.widthOf(context) >= 350) &&
-        _side + number.shownWidthIn(context) + 6 <=
-            width - _buttonsEnd - _wallet;
-    final buttons = _eye + (hasWallet ? _wallet : 0);
-    // It wraps before it comes under them.
-    final forLabel =
-        width - _side - (onHide == null ? _side : _buttonsEnd + buttons);
+    final forLabel = width - 2 * (onHide == null ? _side : _eye + 4);
     final name = labelIn(texts);
-    final amount = [
-      ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: math.max(forLabel, 0)),
-        child: Text(
-          name,
-          style: labelStyle(context),
-          textScaler: scalerForWholeWords(
-            context,
-            name,
-            labelStyle(context),
-            width: forLabel,
-          ),
-        ),
-      ),
-      number,
-    ];
-    final hasBar = inPlace(CrossAxisAlignment.start) == null;
+    final across = isMonth
+        ? CrossAxisAlignment.center
+        : CrossAxisAlignment.start;
+    final other = inPlace(across);
     final page = Padding(
       padding: const EdgeInsets.symmetric(horizontal: _side),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (inPlace(CrossAxisAlignment.start) case final other?)
-            other
-          else
-            _Pressable(
-              onTap: onTap,
-              child: SizedBox(
-                width: double.infinity,
-                child: isWide
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        spacing: 24,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: amount,
-                            ),
-                          ),
-                          Flexible(
-                            child: Padding(
-                              // Not under the eye and the wallet either.
-                              padding: EdgeInsetsDirectional.only(
-                                end: onHide == null
-                                    ? 0
-                                    : _buttonsEnd + buttons - _side + 10,
-                                bottom: 8,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [?perDay, ?note, ?whole],
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ...amount,
-                          if (hasBar) ...[
-                            const SizedBox(height: 8),
-                            Beam(
-                              summary: summary,
-                              format: format,
-                              hasLegend: false,
-                            ),
-                          ],
-                          if (perDay != null || whole != null)
-                            const SizedBox(height: 10),
-                          ?perDay,
-                          ?note,
-                          ?whole,
-                        ],
+      child:
+          other ??
+          _Pressable(
+            onTap: onTap,
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                crossAxisAlignment: across,
+                children: [
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: math.max(forLabel, 0),
+                    ),
+                    child: Text(
+                      name,
+                      style: labelStyle(context),
+                      textAlign: isMonth ? TextAlign.center : null,
+                      textScaler: scalerForWholeWords(
+                        context,
+                        name,
+                        labelStyle(context),
+                        width: forLabel,
                       ),
+                    ),
+                  ),
+                  number,
+                  if (!isMonth) ...[
+                    const SizedBox(height: 8),
+                    Beam(summary: summary, format: format, hasLegend: false),
+                  ],
+                  if (perDay != null || whole != null)
+                    SizedBox(height: isMonth ? 2 : 10),
+                  ?perDay,
+                  ?note,
+                  ?whole,
+                ],
               ),
             ),
-          if (hasBar && isWide) ...[
-            const SizedBox(height: 10),
-            Beam(summary: summary, format: format, hasLegend: false),
-          ],
-        ],
-      ),
+          ),
     );
     if (onHide == null) return page;
     return Stack(
@@ -212,21 +168,14 @@ class Lamp extends StatelessWidget {
         page,
         PositionedDirectional(
           top: 0,
-          end: _buttonsEnd,
-          child: Row(
-            children: [
-              IconButton(
-                onPressed: onHide,
-                icon: LineIcon(
-                  format.isHidden ? AppIcon.eyeOff : AppIcon.eye,
-                  size: 22,
-                ),
-                tooltip: format.isHidden
-                    ? texts.showAmounts
-                    : texts.hideAmounts,
-              ),
-              if (hasWallet) const IconPicture(AppIcon.wallet, size: _wallet),
-            ],
+          end: 8,
+          child: IconButton(
+            onPressed: onHide,
+            icon: LineIcon(
+              format.isHidden ? AppIcon.eyeOff : AppIcon.eye,
+              size: 22,
+            ),
+            tooltip: format.isHidden ? texts.showAmounts : texts.hideAmounts,
           ),
         ),
       ],
@@ -276,6 +225,7 @@ extension on Lamp {
       whole == summary.salaryCounted
           ? texts.ofSalary(format(whole))
           : texts.ofMoneyIn(format(whole)),
+      textAlign: TextAlign.center,
       style: TextStyles.of(context).sectionNote
           .copyWith(fontWeight: FontWeight.w400),
     );

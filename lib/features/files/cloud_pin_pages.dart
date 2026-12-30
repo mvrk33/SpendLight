@@ -661,7 +661,7 @@ class _ForgottenPinPageState extends ConsumerState<ForgottenPinPage> {
                   title: texts.cloudHasPhone,
                   body: [
                     texts.cloudHasPhoneBody(
-                      '${texts.tabMore}, ${texts.cloud}, ${texts.changePin}',
+                      '${texts.settings}, ${texts.cloud}, ${texts.changePin}',
                     ),
                   ],
                 ),

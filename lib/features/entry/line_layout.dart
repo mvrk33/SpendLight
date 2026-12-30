@@ -17,12 +17,16 @@ class LineLayout extends StatelessWidget {
     required this.card,
     required this.field,
     required this.choices,
+    this.top,
     this.message,
     this.button,
     super.key,
   });
 
   final String title;
+
+  /// Above the card, where there is room.
+  final Widget? top;
 
   /// The amount and what it leaves. Smaller where there is hardly room.
   final Widget Function({required bool isCompact}) card;
@@ -82,6 +86,11 @@ class LineLayout extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (top case final top? when !isCompact)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                          child: top,
+                        ),
                       Padding(
                         padding: EdgeInsets.fromLTRB(
                           16,

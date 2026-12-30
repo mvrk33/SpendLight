@@ -19,7 +19,7 @@ class TextsBn extends Texts {
   String get tabPlan => 'প্ল্যান';
 
   @override
-  String get tabInsights => 'রিপোর্ট';
+  String get tabInsights => 'খরচ';
 
   @override
   String get settings => 'সেটিংস';
@@ -3699,7 +3699,7 @@ class TextsBn extends Texts {
 
   @override
   String get remindersAppHides =>
-      '“আরও”-তে “টাকার অঙ্ক লুকান” চালু আছে, তাই রিমাইন্ডারে শুধু নাম দেখা যায়।';
+      '“সেটিংস”-তে “টাকার অঙ্ক লুকান” চালু আছে, তাই রিমাইন্ডারে শুধু নাম দেখা যায়।';
 
   @override
   String get remindersNamesNote =>
@@ -4191,7 +4191,7 @@ class TextsBn extends Texts {
 
   @override
   String get homeWidgetAppHides =>
-      '“আরও”-তে “টাকার অঙ্ক লুকান” চালু আছে, তাই উইজেটেও সেগুলো লুকানো থাকে।';
+      '“সেটিংস”-তে “টাকার অঙ্ক লুকান” চালু আছে, তাই উইজেটেও সেগুলো লুকানো থাকে।';
 
   @override
   String get eventCounter => 'Event Counter';
@@ -4230,7 +4230,7 @@ class TextsBn extends Texts {
 
   @override
   String get eventCounterAppHides =>
-      '“আরও”-তে “টাকার অঙ্ক লুকান” চালু আছে, তাই Event Counter কোনো অঙ্ক দেখতে পায় না।';
+      '“সেটিংস”-তে “টাকার অঙ্ক লুকান” চালু আছে, তাই Event Counter কোনো অঙ্ক দেখতে পায় না।';
 
   @override
   String get quickAddMore => 'খরচ যোগ করার আরও উপায়';
@@ -4329,10 +4329,7 @@ class TextsBn extends Texts {
   String get tabsShown => 'নিচে দেখা যাবে';
 
   @override
-  String get tabMore => 'আরও';
-
-  @override
-  String get tabsRoom => 'মাস, আরও, আর মাঝে দুটি পর্যন্ত';
+  String get tabsRoom => 'হোম, আর তিনটি পর্যন্ত পাতা';
 
   @override
   String get tabsMonthHint => 'সব সময় প্রথমে থাকে';
@@ -4354,11 +4351,11 @@ class TextsBn extends Texts {
   String get tabsOthers => 'নিচে নেই';
 
   @override
-  String get tabsOthersHint => 'এগুলো তবু “আরও” থেকে খুলতে পারবেন।';
+  String get tabsOthersHint => 'এগুলো তবু “সেটিংস” থেকে খুলতে পারবেন।';
 
   @override
   String get tabsFull =>
-      '“মাস” আর “আরও”-এর মাঝে দুটি ধরে। আরেকটি যোগ করতে একটি বাদ দিন। “আরও” থেকে সব সময়ই এগুলো খুলতে পারবেন।';
+      'হোমের পাশে তিনটি ধরে। আরেকটি যোগ করতে একটি সরান। এগুলো “সেটিংস” থেকে সবসময় খুলতে পারবেন।';
 
   @override
   String get layoutUsual => 'সাধারণ লেআউটে ফিরুন';
@@ -4373,7 +4370,7 @@ class TextsBn extends Texts {
   String get layoutIsOwn => 'আপনার নিজের লেআউট';
 
   @override
-  String get monthLayout => 'মাসের স্ক্রিন';
+  String get monthLayout => 'হোম পেজ';
 
   @override
   String get arrangePage => 'এই পেজ সাজিয়ে নিন';
@@ -5606,7 +5603,8 @@ class TextsBn extends Texts {
   String get updatesNo => 'না';
 
   @override
-  String get updatesAnswered => '“আরও”-তে “আপডেট”-এ গিয়ে এটা বদলাতে পারবেন।';
+  String get updatesAnswered =>
+      '“সেটিংস”-তে “আপডেট”-এ গিয়ে এটা বদলাতে পারবেন।';
 
   @override
   String updatesFound(String version) {
@@ -5625,7 +5623,7 @@ class TextsBn extends Texts {
 
   @override
   String get updatesSkipped =>
-      'এই ভার্সন আপনি বাদ দিয়েছেন, তাই মাসের স্ক্রিনে এর কথা বলা হয় না।';
+      'এই ভার্সন আপনি বাদ দিয়েছেন, তাই হোমে এর কথা বলা হয় না।';
 
   @override
   String get updatesInstall => 'ইনস্টল করুন';
@@ -5827,7 +5825,7 @@ class TextsBn extends Texts {
 
   @override
   String get liveAppHides =>
-      '“আরও”-তে “টাকার অঙ্ক লুকান” চালু আছে, তাই কোনো অঙ্ক দেখানো হয় না।';
+      '“সেটিংস”-তে “টাকার অঙ্ক লুকান” চালু আছে, তাই কোনো অঙ্ক দেখানো হয় না।';
 
   @override
   String get liveBlocked =>
@@ -5946,8 +5944,8 @@ class TextsBn extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'হোম স্ক্রিন থেকে $countটি খরচ যোগ হয়েছে',
-      zero: 'হোম স্ক্রিন থেকে 0টি খরচ যোগ হয়েছে',
+      other: '$countটি খরচ যোগ হয়েছে',
+      zero: '0টি খরচ যোগ হয়েছে',
     );
     return '$_temp0';
   }
@@ -6881,8 +6879,8 @@ class TextsBn extends Texts {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'হোম স্ক্রিন থেকে $countটি জিনিস রাখা হয়েছে',
-      zero: 'হোম স্ক্রিন থেকে 0টি জিনিস রাখা হয়েছে',
+      other: '$countটি জিনিস রাখা হয়েছে',
+      zero: '0টি জিনিস রাখা হয়েছে',
     );
     return '$_temp0';
   }
@@ -6901,7 +6899,7 @@ class TextsBn extends Texts {
 
   @override
   String get linkAskBody =>
-      'তখন সেটি আপনার ইভেন্টের পাশে বাজেট, এবং বিল, ঋণ ও লক্ষ্যের দিন দেখাবে। আপনার PIN ছাড়াই দেখাতে পারবে। ‘আরও’-তে এটি বদলাতে পারেন।';
+      'তখন সেটি আপনার ইভেন্টের পাশে বাজেট, এবং বিল, ঋণ ও লক্ষ্যের দিন দেখাবে। আপনার PIN ছাড়াই দেখাতে পারবে। ‘সেটিংস’-তে এটি বদলাতে পারেন।';
 
   @override
   String get linkAskAll => 'হ্যাঁ, টাকার অঙ্কসহ';
@@ -6911,4 +6909,165 @@ class TextsBn extends Texts {
 
   @override
   String get linkAskNo => 'দেখাবেন না';
+
+  @override
+  String get receiptWaits => 'পাওয়া গেছে। যোগ করতে Spendlight খুলুন।';
+
+  @override
+  String get receiptFailed => 'পেমেন্ট হয়নি, তাই কিছু যোগ হয়নি।';
+
+  @override
+  String get receiptCameIn => 'এই টাকা আপনি পেয়েছেন, তাই যোগ হয়নি।';
+
+  @override
+  String get receiptUnclear => 'টাকার অঙ্ক ঠিকমতো পড়া যায়নি';
+
+  @override
+  String get receiptUnclearBody => 'Spendlight খুলে নিজে লিখুন।';
+
+  @override
+  String get receiptByCard =>
+      'ক্রেডিট কার্ডে দেওয়া। এটি কার্ডের বিলে আসবে, তাই যোগ হয়নি।';
+
+  @override
+  String get receiptCount => 'তবুও যোগ করুন';
+
+  @override
+  String receiptTitle(String amount, String name) {
+    return '$amount, $name';
+  }
+
+  @override
+  String get receiptAdded => 'যোগ হয়েছে';
+
+  @override
+  String get billOnce => 'একবার';
+
+  @override
+  String get billTimes => 'কতবার';
+
+  @override
+  String billTimesCount(int count) {
+    return '$count বার';
+  }
+
+  @override
+  String get billTimesOpen => 'আমি বন্ধ না করা পর্যন্ত';
+
+  @override
+  String get addPaid => 'দেওয়া হয়েছে';
+
+  @override
+  String get addPlanned => 'দিতে হবে';
+
+  @override
+  String get planPayment => 'পেমেন্টের পরিকল্পনা';
+
+  @override
+  String get paysBill => 'বিলের পেমেন্ট';
+
+  @override
+  String get paysBillWhich => 'এটি কোন বিল ছিল?';
+
+  @override
+  String paysBillBody(String name) {
+    return 'তখন সেটিতে টিক পড়বে। পরের বার $name-এর রসিদ শেয়ার করলে এটি নিজে থেকেই হবে।';
+  }
+
+  @override
+  String get goalDelete => 'এই লক্ষ্য মুছুন';
+
+  @override
+  String get goalDeleteBody =>
+      'ভুল করে তৈরি লক্ষ্যের জন্য। এর ইতিহাসও মুছবে, আর আলাদা রাখা টাকা যে মাসগুলো থেকে এসেছিল সেখানে ফিরবে।';
+
+  @override
+  String goalDeleted(String name) {
+    return '$name মোছা হয়েছে';
+  }
+
+  @override
+  String get goalDeletePaid =>
+      'এই লক্ষ্য থেকে কিছু দেওয়া হয়েছে, তাই এটি শুধু শেষ করা যায়।';
+
+  @override
+  String get tabHome => 'হোম';
+
+  @override
+  String get tabComing => 'সামনে';
+
+  @override
+  String get paceWell => 'আপনি ভালোই চলছেন';
+
+  @override
+  String get paceFast => 'প্ল্যানের চেয়ে একটু দ্রুত';
+
+  @override
+  String paceUnder(String amount) {
+    return 'প্ল্যানের চেয়ে $amount কম';
+  }
+
+  @override
+  String paceOver(String amount) {
+    return 'প্ল্যানের চেয়ে $amount বেশি';
+  }
+
+  @override
+  String get stillSpend => 'আর কত খরচ করতে পারেন';
+
+  @override
+  String amountOver(String amount) {
+    return '$amount বেশি';
+  }
+
+  @override
+  String get friends => 'বন্ধুরা';
+
+  @override
+  String get friendsNone => 'বন্ধুদের সঙ্গে বিল ভাগ করুন';
+
+  @override
+  String get friendsHint => 'খাওয়া, ট্রিপ বা পেট্রোল, আর কে কাকে দেবে';
+
+  @override
+  String comingSum(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি পেমেন্ট',
+      one: '1টি পেমেন্ট',
+      zero: '0টি পেমেন্ট',
+    );
+    return 'পরের বেতনের আগে $_temp0, মোট $amount';
+  }
+
+  @override
+  String get comingNone => 'পরের বেতনের আগে আর কিছু দেওয়ার নেই';
+
+  @override
+  String get planPay => 'আপনার বেতন';
+
+  @override
+  String get planPayments => 'পেমেন্ট';
+
+  @override
+  String get planLater => 'পরের জন্য';
+
+  @override
+  String get planAllPlaced => 'প্রতিটি টাকার জায়গা আছে';
+
+  @override
+  String planFree(String amount) {
+    return '$amount-এর জায়গা এখনও ঠিক হয়নি';
+  }
+
+  @override
+  String planTooMuch(String amount) {
+    return 'যা আছে তার চেয়ে $amount বেশি প্ল্যান করা';
+  }
+
+  @override
+  String planSoFar(String amount) {
+    return 'এখন পর্যন্ত $amount খরচ';
+  }
 }

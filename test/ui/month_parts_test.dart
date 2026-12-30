@@ -2,12 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/month_rules.dart';
-import 'package:spendlight/ui/card_stack.dart';
 import 'package:spendlight/ui/coming_up.dart';
 import 'package:spendlight/ui/hero_page.dart';
 import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/lamp.dart';
-import 'package:spendlight/ui/money_card.dart';
 import 'package:spendlight/ui/money_format.dart';
 import 'package:spendlight/ui/section_header.dart';
 
@@ -33,33 +31,14 @@ void main() {
       summary: summary ?? sampleMonth(),
       format: format ?? rupees,
     ),
-    hasOwnCard: true,
-    hero: CardStack(
-      onSwipe: (step) => taps.add('swipe $step'),
-      front: Lamp(
-        summary: summary ?? sampleMonth(),
-        format: format ?? rupees,
-        period: sampleApril,
-        today: Day(2027, 4, 12),
-        onTap: () => taps.add('left'),
-        onHide: () => taps.add('hide'),
-      ),
-      behind: [
-        (
-          icon: AppIcon.plane,
-          name: 'Goals',
-          amount: (format ?? rupees)((summary ?? sampleMonth()).goals),
-          colour: CardColours.goals,
-          onTap: () => taps.add('goals'),
-        ),
-        (
-          icon: AppIcon.calendar,
-          name: 'Bills',
-          amount: (format ?? rupees)((summary ?? sampleMonth()).fixed),
-          colour: CardColours.bills,
-          onTap: () => taps.add('bills'),
-        ),
-      ],
+    isFlooded: true,
+    hero: Lamp(
+      summary: summary ?? sampleMonth(),
+      format: format ?? rupees,
+      period: sampleApril,
+      today: Day(2027, 4, 12),
+      onTap: () => taps.add('left'),
+      onHide: () => taps.add('hide'),
     ),
     slivers: [
       SliverToBoxAdapter(
@@ -112,7 +91,7 @@ void main() {
     }
   }
 
-  testWidgets('every card opens something', (tester) async {
+  testWidgets('what is left opens, and can be hidden', (tester) async {
     for (final scale in [1.0, 2.0]) {
       taps.clear();
       await show(
@@ -121,26 +100,9 @@ void main() {
         height: 1400,
         textScale: scale,
       );
-      for (final text in ['₹10,000', '₹32,000', 'Left to spend']) {
-        await tester.tap(find.text(text));
-      }
+      await tester.tap(find.text('Left to spend'));
       await tester.tap(find.byTooltip('Hide amounts'));
-      expect(taps, ['goals', 'bills', 'left', 'hide']);
-    }
-  });
-
-  testWidgets('the cards are swiped to another month', (tester) async {
-    for (final (direction, next) in [
-      (TextDirection.ltr, -300.0),
-      (TextDirection.rtl, 300.0),
-    ]) {
-      taps.clear();
-      await show(tester, page(), direction: direction);
-      for (final way in [next, -next]) {
-        await tester.fling(find.byType(CardStack), Offset(way, 0), 1000);
-        await tester.pumpAndSettle();
-      }
-      expect(taps, ['swipe 1', 'swipe -1']);
+      expect(taps, ['left', 'hide']);
     }
   });
 

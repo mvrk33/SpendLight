@@ -11,5 +11,6 @@ String rhythmName(Texts texts, BillRepeat repeat, int every) =>
     };
 
 extension RhythmName on BillRhythm {
-  String nameIn(Texts texts) => rhythmName(texts, repeat, every);
+  String nameIn(Texts texts) =>
+      isOnce ? texts.billOnce : rhythmName(texts, repeat, every);
 }

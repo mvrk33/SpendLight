@@ -123,7 +123,7 @@ void main() {
   void expectNothingShown() {
     expect(find.byType(LockScreen), findsOneWidget);
     expect(find.textContaining('₹'), findsNothing);
-    expect(find.text('Month'), findsNothing);
+    expect(find.text('Home'), findsNothing);
   }
 
   testWidgets('a locked app shows nothing until the right PIN', (tester) async {
@@ -454,7 +454,7 @@ void main() {
       // The page that was open asks again who it is, and then the way is free.
       phone.answerWith(DeviceAuthResult.success);
       await tester.pumpAndSettle();
-      expect(find.byType(NavBar), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
       expect(phone.open, isNull);
     });
   }

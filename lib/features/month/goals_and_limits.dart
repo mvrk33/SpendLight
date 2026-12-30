@@ -9,6 +9,7 @@ import '../../state/goals.dart';
 import '../../state/limits.dart';
 import '../../state/providers.dart';
 import '../../ui/cards.dart';
+import '../../ui/category_look.dart';
 import '../../ui/icons.dart';
 import '../../ui/limit_bar.dart';
 import '../../ui/list_row.dart';
@@ -16,8 +17,7 @@ import '../../ui/money_format.dart';
 import '../../ui/money_tint.dart';
 import '../../ui/section_header.dart';
 
-/// The rest of this month's part for goals. As long as nothing at all is set
-/// aside, the ledger offers it.
+/// This month's part for goals, or what is missing of it.
 class GoalsWaiting extends ConsumerWidget {
   const GoalsWaiting({required this.data, required this.summary, super.key});
 
@@ -28,7 +28,6 @@ class GoalsWaiting extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final suggested = ref.watch(goalPlanProvider(data.period))?.suggested ?? 0;
     if (!summary.hasSalary ||
-        summary.goals == 0 ||
         suggested <= 0 ||
         // Setting more aside than is left would only make the month go over.
         suggested > summary.left) {
@@ -51,7 +50,7 @@ class GoalsWaiting extends ConsumerWidget {
   }
 }
 
-/// The limits that are set. Off until chosen, because Plan has them as well.
+/// What the limits still allow, most of all those of the categories.
 class LimitsSection extends StatelessWidget {
   const LimitsSection({
     required this.data,
@@ -69,19 +68,30 @@ class LimitsSection extends StatelessWidget {
   /// changed.
   final bool isNow;
 
+  AppIcon _iconOf(LimitLine line) {
+    final category = data.categories[line.categoryId];
+    return category != null
+        ? categoryIcon(icon: category.icon, builtIn: category.builtIn)
+        : line.tint == MoneyTint.want
+        ? AppIcon.ticket
+        : AppIcon.basket;
+  }
+
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final lines = [
       for (final line in limitLines(texts, data, summary))
-        if (line.limit != null) line,
+        if (line.limit != null && line.tint != MoneyTint.saving) line,
     ];
     if (lines.isEmpty && !isNow) return const SizedBox.shrink();
     return Section(
       header: SectionHeader(
-        title: texts.sectionLimits,
-        link: texts.tabPlan,
-        onLink: () => context.push('/plan'),
+        title: texts.stillSpend,
+        link: lines.isEmpty || !isNow ? null : texts.change,
+        linkLabel: texts.budgetChange,
+        opensPage: false,
+        onLink: () => context.push('/budget'),
       ),
       child: lines.isEmpty
           ? GroupedList(
@@ -106,6 +116,8 @@ class LimitsSection extends StatelessWidget {
                       limit: line.limit,
                       tint: line.tint,
                       canBeOver: line.canBeOver,
+                      saysLeft: true,
+                      leading: IconTile(_iconOf(line), tint: line.tint),
                       format: format,
                       onTap: !isNow
                           ? null

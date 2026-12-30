@@ -32,7 +32,7 @@ class NavBar extends StatelessWidget {
     super.key,
   });
 
-  /// Two to four.
+  /// One to four.
   final List<NavTab> tabs;
   final int selected;
   final ValueChanged<int> onSelected;

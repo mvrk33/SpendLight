@@ -4,7 +4,6 @@ import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/calendar.dart';
-import 'package:spendlight/ui/card_stack.dart';
 import 'package:spendlight/ui/section_header.dart';
 
 import 'pump_app.dart';
@@ -23,8 +22,13 @@ void main() {
     await numberKeys(db);
   });
 
-  Future<void> open(WidgetTester tester, {double textScale = 1}) =>
-      pumpApp(tester, DatabaseOpened(db, isNew: false), textScale: textScale);
+  Future<void> open(WidgetTester tester, {double textScale = 1}) => pumpApp(
+    tester,
+    DatabaseOpened(db, isNew: false),
+    textScale: textScale,
+    // Everything on a page is in sight.
+    size: const Size(1080, 4200),
+  );
 
   /// Pay 60,000, fixed 42,000 and 9,500 spent, in rupees.
   Future<void> fillMonth() async {
@@ -91,16 +95,13 @@ void main() {
     expect(findLeft('₹8,500'), findsOneWidget);
     expect(find.text('₹447 a day for 19 days'), findsOneWidget);
     // The next unpaid bills in the order they are due, and what all come to.
-    // On the card of the bills, and above the list.
-    for (final place in [CardStack, SectionHeader]) {
-      expect(
-        find.descendant(
-          of: find.byType(place),
-          matching: find.text('₹42,000 to pay'),
-        ),
-        findsOneWidget,
-      );
-    }
+    expect(
+      find.descendant(
+        of: find.byType(SectionHeader),
+        matching: find.text('₹42,000 to pay'),
+      ),
+      findsOneWidget,
+    );
     double place(String bill) => tester.getTopLeft(find.text(bill)).dy;
     expect(place('Rent'), lessThan(place('Loan')));
     expect(place('Loan'), lessThan(place('Internet')));
@@ -189,7 +190,7 @@ void main() {
     await open(tester);
     await tester.tap(find.text('All bills'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Internet'));
+    await tester.tap(find.text('Internet').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Paid'));
     await tester.pumpAndSettle();
@@ -217,7 +218,7 @@ void main() {
     await open(tester);
     await tester.tap(find.text('All bills'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Rent'));
+    await tester.tap(find.text('Rent').first);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Delete'));
     await tester.tap(find.text('Delete'));

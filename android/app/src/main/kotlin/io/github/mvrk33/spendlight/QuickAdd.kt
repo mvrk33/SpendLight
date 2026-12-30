@@ -48,6 +48,20 @@ internal class QuickAdd(private val context: Context) {
         return mayAdd(JSONObject(settings).optBoolean("withoutPin", false), hasLock)
     }
 
+    /** Whether the PIN comes before anything that is added from outside. */
+    val isLocked: Boolean
+        get() = File(File(context.noBackupFilesDir, "vault"), "lock" + KeyVault.SUFFIX).exists() && !mayAdd()
+
+    /**
+     * From a shared receipt. It is in the encrypted inbox in any case, and the app only
+     * takes it once it is open.
+     */
+    fun addReceipt(id: String, entry: String) {
+        inbox.add(id, entry)
+        redraw()
+        onUndone?.invoke()
+    }
+
     /** What is offered on the widget for it: built-in categories, and nothing of the user's own. */
     internal fun tiles(): List<Tile> {
         val all = settings()?.let { JSONObject(it).optJSONArray("tiles") } ?: return emptyList()

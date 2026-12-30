@@ -9,7 +9,6 @@ import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
-import 'package:spendlight/ui/big_amount.dart';
 import 'package:spendlight/ui/buttons.dart';
 
 import 'pump_app.dart';
@@ -55,8 +54,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  String shown(WidgetTester tester) =>
-      tester.widget<BigAmount>(find.byType(BigAmount)).amount.toString();
+  /// The sentence at the top.
+  Finder toPay(int count, String amount) => find.text(
+    '${count == 1 ? '1 payment' : '$count payments'} for $amount '
+    'before your next pay',
+  );
 
   testWidgets('a tick that cannot be saved says so', (tester) async {
     await bill('Rent', 1800000, day: 5);
@@ -68,31 +70,32 @@ void main() {
     await tester.tap(find.byType(CheckCircle));
     await tester.pumpAndSettle();
     expect(find.textContaining('could not be saved'), findsOneWidget);
-    expect(shown(tester), '1800000');
+    expect(toPay(1, '₹18,000'), findsOneWidget);
   });
 
   testWidgets('ticking a bill changes what is still to pay', (tester) async {
     await bill('Rent', 1800000, day: 5);
     await bill('Internet', 100000, day: 15);
     await openBills(tester);
-    expect(find.text('Still to pay in April 2027'), findsOneWidget);
-    expect(shown(tester), '1900000');
+    expect(toPay(2, '₹19,000'), findsOneWidget);
     expect(find.text('Was due 5 Apr'), findsOneWidget);
     expect(find.text('Due 15 Apr'), findsOneWidget);
 
     await tester.tap(find.byType(CheckCircle).first);
     await tester.pumpAndSettle();
-    expect(shown(tester), '100000');
+    expect(toPay(1, '₹1,000'), findsOneWidget);
     // It stays in its place, so that the next one is not ticked by mistake.
     expect(
-      tester.getTopLeft(find.text('Rent')).dy,
-      lessThan(tester.getTopLeft(find.text('Internet')).dy),
+      tester.getTopLeft(find.text('Rent').first).dy,
+      lessThan(tester.getTopLeft(find.text('Internet').first).dy),
     );
 
     await tester.tap(find.byType(CheckCircle).last);
     await tester.pumpAndSettle();
-    expect(find.text('All paid for April 2027'), findsOneWidget);
-    expect(shown(tester), '1900000');
+    expect(
+      find.text('Nothing more to pay before your next pay'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a skipped bill cannot be ticked and is not to pay', (
@@ -118,9 +121,8 @@ void main() {
       paidAt: null,
     );
     await openBills(tester);
-    expect(shown(tester), '1800000');
+    expect(toPay(1, '₹18,000'), findsOneWidget);
     expect(find.text('Skipped this month'), findsOneWidget);
-    expect(find.text('Still to pay in April 2027'), findsOneWidget);
     final checks = tester.widgetList<CheckCircle>(find.byType(CheckCircle));
     expect(checks.where((check) => check.onChanged == null), hasLength(1));
 
@@ -132,7 +134,10 @@ void main() {
       )).fixed.firstWhere((item) => item.name == 'Rent').id,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Nothing to pay in April 2027'), findsOneWidget);
+    expect(
+      find.text('Nothing more to pay before your next pay'),
+      findsOneWidget,
+    );
     expect(find.textContaining(' of '), findsNothing);
   });
 
@@ -141,7 +146,7 @@ void main() {
   ) async {
     final id = await bill('Car loan', 700000, day: 10);
     await openBills(tester);
-    await tester.tap(find.text('Car loan'));
+    await tester.tap(find.text('Car loan').first);
     await tester.pumpAndSettle();
     await reachAndTap(tester, find.text('No end date'));
     await tester.tap(find.text('June 2027').hitTestable());
@@ -218,7 +223,7 @@ void main() {
     final id = await bill('Rent', 1800000, day: 5);
     await store.checkBalance(period: april, day: testToday, inHand: 1000000);
     await openBills(tester);
-    await tester.tap(find.text('Rent'));
+    await tester.tap(find.text('Rent').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Paid'));
     await tester.pumpAndSettle();
@@ -255,7 +260,7 @@ void main() {
   ) async {
     await bill('Rent', 1800000);
     await openBills(tester);
-    await tester.tap(find.text('Rent'));
+    await tester.tap(find.text('Rent').first);
     await tester.pumpAndSettle();
     expect(find.text('Edit bill'), findsOneWidget);
     expect(find.text('Amount you paid'), findsNothing);
@@ -270,7 +275,7 @@ void main() {
     expect(find.text('Paid, planned ₹18,000'), findsOneWidget);
     expect(find.text('₹18,500'), findsWidgets);
 
-    await tester.tap(find.text('Rent'));
+    await tester.tap(find.text('Rent').first);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Delete'));
     await tester.tap(find.text('Delete'));

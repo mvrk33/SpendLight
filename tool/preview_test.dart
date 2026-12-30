@@ -1288,7 +1288,7 @@ void main() {
     await home.live();
     await stage.open(home.db);
     await stage.go('/settings');
-    await stage.shoot('top');
+    await stage.shoot('top', readme: 'settings');
     await stage.scroll(480);
     await stage.shoot('middle');
     await stage.shootEnd('end');

@@ -405,7 +405,7 @@ void main() {
       );
       await open(tester);
       await typePin(tester, pin);
-      await tester.tap(find.text('Plan'));
+      await tester.tap(find.text('Plan').last);
       await tester.pumpAndSettle();
       // The app opens again where it was left.
       reopen(tester);
@@ -413,7 +413,7 @@ void main() {
       await typePin(tester, pin);
       await wait(tester);
       expect(routerOf(tester).state.uri.path, '/tab/plan');
-      await tester.tap(find.text('Month'));
+      await tester.tap(find.text('Home').last);
       await wait(tester);
       expect(routerOf(tester).state.uri.path, '/month');
       expect(find.text(waiting), findsOneWidget);
@@ -422,7 +422,7 @@ void main() {
 
     testWidgets('not when the bar was touched first', (tester) async {
       await open(tester);
-      await tester.tap(find.text('Month'));
+      await tester.tap(find.text('Home').last);
       await wait(tester);
       expect(card, findsNothing);
     });

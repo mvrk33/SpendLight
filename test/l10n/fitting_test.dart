@@ -13,7 +13,6 @@ import 'package:spendlight/features/new_month/bill_row.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/big_amount.dart';
 import 'package:spendlight/ui/buttons.dart';
-import 'package:spendlight/ui/card_stack.dart';
 import 'package:spendlight/ui/cards.dart';
 import 'package:spendlight/ui/chip_label.dart';
 import 'package:spendlight/ui/goal_look.dart';
@@ -22,7 +21,6 @@ import 'package:spendlight/ui/lamp.dart';
 import 'package:spendlight/ui/lamp_page.dart';
 import 'package:spendlight/ui/languages.dart';
 import 'package:spendlight/ui/list_row.dart';
-import 'package:spendlight/ui/money_card.dart';
 import 'package:spendlight/ui/money_format.dart';
 import 'package:spendlight/ui/money_tint.dart';
 import 'package:spendlight/ui/nav_bar.dart';
@@ -33,7 +31,6 @@ import 'package:spendlight/ui/text_styles.dart';
 import 'package:spendlight/ui/theme.dart';
 
 import '../ui/sample_month.dart';
-import '../ui/show.dart' show findIcon;
 import 'arb_checks.dart';
 
 /// Whether the words of every language have room on the smallest phone. In the
@@ -256,8 +253,8 @@ void main() {
             language,
             Scaffold(
               body: SingleChildScrollView(
-                child: CardStack(
-                  front: Lamp(
+                child: HeroColours(
+                  child: Lamp(
                     summary: sampleMonth(spent: spent, salary: 25000000),
                     format: format,
                     period: sampleApril,
@@ -265,22 +262,6 @@ void main() {
                     onTap: () {},
                     onHide: () {},
                   ),
-                  behind: [
-                    (
-                      icon: AppIcon.plane,
-                      name: texts.goalsTitle,
-                      amount: texts.ofAmount('₹10,000', '₹10,000'),
-                      colour: CardColours.goals,
-                      onTap: null,
-                    ),
-                    (
-                      icon: AppIcon.calendar,
-                      name: texts.tabBills,
-                      amount: texts.toPay('₹20,500'),
-                      colour: CardColours.bills,
-                      onTap: null,
-                    ),
-                  ],
                 ),
               ),
             ),
@@ -324,26 +305,6 @@ void main() {
           for (final word in [label, ...words.skip(2)]) {
             expect(word.overlaps(eye), isFalse, reason: reason);
           }
-          final wallet = findIcon(AppIcon.wallet);
-          if (wallet.evaluate().isNotEmpty) {
-            for (final word in words) {
-              expect(
-                word.overlaps(tester.getRect(wallet)),
-                isFalse,
-                reason: reason,
-              );
-            }
-          }
-          // The amounts of the other cards hardly get smaller.
-          final amount = find.descendant(
-            of: find.text(texts.toPay('₹20,500')),
-            matching: find.byType(RichText),
-          );
-          expect(
-            tester.getRect(amount).width / tester.getSize(amount).width,
-            greaterThan(0.79),
-            reason: reason,
-          );
         }
       }
     });

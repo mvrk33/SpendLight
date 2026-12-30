@@ -4,13 +4,13 @@ library;
 
 import 'dart:math';
 
-/// Pages that can stand between Month and More at the bottom. Those two always
-/// do, so they are not in here.
+/// Pages that can stand beside Home at the bottom. That one always does, so it is
+/// not in here.
 enum AppTab { plan, insights, bills, activity }
 
-/// Parts of the Month screen below what is left to spend, which always comes
-/// first together with anything that needs a decision.
-enum MonthSection { goals, festivals, bills, limits, spending }
+/// Parts of Home below what is left to spend, which always comes first together
+/// with anything that needs a decision. In their usual order.
+enum MonthSection { bills, limits, goals, festivals, spending }
 
 List<T> _moved<T>(List<T> list, T item, int to) {
   final result = [...list]..remove(item);
@@ -26,10 +26,19 @@ bool _isSame<T>(List<T> a, List<T> b) {
 }
 
 final class TabLayout {
-  const TabLayout([this.tabs = const [AppTab.plan, AppTab.bills]]);
+  const TabLayout([
+    this.tabs = const [AppTab.bills, AppTab.insights, AppTab.plan],
+  ]);
 
+  /// Up to version 1.8 it was a list, of two at most. The usual one of then is no
+  /// choice of the user.
   factory TabLayout.fromStored(Object? stored) {
+    final isOld = stored is List;
+    if (stored is Map) stored = stored['tabs'];
     if (stored is! List) return const TabLayout();
+    if (isOld && _isSame(stored, const ['plan', 'bills'])) {
+      return const TabLayout();
+    }
     final names = AppTab.values.asNameMap();
     final tabs = {for (final name in stored) ?names[name]}.take(most).toList();
     // An empty list is a choice. A list of nothing but strangers is not.
@@ -39,7 +48,7 @@ final class TabLayout {
   }
 
   /// More would leave too little room for each.
-  static const most = 2;
+  static const most = 3;
 
   final List<AppTab> tabs;
 
@@ -62,7 +71,9 @@ final class TabLayout {
       if (other != tab) other,
   ]);
 
-  Object toStored() => [for (final tab in tabs) tab.name];
+  Object toStored() => {
+    'tabs': [for (final tab in tabs) tab.name],
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -73,10 +84,7 @@ final class TabLayout {
 }
 
 final class MonthLayout {
-  const MonthLayout({
-    this.order = MonthSection.values,
-    this.hidden = const {MonthSection.limits},
-  });
+  const MonthLayout({this.order = MonthSection.values, this.hidden = const {}});
 
   factory MonthLayout.fromStored(Object? stored) {
     if (stored is! Map) return const MonthLayout();
@@ -87,6 +95,13 @@ final class MonthLayout {
     };
     final order = read(stored['order']).toList();
     final hidden = read(stored['hidden']);
+    if (stored['version'] == null) {
+      // As it was arranged up to version 1.8, with the limits left out unless
+      // somebody wanted them. Only what the user changed about it is kept.
+      const before = ['goals', 'festivals', 'bills', 'limits', 'spending'];
+      if (_isSame([for (final one in order) one.name], before)) order.clear();
+      hidden.remove(MonthSection.limits);
+    }
     // Sections that came with a later version take their usual place.
     for (final (index, section) in MonthSection.values.indexed) {
       if (order.contains(section)) continue;
@@ -118,6 +133,7 @@ final class MonthLayout {
       );
 
   Object toStored() => {
+    'version': 2,
     'order': [for (final section in order) section.name],
     'hidden': [
       for (final section in order)

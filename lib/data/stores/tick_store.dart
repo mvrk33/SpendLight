@@ -36,32 +36,39 @@ class TickStore {
     (stored) => _read(stored).lastOrNull?.id ?? '',
   );
 
+  /// Whether the one with this [id] is among the latest.
+  Future<bool> knows(String id) async =>
+      _read(await _settings.homeTicks()).any((one) => one.id == id);
+
+  /// With [isExact] the amount is what was really paid, as on a receipt.
+  ///
   /// Null when there was nothing to do: it is saved already, or was ticked off
   /// in the app meanwhile, or what it is about is gone.
-  Future<SavedTick?> save(HomeTick tick) => _db.transaction(() async {
-    final before = _read(await _settings.homeTicks());
-    if (before.any((one) => one.id == tick.id)) return null;
-    final name = await switch (tick.kind) {
-      TickKind.paid => _pay(tick),
-      TickKind.gotBack || TickKind.paidBack => _settle(tick),
-    };
-    final all = [...before, tick];
-    await _settings.setHomeTicks([
-      for (final one in all.skip(
-        all.length > _remembered ? all.length - _remembered : 0,
-      ))
-        one.toJson(),
-    ]);
-    return name == null ? null : (tick: tick, name: name);
-  });
+  Future<SavedTick?> save(HomeTick tick, {bool isExact = false}) =>
+      _db.transaction(() async {
+        final before = _read(await _settings.homeTicks());
+        if (before.any((one) => one.id == tick.id)) return null;
+        final name = await switch (tick.kind) {
+          TickKind.paid => _pay(tick, isExact ? tick.amount : null),
+          TickKind.gotBack || TickKind.paidBack => _settle(tick),
+        };
+        final all = [...before, tick];
+        await _settings.setHomeTicks([
+          for (final one in all.skip(
+            all.length > _remembered ? all.length - _remembered : 0,
+          ))
+            one.toJson(),
+        ]);
+        return name == null ? null : (tick: tick, name: name);
+      });
 
   /// Where the pages of the app would ask on which side of a balance check it
   /// was, the widget opens them instead, see `WidgetTick.isInApp`.
-  Future<String?> _pay(HomeTick tick) async {
+  Future<String?> _pay(HomeTick tick, int? actual) async {
     final ledger = LedgerStore(_db);
     final bill = await ledger.fixedItem(tick.about);
     if (bill == null || bill.status != FixedStatus.open) return null;
-    await ledger.markPaid(bill.id, paidAt: tick.at);
+    await ledger.markPaid(bill.id, actual: actual, paidAt: tick.at);
     return bill.name;
   }
 

@@ -318,7 +318,7 @@ void main() {
     await tapFor(tester, 'Continue with Google', 'Your backup PIN');
     await tapFor(tester, 'Forgot PIN?', 'You have no phone with it');
     expect(
-      find.textContaining('More, Google backup, Change PIN'),
+      find.textContaining('Settings, Google backup, Change PIN'),
       findsOneWidget,
     );
     await expectAccessible(tester);

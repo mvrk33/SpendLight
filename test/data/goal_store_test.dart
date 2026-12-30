@@ -64,6 +64,26 @@ void main() {
     expect((await view()).balance, 12000);
   });
 
+  test('a goal is deleted with its history, and comes back whole', () async {
+    await move(GoalMoveKind.setAside, 10000);
+    await move(GoalMoveKind.takeOut, 2000);
+    expect((await summary()).left, 52000);
+    final moves = await goals.deleteWithMoves(trip);
+    expect(moves, hasLength(2));
+    expect(await goals.one(trip, april), isNull);
+    expect((await summary()).left, 60000);
+    await goals.undoDelete(trip, moves!);
+    expect((await summary()).left, 52000);
+    expect((await view()).balance, 12000);
+  });
+
+  test('one that has paid for something stays', () async {
+    await move(GoalMoveKind.setAside, 10000);
+    await buy(3000, 3000);
+    expect(await goals.deleteWithMoves(trip), isNull);
+    expect((await view()).balance, 11000);
+  });
+
   test('a purchase from a goal takes nothing more from the month', () async {
     await move(GoalMoveKind.setAside, 13000);
     await buy(7000, 7000);

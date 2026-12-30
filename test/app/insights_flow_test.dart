@@ -13,8 +13,9 @@ import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/features/insights/category_month_sheet.dart';
 import 'package:spendlight/features/insights/insights_screen.dart';
 import 'package:spendlight/features/month/months_sheet.dart';
+import 'package:spendlight/ui/charts/chart_parts.dart';
 import 'package:spendlight/ui/charts/day_by_day.dart';
-import 'package:spendlight/ui/charts/money_blocks.dart';
+import 'package:spendlight/ui/charts/money_ring.dart';
 import 'package:spendlight/ui/charts/six_months.dart';
 import 'package:spendlight/ui/list_row.dart';
 
@@ -71,6 +72,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Not the name of a tab.
+  Finder category(String name) =>
+      find.widgetWithText(ChartRow, name, skipOffstage: false);
+
   Future<void> rent(Period period) async {
     await store.addFixed(
       period: period,
@@ -118,14 +123,16 @@ void main() {
       ('Groceries', '₹900'),
       ('Fun', '₹100'),
     ]) {
-      expect(find.text(name), findsOneWidget);
-      expect(find.text(amount), findsOneWidget);
+      expect(
+        find.descendant(of: category(name), matching: find.text(amount)),
+        findsOneWidget,
+      );
     }
     expect(find.text('Bills not paid yet, ₹10,000'), findsOneWidget);
     await scroll(tester, -400);
     // Eleven finished days of both months. Today does not count yet.
     expect(find.text('First 11 days: ₹900. March had ₹1,400.'), findsOneWidget);
-    await scroll(tester);
+    await scroll(tester, 3000);
 
     // Choosing a column chooses the month of the whole screen.
     final semantics = tester.ensureSemantics();
@@ -139,9 +146,7 @@ void main() {
     await scroll(tester, 2000);
     expect(find.text('Bills and spending, March 2027'), findsOneWidget);
     expect(find.text('₹12,800'), findsOneWidget);
-    // The Month screen stays where it was.
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    // Home stays where it was.
     await openMonth(tester);
     expect(find.text('April'), findsOneWidget);
   });
@@ -168,7 +173,7 @@ void main() {
     await tester.tap(find.byTooltip('Previous month'));
     await tester.pumpAndSettle();
     expect(find.text('Nothing entered for March 2027.'), findsOneWidget);
-    expect(find.byType(MoneyBlocks), findsNothing);
+    expect(find.byType(MoneyRing), findsNothing);
     expect(find.byType(SixMonths), findsOneWidget);
   });
 
@@ -238,23 +243,23 @@ void main() {
     await fill();
     await SettingsStore(db).setHideAmounts(true);
     await open(tester);
-    expect(find.byType(MoneyBlocks), findsNothing);
+    expect(find.byType(MoneyRing), findsNothing);
     expect(find.byType(DayByDay), findsNothing);
     expect(find.byType(SixMonths), findsNothing);
-    expect(find.text('Home'), findsNothing);
+    expect(category('Home'), findsNothing);
     expect(find.textContaining('₹'), findsNothing);
     await tapText(tester, 'Show amounts');
-    expect(find.byType(MoneyBlocks), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget);
+    expect(find.byType(MoneyRing), findsOneWidget);
+    expect(category('Home'), findsOneWidget);
   });
 
   testWidgets('tables say the same, and are remembered', (tester) async {
     await fill();
     await open(tester);
-    expect(find.text('91%'), findsOneWidget);
+    expect(find.textContaining('91%'), findsOneWidget);
     await tapText(tester, 'Show tables instead of charts');
     await scroll(tester, 3000);
-    expect(find.text('91%'), findsNothing);
+    expect(find.textContaining('91%'), findsNothing);
     await tester.scrollUntilVisible(
       find.text('March: ₹700'),
       200,
@@ -281,10 +286,10 @@ void main() {
     await open(tester, size: const Size(1400, 2400));
     await tester.tap(find.byTooltip('Show as tables'));
     await tester.pumpAndSettle();
-    expect(find.text('91%'), findsNothing);
+    expect(find.textContaining('91%'), findsNothing);
     await tester.tap(find.byTooltip('Show as charts'));
     await tester.pumpAndSettle();
-    expect(find.text('91%'), findsOneWidget);
+    expect(find.textContaining('91%'), findsOneWidget);
     await scroll(tester, -2000);
     expect(find.text('Show tables instead of charts'), findsNothing);
   });
@@ -301,7 +306,7 @@ void main() {
     }
     await open(tester);
     expect(find.text('Groceries'), findsNothing);
-    await tester.tap(find.textContaining(' more'));
+    await reachAndTap(tester, find.textContaining(' more'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Groceries'));
     expect(find.text('Groceries'), findsOneWidget);

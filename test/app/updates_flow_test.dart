@@ -153,7 +153,7 @@ void main() {
       await tap(tester, 'Yes');
       expect(find.text(question), findsNothing);
       expect(
-        find.text('You can change this in More, under Updates.'),
+        find.text('You can change this in Settings, under Updates.'),
         findsOneWidget,
       );
       expect(await whilePumping(tester, settings.updates()), isTrue);

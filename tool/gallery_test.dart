@@ -20,7 +20,6 @@ import 'package:spendlight/ui/beam.dart';
 import 'package:spendlight/ui/big_amount.dart';
 import 'package:spendlight/ui/buttons.dart';
 import 'package:spendlight/ui/cards.dart';
-import 'package:spendlight/ui/card_stack.dart';
 import 'package:spendlight/ui/category_look.dart';
 import 'package:spendlight/ui/charts/plan_blocks.dart';
 import 'package:spendlight/ui/coming_up.dart';
@@ -98,34 +97,16 @@ Widget _month({
         _icon(AppIcon.wrench, 'Settings'),
       ],
       folded: FoldedLamp(summary: month, format: _money),
-      hasOwnCard: true,
-      hero: CardStack(
-        colour: month.isOver ? CardColours.over : null,
-        front: Lamp(
-          summary: month,
-          format: _money,
-          period: sampleApril,
-          today: _today,
-          onTap: _nothing,
-          onAddSalary: _nothing,
-          onHide: _nothing,
-        ),
-        behind: [
-          (
-            icon: AppIcon.plane,
-            name: 'Goals',
-            amount: _money(month.goals),
-            colour: CardColours.goals,
-            onTap: _nothing,
-          ),
-          (
-            icon: AppIcon.calendar,
-            name: 'Bills',
-            amount: '₹7,000 to pay',
-            colour: CardColours.bills,
-            onTap: _nothing,
-          ),
-        ],
+      isFlooded: true,
+      colour: month.isOver ? CardColours.over : null,
+      hero: Lamp(
+        summary: month,
+        format: _money,
+        period: sampleApril,
+        today: _today,
+        onTap: _nothing,
+        onAddSalary: _nothing,
+        onHide: _nothing,
       ),
       overlapping: !hasSuggestion ? null : _suggestion,
       slivers: [

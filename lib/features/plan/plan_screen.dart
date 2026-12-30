@@ -36,6 +36,7 @@ import 'coming_costs.dart';
 import 'goal_row.dart';
 import 'left_line.dart';
 import 'occasions_section.dart';
+import 'pay_card.dart';
 import '../../ui/balanced_text.dart';
 
 /// What the money of coming months is for: goals in order of importance, and
@@ -65,17 +66,28 @@ class PlanScreen extends ConsumerWidget {
     ];
     final summary = data.summary(ref.watch(todayProvider));
 
+    final amount = _Amount(
+      data: data,
+      summary: summary,
+      plan: plan,
+      goals: open,
+      format: format,
+    );
+    // Before there is a pay and its bills, nothing can be shared out.
+    final hasPay = summary.hasSalary && !data.needsSetup;
+
     return HeroPage(
       title: texts.tabPlan,
       space: 18,
-      hero: _Amount(
-        data: data,
-        summary: summary,
-        plan: plan,
-        goals: open,
-        format: format,
-      ),
+      hero: hasPay ? null : amount,
       slivers: [
+        if (hasPay)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: PayCard(data: data, summary: summary, format: format),
+            ),
+          ),
         SliverToBoxAdapter(
           child: SectionHeader(
             title: texts.goalsTitle,
@@ -85,6 +97,16 @@ class PlanScreen extends ConsumerWidget {
             onLink: () => context.push('/goals/new'),
           ),
         ),
+        if (hasPay)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: cardMargin.copyWith(bottom: 12),
+              child: MoneyCard(
+                padding: const EdgeInsets.fromLTRB(0, 14, 0, 18),
+                child: SizedBox(width: double.infinity, child: amount),
+              ),
+            ),
+          ),
         if (open.isEmpty)
           const SliverToBoxAdapter(child: _NoGoals())
         else

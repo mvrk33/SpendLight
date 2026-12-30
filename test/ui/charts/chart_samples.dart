@@ -9,7 +9,7 @@ import 'package:spendlight/ui/category_look.dart';
 import 'package:spendlight/ui/charts/day_by_day.dart';
 import 'package:spendlight/ui/dates.dart';
 import 'package:spendlight/ui/limit_bar.dart';
-import 'package:spendlight/ui/charts/money_blocks.dart';
+import 'package:spendlight/ui/charts/money_ring.dart';
 import 'package:spendlight/ui/charts/plan_blocks.dart';
 import 'package:spendlight/ui/charts/six_months.dart';
 import 'package:spendlight/ui/icons.dart';
@@ -194,7 +194,7 @@ Widget blocks(
   bool asTable = false,
   ValueChanged<String?>? onOpen,
 }) => Builder(
-  builder: (context) => MoneyBlocks(
+  builder: (context) => MoneyRing(
     summary: month.summary,
     order: order,
     nameOf: (id) => id == null

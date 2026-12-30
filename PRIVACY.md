@@ -3,7 +3,7 @@
 Spendlight keeps track of your money on your phone. It has no ads, no analytics,
 no tracking and no crash reporting. You do not need an account.
 
-*Last changed: 29 December 2026. Applies to the Spendlight app
+*Last changed: 30 December 2026. Applies to the Spendlight app
 (`io.github.mvrk33.spendlight`), published by mvrk33 on GitHub.*
 
 ## What stays on your phone
@@ -50,6 +50,12 @@ phone. See below.
   A small file with your currency, language, colours and the built-in categories lets it
   do that. With an app lock your PIN comes first, unless you turn on *Add without the
   PIN*. Nothing you have saved is shown there.
+- **Receipts you share (Android):** a picture that you share with Spendlight is read on
+  the phone, by a reader that is part of the app and needs no internet. No copy of the
+  picture is kept. The amount, who was paid, the day and the number of the payment
+  wait encrypted, like an expense from the widget, until they are in the database. A
+  notification says what was added. While the app is locked it only says that a receipt has
+  arrived.
 - **Keep it in view (Android):** while a trip or a festival is going on, or while you
   shop with a limit just for now, you can start a notification that shows its name, the
   budget and what is spent, also while Spendlight is locked. It never starts by itself.
