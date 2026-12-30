@@ -81,6 +81,7 @@ class _HousekeeperState extends ConsumerState<Housekeeper> {
       }
     }
     await cloud.saveIfDue();
+    await cloud.lookIfDue();
   }
 
   @override

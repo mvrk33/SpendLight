@@ -4,12 +4,16 @@ import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:cryptography/cryptography.dart';
+
 import '../../../domain/cloud_rules.dart';
 import '../../security/key_vault.dart';
 import '../sealed_box.dart';
 import '../snapshot.dart';
 import 'cloud_api.dart';
 import 'cloud_config.dart';
+
+part 'cloud_pin.dart';
 
 /// What this phone knows about its cloud backup. Kept in the key vault, because
 /// it holds the token of the sign-in.
@@ -26,6 +30,7 @@ final class CloudState {
     this.lastCount = 0,
     this.lastPrint,
     this.pause,
+    this.guard = const CloudGuard(),
   });
 
   factory CloudState.fromStored(Object? stored) {
@@ -51,6 +56,7 @@ final class CloudState {
       lastCount: map['lastCount'] as int? ?? 0,
       lastPrint: map['lastPrint'] as String?,
       pause: CloudPause.values.asNameMap()[map['pause']],
+      guard: CloudGuard.fromStored(map['guard']),
     );
   }
 
@@ -88,6 +94,9 @@ final class CloudState {
   /// Why no more backups are made until the user has decided.
   final CloudPause? pause;
 
+  /// How the backup opens, and what others did about that.
+  final CloudGuard guard;
+
   CloudState change({
     CloudSession? session,
     CloudEvery? every,
@@ -95,6 +104,7 @@ final class CloudState {
     String? tryingId,
     DateTime? checkedAt,
     CloudPause? Function()? pause,
+    CloudGuard? guard,
   }) => CloudState(
     session: session ?? this.session,
     every: every ?? this.every,
@@ -107,6 +117,7 @@ final class CloudState {
     lastCount: lastCount,
     lastPrint: lastPrint,
     pause: pause == null ? this.pause : pause(),
+    guard: guard ?? this.guard,
   );
 
   /// After [id] became the latest backup. Without [print] what is on this phone
@@ -127,6 +138,7 @@ final class CloudState {
     checkedAt: print == null ? null : DateTime.now(),
     lastCount: count,
     lastPrint: print,
+    guard: guard,
   );
 
   /// Still signed in, but as if there had never been a backup.
@@ -150,6 +162,7 @@ final class CloudState {
     'lastCount': lastCount,
     'lastPrint': lastPrint,
     'pause': pause?.name,
+    'guard': guard.toStored(),
   };
 }
 
@@ -191,6 +204,9 @@ final class CloudPausedException implements Exception {
 /// key is stored next to the backups, itself encrypted with a password only the
 /// user knows. So whoever runs the database cannot read anything, and a new
 /// phone needs the Google account and the password.
+///
+/// With a PIN instead, the database hands out the key for the right one. That is
+/// in cloud_pin.dart.
 class CloudBackup {
   CloudBackup(CloudConfig config, this._vault, {required this.cost}) {
     _api = CloudApi(
@@ -214,6 +230,13 @@ class CloudBackup {
   late final CloudApi _api;
   final KeyVault _vault;
   final PasswordCost cost;
+
+  /// An answer to a lock that may still be open for it.
+  _Answer? _given;
+
+  /// The key that a phone got after a forgotten PIN, until its user has said that
+  /// the backups are theirs.
+  Uint8List? _found;
 
   // On this phone
 
@@ -267,8 +290,12 @@ class CloudBackup {
   /// Forgets the backup on this phone. Everything in the cloud stays.
   Future<void> turnOff() async {
     _api.forget();
+    _given = null;
+    _found = null;
     await _vault.delete(stateName);
     await _vault.delete(keyName);
+    await _vault.delete(_noteName);
+    await _vault.delete(_ticketName);
   }
 
   // The account
@@ -278,10 +305,10 @@ class CloudBackup {
   String _part(CloudSession s, int slot, int part) =>
       '${_slot(s, slot)}/parts/$part';
 
-  /// Signs in and says whether there is a password for this account already.
-  /// While this phone has a key, another account is refused: choosing the wrong
-  /// one by mistake would lose it.
-
+  /// Signs in and says whether there is a password or PIN for this account
+  /// already. While this phone has a key, another account is refused: choosing the
+  /// wrong one by mistake would lose it.
+  ///
   /// With [onlySame] it is refused in any case.
   Future<bool> signIn(String googleIdToken, {bool onlySame = false}) async {
     final session = await _api.signIn(googleIdToken);
@@ -299,7 +326,11 @@ class CloudBackup {
     if (isSame) {
       await keepState(before!.change(session: session));
     } else {
+      _given = null;
+      _found = null;
       await _vault.delete(keyName);
+      await _vault.delete(_noteName);
+      await _vault.delete(_ticketName);
       await keepState(
         before != null && before.session.email == session.email
             ? before.startOver(session: session)
@@ -307,7 +338,8 @@ class CloudBackup {
       );
     }
     final hasPassword = await this.hasPassword();
-    if (!hasPassword) await _vault.delete(keyName);
+    // While a lock is being repaired there is no account for a moment.
+    if (!hasPassword && !await isRepairing()) await _vault.delete(keyName);
     return hasPassword;
   }
 
@@ -322,7 +354,7 @@ class CloudBackup {
     }
   }
 
-  /// Whether a password was chosen for this account, on any phone.
+  /// Whether a password or PIN was chosen for this account, on any phone.
   Future<bool> hasPassword() async {
     final session = (await _stateNow()).session;
     final [account] = await _api.read(session, [_account(session)]);
@@ -332,9 +364,15 @@ class CloudBackup {
   /// Makes the key of a new account. False when another phone was quicker: its
   /// password is then the right one.
   Future<bool> create(String password) async {
+    await settle();
     final session = (await _stateNow()).session;
     final [account] = await _api.read(session, [_account(session)]);
-    if (account.exists) return false;
+    if (account.exists) {
+      if (!await hasKey()) return false;
+      // A PIN had arrived after all, but this was chosen since.
+      await changePassword(password);
+      return true;
+    }
     final id = _random(8);
     final key = _random(32);
     try {
@@ -348,6 +386,7 @@ class CloudBackup {
     } on CloudException catch (e) {
       // The answer can get lost although it was written.
       if (e.problem != CloudProblem.offline &&
+          e.problem != CloudProblem.refused &&
           e.problem != CloudProblem.changedElsewhere) {
         rethrow;
       }
@@ -357,13 +396,31 @@ class CloudBackup {
         rethrow;
       }
     }
-    await _keepKey(Uint8List.fromList([...id, ...key]));
+    // A phone that leaves the page without a backup removes the account at
+    // Firebase, maybe just now. The old token would go on working for up to an
+    // hour, for a backup that nobody can sign in to. A new one tells.
+    _api.forget();
+    try {
+      await _api.read(session, [_account(session)]);
+    } on CloudException catch (e) {
+      if (e.problem == CloudProblem.signInAgain) rethrow;
+      // No connection. The next request asks for a new token first.
+    }
+    await _keepKey(Uint8List.fromList([...id, ...key]), lock: '');
     return true;
   }
 
-  Future<void> _keepKey(Uint8List key) async {
+  /// Turns the backup on. [lock] is the name of the PIN that opens it, and empty
+  /// for a password.
+  Future<void> _keepKey(Uint8List key, {required String lock}) async {
+    _found = null;
     await _vault.put(keyName, key);
-    await keepState((await _stateNow()).change(startedAt: DateTime.now()));
+    await keepState(
+      (await _stateNow()).change(
+        startedAt: DateTime.now(),
+        guard: CloudGuard(lock: lock),
+      ),
+    );
   }
 
   Future<Map<String, Object>> _sealedKey(
@@ -390,7 +447,11 @@ class CloudBackup {
     if (fields == null) {
       throw const CloudException(CloudProblem.changedElsewhere);
     }
-    if ((fields['format'] as int? ?? 0) > 1) throw const NewerBackupException();
+    _checkFormat(fields);
+    // Another phone has chosen a PIN meanwhile.
+    if (fields['format'] == 2) {
+      throw const CloudException(CloudProblem.changedElsewhere);
+    }
     final opened = await SealedBox.openWithPassword(
       fields['box']! as Uint8List,
       password,
@@ -399,55 +460,97 @@ class CloudBackup {
         _hex(Uint8List.sublistView(opened, 0, 8)) != fields['key']) {
       throw const NotABackupException();
     }
-    await _keepKey(opened);
+    await _keepKey(opened, lock: '');
   }
 
-  /// Another password for the same key. All backups stay readable.
+  /// Another password for the same key, also in place of a PIN. All backups stay
+  /// readable.
   Future<void> changePassword(String password) async {
+    await settle();
     final session = (await _stateNow()).session;
     final (:id, :key) = await _key();
     final [account] = await _api.read(session, [_account(session)]);
     if (account.fields?['key'] != id) {
       throw const CloudException(CloudProblem.changedElsewhere);
     }
-    final fields = await _sealedKey(_bytes(id), key, password);
-    try {
-      await _api.commit(session, [
-        CloudWrite.set(_account(session), fields, expected: account),
-      ]);
-    } on CloudException catch (e) {
-      if (e.problem != CloudProblem.offline &&
-          e.problem != CloudProblem.temporary &&
-          e.problem != CloudProblem.changedElsewhere) {
-        rethrow;
-      }
-      // Writing down the wrong one of the two would lose the backup.
-      final CloudRecord now;
+    _checkFormat(account.fields!);
+    await _changeAccount(
+      session,
+      account,
+      await _sealedKey(_bytes(id), key, password),
+      proof: await PinLock.proofOf(key),
+      unsure: CloudProblem.unsurePassword,
+    );
+    await _vault.delete(_noteName);
+    await _know('');
+  }
+
+  /// Sends [writes], which can only count once, and says nothing before it is
+  /// certain whether they do: writing down the wrong password or PIN would lose
+  /// the backup. [counts] tells by the record at [path].
+  Future<void> _step(
+    CloudSession session,
+    List<CloudWrite> writes, {
+    required String path,
+    required bool Function(CloudRecord record) counts,
+    required CloudProblem unsure,
+  }) async {
+    for (final isAgain in [false, true]) {
       try {
-        [now] = await _api.read(session, [_account(session)]);
-      } on CloudException {
-        throw const CloudException(CloudProblem.unsurePassword);
-      }
-      final box = now.fields?['box'];
-      if (box is! Uint8List ||
-          base64Encode(box) != base64Encode(fields['box']! as Uint8List)) {
-        rethrow;
+        await _api.commit(session, writes);
+        return;
+      } on CloudException catch (e) {
+        final isRefused =
+            e.problem == CloudProblem.refused ||
+            e.problem == CloudProblem.changedElsewhere;
+        final isLost =
+            e.problem == CloudProblem.offline ||
+            e.problem == CloudProblem.temporary;
+        // Not taken at all, such as when Google wants a new sign-in.
+        if (!isAgain && !isRefused && !isLost) rethrow;
+        try {
+          final [now] = await _api.read(session, [path]);
+          if (counts(now)) return;
+        } on CloudException {
+          if (isAgain || isLost) throw CloudException(unsure);
+          rethrow;
+        }
+        // Then a first one that got lost comes too late as well.
+        if (isRefused) rethrow;
+        // It can still be on its way and arrive later. It is only taken once, so
+        // sending it again settles that.
       }
     }
+    throw CloudException(unsure);
   }
 
   /// Removes every backup, the key and the account at Firebase.
   Future<void> deleteEverything() async {
     final session = (await _stateNow()).session;
-    // Every place, also an empty one: another phone may be filling it just now.
-    await _api.commit(session, [
-      for (var slot = 0; slot < cloudSlots; slot++) ...[
-        for (var part = 0; part < _mostParts; part++)
-          CloudWrite.delete(_part(session, slot, part)),
-        CloudWrite.delete(_slot(session, slot)),
-      ],
-      CloudWrite.delete(_account(session)),
-    ]);
+    for (var round = 0; ; round++) {
+      final [account] = await _api.read(session, [_account(session)]);
+      final lock = account.fields?['lock'] as String?;
+      final ends = lock == null
+          ? const <CloudWrite>[]
+          : _endOf(session, lock, await _numberOf(session, lock));
+      try {
+        // Every place, also an empty one: another phone may be filling it just
+        // now.
+        await _api.commit(session, [
+          for (var slot = 0; slot < cloudSlots; slot++) ...[
+            for (var part = 0; part < _mostParts; part++)
+              CloudWrite.delete(_part(session, slot, part)),
+            CloudWrite.delete(_slot(session, slot)),
+          ],
+          CloudWrite.delete(_account(session)),
+          ...ends,
+        ]);
+        break;
+      } on CloudException catch (e) {
+        // Somebody gave an answer or chose a PIN in between.
+        if (e.problem != CloudProblem.refused || round == 2) rethrow;
+      }
+    }
     // It holds the name and address. Failing here keeps the sign-in, and all of
     // this can be done again.
     await _api.deleteAccount(session);
@@ -497,6 +600,14 @@ class CloudBackup {
   Future<List<CloudCopy>> list() async {
     final session = (await _stateNow()).session;
     final (:id, :key) = await _key();
+    return _opened(session, id, key);
+  }
+
+  Future<List<CloudCopy>> _opened(
+    CloudSession session,
+    String id,
+    Uint8List key,
+  ) async {
     final (_, slots) = await _look(session);
     final copies = <CloudCopy>[];
     for (final slot in slots) {
@@ -542,6 +653,8 @@ class CloudBackup {
     bool isConfirmed = false,
     bool onlyIfChanged = false,
   }) async {
+    // Without an account it would look as if the backup had been deleted.
+    if (await isRepairing()) await settle();
     var state = await _stateNow();
     final session = state.session;
     final (id: keyId, :key) = await _key();
@@ -549,6 +662,7 @@ class CloudBackup {
 
     final (account, slots) = await _look(session);
     final count = snapshot.size;
+    await _notice(session, account);
     if (account.fields?['key'] != keyId) {
       // Deleted, or started again on another phone with another key. Nothing
       // may be written that this account's password does not open.
@@ -666,6 +780,7 @@ class CloudBackup {
     // then write to a place that nobody can sign in to any more.
     _api.forget();
     await _vault.delete(keyName);
+    await _vault.delete(_noteName);
     await keepState(state.startOver());
   }
 
@@ -762,6 +877,12 @@ class CloudBackup {
   }
 
   void close() => _api.close();
+
+  static void _checkFormat(Map<String, Object?> account) {
+    if ((account['format'] as int? ?? 0) > 2) {
+      throw const NewerBackupException();
+    }
+  }
 
   static Uint8List _random(int length) {
     final random = Random.secure();

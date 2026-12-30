@@ -33,7 +33,8 @@ before.
 3. The checks called CI are green on GitHub, and the tests in
    [testing.md](testing.md) that need a device have passed. The build for iPhone is
    a check of its own, because it often finds no free computer. It holds up nothing.
-4. If `firebase/firestore.rules` changed, publish it.
+4. If `firebase/firestore.rules` changed, publish it before the app, and never an
+   older one again. See [cloud.md](cloud.md#what-the-app-has-to-do).
 5. On a phone with the last release: update, open, and compare a month. Then back
    up, remove the app, install it, and restore.
 6. If anything about updates changed, try one as in [testing.md](testing.md). A
@@ -139,7 +140,7 @@ from *Play app signing*. A missing one shows as "Signing in was not finished".
       and account management. Not shared, encrypted on the way, can be deleted.
 - [ ] Financial features: none.
 - [ ] For the reviewers: a Google account made for them, with a backup and its
-      password.
+      PIN or password.
 - [ ] A closed test with at least 12 people for 14 days in a row, then apply for
       production.
 - [ ] A separate Firebase project for the public app, with *In production* as its

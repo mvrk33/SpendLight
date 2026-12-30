@@ -3,9 +3,16 @@ rules_version = '2';
 // Everybody reaches only their own backup, and only in the shape the app
 // writes. What is in it is encrypted on the phone and unreadable here.
 //
-//   users/{uid}                  the key, locked with the user's password
+//   users/{uid}                  how the backup opens: the key, locked with the
+//                                user's password, or which PIN lock counts
 //   users/{uid}/slots/{0-3}      one backup
 //   users/{uid}/slots/x/parts/n  its data, in pieces
+//   users/{uid}/locks/{lock}     one PIN, see "With a PIN" in docs/cloud.md
+//
+// Whoever changes this: a write may name only some fields, and then the others
+// in request.resource are the old ones. So finding a secret in there proves
+// nothing. It has to be in a record that is new, or be made from something that
+// is different each time.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isOwner(uid) {
@@ -24,20 +31,288 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      function isAccount() {
-        let it = request.resource.data;
-        return hasExactly(['format', 'key', 'box', 'savedAt'])
-          && it.format == 1
-          && isId(it.key)
-          && it.box is bytes && it.box.size() <= 2048
-          && it.savedAt == request.time;
+      function accountPath() {
+        return /databases/$(database)/documents/users/$(uid);
       }
 
-      allow get, delete: if isOwner(uid);
-      allow create: if isOwner(uid) && isAccount();
-      // A new password is fine. Another key would make every backup useless.
-      allow update: if isOwner(uid) && isAccount()
-        && request.resource.data.key == resource.data.key;
+      function lockPath(lock) {
+        return /databases/$(database)/documents/users/$(uid)/locks/$(lock);
+      }
+
+      function keyPath(lock) {
+        return /databases/$(database)/documents/users/$(uid)/locks/$(lock)/about/key;
+      }
+
+      function triesPath(lock) {
+        return /databases/$(database)/documents/users/$(uid)/locks/$(lock)/about/tries;
+      }
+
+      // Opens with a password. The only kind that version 1.7.0 knows.
+      function isPasswordAccount() {
+        let it = request.resource.data;
+        return it.format == 1
+          && it.box is bytes && it.box.size() <= 2048;
+      }
+
+      // Opens with a PIN. Version 1.7.0 sees a newer format and stops there.
+      function isPinAccount() {
+        let it = request.resource.data;
+        return it.format is int && it.format == 2
+          && isId(it.lock)
+          && it.salt is bytes && it.salt.size() == 16
+          && it.memory is int && it.memory >= 8 && it.memory <= 262144
+          && it.passes is int && it.passes >= 1 && it.passes <= 10
+          && it.digits is int && it.digits in [4, 6]
+          && isNewLock(it.lock);
+      }
+
+      // Without this a lock of one's own could be put in front of a key that is
+      // there already.
+      function isNewLock(lock) {
+        return !exists(lockPath(lock)) && !exists(keyPath(lock))
+          && existsAfter(lockPath(lock)) && existsAfter(keyPath(lock))
+          && existsAfter(triesPath(lock));
+      }
+
+      function isAccount(more) {
+        let it = request.resource.data;
+        let names = it.format == 1
+          ? ['format', 'key', 'box', 'savedAt']
+          : ['format', 'key', 'lock', 'salt', 'memory', 'passes', 'digits',
+              'savedAt'];
+        return hasExactly(names.concat(more))
+          && isId(it.key)
+          && it.savedAt == request.time
+          && (isPasswordAccount() || isPinAccount());
+      }
+
+      function isLockGone(lock) {
+        return !existsAfter(lockPath(lock)) && !existsAfter(keyPath(lock));
+      }
+
+      // Only who has the key of the backups can tell the proof. It is mixed with
+      // the lock that is left, so an older answer is of no use.
+      function isProven(lock) {
+        return request.resource.data.left
+          == hashing.sha256('left ' + lock + get(lockPath(lock)).data.proof);
+      }
+
+      allow get: if isOwner(uid);
+      // The key never stays behind. So version 1.7.0, which does not know of it,
+      // cannot delete a backup with a PIN.
+      allow delete: if isOwner(uid)
+        && (resource == null || resource.data.format == 1
+          || isLockGone(resource.data.lock));
+      allow create: if isOwner(uid) && isAccount([]);
+      // A new password or PIN is fine. Another key would make every backup
+      // useless.
+      allow update: if isOwner(uid)
+        && request.resource.data.key == resource.data.key
+        && (resource.data.format == 1
+          ? isAccount([])
+          : isAccount(['left'])
+            && isProven(resource.data.lock)
+            && isLockGone(resource.data.lock));
+
+      // One PIN. Nothing in here is ever changed but the number of tries and the
+      // wish for a new PIN. Another PIN is another lock.
+      match /locks/{lock} {
+        function answerPath(n) {
+          return /databases/$(database)/documents/users/$(uid)/locks/$(lock)/answers/$(string(n));
+        }
+
+        function resetPath() {
+          return /databases/$(database)/documents/users/$(uid)/locks/$(lock)/about/reset;
+        }
+
+        function counts() {
+          return get(accountPath()).data.get('lock', '') == lock;
+        }
+
+        // Made in one step with the account that names it.
+        function isBeginning() {
+          return isId(lock)
+            && getAfter(accountPath()).data.get('lock', '') == lock
+            && (!exists(accountPath()) || !counts());
+        }
+
+        function isOver() {
+          return !existsAfter(accountPath())
+            || getAfter(accountPath()).data.get('lock', '') != lock;
+        }
+
+        // Three days after it was asked for, and only for the phone that did.
+        function isResetDue(ticket) {
+          let wish = get(resetPath()).data;
+          return !('stop' in wish)
+            && request.time >= wish.askedAt + duration.value(3, 'd')
+            && hashing.sha256(ticket) == wish.seal;
+        }
+
+        // For two minutes after the right answer, and only for the sign-in that
+        // gave it: somebody else with the account may be waiting for that.
+        function isOpen() {
+          let tries = get(triesPath(lock)).data;
+          let answer = get(answerPath(tries.n)).data;
+          return counts()
+            && request.time < tries.at + duration.value(2, 'm')
+            && answer.signIn == request.auth.token.auth_time
+            && answer.token == request.auth.token.iat
+            && (answer.kind == 'pin'
+              ? answer.given == get(lockPath(lock)).data.check
+              : isResetDue(answer.given));
+        }
+
+        // Nobody can read this. "check" is made from the PIN, "proof" from the
+        // key of the backups.
+        allow get, update: if false;
+        allow create: if isOwner(uid) && isBeginning()
+          && hasExactly(['check', 'proof'])
+          && request.resource.data.check is bytes
+          && request.resource.data.check.size() == 32
+          && request.resource.data.proof is string
+          && request.resource.data.proof.matches('^[0-9a-f]{64}$');
+        allow delete: if isOwner(uid) && isOver();
+
+        // The key of the backups.
+        match /about/key {
+          allow get: if isOwner(uid) && isOpen();
+          // It begins with its name, which has to be the one in the account.
+          allow create: if isOwner(uid) && isBeginning()
+            && hasExactly(['key'])
+            && request.resource.data.key is bytes
+            && request.resource.data.key.size() == 40
+            && request.resource.data.key.toHexString().lower()[0:16]
+              == getAfter(accountPath()).data.key;
+          allow update: if false;
+          allow delete: if isOwner(uid) && isOver();
+        }
+
+        // "n" goes up with every write and never back. "count" is how many
+        // answers there were since the last right one.
+        match /about/tries {
+          function mayTry() {
+            let count = resource.data.count;
+            return count < 30
+              && (count == 0 || count % 10 != 0
+                || request.time >= resource.data.at + duration.value(24, 'h'));
+          }
+
+          // The answer before this one was right, but nobody closed the lock:
+          // the connection broke, or another phone came in between. That is no
+          // guess, so the count starts again as if it had been closed.
+          function wasRight() {
+            let answer = get(answerPath(resource.data.n)).data;
+            return answer.kind == 'pin'
+              && answer.given == get(lockPath(lock)).data.check;
+          }
+
+          // While the lock is open for one sign-in, no other may answer. It would
+          // take the key away from whoever gave the right PIN, and get new
+          // guesses for that each time. The same conditions as for reading.
+          function isHeld() {
+            let answer = get(answerPath(resource.data.n)).data;
+            return request.time < resource.data.at + duration.value(2, 'm')
+              && (answer.signIn != request.auth.token.auth_time
+                || answer.token != request.auth.token.iat)
+              && (answer.kind == 'pin'
+                ? answer.given == get(lockPath(lock)).data.check
+                : isResetDue(answer.given));
+          }
+
+          function isFree() {
+            return exists(answerPath(resource.data.n)) ? !isHeld() : true;
+          }
+
+          function isAnswered() {
+            let answer = getAfter(answerPath(request.resource.data.n)).data;
+            return answer.kind == 'pin'
+              ? (request.resource.data.count == resource.data.count + 1 && mayTry())
+                || (request.resource.data.count == 1 && wasRight())
+              : request.resource.data.count == resource.data.count
+                && isResetDue(answer.given);
+          }
+
+          function isClosed() {
+            return request.resource.data.count == 0 && isOpen();
+          }
+
+          function isTries() {
+            // A 1.0 equals a 1, but its answer would lie under another name.
+            return hasExactly(['n', 'count', 'at'])
+              && request.resource.data.n is int
+              && request.resource.data.count is int
+              && request.resource.data.at == request.time;
+          }
+
+          // Also where there is none: that is how the app finds out whether these
+          // rules are in force.
+          allow get: if isOwner(uid);
+          allow create: if isOwner(uid) && isBeginning() && isTries()
+            && request.resource.data.n == 0
+            && request.resource.data.count == 0;
+          allow update: if isOwner(uid) && counts() && isTries()
+            && request.resource.data.n == resource.data.n + 1
+            && !existsAfter(answerPath(resource.data.n))
+            && (existsAfter(answerPath(request.resource.data.n))
+              ? isFree() && isAnswered() : isClosed());
+          // Not without the last answer. If another phone gave one just now, the
+          // whole step is refused, and none stays behind unnoticed.
+          allow delete: if isOwner(uid) && isOver()
+            && (resource == null || !existsAfter(answerPath(resource.data.n)));
+        }
+
+        // Written once with its number and never changed, so all of it was sent
+        // by whoever gave it.
+        match /answers/{n} {
+          function isAnswer() {
+            let it = request.resource.data;
+            let next = getAfter(triesPath(lock)).data.n;
+            return hasExactly(['kind', 'given', 'signIn', 'token'])
+              && it.kind in ['pin', 'reset']
+              && it.given is bytes && it.given.size() == 32
+              && it.signIn == request.auth.token.auth_time
+              && it.token == request.auth.token.iat
+              && n == string(next)
+              && next == get(triesPath(lock)).data.n + 1;
+          }
+
+          allow get, update: if false;
+          allow create: if isOwner(uid) && counts() && isAnswer();
+          // Not the one that counts now. Without it a right PIN would open
+          // nothing, look like a wrong one and be counted as a guess.
+          allow delete: if isOwner(uid)
+            && (isOver() || n != string(getAfter(triesPath(lock)).data.n));
+        }
+
+        // The wish for a new PIN without the old one. Every phone sees it, and
+        // one that has the key can stop it.
+        match /about/reset {
+          function isAsked() {
+            let it = request.resource.data;
+            return hasExactly(['id', 'seal', 'askedAt'])
+              && isId(it.id)
+              && it.seal is bytes && it.seal.size() == 32
+              && it.askedAt == request.time;
+          }
+
+          function isStopped() {
+            let it = request.resource.data;
+            return hasExactly(['id', 'seal', 'askedAt', 'stop'])
+              && it.diff(resource.data).affectedKeys().hasOnly(['stop'])
+              && it.stop
+                == hashing.sha256('stop ' + lock + it.id
+                  + get(lockPath(lock)).data.proof);
+          }
+
+          allow get: if isOwner(uid);
+          allow create: if isOwner(uid) && counts() && isAsked();
+          // Asking again starts the three days again.
+          allow update: if isOwner(uid) && counts()
+            && (isAsked() || isStopped());
+          allow delete: if isOwner(uid) && isOver();
+        }
+      }
 
       match /slots/{slot} {
         function isSlot() {

@@ -41,18 +41,22 @@ final class CloudView {
     this.hasKey = false,
     this.isSaving = false,
     this.isLost = false,
+    this.check = PinCheck.good,
     this.problem,
   });
 
   /// Null when nobody is signed in.
   final CloudState? state;
 
-  /// Whether the backup password was given on this phone.
+  /// Whether the PIN or password of the backup was given on this phone.
   final bool hasKey;
   final bool isSaving;
 
   /// The phone can no longer read its own sign-in.
   final bool isLost;
+
+  /// Whether a new PIN has opened the backup since it was set.
+  final PinCheck check;
 
   /// What went wrong with the latest backup.
   final CloudProblem? problem;
@@ -63,8 +67,16 @@ final class CloudView {
   bool get needsUser {
     final state = this.state;
     if (state == null) return isLost;
-    if (!hasKey) return state.startedAt != null;
+    final guard = state.guard;
+    if (!hasKey) {
+      return state.startedAt != null || guard.isAnswered(DateTime.now());
+    }
     return state.pause != null ||
+        guard.wishAt != null ||
+        guard.other != null ||
+        guard.tries >= pinTriesADay ||
+        check == PinCheck.failed ||
+        check == PinCheck.undone ||
         const {
           CloudProblem.signInAgain,
           CloudProblem.tooLarge,
@@ -90,6 +102,7 @@ class CloudNotifier extends AsyncNotifier<CloudView> {
 
   Future<void> _latest = Future.value();
   DateTime? _triedAt;
+  DateTime? _lookedAt;
   CloudProblem? _problem;
 
   CloudBackup get _backup => ref.read(cloudBackupProvider)!;
@@ -109,12 +122,14 @@ class CloudNotifier extends AsyncNotifier<CloudView> {
     if (state == null) {
       _problem = null;
       _triedAt = null;
+      _lookedAt = null;
     }
     return CloudView(
       state: state,
       hasKey: state != null && await backup.hasKey(),
       isSaving: isSaving,
       isLost: state == null && await backup.isLost(),
+      check: state == null ? PinCheck.good : await backup.pinCheck(),
       problem: _problem,
     );
   }
@@ -138,36 +153,120 @@ class CloudNotifier extends AsyncNotifier<CloudView> {
       .read(lockProvider.notifier)
       .duringSystemScreen(ref.read(googleAccountProvider)!.choose);
 
-  /// Says whether a password was chosen for this account before. Null when
-  /// nobody signed in.
-  Future<bool?> signIn() async {
+  /// Says how the backup of this account opens. Null when nobody signed in.
+  Future<CloudWay?> signIn() async {
     final token = await _choose();
     if (token == null) return null;
     return _alone((backup) async {
-      final hasPassword = await backup.signIn(token);
+      final hasBackup = await backup.signIn(token);
       _problem = null;
-      return hasPassword;
+      return hasBackup
+          ? await backup.way()
+          : const CloudWay(CloudOpens.nothing);
     });
   }
 
-  Future<bool> hasPassword() => _alone((backup) => backup.hasPassword());
+  Future<CloudWay> way() => _alone((backup) => backup.way());
+
+  /// Whether the database can guard a PIN. Otherwise only a password is offered.
+  Future<bool> offersPin() => _alone((backup) => backup.offersPin());
 
   /// False when another phone chose a password in the meantime.
   Future<bool> create(String password) =>
       _alone((backup) => backup.create(password));
 
+  Future<bool> createPin(String pin) =>
+      _alone((backup) => backup.createPin(pin));
+
   /// Opens the backups of this account with their password. When there are
   /// some, the user first decides what to do with them.
   Future<void> unlock(String password) => _alone((backup) async {
     await backup.unlock(password);
+    await _askWhich(backup);
+  });
+
+  Future<PinAnswer> unlockWithPin(String pin) => _alone((backup) async {
+    final answer = await backup.unlockWithPin(pin);
+    if (answer is RightPin) await _askWhich(backup);
+    return answer;
+  });
+
+  Future<void> _askWhich(CloudBackup backup) async {
     final latest = (await backup.list()).firstOrNull;
     if (latest != null && latest.id != (await backup.state())!.lastId) {
       await backup.wait(CloudPause.otherPhone);
     }
-  });
+  }
 
   Future<void> changePassword(String password) =>
       _alone((backup) => backup.changePassword(password));
+
+  /// Another PIN for the backup, or one in place of a password.
+  Future<void> setPin(String pin) => _alone((backup) => backup.setPin(pin));
+
+  /// The same when the lock that is there was made without the key.
+  Future<void> repair({String? pin, String? password}) =>
+      _alone((backup) async {
+        await backup.repair(pin: pin, password: password);
+        await _askWhich(backup);
+      });
+
+  Future<void> forgetReset() => _alone((backup) => backup.forgetReset());
+
+  Future<PinReset> askForReset({bool replaces = false}) =>
+      _alone((backup) => backup.askForReset(replaces: replaces));
+
+  /// What the backup holds, after the wait for a new PIN. See
+  /// [CloudPin.openReset].
+  Future<List<CloudCopy>> openReset() => _alone((backup) => backup.openReset());
+
+  Future<void> refuseFound() => _alone((backup) async => backup.refuseFound());
+
+  /// The new PIN after the wait. The backup is on from then on.
+  Future<void> finishReset(String pin) => _alone((backup) async {
+    await backup.setPin(pin);
+    await _askWhich(backup);
+  });
+
+  Future<void> stopWish() => _alone((backup) => backup.stopWish());
+
+  Future<void> acceptOther() => _alone((backup) => backup.acceptOther());
+
+  /// Goes on with a PIN that could not be checked yet.
+  Future<void> settle() => _alone((backup) => backup.settle());
+
+  Future<void> forgetCheck() => _alone((backup) => backup.forgetCheck());
+
+  /// Looks what others did about the way in, also between two backups: somebody who
+  /// asks for a new PIN gets it after three days, unless a phone stops it.
+  Future<void> watch() => _alone((backup) => backup.watch());
+
+  Future<void> lookIfDue() async {
+    if (ref.read(cloudBackupProvider) == null) return;
+    final view = await future;
+    final state = view.state;
+    final now = DateTime.now();
+    final lookedAt = _lookedAt;
+    if (state == null ||
+        (lookedAt != null && now.difference(lookedAt).abs() < _pauseAfterTry)) {
+      return;
+    }
+    try {
+      if (view.check == PinCheck.waiting) {
+        _lookedAt = now;
+        await settle();
+      } else if (view.hasKey) {
+        if (!state.guard.hasPin) return;
+        _lookedAt = now;
+        await watch();
+      } else if (await _alone((backup) => backup.hasAsked())) {
+        _lookedAt = now;
+        await way();
+      }
+    } on Object {
+      // What became of a new PIN is kept, and the rest is looked for again.
+    }
+  }
 
   Future<void> setEvery(CloudEvery every) => _alone(
     (backup) async =>
@@ -252,7 +351,8 @@ class CloudNotifier extends AsyncNotifier<CloudView> {
       _alone((backup) async {
         // The app can lock or be erased while this waited.
         if (ref.read(openResultProvider).value is! DatabaseOpened) return;
-        _triedAt = DateTime.now();
+        // A backup looks as well.
+        _triedAt = _lookedAt = DateTime.now();
         state = AsyncData(await _look(backup, isSaving: true));
         try {
           await backup.save(
@@ -281,6 +381,8 @@ class CloudNotifier extends AsyncNotifier<CloudView> {
 
   /// What is in the cloud stays.
   Future<void> turnOff() => _alone((backup) async {
+    // Then only this phone has the key at the moment.
+    if (await backup.isRepairing()) await backup.settle();
     await backup.turnOff();
     await ref.read(googleAccountProvider)!.forget();
   });

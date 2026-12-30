@@ -91,8 +91,12 @@ uses Google Firebase to keep a copy.
 
 **What is stored**
 
-- **Your backup, encrypted on your phone** with a password that only you know.
-  Neither Google nor the people who run Spendlight can read what is in it.
+- **Your backup, encrypted on your phone.** You choose how it opens. With a password
+  that only you know, neither Google nor the people who run Spendlight can read what
+  is in it. With a PIN the key is stored as well, and is only given out for the right
+  PIN, but the people who run the backup could get at it.
+- **With a PIN:** something made from it to compare it with, how often wrong ones were
+  entered and when, and whether somebody asked for a new one.
 - **Your Google name, picture and email address**, an account number, and when
   you signed in. This comes with signing in and is used only to find your backup.
 - **When a backup was made and how large it is.**
@@ -176,7 +180,7 @@ Every change to this page can be seen in its
 [history](https://github.com/mvrk33/spendlight/commits/main/PRIVACY.md).
 
 For questions about your data, write to
-[mvrk33@gmail.com](mailto:mvrk33@gmail.com). Never send your backup password or your
+[mvrk33@gmail.com](mailto:mvrk33@gmail.com). Never send your backup PIN or password, or your
 real amounts. Everything else fits in the
 [issues](https://github.com/mvrk33/spendlight/issues), which everyone can read.
 

@@ -35,6 +35,25 @@ enum CloudProblem {
 
   /// Nobody knows whether the old or the new password counts now.
   unsurePassword,
+
+  /// The same for a PIN.
+  unsurePin,
+
+  /// The lock of the backup was made without its key, so it takes no proof that
+  /// this phone has it.
+  foreignLock,
+
+  /// The lock is probably open for another phone. It shuts after two minutes.
+  busyLock,
+
+  /// A new PIN did not open the backup, and the password before counts again.
+  pinUndone,
+
+  /// A new PIN did not open the backup, and there is no way back.
+  pinFailed,
+
+  /// It did not, and somebody else had tried it as well.
+  pinTaken,
 }
 
 final class CloudException implements Exception {
@@ -61,15 +80,45 @@ final class CloudSession {
       CloudSession(uid: uid, email: email, refreshToken: refreshToken);
 }
 
+/// One proof of the sign-in, which counts for an hour. The database can hand out
+/// something to this one and to no other.
+final class CloudToken {
+  const CloudToken(this.text, {required this.signIn, required this.issued});
+
+  factory CloudToken.of(String text) {
+    try {
+      final claims = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(text.split('.')[1]))),
+      ) as Map<String, Object?>;
+      return CloudToken(
+        text,
+        signIn: claims['auth_time']! as int,
+        issued: claims['iat']! as int,
+      );
+    } on Object {
+      throw const CloudException(CloudProblem.temporary);
+    }
+  }
+
+  final String text;
+
+  /// The second in which somebody signed in, and the one in which this was made.
+  final int signIn;
+  final int issued;
+}
+
 /// A record as it was read. [fields] is null when there is none.
 final class CloudRecord {
-  const CloudRecord(this.path, this.fields, this.version);
+  const CloudRecord(this.path, this.fields, this.version, {this.readAt});
 
   final String path;
   final Map<String, Object?>? fields;
 
   /// Changes with every write.
   final String? version;
+
+  /// When it was read, by the clock of the server.
+  final DateTime? readAt;
 
   bool get exists => fields != null;
 }
@@ -81,13 +130,23 @@ final class CloudWrite {
     this.path,
     Map<String, Object> this.fields, {
     this.expected,
-  });
+  }) : isPart = false;
 
-  const CloudWrite.delete(this.path) : fields = null, expected = null;
+  /// Changes only [fields], and leaves the others of the record as they are.
+  const CloudWrite.change(
+    this.path,
+    Map<String, Object> this.fields, {
+    this.expected,
+  }) : isPart = true;
+
+  const CloudWrite.delete(this.path, {this.expected})
+    : fields = null,
+      isPart = false;
 
   final String path;
   final Map<String, Object>? fields;
   final CloudRecord? expected;
+  final bool isPart;
 }
 
 /// The time at the server, for a field of a [CloudWrite].
@@ -196,12 +255,18 @@ class CloudApi {
     throw const CloudException(CloudProblem.temporary);
   }
 
+  /// A token that nobody has had before.
+  Future<CloudToken> newToken(CloudSession session) async =>
+      CloudToken.of(await _tokenFor(session, isFresh: true));
+
   /// Runs [action] with a valid token, and once more with a new one if Google
-  /// does not take it.
+  /// does not take it. With [only] it is that token or none.
   Future<T> _signedIn<T>(
     CloudSession session,
-    Future<T> Function(String token) action,
-  ) async {
+    Future<T> Function(String token) action, {
+    CloudToken? only,
+  }) async {
+    if (only != null) return action(only.text);
     try {
       return await action(await _tokenFor(session));
     } on CloudException catch (e) {
@@ -216,7 +281,8 @@ class CloudApi {
     CloudSession session,
     List<String> paths, {
     bool isLarge = false,
-  }) => _signedIn(session, (token) async {
+    CloudToken? only,
+  }) => _signedIn(session, only: only, (token) async {
     final reply = await _post(
       '${_config.firestore}/v1/$_root:batchGet',
       {
@@ -228,18 +294,24 @@ class CloudApi {
     if (reply is! List) throw const CloudException(CloudProblem.temporary);
     final found = <String, CloudRecord>{};
     for (final item in reply.cast<Map<String, Object?>>()) {
+      final readAt = DateTime.tryParse('${item['readTime']}');
       if (item['found'] case {'name': final String name}) {
         final document = item['found']! as Map<String, Object?>;
         final path = name.substring(name.indexOf('/documents/') + 11);
-        found[path] = CloudRecord(path, {
-          for (final MapEntry(:key, :value)
-              in (document['fields'] as Map<String, Object?>? ?? const {})
-                  .entries)
-            key: _decode(value! as Map<String, Object?>),
-        }, document['updateTime'] as String?);
+        found[path] = CloudRecord(
+          path,
+          {
+            for (final MapEntry(:key, :value)
+                in (document['fields'] as Map<String, Object?>? ?? const {})
+                    .entries)
+              key: _decode(value! as Map<String, Object?>),
+          },
+          document['updateTime'] as String?,
+          readAt: readAt,
+        );
       } else if (item['missing'] case final String name) {
         final path = name.substring(name.indexOf('/documents/') + 11);
-        found[path] = CloudRecord(path, null, null);
+        found[path] = CloudRecord(path, null, null, readAt: readAt);
       }
     }
     return [
@@ -250,18 +322,29 @@ class CloudApi {
   });
 
   /// Writes everything or nothing.
-  Future<void> commit(CloudSession session, List<CloudWrite> writes) =>
-      _signedIn(
-        session,
-        (token) => _post('${_config.firestore}/v1/$_root:commit', {
-          'writes': [for (final write in writes) _encodeWrite(write)],
-        }, token: token),
-      );
+  Future<void> commit(
+    CloudSession session,
+    List<CloudWrite> writes, {
+    CloudToken? only,
+  }) => _signedIn(
+    session,
+    only: only,
+    (token) => _post('${_config.firestore}/v1/$_root:commit', {
+      'writes': [for (final write in writes) _encodeWrite(write)],
+    }, token: token),
+  );
 
   Map<String, Object?> _encodeWrite(CloudWrite write) {
     final fields = write.fields;
     final name = '$_root/${write.path}';
-    if (fields == null) return {'delete': name};
+    final expected = switch (write.expected) {
+      null => null,
+      CloudRecord(exists: true, :final version) => {'updateTime': version},
+      _ => {'exists': false},
+    };
+    if (fields == null) {
+      return {'delete': name, 'currentDocument': ?expected};
+    }
     return {
       'update': {
         'name': name,
@@ -275,10 +358,8 @@ class CloudApi {
           if (value is _ServerTime)
             {'fieldPath': key, 'setToServerValue': 'REQUEST_TIME'},
       ],
-      if (write.expected case final expected?)
-        'currentDocument': expected.exists
-            ? {'updateTime': expected.version}
-            : {'exists': false},
+      if (write.isPart) 'updateMask': {'fieldPaths': fields.keys.toList()},
+      'currentDocument': ?expected,
     };
   }
 

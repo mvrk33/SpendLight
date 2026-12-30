@@ -176,7 +176,8 @@ unless you allow adding without it.
   native speaker has checked them yet.
 - Works offline, with no account.
 - Updates from GitHub, only if you want them.
-- Optional Google backup, encrypted on the phone with a password only you know.
+- Optional Google backup, encrypted on the phone. It opens with a short PIN, or with a
+  password that nobody but you knows.
 
 - Data is encrypted on the phone.
 - An app lock with a PIN, fingerprint or face, recommended at the start.
@@ -336,12 +337,20 @@ checks who you are. The encryption is always on, also without a lock.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/backup-dark.svg">
-  <img src="docs/images/diagrams/backup-light.svg" alt="Your data is packed and encrypted on the phone with a random key. Your backup password locks that key. Only the encrypted copies and the locked key go to Google. The password never leaves the phone." width="760">
+  <img src="docs/images/diagrams/backup-light.svg" alt="With a password: your data is packed and encrypted on the phone with a random key. Your backup password locks that key. Only the encrypted copies and the locked key go to Google. The password never leaves the phone." width="760">
 </picture>
 
-It is off until you turn it on. To restore on a new phone, you sign in and type the
-backup password, which opens the locked key, and the key opens the backup. Nobody can
-recover a forgotten password. Google does see your account, when a backup is made and
+It is off until you turn it on, and then you choose how a new phone opens it:
+
+| | PIN | Password |
+|---|---|---|
+| On a new phone | Your Google account and 4 or 6 digits | Your Google account and the password |
+| Forgotten | A new one, on a phone with the backup or after 3 days | Lost, unless a phone still has the backup |
+| Who runs the backup | Could open it | Cannot |
+
+The picture shows the way with a password, which opens the locked key. With a PIN the
+key lies at Google, and the rules of the database hand it out only for the right one.
+Ten wrong ones shut it for a day. Google does see your account, when a backup is made and
 roughly how large it is. More in [docs/cloud.md](docs/cloud.md).
 
 </details>

@@ -194,9 +194,17 @@ class _PinDot extends StatelessWidget {
 /// Chooses a new PIN by entering it twice. Four digits, or six for those who want
 /// them.
 class ChoosePin extends StatefulWidget {
-  const ChoosePin({required this.onChosen, this.onLight, super.key});
+  const ChoosePin({
+    required this.onChosen,
+    this.onLight,
+    this.isEasy = isEasyPin,
+    super.key,
+  });
 
   final Future<void> Function(String pin) onChosen;
+
+  /// Which PINs are refused, because anybody would try them first.
+  final bool Function(String pin) isEasy;
 
   /// How bright the lamp of the page should be with the digits there are.
   final ValueChanged<double>? onLight;
@@ -215,8 +223,9 @@ class _ChoosePinState extends State<ChoosePin> {
     final first = _first;
     if (first == null) {
       setState(() {
-        _message = isEasyPin(pin) ? texts.pinEasy : null;
-        _first = isEasyPin(pin) ? null : pin;
+        final isEasy = widget.isEasy(pin);
+        _message = isEasy ? texts.pinEasy : null;
+        _first = isEasy ? null : pin;
       });
       return;
     }

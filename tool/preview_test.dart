@@ -15,8 +15,9 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart'
-    show FilledButton, Locale, TextFormField, TextInputAction;
+    show FilledButton, InkWell, Locale, Scaffold, TextFormField, TextInputAction;
 import 'package:spendlight/app/quick_add_app.dart';
 import 'package:spendlight/data/backup/cloud/cloud_backup.dart';
 import 'package:spendlight/data/backup/cloud/cloud_config.dart';
@@ -1751,7 +1752,11 @@ void main() {
       await stage.shoot('files');
       await stage.tapPart('Turn on backup');
       await stage.shoot('sign-in');
-      await press('Continue with Google', 'Choose a backup password');
+      await press('Continue with Google', 'How should it open?');
+      await stage.shoot('how');
+      await stage.shootEnd('how-end');
+      await stage.tap('Password');
+      await press('Continue', 'Choose a backup password');
       await stage.shoot('password');
       for (final field in [0, 1]) {
         await stage.write(_password, field: field);
@@ -1789,6 +1794,107 @@ void main() {
       await stage.closeKeyboard();
       await press('Continue', '1 month');
       await stage.shoot('new-phone-found');
+    } finally {
+      await stage.tester.runAsync(google.stop);
+    }
+  });
+
+  scene('cloud-pin', (stage) async {
+    HttpOverrides.global = null;
+    final google = (await stage.tester.runAsync(FakeGoogle.start))!;
+    google.now = DateTime.utc(2027, 4, 12, 4);
+    try {
+      bool shows(String text) =>
+          find.textContaining(text).evaluate().isNotEmpty &&
+          find.byType(WorkingSign).evaluate().isEmpty;
+      Future<void> settle(String until) =>
+          settleForReal(stage.tester, () => shows(until));
+      Future<void> press(String text, String until) async {
+        final button = find.text(text).last;
+        await stage.tester.ensureVisible(button);
+        await stage.tester.pump();
+        await stage.tester.tap(button);
+        await stage.tester.pump();
+        await settle(until);
+      }
+
+      Future<void> type(String digits, String until) async {
+        for (final digit in digits.split('')) {
+          final key = find.widgetWithText(InkWell, digit);
+          await stage.tester.ensureVisible(key);
+          await stage.tester.tap(key);
+          await stage.tester.pump();
+        }
+        await settle(until);
+      }
+
+      Future<void> openCloud(String until) async {
+        unawaited(
+          GoRouter.of(stage.tester.element(find.byType(Scaffold).first))
+              .push('/files/cloud'),
+        );
+        for (var i = 0; i < 4; i++) {
+          await stage.tester.pump(const Duration(milliseconds: 50));
+        }
+        await settle(until);
+      }
+
+      final home = Household();
+      await home.live();
+      await stage.open(home.db, cloud: google.config);
+      await openCloud('Continue with Google');
+      await press('Continue with Google', 'How should it open?');
+      await stage.tap('Continue');
+      await stage.shoot('choose');
+      await typePin(stage.tester, '4071');
+      await type('4071', 'Last backup');
+      await stage.shoot('on');
+      await stage.shootEnd('on-end');
+      final first = stage.vault;
+
+      // A new phone.
+      stage.vault = MemoryKeyVault();
+      final next = Household();
+      await stage.open(next.db, isSetUp: false, cloud: google.config);
+      await press('Continue with Google', 'Your backup PIN');
+      await type('407', 'Your backup PIN');
+      await stage.shoot('new-phone');
+      await type('2', 'Wrong PIN');
+      await stage.shoot('new-phone-wrong');
+      for (var i = 0; i < 9; i++) {
+        await type('4072', 'Wrong PIN');
+      }
+      await settle('Try again in');
+      await stage.shoot('new-phone-shut');
+      await press('Forgot PIN?', 'You have no phone with it');
+      await stage.shoot('forgot');
+      await stage.shootEnd('forgot-end');
+      await press('Ask for a new PIN', 'You asked for a new PIN');
+      await stage.shoot('asked');
+      final asking = stage.vault;
+
+      // The phone with the backup hears of it.
+      stage.vault = first;
+      await stage.open(home.db, cloud: google.config);
+      await openCloud('Somebody asked');
+      await stage.shoot('notices');
+      await stage.shootEnd('notices-end');
+
+      google.now = google.now.add(const Duration(days: 3));
+      stage.vault = asking;
+      await stage.open(next.db, cloud: google.config);
+      await openCloud('Your backup PIN');
+      await press('You asked for a new PIN', 'The 3 days are over');
+      await stage.shoot('ready');
+      await stage.tester.ensureVisible(find.text('Choose a new PIN'));
+      await stage.tester.pumpAndSettle();
+      await stage.tester.tap(find.text('Choose a new PIN'));
+      await stage.tester.pump();
+      await settleForReal(
+        stage.tester,
+        () => find.text('Is this your backup?').evaluate().isNotEmpty,
+      );
+      await stage.shoot('yours');
     } finally {
       await stage.tester.runAsync(google.stop);
     }

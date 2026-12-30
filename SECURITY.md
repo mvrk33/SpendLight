@@ -63,6 +63,9 @@ You should get an answer within a week. Only the latest version gets fixes.
 - Reminders with names or amounts, if you choose those. They are kept the same way.
 - Text that you copy, such as a message about what somebody owes you.
 - A weak or forgotten backup password. Nobody can recover one.
+- A backup that opens with a PIN, from whoever runs the Firebase project. Somebody with
+  your Google account has 30 guesses, or gets in after 3 days if no phone of yours stops
+  that. See [docs/cloud.md](docs/cloud.md#with-a-pin).
 - Whoever has the release key and this project's account on GitHub could publish
   a harmful update. With the account alone, installed apps would refuse it.
 - A changed version of the app from somewhere else. Only install it from places

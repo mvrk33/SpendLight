@@ -266,6 +266,7 @@ class LampPage extends StatelessWidget {
   const LampPage({
     required this.title,
     this.text,
+    this.picture,
     this.light = LampSign.resting,
     this.content,
     this.link,
@@ -289,6 +290,9 @@ class LampPage extends StatelessWidget {
 
   final String title;
   final String? text;
+
+  /// In place of the sign of the app, for a PIN that is not that of the app.
+  final AppIcon? picture;
 
   /// See [LampSign.light].
   final double light;
@@ -336,7 +340,13 @@ class LampPage extends StatelessWidget {
 
     final words = [
       if (height > 0) ...[
-        RoomSign(height: height, light: light),
+        if (picture case final picture?)
+          SizedBox(
+            height: height,
+            child: Center(child: IconPicture(picture, size: height * 0.72)),
+          )
+        else
+          RoomSign(height: height, light: light),
         SizedBox(height: isPlain ? 34 : place.gap),
       ],
       Semantics(

@@ -3,7 +3,10 @@
 ///
 ///     cd firebase
 ///     firebase emulators:exec --only firestore --project demo-spendlight \
-///       "cd .. && flutter test tool/cloud_rules_test.dart"
+///       "cd .. && flutter test -j 1 tool/cloud_rules_test.dart \
+///        tool/cloud_pin_rules_test.dart"
+///
+/// One after the other, because the second changes the rules for a moment.
 library;
 
 import 'dart:convert';
@@ -24,7 +27,7 @@ const password = 'seven quiet lamps';
 const project = 'demo-spendlight';
 
 /// The emulator takes tokens that nobody has signed.
-String token(String uid, {String provider = 'google.com'}) {
+String token(String uid, {String provider = 'google.com', int? at}) {
   String part(Object value) =>
       base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
   final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
@@ -33,7 +36,7 @@ String token(String uid, {String provider = 'google.com'}) {
     'aud': project,
     'sub': uid,
     'user_id': uid,
-    'iat': now,
+    'iat': at ?? now,
     'exp': now + 3600,
     'auth_time': now,
     'firebase': {'sign_in_provider': provider, 'identities': <String, Object>{}},
@@ -140,6 +143,168 @@ void main() {
       for (final phone in phones) phone.create(password),
     ]);
     expect(made.where((isFirst) => isFirst), hasLength(1));
+  });
+
+  group('with a PIN the app', () {
+    const pin = '4071';
+    const otherPin = '830264';
+    late HttpClient client;
+    setUp(() {
+      client = HttpClient();
+      // No two tokens are alike, as at Google.
+      var second = DateTime.now().millisecondsSinceEpoch ~/ 1000 - 3000;
+      google.tokenFor = (uid) => token(uid, at: second++);
+    });
+    tearDown(() => client.close());
+
+    /// Does what no rule allows, to set the clock back.
+    Future<void> wasAgo(String path, String field, Duration ago) async {
+      final request = await client.patchUrl(
+        Uri.parse(
+          'http://$host/v1/projects/$project/databases/(default)/documents/'
+          'users/$me/$path?updateMask.fieldPaths=$field',
+        ),
+      );
+      request.headers.set('authorization', 'Bearer owner');
+      request.write(
+        jsonEncode({
+          'fields': {
+            field: {
+              'timestampValue': DateTime.now()
+                  .toUtc()
+                  .subtract(ago)
+                  .toIso8601String(),
+            },
+          },
+        }),
+      );
+      final reply = await request.close();
+      expect(reply.statusCode, 200, reason: await utf8.decodeStream(reply));
+    }
+
+    Matcher refusedAs(CloudProblem problem) => throwsA(
+      isA<CloudException>().having((e) => e.problem, 'problem', problem),
+    );
+
+    test('sets, opens, changes and deletes it', () async {
+      final a = phone();
+      await a.signIn(me);
+      expect(await a.offersPin(), isTrue);
+      expect(await a.createPin(pin), isTrue);
+      expect(await a.pinCheck(), PinCheck.good);
+      await a.save(snapshot(1000));
+
+      final b = phone();
+      expect(await b.signIn(me), isTrue);
+      expect((await b.way()).digits, 4);
+      for (var left = 9; left > 0; left--) {
+        final answer = await b.unlockWithPin('1111');
+        expect((answer as WrongPin).left, left);
+      }
+      expect(await b.unlockWithPin('1111'), isA<ShutPin>());
+      expect(await b.unlockWithPin(pin), isA<ShutPin>());
+      await a.watch();
+      expect((await a.state())!.guard.tries, 10);
+      final lock = (await a.state())!.guard.lock!;
+      await wasAgo('locks/$lock/about/tries', 'at', const Duration(days: 1));
+      expect(await b.unlockWithPin(pin), isA<RightPin>());
+      expect(await b.list(), hasLength(1));
+
+      await a.setPin(otherPin);
+      await a.changePassword(password);
+      await a.setPin(pin);
+      expect(await a.pinCheck(), PinCheck.good);
+      await b.watch();
+      expect((await b.state())!.guard.other, (await a.state())!.guard.lock);
+      await b.acceptOther();
+      await b.save(snapshot(10), isConfirmed: true);
+      final c = phone();
+      await c.signIn(me);
+      await c.unlockWithPin('1111');
+      await b.deleteEverything();
+      expect(await a.hasPassword(), isFalse);
+    });
+
+    test('gets a new one after three days, unless it is stopped', () async {
+      final a = phone();
+      await a.signIn(me);
+      await a.createPin(pin);
+      await a.save(snapshot(10));
+      final b = phone();
+      await b.signIn(me);
+      expect((await b.askForReset()).state, PinResetState.waiting);
+      await a.watch();
+      expect((await a.state())!.guard.wishAt, isNotNull);
+      await a.stopWish();
+      expect((await b.way()).reset.state, PinResetState.stopped);
+      await b.askForReset();
+      final path = 'locks/${(await a.state())!.guard.lock}/about/reset';
+      await wasAgo(path, 'askedAt', const Duration(days: 2, hours: 23));
+      expect((await b.way()).reset.isDue, isFalse);
+      await wasAgo(path, 'askedAt', const Duration(days: 3, seconds: 5));
+      expect((await b.way()).reset.isDue, isTrue);
+      expect(await b.openReset(), hasLength(1));
+      await b.setPin(otherPin);
+      expect(await b.pinCheck(), PinCheck.good);
+      final c = phone();
+      await c.signIn(me);
+      expect(await c.unlockWithPin(otherPin), isA<RightPin>());
+    });
+
+    test('takes a lock away that was made without the key', () async {
+      final a = phone();
+      await a.signIn(me);
+      await a.create(password);
+      await a.save(snapshot(10));
+      Future<void> putForeign() async {
+        final api = CloudApi(config);
+        addTearDown(api.close);
+        final session = await api.signIn(me);
+        final [account] = await api.read(session, ['users/$me']);
+        final name = account.fields!['key']! as String;
+        final lock = await PinLock.make(
+          '9999',
+          Uint8List.fromList([
+            for (var i = 0; i < 16; i += 2)
+              int.parse(name.substring(i, i + 2), radix: 16),
+            ...Uint8List(32),
+          ]),
+          const PasswordCost(memoryKib: 64, passes: 1),
+        );
+        final path = 'users/$me/locks/${lock.id}';
+        await api.commit(session, [
+          CloudWrite.set('users/$me', lock.account),
+          CloudWrite.set(path, {
+            'check': lock.check,
+            'proof': await lock.proof,
+          }),
+          CloudWrite.set('$path/about/key', {'key': lock.key}),
+          CloudWrite.set('$path/about/tries', const {
+            'n': 0,
+            'count': 0,
+            'at': serverTime,
+          }),
+        ]);
+      }
+
+      await putForeign();
+      final thief = phone();
+      await thief.signIn(me);
+      await thief.askForReset();
+      await a.watch();
+      expect((await a.state())!.guard.other, isNotNull);
+      await expectLater(a.setPin(pin), refusedAs(CloudProblem.foreignLock));
+      await expectLater(a.stopWish(), refusedAs(CloudProblem.foreignLock));
+      await a.repair(pin: pin);
+      expect(await a.pinCheck(), PinCheck.good);
+      await a.changePassword(password);
+      await putForeign();
+      await a.repair(password: password);
+      final b = phone();
+      await b.signIn(me);
+      await b.unlock(password);
+      expect(await b.list(), hasLength(1));
+    });
   });
 
   group('refuses', () {

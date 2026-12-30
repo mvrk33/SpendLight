@@ -312,6 +312,11 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   page for the backup opens after the questions (`backupWishProvider`), because only
   then is there something to keep. The lock is the last question, with fingerprint and
   PIN switched on. There is no lock without a PIN.
+- A backup opens with a PIN or a password. Every step that changes that is in
+  `cloud_pin.dart` and follows [cloud.md](cloud.md#when-it-goes-wrong): a PIN is only
+  called wrong when that is certain, and what is needed to check a new one waits in the
+  key vault, also when the app is closed. `CloudGuard` holds what others did about it,
+  and the Month screen says so.
 - Why a sheet could not save stands in the `problem` of `SheetBody`, right above
   its button, and `isComplete` brings the first wrong field into sight.
 - Only `lib/data/backup/cloud` and `lib/data/updates` may use the internet. See

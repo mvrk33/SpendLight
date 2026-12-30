@@ -52,7 +52,7 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: npx --yes firebase-tools@15.14.0 emulators:exec --only firestore --project demo-spendlight "cd .. && flutter test tool/cloud_rules_test.dart"
+      - run: npx --yes firebase-tools@15.14.0 emulators:exec --only firestore --project demo-spendlight "cd .. && flutter test -j 1 tool/cloud_rules_test.dart tool/cloud_pin_rules_test.dart"
         working-directory: firebase
 
 

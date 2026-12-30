@@ -233,12 +233,28 @@ void main() {
       backup.changePassword('a third long password'),
       problem(CloudProblem.unsurePassword),
     );
-    google.beforeCommit = () => google.failsCommit = true;
-    await expectLater(
-      backup.changePassword('a fourth long password'),
-      problem(CloudProblem.temporary),
-    );
     await other.unlock('a third long password');
+    // It is sent once more after a problem at Google as well.
+    google.beforeCommit = () => google.failsCommit = true;
+    await backup.changePassword('a fourth long password');
+    await other.unlock('a fourth long password');
+  });
+
+  test('a new password that got lost on the way is sent again', () async {
+    final backup = await readyPhone();
+    google.losesCommits = 1;
+    await backup.changePassword('another long password');
+    final other = phone();
+    await other.signIn('anu');
+    await other.unlock('another long password');
+
+    // It could still arrive, so nobody may be told that the old one counts.
+    google.losesCommits = 2;
+    await expectLater(
+      backup.changePassword('a third long password'),
+      problem(CloudProblem.unsurePassword),
+    );
+    await other.unlock('another long password');
   });
 
   test('an old backup shows its true date', () async {
@@ -491,6 +507,34 @@ void main() {
     expect(google.people, isNotEmpty);
   });
 
+  test('a backup is not begun in an account that is just removed', () async {
+    final a = phone();
+    await a.signIn('anu');
+    final b = phone();
+    await b.signIn('anu');
+    // The other phone leaves while this one is choosing a password.
+    await b.leave();
+    await expectLater(a.create(password), problem(CloudProblem.signInAgain));
+    expect(await a.hasKey(), isFalse);
+    expect(await a.signIn('anu'), isFalse);
+    expect(await a.create(password), isTrue);
+    await a.save(sample);
+    final c = phone();
+    expect(await c.signIn('anu'), isTrue);
+    await c.unlock(password);
+    expect(await c.list(), hasLength(1));
+  });
+
+  test('nor when that happens while it is written', () async {
+    final a = phone();
+    await a.signIn('anu');
+    google.beforeCommit = () => google.removePerson('anu');
+    await expectLater(a.create(password), problem(CloudProblem.signInAgain));
+    expect(await a.hasKey(), isFalse);
+    expect(await a.signIn('anu'), isFalse);
+    expect(await a.create(password), isTrue);
+  });
+
   test('deleting takes a backup made at the same moment along', () async {
     final backup = await readyPhone();
     await backup.save(sample);
@@ -528,14 +572,16 @@ void main() {
       final first = phone(vault);
       await first.signIn('anu');
       await first.create(password);
+      // Asked for by the first phone, to be sure of its account.
+      expect(google.refreshes, 1);
       // The app was started again and only has what the vault kept.
       final later = phone(vault);
       await later.save(sample);
-      expect(google.refreshes, 1);
-      expect((await later.state())!.session.refreshToken, 'refresh-anu-1');
+      expect(google.refreshes, 2);
+      expect((await later.state())!.session.refreshToken, 'refresh-anu-2');
       google.nextError = (401, 'UNAUTHENTICATED');
       expect(await later.list(), hasLength(1));
-      expect(google.refreshes, 2);
+      expect(google.refreshes, 3);
     });
 
     test(

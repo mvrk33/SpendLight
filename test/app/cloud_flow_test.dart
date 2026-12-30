@@ -81,6 +81,13 @@ void main() {
     expect(find.textContaining('That did not work'), findsNothing);
   }
 
+  /// Signs in where there is no backup yet, and chooses a password.
+  Future<void> toPassword(WidgetTester tester) async {
+    await tapFor(tester, 'Continue with Google', 'How should it open?');
+    await reachAndTap(tester, find.text('Password'));
+    await tapFor(tester, 'Continue', 'Choose a backup password');
+  }
+
   Future<void> openCloud(WidgetTester tester, String row) async {
     await openMore(tester);
     await reachAndTap(tester, find.text('Backup and files'));
@@ -100,7 +107,7 @@ void main() {
 
   Future<void> turnOn(WidgetTester tester) async {
     await openCloud(tester, 'Turn on backup');
-    await tapFor(tester, 'Continue with Google', 'Choose a backup password');
+    await toPassword(tester);
     for (final field in [0, 1]) {
       await tester.enterText(find.byType(TextFormField).at(field), password);
     }
@@ -165,7 +172,7 @@ void main() {
 
     await tapFor(tester, 'Continue with Google', 'Signing in was not finished');
     account.next = 'anu';
-    await tapFor(tester, 'Continue with Google', 'Choose a backup password');
+    await toPassword(tester);
     expect(find.text('anu@example.com'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField).at(0), '1234567890');
     await tapFor(tester, 'Turn on backup', 'not only numbers');
@@ -460,7 +467,7 @@ void main() {
       await tapFor(
         tester,
         'Continue with Google',
-        hasBackup ? 'Enter your backup password' : 'Choose a backup password',
+        hasBackup ? 'Enter your backup password' : 'How should it open?',
       );
       expect(google.people, ['anu']);
       await tester.pageBack();
@@ -596,9 +603,9 @@ void main() {
       await tester.pump();
       await settleForReal(
         tester,
-        () => find.text('Choose a backup password').evaluate().isNotEmpty,
+        () => find.text('How should it open?').evaluate().isNotEmpty,
       );
-      expect(find.text('Choose a backup password'), findsOneWidget);
+      expect(find.text('How should it open?'), findsOneWidget);
       expect(asked, 2);
     },
   );
@@ -648,7 +655,7 @@ void main() {
     await typePin(tester, '246813');
     await tester.tap(find.text('Turn on backup'));
     await tester.pumpAndSettle();
-    await tapFor(tester, 'Continue with Google', 'Choose a backup password');
+    await toPassword(tester);
   });
 
   group('without a backup, the Month screen', () {
@@ -738,7 +745,7 @@ void main() {
       cloud: google.config,
     );
     await openCloud(tester, 'Turn on backup');
-    await tapFor(tester, 'Continue with Google', 'Choose a backup password');
+    await tapFor(tester, 'Continue with Google', 'How should it open?');
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.pageBack();

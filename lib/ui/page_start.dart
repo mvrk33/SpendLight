@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import 'palette.dart';
 import 'text_styles.dart';
 import 'balanced_text.dart';
+import 'large_text.dart';
 
 /// Turns while something is going on. It stands in the title row, which never
 /// scrolls away, and leaves the rest of the page where it is.
@@ -89,11 +90,15 @@ class PageStart extends StatelessWidget {
             Semantics(
               header: true,
               liveRegion: isTitleLive,
-              child: Balanced(
-                child: Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: styles.pageTitle,
+              child: WholeWords(
+                title,
+                styles.pageTitle,
+                child: Balanced(
+                  child: Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: styles.pageTitle,
+                  ),
                 ),
               ),
             ),

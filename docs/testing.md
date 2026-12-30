@@ -10,7 +10,7 @@
 | Renew the pictures in the README | `flutter test --dart-define=README=true tool/preview_test.dart` |
 | Android key storage, reminders, the widget and updates, on a device | `cd android` then `./gradlew app:connectedDebugAndroidTest -PcheckApp=true` |
 | The link with Event Counter, the live notification, the widgets and their inbox, as far as they need no device | `cd android` then `./gradlew app:testDebugUnitTest` |
-| Rules of the cloud database, needs Java and the Firebase tools | `cd firebase` then `firebase emulators:exec --only firestore --project demo-spendlight "cd .. && flutter test tool/cloud_rules_test.dart"` |
+| Rules of the cloud database, needs Java and the Firebase tools | `cd firebase` then `firebase emulators:exec --only firestore --project demo-spendlight "cd .. && flutter test -j 1 tool/cloud_rules_test.dart tool/cloud_pin_rules_test.dart"` |
 | Release build on a device | See below |
 
 `gradlew` is not in git. `flutter build apk --debug` makes it, so run that once in
@@ -43,6 +43,19 @@ between friends, and an expense for an event that a goal pays and friends share.
 Draw it after adding a row to a page that it shows. The scene `year` also writes
 the PDFs of both years to `build/previews/year`, such as `2027-light.pdf`. Open
 them after a change to the page of a year.
+
+## The Google backup
+
+`test/data/cloud/fake_google.dart` stands in for Google, and `fake_rules.dart` beside it
+says yes and no like `firebase/firestore.rules`, also like those of version 1.7.0
+(`knowsPins`). It can lose replies, and its clock can be set. Change both together, and
+run the tests with Google's emulator from the table above: `cloud_rules_test.dart` goes
+through every step with the code of the app, `cloud_pin_rules_test.dart` attacks. The
+scenes `cloud` and `cloud-pin` draw the pages.
+
+Not tried on the real service yet. Before the rules are published, set, open, change,
+forget and delete a PIN once in a separate test project, with two phones: one of them
+asks for a new PIN, and the other one says so and stops it.
 
 ## Languages
 

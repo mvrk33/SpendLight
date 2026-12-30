@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/backup/cloud/cloud_api.dart';
@@ -9,6 +10,7 @@ import '../../domain/cloud_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/cloud.dart';
 import '../../state/files.dart';
+import '../../state/lock.dart';
 import '../../state/providers.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
@@ -24,24 +26,12 @@ import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/text_styles.dart';
 import 'backup_path.dart';
+import 'cloud_pin_pages.dart';
 import '../../ui/confirm.dart';
 import 'found_backup.dart';
 import '../../ui/page_start.dart';
 import 'password_field.dart';
 import '../../ui/balanced_text.dart';
-
-String cloudProblemText(Texts texts, CloudProblem problem) => switch (problem) {
-  CloudProblem.offline => texts.cloudOffline,
-  CloudProblem.signInAgain => texts.cloudAsksAgain,
-  CloudProblem.busy => texts.cloudBusy,
-  CloudProblem.changedElsewhere => texts.cloudChangedElsewhere,
-  CloudProblem.refused => texts.cloudRefused,
-  CloudProblem.temporary => texts.cloudTemporary,
-  CloudProblem.tooLarge => texts.cloudTooLarge,
-  CloudProblem.otherAccount => texts.cloudWrongAccount,
-  CloudProblem.noSignIn => texts.cloudNoSignIn,
-  CloudProblem.unsurePassword => texts.cloudUnsurePassword,
-};
 
 /// Turns the cloud backup on, shows how it is doing, and gets data back from it.
 /// During the first setup it is only a way to get data back.
@@ -72,8 +62,15 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
   /// Whether nothing has changed since the latest backup.
   var _hasEverything = false;
 
-  /// Whether this account has a password already. Null until Google has said.
-  bool? _hasPassword;
+  /// How the backup of this account opens. Null until Google has said.
+  CloudWay? _way;
+
+  /// Whether the database can guard a PIN.
+  var _offersPin = false;
+
+  /// What was chosen for a new backup, and whether its password is next.
+  var _chosen = CloudOpens.pin;
+  var _wantsPassword = false;
   List<CloudCopy>? _copies;
 
   CloudNotifier get _cloud => ref.read(cloudProvider.notifier);
@@ -106,10 +103,31 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
       if (widget.signsInAtOnce) await _signIn();
       return;
     }
-    await _run(() => view.hasKey ? _loadCopies() : _askGoogle());
+    await _run(() async {
+      if (view.check == PinCheck.waiting) {
+        try {
+          await _cloud.settle();
+        } on Object {
+          // What became of the new PIN is said on the page.
+        }
+      }
+      if (!(ref.read(cloudProvider).value?.hasKey ?? false)) {
+        return _askGoogle();
+      }
+      await _loadCopies();
+      await _cloud.watch();
+    });
   }
 
-  Future<void> _askGoogle() async => _hasPassword = await _cloud.hasPassword();
+  Future<void> _askGoogle() async => _follow(await _cloud.way());
+
+  Future<void> _follow(CloudWay way) async {
+    _offersPin =
+        way.opens == CloudOpens.nothing &&
+        !_isSetup &&
+        await _cloud.offersPin();
+    _way = way;
+  }
 
   Future<void> _loadCopies() async {
     final cloud = _cloud;
@@ -155,24 +173,31 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
   /// What the page is about at the moment. Its content differs with each.
   Object get _stage {
     final view = ref.read(cloudProvider).value;
-    return (view?.state == null, view?.isOn, _hasPassword);
+    return (view?.state == null, view?.isOn, _way?.opens, _wantsPassword);
   }
 
   /// Then the page says right above the button what went wrong.
   bool get _hasForm => switch (ref.read(cloudProvider).value) {
-    CloudView(state: != null, hasKey: false) =>
-      (_hasPassword ?? false) || (_hasPassword == false && !_isSetup),
+    CloudView(state: != null, hasKey: false) => switch (_way?.opens) {
+      CloudOpens.password || CloudOpens.pin => true,
+      CloudOpens.nothing => !_isSetup && !_asksHow,
+      _ => false,
+    },
     _ => false,
   };
 
+  /// Whether a new backup waits for the choice between a PIN and a password.
+  bool get _asksHow =>
+      _way?.opens == CloudOpens.nothing && _offersPin && !_wantsPassword;
+
   Future<void> _signIn({bool andSave = false}) => _run(() async {
     final texts = Texts.of(context);
-    final hasPassword = await _cloud.signIn();
-    if (hasPassword == null) {
+    final way = await _cloud.signIn();
+    if (way == null) {
       _problem = texts.cloudNobody;
       return;
     }
-    _hasPassword = hasPassword;
+    await _follow(way);
     if (!(ref.read(cloudProvider).value?.isOn ?? false)) return;
     if (andSave) await _cloud.save();
     await _loadCopies();
@@ -183,11 +208,74 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
     await _run(() async {
       final isFirst = await _cloud.create(_password.text);
       _password.clear();
-      _hasPassword = true;
-      if (!isFirst) return;
+      await _begun(isFirst: isFirst);
+    }, canLeave: false);
+  }
+
+  Future<void> _begun({required bool isFirst}) async {
+    // Another phone was quicker, and its PIN or password counts.
+    if (!isFirst) return _askGoogle();
+    await _cloud.save();
+    await _loadCopies();
+  }
+
+  /// Goes on with the way to open a new backup that was chosen.
+  Future<void> _continue() async {
+    if (_chosen == CloudOpens.password) {
+      setState(() {
+        _wantsPassword = true;
+        _problem = null;
+      });
+      showStart(context, _scroll);
+      return;
+    }
+    final pin = await ChooseBackupPin.ask(context);
+    if (pin == null) return;
+    await _run(
+      () async => _begun(isFirst: await _cloud.createPin(pin)),
+      canLeave: false,
+    );
+  }
+
+  Future<PinAnswer?> _enterPin(String pin) async {
+    PinAnswer? answer;
+    await _run(() async {
+      try {
+        answer = await _cloud.unlockWithPin(pin);
+      } on CloudException catch (e) {
+        // It can open in another way by now.
+        if (e.problem == CloudProblem.changedElsewhere) await _askGoogle();
+        rethrow;
+      }
+      if (answer is RightPin) await _opened();
+    }, canLeave: false);
+    return answer;
+  }
+
+  /// After the PIN or password was right.
+  Future<void> _opened() async {
+    await _loadCopies();
+    // Nothing there to decide about, so this phone's data can go.
+    if (_copies!.isEmpty && !_isSetup) {
       await _cloud.save();
       await _loadCopies();
-    }, canLeave: false);
+    }
+  }
+
+  Future<void> _forgotPin() async {
+    final end = await Navigator.push<ForgottenEnd>(
+      context,
+      MaterialPageRoute(builder: (_) => ForgottenPinPage(reset: _way!.reset)),
+    );
+    if (!mounted) return;
+    switch (end) {
+      case ForgottenEnd.open:
+        await _run(_opened);
+      case ForgottenEnd.delete:
+        await _delete(Texts.of(context).cloudDeleteBody);
+      case null:
+        await _run(_askGoogle);
+    }
   }
 
   Future<void> _unlock() => _run(() async {
@@ -199,12 +287,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
       return;
     }
     _password.clear();
-    await _loadCopies();
-    // Nothing there to decide about, so this phone's data can go.
-    if (_copies!.isEmpty && !_isSetup) {
-      await _cloud.save();
-      await _loadCopies();
-    }
+    await _opened();
   }, canLeave: false);
 
   Future<void> _save({bool isConfirmed = false}) => _run(() async {
@@ -281,16 +364,14 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
         _problem = texts.cloudNobody;
         return;
       }
-      _hasPassword = null;
-      _copies = null;
+      _forget();
       if (mounted) _tell(texts.cloudDeleted);
     }, canLeave: false);
   }
 
   Future<void> _startAgain() => _run(() async {
     await _cloud.startAgain();
-    _copies = null;
-    _hasPassword = null;
+    _forget();
     await _askGoogle();
   }, canLeave: false);
 
@@ -298,9 +379,70 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
     await _cloud.leave();
     // It belongs to the account that was left.
     _password.clear();
-    _hasPassword = null;
-    _copies = null;
+    _forget();
   }, canLeave: false);
+
+  void _forget() {
+    _way = null;
+    _copies = null;
+    _wantsPassword = false;
+    _chosen = CloudOpens.pin;
+  }
+
+  /// Asks who is there, before the way into the backup changes.
+  Future<bool> _isOwner() async =>
+      !(ref.read(lockProvider).value?.hasLock ?? false) ||
+      (await context.push<bool>('/confirm') ?? false);
+
+  Future<void> _changePin() async {
+    if (await _isOwner() && mounted) await _askPin();
+  }
+
+  Future<void> _askPin() async {
+    final texts = Texts.of(context);
+    final pin = await ChooseBackupPin.ask(context);
+    if (pin == null || !mounted) return;
+    await _run(() async {
+      await setOrRepair(context, _cloud, () => _cloud.setPin(pin), pin: pin);
+      if (mounted && ref.read(cloudProvider).value?.check == PinCheck.good) {
+        _tell(texts.cloudPinChanged);
+      }
+    }, canLeave: false);
+  }
+
+  /// Between a PIN and a password.
+  Future<void> _changeWay() async {
+    if (!await _isOwner() || !mounted) return;
+    final hasPin = ref.read(cloudProvider).value?.state?.guard.hasPin ?? false;
+    if (!hasPin) {
+      final texts = Texts.of(context);
+      var isOffered = false;
+      await _run(() async {
+        isOffered = await _cloud.offersPin();
+        if (!isOffered) _problem = texts.cloudOnlyPassword;
+      });
+      if (!isOffered || !mounted) return;
+    }
+    final way = await Navigator.push<CloudOpens>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            ChangeWayPage(now: hasPin ? CloudOpens.pin : CloudOpens.password),
+      ),
+    );
+    if (!mounted) return;
+    if (way == CloudOpens.pin) await _askPin();
+    if (way == CloudOpens.password) await _changePassword();
+  }
+
+  Future<void> _stopWish() async {
+    final texts = Texts.of(context);
+    if (!await _isOwner() || !mounted) return;
+    await _run(() async {
+      await _cloud.stopWish();
+      if (mounted) _tell(texts.cloudWishStopped);
+    });
+  }
 
   Future<void> _changePassword() async {
     final texts = Texts.of(context);
@@ -320,6 +462,28 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
         _isBusy ||
         (view?.isSaving ?? false) ||
         (cloud.isLoading && view == null);
+    if (view case CloudView(:final state?, hasKey: false)
+        when _way?.opens == CloudOpens.pin) {
+      return PopScope(
+        canPop: !_isBusy || _canLeave,
+        child: BackupPinPage(
+          digits: _way!.digits,
+          email: state.session.email,
+          hasAsked: const {
+            PinResetState.waiting,
+            PinResetState.stopped,
+            PinResetState.replaced,
+            PinResetState.over,
+          }.contains(_way!.reset.state),
+          problem: _problem,
+          isBusy: isWorking,
+          onEntered: _enterPin,
+          onForgot: _forgotPin,
+          onAnother: _useAnother,
+          onSignIn: _mustSignIn ? _signIn : null,
+        ),
+      );
+    }
     final (hero, content) = switch (view) {
       null => (
         PageStart(
@@ -333,8 +497,17 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
       _ when _isSetup => _choice(view, isWorking: isWorking),
       _ => _home(view, isWorking: isWorking),
     };
+    // Back from the password to the choice.
+    final canGoBack = _wantsPassword && !(view?.isOn ?? false);
     return PopScope(
-      canPop: !_isBusy || _canLeave,
+      canPop: !canGoBack && (!_isBusy || _canLeave),
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || !canGoBack || _isBusy) return;
+        setState(() {
+          _wantsPassword = false;
+          _problem = null;
+        });
+      },
       child: Form(
         key: _form,
         child: HeroPage(
@@ -411,7 +584,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
     final picture = BackupPath(
       from: _isSetup ? AppIcon.cloud : AppIcon.phone,
       to: _isSetup ? AppIcon.phone : AppIcon.cloud,
-      state: _isBusy && _hasPassword != null ? PathState.moving : PathState.off,
+      state: _isBusy && _way != null ? PathState.moving : PathState.off,
     );
     final another = LinkButton(
       texts.cloudOtherAccount,
@@ -421,7 +594,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
       child: Column(children: links),
     );
-    return switch (_hasPassword) {
+    return switch (_way?.opens) {
       null => (
         PageStart(
           picture: picture,
@@ -441,7 +614,13 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
             ]),
         ],
       ),
-      false when _isSetup => (
+      CloudOpens.newer || CloudOpens.pin => (
+        PageStart(picture: picture, problem: texts.restoreNewer),
+        [
+          centred([another]),
+        ],
+      ),
+      CloudOpens.nothing when _isSetup => (
         PageStart(picture: picture, problem: _problem, text: texts.cloudNone),
         [
           Padding(
@@ -455,7 +634,25 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
           centred([another]),
         ],
       ),
-      false => (
+      CloudOpens.nothing when _asksHow => (
+        WayStart(problem: _problem),
+        [
+          const SizedBox(height: 18),
+          WaysToOpen(
+            chosen: _chosen,
+            onChosen: _isBusy ? null : (way) => setState(() => _chosen = way),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+            child: MainButton(
+              _isBusy ? texts.encrypting : texts.cloudUnlock,
+              onPressed: _isBusy ? null : _continue,
+            ),
+          ),
+          centred([another]),
+        ],
+      ),
+      CloudOpens.nothing => (
         PageStart(
           picture: picture,
           title: texts.cloudChoose,
@@ -478,7 +675,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
           centred([another]),
         ],
       ),
-      true => (
+      CloudOpens.password => (
         PageStart(
           picture: picture,
           title: texts.cloudEnter,
@@ -567,6 +764,9 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
     return (
       _status(view, isWorking: isWorking),
       [
+        if (!isGone)
+          for (final notice in _notices(view, isWorking: isWorking))
+            Padding(padding: const EdgeInsets.only(top: 14), child: notice),
         if (!isGone) ...[
           if (!isSignedOut)
             ExplainedSection(
@@ -614,12 +814,25 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
         GroupedList(
           lineStart: GroupedList.settingLine,
           children: [
-            if (!isGone)
+            if (!isGone) ...[
+              SettingRow(
+                icon: AppIcon.pencil,
+                title: state.guard.hasPin ? texts.changePin : texts.cloudChange,
+                onTap: isWorking
+                    ? null
+                    : state.guard.hasPin
+                    ? _changePin
+                    : _changePassword,
+              ),
               SettingRow(
                 icon: AppIcon.lock,
-                title: texts.cloudChange,
-                onTap: isWorking ? null : _changePassword,
+                title: texts.cloudHowRow,
+                details: state.guard.hasPin
+                    ? texts.cloudNewPin
+                    : texts.cloudPassword,
+                onTap: isWorking ? null : _changeWay,
               ),
+            ],
             SettingRow(
               icon: AppIcon.cloudOff,
               title: texts.cloudTurnOff,
@@ -638,6 +851,90 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
         ),
       ],
     );
+  }
+
+  /// What others did about the way into the backup, and what became of a new PIN.
+  List<Widget> _notices(CloudView view, {required bool isWorking}) {
+    final texts = Texts.of(context);
+    final CloudGuard(:wishAt, :other, :tries) = view.state!.guard;
+    String moment(DateTime at) =>
+        momentName(context, at.toLocal(), ref.watch(todayProvider));
+    Widget button(
+      String text,
+      Future<void> Function() onPressed, {
+      bool isMain = true,
+    }) => MainButton(
+      text,
+      kind: isMain ? MainButtonKind.primary : MainButtonKind.outline,
+      onPressed: isWorking ? null : onPressed,
+    );
+    return [
+      if (wishAt != null)
+        NoticeCard(
+          icon: AppIcon.bell,
+          title: texts.cloudWish,
+          body: [
+            texts.cloudWishBody(
+              moment(wishAt),
+              moment(wishAt.add(pinResetWait)),
+            ),
+          ],
+          children: [button(texts.cloudWishStop, _stopWish)],
+        ),
+      if (other != null)
+        NoticeCard(
+          icon: AppIcon.key,
+          title: texts.cloudOther,
+          body: [texts.cloudOtherBody],
+          children: [
+            button(texts.cloudOtherYes, () => _run(_cloud.acceptOther)),
+            button(texts.cloudOtherNo, _changeWay, isMain: false),
+          ],
+        ),
+      ...switch (view.check) {
+        PinCheck.good => const [],
+        PinCheck.waiting => [
+          NoticeCard(
+            icon: AppIcon.lock,
+            title: texts.cloudUnchecked,
+            body: [texts.cloudUncheckedBody],
+            children: [
+              button(
+                texts.cloudCheckNow,
+                () => _run(_cloud.settle),
+                isMain: false,
+              ),
+            ],
+          ),
+        ],
+        PinCheck.undone => [
+          NoticeCard(
+            icon: AppIcon.info,
+            body: [texts.cloudPinUndone],
+            children: [
+              button(texts.done, () => _run(_cloud.forgetCheck), isMain: false),
+            ],
+          ),
+        ],
+        PinCheck.failed => [
+          NoticeCard(
+            icon: AppIcon.forbidden,
+            body: [texts.cloudPinFailed],
+            children: [button(texts.cloudChoosePin, _changeWay)],
+          ),
+        ],
+      },
+      if (tries > 0)
+        NoticeCard(
+          icon: AppIcon.numbers,
+          title: texts.cloudTries(tries),
+          body: [texts.cloudTriesBody],
+          children: [
+            if (tries >= pinTriesADay)
+              button(texts.changePin, _changePin, isMain: wishAt == null),
+          ],
+        ),
+    ];
   }
 
   /// Null while there is nothing to show.
@@ -883,7 +1180,14 @@ class _ChangePasswordPageState extends ConsumerState<_ChangePasswordPage> {
       _problem = null;
     });
     try {
-      await ref.read(cloudProvider.notifier).changePassword(_password.text);
+      final cloud = ref.read(cloudProvider.notifier);
+      final password = _password.text;
+      await setOrRepair(
+        context,
+        cloud,
+        () => cloud.changePassword(password),
+        password: password,
+      );
       if (mounted) Navigator.pop(context, true);
       return;
     } on CloudException catch (e) {

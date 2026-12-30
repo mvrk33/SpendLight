@@ -2894,525 +2894,6 @@ class TextsBn extends Texts {
   String get occasionNotFor => 'কোনো অনুষ্ঠানের জন্য নয়';
 
   @override
-  String get occasionsAll => 'সব তারিখ';
-
-  @override
-  String occasionsAllBody(String year) {
-    return 'উৎসব ও আপনার অনুষ্ঠান, $year পর্যন্ত';
-  }
-
-  @override
-  String get festivalsFilled => 'তারিখ নিজে থেকেই আসে';
-
-  @override
-  String get festivalsFilledBody =>
-      'Event Counter-এর যাচাই করা একই তালিকা থেকে';
-
-  @override
-  String get festivalsWhose => 'কোন উৎসব';
-
-  @override
-  String get festivalsWhoseBody =>
-      'কাদের উৎসব দেখাবে তা বেছে নিন। আপনি নিজে যা প্ল্যান করেন, তা সবসময় থাকে।';
-
-  @override
-  String get festivalsNobody => 'কোনোটিই নয়';
-
-  @override
-  String get festivalsNothing =>
-      'আপনি কাদের উৎসব পালন করেন তা বেছে নিন, বা নিজের অনুষ্ঠান যোগ করুন।';
-
-  @override
-  String get festivalPlan => 'প্ল্যান করুন';
-
-  @override
-  String get festivalSave => 'এর জন্য জমান';
-
-  @override
-  String festivalPlannedFor(String amount) {
-    return '$amount প্ল্যান করা';
-  }
-
-  @override
-  String festivalAround(String date) {
-    return '$date নাগাদ';
-  }
-
-  @override
-  String festivalExpected(String date) {
-    return '$date, সম্ভাব্য';
-  }
-
-  @override
-  String festivalInDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count দিন',
-      one: 'আগামীকাল',
-      zero: 'আজ',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get occasionLastSpent => 'গতবার আপনার খরচ';
-
-  @override
-  String get againTitle => 'আবার একই প্ল্যান করবেন?';
-
-  @override
-  String againWith(String amount) {
-    return '$amount দিয়ে প্ল্যান করুন';
-  }
-
-  @override
-  String get againPlain => 'এগুলির প্ল্যান করুন';
-
-  @override
-  String get againEmpty => 'খালি থেকে শুরু করুন';
-
-  @override
-  String get againNothing => 'গতবার কিছু দেওয়া হয়নি';
-
-  @override
-  String againOffer(String amount) {
-    return 'গতবার $amount খরচ হয়েছিল। প্রতিটি অঙ্ক বদলানো যায়।';
-  }
-
-  @override
-  String get againEdit => 'নাম বা দিন বদলান';
-
-  @override
-  String againDone(String name) {
-    return '$name: প্ল্যান করা হয়েছে';
-  }
-
-  @override
-  String earlyMonthly(String amount, String month) {
-    return '$month পর্যন্ত মাসে $amount';
-  }
-
-  @override
-  String earlyMonths(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'এই মাস ধরে $count মাস।',
-      one: 'এর জন্য শুধু এই মাসটাই আছে।',
-      zero: 'আর কোনো মাস বাকি নেই।',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String earlyRare(int years) {
-    return 'এটি $years বছরে একবার আসে, তাই এখনই শুরু করা ভালো।';
-  }
-
-  @override
-  String get earlyNoBudget => 'আগে বাজেট ঠিক করুন';
-
-  @override
-  String get earlyNoBudgetBody =>
-      'অ্যাপ কখনও নিজে থেকে অঙ্ক বানায় না। আপনার বাজেট থেকে মাসে কত আলাদা রাখতে হবে তা হিসাব করে।';
-
-  @override
-  String get earlyBudget => 'বাজেট ঠিক করুন';
-
-  @override
-  String get earlyChange => 'অঙ্ক বদলান';
-
-  @override
-  String earlySetAside(String amount, String month) {
-    return '$month মাসের জন্য $amount আলাদা রাখুন';
-  }
-
-  @override
-  String earlyDone(String month) {
-    return '$month মাসের ভাগ আলাদা রাখা হয়েছে।';
-  }
-
-  @override
-  String get earlyOtherGoal => 'আগের কোনো লক্ষ্য ব্যবহার করুন';
-
-  @override
-  String earlyGoalLess(String amount) {
-    return 'লক্ষ্যের অঙ্ক এখনও $amount';
-  }
-
-  @override
-  String earlyGoalLessBody(String amount) {
-    return 'এই অনুষ্ঠানের জন্য $amount লাগবে।';
-  }
-
-  @override
-  String earlyGoalRaise(String amount) {
-    return 'এটা $amount করুন';
-  }
-
-  @override
-  String get earlySaved => 'এ পর্যন্ত জমেছে';
-
-  @override
-  String get monthFestivals => 'এই মাসের উৎসব';
-
-  @override
-  String monthFestivalsIn(String month) {
-    return 'উৎসব: $month';
-  }
-
-  @override
-  String get sectionFestivals => 'উৎসব';
-
-  @override
-  String get sectionFestivalsHint =>
-      'আপনার প্ল্যান, আর তার জন্য কত আলাদা রাখা আছে';
-
-  @override
-  String get festivalKept => 'আলাদা রাখা আছে';
-
-  @override
-  String get festivalKeep => 'আলাদা রাখুন';
-
-  @override
-  String get festivalLikeLast => 'গতবারের মতো?';
-
-  @override
-  String get festivalsKeptNote => 'উৎসবের টাকা আগেই আলাদা রাখা আছে';
-
-  @override
-  String keepTitle(String name) {
-    return 'আলাদা রাখুন: $name';
-  }
-
-  @override
-  String get keepBody =>
-      'এটি এই অনুষ্ঠানের লক্ষ্যে যায়, তাই এই মাসে খরচের জন্য আর থাকে না।';
-
-  @override
-  String keepAmount(String amount) {
-    return '$amount আলাদা রাখুন';
-  }
-
-  @override
-  String festivalMove(String name, String date) {
-    return '$name: সঠিক তারিখ $date';
-  }
-
-  @override
-  String festivalMoveExpected(String name, String date) {
-    return '$name: সম্ভাব্য তারিখ $date';
-  }
-
-  @override
-  String festivalMoveBody(String date) {
-    return 'আপনার প্ল্যান $date তারিখের। ঠিক দিনে সরাবেন?';
-  }
-
-  @override
-  String get festivalMoveDo => 'তারিখ বদলান';
-
-  @override
-  String get festivalMoveKeep => 'আমার তারিখ রাখুন';
-
-  @override
-  String festivalMoved(String name, String date) {
-    return '$name: এখন $date';
-  }
-
-  @override
-  String get festivalDayKnown => 'দিনটি উৎসবের যাচাই করা তালিকা থেকে নেওয়া।';
-
-  @override
-  String get festivalDayExpected =>
-      'দিনটি সম্ভাব্য, এখনও ঘোষণা হয়নি, তাই বদলাতে পারে।';
-
-  @override
-  String festivalDayOpen(String date) {
-    return 'এখন শুধু এটুকু জানা আছে: $date। একটি দিন দিয়ে শুরু করুন, পরে বদলানো যাবে।';
-  }
-
-  @override
-  String get suggestFestivals => 'উৎসবে সাহায্য';
-
-  @override
-  String get suggestFestivalsHint => 'গতবারের খরচ, আলাদা রাখার টাকা আর ঠিক দিন';
-
-  @override
-  String get festivalsOfTelugu => 'তেলুগু';
-
-  @override
-  String get festivalsOfTamil => 'তামিল';
-
-  @override
-  String get festivalsOfKannada => 'কন্নড়';
-
-  @override
-  String get festivalsOfMalayalam => 'মালয়ালম';
-
-  @override
-  String get festivalsOfMarathi => 'মারাঠি';
-
-  @override
-  String get festivalsOfBengali => 'বাঙালি';
-
-  @override
-  String get festivalsOfHindi => 'হিন্দি';
-
-  @override
-  String get festivalsOfSikh => 'শিখ';
-
-  @override
-  String get festivalsOfIslam => 'ইসলাম';
-
-  @override
-  String get festivalsOfChristian => 'খ্রিস্টান';
-
-  @override
-  String get festivalsOfBuddhist => 'বৌদ্ধ';
-
-  @override
-  String get festivalsOfJain => 'জৈন';
-
-  @override
-  String get festivalsOfIndia => 'সারা ভারত';
-
-  @override
-  String get festivalsOfWorld => 'সারা বিশ্ব';
-
-  @override
-  String get festivalUgadi => 'উগাদি';
-
-  @override
-  String get festivalGudiPadwa => 'গুড়ি পড়ওয়া';
-
-  @override
-  String get festivalRamaNavami => 'রাম নবমী';
-
-  @override
-  String get festivalMahavirJayanti => 'মহাবীর জয়ন্তী';
-
-  @override
-  String get festivalAkshayaTritiya => 'অক্ষয় তৃতীয়া';
-
-  @override
-  String get festivalBuddhaPurnima => 'বুদ্ধ পূর্ণিমা';
-
-  @override
-  String get festivalRathYatra => 'রথযাত্রা';
-
-  @override
-  String get festivalBonalu => 'বোনালু';
-
-  @override
-  String get festivalVaralakshmiVratam => 'বরলক্ষ্মী ব্রত';
-
-  @override
-  String get festivalRakshaBandhan => 'রাখি বন্ধন';
-
-  @override
-  String get festivalJanmashtami => 'জন্মাষ্টমী';
-
-  @override
-  String get festivalHartalikaTeej => 'হরতালিকা তীজ';
-
-  @override
-  String get festivalGaneshChaturthi => 'গণেশ চতুর্থী';
-
-  @override
-  String get festivalBathukamma => 'বাতুকাম্মা';
-
-  @override
-  String get festivalNavratri => 'নবরাত্রি';
-
-  @override
-  String get festivalDurgaPuja => 'দুর্গাপুজো';
-
-  @override
-  String get festivalDasara => 'দশেরা';
-
-  @override
-  String get festivalKarwaChauth => 'করওয়া চৌথ';
-
-  @override
-  String get festivalDiwali => 'দীপাবলি';
-
-  @override
-  String get festivalBhaiDooj => 'ভাইফোঁটা';
-
-  @override
-  String get festivalChhathPuja => 'ছট পুজো';
-
-  @override
-  String get festivalGuruNanakJayanti => 'গুরু নানক জয়ন্তী';
-
-  @override
-  String get festivalGuruGobindSinghJayanti => 'গুরু গোবিন্দ সিং জয়ন্তী';
-
-  @override
-  String get festivalVasantPanchami => 'সরস্বতী পুজো';
-
-  @override
-  String get festivalMahaShivaratri => 'মহাশিবরাত্রি';
-
-  @override
-  String get festivalHoli => 'হোলি';
-
-  @override
-  String get festivalSankranti => 'মকর সংক্রান্তি';
-
-  @override
-  String get festivalPongal => 'পোঙ্গল';
-
-  @override
-  String get festivalTamilNewYear => 'তামিল নববর্ষ';
-
-  @override
-  String get festivalVishu => 'বিষু';
-
-  @override
-  String get festivalVaisakhi => 'বৈশাখী';
-
-  @override
-  String get festivalPohelaBoishakh => 'পয়লা বৈশাখ';
-
-  @override
-  String get festivalOnam => 'ওনাম';
-
-  @override
-  String get festivalRamadan => 'রমজান';
-
-  @override
-  String get festivalEidAlFitr => 'ঈদুল ফিতর';
-
-  @override
-  String get festivalEidAlAdha => 'ঈদুল আজহা';
-
-  @override
-  String get festivalAshura => 'মহরম';
-
-  @override
-  String get festivalMilad => 'মিলাদুন্নবী';
-
-  @override
-  String get festivalGoodFriday => 'গুড ফ্রাইডে';
-
-  @override
-  String get festivalEaster => 'ইস্টার';
-
-  @override
-  String get festivalLunarNewYear => 'চিনা নববর্ষ';
-
-  @override
-  String get festivalHanukkah => 'হানুক্কা';
-
-  @override
-  String get festivalParsiNewYear => 'পারসি নববর্ষ';
-
-  @override
-  String get festivalMothersDay => 'মাতৃ দিবস';
-
-  @override
-  String get festivalFathersDay => 'পিতৃ দিবস';
-
-  @override
-  String get festivalNewYear => 'ইংরেজি নববর্ষ';
-
-  @override
-  String get festivalRepublicDay => 'প্রজাতন্ত্র দিবস';
-
-  @override
-  String get festivalValentinesDay => 'ভ্যালেন্টাইনস ডে';
-
-  @override
-  String get festivalWomensDay => 'নারী দিবস';
-
-  @override
-  String get festivalAmbedkarJayanti => 'আম্বেদকর জয়ন্তী';
-
-  @override
-  String get festivalMaharashtraDay => 'মহারাষ্ট্র দিবস';
-
-  @override
-  String get festivalTelanganaDay => 'তেলেঙ্গানা দিবস';
-
-  @override
-  String get festivalIndependenceDay => 'স্বাধীনতা দিবস';
-
-  @override
-  String get festivalTeachersDay => 'শিক্ষক দিবস';
-
-  @override
-  String get festivalKannadaRajyotsava => 'কন্নড় রাজ্যোৎসব';
-
-  @override
-  String get festivalKeralaPiravi => 'কেরল দিবস';
-
-  @override
-  String get festivalChildrensDay => 'শিশু দিবস';
-
-  @override
-  String get festivalChristmas => 'বড়দিন';
-
-  @override
-  String get festivalMedaramJatara => 'মেদারম যাত্রা';
-
-  @override
-  String get festivalMahamaham => 'মহামহম';
-
-  @override
-  String get festivalMahamastakabhisheka => 'মহামস্তকাভিষেক';
-
-  @override
-  String get festivalKumbhHaridwar => 'কুম্ভমেলা, হরিদ্বার';
-
-  @override
-  String get festivalKumbhNashik => 'কুম্ভমেলা, নাসিক';
-
-  @override
-  String get festivalKumbhPrayagraj => 'কুম্ভমেলা, প্রয়াগরাজ';
-
-  @override
-  String get festivalKumbhUjjain => 'কুম্ভমেলা, উজ্জয়িনী';
-
-  @override
-  String get festivalPushkaraluBhima => 'ভীমা পুষ্করম';
-
-  @override
-  String get festivalPushkaraluGanga => 'গঙ্গা পুষ্করম';
-
-  @override
-  String get festivalPushkaraluGodavari => 'গোদাবরী পুষ্করম';
-
-  @override
-  String get festivalPushkaraluKaveri => 'কাবেরী পুষ্করম';
-
-  @override
-  String get festivalPushkaraluKrishna => 'কৃষ্ণা পুষ্করম';
-
-  @override
-  String get festivalPushkaraluNarmada => 'নর্মদা পুষ্করম';
-
-  @override
-  String get festivalPushkaraluPranahita => 'প্রাণহিতা পুষ্করম';
-
-  @override
-  String get festivalPushkaraluPushkaravahini => 'পুষ্করবাহিনী পুষ্করম';
-
-  @override
-  String get festivalPushkaraluSaraswati => 'সরস্বতী পুষ্করম';
-
-  @override
-  String get festivalPushkaraluSindhu => 'সিন্ধু পুষ্করম';
-
-  @override
-  String get festivalPushkaraluTungabhadra => 'তুঙ্গভদ্রা পুষ্করম';
-
-  @override
-  String get festivalPushkaraluYamuna => 'যমুনা পুষ্করম';
-
-  @override
   String get goalCover => 'লক্ষ্য থেকে এর টাকা দিন';
 
   @override
@@ -5206,14 +4687,14 @@ class TextsBn extends Texts {
 
   @override
   String get cloudIntro =>
-      'সব কিছুর একটি এনক্রিপ্ট করা কপি Google-এর ক্লাউডে রাখে। আপনার Google অ্যাকাউন্ট আর ব্যাকআপ পাসওয়ার্ড দিয়ে নতুন ফোনে তা ফিরে পাওয়া যায়।';
+      'সব কিছুর একটি এনক্রিপ্ট করা কপি Google-এর ক্লাউডে রাখে। আপনার Google অ্যাকাউন্ট আর ব্যাকআপ PIN বা পাসওয়ার্ড দিয়ে নতুন ফোনে তা ফিরে পাওয়া যায়।';
 
   @override
-  String get cloudIntroLockTitle => 'শুধু আপনিই পড়তে পারবেন';
+  String get cloudIntroLockTitle => 'এই ফোনেই এনক্রিপ্ট হয়';
 
   @override
   String get cloudIntroLock =>
-      'এটি এই ফোনেই এনক্রিপ্ট হয়, এমন একটি পাসওয়ার্ড দিয়ে যা শুধু আপনি জানেন। আপনার নাম, টাকার অঙ্ক বা নোট আর কেউ পড়তে পারে না, যারা এই ব্যাকআপ চালায় তারাও না।';
+      'আপনার নাম, টাকার অঙ্ক আর নোট এই ফোন থেকে শুধু এনক্রিপ্ট হয়েই বেরোয়। পাসওয়ার্ড বাছলে এই ব্যাকআপ যারা চালায় তারাও খুলতে পারে না। PIN বাছলে তারা খুলতে পারে।';
 
   @override
   String get cloudIntroSeenTitle => 'কী কী দেখা যায়';
@@ -5223,11 +4704,11 @@ class TextsBn extends Texts {
       'তারা দেখতে পায় আপনার Google-এর নাম, ছবি আর ইমেল, কখন সাইন ইন আর ব্যাকআপ করেন, আর ব্যাকআপ কত বড়।';
 
   @override
-  String get cloudIntroLostTitle => 'পাসওয়ার্ড যত্ন করে রাখুন';
+  String get cloudIntroLostTitle => 'যা বাছবেন, মনে রাখুন';
 
   @override
   String get cloudIntroLost =>
-      'ব্যাকআপ পাসওয়ার্ড কেউ ফিরিয়ে দিতে পারবে না। এটি ছাড়া নতুন ফোনে আপনার ব্যাকআপ খুলবে না।';
+      'নতুন ফোনে ব্যাকআপ খুলতে এটি লাগবে। ভুলে যাওয়া পাসওয়ার্ড কেউ ফিরিয়ে দিতে পারবে না। ভুলে যাওয়া PIN-এর বদলে 3 দিন পরে নতুন PIN বাছা যায়।';
 
   @override
   String get cloudIntroRestore =>
@@ -5354,7 +4835,7 @@ class TextsBn extends Texts {
 
   @override
   String get cloudTurnOffBody =>
-      'এই ফোন আর ব্যাকআপ নেবে না। ক্লাউডে যা আছে তা থাকবে, আর ব্যাকআপ পাসওয়ার্ড দিয়ে আবার চালু করতে পারবেন।';
+      'এই ফোন আর ব্যাকআপ নেবে না। ক্লাউডে যা আছে তা থাকবে, আর ব্যাকআপ PIN বা পাসওয়ার্ড দিয়ে আবার চালু করতে পারবেন।';
 
   @override
   String get cloudDelete => 'ক্লাউড ব্যাকআপ মুছুন';
@@ -6356,33 +5837,6 @@ class TextsBn extends Texts {
   String get liveOver => 'এটি শেষ হয়ে গেছে, তাই সামনে রাখার কিছু নেই।';
 
   @override
-  String liveOf(String budget) {
-    return '$budget-এর মধ্যে';
-  }
-
-  @override
-  String get liveSpentWord => 'খরচ';
-
-  @override
-  String liveOverBy(String amount) {
-    return '$amount বেশি';
-  }
-
-  @override
-  String liveNext(String cost) {
-    return 'এরপর: $cost';
-  }
-
-  @override
-  String get liveDetails => 'শেষ খরচগুলো দেখান';
-
-  @override
-  String get liveDetailsHint => 'নাম আর দাম সহ, তিনটি পর্যন্ত';
-
-  @override
-  String get liveDetailsNextHint => 'নাম আর দাম সহ তিনটি পর্যন্ত, আর পরের খরচ';
-
-  @override
   String get numberKeys => 'নম্বর বোতাম';
 
   @override
@@ -6506,6 +5960,789 @@ class TextsBn extends Texts {
   String liveWaiting(String text) {
     return '$text, নতুন খরচ ছাড়া';
   }
+
+  @override
+  String get cloudHow => 'এটি কীভাবে খুলবে?';
+
+  @override
+  String get cloudHowBody => 'প্রতিটি নতুন ফোনে এটি একবার লাগবে।';
+
+  @override
+  String get cloudHowRow => 'এটি কীভাবে খোলে';
+
+  @override
+  String get cloudPinEasy => 'মনে রাখা সহজ';
+
+  @override
+  String get cloudPinOpens => 'আপনার Google অ্যাকাউন্ট আর এই PIN দিয়ে খোলে';
+
+  @override
+  String get cloudPinLost => 'ভুলে গেলেন? অ্যাপেই রিসেট করা যায়';
+
+  @override
+  String get cloudPinSeen => 'যারা ব্যাকআপ চালায়, তারা চাইলে এটি খুলতে পারে';
+
+  @override
+  String get cloudPinPhones =>
+      'আগে আপনার অন্য ফোনগুলোয় Spendlight আপডেট করুন। কেউ নতুন PIN চাইলে পুরোনো ভার্সন আপনাকে জানাতে পারে না।';
+
+  @override
+  String get cloudPasswordStrong => 'সবচেয়ে মজবুত';
+
+  @override
+  String get cloudPasswordOnly => 'পাসওয়ার্ড ছাড়া কেউ এটি খুলতে পারে না';
+
+  @override
+  String get cloudPasswordLost => 'ভুলে গেলে শেষ, কেউ রিসেট করতে পারে না';
+
+  @override
+  String get cloudOnlyPassword =>
+      'এখন শুধু পাসওয়ার্ড বাছা যায়। অন্য কোনো দিন আবার চেষ্টা করুন।';
+
+  @override
+  String get cloudPin => 'আপনার ব্যাকআপ PIN';
+
+  @override
+  String cloudPinBody(int digits) {
+    return 'ব্যাকআপের জন্য আপনার বাছা $digitsটি সংখ্যা';
+  }
+
+  @override
+  String cloudPinShut(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'অনেকবার ভুল PIN দেওয়া হয়েছে। $hours ঘণ্টা পরে আবার চেষ্টা করুন।',
+      zero: 'অনেকবার ভুল PIN দেওয়া হয়েছে। এখন আবার চেষ্টা করুন।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cloudPinUsedUp =>
+      '30 বার ভুল PIN দেওয়া হয়েছে। এই PIN দিয়ে আর কিছু খুলবে না, তাই নতুন PIN লাগবে।';
+
+  @override
+  String cloudPinBusy(String time) {
+    return 'অন্য একটি ফোন ব্যাকআপ খোলার চেষ্টা করছে। অপেক্ষা করুন: $time।';
+  }
+
+  @override
+  String get cloudPinBusyOften =>
+      'অন্য একটি ফোন বারবার ব্যাকআপ খোলার চেষ্টা করছে। পরে আসুন।';
+
+  @override
+  String get cloudBusyLock =>
+      'অন্য একটি ফোন ব্যাকআপ খোলার চেষ্টা করছে। 2 মিনিট পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get cloudPinForgot => 'ব্যাকআপ PIN ভুলে গেছেন';
+
+  @override
+  String get cloudHasPhone => 'ব্যাকআপ চালু থাকা ফোন আপনার কাছে আছে';
+
+  @override
+  String cloudHasPhoneBody(String path) {
+    return 'সেই ফোনে: $path। পুরোনো PIN লাগবে না, শুধু আপনার আঙুল বা অ্যাপের PIN।';
+  }
+
+  @override
+  String get cloudNoPhone => 'ব্যাকআপ চালু থাকা ফোন আপনার কাছে নেই';
+
+  @override
+  String get cloudNoPhoneBody =>
+      'এখানে নতুন PIN চান। 3 দিন পরে সেটি বাছতে পারবেন।';
+
+  @override
+  String get cloudNoPhoneTold =>
+      'ততদিন এই ব্যাকআপ থাকা আপনার অন্য ফোনগুলোকে জানানো হয়, আর তারা এটি থামাতে পারে।';
+
+  @override
+  String get cloudAskPin => 'নতুন PIN চান';
+
+  @override
+  String get cloudShutNote => '10 বার ভুল PIN দিলে ব্যাকআপ এক দিন বন্ধ থাকে।';
+
+  @override
+  String get cloudAsked => 'আপনি নতুন PIN চেয়েছেন';
+
+  @override
+  String cloudAskedFrom(String moment) {
+    return 'বাছতে পারবেন এই সময় থেকে: $moment';
+  }
+
+  @override
+  String get cloudAskedReady =>
+      '3 দিন হয়ে গেছে। আগে দেখবেন ব্যাকআপে কী আছে, তারপর নতুন PIN বাছবেন।';
+
+  @override
+  String get cloudChoosePin => 'নতুন PIN বাছুন';
+
+  @override
+  String get cloudAskedStopped =>
+      'এই ব্যাকআপ থাকা অন্য একটি ফোন এটি থামিয়ে দিয়েছে। আপনি আবার চাইতে পারেন।';
+
+  @override
+  String cloudAskedOther(String moment) {
+    return 'অন্য একটি ফোন আগেই নতুন PIN-এর জন্য অপেক্ষা করছে। চেয়েছিল: $moment। এখানে চাইলে ওই ফোনকে আবার শুরু করতে হবে।';
+  }
+
+  @override
+  String get cloudAskedReplaced =>
+      'এরপর অন্য একটি ফোন নতুন PIN চেয়েছে, তাই আপনার 3 দিন আর গোনা হবে না।';
+
+  @override
+  String get cloudAskedOver =>
+      'আপনি চাওয়ার পরে কেউ নতুন PIN বেছেছে। আপনিই হলে ফিরে গিয়ে সেটি দিন।';
+
+  @override
+  String get cloudIsYours => 'এটি কি আপনার ব্যাকআপ?';
+
+  @override
+  String get cloudIsYoursBody =>
+      'তারিখ আর সংখ্যাগুলো দেখুন। আপনার Google অ্যাকাউন্ট আছে এমন অন্য কেউ এখানে আলাদা ব্যাকআপ রেখে থাকতে পারে।';
+
+  @override
+  String get cloudIsMine => 'হ্যাঁ, এটি আমার';
+
+  @override
+  String get cloudNotMine => 'না, এটি আমার নয়';
+
+  @override
+  String get cloudOpensNothing =>
+      'এটি দিয়ে কোনো ব্যাকআপ খোলে না। ক্লাউড ব্যাকআপ মুছে নতুন করে শুরু করুন।';
+
+  @override
+  String get cloudNewPin => 'ব্যাকআপ PIN';
+
+  @override
+  String get cloudPinChanged => 'ব্যাকআপ PIN সেট হয়েছে';
+
+  @override
+  String get cloudUnsurePin =>
+      'ঠিক ওই মুহূর্তেই কানেকশন কেটে গেছে। এখন পুরোনো বা নতুন, যেকোনো একটি PIN কাজ করতে পারে। ইন্টারনেট এলে আবার চেষ্টা করুন।';
+
+  @override
+  String get cloudUnchecked => 'আপনার নতুন PIN এখনও যাচাই হয়নি';
+
+  @override
+  String get cloudUncheckedBody =>
+      'এটি দিয়ে ব্যাকআপ খোলে কি না, এই ফোন এখনও দেখতে পারেনি। ততক্ষণ পুরোনো PIN বা পাসওয়ার্ড মনে রাখুন।';
+
+  @override
+  String get cloudCheckNow => 'এখনই যাচাই করুন';
+
+  @override
+  String get cloudPinFailed =>
+      'নতুন PIN দিয়ে ব্যাকআপ খোলে না। এখনই অন্য PIN বা পাসওয়ার্ড বাছুন, না হলে কোনো নতুন ফোন এটি খুলতে পারবে না।';
+
+  @override
+  String get cloudPinUndone =>
+      'PIN সেট করা যায়নি। আপনার ব্যাকআপ পাসওয়ার্ডই এখনও চলবে।';
+
+  @override
+  String get cloudPinTaken =>
+      'একই সময়ে অন্য কেউ এই PIN দিয়ে চেষ্টা করেছে, তাই এটি নিরাপদ নয়। অন্য একটি বাছুন।';
+
+  @override
+  String get cloudForeign =>
+      'ব্যাকআপের PIN এমন কেউ সেট করেছে যার কাছে আপনার চাবি নেই। সেটি সরাতে নিজের PIN বাছুন।';
+
+  @override
+  String get cloudForeignGo => 'অন্য লকটি সরান';
+
+  @override
+  String get cloudForeignBody =>
+      'এখন যে PIN চলছে, তা আপনার ব্যাকআপের চাবি ছাড়াই সেট হয়েছে, মানে ব্যাকআপ থাকা কোনো ফোন থেকে নয়। এই ফোন সেটি সরিয়ে আপনারটি সেট করতে পারে। আপনার ব্যাকআপ থাকবে। আপনার Google অ্যাকাউন্টের পাসওয়ার্ডও বদলান।';
+
+  @override
+  String get cloudWish => 'কেউ নতুন ব্যাকআপ PIN চেয়েছে';
+
+  @override
+  String cloudWishBody(String asked, String due) {
+    return 'চাওয়া হয়েছে: $asked\nআপনার ব্যাকআপ খুলবে এই সময় থেকে: $due\nআপনি না হলে এটি থামান, আর আপনার Google অ্যাকাউন্টের পাসওয়ার্ড বদলান।';
+  }
+
+  @override
+  String get cloudWishStop => 'এটি থামান';
+
+  @override
+  String get cloudWishStopped => 'থামানো হয়েছে। PIN আগেরটিই থাকছে।';
+
+  @override
+  String get cloudOther => 'ব্যাকআপ এখন অন্যভাবে খোলে';
+
+  @override
+  String get cloudOtherBody =>
+      'অন্য একটি ফোনে এর PIN বা পাসওয়ার্ড বদলানো হয়েছে। সেটি কি আপনি ছিলেন?';
+
+  @override
+  String get cloudOtherYes => 'হ্যাঁ, আমিই ছিলাম';
+
+  @override
+  String get cloudOtherNo => 'না, নতুন বাছুন';
+
+  @override
+  String cloudTries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count বার ভুল PIN দেওয়া হয়েছে',
+      zero: '$count বার ভুল PIN দেওয়া হয়েছে',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cloudTriesBody =>
+      'অন্য একটি ফোনে, যেটি আপনার ব্যাকআপ খুলতে চেয়েছিল। আপনি না হলে PIN বদলান।';
+
+  @override
+  String get occasionsAll => 'সব তারিখ';
+
+  @override
+  String occasionsAllBody(String year) {
+    return 'উৎসব ও আপনার অনুষ্ঠান, $year পর্যন্ত';
+  }
+
+  @override
+  String get festivalsFilled => 'তারিখ নিজে থেকেই আসে';
+
+  @override
+  String get festivalsFilledBody =>
+      'Event Counter-এর যাচাই করা একই তালিকা থেকে';
+
+  @override
+  String get festivalsWhose => 'কোন উৎসব';
+
+  @override
+  String get festivalsWhoseBody =>
+      'কাদের উৎসব দেখাবে তা বেছে নিন। আপনি নিজে যা প্ল্যান করেন, তা সবসময় থাকে।';
+
+  @override
+  String get festivalsNobody => 'কোনোটিই নয়';
+
+  @override
+  String get festivalsNothing =>
+      'আপনি কাদের উৎসব পালন করেন তা বেছে নিন, বা নিজের অনুষ্ঠান যোগ করুন।';
+
+  @override
+  String get festivalPlan => 'প্ল্যান করুন';
+
+  @override
+  String get festivalSave => 'এর জন্য জমান';
+
+  @override
+  String festivalPlannedFor(String amount) {
+    return '$amount প্ল্যান করা';
+  }
+
+  @override
+  String festivalAround(String date) {
+    return '$date নাগাদ';
+  }
+
+  @override
+  String festivalExpected(String date) {
+    return '$date, সম্ভাব্য';
+  }
+
+  @override
+  String festivalInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count দিন',
+      one: 'আগামীকাল',
+      zero: 'আজ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get occasionLastSpent => 'গতবার আপনার খরচ';
+
+  @override
+  String get againTitle => 'আবার একই প্ল্যান করবেন?';
+
+  @override
+  String againWith(String amount) {
+    return '$amount দিয়ে প্ল্যান করুন';
+  }
+
+  @override
+  String get againPlain => 'এগুলির প্ল্যান করুন';
+
+  @override
+  String get againEmpty => 'খালি থেকে শুরু করুন';
+
+  @override
+  String get againNothing => 'গতবার কিছু দেওয়া হয়নি';
+
+  @override
+  String againOffer(String amount) {
+    return 'গতবার $amount খরচ হয়েছিল। প্রতিটি অঙ্ক বদলানো যায়।';
+  }
+
+  @override
+  String get againEdit => 'নাম বা দিন বদলান';
+
+  @override
+  String againDone(String name) {
+    return '$name: প্ল্যান করা হয়েছে';
+  }
+
+  @override
+  String earlyMonthly(String amount, String month) {
+    return '$month পর্যন্ত মাসে $amount';
+  }
+
+  @override
+  String earlyMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'এই মাস ধরে $count মাস।',
+      one: 'এর জন্য শুধু এই মাসটাই আছে।',
+      zero: 'আর কোনো মাস বাকি নেই।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String earlyRare(int years) {
+    return 'এটি $years বছরে একবার আসে, তাই এখনই শুরু করা ভালো।';
+  }
+
+  @override
+  String get earlyNoBudget => 'আগে বাজেট ঠিক করুন';
+
+  @override
+  String get earlyNoBudgetBody =>
+      'অ্যাপ কখনও নিজে থেকে অঙ্ক বানায় না। আপনার বাজেট থেকে মাসে কত আলাদা রাখতে হবে তা হিসাব করে।';
+
+  @override
+  String get earlyBudget => 'বাজেট ঠিক করুন';
+
+  @override
+  String get earlyChange => 'অঙ্ক বদলান';
+
+  @override
+  String earlySetAside(String amount, String month) {
+    return '$month মাসের জন্য $amount আলাদা রাখুন';
+  }
+
+  @override
+  String earlyDone(String month) {
+    return '$month মাসের ভাগ আলাদা রাখা হয়েছে।';
+  }
+
+  @override
+  String get earlyOtherGoal => 'আগের কোনো লক্ষ্য ব্যবহার করুন';
+
+  @override
+  String earlyGoalLess(String amount) {
+    return 'লক্ষ্যের অঙ্ক এখনও $amount';
+  }
+
+  @override
+  String earlyGoalLessBody(String amount) {
+    return 'এই অনুষ্ঠানের জন্য $amount লাগবে।';
+  }
+
+  @override
+  String earlyGoalRaise(String amount) {
+    return 'এটা $amount করুন';
+  }
+
+  @override
+  String get earlySaved => 'এ পর্যন্ত জমেছে';
+
+  @override
+  String get monthFestivals => 'এই মাসের উৎসব';
+
+  @override
+  String monthFestivalsIn(String month) {
+    return 'উৎসব: $month';
+  }
+
+  @override
+  String get sectionFestivals => 'উৎসব';
+
+  @override
+  String get sectionFestivalsHint =>
+      'আপনার প্ল্যান, আর তার জন্য কত আলাদা রাখা আছে';
+
+  @override
+  String get festivalKept => 'আলাদা রাখা আছে';
+
+  @override
+  String get festivalKeep => 'আলাদা রাখুন';
+
+  @override
+  String get festivalLikeLast => 'গতবারের মতো?';
+
+  @override
+  String get festivalsKeptNote => 'উৎসবের টাকা আগেই আলাদা রাখা আছে';
+
+  @override
+  String keepTitle(String name) {
+    return 'আলাদা রাখুন: $name';
+  }
+
+  @override
+  String get keepBody =>
+      'এটি এই অনুষ্ঠানের লক্ষ্যে যায়, তাই এই মাসে খরচের জন্য আর থাকে না।';
+
+  @override
+  String keepAmount(String amount) {
+    return '$amount আলাদা রাখুন';
+  }
+
+  @override
+  String festivalMove(String name, String date) {
+    return '$name: সঠিক তারিখ $date';
+  }
+
+  @override
+  String festivalMoveExpected(String name, String date) {
+    return '$name: সম্ভাব্য তারিখ $date';
+  }
+
+  @override
+  String festivalMoveBody(String date) {
+    return 'আপনার প্ল্যান $date তারিখের। ঠিক দিনে সরাবেন?';
+  }
+
+  @override
+  String get festivalMoveDo => 'তারিখ বদলান';
+
+  @override
+  String get festivalMoveKeep => 'আমার তারিখ রাখুন';
+
+  @override
+  String festivalMoved(String name, String date) {
+    return '$name: এখন $date';
+  }
+
+  @override
+  String get festivalDayKnown => 'দিনটি উৎসবের যাচাই করা তালিকা থেকে নেওয়া।';
+
+  @override
+  String get festivalDayExpected =>
+      'দিনটি সম্ভাব্য, এখনও ঘোষণা হয়নি, তাই বদলাতে পারে।';
+
+  @override
+  String festivalDayOpen(String date) {
+    return 'এখন শুধু এটুকু জানা আছে: $date। একটি দিন দিয়ে শুরু করুন, পরে বদলানো যাবে।';
+  }
+
+  @override
+  String get suggestFestivals => 'উৎসবে সাহায্য';
+
+  @override
+  String get suggestFestivalsHint => 'গতবারের খরচ, আলাদা রাখার টাকা আর ঠিক দিন';
+
+  @override
+  String get festivalsOfTelugu => 'তেলুগু';
+
+  @override
+  String get festivalsOfTamil => 'তামিল';
+
+  @override
+  String get festivalsOfKannada => 'কন্নড়';
+
+  @override
+  String get festivalsOfMalayalam => 'মালয়ালম';
+
+  @override
+  String get festivalsOfMarathi => 'মারাঠি';
+
+  @override
+  String get festivalsOfBengali => 'বাঙালি';
+
+  @override
+  String get festivalsOfHindi => 'হিন্দি';
+
+  @override
+  String get festivalsOfSikh => 'শিখ';
+
+  @override
+  String get festivalsOfIslam => 'ইসলাম';
+
+  @override
+  String get festivalsOfChristian => 'খ্রিস্টান';
+
+  @override
+  String get festivalsOfBuddhist => 'বৌদ্ধ';
+
+  @override
+  String get festivalsOfJain => 'জৈন';
+
+  @override
+  String get festivalsOfIndia => 'সারা ভারত';
+
+  @override
+  String get festivalsOfWorld => 'সারা বিশ্ব';
+
+  @override
+  String get festivalUgadi => 'উগাদি';
+
+  @override
+  String get festivalGudiPadwa => 'গুড়ি পড়ওয়া';
+
+  @override
+  String get festivalRamaNavami => 'রাম নবমী';
+
+  @override
+  String get festivalMahavirJayanti => 'মহাবীর জয়ন্তী';
+
+  @override
+  String get festivalAkshayaTritiya => 'অক্ষয় তৃতীয়া';
+
+  @override
+  String get festivalBuddhaPurnima => 'বুদ্ধ পূর্ণিমা';
+
+  @override
+  String get festivalRathYatra => 'রথযাত্রা';
+
+  @override
+  String get festivalBonalu => 'বোনালু';
+
+  @override
+  String get festivalVaralakshmiVratam => 'বরলক্ষ্মী ব্রত';
+
+  @override
+  String get festivalRakshaBandhan => 'রাখি বন্ধন';
+
+  @override
+  String get festivalJanmashtami => 'জন্মাষ্টমী';
+
+  @override
+  String get festivalHartalikaTeej => 'হরতালিকা তীজ';
+
+  @override
+  String get festivalGaneshChaturthi => 'গণেশ চতুর্থী';
+
+  @override
+  String get festivalBathukamma => 'বাতুকাম্মা';
+
+  @override
+  String get festivalNavratri => 'নবরাত্রি';
+
+  @override
+  String get festivalDurgaPuja => 'দুর্গাপুজো';
+
+  @override
+  String get festivalDasara => 'দশেরা';
+
+  @override
+  String get festivalKarwaChauth => 'করওয়া চৌথ';
+
+  @override
+  String get festivalDiwali => 'দীপাবলি';
+
+  @override
+  String get festivalBhaiDooj => 'ভাইফোঁটা';
+
+  @override
+  String get festivalChhathPuja => 'ছট পুজো';
+
+  @override
+  String get festivalGuruNanakJayanti => 'গুরু নানক জয়ন্তী';
+
+  @override
+  String get festivalGuruGobindSinghJayanti => 'গুরু গোবিন্দ সিং জয়ন্তী';
+
+  @override
+  String get festivalVasantPanchami => 'সরস্বতী পুজো';
+
+  @override
+  String get festivalMahaShivaratri => 'মহাশিবরাত্রি';
+
+  @override
+  String get festivalHoli => 'হোলি';
+
+  @override
+  String get festivalSankranti => 'মকর সংক্রান্তি';
+
+  @override
+  String get festivalPongal => 'পোঙ্গল';
+
+  @override
+  String get festivalTamilNewYear => 'তামিল নববর্ষ';
+
+  @override
+  String get festivalVishu => 'বিষু';
+
+  @override
+  String get festivalVaisakhi => 'বৈশাখী';
+
+  @override
+  String get festivalPohelaBoishakh => 'পয়লা বৈশাখ';
+
+  @override
+  String get festivalOnam => 'ওনাম';
+
+  @override
+  String get festivalRamadan => 'রমজান';
+
+  @override
+  String get festivalEidAlFitr => 'ঈদুল ফিতর';
+
+  @override
+  String get festivalEidAlAdha => 'ঈদুল আজহা';
+
+  @override
+  String get festivalAshura => 'মহরম';
+
+  @override
+  String get festivalMilad => 'মিলাদুন্নবী';
+
+  @override
+  String get festivalGoodFriday => 'গুড ফ্রাইডে';
+
+  @override
+  String get festivalEaster => 'ইস্টার';
+
+  @override
+  String get festivalLunarNewYear => 'চিনা নববর্ষ';
+
+  @override
+  String get festivalHanukkah => 'হানুক্কা';
+
+  @override
+  String get festivalParsiNewYear => 'পারসি নববর্ষ';
+
+  @override
+  String get festivalMothersDay => 'মাতৃ দিবস';
+
+  @override
+  String get festivalFathersDay => 'পিতৃ দিবস';
+
+  @override
+  String get festivalNewYear => 'ইংরেজি নববর্ষ';
+
+  @override
+  String get festivalRepublicDay => 'প্রজাতন্ত্র দিবস';
+
+  @override
+  String get festivalValentinesDay => 'ভ্যালেন্টাইনস ডে';
+
+  @override
+  String get festivalWomensDay => 'নারী দিবস';
+
+  @override
+  String get festivalAmbedkarJayanti => 'আম্বেদকর জয়ন্তী';
+
+  @override
+  String get festivalMaharashtraDay => 'মহারাষ্ট্র দিবস';
+
+  @override
+  String get festivalTelanganaDay => 'তেলেঙ্গানা দিবস';
+
+  @override
+  String get festivalIndependenceDay => 'স্বাধীনতা দিবস';
+
+  @override
+  String get festivalTeachersDay => 'শিক্ষক দিবস';
+
+  @override
+  String get festivalKannadaRajyotsava => 'কন্নড় রাজ্যোৎসব';
+
+  @override
+  String get festivalKeralaPiravi => 'কেরল দিবস';
+
+  @override
+  String get festivalChildrensDay => 'শিশু দিবস';
+
+  @override
+  String get festivalChristmas => 'বড়দিন';
+
+  @override
+  String get festivalMedaramJatara => 'মেদারম যাত্রা';
+
+  @override
+  String get festivalMahamaham => 'মহামহম';
+
+  @override
+  String get festivalMahamastakabhisheka => 'মহামস্তকাভিষেক';
+
+  @override
+  String get festivalKumbhHaridwar => 'কুম্ভমেলা, হরিদ্বার';
+
+  @override
+  String get festivalKumbhNashik => 'কুম্ভমেলা, নাসিক';
+
+  @override
+  String get festivalKumbhPrayagraj => 'কুম্ভমেলা, প্রয়াগরাজ';
+
+  @override
+  String get festivalKumbhUjjain => 'কুম্ভমেলা, উজ্জয়িনী';
+
+  @override
+  String get festivalPushkaraluBhima => 'ভীমা পুষ্করম';
+
+  @override
+  String get festivalPushkaraluGanga => 'গঙ্গা পুষ্করম';
+
+  @override
+  String get festivalPushkaraluGodavari => 'গোদাবরী পুষ্করম';
+
+  @override
+  String get festivalPushkaraluKaveri => 'কাবেরী পুষ্করম';
+
+  @override
+  String get festivalPushkaraluKrishna => 'কৃষ্ণা পুষ্করম';
+
+  @override
+  String get festivalPushkaraluNarmada => 'নর্মদা পুষ্করম';
+
+  @override
+  String get festivalPushkaraluPranahita => 'প্রাণহিতা পুষ্করম';
+
+  @override
+  String get festivalPushkaraluPushkaravahini => 'পুষ্করবাহিনী পুষ্করম';
+
+  @override
+  String get festivalPushkaraluSaraswati => 'সরস্বতী পুষ্করম';
+
+  @override
+  String get festivalPushkaraluSindhu => 'সিন্ধু পুষ্করম';
+
+  @override
+  String get festivalPushkaraluTungabhadra => 'তুঙ্গভদ্রা পুষ্করম';
+
+  @override
+  String get festivalPushkaraluYamuna => 'যমুনা পুষ্করম';
+
+  @override
+  String liveOf(String budget) {
+    return '$budget-এর মধ্যে';
+  }
+
+  @override
+  String get liveSpentWord => 'খরচ';
+
+  @override
+  String liveOverBy(String amount) {
+    return '$amount বেশি';
+  }
+
+  @override
+  String liveNext(String cost) {
+    return 'এরপর: $cost';
+  }
+
+  @override
+  String get liveDetails => 'শেষ খরচগুলো দেখান';
+
+  @override
+  String get liveDetailsHint => 'নাম আর দাম সহ, তিনটি পর্যন্ত';
+
+  @override
+  String get liveDetailsNextHint => 'নাম আর দাম সহ তিনটি পর্যন্ত, আর পরের খরচ';
 
   @override
   String get liveWaitingRest => 'নতুন খরচ ছাড়া';

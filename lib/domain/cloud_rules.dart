@@ -2,6 +2,8 @@
 /// asking. No network in here.
 library;
 
+import 'lock_rules.dart';
+
 /// There are four places. Two hold the latest backups and two hold older ones.
 const cloudSlots = 4;
 
@@ -73,6 +75,49 @@ bool isGoodBackupPassword(String password) =>
     password.length >= 10 &&
     password.runes.toSet().length >= 5 &&
     !RegExp(r'^[0-9\s./-]*$').hasMatch(password);
+
+/// How long a phone without the PIN has to wait for a new one, so that the phones
+/// with the backup have time to stop that. The rules of the database count it.
+const pinResetWait = Duration(days: 3);
+
+/// So many wrong PINs shut the backup for [pinPause], and [mostPinTries] for good.
+const pinTriesADay = 10;
+const mostPinTries = 30;
+const pinPause = Duration(days: 1);
+
+/// How long the database keeps the lock open for whoever gave the right PIN.
+const pinOpenFor = Duration(minutes: 2);
+
+/// PINs that many people choose. Somebody with the Google account has thirty
+/// guesses, which are few for any other PIN and enough for these.
+bool isEasyBackupPin(String pin) {
+  final half = pin.length ~/ 2;
+  final pairs = [
+    for (var i = 0; i < pin.length; i += 2) pin.substring(i, i + 2),
+  ];
+  return isEasyPin(pin) ||
+      // 1987 and 2027.
+      (pin.length == 4 && RegExp('^(19|20)').hasMatch(pin)) ||
+      // 123123, 121212 and 112233.
+      pin.substring(0, half) == pin.substring(half) ||
+      pairs.toSet().length == 1 ||
+      pairs.every((pair) => pair[0] == pair[1]) ||
+      // 1221.
+      pin == pin.split('').reversed.join() ||
+      // Lines of the keys, and what is on many lists.
+      const {
+        '1379',
+        '1397',
+        '7410',
+        '7890',
+        '1230',
+        '147258',
+        '159753',
+        '789456',
+        '123654',
+        '102030',
+      }.contains(pin);
+}
 
 /// Whether backups have failed for so long that the user should know. After a
 /// long time that is so even if nothing went wrong, such as when the app is

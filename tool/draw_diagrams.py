@@ -391,9 +391,9 @@ def phone():
 def backup():
     d = Diagram(
         "backup", 760, 540, 13, "How the Google backup works",
-        "Your data is packed and encrypted on the phone with a random key. Your "
-        "backup password locks that key. Only the encrypted copies and the locked key "
-        "go to Google. The password never leaves the phone.",
+        "With a password: your data is packed and encrypted on the phone with a random "
+        "key. Your backup password locks that key. Only the encrypted copies and the "
+        "locked key go to Google. The password never leaves the phone.",
     )  # fmt: skip
     d.rect(24, 24, 440, 446, fill="page", stroke="line", r=20)
     d.text(44, 56, "On your phone", 18, bold=True)
@@ -420,7 +420,7 @@ def backup():
     d.rect(538, 360, 172, 84, r=12)
     lock(d, 560, 402)
     d.text(584, 408, "Locked key", 16)
-    d.text(380, 508, "Google and the makers of the app cannot read what is in it.", 17, bold=True, at="middle")
+    d.text(380, 508, "With a password, nobody at Google can read what is in it.", 17, bold=True, at="middle")
     d.step(380, 177, 1, on=(2.2, 3.4))
     d.step(490, 241, 2, on=(3.6, 5.8))
     d.step(244, 322, 3, on=(6.4, 8.4))
