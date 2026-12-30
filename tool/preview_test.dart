@@ -17,7 +17,13 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart'
-    show FilledButton, InkWell, Locale, Scaffold, TextFormField, TextInputAction;
+    show
+        FilledButton,
+        InkWell,
+        Locale,
+        Scaffold,
+        TextFormField,
+        TextInputAction;
 import 'package:spendlight/app/quick_add_app.dart';
 import 'package:spendlight/data/backup/cloud/cloud_backup.dart';
 import 'package:spendlight/data/backup/cloud/cloud_config.dart';

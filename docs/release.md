@@ -100,6 +100,9 @@ gh release upload updates build/updates.json --clobber
 python tool/update_list.py --check
 ```
 
+Raise the version in the download links of the README as well. They start the
+download of one file, so they name it.
+
 From 1.2.1 on, apps read this list first and ask GitHub's own list, as 1.2.0
 does, only when they cannot get it. That one answers 60 questions an hour from
 one internet address, and a whole mobile network can have the same. Without this

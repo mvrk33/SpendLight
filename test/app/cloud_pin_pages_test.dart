@@ -67,9 +67,7 @@ void main() {
                 theme: themeFor(Palette.day, script: Script.of(language)),
                 locale: appLocale(chosen: language, country: 'IN'),
                 localizationsDelegates: Texts.localizationsDelegates,
-                supportedLocales: [
-                  appLocale(chosen: language, country: 'IN'),
-                ],
+                supportedLocales: [appLocale(chosen: language, country: 'IN')],
                 home: page,
               ),
             ),
