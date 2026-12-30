@@ -7190,4 +7190,141 @@ class TextsEn extends Texts {
   String cardDueLast(String amount) {
     return 'Last month: $amount';
   }
+
+  @override
+  String get categoryCare => 'Personal care';
+
+  @override
+  String incomeAgain(String name) {
+    return '$name came last month too.';
+  }
+
+  @override
+  String get incomeAgainYes => 'Add it every month';
+
+  @override
+  String get family => 'Family';
+
+  @override
+  String get familyHint => 'Who the money is spent for';
+
+  @override
+  String get familyEmpty => 'Who is in your family?';
+
+  @override
+  String get familyEmptyBody =>
+      'Add them once, and see what each of them costs a month.';
+
+  @override
+  String get familyAdd => 'Add somebody';
+
+  @override
+  String familyRemoved(String name) {
+    return '$name removed. What was for them is for everyone now.';
+  }
+
+  @override
+  String get everyone => 'Everyone';
+
+  @override
+  String get forWhom => 'Who is it for?';
+
+  @override
+  String get insightsWhat => 'What for';
+
+  @override
+  String get insightsWhom => 'For whom';
+
+  @override
+  String memberMonth(String name, String month) {
+    return 'For $name in $month';
+  }
+
+  @override
+  String memberLess(String amount, String month) {
+    return '$amount less than in $month';
+  }
+
+  @override
+  String memberMore(String amount, String month) {
+    return '$amount more than in $month';
+  }
+
+  @override
+  String memberNothing(String month) {
+    return 'Nothing yet in $month';
+  }
+
+  @override
+  String startThings(int count, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things to start $month',
+      one: '1 thing to start $month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startCame(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$_temp0 this month, $amount';
+  }
+
+  @override
+  String startOld(String month) {
+    return 'Not ticked in $month';
+  }
+
+  @override
+  String get startOldPaid => 'It is paid';
+
+  @override
+  String startLeft(String amount) {
+    return '$amount left over';
+  }
+
+  @override
+  String startOver(String amount) {
+    return '$amount too much';
+  }
+
+  @override
+  String startFrom(String month) {
+    return 'From $month';
+  }
+
+  @override
+  String startAdd(String month) {
+    return 'Add to $month';
+  }
+
+  @override
+  String startTake(String month) {
+    return 'Take from $month';
+  }
+
+  @override
+  String get startDue => 'What is due this month?';
+
+  @override
+  String get startEnter => 'Enter';
+
+  @override
+  String get setupMoney => 'Money in';
+
+  @override
+  String get setupPay => 'Your pay';
+
+  @override
+  String get setupMorePay => 'Another pay';
+
+  @override
+  String get setupOwnBill => 'Your own bill';
 }

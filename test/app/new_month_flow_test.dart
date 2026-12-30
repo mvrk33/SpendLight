@@ -97,7 +97,7 @@ void main() {
     expect(find.text('Left to spend'), findsOneWidget);
     expect(findLeft('₹39,700'), findsOneWidget);
     expect(find.text('April is ready with 2 bills'), findsOneWidget);
-    expect(find.text('Decide'), findsNothing);
+    expect(find.textContaining('left over'), findsNothing);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
@@ -545,13 +545,13 @@ void main() {
     await tester.tap(find.text('Start empty'));
     await tester.pumpAndSettle();
     expect(findLeft('₹60,000'), findsOneWidget);
-    expect(find.text('March ended ₹2,300\u00a0over'), findsOneWidget);
-    await tester.tap(find.text('Decide'));
+    expect(find.text('₹2,300 too much'), findsOneWidget);
+    await tester.tap(find.text('₹2,300 too much'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start April lower'));
     await tester.pumpAndSettle();
     expect(findLeft('₹57,700'), findsOneWidget);
-    expect(find.text('Decide'), findsNothing);
+    expect(find.textContaining('too much'), findsNothing);
   });
 
   testWidgets('late salary is left out, then counted when it arrives', (
@@ -625,7 +625,7 @@ void main() {
       // Let the Undo message go away first.
       await tester.pump(const Duration(seconds: 7));
       await tester.pumpAndSettle();
-      await reachAndTap(tester, find.text('Decide'));
+      await reachAndTap(tester, find.textContaining('left over'));
       await expectAccessible(tester);
       await tester.tap(find.text('Start fresh'));
       await tester.pumpAndSettle();

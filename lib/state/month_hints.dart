@@ -102,7 +102,7 @@ final earlierCarryProvider = Provider.autoDispose<AsyncValue<MonthData?>>((
 ) {
   final today = ref.watch(todayProvider);
   return ref
-      .watch(_earlierMonthsProvider(ref.watch(currentPeriodProvider)))
+      .watch(earlierMonthsProvider(ref.watch(currentPeriodProvider)))
       .whenData(
         (earlier) => earlier.months
             .where(
@@ -294,7 +294,7 @@ List<KnownBill> _asKnown(List<CopySource> bills) => [
 
 typedef _Earlier = ({List<InsightMonth> months, Day? firstLogged});
 
-final _earlierMonthsProvider = StreamProvider.autoDispose
+final earlierMonthsProvider = StreamProvider.autoDispose
     .family<EarlierMonths, Period>((ref, now) {
       final calendar = ref.watch(calendarProvider).value;
       if (calendar == null || !ref.watch(firstFrameProvider).hasValue) {
@@ -308,7 +308,7 @@ final _earlierProvider = Provider.autoDispose.family<_Earlier?, Period>((
   ref,
   now,
 ) {
-  final earlier = ref.watch(_earlierMonthsProvider(now)).value;
+  final earlier = ref.watch(earlierMonthsProvider(now)).value;
   if (earlier == null) return null;
   final today = ref.watch(todayProvider);
   return (

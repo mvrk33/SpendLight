@@ -7172,4 +7172,143 @@ class TextsBn extends Texts {
   String cardDueLast(String amount) {
     return 'গত মাস: $amount';
   }
+
+  @override
+  String get categoryCare => 'ব্যক্তিগত যত্ন';
+
+  @override
+  String incomeAgain(String name) {
+    return '$name গত মাসেও এসেছিল।';
+  }
+
+  @override
+  String get incomeAgainYes => 'প্রতি মাসে যোগ করুন';
+
+  @override
+  String get family => 'পরিবার';
+
+  @override
+  String get familyHint => 'টাকা কার জন্য খরচ হয়';
+
+  @override
+  String get familyEmpty => 'আপনার পরিবারে কে কে আছেন?';
+
+  @override
+  String get familyEmptyBody =>
+      'একবার যোগ করুন, আর দেখুন কার জন্য মাসে কত খরচ হয়।';
+
+  @override
+  String get familyAdd => 'কাউকে যোগ করুন';
+
+  @override
+  String familyRemoved(String name) {
+    return '$name সরানো হয়েছে। যা তাঁর জন্য ছিল, তা এখন সবার জন্য।';
+  }
+
+  @override
+  String get everyone => 'সবাই';
+
+  @override
+  String get forWhom => 'এটা কার জন্য?';
+
+  @override
+  String get insightsWhat => 'কীসে';
+
+  @override
+  String get insightsWhom => 'কার জন্য';
+
+  @override
+  String memberMonth(String name, String month) {
+    return '$month-এ $name: মোট';
+  }
+
+  @override
+  String memberLess(String amount, String month) {
+    return '$month-এর চেয়ে $amount কম';
+  }
+
+  @override
+  String memberMore(String amount, String month) {
+    return '$month-এর চেয়ে $amount বেশি';
+  }
+
+  @override
+  String memberNothing(String month) {
+    return '$month-এ এখনও কিছু নেই';
+  }
+
+  @override
+  String startThings(int count, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$month শুরু করতে $countটি কাজ',
+      one: '$month শুরু করতে 1টি কাজ',
+      zero: '$month শুরু করতে কিছু নেই',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startCame(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'এ মাসে $countটি বিল, $amount',
+      one: 'এ মাসে 1টি বিল, $amount',
+      zero: 'এ মাসে কোনো বিল নেই',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startOld(String month) {
+    return '$month-এ টিক দেওয়া হয়নি';
+  }
+
+  @override
+  String get startOldPaid => 'দেওয়া হয়েছে';
+
+  @override
+  String startLeft(String amount) {
+    return '$amount বেঁচেছে';
+  }
+
+  @override
+  String startOver(String amount) {
+    return '$amount বেশি খরচ';
+  }
+
+  @override
+  String startFrom(String month) {
+    return '$month থেকে';
+  }
+
+  @override
+  String startAdd(String month) {
+    return '$month-এ যোগ করুন';
+  }
+
+  @override
+  String startTake(String month) {
+    return '$month থেকে কাটুন';
+  }
+
+  @override
+  String get startDue => 'এ মাসে কত বকেয়া?';
+
+  @override
+  String get startEnter => 'লিখুন';
+
+  @override
+  String get setupMoney => 'আয়';
+
+  @override
+  String get setupPay => 'আপনার বেতন';
+
+  @override
+  String get setupMorePay => 'আরেকটি বেতন';
+
+  @override
+  String get setupOwnBill => 'নিজের বিল';
 }

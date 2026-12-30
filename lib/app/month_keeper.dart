@@ -27,16 +27,13 @@ class _MonthKeeperState extends ConsumerState<MonthKeeper> {
     try {
       final starter = ref.read(monthStarterProvider);
       final begun = await starter.startIfNew();
-      if (begun == null || begun.start.added == 0 || !mounted) return;
+      if (begun == null || begun.added == 0 || !mounted) return;
       final texts = Texts.of(context);
       showUndo(
         ScaffoldMessenger.of(context),
         texts,
-        texts.monthStarted(
-          begun.start.added,
-          shortMonthName(context, begun.period),
-        ),
-        () => starter.undo(begun.start, begun.period),
+        texts.monthStarted(begun.added, shortMonthName(context, begun.period)),
+        () => starter.undo(begun),
       );
     } on Object {
       // Home then offers to set up the month, as without this.

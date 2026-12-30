@@ -28,6 +28,7 @@ part 'app_database.g.dart';
     DebtMoves,
     Occasions,
     OccasionItems,
+    Members,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -44,7 +45,7 @@ class AppDatabase extends _$AppDatabase {
     await executor.close();
   }
 
-  static const currentVersion = 10;
+  static const currentVersion = 11;
 
   @override
   int get schemaVersion => currentVersion;
@@ -147,6 +148,15 @@ class AppDatabase extends _$AppDatabase {
           await m.createIndex(debtMovesByPerson);
           await m.createIndex(debtMovesByEntry);
         }
+        if (from < 11) {
+          await m.createTable(members);
+          // Tables that were just made have it already.
+          if (from >= 2) {
+            await m.addColumn(fixedSeries, fixedSeries.memberId);
+            await m.addColumn(entries, entries.memberId);
+            await _addCategoryOfVersion11();
+          }
+        }
         await customStatement('PRAGMA user_version = $to');
       });
     },
@@ -202,6 +212,14 @@ class AppDatabase extends _$AppDatabase {
       );
       await customStatement('DELETE $old', [until]);
     }
+    for (final table in ['entries', 'fixed_series']) {
+      await customStatement(
+        'UPDATE $table SET member_id = NULL '
+        'WHERE member_id IN (SELECT id FROM members WHERE deleted_at < ?1)',
+        [until],
+      );
+    }
+    await customStatement('DELETE FROM members WHERE deleted_at < ?1', [until]);
     const oldGoals =
         'FROM goals WHERE deleted_at < ?1 '
         'AND id NOT IN (SELECT goal_id FROM goal_moves) '
@@ -278,6 +296,22 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  /// Personal care goes to the end of the list.
+  Future<void> _addCategoryOfVersion11() async {
+    final last = await customSelect(
+      'SELECT coalesce(max(sort_order), 0) AS last FROM categories',
+    ).getSingle();
+    await into(categories).insert(
+      CategoriesCompanion.insert(
+        id: 'builtin-care',
+        builtIn: const Value('care'),
+        bucket: Bucket.need,
+        sortOrder: last.read<int>('last') + 1,
+      ),
+      mode: InsertMode.insertOrIgnore,
+    );
+  }
+
   Future<void> _addBuiltInCategories() => batch((batch) {
     var order = 0;
     for (final (key, bucket) in builtInCategories) {
@@ -303,6 +337,7 @@ const builtInCategories = [
   ('home', Bucket.need),
   ('utilities', Bucket.need),
   ('health', Bucket.need),
+  ('care', Bucket.need),
   ('fun', Bucket.want),
   ('family', Bucket.need),
   ('gifts', Bucket.want),

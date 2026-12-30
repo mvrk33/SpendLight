@@ -9,11 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/stores/ledger_store.dart';
 import '../../domain/calendar.dart';
 import '../../l10n/app_localizations.dart';
-import '../../data/db/app_database.dart';
 import '../../state/lock.dart';
-import '../../state/month_starter.dart';
-import '../../ui/dates.dart';
-import '../../ui/sheet.dart';
 import '../../state/providers.dart';
 import '../../state/updates.dart';
 import '../../ui/buttons.dart';
@@ -158,99 +154,6 @@ class BackupDecision extends ConsumerWidget {
       text: texts.cloudNeedsYou,
       action: texts.cloudSeeWhat,
       onAction: () => openAfterConfirming(context, ref, '/files/cloud'),
-    );
-  }
-}
-
-/// A month that has started by itself, until somebody has looked at it.
-class BegunDecision extends ConsumerWidget {
-  const BegunDecision({required this.period, super.key});
-
-  final Period period;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final texts = Texts.of(context);
-    void looked() => ref.read(monthStarterProvider).looked().ignore();
-    return _Decision(
-      icon: AppIcon.calendar,
-      tint: MoneyTint.need,
-      text: texts.monthBegan(shortMonthName(context, period)),
-      details: texts.monthBeganHint,
-      action: texts.monthBeganLook,
-      onAction: () {
-        looked();
-        context.push('/bills');
-      },
-      other: texts.monthBeganOk,
-      onOther: looked,
-    );
-  }
-}
-
-/// Bills of the month before that nobody has ticked. For what is left it makes
-/// no difference, but a loan would never go down.
-class OldBillsDecision extends ConsumerWidget {
-  const OldBillsDecision({
-    required this.month,
-    required this.bills,
-    required this.onLook,
-    super.key,
-  });
-
-  final MonthData month;
-  final List<FixedItemRow> bills;
-  final VoidCallback onLook;
-
-  static const _most = 3;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final texts = Texts.of(context);
-    final names = {for (final bill in bills) bill.name};
-    final more = names.length - _most;
-    final id = month.period.id;
-    final settings = ref.read(settingsStoreProvider);
-    final store = ref.read(ledgerStoreProvider);
-
-    Future<void> pay() async {
-      final messenger = ScaffoldMessenger.of(context);
-      try {
-        for (final bill in bills) {
-          final day = bill.dueDate ?? month.period.lastDay;
-          await store.markPaid(
-            bill.id,
-            paidAt: DateTime(
-              day.year,
-              day.month,
-              day.day,
-              12,
-            ).millisecondsSinceEpoch,
-          );
-        }
-        showUndo(messenger, texts, texts.oldBillsPaid, () async {
-          for (final bill in bills) {
-            await store.markOpen(bill.id);
-          }
-        });
-      } on Object {
-        messenger.showSnackBar(SnackBar(content: Text(texts.saveFailed)));
-      }
-    }
-
-    return _Decision(
-      icon: AppIcon.receipt,
-      text: texts.oldBills(
-        shortMonthName(context, month.period),
-        [...names.take(_most), if (more > 0) '+$more'].join(', '),
-      ),
-      details: texts.oldBillsHint,
-      action: texts.oldBillsPaid,
-      onAction: pay,
-      other: texts.oldBillsLook,
-      onOther: onLook,
-      last: texts.notNow,
-      onLast: () => settings.setOldBillsSeen(id).ignore(),
     );
   }
 }

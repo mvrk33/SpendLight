@@ -165,12 +165,12 @@ class ActivityStore {
 
   /// What to fill in to add the expense [id] once more. It has no category when
   /// that is no longer on offer. Null when the expense is gone.
-  Future<({int amount, String note, String? categoryId})?> toAddAgain(
-    String id,
-  ) async {
+  Future<({int amount, String note, String? categoryId, String? memberId})?>
+  toAddAgain(String id) async {
     final row = await _db
         .customSelect(
-          'SELECT e.amount, e.note, c.id AS category_id FROM entries e '
+          'SELECT e.amount, e.note, e.member_id, c.id AS category_id '
+          'FROM entries e '
           'LEFT JOIN categories c ON c.id = e.category_id '
           'AND c.archived_at IS NULL AND c.deleted_at IS NULL '
           "WHERE e.id = ? AND e.kind = 'expense' AND e.deleted_at IS NULL",
@@ -183,6 +183,7 @@ class ActivityStore {
             amount: row.read<int>('amount'),
             note: row.read<String>('note'),
             categoryId: row.readNullable<String>('category_id'),
+            memberId: row.readNullable<String>('member_id'),
           );
   }
 

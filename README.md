@@ -166,6 +166,9 @@ unless you allow adding without it.
   weeks or months, or once a year.
 - Loans and EMIs: about how much is still owed, when a loan ends, and what paying
   extra would save.
+- Say whom something is for, if you like: "medicine papa 640" is for Papa. See what each
+  person in the family costs a month.
+- Months start by themselves with the bills, and one card on Home holds what is left to do.
 - Lent and borrowed: who owes you and whom you owe. Split a bill with friends, so
   that only your share counts as spending.
 - Plan a festival, a wedding or a trip with one budget and its own list of costs.

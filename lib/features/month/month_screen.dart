@@ -34,6 +34,7 @@ import 'month_suggestion.dart';
 import 'setup_prompt.dart';
 import 'shortcuts.dart';
 import 'spending_section.dart';
+import 'start_card.dart';
 
 class MonthScreen extends ConsumerStatefulWidget {
   const MonthScreen({super.key});
@@ -343,23 +344,25 @@ class _MonthBody extends ConsumerWidget {
     final oldBills = isNow && !data.needsSetup
         ? ref.watch(oldBillsProvider)
         : null;
+    final isStarting = begun || oldBills != null || carry != null;
+    // Nobody has to enter the due of a card, so that alone holds nothing back.
+    final hasCards =
+        isNow && !data.needsSetup && StartCard.cardsOf(data, ref).isNotEmpty;
     final decisions = [
       if (ref.watch(cloudProvider).value?.needsUser ?? false)
         const BackupDecision(),
-      if (begun)
-        BegunDecision(period: data.period)
-      else if (oldBills != null)
-        OldBillsDecision(
-          month: oldBills.month,
-          bills: oldBills.bills,
-          onLook: () {
-            ref.read(monthOffsetProvider.notifier).show(-1);
-            context.push('/bills');
-          },
+      if (isNow && (isStarting || hasCards))
+        StartCard(
+          data: data,
+          carry: carry == null ? null : (month: asking, left: carry),
+          oldBills: oldBills,
+          format: format,
         ),
-      if (carry != null)
-        CarryDecision(data: asking, left: carry, format: format)
-      else if (offersCheck)
+      // The other questions wait for these.
+      if (isStarting) ...[
+        if (!isNow && carry != null)
+          CarryDecision(data: data, left: carry, format: format),
+      ] else if (offersCheck)
         CheckDecision(today: today)
       else if (canCover)
         const CoverDecision()

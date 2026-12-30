@@ -431,6 +431,7 @@ void main() {
       amount: 100,
       note: 'Cinema',
       categoryId: 'builtin-fun',
+      memberId: null,
     ));
     await CategoryStore(db).setArchived('builtin-fun', isArchived: true);
     expect((await activity.toAddAgain(id))!.categoryId, isNull);

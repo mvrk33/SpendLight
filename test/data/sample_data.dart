@@ -4,6 +4,7 @@ import 'package:spendlight/data/stores/category_store.dart';
 import 'package:spendlight/data/stores/debt_store.dart';
 import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/member_store.dart';
 import 'package:spendlight/data/stores/loan_store.dart';
 import 'package:spendlight/data/stores/occasion_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
@@ -182,6 +183,22 @@ Future<void> fillNewTables(
   await db
       .into(db.people)
       .insert(PeopleCompanion.insert(id: 'person', name: 'Ravi'));
+  await db
+      .into(db.members)
+      .insert(
+        MembersCompanion.insert(
+          id: 'member',
+          name: 'Papa',
+          colour: 1,
+          sortOrder: 1,
+        ),
+      );
+  await (db.update(db.fixedSeries)..where((s) => s.id.equals(seriesId))).write(
+    const FixedSeriesCompanion(memberId: Value('member')),
+  );
+  await (db.update(db.entries)..where((e) => e.id.equals(entryId))).write(
+    const EntriesCompanion(memberId: Value('member')),
+  );
   for (final (id, kind, amount, counts) in [
     ('lent', DebtMoveKind.lent, 120000, true),
     ('before', DebtMoveKind.borrowed, 700000, false),
@@ -238,6 +255,17 @@ Future<void> fillHousehold(AppDatabase db) async {
   final may = calendar.containing(sampleToday);
   final april = calendar.before(may);
   final ledger = LedgerStore(db);
+  final members = MemberStore(db);
+  final papa = await members.add('Papa');
+  await members.add('Diya');
+  await ledger.addEntry(
+    amount: 64000,
+    day: sampleToday,
+    calendar: calendar,
+    categoryId: 'builtin-health',
+    note: 'BP tablets',
+    memberId: papa,
+  );
   final loans = LoanStore(db);
   final debts = DebtStore(db);
   final occasions = OccasionStore(db);

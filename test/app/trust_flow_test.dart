@@ -431,7 +431,7 @@ void main() {
       await store.decideCarry(month, decidedOn: left, carryIn: left);
     }
     await open(tester);
-    expect(find.text('Decide'), findsNothing);
+    expect(find.textContaining('left over'), findsNothing);
     // It was a nought too many.
     await store.updateEntry(
       id,
@@ -443,10 +443,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     for (final month in ['March', 'April']) {
-      await tapText(tester, 'Decide');
-      await tapText(tester, 'Bring it into $month');
+      await tapText(tester, 'Add to $month');
     }
-    expect(find.text('Decide'), findsNothing);
+    expect(find.textContaining('left over'), findsNothing);
     final summary = (await store.month(april, calendar)).summary(testToday);
     expect(summary.left, 17500000);
   });

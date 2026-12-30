@@ -7286,4 +7286,143 @@ class TextsTa extends Texts {
   String cardDueLast(String amount) {
     return 'கடந்த மாதம்: $amount';
   }
+
+  @override
+  String get categoryCare => 'தனிநபர் பராமரிப்பு';
+
+  @override
+  String incomeAgain(String name) {
+    return '$name கடந்த மாதமும் வந்தது.';
+  }
+
+  @override
+  String get incomeAgainYes => 'ஒவ்வொரு மாதமும் சேர்';
+
+  @override
+  String get family => 'குடும்பம்';
+
+  @override
+  String get familyHint => 'பணம் யாருக்காகச் செலவாகிறது';
+
+  @override
+  String get familyEmpty => 'உங்கள் குடும்பத்தில் யார் யார் இருக்கிறார்கள்?';
+
+  @override
+  String get familyEmptyBody =>
+      'ஒருமுறை சேருங்கள், ஒவ்வொருவருக்கும் மாதம் எவ்வளவு ஆகிறது என்று பாருங்கள்.';
+
+  @override
+  String get familyAdd => 'ஒருவரைச் சேர்';
+
+  @override
+  String familyRemoved(String name) {
+    return '$name நீக்கப்பட்டார். அவருக்கானது இப்போது அனைவருக்கும்.';
+  }
+
+  @override
+  String get everyone => 'அனைவரும்';
+
+  @override
+  String get forWhom => 'இது யாருக்காக?';
+
+  @override
+  String get insightsWhat => 'எதற்காக';
+
+  @override
+  String get insightsWhom => 'யாருக்காக';
+
+  @override
+  String memberMonth(String name, String month) {
+    return '$month மாதத்தில் $name: மொத்தம்';
+  }
+
+  @override
+  String memberLess(String amount, String month) {
+    return '$month மாதத்தைவிட $amount குறைவு';
+  }
+
+  @override
+  String memberMore(String amount, String month) {
+    return '$month மாதத்தைவிட $amount அதிகம்';
+  }
+
+  @override
+  String memberNothing(String month) {
+    return '$month மாதத்தில் இன்னும் எதுவும் இல்லை';
+  }
+
+  @override
+  String startThings(int count, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$month தொடங்க $count வேலைகள்',
+      one: '$month தொடங்க 1 வேலை',
+      zero: '$month தொடங்க எதுவும் இல்லை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startCame(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'இந்த மாதம் $count பில்கள், $amount',
+      one: 'இந்த மாதம் 1 பில், $amount',
+      zero: 'இந்த மாதம் பில் இல்லை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startOld(String month) {
+    return '$month மாதத்தில் டிக் செய்யவில்லை';
+  }
+
+  @override
+  String get startOldPaid => 'செலுத்தியாச்சு';
+
+  @override
+  String startLeft(String amount) {
+    return '$amount மீதம்';
+  }
+
+  @override
+  String startOver(String amount) {
+    return '$amount அதிகச் செலவு';
+  }
+
+  @override
+  String startFrom(String month) {
+    return '$month மாதத்திலிருந்து';
+  }
+
+  @override
+  String startAdd(String month) {
+    return '$month மாதத்தில் சேர்';
+  }
+
+  @override
+  String startTake(String month) {
+    return '$month மாதத்தில் கழி';
+  }
+
+  @override
+  String get startDue => 'இந்த மாத நிலுவை எவ்வளவு?';
+
+  @override
+  String get startEnter => 'உள்ளிடு';
+
+  @override
+  String get setupMoney => 'வரவு';
+
+  @override
+  String get setupPay => 'உங்கள் சம்பளம்';
+
+  @override
+  String get setupMorePay => 'மற்றொரு சம்பளம்';
+
+  @override
+  String get setupOwnBill => 'உங்கள் சொந்த பில்';
 }

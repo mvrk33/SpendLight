@@ -226,6 +226,12 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   `appLocaleProvider` decides. The region comes from `deviceLocaleProvider`, never
   from the language. Android's own words are in English only, and the app hands
   over the others with `HomeWidget.speak`.
+- Whom something is for is kept in `Members`, and an entry or a bill holds only the id.
+  Null is everyone. Without members no page asks (`FamilyFaces` is not there). A tap
+  counts more than the words, the words more than what the same note was for before
+  (`memberFor`). What was for somebody who is removed is for everyone again.
+- Everything there is to do when a month starts is on one card, `StartCard`. The other
+  questions about money wait until it is gone, unless only the due of a card is missing.
 - Insights compares equal numbers of finished days and says nothing when a
   comparison would not be fair. It shows amounts, never scores.
 - `year_review.dart` puts months together, and every amount still comes from

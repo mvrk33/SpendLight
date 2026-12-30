@@ -7,6 +7,7 @@ import '../../domain/bill_habits.dart';
 import '../../domain/bill_rhythm.dart';
 import '../../domain/calendar.dart';
 import '../../domain/copy_plan.dart';
+import '../../domain/family.dart';
 import '../../domain/debts.dart';
 import '../../domain/event_link.dart';
 import '../../domain/models.dart';
@@ -25,8 +26,18 @@ import '../db/reloading.dart';
 import '../db/tables.dart' show nowMillis;
 import 'debt_store.dart';
 import 'goal_store.dart';
+import 'member_store.dart';
 import 'occasion_store.dart';
 import 'settings_store.dart';
+
+/// A bill from the first run. It comes [every] so many months.
+typedef SetupBill = ({
+  String name,
+  String categoryId,
+  int planned,
+  int? dueDay,
+  int every,
+});
 
 /// Everything saved for one month.
 final class MonthData {
@@ -54,6 +65,7 @@ final class MonthData {
     this.goalAmount,
     this.limits = const {},
     this.rhythms = const {},
+    this.billMembers = const {},
     this.hasBillsToCopy = true,
   });
 
@@ -108,6 +120,9 @@ final class MonthData {
   /// How often a bill comes that has a rhythm of its own, by its series.
   /// Ordinary monthly bills are not here.
   final Map<String, BillRhythm> rhythms;
+
+  /// Whom a bill is for, by its series. Those for everyone are not here.
+  final Map<String, String> billMembers;
 
   /// Whether the latest of [copySources] has bills that come every month, or any
   /// other bill is due now. A yearly bill that is not due is not missing.
@@ -277,6 +292,7 @@ final class MonthData {
         bucket: _bucketOf(item.categoryId),
         dueDate: item.dueDate,
         seriesId: item.seriesId,
+        memberId: billMembers[item.seriesId],
       ),
   ];
 
@@ -338,6 +354,7 @@ final class MonthData {
             bucket: _bucketOf(entry.categoryId),
             fromGoal: entry.fromGoal,
             recordedAt: entry.createdAt,
+            memberId: entry.memberId,
           ),
     ],
     goalMoves: [
@@ -889,6 +906,12 @@ class LedgerStore {
     final withBills = await _monthsWithBills(before: last.id);
     final known = await billsWithRhythm();
     final rhythms = {for (final bill in known) bill.seriesId: bill.rhythm};
+    final billMembers = {
+      for (final row in await (_db.select(
+        _db.fixedSeries,
+      )..where((s) => s.memberId.isNotNull())).get())
+        row.id: row.memberId!,
+    };
     int? salaryOf(String id) =>
         months[id]?.salaryOverride ??
         rates.where((r) => r.fromMonth.compareTo(id) <= 0).lastOrNull?.amount;
@@ -974,6 +997,7 @@ class LedgerStore {
           ],
           copySources: [for (final source in sources) source.period],
           rhythms: rhythms,
+          billMembers: billMembers,
           hasBillsToCopy:
               (sources.firstOrNull?.hasMonthly ?? false) ||
               known.any(
@@ -1030,6 +1054,7 @@ class LedgerStore {
           _db.budgetMonths,
           _db.salaryRates,
           _db.fixedItems,
+          _db.fixedSeries,
           _db.entries,
           _db.categories,
           _db.balanceChecks,
@@ -1171,8 +1196,8 @@ class LedgerStore {
     required MonthCalendar calendar,
     required Day today,
     required int? salary,
-    required List<({String name, String categoryId, int planned, int? dueDay})>
-    bills,
+    required List<SetupBill> bills,
+    List<MonthlyIncome> incomes = const [],
   }) => _db.transaction(() async {
     final settings = SettingsStore(_db);
     final period = calendar.containing(today);
@@ -1189,7 +1214,30 @@ class LedgerStore {
         planned: bill.planned,
         categoryId: bill.categoryId,
         dueDay: bill.dueDay,
+        rhythm: bill.every == 1
+            ? null
+            : BillRhythm(
+                BillRepeat.month,
+                bill.every,
+                // The next time it falls due, or today.
+                switch (bill.dueDay) {
+                  final day? =>
+                    calendar.dueDatesIn(period, day).firstOrNull ?? today,
+                  null => today,
+                },
+                dueDay: bill.dueDay,
+              ),
       );
+    }
+    for (final income in incomes) {
+      await addEntry(
+        kind: EntryKind.income,
+        amount: income.amount,
+        day: today,
+        calendar: calendar,
+        note: income.name,
+      );
+      await settings.setMonthlyIncome(income);
     }
     await settings.markSetUp();
   });
@@ -2228,6 +2276,7 @@ class LedgerStore {
     required BillRhythm rhythm,
     Day? lastDay,
     BillReminder reminder = BillReminder.toPay,
+    String? memberId,
   }) async {
     final id = _uuid.v4();
     await _db
@@ -2241,9 +2290,22 @@ class LedgerStore {
             firstDue: Value(rhythm.firstDue),
             lastDay: Value(lastDay),
             reminder: Value(reminder),
+            memberId: Value(memberId),
           ),
         );
     return id;
+  }
+
+  Future<String?> billMember(String seriesId) async =>
+      (await _series(seriesId)).memberId;
+
+  /// Whom a bill is for, in every month.
+  Future<void> setBillMember(String seriesId, String? memberId) async {
+    if (await billMember(seriesId) == memberId) return;
+    await _writeSeries(
+      seriesId,
+      FixedSeriesCompanion(memberId: Value(memberId)),
+    );
   }
 
   Future<FixedSeriesRow> seriesOf(FixedItemRow item) => _series(item.seriesId);
@@ -3102,6 +3164,7 @@ class LedgerStore {
                   day: day,
                   categoryId: Value(item.categoryId),
                   note: Value(item.name),
+                  memberId: Value((await seriesOf(item)).memberId),
                   goalId: Value(item.goalId),
                   fromGoal: Value(min(item.fromGoal, amount)),
                   createdAt: Value(item.paidAt ?? nowMillis()),
@@ -3164,6 +3227,7 @@ class LedgerStore {
                   dates.isEmpty ? expense.day : dates[nearest],
                   dueDay: dueDay,
                 ),
+          memberId: expense.memberId,
         ),
         occurrence: Value(nearest + 1),
         name: name,
@@ -3295,9 +3359,34 @@ class LedgerStore {
           categoryId: category?.id,
           note: entry.note,
           recordedAt: entry.at,
+          memberId: await _memberOf(entry.note),
         );
         return true;
       });
+
+  /// Whom something from the home screen or a receipt is for, where nobody could
+  /// choose.
+  Future<String?> _memberOf(String note) async {
+    final family = await MemberStore(_db).all();
+    if (family.isEmpty) return null;
+    final named = memberNamed(note, [
+      for (final one in family) (id: one.id, name: one.name),
+    ]);
+    if (named != null || note.trim().isEmpty) return named;
+    final before =
+        await (_db.select(_db.entries)
+              ..where(
+                (e) =>
+                    e.note.lower().equals(note.trim().toLowerCase()) &
+                    e.kind.equalsValue(EntryKind.expense) &
+                    e.deletedAt.isNull(),
+              )
+              ..orderBy([(e) => OrderingTerm.desc(e.createdAt)])
+              ..limit(2))
+            .get();
+    final id = memberBefore([for (final one in before) one.memberId]);
+    return family.any((one) => one.id == id) ? id : null;
+  }
 
   /// Brings back the expense of a receipt that was taken back or deleted, because
   /// the same receipt was shared again since. False when it was never there.
@@ -3326,6 +3415,7 @@ class LedgerStore {
     String? toGoal,
     OccasionPlace? occasion,
     List<OwedPart> owed = const [],
+    String? memberId,
   }) => _db.transaction(() async {
     final period = calendar.containing(day);
     await _ensureMonth(period);
@@ -3344,6 +3434,7 @@ class LedgerStore {
             createdAt: Value(recordedAt ?? nowMillis()),
             goalId: Value(fromGoal > 0 ? goalId : null),
             fromGoal: Value(fromGoal),
+            memberId: Value(memberId),
           ),
         );
     if (occasion != null) await OccasionStore(_db).place([entryId], occasion);
@@ -3404,6 +3495,7 @@ class LedgerStore {
     int fromGoal = 0,
     OccasionPlace? occasion,
     List<OwedPart>? owed,
+    Value<String?> memberId = const Value.absent(),
   }) => _db.transaction(() async {
     if (amount < await cameBackFor(id)) {
       throw const MoreCameBackException();
@@ -3420,6 +3512,7 @@ class LedgerStore {
         note: Value(note),
         goalId: Value(fromGoal > 0 ? goalId : null),
         fromGoal: Value(fromGoal),
+        memberId: memberId,
       ),
     );
     if (occasion != null) await OccasionStore(_db).place([id], occasion);
@@ -3444,6 +3537,7 @@ class LedgerStore {
     await (_db.update(_db.entries)..where((e) => e.refersTo.equals(id))).write(
       EntriesCompanion(
         categoryId: Value(categoryId),
+        memberId: memberId,
         updatedAt: Value(nowMillis()),
       ),
     );
@@ -3598,6 +3692,7 @@ class LedgerStore {
             day: day,
             categoryId: Value(expense.categoryId),
             note: Value(expense.note),
+            memberId: Value(expense.memberId),
             refersTo: Value(expenseId),
             createdAt: Value(recordedAt ?? nowMillis()),
           ),

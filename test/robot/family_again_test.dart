@@ -83,15 +83,11 @@ void main() {
     await me.shoot('february');
     const month = 125000 + 45000 - 25000 - 2500 - 12000 - 8000;
     me.compare(month);
-    await me.tap('All fine');
-    me.look('after All fine');
     await me.shoot('old-bills');
-    await me.tap('All paid');
+    await me.tap('It is paid');
     await me.wait();
-    me.look('after All paid');
-    await me.tap('Decide');
-    me.look('carry');
-    await me.tapPart('Bring it into');
+    me.look('after It is paid');
+    await me.tapPart('Add to');
     await me.home();
     book += month;
     me.compare(book);
@@ -108,7 +104,7 @@ void main() {
     book += 12000 - 6500;
     me.compare(book);
 
-    // March is never opened.
+    // March is never opened. It is there all the same, for its EMI.
     await me.goOn(Day(2027, 4, 9));
     await me.home();
     me.look('April');

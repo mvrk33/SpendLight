@@ -94,6 +94,21 @@ class BudgetMonths extends Table with Tracked {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Somebody in the family, whom money can be spent for. It only groups expenses
+/// and bills, and never changes what is left.
+@DataClassName('MemberRow')
+class Members extends Table with Tracked {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+
+  /// The number of the colour behind the first letter.
+  IntColumn get colour => integer()();
+  IntColumn get sortOrder => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// The salary from a month onward, so that a raise never changes the past.
 @DataClassName('SalaryRateRow')
 class SalaryRates extends Table with Tracked {
@@ -128,6 +143,9 @@ class FixedSeries extends Table with Tracked {
 
   /// The day all others are counted from. Null for an ordinary monthly bill.
   TextColumn get firstDue => text().map(const DayConverter()).nullable()();
+
+  /// Whom it is for. Null for everyone.
+  TextColumn get memberId => text().nullable().references(Members, #id)();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -228,6 +246,9 @@ class Entries extends Table with Tracked {
   TextColumn get occasionId => text().nullable().references(Occasions, #id)();
   TextColumn get occasionItemId =>
       text().nullable().references(OccasionItems, #id)();
+
+  /// Whom it was for. Null for everyone.
+  TextColumn get memberId => text().nullable().references(Members, #id)();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

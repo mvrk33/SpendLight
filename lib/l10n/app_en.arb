@@ -5586,5 +5586,150 @@
         "type": "String"
       }
     }
-  }
+  },
+  "categoryCare": "Personal care",
+  "incomeAgain": "{name} came last month too.",
+  "@incomeAgain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomeAgainYes": "Add it every month",
+  "family": "Family",
+  "familyHint": "Who the money is spent for",
+  "familyEmpty": "Who is in your family?",
+  "familyEmptyBody": "Add them once, and see what each of them costs a month.",
+  "familyAdd": "Add somebody",
+  "familyRemoved": "{name} removed. What was for them is for everyone now.",
+  "@familyRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "everyone": "Everyone",
+  "forWhom": "Who is it for?",
+  "insightsWhat": "What for",
+  "insightsWhom": "For whom",
+  "memberMonth": "For {name} in {month}",
+  "@memberMonth": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "memberLess": "{amount} less than in {month}",
+  "@memberLess": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "memberMore": "{amount} more than in {month}",
+  "@memberMore": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "memberNothing": "Nothing yet in {month}",
+  "@memberNothing": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "startThings": "{count, plural, =1{1 thing to start {month}} other{{count} things to start {month}}}",
+  "@startThings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "startCame": "{count, plural, =1{1 bill} other{{count} bills}} this month, {amount}",
+  "@startCame": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "startOld": "Not ticked in {month}",
+  "@startOld": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "startOldPaid": "It is paid",
+  "startLeft": "{amount} left over",
+  "@startLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "startOver": "{amount} too much",
+  "@startOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "startFrom": "From {month}",
+  "@startFrom": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "startAdd": "Add to {month}",
+  "@startAdd": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "startTake": "Take from {month}",
+  "@startTake": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "startDue": "What is due this month?",
+  "startEnter": "Enter",
+  "setupMoney": "Money in",
+  "setupPay": "Your pay",
+  "setupMorePay": "Another pay",
+  "setupOwnBill": "Your own bill"
 }

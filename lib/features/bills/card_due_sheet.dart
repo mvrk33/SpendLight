@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/db/app_database.dart';
 import '../../domain/card_due.dart';
 import '../../domain/models.dart';
+import '../../domain/note_key.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/month_starter.dart';
 import '../../state/providers.dart';
@@ -123,6 +124,13 @@ class _CardDueSheetState extends ConsumerState<CardDueSheet> with SavesOnce {
     final lastItem = last.fixed
         .where((one) => one.seriesId == item.seriesId)
         .lastOrNull;
+    // What was bought with this card before is mostly bought with it again.
+    final partsBefore = dues[lastItem?.id]?.parts ?? const <String>{};
+    final usual = {
+      for (final entry in bought)
+        if (partsBefore.contains(entry.id) && entry.note.trim().isNotEmpty)
+          noteKey(entry.note),
+    };
     setState(() {
       _item = item;
       _parts = parts;
@@ -136,7 +144,9 @@ class _CardDueSheetState extends ConsumerState<CardDueSheet> with SavesOnce {
         // "Phone on HDFC" is part of the HDFC card.
         _ticked.addAll([
           for (final part in parts)
-            if (cardWords(part.name).intersection(words).isNotEmpty) part.id,
+            if (cardWords(part.name).intersection(words).isNotEmpty ||
+                usual.contains(noteKey(part.name)))
+              part.id,
         ]);
       }
     });

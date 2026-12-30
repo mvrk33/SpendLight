@@ -4,9 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/security/app_lock.dart';
 import '../../data/stores/settings_store.dart';
 import '../../domain/calendar.dart';
+import '../../domain/indian_letters.dart';
 import '../../domain/lock_rules.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
+import '../../domain/monthly_income.dart';
+import '../../domain/note_key.dart';
+import '../../domain/starter_words.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/cloud.dart';
 import '../../state/lock.dart';
@@ -29,12 +33,15 @@ import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/pin_pad.dart';
 import '../../ui/problem_text.dart';
+import '../../ui/rhythm_name.dart';
 import '../../ui/room_sheet.dart';
+import '../../ui/section_header.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import '../../ui/theme.dart';
 import '../../ui/wallet_picture.dart';
+import 'own_sheet.dart';
 import 'pickers.dart';
 
 /// A welcome and three short questions, the last of them about the lock, each of
@@ -82,6 +89,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   final _salary = TextEditingController();
   final _bills = <String, TextEditingController>{};
   final _billFocus = <String, FocusNode>{};
+
+  /// How often a bill comes that is not there every month.
+  final _every = <String, int>{};
+
+  /// Other pay, and bills that are not in the list.
+  final _pays = <OwnLine>[];
+  final _ownBills = <OwnLine>[];
   var _step = 0;
   String? _currency;
   var _startDay = const StartDay(1);
@@ -142,12 +156,33 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     _startDay = startDay;
     _wantsBackup = draft['wantsBackup'] == true;
     _salary.text = salary;
+    _pays.addAll(_ownFrom(draft['pays']));
+    _ownBills.addAll(_ownFrom(draft['ownBills']));
+    for (final MapEntry(key: id, value: bill) in stored.entries) {
+      if (bill case {'every': final int every}) _every[id] = every;
+    }
     for (final bill in bills) {
       _bills[bill.id] = TextEditingController(text: bill.amount);
       _dueDays[bill.id] = bill.dueDay;
     }
     _go(step);
   }
+
+  static List<Object?> _stored(List<OwnLine> lines) => [
+    for (final (:name, :amount, :every) in lines)
+      {'name': name, 'amount': amount, 'every': every},
+  ];
+
+  static List<OwnLine> _ownFrom(Object? stored) => [
+    if (stored is List)
+      for (final one in stored)
+        if (one case {
+          'name': final String name,
+          'amount': final int amount,
+          'every': final int every,
+        })
+          (name: name, amount: amount, every: every),
+  ];
 
   void _keepDraft() {
     // Not read yet, so it is still there.
@@ -168,8 +203,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   'bills': {
                     for (final MapEntry(key: id, value: amount)
                         in _bills.entries)
-                      id: {'amount': amount.text, 'dueDay': _dueDays[id]},
+                      id: {
+                        'amount': amount.text,
+                        'dueDay': _dueDays[id],
+                        'every': _every[id] ?? 1,
+                      },
                   },
+                  'pays': _stored(_pays),
+                  'ownBills': _stored(_ownBills),
                 },
         )
         .ignore();
@@ -256,6 +297,38 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     (id: 'help', name: texts.billHelp, category: 'home', icon: AppIcon.giving),
   ];
 
+  /// What the words of a bill of one's own say, or else the house.
+  static String _categoryOf(String name) {
+    for (final word in plainLetters(noteKey(name)).split(' ')) {
+      if (starterWords[word] case final category?) return 'builtin-$category';
+    }
+    return 'builtin-home';
+  }
+
+  Future<void> _addPay() async {
+    final pay = await askOwnLine(
+      context,
+      title: Texts.of(context).setupMorePay,
+      format: _format,
+    );
+    if (pay != null && mounted) setState(() => _pays.add(pay));
+  }
+
+  Future<void> _addOwnBill() async {
+    final bill = await askOwnLine(
+      context,
+      title: Texts.of(context).setupOwnBill,
+      format: _format,
+      hasRhythm: true,
+    );
+    if (bill != null && mounted) setState(() => _ownBills.add(bill));
+  }
+
+  Future<void> _chooseRhythm(_Bill bill) async {
+    final every = await askRhythm(context, title: bill.name);
+    if (every != null && mounted) setState(() => _every[bill.id] = every);
+  }
+
   void _go(int step) => setState(() {
     _step = step;
     _light = step == 0 ? _welcoming : LampSign.resting;
@@ -305,7 +378,24 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       categoryId: 'builtin-${bill.category}',
                       planned: planned,
                       dueDay: _dueDays[bill.id],
+                      every: _every[bill.id] ?? 1,
                     ),
+              for (final bill in _ownBills)
+                (
+                  name: bill.name,
+                  categoryId: _categoryOf(bill.name),
+                  planned: bill.amount,
+                  dueDay: null,
+                  every: bill.every,
+                ),
+            ],
+            incomes: [
+              for (final pay in _pays)
+                MonthlyIncome(
+                  name: pay.name,
+                  amount: pay.amount,
+                  dayOfMonth: ref.read(todayProvider).day,
+                ),
             ],
           );
       // The page for the backup opens as soon as the app is ready.
@@ -677,6 +767,17 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 _ => 0,
               },
             ),
+          for (final bill in _ownBills)
+            FixedItem(id: bill.name, name: bill.name, planned: bill.amount),
+        ],
+        entries: [
+          for (final pay in _pays)
+            Entry(
+              id: '',
+              kind: EntryKind.income,
+              amount: pay.amount,
+              day: today,
+            ),
         ],
       ),
       today: today,
@@ -698,6 +799,58 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           ? null
           : FoldedLamp(summary: summary, format: format),
       children: [
+        if (salary != null)
+          Section(
+            header: SectionHeader(
+              title: texts.setupMoney,
+              link: texts.setupMorePay,
+              linkIcon: AppIcon.plus,
+              onLink: _addPay,
+            ),
+            child: GroupedList(
+              children: [
+                ListRow(
+                  leading: const IconTile(AppIcon.wallet),
+                  title: texts.setupPay,
+                  details: rhythmName(texts, BillRepeat.month, 1),
+                  amount: format(salary),
+                  trailing: const RowArrow(),
+                  onTap: () => _go(1),
+                ),
+                for (final pay in _pays)
+                  _OwnRow(
+                    icon: AppIcon.wallet,
+                    line: pay,
+                    format: format,
+                    onRemove: () => setState(() => _pays.remove(pay)),
+                  ),
+              ],
+            ),
+          ),
+        SectionHeader(
+          title: texts.tabBills,
+          link: texts.setupOwnBill,
+          linkIcon: AppIcon.plus,
+          onLink: _addOwnBill,
+        ),
+        if (_ownBills.isNotEmpty) ...[
+          GroupedList(
+            children: [
+              for (final bill in _ownBills)
+                _OwnRow(
+                  icon: billIcon(
+                    bill.name,
+                    builtIn: _categoryOf(bill.name)
+                        .replaceFirst('builtin-', ''),
+                  ),
+                  line: bill,
+                  format: format,
+                  onRemove: () => setState(() => _ownBills.remove(bill)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+        ],
         GroupedList(
           children: [
             for (final bill in _commonBills(texts))
@@ -712,6 +865,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 onToggle: () => _toggle(bill.id),
                 onAmount: () => setState(() {}),
                 onDueDay: (day) => setState(() => _dueDays[bill.id] = day),
+                every: _every[bill.id] ?? 1,
+                onRhythm: _seldom.contains(bill.id)
+                    ? () => _chooseRhythm(bill)
+                    : null,
               ),
           ],
         ),
@@ -864,6 +1021,8 @@ class _BillRow extends StatelessWidget {
     required this.onToggle,
     required this.onAmount,
     required this.onDueDay,
+    required this.every,
+    required this.onRhythm,
     super.key,
   });
 
@@ -878,6 +1037,10 @@ class _BillRow extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback onAmount;
   final ValueChanged<int?> onDueDay;
+  final int every;
+
+  /// Null for what comes every month anyway.
+  final VoidCallback? onRhythm;
 
   @override
   Widget build(BuildContext context) {
@@ -949,18 +1112,65 @@ class _BillRow extends StatelessWidget {
       onChanged: (_) => onAmount(),
     );
     final isLarge = hasLargeText(context);
+    final rhythm = onRhythm == null
+        ? null
+        : PickField(
+            label: texts.billRepeat,
+            value: rhythmName(texts, BillRepeat.month, every),
+            onTap: onRhythm!,
+          );
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(isLarge ? 13 : 63, 2, 17, 13),
       child: isLarge
-          ? Column(spacing: 10, children: [field, day])
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          ? Column(spacing: 10, children: [field, day, ?rhythm])
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 8,
               children: [
-                Expanded(flex: 3, child: field),
-                Expanded(flex: 2, child: day),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8,
+                  children: [
+                    Expanded(flex: 3, child: field),
+                    Expanded(flex: 2, child: day),
+                  ],
+                ),
+                ?rhythm,
               ],
             ),
     );
   }
+}
+
+/// These are often paid for several months at once.
+const _seldom = {'school', 'insurance', 'water', 'subscriptions'};
+
+/// Another pay, or a bill that is not in the list, with a way to take it out
+/// again.
+class _OwnRow extends StatelessWidget {
+  const _OwnRow({
+    required this.icon,
+    required this.line,
+    required this.format,
+    required this.onRemove,
+  });
+
+  final AppIcon icon;
+  final OwnLine line;
+  final MoneyFormat format;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) => ListRow(
+    leading: IconTile(icon),
+    title: line.name,
+    details: rhythmName(Texts.of(context), BillRepeat.month, line.every),
+    amount: format(line.amount),
+    padding: const EdgeInsetsDirectional.only(start: 13, end: 4),
+    trailing: IconButton(
+      onPressed: onRemove,
+      icon: const LineIcon(AppIcon.close, size: 18),
+      tooltip: '${Texts.of(context).delete}: ${line.name}',
+    ),
+  );
 }

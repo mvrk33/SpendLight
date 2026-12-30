@@ -246,7 +246,7 @@ class HistoryStore {
     final found = await _db
         .customSelect(
           'SELECT id, month_id, day, amount, note, category_id, created_at, '
-          'from_goal, batch_id IS NOT NULL AS imported, '
+          'from_goal, member_id, batch_id IS NOT NULL AS imported, '
           'occasion_id, '
           'loan_id IS NOT NULL AS for_loan, EXISTS (SELECT 1 '
           'FROM debt_moves d WHERE d.entry_id = entries.id '
@@ -301,6 +301,7 @@ class HistoryStore {
           isForOccasion: occasions.contains(row['occasion_id']),
           isForLoan: row['for_loan'] == 1,
           isSplit: row['split'] == 1,
+          memberId: row['member_id'] as String?,
         ),
       );
     }

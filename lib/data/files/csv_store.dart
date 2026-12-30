@@ -15,6 +15,7 @@ import '../stores/category_store.dart';
 import '../stores/debt_store.dart';
 import '../stores/goal_store.dart';
 import '../stores/ledger_store.dart';
+import '../stores/member_store.dart';
 import '../stores/settings_store.dart';
 
 /// The file uses another currency than this phone.
@@ -109,6 +110,7 @@ class CsvStore {
     final bills = await live(_db.fixedItems, _db.fixedItems.deletedAt);
     final entries = await live(_db.entries, _db.entries.deletedAt);
     final loans = await live(_db.loans, _db.loans.deletedAt);
+    final members = await live(_db.members, _db.members.deletedAt);
     final debts = await live(_db.debtMoves, _db.debtMoves.deletedAt);
     final occasions = await live(_db.occasions, _db.occasions.deletedAt);
     final occasionIds = {for (final o in occasions) o.id};
@@ -132,6 +134,7 @@ class CsvStore {
       for (final b in bills) b.seriesId,
       for (final e in entries) e.id,
       for (final l in loans) l.id,
+      for (final m in members) m.id,
       for (final c in costs) c.id,
     };
     String? link(String? id) => written.contains(id) ? id : null;
@@ -224,6 +227,13 @@ class CsvStore {
           refersTo: m.goalId,
           details: {'savedAt': m.createdAt, 'income': m.batchId},
         ),
+      for (final m in members)
+        row(
+          'member',
+          id: m.id,
+          name: m.name,
+          details: {'colour': m.colour, 'order': m.sortOrder},
+        ),
       for (final i in bills)
         row(
           'fixed',
@@ -239,6 +249,7 @@ class CsvStore {
             'series': i.seriesId,
             'occurrence': i.occurrence,
             'dueDay': series[i.seriesId]?.dueDay,
+            'for': link(series[i.seriesId]?.memberId),
             'lastDay': series[i.seriesId]?.lastDay?.toString(),
             'reminder': switch (series[i.seriesId]?.reminder) {
               null || BillReminder.toPay => null,
@@ -271,6 +282,7 @@ class CsvStore {
             'loan': link(e.loanId),
             'occasion': link(e.occasionId),
             'cost': link(e.occasionItemId),
+            'for': link(e.memberId),
           },
         ),
       for (final l in loans)
@@ -454,6 +466,11 @@ class CsvStore {
           (id: person.id, name: nameKey(person.name)),
       ];
       final personIds = <String, String>{};
+      final family = [
+        for (final one in await MemberStore(_db).all())
+          (id: one.id, name: nameKey(one.name)),
+      ];
+      final memberIds = <String, String>{};
       final entries = <EntriesCompanion>[];
       final replaced = <String>[];
       final categories = <(Object?, String, String), String?>{};
@@ -538,7 +555,7 @@ class CsvStore {
               when row.details['occurrence'] == 0 &&
                   hadBills.contains((row.month, row.details['series'])) =>
             false,
-          'fixed' => await _addFixed(row, amount, optional),
+          'fixed' => await _addFixed(row, amount, optional, memberIds),
           'expense' || 'money_back' || 'income' => await () async {
             // What the table would refuse, while the line is still known.
             final fromGoal = row.details['fromGoal'] as int? ?? 0;
@@ -570,6 +587,10 @@ class CsvStore {
                 loanId: Value(row.details['loan'] as String?),
                 occasionId: Value(row.details['occasion'] as String?),
                 occasionItemId: Value(row.details['cost'] as String?),
+                memberId: Value(
+                  memberIds[row.details['for']] ??
+                      row.details['for'] as String?,
+                ),
                 createdAt: Value(row.details['savedAt'] as int? ?? nowMillis()),
               ),
             );
@@ -591,6 +612,24 @@ class CsvStore {
               closedAt: Value(row.details['closedAt'] as int?),
             ),
           ),
+          'member' => await () async {
+            final name = nameKey(row.name);
+            final same = family.where((one) => one.name == name).firstOrNull;
+            if (same != null && same.id != row.id) {
+              memberIds[row.id] = same.id;
+              return false;
+            }
+            return _addNew(
+              _db.members,
+              _db.members.id.equals(row.id),
+              MembersCompanion.insert(
+                id: row.id,
+                name: row.name,
+                colour: row.details['colour'] as int? ?? 0,
+                sortOrder: row.details['order'] as int? ?? 1000,
+              ),
+            );
+          }(),
           'person' => await () async {
             if (!people.any((person) => person.id == row.id)) {
               final name = nameKey(row.name);
@@ -844,6 +883,7 @@ class CsvStore {
     _Row row,
     int Function(String) amount,
     int? Function(String) optional,
+    Map<String, String> memberIds,
   ) async {
     final seriesId = row.details['series']! as String;
     await _db
@@ -867,6 +907,9 @@ class CsvStore {
             ),
             every: Value(row.details['every'] as int? ?? 1),
             firstDue: Value(_dayIn(row.details['firstDue'])),
+            memberId: Value(
+              memberIds[row.details['for']] ?? row.details['for'] as String?,
+            ),
           ),
           mode: InsertMode.insertOrIgnore,
         );

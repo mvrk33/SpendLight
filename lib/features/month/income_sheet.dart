@@ -162,6 +162,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
       );
     }
     final name = _note.text.trim();
+    if (_entry == null && !_isMonthly) await _offerMonthly(name, amount);
     await ref
         .read(settingsStoreProvider)
         .setMonthlyIncome(
@@ -171,6 +172,35 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> with SavesOnce {
           // A name that nobody knows yet belongs to no other one.
           before: _entry?.note ?? (_isMonthly ? name : null),
         );
+  }
+
+  /// What came last month too will mostly come again.
+  Future<void> _offerMonthly(String name, int amount) async {
+    if (name.isEmpty) return;
+    final texts = Texts.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final settings = ref.read(settingsStoreProvider);
+    final day = _day;
+    final calendar = await settings.calendar();
+    final key = noteKey(name);
+    if ((await settings.monthlyIncomes()).any((one) => one.key == key)) return;
+    final before = await ref
+        .read(ledgerStoreProvider)
+        .month(calendar.before(calendar.containing(day)), calendar);
+    final came = before.entries.any(
+      (entry) => entry.kind == EntryKind.income && noteKey(entry.note) == key,
+    );
+    if (!came) return;
+    showOffer(
+      messenger,
+      texts.incomeAgain(name),
+      label: texts.incomeAgainYes,
+      failed: texts.saveFailed,
+      isLong: true,
+      onPressed: () => settings.setMonthlyIncome(
+        MonthlyIncome(name: name, amount: amount, dayOfMonth: day.day),
+      ),
+    );
   }
 
   Future<void> _delete(EntryRow entry) async {

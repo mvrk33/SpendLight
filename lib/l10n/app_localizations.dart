@@ -11478,6 +11478,198 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Last month: {amount}'**
   String cardDueLast(String amount);
+
+  /// No description provided for @categoryCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal care'**
+  String get categoryCare;
+
+  /// No description provided for @incomeAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} came last month too.'**
+  String incomeAgain(String name);
+
+  /// No description provided for @incomeAgainYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it every month'**
+  String get incomeAgainYes;
+
+  /// No description provided for @family.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get family;
+
+  /// No description provided for @familyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Who the money is spent for'**
+  String get familyHint;
+
+  /// No description provided for @familyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is in your family?'**
+  String get familyEmpty;
+
+  /// No description provided for @familyEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add them once, and see what each of them costs a month.'**
+  String get familyEmptyBody;
+
+  /// No description provided for @familyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add somebody'**
+  String get familyAdd;
+
+  /// No description provided for @familyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed. What was for them is for everyone now.'**
+  String familyRemoved(String name);
+
+  /// No description provided for @everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get everyone;
+
+  /// No description provided for @forWhom.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is it for?'**
+  String get forWhom;
+
+  /// No description provided for @insightsWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What for'**
+  String get insightsWhat;
+
+  /// No description provided for @insightsWhom.
+  ///
+  /// In en, this message translates to:
+  /// **'For whom'**
+  String get insightsWhom;
+
+  /// No description provided for @memberMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name} in {month}'**
+  String memberMonth(String name, String month);
+
+  /// No description provided for @memberLess.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} less than in {month}'**
+  String memberLess(String amount, String month);
+
+  /// No description provided for @memberMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than in {month}'**
+  String memberMore(String amount, String month);
+
+  /// No description provided for @memberNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet in {month}'**
+  String memberNothing(String month);
+
+  /// No description provided for @startThings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing to start {month}} other{{count} things to start {month}}}'**
+  String startThings(int count, String month);
+
+  /// No description provided for @startCame.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bill} other{{count} bills}} this month, {amount}'**
+  String startCame(int count, String amount);
+
+  /// No description provided for @startOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ticked in {month}'**
+  String startOld(String month);
+
+  /// No description provided for @startOldPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'It is paid'**
+  String get startOldPaid;
+
+  /// No description provided for @startLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left over'**
+  String startLeft(String amount);
+
+  /// No description provided for @startOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} too much'**
+  String startOver(String amount);
+
+  /// No description provided for @startFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {month}'**
+  String startFrom(String month);
+
+  /// No description provided for @startAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to {month}'**
+  String startAdd(String month);
+
+  /// No description provided for @startTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take from {month}'**
+  String startTake(String month);
+
+  /// No description provided for @startDue.
+  ///
+  /// In en, this message translates to:
+  /// **'What is due this month?'**
+  String get startDue;
+
+  /// No description provided for @startEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get startEnter;
+
+  /// No description provided for @setupMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get setupMoney;
+
+  /// No description provided for @setupPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pay'**
+  String get setupPay;
+
+  /// No description provided for @setupMorePay.
+  ///
+  /// In en, this message translates to:
+  /// **'Another pay'**
+  String get setupMorePay;
+
+  /// No description provided for @setupOwnBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own bill'**
+  String get setupOwnBill;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

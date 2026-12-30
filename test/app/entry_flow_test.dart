@@ -217,6 +217,20 @@ void main() {
       expect(here('₹59,000 left'), findsOneWidget);
     });
 
+    testWidgets('a change can be taken back', (tester) async {
+      await spend(100000, note: 'Dinner');
+      await open(tester);
+      await reachAndTap(tester, find.text('Dinner'));
+      await type(tester, '700');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect((await db.select(db.entries).get()).single.amount, 70000);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      final entry = (await db.select(db.entries).get()).single;
+      expect((entry.amount, entry.note), (100000, 'Dinner'));
+    });
+
     testWidgets('the eraser changes a saved amount digit by digit', (
       tester,
     ) async {
@@ -676,9 +690,15 @@ void main() {
       await open(tester, size: size * 2.625, textScale: textScale);
     }
 
-    void expectAllInSight(WidgetTester tester, {Finder? above}) {
+    void expectAllInSight(
+      WidgetTester tester, {
+      Finder? above,
+      bool hasNew = true,
+    }) {
       final end = tester.getRect(above ?? find.byType(Keypad));
-      for (final name in ['Groceries', 'Gifts', 'Loans', 'Card bill', 'New']) {
+      for (final name in [
+        'Groceries', 'Gifts', 'Loans', 'Card bill', if (hasNew) 'New', //
+      ]) {
         expect(category(name).hitTestable(), findsOneWidget, reason: name);
         expect(tester.getRect(category(name)).bottom, lessThan(end.top));
       }
@@ -690,7 +710,7 @@ void main() {
           ),
         ),
       );
-      expect(page.position.maxScrollExtent, 0);
+      if (hasNew) expect(page.position.maxScrollExtent, 0);
     }
 
     for (final size in const [Size(360, 800), Size(390, 844), Size(412, 915)]) {
@@ -702,7 +722,8 @@ void main() {
             .changeQuickEntry((now) => now.change(columns: 5));
         await openOn(tester, size);
         await add(tester);
-        expectAllInSight(tester);
+        // The button for another one begins a fourth row.
+        expectAllInSight(tester, hasNew: false);
       });
 
       testWidgets('$name, once the keys make room', (tester) async {

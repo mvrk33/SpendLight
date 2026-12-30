@@ -7224,4 +7224,143 @@ class TextsMr extends Texts {
   String cardDueLast(String amount) {
     return 'मागचा महिना: $amount';
   }
+
+  @override
+  String get categoryCare => 'वैयक्तिक निगा';
+
+  @override
+  String incomeAgain(String name) {
+    return '$name मागच्या महिन्यातही आले होते.';
+  }
+
+  @override
+  String get incomeAgainYes => 'दर महिन्याला जोडा';
+
+  @override
+  String get family => 'कुटुंब';
+
+  @override
+  String get familyHint => 'पैसे कोणासाठी खर्च होतात';
+
+  @override
+  String get familyEmpty => 'तुमच्या कुटुंबात कोण कोण आहे?';
+
+  @override
+  String get familyEmptyBody =>
+      'एकदा जोडा आणि प्रत्येकासाठी महिन्याला किती खर्च होतो ते पाहा.';
+
+  @override
+  String get familyAdd => 'कोणाला तरी जोडा';
+
+  @override
+  String familyRemoved(String name) {
+    return '$name काढले. त्यांच्यासाठी जे होते ते आता सर्वांसाठी आहे.';
+  }
+
+  @override
+  String get everyone => 'सर्व';
+
+  @override
+  String get forWhom => 'हे कोणासाठी आहे?';
+
+  @override
+  String get insightsWhat => 'कशासाठी';
+
+  @override
+  String get insightsWhom => 'कोणासाठी';
+
+  @override
+  String memberMonth(String name, String month) {
+    return '$month मध्ये $name: एकूण';
+  }
+
+  @override
+  String memberLess(String amount, String month) {
+    return '$month पेक्षा $amount कमी';
+  }
+
+  @override
+  String memberMore(String amount, String month) {
+    return '$month पेक्षा $amount जास्त';
+  }
+
+  @override
+  String memberNothing(String month) {
+    return '$month मध्ये अजून काही नाही';
+  }
+
+  @override
+  String startThings(int count, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$month सुरू करायला $count कामे',
+      one: '$month सुरू करायला 1 काम',
+      zero: '$month सुरू करायला काही नाही',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startCame(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'या महिन्यात $count बिले, $amount',
+      one: 'या महिन्यात 1 बिल, $amount',
+      zero: 'या महिन्यात बिल नाही',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startOld(String month) {
+    return '$month मध्ये टिक केले नाही';
+  }
+
+  @override
+  String get startOldPaid => 'भरले आहे';
+
+  @override
+  String startLeft(String amount) {
+    return '$amount उरले';
+  }
+
+  @override
+  String startOver(String amount) {
+    return '$amount जास्त खर्च';
+  }
+
+  @override
+  String startFrom(String month) {
+    return '$month पासून';
+  }
+
+  @override
+  String startAdd(String month) {
+    return '$month मध्ये जोडा';
+  }
+
+  @override
+  String startTake(String month) {
+    return '$month मधून वजा करा';
+  }
+
+  @override
+  String get startDue => 'या महिन्यात किती बाकी?';
+
+  @override
+  String get startEnter => 'भरा';
+
+  @override
+  String get setupMoney => 'मिळकत';
+
+  @override
+  String get setupPay => 'तुमचा पगार';
+
+  @override
+  String get setupMorePay => 'आणखी एक पगार';
+
+  @override
+  String get setupOwnBill => 'तुमचे स्वतःचे बिल';
 }

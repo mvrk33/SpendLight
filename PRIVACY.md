@@ -28,7 +28,8 @@ phone. See below.
 - **Reminders:** their text is kept outside the encrypted database, because it
   has to appear while the app is closed. It holds only how many bills are due and
   when, unless you choose to show names or amounts.
-- **People:** you type the names of those you lend to or borrow from. Spendlight
+- **People:** you type the names of those you lend to or borrow from, and of your
+  family if you want to see whom money is spent for. Spendlight
   never reads your contacts. A message about what somebody owes you is copied only
   when you tap for it. It has the amount in it, and other apps can read what was
   copied.

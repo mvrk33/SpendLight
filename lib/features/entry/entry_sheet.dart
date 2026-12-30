@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,6 +24,7 @@ import '../../domain/quick_line.dart';
 import '../../domain/suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/entry_hints.dart';
+import '../../state/family.dart';
 import '../../state/event_counter.dart';
 import '../../state/goals.dart';
 import '../../state/layout.dart';
@@ -34,12 +36,14 @@ import '../../state/search.dart';
 import '../../state/suggestion_texts.dart';
 import '../../state/suggestions.dart';
 import '../../ui/buttons.dart';
+import '../../ui/cards.dart';
 import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
 import '../../ui/day_choice.dart';
 import '../../ui/goal_field.dart';
 import '../../ui/goal_look.dart';
 import '../../ui/icons.dart';
+import '../../ui/member_face.dart';
 import '../../ui/keypad.dart';
 import '../../ui/large_text.dart';
 import '../../ui/line_field.dart';
@@ -174,6 +178,48 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   var _isBusy = false;
 
   late OccasionPlace _occasion = widget.occasion;
+
+  /// Whom it is for, once somebody chose. Null for everyone.
+  String? _memberId;
+  var _isMemberChosen = false;
+
+  /// Whom it is for: as chosen, or as the words say.
+  String? get _member => _isMemberChosen
+      ? _memberId
+      : memberFor(
+          _note.text,
+          ref.read(facesProvider),
+          ref.read(historyProvider).value,
+        );
+
+  void _setMember(String? id) => _change(() {
+    _memberId = id;
+    _isMemberChosen = true;
+  });
+
+  /// Null without a family, where nobody is asked.
+  Widget? _faces(EdgeInsets padding) {
+    final family = ref.watch(facesProvider);
+    if (family.isEmpty || !_ready) return null;
+    ref.watch(historyProvider);
+    return Padding(
+      padding: padding,
+      child: SurfaceCard(
+        margin: EdgeInsets.zero,
+        radius: 18,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: Semantics(
+          container: true,
+          label: Texts.of(context).forWhom,
+          child: FamilyFaces(
+            family: family,
+            chosen: _member,
+            onChanged: isSaving ? null : _setMember,
+          ),
+        ),
+      ),
+    );
+  }
 
   /// The goal that was chosen because it saves for [_occasion].
   String? _goalOfOccasion;
@@ -392,6 +438,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       'openedFor': widget.occasion.id,
       'openedForCost': widget.occasion.costId,
       'split': _split?.toJson(),
+      'member': _memberId,
+      'isMemberChosen': _isMemberChosen,
     }).ignore();
   }
 
@@ -437,6 +485,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       _goalId = entry.goalId;
       _goalUsed = max(entry.fromGoal - _cameBack, 0);
       _occasion = _placeOf(entry);
+      _memberId = entry.memberId;
+      _isMemberChosen = true;
     } else if (widget.likeId case final id?) {
       final like = await ref.read(activityStoreProvider).toAddAgain(id);
       if (!mounted) return;
@@ -448,6 +498,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       _isSavedAmount = true;
       _categoryId = like.categoryId;
       _note.text = like.note;
+      _memberId = like.memberId;
+      _isMemberChosen = true;
     } else {
       final asked = _asked;
       if (asked != null) {
@@ -469,6 +521,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         _categoryId = draft['category'] as String?;
         _split = BillSplit.fromJson(draft['split']);
         _isPayerChosen = draft['isPayerChosen'] == true;
+        _memberId = draft['member'] as String?;
+        _isMemberChosen = draft['isMemberChosen'] == true;
         _fillLine();
         // A page that was opened for something else since then is for that.
         final openedFor = (
@@ -552,7 +606,10 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         null => '',
       };
       // What was chosen belonged to what stood there.
-      if (line.trim().isEmpty) _categoryId = _categoryOfCost;
+      if (line.trim().isEmpty) {
+        _categoryId = _categoryOfCost;
+        _isMemberChosen = false;
+      }
     });
   }
 
@@ -824,6 +881,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       fromGoal: _fromGoal(amount),
       occasion: _occasion.id == null ? null : _occasion,
       owed: owed,
+      memberId: _member,
     );
     HapticFeedback.lightImpact();
     if (!mounted) return;
@@ -883,21 +941,25 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(suggestionActionsProvider);
-    await ref
-        .read(ledgerStoreProvider)
-        .updateEntry(
-          entry.id,
-          amount: amount,
-          day: _day,
-          calendar: await ref.read(settingsStoreProvider).calendar(),
-          // Kept as it is when its category is no longer offered.
-          categoryId: _categoryId,
-          note: _note.text.trim(),
-          goalId: _goalId,
-          fromGoal: _fromGoal(amount),
-          occasion: _occasion == _placeOf(entry) ? null : _occasion,
-          owed: _owedFor(typed),
-        );
+    final store = ref.read(ledgerStoreProvider);
+    final calendar = await ref.read(settingsStoreProvider).calendar();
+    final owedBefore = await ref.read(debtStoreProvider).sharesOf(entry.id);
+    final place = _occasion == _placeOf(entry) ? null : _occasion;
+    final before = await store.entry(entry.id) ?? entry;
+    await store.updateEntry(
+      entry.id,
+      amount: amount,
+      day: _day,
+      calendar: calendar,
+      // Kept as it is when its category is no longer offered.
+      categoryId: _categoryId,
+      note: _note.text.trim(),
+      goalId: _goalId,
+      fromGoal: _fromGoal(amount),
+      occasion: place,
+      owed: _owedFor(typed),
+      memberId: Value(_member),
+    );
     final MoreToMove? more;
     try {
       more = await actions.moreToMove(entry);
@@ -905,7 +967,38 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       // The expense itself is saved, and this was only an offer.
       return;
     }
-    if (more == null || !mounted) return;
+    if (!mounted) return;
+    if (more == null) {
+      final after = await store.entry(entry.id);
+      if (after == null || !mounted) return;
+      final category = ref
+          .read(allCategoriesProvider)
+          .value
+          ?.where((c) => c.id == after.categoryId)
+          .firstOrNull;
+      showUndo(
+        messenger,
+        texts,
+        texts.savedExpense(
+          ref.read(moneyFormatProvider)(after.amount),
+          categoryName(texts, name: category?.name, builtIn: category?.builtIn),
+        ),
+        () => store.updateEntry(
+          before.id,
+          amount: before.amount,
+          day: before.day,
+          calendar: calendar,
+          categoryId: before.categoryId,
+          note: before.note,
+          goalId: before.goalId,
+          fromGoal: before.fromGoal,
+          occasion: place == null ? null : _placeOf(before),
+          owed: owedBefore,
+          memberId: Value(before.memberId),
+        ),
+      );
+      return;
+    }
     final categories = {
       for (final category
           in ref.read(allCategoriesProvider).value ??
@@ -1375,6 +1468,9 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
           // What can be done with it comes first where there is hardly room.
           if (isShort && !isFolded && entry != null) ?splitRow,
           SizedBox(height: isCompact ? 0 : 3),
+          ?_faces(
+            EdgeInsets.fromLTRB(sidePadding.left, 0, sidePadding.right, 6),
+          ),
           CategoryGrid(
             categories: categories,
             columns: prefs.columns,
@@ -1567,6 +1663,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
               onCategory: _tappedBelowLine,
               onUsual: _takeUsual,
             ),
+          ?_faces(const EdgeInsets.fromLTRB(16, 0, 16, 10)),
           if (_showsAll)
             CategoryGrid(
               categories: categories,

@@ -72,11 +72,12 @@ void main() {
     expect(categoryIcons.keys, [
       ...['groceries', 'eatingOut', 'coffee', 'transport', 'car', 'fuel'],
       ...['travel', 'shopping', 'clothes', 'home', 'utilities', 'phone'],
-      ...['health', 'fitness', 'education', 'children', 'pets', 'family'],
+      ...['health', 'care', 'fitness', 'education', 'children', 'pets'],
+      ...['family'],
       ...['gifts', 'giving', 'fun', 'games', 'subscriptions', 'loans'],
       ...['work', 'cash', 'cardBill', 'other'],
     ]);
-    expect(categoryIcons.values.toSet(), hasLength(28));
+    expect(categoryIcons.values.toSet(), hasLength(29));
     expect(GoalType.values.map(goalIcon).toSet(), hasLength(6));
   });
 

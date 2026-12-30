@@ -18,6 +18,7 @@ import 'package:spendlight/features/lock/lock_screen.dart';
 import 'package:spendlight/features/month/bills_section.dart';
 import 'package:spendlight/features/month/debts_row.dart';
 import 'package:spendlight/features/month/decisions.dart';
+import 'package:spendlight/features/month/start_card.dart';
 import 'package:spendlight/features/month/shortcuts.dart';
 import 'package:spendlight/ui/buttons.dart';
 import 'package:spendlight/ui/keypad.dart';
@@ -342,11 +343,11 @@ void main() {
         size: const Size(1080, 6000),
       );
       // What March left may cover it already.
-      expect(find.byType(CarryDecision), findsOneWidget);
+      expect(find.byType(StartCard), findsOneWidget);
       expect(find.byType(CoverDecision), findsNothing);
       double at(Finder finder) => tester.getTopLeft(finder.first).dy;
       final order = [
-        at(find.byType(CarryDecision)),
+        at(find.byType(StartCard)),
         at(find.byType(BillsSection)),
         at(find.text('Maid')),
         at(find.byType(FriendsSection)),
@@ -359,7 +360,7 @@ void main() {
 
       await ledger.decideCarry(april, decidedOn: 5900000, carryIn: 0);
       await tester.pumpAndSettle();
-      expect(find.byType(CarryDecision), findsNothing);
+      expect(find.byType(StartCard), findsNothing);
       expect(find.byType(CoverDecision), findsOneWidget);
       expect(await inGoal(goal), 500000);
     });

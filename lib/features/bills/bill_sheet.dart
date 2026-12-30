@@ -15,6 +15,7 @@ import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/category_look_of.dart';
 import '../../state/goals.dart';
+import '../../state/family.dart';
 import '../../state/loans.dart';
 import '../../state/month_hints.dart';
 import '../../state/pay_bill.dart';
@@ -35,6 +36,7 @@ import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import 'loans_section.dart';
+import '../../ui/member_face.dart';
 import '../../ui/paid_or_planned.dart';
 import '../../ui/field_label.dart';
 
@@ -271,6 +273,31 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       _categoryId = draft.categoryId ?? _categoryId;
     }
     _load();
+    _loadMember().ignore();
+  }
+
+  /// Whom it is for, once somebody chose. Null for everyone.
+  String? _memberId;
+  var _isMemberChosen = false;
+
+  /// A new one is for whoever is in its name, unless somebody else was chosen.
+  String? get _member => _isMemberChosen
+      ? _memberId
+      : memberFor(_name.text, ref.read(facesProvider), null);
+
+  Future<void> _loadMember() async {
+    final store = ref.read(ledgerStoreProvider);
+    final item = widget.itemId == null
+        ? null
+        : await store.fixedItem(widget.itemId!);
+    final series = item?.seriesId ?? widget.seriesId;
+    if (series == null) return;
+    final id = await store.billMember(series);
+    if (!mounted || _isMemberChosen) return;
+    setState(() {
+      _memberId = id;
+      _isMemberChosen = true;
+    });
   }
 
   Future<void> _load() async {
@@ -429,11 +456,12 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
         lastDay: _until,
         reminder: _reminder,
       );
+      if (_isMemberChosen) await store.setBillMember(seriesId, _memberId);
       return;
     }
     if (item == null) {
       await ref.read(settingsStoreProvider).setCurrency(format.currency);
-      await store.addFixed(
+      final id = await store.addFixed(
         period: _period,
         calendar: calendar,
         name: name,
@@ -445,6 +473,10 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
         goalId: _goalId,
         fromGoal: _fromGoal(planned),
       );
+      if (_member case final member?) {
+        final added = await store.fixedItem(id);
+        if (added != null) await store.setBillMember(added.seriesId, member);
+      }
       return;
     }
     await store.updateFixed(
@@ -464,6 +496,7 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
       actual: _hasOwnActual ? format.parse(_actual.text) : null,
       paidAt: item.paidAt ?? paidAt,
     );
+    if (_isMemberChosen) await store.setBillMember(item.seriesId, _memberId);
   }
 
   Future<void> _delete(FixedItemRow item) async {
@@ -788,6 +821,23 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
             choices: [for (final c in categories) (c.id, CategoryName(c.look))],
             onChanged: (id) => setState(() => _categoryId = id!),
           ),
+          if (ref.watch(facesProvider) case final family
+              when family.isNotEmpty && !widget.isForLater)
+            Semantics(
+              container: true,
+              label: texts.forWhom,
+              child: ListenableBuilder(
+                listenable: _name,
+                builder: (context, _) => FamilyFaces(
+                  family: family,
+                  chosen: _member,
+                  onChanged: (id) => setState(() {
+                    _memberId = id;
+                    _isMemberChosen = true;
+                  }),
+                ),
+              ),
+            ),
           if (_categoryId == 'builtin-cardBill')
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),

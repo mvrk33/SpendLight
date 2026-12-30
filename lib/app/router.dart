@@ -32,6 +32,9 @@ import '../features/lock/lock_settings_screen.dart';
 import '../features/month/balance_sheet.dart';
 import '../features/month/breakdown_sheet.dart';
 import '../features/month/carry_sheet.dart';
+import '../features/family/family_screen.dart';
+import '../features/family/member_screen.dart';
+import '../features/family/member_sheet.dart';
 import '../features/month/income_sheet.dart';
 import '../features/month/month_of_sheet.dart';
 import '../features/month/month_screen.dart';
@@ -296,6 +299,15 @@ GoRouter createRouter() => GoRouter(
     // Nothing leads to these on an iPhone.
     _sheet('/live/occasion/:id', (state) => LiveSheet(occasionId: state.id)),
     _sheet('/live/shopping', (_) => const LiveSheet()),
+    _page('/family', (_) => const FamilyScreen()),
+    _sheet('/family/new', (_) => const MemberSheet()),
+    _sheet('/family/:id', (state) => MemberSheet(memberId: state.id)),
+    // `everyone` for what is for nobody in particular.
+    _page(
+      '/insights/member/:id',
+      (state) =>
+          MemberScreen(memberId: state.id == 'everyone' ? null : state.id),
+    ),
     _page('/people', (_) => const PeopleScreen()),
     _page('/people/:id', (state) => PersonScreen(personId: state.id!)),
     _sheet('/people/:id/name', (state) => NameSheet(personId: state.id!)),

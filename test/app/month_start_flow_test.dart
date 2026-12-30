@@ -85,10 +85,7 @@ void main() {
         (came.note, came.day, came.kind),
         ('Wife salary', Day(2027, 4, 3), EntryKind.income),
       );
-      expect(
-        find.text("April has started with last month's bills"),
-        findsOneWidget,
-      );
+      expect(find.textContaining('1 bill this month'), findsOneWidget);
       leaveApp(tester);
       returnToApp(tester);
       await tester.pumpAndSettle();
@@ -131,11 +128,10 @@ void main() {
       final car = await bill('Car', 1450000, dueDay: 5);
       await bill('Rent', 1000000);
       await open(tester);
-      expect(find.textContaining('Not ticked in March'), findsNothing);
-      await reachAndTap(tester, find.text('All fine'));
-      expect(find.text('Not ticked in March: Car, Rent'), findsOneWidget);
+      expect(find.text('Not ticked in March'), findsOneWidget);
+      expect(find.text('Car, Rent'), findsOneWidget);
       final before = await left();
-      await reachAndTap(tester, find.text('All paid'));
+      await reachAndTap(tester, find.text('It is paid'));
       final item = (await store.fixedItem(car))!;
       expect(item.status, FixedStatus.paid);
       expect(
@@ -150,6 +146,63 @@ void main() {
       await reachAndTap(tester, find.text('Not now').first);
       expect(find.textContaining('Not ticked in March'), findsNothing);
     });
+  });
+
+  testWidgets('months in which nobody opened the app are filled in', (
+    tester,
+  ) async {
+    // Only January is there.
+    final january = calendar.step(april, -3);
+    await store.setSalary(6000000, period: january, onlyThisMonth: false);
+    final car = await store.addFixed(
+      period: january,
+      calendar: calendar,
+      name: 'Car',
+      planned: 1000000,
+      categoryId: 'builtin-loans',
+      dueDay: 5,
+    );
+    await store.markPaid(car);
+    await open(tester);
+    for (final (back, carry) in [(-2, 5000000), (-1, 10000000)]) {
+      final month = await store.month(calendar.step(april, back), calendar);
+      expect(month.fixed.single.name, 'Car');
+      expect(month.carryIn, carry);
+    }
+    // The question about what is left is asked once, about all of it.
+    expect(await left(), 5000000);
+    expect(find.textContaining('₹1,50,000'), findsOneWidget);
+    // The oldest first.
+    expect(find.text('Not ticked in February'), findsOneWidget);
+    await reachAndTap(tester, find.text('It is paid'));
+    expect(find.text('Not ticked in March'), findsOneWidget);
+    await reachAndTap(tester, find.text('Not now').first);
+    expect(find.textContaining('Not ticked'), findsNothing);
+  });
+
+  testWidgets('what came last month too is offered for every month', (
+    tester,
+  ) async {
+    await store.addEntry(
+      kind: EntryKind.income,
+      amount: 4500000,
+      day: Day(2027, 3, 3),
+      calendar: calendar,
+      note: 'Wife salary',
+    );
+    await open(tester);
+    await tester.tap(find.byTooltip('Add expense'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Received'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, '45000');
+    await tester.enterText(find.byType(TextField).last, 'wife salary');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('wife salary came last month too.'), findsOneWidget);
+    await tester.tap(find.text('Add it every month'));
+    await tester.pumpAndSettle();
+    expect((await settings.monthlyIncomes()).single.amount, 4500000);
   });
 
   testWidgets('extra income can come every month, and stop again', (
@@ -263,6 +316,32 @@ void main() {
       final paid = await item('HDFC card');
       expect((paid.status, paid.actual), (FixedStatus.paid, 650000));
       expect(await left(), 6000000 - 650000 - 250000);
+    });
+
+    testWidgets('remembers what is bought with it', (tester) async {
+      final last = (await store.month(march, calendar)).fixed.first;
+      final kirana = (await store.month(march, calendar)).entries.single;
+      await settings.setCardDue(
+        last.id,
+        CardDue(due: 1200000, counted: 600000, parts: {kirana.id}),
+      );
+      for (final (note, amount) in [('kirana', 300000), ('Milk', 5000)]) {
+        await store.addEntry(
+          amount: amount,
+          day: Day(2027, 4, 10),
+          calendar: calendar,
+          categoryId: 'builtin-groceries',
+          note: note,
+        );
+      }
+      await open(tester);
+      await reachAndTap(tester, find.text("Enter this month's due").first);
+      await tester.enterText(find.byType(AmountField), '15000');
+      await tester.pumpAndSettle();
+      // The EMI and the new groceries. Those of last time were on that bill.
+      expect(find.text('₹9,500 counts as this bill'), findsOneWidget);
+      expect(find.text('Kirana'), findsNothing);
+      expect(find.text('Milk'), findsOneWidget);
     });
 
     testWidgets('does not take more off than there is', (tester) async {

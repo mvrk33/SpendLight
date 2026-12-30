@@ -253,14 +253,14 @@ void main() {
 
     await tester.tap(find.text('Start empty'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Decide'));
+    await tester.tap(find.textContaining('left over'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start fresh'));
     await tester.pumpAndSettle();
-    expect(find.text('Decide'), findsNothing);
+    expect(find.textContaining('left over'), findsNothing);
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
-    expect(find.text('Decide'), findsOneWidget);
+    expect(find.textContaining('left over'), findsOneWidget);
 
     await tester.tap(find.text('Not in yet'));
     await tester.pumpAndSettle();

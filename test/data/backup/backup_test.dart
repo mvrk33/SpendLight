@@ -334,9 +334,9 @@ void main() {
               },
           ];
         }
-        expect(tables.keys, isNot(contains('loans')));
+        expect(tables.keys, isNot(contains('members')));
         // What makes the sums there, without what only came later.
-        await db.customStatement('DELETE FROM debt_moves');
+        if (version < 10) await db.customStatement('DELETE FROM debt_moves');
         if (version < 7) {
           await db.customStatement('DELETE FROM goal_moves');
           await db.customStatement(
@@ -359,14 +359,18 @@ void main() {
         expect(await totals(other), expected);
         final restored = (await BackupStore(other).read()).tables;
         for (final name in [
-          'loans',
-          'people',
-          'debt_moves',
-          'occasions',
-          'occasion_items',
+          if (version < 10) ...[
+            'loans',
+            'people',
+            'debt_moves',
+            'occasions',
+            'occasion_items',
+          ],
+          'members',
         ]) {
           expect(restored[name], isEmpty, reason: name);
         }
+        if (version == 10) return;
         expect(
           restored['fixed_series']!.map(
             (row) => (row['repeat'], row['every'], row['first_due']),

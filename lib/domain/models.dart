@@ -67,6 +67,7 @@ final class FixedItem {
     this.dueDate,
     this.paidAt,
     this.seriesId,
+    this.memberId,
   }) : assert(planned >= 0),
        assert(actual == null || actual >= 0),
        assert(fromGoal >= 0);
@@ -88,6 +89,9 @@ final class FixedItem {
 
   /// When it was marked as paid, in UTC milliseconds.
   final int? paidAt;
+
+  /// Whom it is for. Null for everyone.
+  final String? memberId;
 
   /// The same for the same bill in every month.
   final String? seriesId;
@@ -117,6 +121,7 @@ final class Entry {
     this.categoryId,
     this.bucket,
     this.recordedAt = 0,
+    this.memberId,
   }) : assert(amount > 0),
        assert(fromGoal >= 0 && fromGoal <= amount),
        assert(kind != EntryKind.income || fromGoal == 0);
@@ -134,6 +139,9 @@ final class Entry {
 
   /// When it was first saved, in UTC milliseconds.
   final int recordedAt;
+
+  /// Whom it was for. Null for everyone.
+  final String? memberId;
 
   /// Effect on everyday spending: positive for expenses, negative for money
   /// back, zero for income.

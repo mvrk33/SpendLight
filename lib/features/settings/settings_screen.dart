@@ -14,6 +14,7 @@ import '../../state/event_counter.dart';
 import '../../state/home_widget.dart';
 import '../../state/layout.dart';
 import '../../state/lock.dart';
+import '../../state/family.dart';
 import '../../state/month_starter.dart';
 import '../../state/providers.dart';
 import '../../state/quick_add.dart';
@@ -97,6 +98,16 @@ class SettingsScreen extends ConsumerWidget {
                       (now) =>
                           (isAuto: isOn, begun: now.begun, undone: now.undone),
                     ),
+              ),
+              SettingRow(
+                icon: AppIcon.people,
+                title: texts.family,
+                details: texts.familyHint,
+                value: switch (ref.watch(membersProvider).value) {
+                  final family? when family.isNotEmpty => '${family.length}',
+                  _ => null,
+                },
+                onTap: () => context.push('/family'),
               ),
               SettingRow(
                 icon: AppIcon.grid,

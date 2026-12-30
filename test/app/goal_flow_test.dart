@@ -328,13 +328,13 @@ void main() {
     );
     final id = await trip();
     await open(tester);
-    await tapText(tester, 'Decide');
+    await reachAndTap(tester, find.textContaining('left over'));
     await tapText(tester, 'Put it into Goa');
     expect((await view(id)).balance, 60000);
     expect(await left(), 6000000);
     await tapText(tester, 'Undo');
     expect((await view(id)).balance, 0);
-    expect(find.text('Decide'), findsOneWidget);
+    expect(find.textContaining('left over'), findsOneWidget);
   });
 
   testWidgets('a new month starts with money set aside', (tester) async {
@@ -1337,7 +1337,7 @@ void main() {
       expect(data.undecidedCarry(testToday), 200000);
       await open(tester);
       expect(await left(), 6000000);
-      await tapText(tester, 'Decide');
+      await reachAndTap(tester, find.textContaining('left over'));
       await tapText(tester, 'Put it into Goa');
       expect(find.text(question), findsOneWidget);
       await tapText(tester, 'Yes, before');

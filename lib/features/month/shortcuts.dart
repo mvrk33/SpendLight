@@ -10,7 +10,7 @@ import '../../ui/money_tint.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 
-/// Splitting, loans, events and limits in one row, or in two with large text.
+/// Money lent, loans, events and limits in one row, or in two with large text.
 class MonthShortcuts extends ConsumerWidget {
   const MonthShortcuts({super.key});
 
@@ -23,7 +23,7 @@ class MonthShortcuts extends ConsumerWidget {
       _Shortcut(
         icon: AppIcon.split,
         tint: MoneyTint.need,
-        name: texts.shortcutSplit,
+        name: texts.debtLent,
         label: texts.lineLent,
         onTap: () => context.push('/people'),
       ),

@@ -19,6 +19,7 @@ final class PastExpense {
     this.isForOccasion = false,
     this.isForLoan = false,
     this.isSplit = false,
+    this.memberId,
     String? key,
   }) : key = key ?? noteKey(note);
 
@@ -46,6 +47,9 @@ final class PastExpense {
   /// Then [amount] is only the user's own share of a bill, and the shares of
   /// others belong to it.
   final bool isSplit;
+
+  /// Whom it was for. Null for everyone.
+  final String? memberId;
 }
 
 final class SpendingHistory {

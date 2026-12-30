@@ -163,6 +163,7 @@ final class MonthSummary {
     required this.wants,
     required this.unsorted,
     required this.byCategory,
+    required this.byMember,
     required this.openByCategory,
     required this.everydayByDay,
     required this.hasSalary,
@@ -177,6 +178,7 @@ final class MonthSummary {
     final buckets = <Bucket?, int>{};
     final categories = <String?, int>{};
     final openBills = <String?, int>{};
+    final members = <String?, int>{};
     final days = <Day, int>{};
 
     void addToBucket(Bucket? bucket, int amount) =>
@@ -196,6 +198,7 @@ final class MonthSummary {
       addToBucket(entry.bucket, entry.spent);
       categories[entry.categoryId] =
           (categories[entry.categoryId] ?? 0) + entry.spent;
+      members[entry.memberId] = (members[entry.memberId] ?? 0) + entry.spent;
     }
 
     var fixedPaid = 0;
@@ -212,6 +215,7 @@ final class MonthSummary {
       addToBucket(item.bucket, item.charge);
       categories[item.categoryId] =
           (categories[item.categoryId] ?? 0) + item.charge;
+      members[item.memberId] = (members[item.memberId] ?? 0) + item.charge;
     }
 
     // Missing money was spent on something. Extra money is not income, only a
@@ -243,6 +247,7 @@ final class MonthSummary {
       wants: buckets[Bucket.want] ?? 0,
       unsorted: buckets[null] ?? 0,
       byCategory: categories,
+      byMember: members,
       openByCategory: openBills,
       everydayByDay: days,
     );
@@ -283,6 +288,9 @@ final class MonthSummary {
 
   /// Bills and spending together, without what goals paid for.
   final Map<String?, int> byCategory;
+
+  /// The same by whom it was for. Null is everyone.
+  final Map<String?, int> byMember;
 
   /// The part of [byCategory] that is bills nobody has paid yet. Together the
   /// same as [fixedOpen].

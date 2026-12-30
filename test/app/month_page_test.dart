@@ -546,7 +546,7 @@ void main() {
     await store.setSalary(6000000, period: april, onlyThisMonth: false);
     await open(tester);
     for (final (name, there) in [
-      ('Split', 'Nothing lent, nothing borrowed'),
+      ('Lent', 'Nothing lent, nothing borrowed'),
       ('Loans', 'Add a loan'),
       ('Events', 'Festivals and events'),
     ]) {

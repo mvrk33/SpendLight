@@ -20,6 +20,7 @@ import 'package:spendlight/data/backup/snapshot.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/member_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/event_link.dart';
@@ -48,13 +49,13 @@ const _pages = [
   '/settings/reminders', '/settings/suggestions', '/settings/language',
   '/settings/month-start', '/settings/event-counter', '/settings/about',
   '/settings/widget', '/occasions/whose', '/insights/months', '/files',
-  '/live/shopping',
+  '/live/shopping', '/family', '/family/new', '/insights/member/everyone',
 ];
 
 const _texts = [
   '', '0', '1', '20', '250', '1500', '1,500', '12.5', '0.01', '99999999999', //
   '-5', '5 5', 'Chai 20', 'petrol 500', 'Ravi', 'Meera', 'Rent', 'Car loan',
-  'gym 1200 yesterday', '₹40 milk', ' ', '🎂🎂 cake 300',
+  'gym 1200 yesterday', 'papa medicine 300', '₹40 milk', ' ', '🎂🎂 cake 300',
   'A name that is far longer than anybody would ever type into such a field',
 ];
 
@@ -164,6 +165,28 @@ class _Robot {
       }
       final settings = SettingsStore(db);
       await settings.setLinkSharing(const LinkSharing());
+      // Every third user has no family.
+      if (seed % 3 != 0) {
+        final members = MemberStore(db);
+        final ids = [
+          for (final name in ['Meera', 'Papa', 'A name that is rather long'])
+            await members.add(name),
+        ];
+        for (final (at, bill)
+            in (await db.select(db.fixedSeries).get()).indexed) {
+          if (at.isOdd) await ledger.setBillMember(bill.id, ids[at % 3]);
+        }
+        for (final (at, note) in ['Papa tablets', 'Toys'].indexed) {
+          await ledger.addEntry(
+            amount: 45000,
+            day: testToday,
+            calendar: await settings.calendar(),
+            categoryId: 'builtin-health',
+            note: note,
+            memberId: ids[at],
+          );
+        }
+      }
       if (seed % 4 == 3) await settings.setHideAmounts(true);
       if (seed % 3 == 1) {
         await settings.changeQuickEntry((q) => q.change(hasKeys: true));

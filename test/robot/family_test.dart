@@ -122,7 +122,7 @@ void main() {
     me.look('car bill');
     await me.home();
     // Lent to a brother, and a dinner that is split.
-    await me.tap('Split');
+    await me.tap('Lent');
     await me.tap('Lent');
     await me.type('Ravi');
     await me.fill('Amount', '10000');
