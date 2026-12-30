@@ -145,7 +145,7 @@ HomeWidgetNote homeWidgetNote(
       ? ''
       : day.daysLeft == 1
       ? texts.perDayLast
-      : texts.perDay(format.roughly(day.perDay), day.daysLeft),
+      : texts.perDay(format.roughly(day.perDay), day.perDayFor),
   lit: day.lit,
   isOver: day.isOver,
 );

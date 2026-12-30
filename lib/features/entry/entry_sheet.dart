@@ -133,6 +133,10 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
   /// What was typed, with `.` for decimals whatever the region uses. A key only
   /// redraws what listens to it.
   final _typed = ValueNotifier('');
+
+  /// The amount was saved before and nobody has changed it here yet. The first
+  /// digit then begins a new one: 350 that should be 530 would become 350,530.
+  var _isSavedAmount = false;
   late Day _day = ref.read(todayProvider);
   String? _categoryId;
 
@@ -426,6 +430,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       _typed.value = _typedFrom(
         SplitParts(own: entry.amount, owed: owed).typed,
       );
+      _isSavedAmount = true;
       _day = entry.day;
       _categoryId = entry.categoryId;
       _note.text = entry.note;
@@ -440,6 +445,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         return;
       }
       _typed.value = _typedFrom(like.amount);
+      _isSavedAmount = true;
       _categoryId = like.categoryId;
       _note.text = like.note;
     } else {
@@ -613,7 +619,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
 
   void _press(String key) {
     if (isSaving) return;
-    var next = _typed.value;
+    var next = _isSavedAmount && key != '<' ? '' : _typed.value;
     if (key == '<') {
       if (next.isNotEmpty) next = next.substring(0, next.length - 1);
     } else if (key == '.') {
@@ -627,6 +633,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     }
     HapticFeedback.selectionClick();
     _noteFocus.unfocus();
+    if (_isSavedAmount) setState(() => _isSavedAmount = false);
     _type(next);
   }
 
@@ -1246,6 +1253,11 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
               partsOf: _split?.of,
               day: _day,
               nudge: _nudge,
+              keys: _isFolded && entry != null
+                  ? AmountKeys.away
+                  : _isSavedAmount
+                  ? AmountKeys.replacing
+                  : AmountKeys.typing,
               entry: entry,
               goal: goal?.name,
               categoryId: hasButton ? _categoryId : null,
@@ -1332,7 +1344,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
               isCompact: isCompact,
               onBill:
                   isSaving ||
-                      entry.kind != EntryKind.expense ||
+                      !(ref.watch(_mayPayBillProvider(entry)).value ?? false) ||
                       ref.watch(_openBillsProvider(entry.monthId)).isEmpty
                   ? null
                   : () => _once(() => _linkBill(entry)),
@@ -1496,9 +1508,11 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       top: isAsked || widget.occasion.id != null
           ? null
           : PaidOrPlanned(
-              isPlanned: false,
-              onChanged: (_) => context.pushReplacement(
-                '/bills/new?plan',
+              now: Adding.paid,
+              onChanged: (other) => context.pushReplacement(
+                other == Adding.planned
+                    ? '/bills/new?plan'
+                    : '/income/new?plan',
                 extra: (
                   name: _note.text.trim(),
                   amount: _amount,
@@ -1813,6 +1827,11 @@ class _PageRow extends StatelessWidget {
     ),
   );
 }
+
+/// Asked again for each version of the expense.
+final _mayPayBillProvider = FutureProvider.autoDispose.family<bool, EntryRow>(
+  (ref, entry) => ref.watch(ledgerStoreProvider).mayPayBill(entry),
+);
 
 /// The bills of a month that nobody has paid yet, and no goal pays.
 final _openBillsProvider = Provider.autoDispose

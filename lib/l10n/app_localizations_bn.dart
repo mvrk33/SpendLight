@@ -3808,9 +3808,6 @@ class TextsBn extends Texts {
       'UPI AutoPay, EMI আর ব্যাংকের স্ট্যান্ডিং ইনস্ট্রাকশনের জন্য। এক দিন বা তার বেশি আগে মনে করানো হবে, যাতে অ্যাকাউন্টে যথেষ্ট টাকা থাকে। মেটানো হলে নিজেই চিহ্ন দিন।';
 
   @override
-  String get noDueDayShort => 'নেই';
-
-  @override
   String get noCategory => 'ক্যাটেগরি নেই';
 
   @override
@@ -7098,5 +7095,81 @@ class TextsBn extends Texts {
   @override
   String saveBy(String date) {
     return '$date-এর মধ্যে দরকার';
+  }
+
+  @override
+  String get receiptKnown => 'এটি আগেই যোগ হয়েছে, কিছু বদলায়নি।';
+
+  @override
+  String get addReceived => 'পেয়েছি';
+
+  @override
+  String get dueChoose => 'বেছে নিন';
+
+  @override
+  String get incomeRepeats => 'প্রতি মাসে';
+
+  @override
+  String get incomeRepeatsHint => 'মাস শুরু হলে নিজে থেকেই যোগ হবে';
+
+  @override
+  String get autoMonths => 'মাস নিজে থেকেই শুরু হোক';
+
+  @override
+  String get autoMonthsHint => 'আগের মাসের বিলগুলি নিয়ে';
+
+  @override
+  String monthBegan(String month) {
+    return '$month আগের মাসের বিলগুলি নিয়ে শুরু হয়েছে';
+  }
+
+  @override
+  String get monthBeganHint => 'যে টাকার অঙ্ক এখন আলাদা, তা বদলে নিন।';
+
+  @override
+  String get monthBeganLook => 'বিল দেখুন';
+
+  @override
+  String get monthBeganOk => 'সব ঠিক আছে';
+
+  @override
+  String oldBills(String month, String names) {
+    return '$month-এ টিক দেওয়া হয়নি: $names';
+  }
+
+  @override
+  String get oldBillsHint =>
+      'এগুলি কি দেওয়া হয়েছে? EMI টিক দিলে তবেই লোন কমে।';
+
+  @override
+  String get oldBillsPaid => 'সব দেওয়া হয়েছে';
+
+  @override
+  String get oldBillsLook => 'এগুলি দেখুন';
+
+  @override
+  String get cardDueAsk => 'এ মাসের বকেয়া লিখুন';
+
+  @override
+  String get cardDue => 'এ মাসের বকেয়া';
+
+  @override
+  String get cardDueWhole => 'কার্ডের পুরো বকেয়া';
+
+  @override
+  String get cardDueTick =>
+      'এই কার্ড বিলে যা আছে তাতে টিক দিন। তা আগেই গোনা হয়েছে, তাই বাদ দেওয়া হয়।';
+
+  @override
+  String cardDueCounts(String amount) {
+    return 'এই বিলে $amount গোনা হবে';
+  }
+
+  @override
+  String get cardDueTooMuch => 'টিক দেওয়া টাকা বকেয়ার চেয়ে বেশি।';
+
+  @override
+  String cardDueLast(String amount) {
+    return 'গত মাস: $amount';
   }
 }

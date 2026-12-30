@@ -3123,7 +3123,6 @@
   "reminderPaidAutomatically": "Paid automatically",
   "reminderOff": "No reminder",
   "reminderAutomaticHint": "For UPI AutoPay, EMIs and standing orders. You are reminded a day or more before, to have enough money in the account. Mark it as paid yourself.",
-  "noDueDayShort": "None",
   "noCategory": "No category",
   "insightsHidden": "Charts are hidden together with your amounts.",
   "showAmounts": "Show amounts",
@@ -4666,7 +4665,7 @@
   "liveOnHint": "In view now. Tap to end it",
   "liveToday": "{name}, today",
   "@liveToday": {
-    "description": "The title of a notification: Goa trip, today",
+    "description": "The title of a notification: Shopping, today",
     "placeholders": {
       "name": {
         "type": "String"
@@ -5531,6 +5530,59 @@
   "@saveBy": {
     "placeholders": {
       "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptKnown": "It was added before, so nothing changed.",
+  "addReceived": "Received",
+  "dueChoose": "Choose",
+  "incomeRepeats": "Every month",
+  "incomeRepeatsHint": "Added by itself when a month starts",
+  "autoMonths": "Start months by themselves",
+  "autoMonthsHint": "With the bills of the month before",
+  "monthBegan": "{month} has started with last month's bills",
+  "@monthBegan": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "monthBeganHint": "Change the amounts that are different now.",
+  "monthBeganLook": "See the bills",
+  "monthBeganOk": "All fine",
+  "oldBills": "Not ticked in {month}: {names}",
+  "@oldBills": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "oldBillsHint": "Were they paid? A loan only goes down once its EMI is ticked.",
+  "oldBillsPaid": "All paid",
+  "oldBillsLook": "Look at them",
+  "cardDueAsk": "Enter this month's due",
+  "cardDue": "This month's due",
+  "cardDueWhole": "The whole due on the card",
+  "cardDueTick": "Tick what is part of this card bill. It already counts, so it is taken off.",
+  "cardDueCounts": "{amount} counts as this bill",
+  "@cardDueCounts": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cardDueTooMuch": "What is ticked is more than the due.",
+  "cardDueLast": "Last month: {amount}",
+  "@cardDueLast": {
+    "placeholders": {
+      "amount": {
         "type": "String"
       }
     }

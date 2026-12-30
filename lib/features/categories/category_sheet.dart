@@ -107,9 +107,15 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
     );
   }
 
+  /// "Other" says least. The first one in the list would only be a guess, and
+  /// is quickly saved by mistake.
+  String get _usualOther =>
+      (_others.where((c) => c.builtIn == 'other').firstOrNull ?? _others.first)
+          .id;
+
   Future<void> _delete(CategoryRow category) => ref
       .read(categoryStoreProvider)
-      .delete(category.id, moveTo: _moveTo ?? _others.first.id);
+      .delete(category.id, moveTo: _moveTo ?? _usualOther);
 
   @override
   Widget build(BuildContext context) {
@@ -166,7 +172,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> with SavesOnce {
       Text(texts.categoryInUse(_uses), style: TextStyles.of(context).body),
       ChoiceField<String>(
         label: texts.category,
-        chosen: _moveTo ?? _others.first.id,
+        chosen: _moveTo ?? _usualOther,
         choices: [for (final c in _others) (c.id, CategoryName(c.look))],
         onChanged: isSaving ? null : (id) => setState(() => _moveTo = id),
       ),

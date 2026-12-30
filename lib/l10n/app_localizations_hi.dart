@@ -3840,9 +3840,6 @@ class TextsHi extends Texts {
       'UPI AutoPay, EMI और बैंक के स्टैंडिंग इंस्ट्रक्शन के लिए। एक दिन या उससे पहले याद दिलाया जाएगा, ताकि खाते में पैसे रहें। चुकने के बाद इसे खुद मार्क करें।';
 
   @override
-  String get noDueDayShort => 'कोई नहीं';
-
-  @override
   String get noCategory => 'कैटेगरी नहीं';
 
   @override
@@ -7144,5 +7141,81 @@ class TextsHi extends Texts {
   @override
   String saveBy(String date) {
     return '$date तक चाहिए';
+  }
+
+  @override
+  String get receiptKnown => 'यह पहले ही जुड़ चुका है, कुछ नहीं बदला।';
+
+  @override
+  String get addReceived => 'मिला';
+
+  @override
+  String get dueChoose => 'चुनें';
+
+  @override
+  String get incomeRepeats => 'हर महीने';
+
+  @override
+  String get incomeRepeatsHint => 'महीना शुरू होने पर अपने-आप जुड़ेगा';
+
+  @override
+  String get autoMonths => 'महीने अपने-आप शुरू हों';
+
+  @override
+  String get autoMonthsHint => 'पिछले महीने के बिलों के साथ';
+
+  @override
+  String monthBegan(String month) {
+    return '$month पिछले महीने के बिलों के साथ शुरू हो गया है';
+  }
+
+  @override
+  String get monthBeganHint => 'जो रकम अब अलग है, उसे बदल लें।';
+
+  @override
+  String get monthBeganLook => 'बिल देखें';
+
+  @override
+  String get monthBeganOk => 'सब ठीक है';
+
+  @override
+  String oldBills(String month, String names) {
+    return '$month में टिक नहीं किए: $names';
+  }
+
+  @override
+  String get oldBillsHint =>
+      'क्या इनका भुगतान हो गया? EMI टिक करने पर ही लोन घटता है।';
+
+  @override
+  String get oldBillsPaid => 'सब दे दिए';
+
+  @override
+  String get oldBillsLook => 'इन्हें देखें';
+
+  @override
+  String get cardDueAsk => 'इस महीने का बकाया भरें';
+
+  @override
+  String get cardDue => 'इस महीने का बकाया';
+
+  @override
+  String get cardDueWhole => 'कार्ड का पूरा बकाया';
+
+  @override
+  String get cardDueTick =>
+      'इस कार्ड बिल में जो शामिल है, उस पर टिक करें। वह पहले से गिना गया है, इसलिए घटा दिया जाता है।';
+
+  @override
+  String cardDueCounts(String amount) {
+    return 'इस बिल में $amount गिने जाएंगे';
+  }
+
+  @override
+  String get cardDueTooMuch => 'टिक की गई रकम बकाया से ज़्यादा है।';
+
+  @override
+  String cardDueLast(String amount) {
+    return 'पिछला महीना: $amount';
   }
 }

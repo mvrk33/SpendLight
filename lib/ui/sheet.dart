@@ -15,7 +15,12 @@ import 'text_styles.dart';
 /// A route shown as a sheet from the bottom, so features can open each other
 /// by path without importing each other.
 class SheetPage extends Page<void> {
-  const SheetPage({required this.child, this.isFull = false, super.key});
+  const SheetPage({
+    required this.child,
+    this.isFull = false,
+    this.isForm = false,
+    super.key,
+  });
 
   final Widget child;
 
@@ -23,6 +28,10 @@ class SheetPage extends Page<void> {
   /// a hero, and below it a [SheetPanel]. Without this a sheet is as high as
   /// its content.
   final bool isFull;
+
+  /// Something is typed in it. A thumb that slips must not throw that away, so it
+  /// only closes with its buttons and the way back.
+  final bool isForm;
 
   @override
   Route<void> createRoute(BuildContext context) => _SheetRoute(
@@ -71,9 +80,8 @@ class _SheetRoute extends ModalBottomSheetRoute<void> {
          settings: page,
          isScrollControlled: true,
          useSafeArea: !page.isFull,
-         // It looks like a page, and has a button to close it. A thumb that
-         // slips on a key must not throw away what was typed.
-         enableDrag: !page.isFull,
+         enableDrag: !page.isFull && !page.isForm,
+         isDismissible: !page.isForm,
          elevation: 0,
          // Other sheets stay narrow on a tablet.
          constraints: page.isFull ? const BoxConstraints() : null,
@@ -366,6 +374,10 @@ void closeSheet(BuildContext context) {
 /// Runs a save at most once at a time, closes the sheet when it worked, and
 /// says so when it did not.
 mixin SavesOnce<T extends StatefulWidget> on State<T> {
+  /// Only for tests: what is behind the short words that the user sees.
+  @visibleForTesting
+  static void Function(Object error, StackTrace stack)? onFailed;
+
   var isSaving = false;
   String? _problem;
   var _isAsking = false;
@@ -398,7 +410,8 @@ mixin SavesOnce<T extends StatefulWidget> on State<T> {
       // Still saving as far as this sheet is concerned, so that a tap while it
       // slides away does nothing.
       if (mounted) closeSheet(context);
-    } on Object catch (error) {
+    } on Object catch (error, stack) {
+      SavesOnce.onFailed?.call(error, stack);
       if (mounted) {
         setState(() {
           isSaving = false;

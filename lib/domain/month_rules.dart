@@ -326,10 +326,21 @@ final class MonthSummary {
   /// so that it stays the same for the whole day.
   int get leftAtStartOfDay => left + spentToday;
 
-  /// Null outside the current month, where "per day" has no meaning.
+  /// The part of today. Null outside the current month, where "per day" has no
+  /// meaning.
   int? get perDay {
     final days = daysLeft;
     if (days == null) return null;
     return leftAtStartOfDay <= 0 ? 0 : leftAtStartOfDay ~/ days;
+  }
+
+  /// What there is for each day, and for how many. It includes today, and stays
+  /// the same while today's part is being spent. Whoever spent more than that has
+  /// less for the other days, so it then says what they still have.
+  ({int amount, int days})? get pace {
+    final (days, each) = (daysLeft, perDay);
+    if (days == null || each == null) return null;
+    if (days == 1 || spentToday <= each) return (amount: each, days: days);
+    return (amount: left <= 0 ? 0 : left ~/ (days - 1), days: days - 1);
   }
 }

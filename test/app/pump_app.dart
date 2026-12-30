@@ -474,11 +474,15 @@ class FakeQuickAdd implements QuickAdd {
     for (final MapEntry(:key, :value) in inbox.entries) (id: key, entry: value),
   ];
 
+  /// Those that the app had before.
+  final knownIds = <String>[];
+
   /// The IDs of some that cannot be finished.
   final failing = <String>{};
 
   @override
-  Future<void> done(List<String> ids) async {
+  Future<void> done(List<String> ids, {bool known = false}) async {
+    if (known) knownIds.addAll(ids);
     if (ids.any(failing.contains)) throw StateError('No storage');
     if (!forgetsDone) ids.forEach(inbox.remove);
   }
@@ -486,6 +490,9 @@ class FakeQuickAdd implements QuickAdd {
   /// Undone on the widget after the app had taken them.
   final undoneIds = <String>[];
   void Function()? _onUndone;
+
+  /// The phone says that something came in, as after a shared receipt.
+  void tell() => _onUndone?.call();
 
   /// As with a late tap on Undo.
   void undoLate(String id) {
@@ -668,6 +675,7 @@ Future<FakeOpen> pumpApp(
   UpdateDownload? updateDownload,
   DatabaseHome? home,
   Size size = const Size(1080, 2400),
+  bool startsMonths = false,
 }) async {
   tester.platformDispatcher
     ..textScaleFactorTestValue = textScale
@@ -680,6 +688,14 @@ Future<FakeOpen> pumpApp(
 
   if (result is DatabaseOpened && isSetUp) {
     await SettingsStore(result.database).markSetUp();
+  }
+  if (!startsMonths) {
+    // Most tests set up a month with the page for it.
+    if (result is DatabaseOpened) {
+      await SettingsStore(result.database).changeMonthStarts(
+        (now) => (isAuto: false, begun: now.begun, undone: now.undone),
+      );
+    }
   }
   final secrets = vault ?? MemoryKeyVault();
   final open = FakeOpen(result);

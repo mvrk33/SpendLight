@@ -380,8 +380,11 @@ void main() {
       await touch(tester);
       expect(findLeft('₹50,000'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Previous month'));
-      await tester.pumpAndSettle();
+      // The one before was read already, for its bills.
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byTooltip('Previous month'));
+        await tester.pumpAndSettle();
+      }
       expect(find.text('That could not be opened'), findsOneWidget);
       await hide(tester, isHidden: false);
       await tester.tap(find.text('Try again'));
@@ -403,13 +406,15 @@ void main() {
       await hide(tester, isHidden: true);
       await touch(tester);
       expect(here('Rent'), findsWidgets);
-      await tester.tap(
-        find.descendant(
-          of: find.byType(BillsScreen),
-          matching: find.byTooltip('Previous month'),
-        ),
-      );
-      await tester.pumpAndSettle();
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(BillsScreen),
+            matching: find.byTooltip('Previous month'),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
       expect(here('That could not be opened'), findsOneWidget);
     });
 

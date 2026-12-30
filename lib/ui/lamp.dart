@@ -225,14 +225,13 @@ extension on Lamp {
 
   /// Null outside the current month, and when nothing is left to divide.
   ({String text, String amount})? perDayIn(Texts texts) {
-    final days = summary.daysLeft;
-    final perDay = summary.perDay;
-    if (label != null || days == null || perDay == null || summary.isOver) {
-      return null;
-    }
-    final amount = format.roughly(perDay);
+    final pace = summary.pace;
+    if (label != null || pace == null || summary.isOver) return null;
+    final amount = format.roughly(pace.amount);
     return (
-      text: days == 1 ? texts.perDayLast : texts.perDay(amount, days),
+      text: summary.daysLeft == 1
+          ? texts.perDayLast
+          : texts.perDay(amount, pace.days),
       amount: amount,
     );
   }

@@ -140,6 +140,9 @@ Future<void> answerReceipt() async {
     'added': asked['isLocked']! as bool
         ? texts.receiptWaits
         : texts.receiptAdded,
+    // Where the app is open and has saved it at once.
+    'saved': texts.receiptAdded,
+    'known': texts.receiptKnown,
     'undo': texts.undo,
     'count': texts.receiptCount,
   });

@@ -309,7 +309,9 @@ Tap a line to open it:
   <img src="docs/images/diagrams/month-light.svg" alt="Copy the bills, log what you spend, check your balance when you like, and when the month ends decide what happens to what is left. Then the next month starts." width="760">
 </picture>
 
-Nothing is copied or brought over by itself: you decide each time. Bills can also
+A new month starts by itself with the bills of the last one, and with other pay that
+comes every month. You can undo that, or turn it off. What is left over is never brought
+over by itself: you decide each time. Bills can also
 come every few weeks or months, or once a year, and show up in the month they are due.
 If you correct an older month later, the app asks again about what it left.
 

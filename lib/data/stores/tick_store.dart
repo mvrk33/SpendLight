@@ -40,6 +40,23 @@ class TickStore {
   Future<bool> knows(String id) async =>
       _read(await _settings.homeTicks()).any((one) => one.id == id);
 
+  /// Forgets a payment that was taken back, so that the same receipt can tick the
+  /// bill off again. True while it still counts.
+  Future<bool> stillCounts(String id) => _db.transaction(() async {
+    final all = _read(await _settings.homeTicks());
+    final tick = all.where((one) => one.id == id).firstOrNull;
+    if (tick == null) return false;
+    final bill = await LedgerStore(_db).fixedItem(tick.about);
+    if (bill?.status == FixedStatus.paid && bill!.paidAt == tick.at) {
+      return true;
+    }
+    await _settings.setHomeTicks([
+      for (final one in all)
+        if (one.id != id) one.toJson(),
+    ]);
+    return false;
+  });
+
   /// With [isExact] the amount is what was really paid, as on a receipt.
   ///
   /// Null when there was nothing to do: it is saved already, or was ticked off

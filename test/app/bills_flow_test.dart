@@ -148,11 +148,28 @@ void main() {
     await openBills(tester);
     await tester.tap(find.text('Car loan').first);
     await tester.pumpAndSettle();
+    // Only one question about its end.
+    expect(find.text('Last payment month'), findsNothing);
+    await reachAndTap(tester, find.text('Until I end it'));
+    await tester.tap(find.text('3 times, June 2027').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('3 times, June 2027'), findsOneWidget);
+    expect(find.text('Until I end it'), findsNothing);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final series = await store.seriesOf((await store.fixedItem(id))!);
+    expect(series.lastDay, Day(2027, 6, 10));
+  });
+
+  testWidgets('without a due day the end is a month', (tester) async {
+    final id = await bill('Tuition', 700000);
+    await openBills(tester);
+    await tester.tap(find.text('Tuition').first);
+    await tester.pumpAndSettle();
+    expect(find.text('How many times'), findsNothing);
     await reachAndTap(tester, find.text('No end date'));
     await tester.tap(find.text('June 2027').hitTestable());
     await tester.pumpAndSettle();
-    expect(find.text('June 2027'), findsOneWidget);
-    expect(find.text('No end date'), findsNothing);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     final series = await store.seriesOf((await store.fixedItem(id))!);

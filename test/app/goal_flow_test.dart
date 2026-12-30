@@ -823,8 +823,10 @@ void main() {
     await tapText(tester, 'Bag');
     // 100 becomes 1,001.
     await showKeys(tester);
-    await tester.tap(find.widgetWithText(InkWell, '1').last);
-    await tester.pumpAndSettle();
+    for (final key in ['1', '0', '0', '1']) {
+      await tester.tap(find.widgetWithText(InkWell, key).last);
+      await tester.pumpAndSettle();
+    }
     await tapText(tester, 'Save');
     expect((await view(id)).balance, 27000);
     expect(await left(), 6000000 - 100100 + 3000);

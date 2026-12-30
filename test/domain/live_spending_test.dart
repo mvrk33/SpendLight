@@ -50,8 +50,6 @@ void main() {
     expect(trip(end: 4)!.until, today.addDays(4));
     // An end before the start is none.
     expect(trip(end: -4)!.until, today);
-    expect(trip()!.hasBegun, isTrue);
-    expect(trip(start: 1)!.hasBegun, isFalse);
   });
 
   test('the bar says how much of the budget is spent', () {

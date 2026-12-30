@@ -31,6 +31,10 @@ class _QuickAddKeeperState extends ConsumerState<QuickAddKeeper> {
   /// What the phone was told last, to leave it alone when nothing changed.
   String? _told;
 
+  /// What came in while another app was in front, such as several receipts that
+  /// were shared. It is said once, when the user is back.
+  Taken? _unseen;
+
   /// Whether the open database has been given what waited for it.
   Object? _servedDatabase;
 
@@ -54,8 +58,21 @@ class _QuickAddKeeperState extends ConsumerState<QuickAddKeeper> {
   Future<void> _take() async {
     if (!mounted || !_isReady) return;
     final taker = ref.read(quickTakerProvider);
-    final taken = await taker.takeAll();
-    if (taken.added.isEmpty && taken.ticked.isEmpty && taken.lost == 0) return;
+    final now = await taker.takeAll();
+    // Not before: another one may have come in meanwhile.
+    final taken = takenTogether(_unseen, now);
+    _unseen = null;
+    if (taken.added.isEmpty &&
+        taken.ticked.isEmpty &&
+        taken.known == 0 &&
+        taken.lost == 0) {
+      return;
+    }
+    final phase = WidgetsBinding.instance.lifecycleState;
+    if (phase != null && phase != AppLifecycleState.resumed) {
+      _unseen = taken;
+      return;
+    }
     // The page that says so may be on its way.
     await WidgetsBinding.instance.endOfFrame;
     if (mounted && _isReady) showTaken(context, taker, taken);
@@ -126,6 +143,10 @@ void showTaken(BuildContext context, QuickTaker taker, Taken taken) {
       ..showSnackBar(SnackBar(content: Text(texts.homeLost)));
   } else if (taken.added.isNotEmpty || taken.ticked.isNotEmpty) {
     showUndo(messenger, texts, _saidOf(texts, taken), () => taker.undo(taken));
+  } else if (taken.known > 0) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(texts.receiptKnown)));
   }
 }
 

@@ -15,6 +15,7 @@ import '../../domain/reminder_plan.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/month_hints.dart';
 import '../../state/pay_bill.dart';
+import '../../state/month_starter.dart';
 import '../../state/providers.dart';
 import '../../state/reminders.dart';
 import '../../ui/big_amount.dart';
@@ -63,6 +64,10 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     required bool isPaid,
   }) async {
     HapticFeedback.selectionClick();
+    if (isPaid && needsDue(data, item, ref.read(cardDuesProvider).value)) {
+      await context.push('/bills/item/${item.id}/due');
+      return;
+    }
     final texts = Texts.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(ledgerStoreProvider);
@@ -93,6 +98,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final month = ref.watch(shownMonthProvider);
     if (month.value case final data?) _last = data;
     final period = ref.watch(shownPeriodProvider);
+    final dues = ref.watch(cardDuesProvider).value;
     // What was read before is still right enough. Another month is not.
     if (month.hasError && _last?.period.id != period.id) _last = null;
     final data = _last;
@@ -195,13 +201,16 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                 ),
                 title: isPart ? shortDate(context, item.dueDate!) : item.name,
                 details: [
-                  _details(
-                    context,
-                    item,
-                    format,
-                    today: today,
-                    hasDate: !isPart,
-                  ),
+                  if (needsDue(data, item, dues))
+                    texts.cardDueAsk
+                  else
+                    _details(
+                      context,
+                      item,
+                      format,
+                      today: today,
+                      hasDate: !isPart,
+                    ),
                   // On one line, wherever that is.
                   if (!isPart)
                     ?bill.rhythm?.nameIn(texts).replaceAll(' ', '\u00A0'),

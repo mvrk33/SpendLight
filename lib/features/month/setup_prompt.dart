@@ -56,11 +56,11 @@ class _SetupPromptState extends ConsumerState<SetupPrompt> {
     final data = widget.data;
     final spent = ref.watch(moneyFormatProvider)(widget.spent);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Balanced(
           child: Text(
             texts.setUpHint(shortMonthName(context, data.copySources.first)),
+            textAlign: TextAlign.center,
             style: styles.body,
           ),
         ),
@@ -71,8 +71,6 @@ class _SetupPromptState extends ConsumerState<SetupPrompt> {
         ),
         LinkButton(
           texts.startEmpty,
-          // In line with the words above it.
-          start: 0,
           onPressed: _isStarting ? null : _startEmpty,
         ),
         if (widget.spent != 0)

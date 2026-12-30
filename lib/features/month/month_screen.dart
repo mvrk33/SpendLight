@@ -12,6 +12,7 @@ import '../../state/festivals.dart';
 import '../../state/goals.dart';
 import '../../state/layout.dart';
 import '../../state/month_hints.dart';
+import '../../state/month_starter.dart';
 import '../../state/providers.dart';
 import '../../state/suggestion_texts.dart';
 import '../../ui/buttons.dart';
@@ -335,9 +336,27 @@ class _MonthBody extends ConsumerWidget {
       declinedOn: ref.watch(checkDeclinedProvider).value,
     );
     final canCover = !data.needsSetup && isNow && _canCover(ref, summary);
+    final begun =
+        isNow &&
+        ref.watch(monthStartsProvider).value?.begun == data.period.id &&
+        data.isSetUp;
+    final oldBills = isNow && !data.needsSetup
+        ? ref.watch(oldBillsProvider)
+        : null;
     final decisions = [
       if (ref.watch(cloudProvider).value?.needsUser ?? false)
         const BackupDecision(),
+      if (begun)
+        BegunDecision(period: data.period)
+      else if (oldBills != null)
+        OldBillsDecision(
+          month: oldBills.month,
+          bills: oldBills.bills,
+          onLook: () {
+            ref.read(monthOffsetProvider.notifier).show(-1);
+            context.push('/bills');
+          },
+        ),
       if (carry != null)
         CarryDecision(data: asking, left: carry, format: format)
       else if (offersCheck)

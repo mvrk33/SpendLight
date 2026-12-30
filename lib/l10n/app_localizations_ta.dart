@@ -3871,9 +3871,6 @@ class TextsTa extends Texts {
       'UPI AutoPay, EMI, வங்கி ஆட்டோ டெபிட் ஆகியவற்றுக்கு. கணக்கில் போதுமான பணம் இருக்க, ஒரு நாளோ அதற்கு மேலோ முன்பே நினைவூட்டப்படும். கட்டியதாக நீங்களே குறியுங்கள்.';
 
   @override
-  String get noDueDayShort => 'இல்லை';
-
-  @override
   String get noCategory => 'வகை இல்லை';
 
   @override
@@ -7212,5 +7209,81 @@ class TextsTa extends Texts {
   @override
   String saveBy(String date) {
     return '$dateக்குள் தேவை';
+  }
+
+  @override
+  String get receiptKnown => 'இது முன்பே சேர்க்கப்பட்டது, எதுவும் மாறவில்லை.';
+
+  @override
+  String get addReceived => 'வந்தது';
+
+  @override
+  String get dueChoose => 'தேர்வு செய்க';
+
+  @override
+  String get incomeRepeats => 'ஒவ்வொரு மாதமும்';
+
+  @override
+  String get incomeRepeatsHint => 'மாதம் தொடங்கும்போது தானாகச் சேரும்';
+
+  @override
+  String get autoMonths => 'மாதங்கள் தானாகத் தொடங்கட்டும்';
+
+  @override
+  String get autoMonthsHint => 'முந்தைய மாத பில்களுடன்';
+
+  @override
+  String monthBegan(String month) {
+    return '$month முந்தைய மாத பில்களுடன் தொடங்கிவிட்டது';
+  }
+
+  @override
+  String get monthBeganHint => 'இப்போது மாறிய தொகைகளை மாற்றுங்கள்.';
+
+  @override
+  String get monthBeganLook => 'பில்களைப் பார்க்க';
+
+  @override
+  String get monthBeganOk => 'எல்லாம் சரி';
+
+  @override
+  String oldBills(String month, String names) {
+    return '$month மாதத்தில் டிக் செய்யாதவை: $names';
+  }
+
+  @override
+  String get oldBillsHint =>
+      'இவை செலுத்தப்பட்டனவா? EMI டிக் செய்தால்தான் கடன் குறையும்.';
+
+  @override
+  String get oldBillsPaid => 'எல்லாம் செலுத்தியாச்சு';
+
+  @override
+  String get oldBillsLook => 'இவற்றைப் பார்க்க';
+
+  @override
+  String get cardDueAsk => 'இந்த மாத நிலுவையை உள்ளிடுக';
+
+  @override
+  String get cardDue => 'இந்த மாத நிலுவை';
+
+  @override
+  String get cardDueWhole => 'கார்டின் முழு நிலுவை';
+
+  @override
+  String get cardDueTick =>
+      'இந்த கார்டு பில்லில் உள்ளவற்றை டிக் செய்க. அவை ஏற்கெனவே கணக்கில் உள்ளதால் கழிக்கப்படும்.';
+
+  @override
+  String cardDueCounts(String amount) {
+    return 'இந்த பில்லாக $amount கணக்கிடப்படும்';
+  }
+
+  @override
+  String get cardDueTooMuch => 'டிக் செய்த தொகை நிலுவையைவிட அதிகம்.';
+
+  @override
+  String cardDueLast(String amount) {
+    return 'கடந்த மாதம்: $amount';
   }
 }

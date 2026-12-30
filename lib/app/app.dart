@@ -25,6 +25,7 @@ import 'event_counter_keeper.dart';
 import 'home_widget_keeper.dart';
 import 'housekeeper.dart';
 import 'live_keeper.dart';
+import 'month_keeper.dart';
 import 'opening_light.dart';
 import 'privacy_cover.dart';
 import 'quick_add_keeper.dart';
@@ -149,12 +150,14 @@ class _SpendlightAppState extends ConsumerState<SpendlightApp> {
               child: LiveKeeper(
                 child: QuickAddKeeper(
                   child: Housekeeper(
-                    child: _gate(
-                      page!,
-                      lock,
-                      opened,
-                      needsSetup,
-                      isReady: language.hasValue,
+                    child: MonthKeeper(
+                      child: _gate(
+                        page!,
+                        lock,
+                        opened,
+                        needsSetup,
+                        isReady: language.hasValue,
+                      ),
                     ),
                   ),
                 ),

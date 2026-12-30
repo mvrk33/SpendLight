@@ -538,7 +538,7 @@ class HomeWidgetChannel(private val context: Context) {
     private val widget = HomeWidget(context)
     private val cards = WidgetCards(context)
     private var channel: MethodChannel? = null
-    private val changed: () -> Unit = { channel?.invokeMethod("changed", null) }
+    private val changed: () -> Unit = { onMain { channel?.invokeMethod("changed", null) } }
 
     fun attach(messenger: BinaryMessenger) {
         HomeWidget.onChanged = changed

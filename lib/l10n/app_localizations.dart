@@ -5972,12 +5972,6 @@ abstract class Texts {
   /// **'For UPI AutoPay, EMIs and standing orders. You are reminded a day or more before, to have enough money in the account. Mark it as paid yourself.'**
   String get reminderAutomaticHint;
 
-  /// No description provided for @noDueDayShort.
-  ///
-  /// In en, this message translates to:
-  /// **'None'**
-  String get noDueDayShort;
-
   /// No description provided for @noCategory.
   ///
   /// In en, this message translates to:
@@ -9121,7 +9115,7 @@ abstract class Texts {
   /// **'In view now. Tap to end it'**
   String get liveOnHint;
 
-  /// The title of a notification: Goa trip, today
+  /// The title of a notification: Shopping, today
   ///
   /// In en, this message translates to:
   /// **'{name}, today'**
@@ -11352,6 +11346,138 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Needed by {date}'**
   String saveBy(String date);
+
+  /// No description provided for @receiptKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'It was added before, so nothing changed.'**
+  String get receiptKnown;
+
+  /// No description provided for @addReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get addReceived;
+
+  /// No description provided for @dueChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get dueChoose;
+
+  /// No description provided for @incomeRepeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get incomeRepeats;
+
+  /// No description provided for @incomeRepeatsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by itself when a month starts'**
+  String get incomeRepeatsHint;
+
+  /// No description provided for @autoMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Start months by themselves'**
+  String get autoMonths;
+
+  /// No description provided for @autoMonthsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With the bills of the month before'**
+  String get autoMonthsHint;
+
+  /// No description provided for @monthBegan.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} has started with last month\'s bills'**
+  String monthBegan(String month);
+
+  /// No description provided for @monthBeganHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the amounts that are different now.'**
+  String get monthBeganHint;
+
+  /// No description provided for @monthBeganLook.
+  ///
+  /// In en, this message translates to:
+  /// **'See the bills'**
+  String get monthBeganLook;
+
+  /// No description provided for @monthBeganOk.
+  ///
+  /// In en, this message translates to:
+  /// **'All fine'**
+  String get monthBeganOk;
+
+  /// No description provided for @oldBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ticked in {month}: {names}'**
+  String oldBills(String month, String names);
+
+  /// No description provided for @oldBillsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Were they paid? A loan only goes down once its EMI is ticked.'**
+  String get oldBillsHint;
+
+  /// No description provided for @oldBillsPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'All paid'**
+  String get oldBillsPaid;
+
+  /// No description provided for @oldBillsLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at them'**
+  String get oldBillsLook;
+
+  /// No description provided for @cardDueAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter this month\'s due'**
+  String get cardDueAsk;
+
+  /// No description provided for @cardDue.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s due'**
+  String get cardDue;
+
+  /// No description provided for @cardDueWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole due on the card'**
+  String get cardDueWhole;
+
+  /// No description provided for @cardDueTick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick what is part of this card bill. It already counts, so it is taken off.'**
+  String get cardDueTick;
+
+  /// No description provided for @cardDueCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} counts as this bill'**
+  String cardDueCounts(String amount);
+
+  /// No description provided for @cardDueTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'What is ticked is more than the due.'**
+  String get cardDueTooMuch;
+
+  /// No description provided for @cardDueLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month: {amount}'**
+  String cardDueLast(String amount);
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

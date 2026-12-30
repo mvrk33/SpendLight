@@ -23,8 +23,9 @@ abstract interface class QuickAdd {
   /// What waits, the oldest first. It comes again until it is [done].
   Future<List<Waiting>> take();
 
-  /// Only once they are saved.
-  Future<void> done(List<String> ids);
+  /// Only once they are saved. [known] are those that were there before, which the
+  /// notification then says.
+  Future<void> done(List<String> ids, {bool known = false});
 
   /// IDs of those that were undone on the widget after the app had taken them.
   /// They come again until [forgetUndone].
@@ -73,7 +74,8 @@ class PlatformQuickAdd implements QuickAdd {
   }
 
   @override
-  Future<void> done(List<String> ids) => _channel.invokeMethod('done', ids);
+  Future<void> done(List<String> ids, {bool known = false}) =>
+      _channel.invokeMethod(known ? 'known' : 'done', ids);
 
   @override
   Future<List<String>> undone() async =>

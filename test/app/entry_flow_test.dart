@@ -107,7 +107,12 @@ void main() {
     await showKeys(tester);
     for (final key in keys.split('')) {
       await tester.tap(
-        find.descendant(of: find.byType(Keypad), matching: find.text(key)),
+        key == '<'
+            ? find.bySemanticsLabel('Delete last digit')
+            : find.descendant(
+                of: find.byType(Keypad),
+                matching: find.text(key),
+              ),
       );
       await tester.pump();
     }
@@ -203,8 +208,23 @@ void main() {
       await reachAndTap(tester, find.text('Dinner'));
       expect(find.text('Edit expense'), findsOneWidget);
       expect(here('₹59,000 left'), findsOneWidget);
-      await type(tester, '0');
+      // The first digit begins a new amount. Added to the old one, 350 that
+      // should be 530 would be saved as 350,530.
+      await type(tester, '10000');
       expect(here('₹50,000 left'), findsOneWidget);
+      // The eraser changes the one that is there.
+      await type(tester, '<');
+      expect(here('₹59,000 left'), findsOneWidget);
+    });
+
+    testWidgets('the eraser changes a saved amount digit by digit', (
+      tester,
+    ) async {
+      await spend(100000, note: 'Dinner');
+      await open(tester);
+      await reachAndTap(tester, find.text('Dinner'));
+      await type(tester, '<5');
+      expect(here('₹58,995 left'), findsOneWidget);
     });
 
     testWidgets('is not taken off twice when it explains missing money', (

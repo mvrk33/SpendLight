@@ -51,6 +51,36 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('each bill that is ticked gets what is typed next', (
+    tester,
+  ) async {
+    await begin(tester);
+    await tester.enterText(find.byType(TextFormField), '125000');
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    for (final (bill, amount) in [('Rent', '25,000'), ('Internet', '999')]) {
+      await reachAndTap(tester, find.text(bill));
+      // Whatever has the keyboard, as when somebody types without looking.
+      tester.testTextInput.enterText(amount);
+      await tester.pumpAndSettle();
+      tester.testTextInput.log.clear();
+    }
+    // It stays open from one to the next. Android can lose it otherwise.
+    await reachAndTap(tester, find.text('Phone'));
+    expect(
+      tester.testTextInput.log.map((call) => call.method),
+      isNot(contains('TextInput.hide')),
+    );
+    await reachAndTap(tester, find.text('Phone'));
+    final typed = [
+      for (final field in tester.widgetList<TextFormField>(
+        find.byType(TextFormField),
+      ))
+        field.controller!.text,
+    ];
+    expect(typed, ['25,000', '999']);
+  });
+
   testWidgets('three steps lead to a real number', (tester) async {
     await begin(tester);
     await tester.enterText(find.byType(TextFormField), '60000');
@@ -109,7 +139,7 @@ void main() {
     await tester.tap(find.text('Rent'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField), '1500');
-    await tester.tap(find.text('None'));
+    await tester.tap(find.text('Choose'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Day 5'));
     await tester.pumpAndSettle();
@@ -258,7 +288,7 @@ void main() {
       await tester.tap(find.text('Rent'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), '1500');
-      await tester.tap(find.text('None'));
+      await tester.tap(find.text('Choose'));
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Day 5'));
       await tester.pumpAndSettle();
@@ -560,7 +590,7 @@ void main() {
       expect(find.textContaining('1 expense uses it'), findsOneWidget);
       await tester.tap(find.text('Delete category'));
       await tester.pumpAndSettle();
-      expect((await store.entry(id))!.categoryId, 'builtin-eatingOut');
+      expect((await store.entry(id))!.categoryId, 'builtin-other');
       expect(find.text('Groceries'), findsNothing);
     });
 
@@ -581,6 +611,8 @@ void main() {
       await tester.tap(find.text('Delete category'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Category'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Transport').last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Transport').last);
       await tester.pumpAndSettle();
@@ -624,7 +656,7 @@ void main() {
       await tester.pumpAndSettle();
       await reachAndTap(tester, find.text('Rent'));
       await expectAccessible(tester);
-      await reachAndTap(tester, find.text('None'));
+      await reachAndTap(tester, find.text('Choose'));
       await expectAccessible(tester);
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();

@@ -51,8 +51,13 @@ class CardViewsTest {
             val views = CardViews(context)
             val density = context.resources.displayMetrics.density
             for (kind in CardKind.entries) {
-                val all = listOf(
-                    card,
+                // A list says something in place of its rows, and never beside them.
+                val full = if (kind.shape == CardKind.Shape.LIST) {
+                    listOf(card.copy(line = ""), card.copy(rows = emptyList()))
+                } else {
+                    listOf(card)
+                }
+                val all = full + listOf(
                     views.cardOf(kind, WidgetCards.Shown.Hidden),
                     views.cardOf(kind, WidgetCards.Shown.Later("Open Spendlight")),
                 )
@@ -68,7 +73,10 @@ class CardViewsTest {
                             "$kind $fit at $scale cuts off \"${text.text}\"",
                             text.width == 0 || text.layout == null || text.layout.height <= text.height,
                         )
-                        assertTrue("$kind $fit at $scale", text.bottom <= (text.parent as View).height)
+                        assertTrue(
+                            "$kind $fit at $scale leaves out the end of \"${text.text}\"",
+                            text.bottom <= (text.parent as View).height,
+                        )
                     }
                 }
             }

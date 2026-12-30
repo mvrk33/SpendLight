@@ -13,6 +13,7 @@
     <string name="receipt_channel">Shared receipts</string>
     <string name="receipt_reading">Reading the receipt…</string>
     <string name="receipt_unread">Spendlight could not read this picture. Nothing was added.</string>
+    <string name="receipt_too_many">Only the first %1$d pictures were read. Share the others again.</string>
     <string name="widget_added">Added</string>
     <string name="widget_added_what">{} added</string>
     <string name="widget_waiting">Left, without the new ones</string>

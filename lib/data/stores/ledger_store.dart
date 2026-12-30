@@ -12,6 +12,7 @@ import '../../domain/event_link.dart';
 import '../../domain/models.dart';
 import '../../domain/month_range.dart';
 import '../../domain/month_rules.dart';
+import '../../domain/monthly_income.dart';
 import '../../domain/note_key.dart';
 import '../../domain/note_memory.dart';
 import '../../domain/occasions.dart';
@@ -216,6 +217,7 @@ final class MonthData {
     Entry? trying,
     int lending = 0,
     String? without,
+    List<MonthlyIncome> incomes = const [],
   }) => MonthSummary.of(
     input(
       adding: adding,
@@ -224,6 +226,7 @@ final class MonthData {
       trying: trying,
       lending: lending,
       without: without,
+      incomes: incomes,
     ),
     today: today,
   );
@@ -286,6 +289,7 @@ final class MonthData {
     Entry? trying,
     int lending = 0,
     String? without,
+    List<MonthlyIncome> incomes = const [],
   }) => MonthInput(
     period: period,
     salary: salary,
@@ -315,6 +319,14 @@ final class MonthData {
     fixed: [...adding, ..._fixedItems(alsoPaid)],
     entries: [
       ?trying,
+      for (final income in incomes)
+        Entry(
+          id: '',
+          kind: EntryKind.income,
+          amount: income.amount,
+          day: income.dayIn(period),
+          recordedAt: 0,
+        ),
       for (final entry in entries)
         if (entry.id != without)
           Entry(
@@ -1462,6 +1474,7 @@ class LedgerStore {
     Map<String, int> setAside = const {},
     int? setAsideAt,
     Day? today,
+    List<MonthlyIncome> incomes = const [],
   }) => _db.transaction(() async {
     await _ensureMonth(period);
     final before = await (_db.select(
@@ -1544,6 +1557,35 @@ class LedgerStore {
         dueDates: bill.dueDates,
       );
     }
+    final came = {
+      for (final entry
+          in await (_db.select(_db.entries)..where(
+                (e) =>
+                    e.monthId.equals(period.id) &
+                    e.kind.equalsValue(EntryKind.income) &
+                    e.deletedAt.isNull(),
+              ))
+              .get())
+        noteKey(entry.note),
+    };
+    for (final income in incomes) {
+      if (!came.add(income.key)) continue;
+      await _db
+          .into(_db.entries)
+          .insert(
+            EntriesCompanion.insert(
+              id: _uuid.v4(),
+              monthId: period.id,
+              kind: EntryKind.income,
+              amount: income.amount,
+              day: income.dayIn(period),
+              note: Value(income.name),
+              batchId: Value(batchId),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+            ),
+          );
+    }
     await _writeMonth(
       period,
       BudgetMonthsCompanion(
@@ -1579,6 +1621,12 @@ class LedgerStore {
               i.updatedAt.equalsExp(i.createdAt),
         ))
         .write(FixedItemsCompanion(deletedAt: Value(nowMillis())));
+    await (_db.update(_db.entries)..where(
+          (e) =>
+              e.batchId.equals(start._batchId) &
+              e.updatedAt.equalsExp(e.createdAt),
+        ))
+        .write(EntriesCompanion(deletedAt: Value(nowMillis())));
     final left = {
       for (final item in await _liveItems(start._before.id)) item.seriesId,
     };
@@ -2931,6 +2979,10 @@ class LedgerStore {
     ),
   );
 
+  /// What this one payment is expected to be. Later ones stay as they are.
+  Future<void> setPlanned(String id, int planned) =>
+      _writeFixed(id, FixedItemsCompanion(planned: Value(planned)));
+
   Future<void> markOpen(String id) => _writeFixed(
     id,
     const FixedItemsCompanion(
@@ -3164,6 +3216,15 @@ class LedgerStore {
     return isBefore ? min(at, check.checkedAt) : max(at, check.checkedAt + 1);
   }
 
+  /// Whether an expense can be turned into the payment of a bill. A bill has no
+  /// place for what others owe of it, what came back, or the event it was for.
+  Future<bool> mayPayBill(EntryRow expense) async =>
+      expense.kind == EntryKind.expense &&
+      expense.fromGoal == 0 &&
+      !(await OccasionStore(_db).ids()).contains(expense.occasionId) &&
+      await cameBackFor(expense.id) == 0 &&
+      !await DebtStore(_db).isSplit(expense.id);
+
   /// Turns an expense into the payment of an open bill, because both were the
   /// same money. Returns null and changes nothing when they no longer fit, for
   /// example because the bill was ticked meanwhile.
@@ -3177,12 +3238,8 @@ class LedgerStore {
         expense == null ||
         bill.monthId != expense.monthId ||
         bill.status != FixedStatus.open ||
-        expense.kind != EntryKind.expense ||
         bill.fromGoal > 0 ||
-        expense.fromGoal > 0 ||
-        (await OccasionStore(_db).ids()).contains(expense.occasionId) ||
-        await cameBackFor(entryId) > 0 ||
-        await DebtStore(_db).isSplit(entryId)) {
+        !await mayPayBill(expense)) {
       return null;
     }
     // On the same side of a balance check as the expense was, or the missing
@@ -3239,6 +3296,19 @@ class LedgerStore {
           note: entry.note,
           recordedAt: entry.at,
         );
+        return true;
+      });
+
+  /// Brings back the expense of a receipt that was taken back or deleted, because
+  /// the same receipt was shared again since. False when it was never there.
+  Future<bool> bringBack(String id, {required int sharedAt}) =>
+      _db.transaction(() async {
+        final there = await (_db.select(
+          _db.entries,
+        )..where((e) => e.id.equals(id))).getSingleOrNull();
+        final deletedAt = there?.deletedAt;
+        if (deletedAt == null || sharedAt <= deletedAt) return false;
+        await restoreEntries([id]);
         return true;
       });
 

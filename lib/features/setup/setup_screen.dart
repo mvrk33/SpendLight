@@ -81,6 +81,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   final _form = GlobalKey<FormState>();
   final _salary = TextEditingController();
   final _bills = <String, TextEditingController>{};
+  final _billFocus = <String, FocusNode>{};
   var _step = 0;
   String? _currency;
   var _startDay = const StartDay(1);
@@ -191,6 +192,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     _salary.dispose();
     for (final amount in _bills.values) {
       amount.dispose();
+    }
+    for (final focus in _billFocus.values) {
+      focus.dispose();
     }
     super.dispose();
   }
@@ -640,9 +644,18 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     if (_bills.remove(id) case final amount?) {
       _dueDays.remove(id);
       // Its field is still on the screen until the next frame.
-      WidgetsBinding.instance.addPostFrameCallback((_) => amount.dispose());
+      final focus = _billFocus.remove(id);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        amount.dispose();
+        focus?.dispose();
+      });
     } else {
       _bills[id] = TextEditingController();
+      // Also from the bill before, which would get this amount otherwise.
+      final focus = _billFocus[id] = FocusNode();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (identical(_billFocus[id], focus)) focus.requestFocus();
+      });
     }
   });
 
@@ -694,6 +707,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 format: format,
                 amount: _bills[bill.id],
                 dueDay: _dueDays[bill.id],
+                focus: _billFocus[bill.id],
                 scrollPadding: _clear,
                 onToggle: () => _toggle(bill.id),
                 onAmount: () => setState(() {}),
@@ -845,6 +859,7 @@ class _BillRow extends StatelessWidget {
     required this.format,
     required this.amount,
     required this.dueDay,
+    required this.focus,
     required this.scrollPadding,
     required this.onToggle,
     required this.onAmount,
@@ -858,6 +873,7 @@ class _BillRow extends StatelessWidget {
   /// Null as long as it was not chosen.
   final TextEditingController? amount;
   final int? dueDay;
+  final FocusNode? focus;
   final EdgeInsets scrollPadding;
   final VoidCallback onToggle;
   final VoidCallback onAmount;
@@ -913,7 +929,7 @@ class _BillRow extends StatelessWidget {
     final texts = Texts.of(context);
     final day = PickField(
       label: texts.dueDayShort,
-      value: dueDay == null ? texts.noDueDayShort : '$dueDay',
+      value: dueDay == null ? texts.dueChoose : '$dueDay',
       onTap: () => pickDay(
         context,
         title: '${bill.name}: ${texts.dueDayShort}',
@@ -928,7 +944,7 @@ class _BillRow extends StatelessWidget {
       format: format,
       label: texts.amount,
       spokenLabel: texts.setupBillAmount(bill.name),
-      autofocus: true,
+      focus: focus,
       scrollPadding: scrollPadding,
       onChanged: (_) => onAmount(),
     );

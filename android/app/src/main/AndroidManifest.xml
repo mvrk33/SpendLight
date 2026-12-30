@@ -5,6 +5,8 @@
     <!-- Android 16 can then show what is kept in view as a capsule at the top. -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Only while a receipt that was shared is being read. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <!-- Only for the cloud backup and for updates. Nothing is contacted for
          either before the user asks for it. -->
     <uses-permission android:name="android.permission.INTERNET"/>
@@ -272,7 +274,8 @@
         </activity>
         <service
             android:name=".ReceiptService"
-            android:exported="false"/>
+            android:exported="false"
+            android:foregroundServiceType="shortService"/>
         <receiver
             android:name=".ReceiptReceiver"
             android:exported="false"/>

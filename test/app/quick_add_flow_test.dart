@@ -244,12 +244,66 @@ void main() {
         await tester.tap(find.text('Undo'));
         await tester.pumpAndSettle();
         expect((await item(power)).status, FixedStatus.open);
-        // The same receipt once more is nothing new.
+        // Whoever shares it again wants it back.
         quick.inbox['a'] = receipt('a', 'Electricity bill');
         leaveApp(tester);
         returnToApp(tester);
         await tester.pumpAndSettle();
+        expect((await item(power)).status, FixedStatus.paid);
+        expect(quick.knownIds, isEmpty);
+        // And once more is nothing new.
+        quick.inbox['a'] = receipt('a', 'Electricity bill');
+        leaveApp(tester);
+        returnToApp(tester);
+        await tester.pumpAndSettle();
+        expect(quick.knownIds, ['a']);
+        expect(
+          find.text('It was added before, so nothing changed.'),
+          findsOneWidget,
+        );
         expect(await store.entry('a'), isNull);
+      });
+
+      testWidgets('of two cards the one of the bank is ticked off', (
+        tester,
+      ) async {
+        final hdfc = await bill('HDFC card', category: 'builtin-cardBill');
+        final icici = await bill('ICICI card', category: 'builtin-cardBill');
+        quick.inbox['a'] = receipt('a', 'Card bill HDFC Bank', isCard: true);
+        await open(tester);
+        expect((await item(hdfc)).actual, 210000);
+        expect((await item(icici)).status, FixedStatus.open);
+        expect(await store.entry('a'), isNull);
+        // The only one that is still open is not that of any other bank.
+        quick.inbox['b'] = SharedReceipt(
+          id: 'b',
+          amount: 50000,
+          note: 'Card bill HDFC Bank',
+          isCardBill: true,
+          day: testToday,
+          at: 2,
+        );
+        leaveApp(tester);
+        returnToApp(tester);
+        await tester.pumpAndSettle();
+        expect((await item(icici)).status, FixedStatus.open);
+        expect((await store.entry('b'))!.amount, 50000);
+      });
+
+      testWidgets('a bill that was ticked by hand is not paid twice', (
+        tester,
+      ) async {
+        final power = await bill('Electricity bill');
+        await store.markPaid(
+          power,
+          actual: 210000,
+          paidAt: DateTime(2027, 4, 11, 12).millisecondsSinceEpoch,
+        );
+        quick.inbox['a'] = receipt('a', 'Electricity bill');
+        await open(tester);
+        expect(quick.knownIds, ['a']);
+        expect(await store.entry('a'), isNull);
+        expect(await spent(), 0);
       });
 
       testWidgets('one that was linked is ticked off the next time', (
@@ -277,6 +331,41 @@ void main() {
         expect((await item(coaching)).status, FixedStatus.paid);
         expect(await store.entry('b'), isNull);
       });
+    });
+
+    testWidgets('a receipt that was taken back can be shared again', (
+      tester,
+    ) async {
+      SharedReceipt fruits({int at = 5}) => SharedReceipt(
+        id: 'a',
+        amount: 45000,
+        day: testToday,
+        note: 'Sri Balaji Fruits',
+        isCardBill: false,
+        at: at,
+      );
+      Future<void> share(SharedReceipt receipt) async {
+        quick.inbox['a'] = receipt;
+        leaveApp(tester);
+        returnToApp(tester);
+        await tester.pumpAndSettle();
+        expect(quick.inbox, isEmpty);
+      }
+
+      final later = DateTime.now().millisecondsSinceEpoch + 60000;
+      quick.inbox['a'] = fruits();
+      await open(tester);
+      expect(await spent(), 45000);
+      await share(fruits(at: later));
+      expect(await spent(), 45000);
+      expect(quick.knownIds, ['a']);
+      await store.deleteEntry('a');
+      // One that was still waiting from before does not bring it back.
+      await share(fruits());
+      expect(await spent(), 0);
+      await share(fruits(at: later));
+      expect(await spent(), 45000);
+      expect(find.text('1 expense added'), findsOneWidget);
     });
 
     testWidgets('one that comes again counts once', (tester) async {
@@ -314,6 +403,36 @@ void main() {
       await open(tester);
       expect(await spent(), 0);
       expect(find.textContaining('from your home screen'), findsNothing);
+    });
+
+    testWidgets('several that came in behind another app are said together', (
+      tester,
+    ) async {
+      await open(tester);
+      leaveApp(tester);
+      for (final id in ['a', 'b', 'c']) {
+        quick.inbox[id] = chai(id);
+        quick.tell();
+        await tester.pump();
+        await tester.pump();
+      }
+      // Undo in its notification, before the user is back.
+      quick.undoLate('b');
+      await tester.pump();
+      await tester.pump();
+      expect(find.textContaining('added'), findsNothing);
+      returnToApp(tester);
+      await tester.pumpAndSettle();
+      expect(await spent(), 4000);
+      expect(find.text('2 expenses added'), findsOneWidget);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(await spent(), 0);
+      // Said once.
+      leaveApp(tester);
+      returnToApp(tester);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('added'), findsNothing);
     });
 
     testWidgets('while locked an undo waits like everything else', (

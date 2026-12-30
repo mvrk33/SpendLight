@@ -23,6 +23,7 @@ class AmountField extends StatefulWidget {
     this.allowZero = true,
     this.allowNegative = false,
     this.autofocus = false,
+    this.focus,
     this.isOptional = false,
     this.isMain = false,
     this.isLarge = false,
@@ -45,6 +46,10 @@ class AmountField extends StatefulWidget {
   /// For an overdrawn account.
   final bool allowNegative;
   final bool autofocus;
+
+  /// To give it the keyboard while another field still has it, which [autofocus]
+  /// does not do.
+  final FocusNode? focus;
 
   /// Allows an empty field.
   final bool isOptional;
@@ -98,6 +103,7 @@ class _AmountFieldState extends State<AmountField> {
     return TextFormField(
       controller: controller,
       autofocus: widget.autofocus,
+      focusNode: widget.focus,
       scrollPadding: widget.scrollPadding,
       style: style,
       onChanged: widget.onChanged,
@@ -105,7 +111,14 @@ class _AmountFieldState extends State<AmountField> {
         decimal: format.exponent > 0,
         signed: allowNegative,
       ),
-      inputFormatters: [LengthLimitingTextInputFormatter(20), _grouping],
+      inputFormatters: [
+        // Pages work with what is typed at once, and "-250" from a statement of
+        // the bank is money that was spent, not less than nothing.
+        if (!allowNegative)
+          FilteringTextInputFormatter.deny(RegExp('[-\u2212]')),
+        LengthLimitingTextInputFormatter(20),
+        _grouping,
+      ],
       decoration: _decoration(context, style),
       autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       validator: (text) {

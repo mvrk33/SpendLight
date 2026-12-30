@@ -3861,9 +3861,6 @@ class TextsMl extends Texts {
       'UPI AutoPay, EMI, ബാങ്കിലെ സ്റ്റാൻഡിംഗ് ഓർഡർ എന്നിവയ്ക്ക്. അക്കൗണ്ടിൽ ആവശ്യത്തിന് പണം വെക്കാനായി ഒരു ദിവസമോ അതിലധികമോ മുമ്പ് ഓർമ്മിപ്പിക്കും. അടച്ചതായി ടിക്ക് ചെയ്യേണ്ടത് നിങ്ങളാണ്.';
 
   @override
-  String get noDueDayShort => 'ഇല്ല';
-
-  @override
   String get noCategory => 'കാറ്റഗറി ഇല്ല';
 
   @override
@@ -7194,5 +7191,80 @@ class TextsMl extends Texts {
   @override
   String saveBy(String date) {
     return '$date-നകം വേണം';
+  }
+
+  @override
+  String get receiptKnown => 'ഇത് മുമ്പേ ചേർത്തതാണ്, ഒന്നും മാറിയില്ല.';
+
+  @override
+  String get addReceived => 'കിട്ടി';
+
+  @override
+  String get dueChoose => 'തിരഞ്ഞെടുക്കുക';
+
+  @override
+  String get incomeRepeats => 'എല്ലാ മാസവും';
+
+  @override
+  String get incomeRepeatsHint => 'മാസം തുടങ്ങുമ്പോൾ തനിയെ ചേരും';
+
+  @override
+  String get autoMonths => 'മാസങ്ങൾ തനിയെ തുടങ്ങട്ടെ';
+
+  @override
+  String get autoMonthsHint => 'കഴിഞ്ഞ മാസത്തെ ബില്ലുകളോടെ';
+
+  @override
+  String monthBegan(String month) {
+    return '$month കഴിഞ്ഞ മാസത്തെ ബില്ലുകളോടെ തുടങ്ങി';
+  }
+
+  @override
+  String get monthBeganHint => 'ഇപ്പോൾ വ്യത്യാസമുള്ള തുകകൾ മാറ്റുക.';
+
+  @override
+  String get monthBeganLook => 'ബില്ലുകൾ കാണുക';
+
+  @override
+  String get monthBeganOk => 'എല്ലാം ശരി';
+
+  @override
+  String oldBills(String month, String names) {
+    return '$month മാസത്തിൽ ടിക്ക് ചെയ്യാത്തവ: $names';
+  }
+
+  @override
+  String get oldBillsHint => 'ഇവ അടച്ചോ? EMI ടിക്ക് ചെയ്താലേ വായ്പ കുറയൂ.';
+
+  @override
+  String get oldBillsPaid => 'എല്ലാം അടച്ചു';
+
+  @override
+  String get oldBillsLook => 'ഇവ കാണുക';
+
+  @override
+  String get cardDueAsk => 'ഈ മാസത്തെ കുടിശ്ശിക നൽകുക';
+
+  @override
+  String get cardDue => 'ഈ മാസത്തെ കുടിശ്ശിക';
+
+  @override
+  String get cardDueWhole => 'കാർഡിലെ മുഴുവൻ കുടിശ്ശിക';
+
+  @override
+  String get cardDueTick =>
+      'ഈ കാർഡ് ബില്ലിലുള്ളവ ടിക്ക് ചെയ്യുക. അവ നേരത്തേ കണക്കാക്കിയതിനാൽ കുറയ്ക്കും.';
+
+  @override
+  String cardDueCounts(String amount) {
+    return 'ഈ ബില്ലായി $amount കണക്കാക്കും';
+  }
+
+  @override
+  String get cardDueTooMuch => 'ടിക്ക് ചെയ്ത തുക കുടിശ്ശികയേക്കാൾ കൂടുതലാണ്.';
+
+  @override
+  String cardDueLast(String amount) {
+    return 'കഴിഞ്ഞ മാസം: $amount';
   }
 }

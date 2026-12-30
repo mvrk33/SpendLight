@@ -169,7 +169,8 @@ More, *Delete everything*, or remove the app.
 
 | Permission | Why |
 |---|---|
-| Notifications | Bill reminders and what you keep in view, if you turn them on |
+| Notifications | Bill reminders and what you keep in view, if you turn them on, and what became of a receipt you share |
+| Work in the foreground | So that Android does not stop the app while it reads a receipt you share. It ends with the last one |
 | Live updates | Android 16 can show what you keep in view as a small capsule at the top |
 | Run after a restart | So that reminders still come, the widget is right, and what you keep in view ends in time |
 | Fingerprint or face | Opening the app, if you turn it on |

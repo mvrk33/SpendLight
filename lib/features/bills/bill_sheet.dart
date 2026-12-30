@@ -38,9 +38,6 @@ import 'loans_section.dart';
 import '../../ui/paid_or_planned.dart';
 import '../../ui/field_label.dart';
 
-/// What was typed before it became a payment to come.
-typedef BillDraft = ({String name, int amount, String? categoryId});
-
 /// How [BillRhythm.isOnce] stands among [BillRhythm.choices].
 const _once = (BillRepeat.month, 0);
 
@@ -698,6 +695,15 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
     final fromGoal = _fromGoal(_charge);
     final item = _item;
     final isRhythm = !_before.isOrdinary;
+    final months =
+        ref.watch(calendarProvider).value ?? MonthCalendar(const StartDay(1));
+    final hasTimes =
+        !_isOnce &&
+        !isEmi &&
+        _next >= _period.start &&
+        // Without a due day they cannot be counted.
+        _dayOf(2) != null &&
+        (_lastDay == null || _times != null);
     // The usual suggestion may have been archived or deleted.
     if (item == null && !categories.any((c) => c.id == _categoryId)) {
       _categoryId = categories.first.id;
@@ -719,8 +725,10 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
         children: [
           if (widget.isPlan)
             PaidOrPlanned(
-              isPlanned: true,
-              onChanged: (_) => context.pushReplacement('/entry/new'),
+              now: Adding.planned,
+              onChanged: (other) => context.pushReplacement(
+                other == Adding.paid ? '/entry/new' : '/income/new?plan',
+              ),
             ),
           // What an open bill is opened for most often comes first.
           if (item != null) ...[
@@ -788,6 +796,17 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
                 style: TextStyles.of(context).bodySoft,
               ),
             ),
+          if (_categoryId == 'builtin-cardBill' &&
+              item != null &&
+              item.status == FixedStatus.open)
+            Center(
+              child: LinkButton(
+                texts.cardDue,
+                hasArrow: true,
+                onPressed: () =>
+                    context.pushReplacement('/bills/item/${item.id}/due'),
+              ),
+            ),
           ChoiceField<(BillRepeat, int)>(
             label: texts.billRepeat,
             // An EMI comes every month, so there is nothing else to choose.
@@ -833,20 +852,31 @@ class _BillSheetState extends ConsumerState<BillSheet> with SavesOnce {
               ],
               onChanged: (reminder) => setState(() => _reminder = reminder),
             ),
-          if (!_isOnce && !isEmi && _next >= _period.start)
+          // One question for the end, in payments where those can be counted, and
+          // otherwise in months.
+          if (hasTimes)
             ChoiceField<int?>(
               label: texts.billTimes,
               chosen: _times,
               choices: [
                 (null, Text(texts.billTimesOpen)),
                 for (var times = 2; times <= 60; times++)
-                  (times, Text(texts.billTimesCount(times))),
+                  (
+                    times,
+                    Text(
+                      [
+                        texts.billTimesCount(times),
+                        if (_dayOf(times) case final last?)
+                          monthName(context, months.containing(last)),
+                      ].join(', '),
+                    ),
+                  ),
               ],
               onChanged: (times) => setState(
                 () => _lastDay = times == null ? null : _dayOf(times),
               ),
             ),
-          if (!_isOnce)
+          if (!_isOnce && !hasTimes)
             ChoiceField<Day?>(
               label: texts.lastPayment,
               chosen: _lastDay,

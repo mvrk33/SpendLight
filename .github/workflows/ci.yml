@@ -74,3 +74,6 @@ jobs:
       # As for a release, one file for each kind of phone.
       - run: flutter build apk --release --split-per-abi --split-debug-info=build/symbols
       - run: for apk in build/app/outputs/flutter-apk/app-*-release.apk; do python3 tool/check_apk.py "$apk"; done
+      # The build above has made gradlew.
+      - run: ./gradlew app:testDebugUnitTest
+        working-directory: android

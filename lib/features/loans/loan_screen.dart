@@ -201,6 +201,7 @@ class _LoanScreenState extends ConsumerState<LoanScreen> {
           onReopen: () =>
               _once(() => ref.read(loanStoreProvider).reopen(loanId)),
           onRemove: () => _once(() => _remove(view)),
+          onAdd: () => context.push('/loans/new'),
         ),
       ],
       hero: _Hero(view: view, format: format),
@@ -321,6 +322,7 @@ class _Menu extends StatelessWidget {
     required this.onFinish,
     required this.onReopen,
     required this.onRemove,
+    required this.onAdd,
   });
 
   final bool isClosed;
@@ -329,6 +331,9 @@ class _Menu extends StatelessWidget {
   final VoidCallback onFinish;
   final VoidCallback onReopen;
   final VoidCallback onRemove;
+
+  /// Another one. With a single loan, Home leads straight to this page.
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -348,6 +353,7 @@ class _Menu extends StatelessWidget {
             (texts.loanFinish, onFinish),
           ],
           (texts.loanRemove, onRemove),
+          (texts.loanAdd, onAdd),
         ])
           PopupMenuItem(value: action, child: Text(name)),
       ],

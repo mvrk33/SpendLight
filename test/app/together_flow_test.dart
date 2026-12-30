@@ -172,9 +172,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       await showKeys(tester);
-      await tester.tap(
-        find.descendant(of: find.byType(Keypad), matching: find.text('0')),
-      );
+      for (final key in ['9', '0', '0', '0']) {
+        await tester.tap(
+          find.descendant(of: find.byType(Keypad), matching: find.text(key)),
+        );
+      }
       await tester.pumpAndSettle();
       expect(here('Your share ₹3,000, lent ₹6,000'), findsOneWidget);
       expect(here('Paid from Lamp money: ₹1,000'), findsOneWidget);

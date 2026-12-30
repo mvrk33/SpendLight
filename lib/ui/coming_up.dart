@@ -7,6 +7,7 @@ import 'large_text.dart';
 import 'money_text.dart';
 import 'money_tint.dart';
 import 'surfaces.dart';
+import 'palette.dart';
 import 'text_styles.dart';
 
 /// What is still to come this month, one below the other.
@@ -192,6 +193,7 @@ class ComingUpTile extends StatelessWidget {
     this.actionLabel,
     this.tint = MoneyTint.need,
     this.isDone = false,
+    this.needsYou = false,
     this.onTap,
     super.key,
   });
@@ -215,6 +217,9 @@ class ComingUpTile extends StatelessWidget {
 
   /// Shows a check on the button.
   final bool isDone;
+
+  /// The [details] stand out, as for a bill that is late.
+  final bool needsYou;
 
   /// Opens the bill.
   final VoidCallback? onTap;
@@ -250,7 +255,12 @@ class ComingUpTile extends StatelessWidget {
           details,
           maxLines: isLarge ? 3 : 2,
           overflow: TextOverflow.ellipsis,
-          style: styles.rowDetail,
+          style: needsYou
+              ? styles.rowDetail.copyWith(
+                  color: Palette.of(context).over,
+                  fontWeight: FontWeight.w600,
+                )
+              : styles.rowDetail,
         ),
       ],
     );

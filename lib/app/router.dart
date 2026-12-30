@@ -7,6 +7,7 @@ import '../domain/models.dart';
 import '../domain/widget_cards.dart';
 import '../features/activity/activity_screen.dart';
 import '../features/bills/bill_sheet.dart';
+import '../features/bills/card_due_sheet.dart';
 import '../features/bills/bills_screen.dart';
 import '../features/budget/budget_sheet.dart';
 import '../features/budget/category_limit_sheet.dart';
@@ -84,6 +85,7 @@ import '../ui/app_page.dart';
 import '../ui/card_page.dart';
 import '../ui/hero_page.dart';
 import '../ui/nav_bar.dart';
+import '../ui/paid_or_planned.dart';
 import '../ui/sheet.dart';
 import '../ui/tab_look.dart';
 
@@ -228,7 +230,7 @@ GoRouter createRouter() => GoRouter(
       (state) => GoalMoveSheet(goalId: state.id, kind: GoalMoveKind.takeOut),
     ),
     _page('/occasions', (_) => const EventsScreen()),
-    _sheet('/occasions/whose', (_) => const WhoseSheet()),
+    _sheet('/occasions/whose', isForm: false, (_) => const WhoseSheet()),
     // The one of last time, and with `?festival` the number of what it is for
     // now, see `FestivalForms`.
     _page(
@@ -308,8 +310,12 @@ GoRouter createRouter() => GoRouter(
       ),
     ),
     _sheet('/people/move/:id', (state) => MoveSheet(moveId: state.id)),
-    _sheet('/months', (_) => const MonthsSheet()),
-    _sheet('/insights/months', (_) => const MonthsSheet(isForInsights: true)),
+    _sheet('/months', isForm: false, (_) => const MonthsSheet()),
+    _sheet(
+      '/insights/months',
+      isForm: false,
+      (_) => const MonthsSheet(isForInsights: true),
+    ),
     _sheet('/budget', (_) => const BudgetSheet()),
     _sheet('/budget/new-category', (_) => const CategoryLimitSheet()),
     _sheet(
@@ -332,6 +338,7 @@ GoRouter createRouter() => GoRouter(
       ),
     ),
     _sheet('/bills/item/:id', (state) => BillSheet(itemId: state.id)),
+    _sheet('/bills/item/:id/due', (state) => CardDueSheet(itemId: state.id!)),
     // A bill that is not due in the month on the screen, or in `?month`.
     _sheet(
       '/bills/series/:id',
@@ -384,21 +391,33 @@ GoRouter createRouter() => GoRouter(
     ),
     _sheet(
       '/salary/status',
+      isForm: false,
       (state) => MonthOfSheet(
         monthId: state.month,
         builder: (data) => SalaryStatusSheet(data: data),
       ),
     ),
-    _sheet('/income/new', (_) => const IncomeSheet()),
+    // With `?plan` from the button that adds, where it is one of three.
+    _sheet(
+      '/income/new',
+      (state) => IncomeSheet(
+        isChoice: state.uri.queryParameters.containsKey('plan'),
+        draft: switch (state.extra) {
+          final BillDraft draft => draft,
+          _ => null,
+        },
+      ),
+    ),
     _sheet('/income/:id', (state) => IncomeSheet(entryId: state.id)),
     _sheet(
       '/carry',
+      isForm: false,
       (state) => MonthOfSheet(
         monthId: state.month,
         builder: (data) => CarrySheet(data: data),
       ),
     ),
-    _sheet('/breakdown', (_) => const BreakdownSheet()),
+    _sheet('/breakdown', isForm: false, (_) => const BreakdownSheet()),
     _sheet('/range', (_) => const RangeSheet()),
   ],
 );
@@ -425,10 +444,15 @@ GoRoute _sheet(
   String path,
   Widget Function(GoRouterState state) build, {
   bool isFull = false,
+  bool isForm = true,
 }) => GoRoute(
   path: path,
-  pageBuilder: (context, state) =>
-      SheetPage(key: state.pageKey, isFull: isFull, child: build(state)),
+  pageBuilder: (context, state) => SheetPage(
+    key: state.pageKey,
+    isFull: isFull,
+    isForm: isForm,
+    child: build(state),
+  ),
 );
 
 GoRoute _card(String path, Widget card) => GoRoute(

@@ -3846,9 +3846,6 @@ class TextsMr extends Texts {
       'UPI AutoPay, EMI आणि बँकेच्या स्टँडिंग इन्स्ट्रक्शनसाठी. खात्यात पुरेसे पैसे असावेत म्हणून एक किंवा अधिक दिवस आधी आठवण करून दिली जाते. भरले म्हणून तुम्हीच नोंदवा.';
 
   @override
-  String get noDueDayShort => 'नाही';
-
-  @override
   String get noCategory => 'कॅटेगरी नाही';
 
   @override
@@ -7151,5 +7148,80 @@ class TextsMr extends Texts {
   @override
   String saveBy(String date) {
     return '$date पर्यंत हवे';
+  }
+
+  @override
+  String get receiptKnown => 'हे आधीच जोडले आहे, काही बदलले नाही.';
+
+  @override
+  String get addReceived => 'मिळाले';
+
+  @override
+  String get dueChoose => 'निवडा';
+
+  @override
+  String get incomeRepeats => 'दर महिन्याला';
+
+  @override
+  String get incomeRepeatsHint => 'महिना सुरू झाल्यावर आपोआप जोडले जाईल';
+
+  @override
+  String get autoMonths => 'महिने आपोआप सुरू व्हावेत';
+
+  @override
+  String get autoMonthsHint => 'मागच्या महिन्याच्या बिलांसह';
+
+  @override
+  String monthBegan(String month) {
+    return '$month मागच्या महिन्याच्या बिलांसह सुरू झाला आहे';
+  }
+
+  @override
+  String get monthBeganHint => 'आता वेगळी असलेली रक्कम बदला.';
+
+  @override
+  String get monthBeganLook => 'बिले पाहा';
+
+  @override
+  String get monthBeganOk => 'सगळे ठीक';
+
+  @override
+  String oldBills(String month, String names) {
+    return '$month मध्ये टिक केलेले नाही: $names';
+  }
+
+  @override
+  String get oldBillsHint => 'हे भरले का? EMI टिक केल्यावरच कर्ज कमी होते.';
+
+  @override
+  String get oldBillsPaid => 'सगळे भरले';
+
+  @override
+  String get oldBillsLook => 'ते पाहा';
+
+  @override
+  String get cardDueAsk => 'या महिन्याची बाकी भरा';
+
+  @override
+  String get cardDue => 'या महिन्याची बाकी';
+
+  @override
+  String get cardDueWhole => 'कार्डची पूर्ण बाकी';
+
+  @override
+  String get cardDueTick =>
+      'या कार्ड बिलात जे आहे ते टिक करा. ते आधीच मोजले आहे, म्हणून वजा होते.';
+
+  @override
+  String cardDueCounts(String amount) {
+    return 'या बिलात $amount मोजले जातील';
+  }
+
+  @override
+  String get cardDueTooMuch => 'टिक केलेली रक्कम बाकीपेक्षा जास्त आहे.';
+
+  @override
+  String cardDueLast(String amount) {
+    return 'मागचा महिना: $amount';
   }
 }

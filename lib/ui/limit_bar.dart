@@ -12,8 +12,8 @@ import 'text_styles.dart';
 import 'money_tint.dart';
 
 /// An amount beside its limit, with a bar below. What goes over the limit is the
-/// striped end of the bar, without any red or warning, because a limit only
-/// informs.
+/// striped end of the bar, and its amount stands out. Nothing else is done about
+/// it, because a limit only informs.
 class LimitBar extends StatelessWidget {
   const LimitBar({
     required this.name,
@@ -51,6 +51,7 @@ class LimitBar extends StatelessWidget {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
     final limit = this.limit;
+    final isOver = canBeOver && limit != null && amount > limit;
     final bar = Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
@@ -76,7 +77,8 @@ class LimitBar extends StatelessWidget {
                           : texts.amountLeft(format(limit - amount))
                     : texts.ofAmount(format(amount), format(limit)),
                 style: styles.body.copyWith(
-                  color: styles.muted,
+                  color: isOver ? Palette.of(context).over : styles.muted,
+                  fontWeight: isOver ? FontWeight.w600 : null,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -87,7 +89,7 @@ class LimitBar extends StatelessWidget {
             PatternBar(
               tint: tint,
               share: limit <= 0 ? (amount > 0 ? 1 : 0) : amount / limit,
-              isOver: canBeOver && amount > limit,
+              isOver: isOver,
             ),
         ],
       ),
@@ -149,7 +151,7 @@ class PatternBar extends StatelessWidget {
           isOver: isOver,
           color: tint.shape(palette),
           track: palette.track,
-          over: palette.link,
+          over: palette.over,
           isRightToLeft: Directionality.of(context) == TextDirection.rtl,
         ),
       ),

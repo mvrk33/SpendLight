@@ -91,15 +91,17 @@ class EventCounterLinkTest {
               {"id":"bill:a","kind":"bill","name":"Rent","day":"2027-04-11","amount":"₹1"},
               {"id":"bill:b","kind":"bill","name":"Power","day":"2027-04-12"},
               {"id":"goal:c","kind":"goal","name":"Trip","day":"2028-01-01"}, 7],
-              "budgets":[{"id":"occasion:d","eventId":"e","name":"Goa"}]}""",
+              "budgets":[{"id":"occasion:d","eventId":"e","name":"Goa"}],
+              "goals":[{"id":"goal:c","eventId":"f","name":"Trip"}],"secret":1}""",
         )
         val told = JSONObject(LinkFile.stillToCome(shared, "2027-04-12"))
         assertEquals(1, told.getInt("version"))
-        assertEquals(setOf("version", "dates", "budgets"), told.keys().asSequence().toSet())
+        assertEquals(setOf("version", "dates", "budgets", "goals"), told.keys().asSequence().toSet())
         val dates = told.getJSONArray("dates")
         val ids = (0 until dates.length()).map { dates.getJSONObject(it).getString("id") }
         assertEquals(listOf("bill:b", "goal:c"), ids)
         assertEquals("e", told.getJSONArray("budgets").getJSONObject(0).getString("eventId"))
+        assertEquals("f", told.getJSONArray("goals").getJSONObject(0).getString("eventId"))
         assertEquals(
             0, JSONObject(LinkFile.stillToCome(JSONObject("{}"), "2027-04-12"))
                 .getJSONArray("dates").length(),

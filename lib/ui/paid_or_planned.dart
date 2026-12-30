@@ -5,26 +5,32 @@ import 'pill_choice.dart';
 
 /// The two things that can be added: what was paid, and what has to be paid.
 class PaidOrPlanned extends StatelessWidget {
-  const PaidOrPlanned({
-    required this.isPlanned,
-    required this.onChanged,
-    super.key,
-  });
+  const PaidOrPlanned({required this.now, required this.onChanged, super.key});
 
-  final bool isPlanned;
+  final Adding now;
 
-  /// Only for the other one.
-  final ValueChanged<bool> onChanged;
+  /// Only for another one.
+  final ValueChanged<Adding> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    return PillChoice<bool>(
-      choices: [(false, texts.addPaid), (true, texts.addPlanned)],
-      chosen: isPlanned,
+    return PillChoice<Adding>(
+      choices: [
+        (Adding.paid, texts.addPaid),
+        (Adding.planned, texts.addPlanned),
+        (Adding.received, texts.addReceived),
+      ],
+      chosen: now,
       onChanged: (value) {
-        if (value != isPlanned) onChanged(value);
+        if (value != now) onChanged(value);
       },
     );
   }
 }
+
+/// What the button in the middle of the bar can add.
+enum Adding { paid, planned, received }
+
+/// What was typed before another one of them was chosen.
+typedef BillDraft = ({String name, int amount, String? categoryId});

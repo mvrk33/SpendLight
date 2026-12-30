@@ -170,7 +170,6 @@ final class LiveState {
     required this.id,
     required this.name,
     required this.kind,
-    required this.hasBegun,
     required this.spent,
     required this.budget,
     required this.until,
@@ -190,7 +189,6 @@ final class LiveState {
           id: choice.id,
           name: null,
           kind: null,
-          hasBegun: true,
           spent: spent,
           budget: choice.limit,
           until: choice.day,
@@ -217,7 +215,6 @@ final class LiveState {
           id: choice.id,
           name: name,
           kind: kind,
-          hasBegun: start <= today,
           spent: spent,
           budget: budget,
           until: end == null || end < start ? start : end,
@@ -236,8 +233,6 @@ final class LiveState {
   /// Null while shopping.
   final OccasionKind? kind;
 
-  /// False on the way there.
-  final bool hasBegun;
   final int spent;
 
   /// Null without one.

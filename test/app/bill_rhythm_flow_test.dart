@@ -181,11 +181,11 @@ void main() {
     await tester.pumpAndSettle();
     await reachAndTap(tester, find.text('Until I end it'));
     await tester.scrollUntilVisible(
-      find.text('11 times'),
+      find.textContaining('11 times, '),
       100,
       scrollable: find.byType(Scrollable).last,
     );
-    await tester.tap(find.text('11 times').hitTestable());
+    await tester.tap(find.textContaining('11 times, ').hitTestable());
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
@@ -267,15 +267,20 @@ void main() {
     final series = (await store.fixedItem(
       await bill('Insurance', 900, BillRepeat.month, 12, Day(2027, 5, 20)),
     ))!.seriesId;
+    await db.customStatement(
+      "UPDATE fixed_series SET last_day = '2027-05-25' WHERE id = ?",
+      [series],
+    );
     await open(tester, '/bills/series/$series');
-    await reachAndTap(tester, find.text('No end date'));
+    // One payment is left, and then the month of the last one is asked.
+    await reachAndTap(tester, find.text('May 2027'));
     await tester.tap(find.text('April 2027').hitTestable());
     await tester.pumpAndSettle();
     expect(find.text(over), findsOneWidget);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text(over), findsNWidgets(2));
-    expect((await store.billWithRhythm(series))!.lastDay, isNull);
+    expect((await store.billWithRhythm(series))!.lastDay, Day(2027, 5, 25));
   });
 
   testWidgets('a bill that was paid for the last time can be saved', (

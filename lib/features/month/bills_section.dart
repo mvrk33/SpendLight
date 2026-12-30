@@ -11,6 +11,7 @@ import '../../domain/calendar.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/month_starter.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../ui/buttons.dart';
@@ -186,6 +187,14 @@ class _BillsSectionState extends ConsumerState<BillsSection> {
     required int more,
   }) {
     final category = widget.data.categories[item.categoryId];
+    final isLate =
+        item.dueDate != null && item.dueDate! < ref.watch(todayProvider);
+    final asksDue = needsDue(
+      widget.data,
+      item,
+      ref.watch(cardDuesProvider).value,
+    );
+    void askDue() => context.push('/bills/item/${item.id}/due');
     return ComingUpTile(
       key: ValueKey(item.id),
       icon: billIcon(
@@ -200,15 +209,18 @@ class _BillsSectionState extends ConsumerState<BillsSection> {
           shortDate(context, due),
           more,
         ),
+        _ when asksDue => texts.cardDueAsk,
+        final due? when isLate => texts.wasDue(shortDate(context, due)),
         final due? => shortDate(context, due),
         null => texts.dueThisMonth,
       },
+      needsYou: isLate || asksDue,
       amount: format(item.planned),
       action: texts.payButton,
       actionLabel: texts.markPaid(item.name),
       isDone: _done.contains(item.id),
-      onAction: () => _pay(item),
-      onTap: () => context.push('/bills/item/${item.id}'),
+      onAction: asksDue ? askDue : () => _pay(item),
+      onTap: asksDue ? askDue : () => context.push('/bills/item/${item.id}'),
     );
   }
 

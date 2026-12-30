@@ -3812,9 +3812,6 @@ class TextsEn extends Texts {
       'For UPI AutoPay, EMIs and standing orders. You are reminded a day or more before, to have enough money in the account. Mark it as paid yourself.';
 
   @override
-  String get noDueDayShort => 'None';
-
-  @override
   String get noCategory => 'No category';
 
   @override
@@ -7116,5 +7113,81 @@ class TextsEn extends Texts {
   @override
   String saveBy(String date) {
     return 'Needed by $date';
+  }
+
+  @override
+  String get receiptKnown => 'It was added before, so nothing changed.';
+
+  @override
+  String get addReceived => 'Received';
+
+  @override
+  String get dueChoose => 'Choose';
+
+  @override
+  String get incomeRepeats => 'Every month';
+
+  @override
+  String get incomeRepeatsHint => 'Added by itself when a month starts';
+
+  @override
+  String get autoMonths => 'Start months by themselves';
+
+  @override
+  String get autoMonthsHint => 'With the bills of the month before';
+
+  @override
+  String monthBegan(String month) {
+    return '$month has started with last month\'s bills';
+  }
+
+  @override
+  String get monthBeganHint => 'Change the amounts that are different now.';
+
+  @override
+  String get monthBeganLook => 'See the bills';
+
+  @override
+  String get monthBeganOk => 'All fine';
+
+  @override
+  String oldBills(String month, String names) {
+    return 'Not ticked in $month: $names';
+  }
+
+  @override
+  String get oldBillsHint =>
+      'Were they paid? A loan only goes down once its EMI is ticked.';
+
+  @override
+  String get oldBillsPaid => 'All paid';
+
+  @override
+  String get oldBillsLook => 'Look at them';
+
+  @override
+  String get cardDueAsk => 'Enter this month\'s due';
+
+  @override
+  String get cardDue => 'This month\'s due';
+
+  @override
+  String get cardDueWhole => 'The whole due on the card';
+
+  @override
+  String get cardDueTick =>
+      'Tick what is part of this card bill. It already counts, so it is taken off.';
+
+  @override
+  String cardDueCounts(String amount) {
+    return '$amount counts as this bill';
+  }
+
+  @override
+  String get cardDueTooMuch => 'What is ticked is more than the due.';
+
+  @override
+  String cardDueLast(String amount) {
+    return 'Last month: $amount';
   }
 }

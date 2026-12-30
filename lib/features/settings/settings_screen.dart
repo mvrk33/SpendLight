@@ -14,6 +14,7 @@ import '../../state/event_counter.dart';
 import '../../state/home_widget.dart';
 import '../../state/layout.dart';
 import '../../state/lock.dart';
+import '../../state/month_starter.dart';
 import '../../state/providers.dart';
 import '../../state/quick_add.dart';
 import '../../state/reminders.dart';
@@ -84,6 +85,18 @@ class SettingsScreen extends ConsumerWidget {
                       const StartDay(1),
                 ),
                 onTap: () => context.push('/settings/month-start'),
+              ),
+              SwitchRow(
+                icon: AppIcon.repeat,
+                title: texts.autoMonths,
+                details: texts.autoMonthsHint,
+                isOn: ref.watch(monthStartsProvider).value?.isAuto ?? true,
+                onChanged: (isOn) => ref
+                    .read(settingsStoreProvider)
+                    .changeMonthStarts(
+                      (now) =>
+                          (isAuto: isOn, begun: now.begun, undone: now.undone),
+                    ),
               ),
               SettingRow(
                 icon: AppIcon.grid,

@@ -3842,9 +3842,6 @@ class TextsKn extends Texts {
       'UPI AutoPay, EMI ಮತ್ತು ಬ್ಯಾಂಕ್ ಆಟೋ ಪಾವತಿಗಳಿಗೆ. ಖಾತೆಯಲ್ಲಿ ಸಾಕಷ್ಟು ಹಣ ಇರಲಿ ಎಂದು ಒಂದು ದಿನ ಅಥವಾ ಅದಕ್ಕೂ ಮೊದಲು ನೆನಪಿಸುತ್ತದೆ. ಪಾವತಿಯಾಗಿದೆ ಎಂದು ನೀವೇ ಗುರುತಿಸಿ.';
 
   @override
-  String get noDueDayShort => 'ಇಲ್ಲ';
-
-  @override
   String get noCategory => 'ಕೆಟಗರಿ ಇಲ್ಲ';
 
   @override
@@ -7161,5 +7158,81 @@ class TextsKn extends Texts {
   @override
   String saveBy(String date) {
     return '$date ರೊಳಗೆ ಬೇಕು';
+  }
+
+  @override
+  String get receiptKnown => 'ಇದು ಮೊದಲೇ ಸೇರಿದೆ, ಏನೂ ಬದಲಾಗಿಲ್ಲ.';
+
+  @override
+  String get addReceived => 'ಬಂದಿದೆ';
+
+  @override
+  String get dueChoose => 'ಆರಿಸಿ';
+
+  @override
+  String get incomeRepeats => 'ಪ್ರತಿ ತಿಂಗಳು';
+
+  @override
+  String get incomeRepeatsHint => 'ತಿಂಗಳು ಶುರುವಾದಾಗ ತಾನಾಗಿಯೇ ಸೇರುತ್ತದೆ';
+
+  @override
+  String get autoMonths => 'ತಿಂಗಳುಗಳು ತಾನಾಗಿಯೇ ಶುರುವಾಗಲಿ';
+
+  @override
+  String get autoMonthsHint => 'ಹಿಂದಿನ ತಿಂಗಳ ಬಿಲ್‌ಗಳೊಂದಿಗೆ';
+
+  @override
+  String monthBegan(String month) {
+    return '$month ಹಿಂದಿನ ತಿಂಗಳ ಬಿಲ್‌ಗಳೊಂದಿಗೆ ಶುರುವಾಗಿದೆ';
+  }
+
+  @override
+  String get monthBeganHint => 'ಈಗ ಬೇರೆಯಾಗಿರುವ ಮೊತ್ತಗಳನ್ನು ಬದಲಿಸಿ.';
+
+  @override
+  String get monthBeganLook => 'ಬಿಲ್‌ಗಳನ್ನು ನೋಡಿ';
+
+  @override
+  String get monthBeganOk => 'ಎಲ್ಲ ಸರಿ';
+
+  @override
+  String oldBills(String month, String names) {
+    return '$month ತಿಂಗಳಲ್ಲಿ ಟಿಕ್ ಮಾಡಿಲ್ಲ: $names';
+  }
+
+  @override
+  String get oldBillsHint =>
+      'ಇವನ್ನು ಪಾವತಿಸಲಾಗಿದೆಯೇ? EMI ಟಿಕ್ ಮಾಡಿದರೆ ಮಾತ್ರ ಸಾಲ ಕಡಿಮೆಯಾಗುತ್ತದೆ.';
+
+  @override
+  String get oldBillsPaid => 'ಎಲ್ಲ ಪಾವತಿಸಿದೆ';
+
+  @override
+  String get oldBillsLook => 'ಇವನ್ನು ನೋಡಿ';
+
+  @override
+  String get cardDueAsk => 'ಈ ತಿಂಗಳ ಬಾಕಿ ನಮೂದಿಸಿ';
+
+  @override
+  String get cardDue => 'ಈ ತಿಂಗಳ ಬಾಕಿ';
+
+  @override
+  String get cardDueWhole => 'ಕಾರ್ಡ್‌ನ ಪೂರ್ಣ ಬಾಕಿ';
+
+  @override
+  String get cardDueTick =>
+      'ಈ ಕಾರ್ಡ್ ಬಿಲ್‌ನಲ್ಲಿ ಇರುವುದನ್ನು ಟಿಕ್ ಮಾಡಿ. ಅದನ್ನು ಈಗಾಗಲೇ ಎಣಿಸಲಾಗಿದೆ, ಹಾಗಾಗಿ ಕಳೆಯಲಾಗುತ್ತದೆ.';
+
+  @override
+  String cardDueCounts(String amount) {
+    return 'ಈ ಬಿಲ್‌ಗೆ $amount ಎಣಿಕೆಯಾಗುತ್ತದೆ';
+  }
+
+  @override
+  String get cardDueTooMuch => 'ಟಿಕ್ ಮಾಡಿದ ಮೊತ್ತ ಬಾಕಿಗಿಂತ ಹೆಚ್ಚು.';
+
+  @override
+  String cardDueLast(String amount) {
+    return 'ಕಳೆದ ತಿಂಗಳು: $amount';
   }
 }

@@ -446,7 +446,7 @@ class LiveReceiver : BroadcastReceiver() {
 class LiveChannel(private val context: Context) {
     private val live = LiveSpending(context)
     private var channel: MethodChannel? = null
-    private val ended: () -> Unit = { channel?.invokeMethod("ended", null) }
+    private val ended: () -> Unit = { onMain { channel?.invokeMethod("ended", null) } }
 
     fun attach(messenger: BinaryMessenger) {
         LiveSpending.onEnded = ended

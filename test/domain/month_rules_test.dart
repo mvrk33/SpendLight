@@ -299,8 +299,39 @@ void main() {
       expect(evening.left, morning.left - 900);
     });
 
+    test('says what is really there after a day that cost too much', () {
+      final today = Day(2027, 4, 12);
+      final morning = summary(today: today);
+      final (amount: part, :days) = morning.pace!;
+      expect((part, days), (morning.perDay, 19));
+      MonthSummary after(int spent) => summary(
+        entries: [entry(spent, day: today)],
+        today: today,
+      );
+      // Today's part, up to the last bit of it.
+      expect(after(part).pace, (amount: part, days: 19));
+      // From here on it is about the days from tomorrow on, without a jump.
+      final more = after(part + 18).pace!;
+      expect(more.days, 18);
+      expect(more.amount, inInclusiveRange(part - 1, part));
+      final much = after(part * 10);
+      expect(much.pace, (amount: much.left ~/ 18, days: 18));
+      expect(much.pace!.amount * 18, lessThanOrEqualTo(much.left));
+      expect(after(morning.left + 1).pace, (amount: 0, days: 18));
+      // On the last day there is no other one.
+      final last = Day(2027, 4, 30);
+      expect(
+        summary(
+          entries: [entry(900, day: last)],
+          today: last,
+        ).pace!.days,
+        1,
+      );
+    });
+
     test('has no meaning outside the current month', () {
       expect(summary(today: Day(2027, 3, 31)).perDay, isNull);
+      expect(summary(today: Day(2027, 3, 31)).pace, isNull);
       expect(summary(today: Day(2027, 5, 1)).perDay, isNull);
     });
   });

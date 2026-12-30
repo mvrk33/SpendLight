@@ -54,13 +54,25 @@ internal class QuickAdd(private val context: Context) {
 
     /**
      * From a shared receipt. It is in the encrypted inbox in any case, and the app only
-     * takes it once it is open.
+     * takes it once it is open. Says what an open app has made of it. Not for the main
+     * thread, which has to be free for that.
      */
-    fun addReceipt(id: String, entry: String) {
-        inbox.add(id, entry)
+    fun addReceipt(id: String, entry: String): Outcome {
+        // It may have been undone before, and is shared again on purpose.
+        inbox.add(id, entry, isAgain = true)
+        known.remove(id)
         redraw()
-        onUndone?.invoke()
+        val tell = onUndone ?: return Outcome.WAITS
+        tell()
+        val until = SystemClock.elapsedRealtime() + SAVED_WITHIN
+        while (SystemClock.elapsedRealtime() < until) {
+            if (!inbox.has(id)) return if (known.remove(id)) Outcome.KNOWN else Outcome.SAVED
+            Thread.sleep(50)
+        }
+        return Outcome.WAITS
     }
+
+    enum class Outcome { WAITS, SAVED, KNOWN }
 
     /** What is offered on the widget for it: built-in categories, and nothing of the user's own. */
     internal fun tiles(): List<Tile> {
@@ -190,6 +202,12 @@ internal class QuickAdd(private val context: Context) {
         /** How long the widget says that something was added. */
         const val SHOWN_FOR = 7_000L
 
+        /** An app that is open but locked does not save it at all. */
+        private const val SAVED_WITHIN = 2_000L
+
+        /** Receipts that the app had before, until their notification says so. */
+        private val known: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
         /** Only in memory: it is not encrypted. */
         @Volatile private var added: Added? = null
 
@@ -204,6 +222,10 @@ internal class QuickAdd(private val context: Context) {
 
         val justAdded: Added?
             get() = added?.takeIf { SystemClock.elapsedRealtime() - it.at < SHOWN_FOR }
+
+        fun markKnown(ids: List<String>) {
+            known += ids
+        }
 
         fun mayAdd(isAllowedWithoutPin: Boolean, hasLock: Boolean) = !hasLock || isAllowedWithoutPin
 
@@ -220,6 +242,15 @@ internal class QuickAdd(private val context: Context) {
             .put("day", HomeWidget.dayOf(now))
             .put("at", now)
     }
+}
+
+/**
+ * The running app can only be told something on the main thread, and a receipt is read on
+ * another one. Anything else ends in an exception.
+ */
+internal fun onMain(action: () -> Unit) {
+    val main = Looper.getMainLooper()
+    if (Looper.myLooper() == main) action() else Handler(main).post(action)
 }
 
 /** Tells a finger that slipped from a second expense. */
@@ -355,7 +386,7 @@ class QuickAddActivity : FlutterActivity() {
 class QuickAddChannel(context: Context) {
     private val quick = QuickAdd(context)
     private var channel: MethodChannel? = null
-    private val undone: () -> Unit = { channel?.invokeMethod("undone", null) }
+    private val undone: () -> Unit = { onMain { channel?.invokeMethod("undone", null) } }
 
     fun attach(messenger: BinaryMessenger) {
         QuickAdd.onUndone = undone
@@ -376,9 +407,11 @@ class QuickAddChannel(context: Context) {
                             result.success(null)
                         }
                         "take" -> result.success(quick.take().associate { it.id to it.json })
-                        "done" -> {
+                        "done", "known" -> {
                             @Suppress("UNCHECKED_CAST")
-                            quick.inbox.done(call.arguments as List<String>)
+                            val ids = call.arguments as List<String>
+                            if (call.method == "known") QuickAdd.markKnown(ids)
+                            quick.inbox.done(ids)
                             quick.redraw()
                             result.success(null)
                         }

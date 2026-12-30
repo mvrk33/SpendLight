@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../../domain/note_key.dart';
+import '../../domain/monthly_income.dart';
+import '../../domain/card_due.dart';
 import '../../domain/calendar.dart';
 import '../../domain/event_link.dart';
 import '../../domain/festivals.dart';
@@ -12,6 +15,19 @@ import '../../domain/reminder_plan.dart';
 import '../../domain/suggestions.dart';
 import '../../domain/updates.dart';
 import '../db/app_database.dart';
+
+/// How a month begins. [begun] is the one that started by itself and was not
+/// looked at yet, and [undone] the one that must not do that again.
+typedef MonthStarts = ({bool isAuto, String? begun, String? undone});
+
+MonthStarts monthStartsFrom(Object? stored) => switch (stored) {
+  final Map<Object?, Object?> all => (
+    isAuto: all['auto'] != false,
+    begun: all['begun'] is String ? all['begun']! as String : null,
+    undone: all['undone'] is String ? all['undone']! as String : null,
+  ),
+  _ => (isAuto: true, begun: null, undone: null),
+};
 
 /// Preferences, kept in the encrypted database with everything else.
 class SettingsStore {
@@ -49,6 +65,10 @@ class SettingsStore {
   static const _eventLinks = 'eventLinks';
   static const _eventGoals = 'eventGoals';
   static const _payeeBills = 'payeeBills';
+  static const _monthlyIncomes = 'monthlyIncomes';
+  static const _monthsBegin = 'monthsBegin';
+  static const _cardDues = 'cardDues';
+  static const _oldBills = 'oldBills';
   static const _festivalGroups = 'festivalGroups';
   static const _festivalLinks = 'festivalLinks';
 
@@ -303,6 +323,68 @@ class SettingsStore {
         final all = {...await payeeBills()}..remove(key);
         await _write(_payeeBills, {...all, key: ?seriesId});
       });
+
+  /// Money besides the salary that is added whenever a month starts.
+  Stream<List<MonthlyIncome>> watchMonthlyIncomes() =>
+      _watchKindly(_monthlyIncomes).map(MonthlyIncome.listFrom);
+
+  Future<List<MonthlyIncome>> monthlyIncomes() async =>
+      MonthlyIncome.listFrom(await _readKindly(_monthlyIncomes));
+
+  /// In place of the one with the same name, and of the one that was called
+  /// [before]. With null that one only goes.
+  Future<void> setMonthlyIncome(MonthlyIncome? income, {String? before}) =>
+      _db.transaction(() async {
+        final gone = {
+          if (before != null) noteKey(before),
+          if (income != null) income.key,
+        };
+        await _write(_monthlyIncomes, [
+          for (final one in await monthlyIncomes())
+            if (!gone.contains(one.key)) one.toStored(),
+          ?income?.toStored(),
+        ]);
+      });
+
+  Stream<MonthStarts> watchMonthStarts() =>
+      _watchKindly(_monthsBegin).map(monthStartsFrom);
+
+  Future<MonthStarts> monthStarts() async =>
+      monthStartsFrom(await _readKindly(_monthsBegin));
+
+  Future<void> changeMonthStarts(MonthStarts Function(MonthStarts) change) =>
+      _change(_monthsBegin, (now) {
+        final next = change(monthStartsFrom(now));
+        return {
+          'auto': next.isAuto,
+          'begun': next.begun,
+          'undone': next.undone,
+        };
+      });
+
+  /// What was entered for the cards, by the ID of the bill.
+  Stream<Map<String, CardDue>> watchCardDues() =>
+      _watchKindly(_cardDues).map(CardDue.allFrom);
+
+  Future<Map<String, CardDue>> cardDues() async =>
+      CardDue.allFrom(await _readKindly(_cardDues));
+
+  Future<void> setCardDue(String billId, CardDue due) =>
+      _change(_cardDues, (now) {
+        final all = {...CardDue.allFrom(now)}..remove(billId);
+        // The last two years of a few cards are more than anybody looks at.
+        final kept = all.entries.skip(all.length > 99 ? all.length - 99 : 0);
+        return {
+          for (final MapEntry(:key, :value) in kept) key: value.toStored(),
+          billId: due.toStored(),
+        };
+      });
+
+  /// The month whose open bills were dealt with, or left as they are.
+  Stream<String?> watchOldBillsSeen() =>
+      _watchKindly(_oldBills).map((value) => value is String ? value : null);
+
+  Future<void> setOldBillsSeen(String? monthId) => _write(_oldBills, monthId);
 
   /// Whose festivals are listed. Null until the user has chosen.
   Stream<Set<FestivalGroup>?> watchFestivalGroups() =>

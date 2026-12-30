@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../data/db/database_home.dart';
 import '../domain/reminder_plan.dart';
 import '../l10n/app_localizations.dart';
+import '../state/month_starter.dart';
 import '../state/providers.dart';
 import '../state/reminders.dart';
 import '../state/updates.dart';
@@ -90,6 +91,9 @@ class _ReminderKeeperState extends ConsumerState<ReminderKeeper> {
     if (offset == null) return;
     ref.read(monthOffsetProvider.notifier).show(offset);
     final period = calendar.step(calendar.containing(today), offset);
+    // A reminder of a new month can be what opens the app in it.
+    await ref.read(monthStarterProvider).startIfNew();
+    if (!mounted) return;
     final data = await ref.read(ledgerStoreProvider).month(period, calendar);
     if (!mounted) return;
     // The bills of a month that was not started are offered for copying.

@@ -6,6 +6,8 @@ import '../data/db/app_database.dart';
 import '../data/quick/quick_add.dart';
 import '../data/stores/ledger_store.dart';
 import '../data/stores/tick_store.dart';
+import '../domain/calendar.dart';
+import '../domain/card_due.dart';
 import '../domain/models.dart';
 import '../domain/note_key.dart';
 import '../domain/note_memory.dart';
@@ -119,7 +121,35 @@ final _quickTilesProvider = Provider.autoDispose<List<QuickTile>?>((ref) {
 const _notUsual = {'other', 'loans'};
 
 /// What came in from the home screen.
-typedef Taken = ({List<QuickEntry> added, List<SavedTick> ticked, int lost});
+///
+/// [known] is how many receipts were there before, and [undone] are the IDs of
+/// what was taken back again.
+typedef Taken = ({
+  List<QuickEntry> added,
+  List<SavedTick> ticked,
+  int known,
+  int lost,
+  List<String> undone,
+});
+
+/// What came in [before] and [now], without what was taken back since.
+Taken takenTogether(Taken? before, Taken now) => before == null
+    ? now
+    : (
+        added: [
+          for (final entry in before.added)
+            if (!now.undone.contains(entry.id)) entry,
+          ...now.added,
+        ],
+        ticked: [
+          for (final one in before.ticked)
+            if (!now.undone.contains(one.tick.id)) one,
+          ...now.ticked,
+        ],
+        known: before.known + now.known,
+        lost: before.lost + now.lost,
+        undone: now.undone,
+      );
 
 final quickTakerProvider = Provider((ref) => QuickTaker(ref));
 
@@ -144,7 +174,9 @@ class QuickTaker {
       return (
         added: const <QuickEntry>[],
         ticked: const <SavedTick>[],
+        known: 0,
         lost: 0,
+        undone: const <String>[],
       );
     }
     // Read now, because the app may be locked by the time it is needed. Saving
@@ -155,7 +187,9 @@ class QuickTaker {
     final added = <QuickEntry>[];
     final ticked = <SavedTick>[];
     var lost = 0;
+    var known = 0;
     for (final (:id, :entry) in await phone.take()) {
+      var isKnown = false;
       try {
         if (entry == null || entry.id != id) {
           lost++;
@@ -164,11 +198,18 @@ class QuickTaker {
             case final QuickEntry entry:
               if (await save(entry)) added.add(entry);
             case final SharedReceipt receipt:
-              if (await ticks.knows(receipt.id)) break;
+              if (await ticks.stillCounts(receipt.id)) {
+                isKnown = true;
+                break;
+              }
               final bill = await _billOf(receipt);
+              if (bill?.isPaid ?? false) {
+                isKnown = true;
+                break;
+              }
               final paid = bill == null
                   ? null
-                  : await ticks.save(bill, isExact: true);
+                  : await ticks.save(bill.tick, isExact: true);
               if (paid != null) {
                 ticked.add(paid);
                 break;
@@ -176,14 +217,18 @@ class QuickTaker {
               final entry = await _sorted(receipt);
               if (entry == null) {
                 lost++;
-              } else if (await save(entry)) {
+              } else if (await save(entry) ||
+                  await store.bringBack(entry.id, sharedAt: entry.at)) {
                 added.add(entry);
+              } else {
+                isKnown = true;
               }
             case final HomeTick tick:
               if (await ticks.save(tick) case final saved?) ticked.add(saved);
           }
         }
-        await phone.done([id]);
+        if (isKnown) known++;
+        await phone.done([id], known: isKnown);
       } on Object {
         // It stays where it is and is tried again. Those behind it do not have
         // to wait for it.
@@ -197,55 +242,112 @@ class QuickTaker {
       added.removeWhere((entry) => undone.contains(entry.id));
       ticked.removeWhere((one) => undone.contains(one.tick.id));
     }
-    return (added: added, ticked: ticked, lost: lost);
+    return (
+      added: added,
+      ticked: ticked,
+      known: known,
+      lost: lost,
+      undone: undone,
+    );
   }
 
-  /// The open bill that [receipt] pays: the one that was chosen for this name
-  /// before, one with the same name, or the only bill of a card. Null when there
-  /// is none.
-  Future<HomeTick?> _billOf(SharedReceipt receipt) async {
+  /// The bill among [items] that [receipt] is about: the one that was chosen for
+  /// this name before, one with the same name, or that of the card. Which card it
+  /// is, is seen among [all] bills of the month: the only one that is still open
+  /// can be that of another bank.
+  static FixedItemRow? _fitting(
+    List<FixedItemRow> items,
+    SharedReceipt receipt,
+    String? chosen, {
+    required List<FixedItemRow> all,
+  }) {
+    final words = cardWords(receipt.note);
+    bool isNamed(FixedItemRow item) =>
+        item.categoryId == 'builtin-cardBill' &&
+        cardWords(item.name).intersection(words).isNotEmpty;
+    final hasNamed = all.any(isNamed);
+    final cards = [
+      for (final item in items)
+        if (item.categoryId == 'builtin-cardBill' &&
+            (!hasNamed || isNamed(item)))
+          item,
+    ];
+    return items.where((item) => item.seriesId == chosen).firstOrNull ??
+        items
+            .where(
+              (item) =>
+                  chosen == null &&
+                  matchNames(item.name, receipt.note) == NameMatch.exact,
+            )
+            .firstOrNull ??
+        (receipt.isCardBill && chosen == null && cards.length == 1
+            ? cards.single
+            : null);
+  }
+
+  /// How many days before or after the payment a bill may have been ticked by
+  /// hand and still be the same money.
+  static const _sameMoney = 3;
+
+  /// The bill that [receipt] pays. With [isPaid] it was ticked off by hand
+  /// already, and nothing is left to do. Null when there is none.
+  Future<({HomeTick tick, bool isPaid})?> _billOf(SharedReceipt receipt) async {
     final settings = _ref.read(settingsStoreProvider);
     final store = _ref.read(ledgerStoreProvider);
     if (await _currency() != 'INR') return null;
     final calendar = await settings.calendar();
+    // What a card asks for holds purchases and EMIs that count already.
+    final dues = await settings.cardDues();
+    int adds(FixedItemRow item) =>
+        dues[item.id]?.restOf(receipt.amount) ?? receipt.amount;
     final chosen = (await settings.payeeBills())[noteKey(receipt.note)];
     final period = calendar.containing(receipt.day);
     for (final month in [period, calendar.after(period)]) {
-      final open = [
-        for (final item in (await store.month(month, calendar)).fixed)
-          if (item.status == FixedStatus.open && item.fromGoal == 0)
-            // Rent for the first is often paid a few days before.
-            if (month == period ||
-                (item.dueDate?.daysSince(receipt.day) ?? 99) <= 7)
-              item,
-      ];
-      final cards = [
-        for (final item in open)
-          if (item.categoryId == 'builtin-cardBill') item,
-      ];
-      final found =
-          open.where((item) => item.seriesId == chosen).firstOrNull ??
-          open
-              .where(
-                (item) =>
-                    chosen == null &&
-                    matchNames(item.name, receipt.note) == NameMatch.exact,
-              )
-              .firstOrNull ??
-          (receipt.isCardBill && chosen == null && cards.length == 1
-              ? cards.single
-              : null);
+      final items = (await store.month(month, calendar)).fixed;
+      final paid = _fitting(
+        [
+          for (final item in items)
+            if (item.status == FixedStatus.paid &&
+                (item.actual ?? item.planned) == adds(item))
+              if (item.paidAt case final at?
+                  when Day.of(DateTime.fromMillisecondsSinceEpoch(at))
+                          .daysSince(receipt.day)
+                          .abs() <=
+                      _sameMoney)
+                item,
+        ],
+        receipt,
+        chosen,
+        all: items,
+      );
+      final open = _fitting(
+        [
+          for (final item in items)
+            if (item.status == FixedStatus.open && item.fromGoal == 0)
+              // Rent for the first is often paid a few days before.
+              if (month == period ||
+                  (item.dueDate?.daysSince(receipt.day) ?? 99) <= 7)
+                item,
+        ],
+        receipt,
+        chosen,
+        all: items,
+      );
+      final found = paid ?? open;
       if (found == null) continue;
-      return HomeTick(
-        id: receipt.id,
-        kind: TickKind.paid,
-        about: found.id,
-        amount: receipt.amount,
-        day: receipt.day,
-        at: await store.paidAtOn(
-          receipt.day,
-          monthId: found.monthId,
-          recordedAt: receipt.at,
+      return (
+        isPaid: paid != null,
+        tick: HomeTick(
+          id: receipt.id,
+          kind: TickKind.paid,
+          about: found.id,
+          amount: adds(found),
+          day: receipt.day,
+          at: await store.paidAtOn(
+            receipt.day,
+            monthId: found.monthId,
+            recordedAt: receipt.at,
+          ),
         ),
       );
     }
@@ -293,7 +395,13 @@ class QuickTaker {
   Future<Taken> takeHeld() async {
     final entry = await _ref.read(quickAddProvider)?.takeHeld();
     final isAdded = entry != null && await _saver()(entry);
-    return (added: [if (isAdded) entry], ticked: const <SavedTick>[], lost: 0);
+    return (
+      added: [if (isAdded) entry],
+      ticked: const <SavedTick>[],
+      known: 0,
+      lost: 0,
+      undone: const <String>[],
+    );
   }
 
   /// Asked for directly. Right after the start the money format still has the

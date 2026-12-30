@@ -14,6 +14,7 @@ final class HomeWidgetDay {
     required this.day,
     required this.left,
     required this.perDay,
+    required this.perDayFor,
     required this.daysLeft,
     required this.lit,
   });
@@ -26,6 +27,9 @@ final class HomeWidgetDay {
   /// Negative when the month is over its plan.
   final int left;
   final int perDay;
+
+  /// How many days there is [perDay] for.
+  final int perDayFor;
 
   /// Including [day] itself.
   final int daysLeft;
@@ -69,10 +73,12 @@ List<HomeWidgetDay> planHomeWidget(MonthInput input, {required Day today}) {
 HomeWidgetDay _on(Day day, MonthSummary summary) {
   final left = summary.left;
   final all = summary.moneyToUse;
+  final pace = summary.pace!;
   return HomeWidgetDay(
     day: day,
     left: left,
-    perDay: summary.perDay!,
+    perDay: pace.amount,
+    perDayFor: pace.days,
     daysLeft: summary.daysLeft!,
     lit: left <= 0 || all <= 0
         ? 0

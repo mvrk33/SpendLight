@@ -130,7 +130,7 @@ void main() {
     await start(tester);
     expect(find.byType(LiveSheet), findsNothing);
     var note = phone.note!;
-    expect(note.title, 'Goa trip, today');
+    expect(note.title, 'Goa trip');
     expect(note.text, '₹1,250 of ₹3,000 spent');
     expect((note.short, note.done), ('₹1,250', 416));
     expect((note.waiting, note.waitingRest), ('', ''));
@@ -181,7 +181,7 @@ void main() {
     );
   });
 
-  testWidgets('on the way there it does not say today', (tester) async {
+  testWidgets('on the way there it can be kept in view too', (tester) async {
     await occasions.delete(goa);
     goa = await trip(start: 1);
     await open(tester);
@@ -333,7 +333,7 @@ void main() {
     await settings.setHideAmounts(true);
     await tester.pumpAndSettle();
     final note = phone.note!;
-    expect(note.title, 'Goa trip, today');
+    expect(note.title, 'Goa trip');
     expect(
       (note.text, note.short, note.done),
       ('Amounts are hidden', '', null),

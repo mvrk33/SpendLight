@@ -45,6 +45,7 @@ class AmountHead extends ConsumerStatefulWidget {
     this.amountRoom = 0,
     this.category,
     this.isCard = false,
+    this.keys = AmountKeys.typing,
     super.key,
   });
 
@@ -89,6 +90,9 @@ class AmountHead extends ConsumerStatefulWidget {
   /// For an expense that is typed in one line: the amount stands at the start,
   /// without the bar, and what it is for at the end.
   final bool isCard;
+
+  /// What the next key does with the amount.
+  final AmountKeys keys;
 
   /// How high the row with the amount is.
   static double amountHeight(BuildContext context, {required bool isCompact}) =>
@@ -223,11 +227,11 @@ class _AmountHeadState extends ConsumerState<AmountHead>
     if (format.isHidden) return say(line(texts.amountLeft, 0));
 
     _Line? perDay(MonthSummary summary) {
-      final MonthSummary(:daysLeft, perDay: each) = summary;
-      if (daysLeft == null || each == null || each <= 0) return null;
+      final MonthSummary(:daysLeft, :pace) = summary;
+      if (pace == null || pace.amount <= 0) return null;
       if (daysLeft == 1) return (text: texts.perDayLast, strong: const []);
-      final amount = format.roughly(each);
-      return (text: texts.perDay(amount, daysLeft), strong: [amount]);
+      final amount = format.roughly(pace.amount);
+      return (text: texts.perDay(amount, pace.days), strong: [amount]);
     }
 
     if (entry != null) {
@@ -424,7 +428,9 @@ class _AmountHeadState extends ConsumerState<AmountHead>
                   side + widget.amountRoom,
                   isCompact ? 0 : 4,
                 ),
-                child: _shaken(_Typed(typed: typed, isCompact: isCompact)),
+                child: _shaken(
+                  _Typed(typed: typed, isCompact: isCompact, keys: widget.keys),
+                ),
               ),
             ),
             SizedBox(height: Beam.height + (isCompact ? 7 : 10)),
@@ -488,16 +494,34 @@ class _OneLine extends StatelessWidget {
       : child;
 }
 
+/// What the next key does with the amount above the keys.
+enum AmountKeys {
+  /// It goes behind the last digit.
+  typing,
+
+  /// It begins a new amount in place of the one that was saved.
+  replacing,
+
+  /// The keys are not there until the amount is tapped.
+  away,
+}
+
 /// The amount with the line where the next digit goes.
 class _Typed extends ConsumerWidget {
-  const _Typed({required this.typed, required this.isCompact});
+  const _Typed({
+    required this.typed,
+    required this.isCompact,
+    required this.keys,
+  });
 
   final String typed;
   final bool isCompact;
+  final AmountKeys keys;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final style = TextStyles.of(context).typedMoney;
+    final ink = Palette.of(context).ink;
     return Semantics(
       liveRegion: true,
       child: Row(
@@ -506,19 +530,42 @@ class _Typed extends ConsumerWidget {
         textDirection: TextDirection.ltr,
         children: [
           Flexible(
-            child: BigAmount.typed(
-              typed,
-              format: ref.watch(moneyFormatProvider),
-              style: isCompact
-                  ? style.copyWith(fontSize: 54, letterSpacing: -1.2)
-                  : style,
+            child: DecoratedBox(
+              // Like text that is selected.
+              decoration: BoxDecoration(
+                color: keys == AmountKeys.replacing
+                    ? ink.withValues(alpha: 0.28)
+                    : null,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: BigAmount.typed(
+                typed,
+                format: ref.watch(moneyFormatProvider),
+                style: isCompact
+                    ? style.copyWith(fontSize: 54, letterSpacing: -1.2)
+                    : style,
+              ),
             ),
           ),
           const SizedBox(width: 7),
-          DecoratedBox(
-            decoration: BoxDecoration(color: Palette.of(context).ink),
-            child: SizedBox(width: 2.5, height: isCompact ? 42 : 54),
-          ),
+          if (keys == AmountKeys.away)
+            // As narrow as the line, so that the amount stays where it is.
+            SizedBox(
+              width: 2.5,
+              height: 20,
+              child: OverflowBox(
+                maxWidth: 20,
+                alignment: Alignment.centerLeft,
+                child: LineIcon(AppIcon.pencil, size: 20, color: ink),
+              ),
+            )
+          else
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: keys == AmountKeys.typing ? ink : null,
+              ),
+              child: SizedBox(width: 2.5, height: isCompact ? 42 : 54),
+            ),
         ],
       ),
     );

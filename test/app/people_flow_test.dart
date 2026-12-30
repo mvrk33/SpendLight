@@ -446,7 +446,7 @@ void main() {
       // As high as a phone again, or the keys would not be where they are.
       tester.view.physicalSize = const Size(1080, 2400);
       await tester.pumpAndSettle();
-      await type(tester, '0');
+      await type(tester, '12000');
       expect(here('Your share ₹3,000, lent ₹9,000'), findsOneWidget);
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();

@@ -164,7 +164,8 @@ LiveNote liveNote(Texts texts, LiveState state, MoneyFormat format) {
   return LiveNote(
     id: state.id,
     until: '${state.until}',
-    title: state.hasBegun ? texts.liveToday(name) : name,
+    // An occasion counts all that was spent on it, also before today.
+    title: state.name == null ? texts.liveToday(name) : name,
     text: text,
     waiting: canWait ? texts.liveWaiting(text) : '',
     waitingRest: canWait ? texts.liveWaitingRest : '',

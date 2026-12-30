@@ -11,11 +11,13 @@ import '../../domain/calendar.dart';
 import '../../domain/copy_plan.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
+import '../../domain/monthly_income.dart';
 import '../../domain/note_key.dart';
 import '../../domain/suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/goals.dart';
 import '../../state/month_hints.dart';
+import '../../state/month_starter.dart';
 import '../../state/pay_bill.dart';
 import '../../state/providers.dart';
 import '../../state/suggestion_texts.dart';
@@ -84,6 +86,9 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
 
   /// Unticked bills of those that were typed here.
   final _skippedTyped = <NewBill>{};
+
+  /// Unticked money besides the salary.
+  final _skippedIncomes = <String>{};
 
   /// `carry`, `fresh` or the ID of a goal. Null until chosen. Leaving it open
   /// is allowed: nothing is carried then.
@@ -188,6 +193,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
     required List<NewBill> newBills,
     required int? leftover,
     required Map<String, int> setAside,
+    required List<MonthlyIncome> incomes,
   }) async {
     if (_saving || _isAsking) return;
     _isAsking = true;
@@ -226,6 +232,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
         setAside: setAside,
         setAsideAt: setAsideAt,
         today: today,
+        incomes: incomes,
       );
       // The same page can be open once more below, or a bill for it.
       if (mounted) ref.read(typedBillsProvider(_period).notifier).clear();
@@ -447,8 +454,23 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
 
     // Once the month is set up, the Month screen asks this instead.
     final leftover = data.isSetUp ? null : data.undecidedCarry(today);
+    // Those that came already are among the entries.
+    final came = {
+      for (final entry in data.entries)
+        if (entry.kind == EntryKind.income) noteKey(entry.note),
+    };
+    final incomes = [
+      for (final income
+          in ref.watch(monthlyIncomesProvider).value ?? const <MonthlyIncome>[])
+        if (!data.isSetUp && !came.contains(income.key)) income,
+    ];
+    final incomesOn = [
+      for (final income in incomes)
+        if (!_skippedIncomes.contains(income.key)) income,
+    ];
     MonthSummary summaryWith(int setAside) => data.summary(
       today,
+      incomes: incomesOn,
       setAside: setAside,
       carryIn: leftover == null || _carry == null
           ? null
@@ -590,6 +612,7 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                 newBills: newBills,
                 leftover: leftover,
                 setAside: setAside,
+                incomes: incomesOn,
               ),
       ),
       slivers: [
@@ -611,6 +634,29 @@ class _NewMonthScreenState extends ConsumerState<NewMonthScreen> {
                     ],
                   ),
                 ),
+              ),
+            if (incomes.isNotEmpty)
+              _section(
+                header: SectionHeader(title: texts.extraIncome),
+                rows: [
+                  for (final income in incomes)
+                    BillRow(
+                      key: ValueKey('income ${income.key}'),
+                      name: income.name.isEmpty
+                          ? texts.extraIncome
+                          : income.name,
+                      details: shortDate(context, income.dayIn(data.period)),
+                      icon: AppIcon.incoming,
+                      tint: MoneyTint.saving,
+                      amount: format(income.amount),
+                      isOn: !_skippedIncomes.contains(income.key),
+                      onChanged: (isOn) => setState(
+                        () => isOn
+                            ? _skippedIncomes.remove(income.key)
+                            : _skippedIncomes.add(income.key),
+                      ),
+                    ),
+                ],
               ),
             // What the month has already says enough when all of it was copied.
             if (ready.isNotEmpty || data.fixed.isEmpty)
