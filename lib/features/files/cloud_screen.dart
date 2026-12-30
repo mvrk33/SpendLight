@@ -20,6 +20,7 @@ import '../../ui/fact_row.dart';
 import '../../ui/google_button.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
+import '../../ui/lamp_page.dart';
 import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
 import '../../ui/money_tint.dart';
@@ -36,7 +37,15 @@ import '../../ui/balanced_text.dart';
 /// Turns the cloud backup on, shows how it is doing, and gets data back from it.
 /// During the first setup it is only a way to get data back.
 class CloudScreen extends ConsumerStatefulWidget {
-  const CloudScreen({this.signsInAtOnce = false, super.key});
+  const CloudScreen({
+    this.signsInAtOnce = false,
+    this.isFirst = false,
+    super.key,
+  });
+
+  /// Whether it follows the first questions. The app itself comes next then, as
+  /// soon as there is a backup.
+  final bool isFirst;
 
   /// Whether it was opened by a button that says so already. The page then only
   /// explains it behind the question of Google, and stays when that is
@@ -58,6 +67,9 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
   var _canLeave = true;
   String? _problem;
   var _mustSignIn = false;
+
+  /// Closes the page after the first backup.
+  var _isDone = false;
 
   /// Whether nothing has changed since the latest backup.
   var _hasEverything = false;
@@ -164,6 +176,13 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
         _isBusy = false;
         _canLeave = true;
       });
+      if (_isDone) {
+        // Once the page may be left again.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) Navigator.maybePop(context);
+        });
+        return;
+      }
       if (_stage != stage || (_problem != null && !_hasForm)) {
         showStart(context, _scroll);
       }
@@ -216,6 +235,11 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
     // Another phone was quicker, and its PIN or password counts.
     if (!isFirst) return _askGoogle();
     await _cloud.save();
+    if (widget.isFirst && mounted) {
+      _tell(Texts.of(context).cloudBegun);
+      _isDone = true;
+      return;
+    }
     await _loadCopies();
   }
 
@@ -484,6 +508,7 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
         ),
       );
     }
+    if (_quiet(view, isWorking: isWorking) case final page?) return page;
     final (hero, content) = switch (view) {
       null => (
         PageStart(
@@ -532,6 +557,60 @@ class _CloudScreenState extends ConsumerState<CloudScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: content,
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// A whole page in the middle of the screen for what has only a few words to
+  /// say. Null for all else.
+  Widget? _quiet(CloudView? view, {required bool isWorking}) {
+    final texts = Texts.of(context);
+    final state = view?.state;
+    if (view == null || state == null) return null;
+    final way = _way?.opens;
+    final isNothing = view.hasKey
+        ? _isSetup && (_copies?.isEmpty ?? false) && view.problem == null
+        : way == CloudOpens.nothing && _isSetup;
+    final isUnknown = !view.hasKey && way == null;
+    if (!isNothing && !isUnknown) return null;
+    if (_mustSignIn && view.hasKey) return null;
+    return PopScope(
+      canPop: !_isBusy || _canLeave,
+      child: LampPage(
+        bar: LampBar(
+          onBack: () => Navigator.maybePop(context),
+          backLabel: texts.back,
+          action: isWorking ? const WorkingSign() : null,
+        ),
+        picture: AppIcon.cloud,
+        title: isNothing
+            ? texts.cloudNoneTitle
+            : _problem == null
+            ? texts.cloudLooking
+            : texts.cloud,
+        text: _problem ?? (isNothing ? texts.cloudNone : null),
+        footer: Column(
+          children: [
+            if (isNothing && !view.hasKey)
+              MainButton(
+                texts.setupStart,
+                // The backup begins as soon as the first questions are done.
+                onPressed: isWorking
+                    ? null
+                    : () => Navigator.pop(context, true),
+              )
+            else if (isUnknown && !isWorking) ...[
+              MainButton(texts.tryAgain, onPressed: () => _run(_askGoogle)),
+              LinkButton(texts.cloudSignInAgain, onPressed: _signIn),
+            ],
+            LampWords(state.session.email),
+            LinkButton(
+              texts.cloudOtherAccount,
+              isQuiet: true,
+              onPressed: isWorking ? null : _useAnother,
             ),
           ],
         ),

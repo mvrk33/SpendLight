@@ -11004,6 +11004,54 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 thing from your home screen saved} other{{count} things from your home screen saved}}'**
   String homeTakenSeveral(int count);
+
+  /// No description provided for @cloudBegun.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup is on'**
+  String get cloudBegun;
+
+  /// No description provided for @cloudNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup here yet'**
+  String get cloudNoneTitle;
+
+  /// No description provided for @cloudLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for your backup'**
+  String get cloudLooking;
+
+  /// No description provided for @linkAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this in Event Counter?'**
+  String get linkAsk;
+
+  /// No description provided for @linkAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It then shows your budgets beside your events, and the days of your bills, loans and goals. It can show them without your PIN. You can change this under More.'**
+  String get linkAskBody;
+
+  /// No description provided for @linkAskAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, with amounts'**
+  String get linkAskAll;
+
+  /// No description provided for @linkAskDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Only names and days'**
+  String get linkAskDates;
+
+  /// No description provided for @linkAskNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not show'**
+  String get linkAskNo;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

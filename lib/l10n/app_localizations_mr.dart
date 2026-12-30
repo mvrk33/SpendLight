@@ -6937,4 +6937,29 @@ class TextsMr extends Texts {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cloudBegun => 'बॅकअप सुरू आहे';
+
+  @override
+  String get cloudNoneTitle => 'इथे अजून बॅकअप नाही';
+
+  @override
+  String get cloudLooking => 'तुमचा बॅकअप शोधत आहे';
+
+  @override
+  String get linkAsk => 'हे Event Counter मध्ये दाखवायचे?';
+
+  @override
+  String get linkAskBody =>
+      'मग ते तुमच्या इव्हेंटसोबत बजेट, आणि बिले, कर्जे व ध्येयांचे दिवस दाखवेल. ते तुमच्या PIN शिवाय दाखवू शकते. ‘आणखी’ मध्ये हे बदलता येते.';
+
+  @override
+  String get linkAskAll => 'हो, रकमेसह';
+
+  @override
+  String get linkAskDates => 'फक्त नाव आणि दिवस';
+
+  @override
+  String get linkAskNo => 'दाखवू नका';
 }

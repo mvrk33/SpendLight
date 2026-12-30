@@ -6940,4 +6940,29 @@ class TextsPa extends Texts {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cloudBegun => 'ਬੈਕਅੱਪ ਚਾਲੂ ਹੈ';
+
+  @override
+  String get cloudNoneTitle => 'ਇੱਥੇ ਹਾਲੇ ਕੋਈ ਬੈਕਅੱਪ ਨਹੀਂ';
+
+  @override
+  String get cloudLooking => 'ਤੁਹਾਡਾ ਬੈਕਅੱਪ ਲੱਭਿਆ ਜਾ ਰਿਹਾ ਹੈ';
+
+  @override
+  String get linkAsk => 'ਇਹ Event Counter ਵਿੱਚ ਦਿਖਾਉਣਾ ਹੈ?';
+
+  @override
+  String get linkAskBody =>
+      'ਫਿਰ ਉਹ ਤੁਹਾਡੇ ਇਵੈਂਟ ਨਾਲ ਬਜਟ, ਅਤੇ ਬਿੱਲ, ਕਰਜ਼ੇ ਤੇ ਟੀਚਿਆਂ ਦੇ ਦਿਨ ਦਿਖਾਏਗਾ। ਉਹ ਤੁਹਾਡੇ PIN ਤੋਂ ਬਿਨਾਂ ਦਿਖਾ ਸਕਦਾ ਹੈ। ‘ਹੋਰ’ ਵਿੱਚ ਇਹ ਬਦਲ ਸਕਦੇ ਹੋ।';
+
+  @override
+  String get linkAskAll => 'ਹਾਂ, ਰਕਮ ਸਮੇਤ';
+
+  @override
+  String get linkAskDates => 'ਸਿਰਫ਼ ਨਾਂ ਅਤੇ ਦਿਨ';
+
+  @override
+  String get linkAskNo => 'ਨਾ ਦਿਖਾਓ';
 }

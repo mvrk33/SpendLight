@@ -142,6 +142,9 @@ void main() {
   }
 
   group('a wish', () {
+    // Asked before, and it was a no.
+    setUp(() => settings.setLinkSharing(const LinkSharing()));
+
     testWidgets('waits for the PIN, and then fills in an occasion', (
       tester,
     ) async {
@@ -407,14 +410,64 @@ void main() {
       }
     });
 
-    testWidgets('does not follow the first questions', (tester) async {
+    testWidgets('opens after the first questions', (tester) async {
       app.ask(goa, now: false);
       await open(tester, isSetUp: false);
       expect(find.byType(SetupScreen), findsOneWidget);
-      await settings.markSetUp();
-      await tester.pumpAndSettle();
       expect(find.byType(OccasionSheet, skipOffstage: false), findsNothing);
+      for (final button in [
+        'Start without an account',
+        'Skip',
+        'Skip',
+        'Not now',
+      ]) {
+        await reachAndTap(tester, find.text(button));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byType(OccasionSheet), findsOneWidget);
     });
+  });
+
+  group('the first wish', () {
+    testWidgets('asks once what Event Counter may see', (tester) async {
+      await open(tester);
+      await ask(tester, goa);
+      expect(find.text('Show this in Event Counter?'), findsOneWidget);
+      expect(find.byType(OccasionSheet), findsNothing);
+      await tester.tap(find.text('Yes, with amounts'));
+      await tester.pumpAndSettle();
+      expect(find.byType(OccasionSheet), findsOneWidget);
+      expect(await settings.hasLinkAnswer(), isTrue);
+      expect(app.file!['amounts'], isTrue);
+      await back(tester);
+      await ask(tester, goa);
+      expect(find.text('Show this in Event Counter?'), findsNothing);
+      expect(find.byType(OccasionSheet), findsOneWidget);
+    });
+
+    testWidgets('a no is kept, tapping it away is not', (tester) async {
+      await open(tester);
+      await ask(tester, goa);
+      await back(tester);
+      expect(find.byType(OccasionSheet), findsOneWidget);
+      expect(await settings.hasLinkAnswer(), isFalse);
+      await back(tester);
+      await ask(tester, goa);
+      await tester.tap(find.text('Do not show'));
+      await tester.pumpAndSettle();
+      expect(await settings.hasLinkAnswer(), isTrue);
+      expect(app.file, isNull);
+    });
+
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('its question is accessible at $scale', (tester) async {
+        final handle = tester.ensureSemantics();
+        await open(tester, textScale: scale);
+        await ask(tester, goa);
+        await expectAccessible(tester);
+        handle.dispose();
+      });
+    }
   });
 
   group('sharing', () {

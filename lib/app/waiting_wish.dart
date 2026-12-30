@@ -13,6 +13,9 @@ class WaitingWish<T extends Object> {
   T? _wish;
   DateTime? _since;
 
+  /// It is being answered, however long that takes.
+  void hold() => _since = null;
+
   T? get value => _wish;
 
   set value(T? wish) {

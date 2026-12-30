@@ -9,6 +9,7 @@ import 'package:spendlight/data/stores/goal_store.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/data/stores/occasion_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
+import 'package:spendlight/domain/event_link.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/domain/suggestions.dart';
@@ -467,6 +468,8 @@ void main() {
   testWidgets('Event Counter fills in the name, and only the button saves', (
     tester,
   ) async {
+    // Asked before what it may see.
+    await settings.setLinkSharing(const LinkSharing());
     final other = FakeEventCounter();
     await open(tester, eventCounter: other);
     other.ask({'what': 'expense', 'name': "Mum's birthday"});

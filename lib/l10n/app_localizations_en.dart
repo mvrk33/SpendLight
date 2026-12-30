@@ -6904,4 +6904,29 @@ class TextsEn extends Texts {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cloudBegun => 'Backup is on';
+
+  @override
+  String get cloudNoneTitle => 'No backup here yet';
+
+  @override
+  String get cloudLooking => 'Looking for your backup';
+
+  @override
+  String get linkAsk => 'Show this in Event Counter?';
+
+  @override
+  String get linkAskBody =>
+      'It then shows your budgets beside your events, and the days of your bills, loans and goals. It can show them without your PIN. You can change this under More.';
+
+  @override
+  String get linkAskAll => 'Yes, with amounts';
+
+  @override
+  String get linkAskDates => 'Only names and days';
+
+  @override
+  String get linkAskNo => 'Do not show';
 }

@@ -251,6 +251,13 @@ class SettingsStore {
   Future<void> setLinkSharing(LinkSharing sharing) =>
       _write(_linkSharing, sharing.toStored());
 
+  /// Whether the user has ever said what Event Counter may see.
+  Future<bool> hasLinkAnswer() async =>
+      LinkSharing.isAnswer(await _readKindly(_linkSharing));
+
+  /// Shares nothing, and asks again when it is back.
+  Future<void> forgetLinkSharing() => _write(_linkSharing, null);
+
   /// The occasion that was planned for each event of Event Counter. One that was
   /// deleted stays in here, because it can be restored.
   Stream<Map<String, String>> watchEventLinks() =>

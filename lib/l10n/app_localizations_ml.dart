@@ -6981,4 +6981,29 @@ class TextsMl extends Texts {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cloudBegun => 'ബാക്കപ്പ് ഓണാണ്';
+
+  @override
+  String get cloudNoneTitle => 'ഇവിടെ ഇതുവരെ ബാക്കപ്പ് ഇല്ല';
+
+  @override
+  String get cloudLooking => 'നിങ്ങളുടെ ബാക്കപ്പ് തിരയുന്നു';
+
+  @override
+  String get linkAsk => 'ഇത് Event Counter-ൽ കാണിക്കണോ?';
+
+  @override
+  String get linkAskBody =>
+      'അപ്പോൾ അത് നിങ്ങളുടെ ഇവന്റിനൊപ്പം ബജറ്റും, ബിൽ, ലോൺ, ലക്ഷ്യം എന്നിവയുടെ ദിവസങ്ങളും കാണിക്കും. നിങ്ങളുടെ PIN ഇല്ലാതെയും കാണിക്കാം. ‘കൂടുതൽ’ എന്നതിൽ ഇത് മാറ്റാം.';
+
+  @override
+  String get linkAskAll => 'അതെ, തുകയോടെ';
+
+  @override
+  String get linkAskDates => 'പേരും ദിവസവും മാത്രം';
+
+  @override
+  String get linkAskNo => 'കാണിക്കേണ്ട';
 }

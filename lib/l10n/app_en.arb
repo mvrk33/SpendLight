@@ -5379,5 +5379,13 @@
         "type": "int"
       }
     }
-  }
+  },
+  "cloudBegun": "Backup is on",
+  "cloudNoneTitle": "No backup here yet",
+  "cloudLooking": "Looking for your backup",
+  "linkAsk": "Show this in Event Counter?",
+  "linkAskBody": "It then shows your budgets beside your events, and the days of your bills, loans and goals. It can show them without your PIN. You can change this under More.",
+  "linkAskAll": "Yes, with amounts",
+  "linkAskDates": "Only names and days",
+  "linkAskNo": "Do not show"
 }

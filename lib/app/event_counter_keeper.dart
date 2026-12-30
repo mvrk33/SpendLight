@@ -14,6 +14,7 @@ import '../state/loans.dart';
 import '../state/occasions.dart';
 import '../state/providers.dart';
 import '../state/updates.dart';
+import '../features/settings/link_question.dart';
 import 'waiting_wish.dart';
 
 /// Keeps what Event Counter may see the same as the data, and opens what it asks
@@ -94,15 +95,14 @@ class _EventCounterKeeperState extends ConsumerState<EventCounterKeeper> {
     if (wish == null || !_isOpen) return;
     final needsSetup = ref.read(needsSetupProvider).value;
     if (needsSetup == null) return;
-    // The first questions come first, and no page must follow them later.
-    if (needsSetup) {
-      _wish.value = null;
-      return;
-    }
+    // The first questions come first. What was asked for opens after them.
+    if (needsSetup) return _wish.hold();
     // A form needs to know when months start. And without a page below it, the
     // next one could never be closed.
     if (ref.read(calendarProvider).value == null || _pages.isEmpty) return;
     _wish.value = null;
+    await _askOnce(wish);
+    if (!mounted || !_isOpen) return;
     final page = await _pageFor(wish);
     // It may have been locked meanwhile.
     if (page == null || !mounted || !_isOpen) return;
@@ -110,6 +110,19 @@ class _EventCounterKeeperState extends ConsumerState<EventCounterKeeper> {
     if ('${widget.router.state.uri}' != page) {
       unawaited(widget.router.push(page));
     }
+  }
+
+  /// The first time something is planned from there, whether it may see the
+  /// result. The app is unlocked by then. Later it is asked no more.
+  Future<void> _askOnce(LinkWish wish) async {
+    if (wish is OpenWish) return;
+    final store = ref.read(settingsStoreProvider);
+    if (await store.hasLinkAnswer()) return;
+    final context = widget.router.routerDelegate.navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    final sharing = await askLinkSharing(context);
+    // Tapped away is no answer.
+    if (sharing != null) await store.setLinkSharing(sharing);
   }
 
   /// Null when it is not there any more, or is open already.
@@ -179,10 +192,7 @@ class _EventCounterKeeperState extends ConsumerState<EventCounterKeeper> {
     if (app == null) return;
     if (plan.isGone) {
       // Or it would see everything again as soon as it is installed once more.
-      ref
-          .read(settingsStoreProvider)
-          .setLinkSharing(const LinkSharing())
-          .ignore();
+      ref.read(settingsStoreProvider).forgetLinkSharing().ignore();
     }
     final file = plan.file;
     final all = file == null ? '' : jsonEncode(file);

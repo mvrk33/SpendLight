@@ -6932,4 +6932,29 @@ class TextsGu extends Texts {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cloudBegun => 'બૅકઅપ ચાલુ છે';
+
+  @override
+  String get cloudNoneTitle => 'અહીં હજી કોઈ બૅકઅપ નથી';
+
+  @override
+  String get cloudLooking => 'તમારું બૅકઅપ શોધાઈ રહ્યું છે';
+
+  @override
+  String get linkAsk => 'આ Event Counter માં બતાવવું છે?';
+
+  @override
+  String get linkAskBody =>
+      'પછી તે તમારી ઇવેન્ટ સાથે બજેટ, અને બિલ, લોન અને લક્ષ્યોના દિવસ બતાવશે. તે તમારા PIN વગર બતાવી શકે છે. ‘વધુ’ માં આ બદલી શકો છો.';
+
+  @override
+  String get linkAskAll => 'હા, રકમ સાથે';
+
+  @override
+  String get linkAskDates => 'ફક્ત નામ અને દિવસ';
+
+  @override
+  String get linkAskNo => 'ન બતાવો';
 }

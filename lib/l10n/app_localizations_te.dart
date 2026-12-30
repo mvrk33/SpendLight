@@ -6965,4 +6965,29 @@ class TextsTe extends Texts {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cloudBegun => 'బ్యాకప్ ఆన్‌లో ఉంది';
+
+  @override
+  String get cloudNoneTitle => 'ఇక్కడ ఇంకా బ్యాకప్ లేదు';
+
+  @override
+  String get cloudLooking => 'మీ బ్యాకప్ కోసం చూస్తోంది';
+
+  @override
+  String get linkAsk => 'దీన్ని Event Counter లో చూపాలా?';
+
+  @override
+  String get linkAskBody =>
+      'అప్పుడు అది మీ ఈవెంట్లతో బడ్జెట్‌ను, బిల్లులు, లోన్లు, లక్ష్యాల రోజులను చూపుతుంది. మీ PIN లేకుండానే చూపగలదు. ‘మరిన్ని’ లో దీన్ని మార్చవచ్చు.';
+
+  @override
+  String get linkAskAll => 'అవును, మొత్తాలతో';
+
+  @override
+  String get linkAskDates => 'పేర్లు, రోజులు మాత్రమే';
+
+  @override
+  String get linkAskNo => 'చూపవద్దు';
 }

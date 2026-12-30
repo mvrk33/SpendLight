@@ -6932,4 +6932,29 @@ class TextsHi extends Texts {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cloudBegun => 'बैकअप चालू है';
+
+  @override
+  String get cloudNoneTitle => 'यहाँ अभी कोई बैकअप नहीं है';
+
+  @override
+  String get cloudLooking => 'आपका बैकअप ढूँढा जा रहा है';
+
+  @override
+  String get linkAsk => 'इसे Event Counter में दिखाएँ?';
+
+  @override
+  String get linkAskBody =>
+      'तब वह आपके इवेंट के साथ बजट, और आपके बिल, लोन और लक्ष्यों के दिन दिखाएगा। वह इन्हें आपके PIN के बिना दिखा सकता है। इसे आप ‘और’ में बदल सकते हैं।';
+
+  @override
+  String get linkAskAll => 'हाँ, रकम के साथ';
+
+  @override
+  String get linkAskDates => 'सिर्फ़ नाम और दिन';
+
+  @override
+  String get linkAskNo => 'न दिखाएँ';
 }

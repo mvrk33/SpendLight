@@ -6997,4 +6997,29 @@ class TextsTa extends Texts {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cloudBegun => 'பேக்கப் இயங்குகிறது';
+
+  @override
+  String get cloudNoneTitle => 'இங்கே இன்னும் பேக்கப் இல்லை';
+
+  @override
+  String get cloudLooking => 'உங்கள் பேக்கப் தேடப்படுகிறது';
+
+  @override
+  String get linkAsk => 'இதை Event Counter-இல் காட்டலாமா?';
+
+  @override
+  String get linkAskBody =>
+      'அப்போது அது உங்கள் நிகழ்வுகளுடன் பட்ஜெட்டையும், பில், கடன், இலக்கு நாட்களையும் காட்டும். உங்கள் PIN இல்லாமலே காட்ட முடியும். ‘மேலும்’ பகுதியில் மாற்றலாம்.';
+
+  @override
+  String get linkAskAll => 'ஆம், தொகையுடன்';
+
+  @override
+  String get linkAskDates => 'பெயர், நாள் மட்டும்';
+
+  @override
+  String get linkAskNo => 'காட்ட வேண்டாம்';
 }

@@ -58,7 +58,7 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
             .ignore();
       }
       if (mounted && ref.read(backupWishProvider.notifier).take()) {
-        context.push('/files/cloud');
+        context.push('/files/cloud?first=1');
       }
     });
   }

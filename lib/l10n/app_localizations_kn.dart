@@ -6950,4 +6950,29 @@ class TextsKn extends Texts {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cloudBegun => 'ಬ್ಯಾಕಪ್ ಆನ್ ಆಗಿದೆ';
+
+  @override
+  String get cloudNoneTitle => 'ಇಲ್ಲಿ ಇನ್ನೂ ಬ್ಯಾಕಪ್ ಇಲ್ಲ';
+
+  @override
+  String get cloudLooking => 'ನಿಮ್ಮ ಬ್ಯಾಕಪ್ ಹುಡುಕಲಾಗುತ್ತಿದೆ';
+
+  @override
+  String get linkAsk => 'ಇದನ್ನು Event Counter ನಲ್ಲಿ ತೋರಿಸಬೇಕೇ?';
+
+  @override
+  String get linkAskBody =>
+      'ಆಗ ಅದು ನಿಮ್ಮ ಈವೆಂಟ್‌ಗಳ ಜೊತೆ ಬಜೆಟ್, ಮತ್ತು ಬಿಲ್, ಸಾಲ, ಗುರಿಗಳ ದಿನಗಳನ್ನು ತೋರಿಸುತ್ತದೆ. ನಿಮ್ಮ PIN ಇಲ್ಲದೆಯೂ ತೋರಿಸಬಹುದು. ‘ಇನ್ನಷ್ಟು’ ನಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು.';
+
+  @override
+  String get linkAskAll => 'ಹೌದು, ಮೊತ್ತದ ಜೊತೆ';
+
+  @override
+  String get linkAskDates => 'ಹೆಸರು ಮತ್ತು ದಿನ ಮಾತ್ರ';
+
+  @override
+  String get linkAskNo => 'ತೋರಿಸಬೇಡಿ';
 }

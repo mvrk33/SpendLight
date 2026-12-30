@@ -27,6 +27,9 @@ final class LinkSharing {
 
   Map<String, Object?> toStored() => {'dates': dates, 'amounts': amounts};
 
+  /// Whether the user was asked before, whatever the answer was.
+  static bool isAnswer(Object? stored) => stored is Map;
+
   @override
   bool operator ==(Object other) =>
       other is LinkSharing && other.dates == dates && other.amounts == amounts;

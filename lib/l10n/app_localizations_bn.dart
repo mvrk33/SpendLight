@@ -6886,4 +6886,29 @@ class TextsBn extends Texts {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cloudBegun => 'ব্যাকআপ চালু আছে';
+
+  @override
+  String get cloudNoneTitle => 'এখানে এখনও ব্যাকআপ নেই';
+
+  @override
+  String get cloudLooking => 'আপনার ব্যাকআপ খোঁজা হচ্ছে';
+
+  @override
+  String get linkAsk => 'এটি Event Counter-এ দেখাবেন?';
+
+  @override
+  String get linkAskBody =>
+      'তখন সেটি আপনার ইভেন্টের পাশে বাজেট, এবং বিল, ঋণ ও লক্ষ্যের দিন দেখাবে। আপনার PIN ছাড়াই দেখাতে পারবে। ‘আরও’-তে এটি বদলাতে পারেন।';
+
+  @override
+  String get linkAskAll => 'হ্যাঁ, টাকার অঙ্কসহ';
+
+  @override
+  String get linkAskDates => 'শুধু নাম ও দিন';
+
+  @override
+  String get linkAskNo => 'দেখাবেন না';
 }

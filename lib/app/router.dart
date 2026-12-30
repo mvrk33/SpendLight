@@ -184,7 +184,11 @@ GoRouter createRouter() => GoRouter(
       routes: [
         _page('backup', (_) => const BackupScreen()),
         _page('restore', (_) => const RestoreScreen()),
-        _page('cloud', (_) => const CloudScreen()),
+        _page(
+          'cloud',
+          (state) =>
+              CloudScreen(isFirst: state.uri.queryParameters['first'] != null),
+        ),
         _page('import', (_) => const ImportScreen()),
       ],
     ),

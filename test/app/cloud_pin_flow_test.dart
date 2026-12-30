@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/features/month/month_screen.dart';
+import 'package:spendlight/features/files/cloud_screen.dart';
 import 'package:spendlight/app/app.dart';
 import 'package:spendlight/data/backup/cloud/cloud_api.dart';
 import 'package:spendlight/data/backup/cloud/cloud_backup.dart';
@@ -162,6 +164,34 @@ void main() {
     expect(find.text('Backup PIN'), findsOneWidget);
     expect(vault.secrets.keys, isNot(contains('cloud_pin_note')));
     await expectAccessible(tester);
+  });
+
+  testWidgets('after the first questions and the PIN comes the app', (
+    tester,
+  ) async {
+    final vault = MemoryKeyVault();
+    await open(tester, memoryDatabase(), vault, isSetUp: false);
+    await tapFor(tester, 'Continue with Google', 'No backup here yet');
+    // In the middle of the page, not at its top.
+    expect(
+      tester.getCenter(find.text('No backup here yet')).dy,
+      greaterThan(
+        tester.view.physicalSize.height / tester.view.devicePixelRatio * 0.3,
+      ),
+    );
+    await expectAccessible(tester);
+    await reachAndTap(tester, find.text('Start'));
+    for (final button in ['Skip', 'Skip']) {
+      await reachAndTap(tester, find.text(button));
+      await tester.pumpAndSettle();
+    }
+    await tapFor(tester, 'Not now', 'How should it open?');
+    await reachAndTap(tester, find.text('Continue'));
+    await choosePin(tester, pin, 'Backup is on');
+    await tester.pumpAndSettle();
+    expect(find.byType(CloudScreen), findsNothing);
+    expect(find.byType(MonthScreen), findsOneWidget);
+    expect(guardIn(vault).hasPin, isTrue);
   });
 
   testWidgets('with the old rules only a password is offered', (tester) async {
