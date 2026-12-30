@@ -1846,8 +1846,6 @@
   "goalDeletePaid": "ਇਸ ਟੀਚੇ ਤੋਂ ਕੁਝ ਦਿੱਤਾ ਗਿਆ ਹੈ, ਇਸ ਲਈ ਇਸਨੂੰ ਸਿਰਫ਼ ਖ਼ਤਮ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।",
   "tabHome": "ਹੋਮ",
   "tabComing": "ਅੱਗੇ",
-  "paceWell": "ਤੁਸੀਂ ਵਧੀਆ ਚੱਲ ਰਹੇ ਹੋ",
-  "paceFast": "ਪਲਾਨ ਨਾਲੋਂ ਥੋੜ੍ਹਾ ਤੇਜ਼",
   "paceUnder": "ਪਲਾਨ ਤੋਂ {amount} ਘੱਟ",
   "paceOver": "ਪਲਾਨ ਤੋਂ {amount} ਵੱਧ",
   "stillSpend": "ਹਾਲੇ ਕਿੰਨਾ ਖਰਚ ਸਕਦੇ ਹੋ",
@@ -1863,5 +1861,15 @@
   "planAllPlaced": "ਹਰ ਰੁਪਏ ਦੀ ਥਾਂ ਤੈਅ ਹੈ",
   "planFree": "{amount} ਦੀ ਥਾਂ ਹਾਲੇ ਤੈਅ ਨਹੀਂ",
   "planTooMuch": "ਜਿੰਨਾ ਹੈ ਉਸ ਤੋਂ {amount} ਵੱਧ ਦੀ ਯੋਜਨਾ",
-  "planSoFar": "ਹੁਣ ਤੱਕ {amount} ਖਰਚ"
+  "planSoFar": "ਹੁਣ ਤੱਕ {amount} ਖਰਚ",
+  "lineNewChoose": "ਨਵਾਂ ਸ਼ਬਦ: ਸ਼੍ਰੇਣੀ ਚੁਣੋ",
+  "notifications": "ਨੋਟੀਫਿਕੇਸ਼ਨ",
+  "notificationsAllowed": "ਇਸ ਫ਼ੋਨ ’ਤੇ ਚਾਲੂ",
+  "notificationsBlocked": "ਇਸ ਫ਼ੋਨ ’ਤੇ ਬੰਦ। ਚਾਲੂ ਕਰਨ ਲਈ ਟੈਪ ਕਰੋ।",
+  "receiptsSetting": "ਸਾਂਝੀਆਂ ਰਸੀਦਾਂ",
+  "receiptsSettingHint": "ਪੇਮੈਂਟ ਦਾ ਸਕ੍ਰੀਨਸ਼ਾਟ Spendlight ਨਾਲ ਸਾਂਝਾ ਕਰੋ, ਇਹ ਦੱਸੇਗਾ ਕਿ ਕੀ ਜੋੜਿਆ ਗਿਆ",
+  "linkPlanned": "{name}: ਯੋਜਨਾ ਬਣ ਗਈ",
+  "linkBack": "Event Counter ’ਤੇ",
+  "saveSoon": "ਇਸ ਮਹੀਨੇ ਵੱਖ ਰੱਖਣੇ ਹਨ",
+  "saveBy": "{date} ਤੱਕ ਚਾਹੀਦੇ ਹਨ"
 }

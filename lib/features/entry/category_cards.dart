@@ -16,7 +16,6 @@ class CategoryCards extends StatelessWidget {
   const CategoryCards({
     required this.likely,
     required this.chosen,
-    required this.isMany,
     required this.onTap,
     required this.onAll,
     super.key,
@@ -28,8 +27,6 @@ class CategoryCards extends StatelessWidget {
   /// What the expense is for. It is always among those that show.
   final CategoryRow? chosen;
 
-  /// Two rows, where nothing is known yet.
-  final bool isMany;
   final ValueChanged<CategoryRow>? onTap;
   final VoidCallback onAll;
 
@@ -45,7 +42,7 @@ class CategoryCards extends StatelessWidget {
         ? 3
         : 4;
     // One place is for all of them.
-    final room = (isMany ? math.max(columns * 2, 6) : math.max(columns, 4)) - 1;
+    final room = math.max(columns * 2, 6) - 1;
     final shown = likely.take(room).toList();
     // In its own place where it has one, so that nothing moves for a tap.
     if (chosen case final chosen? when !shown.any((c) => c.id == chosen.id)) {

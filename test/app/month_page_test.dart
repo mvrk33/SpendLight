@@ -315,6 +315,38 @@ void main() {
     });
   });
 
+  testWidgets('how it goes is said in a few words, but not in the first week', (
+    tester,
+  ) async {
+    await store.setSalary(3000000, period: april, onlyThisMonth: false);
+    await spend(100000, Day(2027, 4, 8));
+    await open(tester);
+    expect(find.textContaining(' plan'), findsNothing);
+    await spend(100000, Day(2027, 4, 1));
+    await tester.pumpAndSettle();
+    // Twelve of thirty days are 12,000.
+    expect(find.text('₹10,000 under plan'), findsOneWidget);
+    await spend(1500000, Day(2027, 4, 2));
+    await tester.pumpAndSettle();
+    expect(find.text('₹5,000 over plan'), findsOneWidget);
+  });
+
+  testWidgets('what is below stays where it is from month to month', (
+    tester,
+  ) async {
+    await fillPast();
+    await spend(100000, Day(2027, 4, 1));
+    await open(tester);
+    expect(find.textContaining(' plan'), findsOneWidget);
+    double bottom() => tester.getBottomLeft(find.byType(Lamp)).dy;
+    final before = bottom();
+    for (final way in ['Previous month', 'Previous month']) {
+      await tester.tap(find.byTooltip(way));
+      await tester.pumpAndSettle();
+      expect(bottom(), before);
+    }
+  });
+
   testWidgets('nothing is said to be left before a month is set up', (
     tester,
   ) async {

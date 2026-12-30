@@ -5443,8 +5443,6 @@
   "goalDeletePaid": "Something was paid from this goal, so it can only be ended.",
   "tabHome": "Home",
   "tabComing": "Coming up",
-  "paceWell": "You are doing well",
-  "paceFast": "A little faster than planned",
   "paceUnder": "{amount} under plan",
   "@paceUnder": {
     "placeholders": {
@@ -5509,6 +5507,30 @@
   "@planSoFar": {
     "placeholders": {
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lineNewChoose": "New word: choose its category",
+  "notifications": "Notifications",
+  "notificationsAllowed": "Allowed on this phone",
+  "notificationsBlocked": "Off on this phone. Tap to allow them.",
+  "receiptsSetting": "Shared receipts",
+  "receiptsSettingHint": "Share a payment screenshot with Spendlight, and it says what was added",
+  "linkPlanned": "{name} is planned",
+  "@linkPlanned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkBack": "To Event Counter",
+  "saveSoon": "To put aside this month",
+  "saveBy": "Needed by {date}",
+  "@saveBy": {
+    "placeholders": {
+      "date": {
         "type": "String"
       }
     }

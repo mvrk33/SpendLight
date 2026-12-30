@@ -64,14 +64,19 @@ sealed class LinkWish {
         kind: OccasionKind.values.asNameMap()[asked['kind']],
         eventId: eventId.isEmpty ? null : eventId,
       ),
-      'goal' => GoalWish(name: name, day: day),
-      'expense' => ExpenseWish(name),
+      'goal' => GoalWish(
+        name: name,
+        day: day,
+        eventId: eventId.isEmpty ? null : eventId,
+      ),
+      'expense' => ExpenseWish(name, eventId: eventId.isEmpty ? null : eventId),
       'open' => _toOpen(asked['id'] ?? ''),
       _ => null,
     };
   }
 
   static LinkWish? _toOpen(String shared) {
+    if (shared == 'sharing') return const SharingWish();
     final split = shared.indexOf(':');
     if (split < 0) return null;
     final kind = LinkKind.values.asNameMap()[shared.substring(0, split)];
@@ -98,23 +103,41 @@ final class OccasionWish extends LinkWish {
 }
 
 final class GoalWish extends LinkWish {
-  const GoalWish({required this.name, this.day});
+  const GoalWish({required this.name, this.day, this.eventId});
 
   final String name;
   final Day? day;
 
+  /// The event in the other app that the money is for.
+  final String? eventId;
+
   @override
   bool isSameAs(LinkWish other) =>
-      other is GoalWish && other.name == name && other.day == day;
+      other is GoalWish &&
+      other.name == name &&
+      other.day == day &&
+      other.eventId == eventId;
 }
 
 final class ExpenseWish extends LinkWish {
-  const ExpenseWish(this.name);
+  const ExpenseWish(this.name, {this.eventId});
 
   final String name;
 
+  /// The event it was spent on, whose budget it then counts in.
+  final String? eventId;
+
   @override
-  bool isSameAs(LinkWish other) => other is ExpenseWish && other.name == name;
+  bool isSameAs(LinkWish other) =>
+      other is ExpenseWish && other.name == name && other.eventId == eventId;
+}
+
+/// The page that says what Event Counter may see.
+final class SharingWish extends LinkWish {
+  const SharingWish();
+
+  @override
+  bool isSameAs(LinkWish other) => other is SharingWish;
 }
 
 final class OpenWish extends LinkWish {
@@ -151,6 +174,19 @@ typedef LinkBudget = ({
   String name,
   int? budget,
   int spent,
+});
+
+/// What is saved for an event, such as a gift.
+typedef LinkGoal = ({
+  String id,
+  String eventId,
+  String name,
+  int target,
+  int saved,
+
+  /// What is still to be put aside this month.
+  int now,
+  bool isDone,
 });
 
 /// How far ahead the days of a bill are kept, so that the next one is known also
@@ -214,6 +250,7 @@ Map<String, Object?> linkFile({
   required Iterable<LinkDate> dates,
   required Iterable<LinkBudget> budgets,
   required Day today,
+  Iterable<LinkGoal> goals = const [],
   String Function(int amount)? write,
 }) => {
   'version': 1,
@@ -242,6 +279,21 @@ Map<String, Object?> linkFile({
           // Rounded down, or a budget would look used up before it is.
           if (budget.budget case final planned? when planned > 0)
             'part': budget.spent * 100 ~/ planned / 100,
+        },
+      },
+  ],
+  'goals': [
+    for (final goal in goals)
+      {
+        'id': '${LinkKind.goal.name}:${goal.id}',
+        'eventId': goal.eventId,
+        'name': goal.name,
+        if (goal.isDone) 'done': true,
+        if (write != null) ...{
+          'planned': write(goal.target),
+          'saved': write(goal.saved),
+          if (goal.now > 0 && !goal.isDone) 'now': write(goal.now),
+          if (goal.target > 0) 'part': goal.saved * 100 ~/ goal.target / 100,
         },
       },
   ],

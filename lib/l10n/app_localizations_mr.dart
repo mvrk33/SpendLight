@@ -7049,12 +7049,6 @@ class TextsMr extends Texts {
   String get tabComing => 'पुढे';
 
   @override
-  String get paceWell => 'तुमचे छान चालले आहे';
-
-  @override
-  String get paceFast => 'प्लॅनपेक्षा थोडे जलद';
-
-  @override
   String paceUnder(String amount) {
     return 'प्लॅनपेक्षा $amount कमी';
   }
@@ -7122,5 +7116,40 @@ class TextsMr extends Texts {
   @override
   String planSoFar(String amount) {
     return 'आतापर्यंत $amount खर्च';
+  }
+
+  @override
+  String get lineNewChoose => 'नवा शब्द: श्रेणी निवडा';
+
+  @override
+  String get notifications => 'नोटिफिकेशन';
+
+  @override
+  String get notificationsAllowed => 'या फोनवर चालू';
+
+  @override
+  String get notificationsBlocked => 'या फोनवर बंद. चालू करण्यासाठी टॅप करा.';
+
+  @override
+  String get receiptsSetting => 'शेअर केलेल्या पावत्या';
+
+  @override
+  String get receiptsSettingHint =>
+      'पेमेंटचा स्क्रीनशॉट Spendlight सोबत शेअर करा, काय जोडले ते कळेल';
+
+  @override
+  String linkPlanned(String name) {
+    return '$name: नियोजन झाले';
+  }
+
+  @override
+  String get linkBack => 'Event Counter वर';
+
+  @override
+  String get saveSoon => 'या महिन्यात बाजूला ठेवायचे';
+
+  @override
+  String saveBy(String date) {
+    return '$date पर्यंत हवे';
   }
 }

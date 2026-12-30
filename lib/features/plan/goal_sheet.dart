@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/goal_store.dart';
@@ -78,6 +79,10 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
   GoalView? _view;
   YearlyCost? _cost;
   OccasionView? _occasion;
+  GoalWish? _asked;
+
+  /// The new goal, once it is saved.
+  String? _added;
   var _type = GoalType.trip;
   var _pace = _Pace.date;
   late Day _date = Day.clamped(_today.year, _today.month + 6, _today.day);
@@ -145,10 +150,10 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
       // Nobody typed it here, so it stays as hidden as on the page behind.
       if (target > 0 && !format.isHidden) _target.text = format.plain(target);
       if (occasion.row.startDay > _today) _date = occasion.row.startDay;
-    } else if (ref.read(askedFormsProvider)[widget.askedNumber] case GoalWish(
-      :final name,
-      :final day,
-    )) {
+    } else if (ref.read(askedFormsProvider)[widget.askedNumber]
+        case final GoalWish wish) {
+      _asked = wish;
+      final GoalWish(:name, :day) = wish;
       _type = GoalType.gift;
       _name.text = name.characters.take(_longestName).string;
       if (day != null && day > _today && day <= _last) _date = day;
@@ -205,8 +210,12 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
       );
       if (_occasion case final occasion?) {
         await ref.read(occasionStoreProvider).addGoal(occasion.id, add);
+      } else if (_asked?.eventId case final eventId?) {
+        _added = await ref
+            .read(settingsStoreProvider)
+            .linkEventGoal(eventId, add);
       } else {
-        await add();
+        _added = await add();
       }
       if (_cost case final cost?) {
         try {
@@ -215,6 +224,20 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
           // The goal is there, and saving it again would make a second one.
         }
       }
+    }
+  }
+
+  Future<void> _press() async {
+    if (!isComplete(_form)) return;
+    final router = GoRouter.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final texts = Texts.of(context);
+    final name = _name.text.trim();
+    await saveOnce(_save);
+    // Whoever comes from Event Counter has not seen where it went.
+    if ((_added, _asked) case (final id?, final _?)) {
+      router.push('/goals/item/$id').ignore();
+      showPlanned(messenger, texts, name);
     }
   }
 
@@ -290,14 +313,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> with SavesOnce {
       child: SheetBody(
         title: _view == null ? texts.goalAdd : texts.goalEdit,
         problem: saveError,
-        button: MainButton(
-          texts.save,
-          onPressed: isSaving
-              ? null
-              : () {
-                  if (isComplete(_form)) saveOnce(_save);
-                },
-        ),
+        button: MainButton(texts.save, onPressed: isSaving ? null : _press),
         children: [
           Wrap(
             spacing: 8,

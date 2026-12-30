@@ -11197,18 +11197,6 @@ abstract class Texts {
   /// **'Coming up'**
   String get tabComing;
 
-  /// No description provided for @paceWell.
-  ///
-  /// In en, this message translates to:
-  /// **'You are doing well'**
-  String get paceWell;
-
-  /// No description provided for @paceFast.
-  ///
-  /// In en, this message translates to:
-  /// **'A little faster than planned'**
-  String get paceFast;
-
   /// No description provided for @paceUnder.
   ///
   /// In en, this message translates to:
@@ -11304,6 +11292,66 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'{amount} spent so far'**
   String planSoFar(String amount);
+
+  /// No description provided for @lineNewChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'New word: choose its category'**
+  String get lineNewChoose;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @notificationsAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed on this phone'**
+  String get notificationsAllowed;
+
+  /// No description provided for @notificationsBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Off on this phone. Tap to allow them.'**
+  String get notificationsBlocked;
+
+  /// No description provided for @receiptsSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared receipts'**
+  String get receiptsSetting;
+
+  /// No description provided for @receiptsSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a payment screenshot with Spendlight, and it says what was added'**
+  String get receiptsSettingHint;
+
+  /// No description provided for @linkPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is planned'**
+  String linkPlanned(String name);
+
+  /// No description provided for @linkBack.
+  ///
+  /// In en, this message translates to:
+  /// **'To Event Counter'**
+  String get linkBack;
+
+  /// No description provided for @saveSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'To put aside this month'**
+  String get saveSoon;
+
+  /// No description provided for @saveBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed by {date}'**
+  String saveBy(String date);
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

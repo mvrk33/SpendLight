@@ -52,8 +52,8 @@ void main() {
       const usual = MonthLayout();
       expect(usual.shown, [
         MonthSection.bills,
-        MonthSection.limits,
         MonthSection.goals,
+        MonthSection.limits,
         MonthSection.festivals,
         MonthSection.spending,
       ]);
@@ -62,8 +62,8 @@ void main() {
           .moved(MonthSection.spending, 0);
       expect(own.shown, [
         MonthSection.spending,
-        MonthSection.limits,
         MonthSection.goals,
+        MonthSection.limits,
         MonthSection.festivals,
       ]);
       expect(MonthLayout.fromStored(own.toStored()), own);
@@ -100,9 +100,9 @@ void main() {
       });
       expect(read.order, [
         MonthSection.bills,
-        MonthSection.limits,
         MonthSection.spending,
         MonthSection.goals,
+        MonthSection.limits,
         MonthSection.festivals,
       ]);
       expect(read.hidden, {MonthSection.spending});

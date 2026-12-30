@@ -320,7 +320,6 @@ final _earlierProvider = Provider.autoDispose.family<_Earlier?, Period>((
 /// How the month in progress is going against its plan. Null while that is not
 /// known, or when there is nothing to compare.
 final monthPaceProvider = Provider.autoDispose<MonthPace?>((ref) {
-  if (ref.watch(monthOffsetProvider) != 0) return null;
   if (ref.watch(moneyFormatProvider).isHidden) return null;
   final period = ref.watch(currentPeriodProvider);
   final data = ref.watch(monthDataProvider(period)).value;

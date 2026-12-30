@@ -121,6 +121,10 @@ void main() {
     matching: find.text(name),
   );
   final save = find.widgetWithText(MainButton, 'Save');
+
+  /// It is always in its place, but cannot be pressed yet.
+  void expectSaveOff(WidgetTester tester) =>
+      expect(tester.widget<MainButton>(save).onPressed, isNull);
   String lineOf(WidgetTester tester) =>
       tester.widget<TextField>(find.byType(TextField)).controller!.text;
 
@@ -131,7 +135,7 @@ void main() {
     expect(tester.testTextInput.isVisible, isTrue);
     expect(find.byType(Keypad), findsNothing);
     expect(card('₹60,000 left'), findsOneWidget);
-    expect(save, findsNothing);
+    expectSaveOff(tester);
     await write(tester, 'petrol 500');
     expect(card('₹500'), findsOneWidget);
     expect(card('Leaves ₹59,500'), findsOneWidget);
@@ -171,12 +175,12 @@ void main() {
     await open(tester);
     await add(tester);
     await write(tester, 'Kunafa 240');
-    expect(save, findsNothing);
-    expect(
-      here('New word. Tap its category to save, it is remembered.'),
-      findsOneWidget,
-    );
+    expectSaveOff(tester);
+    expect(here('New word: choose its category'), findsOneWidget);
     await tester.tap(likely('Eating out'));
+    await tester.pumpAndSettle();
+    expect(await entries(), isEmpty);
+    await tester.tap(save);
     await tester.pumpAndSettle();
     expect((await entries()).single.categoryId, 'builtin-eatingOut');
     await add(tester);
@@ -225,6 +229,40 @@ void main() {
     expect((await entries()).single.categoryId, 'builtin-groceries');
   });
 
+  testWidgets('nothing moves while the line is typed', (tester) async {
+    await open(tester);
+    await add(tester);
+    await write(tester, 'Kunafa 240');
+    double top(Finder finder) => tester.getTopLeft(finder).dy;
+    List<double> places() => [
+      top(find.byType(CategoryCards)),
+      top(here('Split a bill')),
+      top(save),
+    ];
+    final before = places();
+    await write(tester, 'petrol 500');
+    expect(places(), before);
+    await tester.tap(likely('Groceries'));
+    await tester.pumpAndSettle();
+    expect(places(), before);
+  });
+
+  testWidgets('a tap on the category of a new word saves where that was '
+      'chosen', (tester) async {
+    await saveWithOneTap(db);
+    await open(tester);
+    await add(tester);
+    await write(tester, 'Kunafa 240');
+    expect(save, findsNothing);
+    expect(
+      here('New word. Tap its category to save, it is remembered.'),
+      findsOneWidget,
+    );
+    await tester.tap(likely('Eating out'));
+    await tester.pumpAndSettle();
+    expect((await entries()).single.categoryId, 'builtin-eatingOut');
+  });
+
   testWidgets('what is unclear is asked, and never guessed', (tester) async {
     await open(tester);
     await add(tester);
@@ -233,7 +271,7 @@ void main() {
       here('Which number is the amount? Write ₹ before it.'),
       findsOneWidget,
     );
-    expect(save, findsNothing);
+    expectSaveOff(tester);
     expect(find.byType(CategoryCards), findsNothing);
     await write(tester, 'Shoes 1 ₹250');
     await tester.tap(save);
@@ -342,6 +380,8 @@ void main() {
     await tester.tap(likely('All'));
     await tester.pumpAndSettle();
     await reachAndTap(tester, find.text('Card bill'));
+    await tester.tap(save);
+    await tester.pumpAndSettle();
     expect(find.text('Adds ₹9,000'), findsOneWidget);
     await tester.tap(find.byTooltip('Close').hitTestable().last);
     await tester.pumpAndSettle();
@@ -369,7 +409,7 @@ void main() {
     await tester.tap(find.text('Goa trip').last);
     await tester.pumpAndSettle();
     expect(find.textContaining('Paid from Goa trip'), findsOneWidget);
-    await tester.tap(here('Split'));
+    await tester.tap(here('Split a bill'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Anu');
     await tester.pumpAndSettle();
@@ -407,6 +447,8 @@ void main() {
       await tester.pumpAndSettle();
     }
     await tester.tap(likely('Shopping'));
+    await tester.pumpAndSettle();
+    await tester.tap(save);
     await tester.pumpAndSettle();
     expect((await entries()).single.occasionId, diwali);
   });
@@ -450,7 +492,8 @@ void main() {
     await add(tester);
     await write(tester, '7 up 40');
     await tester.tap(likely('Shopping'));
-    // A new word saves, so this one is typed again.
+    await tester.pumpAndSettle();
+    await tester.tap(save);
     await tester.pumpAndSettle();
     await add(tester);
     await write(tester, '100 pipers ₹90');
@@ -502,7 +545,7 @@ void main() {
     await add(tester);
     await write(tester, 'petrol 500');
     expect(card('Transport'), findsNothing);
-    expect(here('Tap a category to save'), findsOneWidget);
+    expect(here('Choose a category'), findsOneWidget);
   });
 
   for (final (name, size, scale) in [

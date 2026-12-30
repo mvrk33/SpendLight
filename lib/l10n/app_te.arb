@@ -1846,8 +1846,6 @@
   "goalDeletePaid": "ఈ లక్ష్యం నుండి ఏదో చెల్లించారు, కాబట్టి దీన్ని ముగించడం మాత్రమే కుదురుతుంది.",
   "tabHome": "హోమ్",
   "tabComing": "రాబోయేవి",
-  "paceWell": "మీరు బాగా సాగుతున్నారు",
-  "paceFast": "ప్లాన్ కంటే కొంచెం వేగం",
   "paceUnder": "ప్లాన్ కంటే {amount} తక్కువ",
   "paceOver": "ప్లాన్ కంటే {amount} ఎక్కువ",
   "stillSpend": "ఇంకా ఎంత ఖర్చు చేయవచ్చు",
@@ -1863,5 +1861,15 @@
   "planAllPlaced": "ప్రతి రూపాయికీ చోటు ఉంది",
   "planFree": "{amount}కు ఇంకా చోటు లేదు",
   "planTooMuch": "ఉన్నదాని కంటే {amount} ఎక్కువ ప్లాన్ చేశారు",
-  "planSoFar": "ఇప్పటివరకు {amount} ఖర్చు"
+  "planSoFar": "ఇప్పటివరకు {amount} ఖర్చు",
+  "lineNewChoose": "కొత్త పదం: వర్గం ఎంచుకోండి",
+  "notifications": "నోటిఫికేషన్‌లు",
+  "notificationsAllowed": "ఈ ఫోన్‌లో ఆన్",
+  "notificationsBlocked": "ఈ ఫోన్‌లో ఆఫ్. ఆన్ చేయడానికి ట్యాప్ చేయండి.",
+  "receiptsSetting": "షేర్ చేసిన రసీదులు",
+  "receiptsSettingHint": "పేమెంట్ స్క్రీన్‌షాట్‌ను Spendlight తో షేర్ చేయండి, ఏమి జోడించిందో చెబుతుంది",
+  "linkPlanned": "{name}: ప్లాన్ అయింది",
+  "linkBack": "Event Counter కు",
+  "saveSoon": "ఈ నెల పక్కన పెట్టాల్సినవి",
+  "saveBy": "{date} లోపు కావాలి"
 }

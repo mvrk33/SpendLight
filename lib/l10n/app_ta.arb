@@ -1846,8 +1846,6 @@
   "goalDeletePaid": "இந்த இலக்கிலிருந்து ஏதோ செலுத்தப்பட்டுள்ளது, அதனால் முடிக்க மட்டுமே முடியும்.",
   "tabHome": "முகப்பு",
   "tabComing": "வருபவை",
-  "paceWell": "நன்றாகப் போகிறது",
-  "paceFast": "திட்டத்தை விட சற்று வேகம்",
   "paceUnder": "திட்டத்தை விட {amount} குறைவு",
   "paceOver": "திட்டத்தை விட {amount} அதிகம்",
   "stillSpend": "இன்னும் எவ்வளவு செலவிடலாம்",
@@ -1863,5 +1861,15 @@
   "planAllPlaced": "ஒவ்வொரு ரூபாய்க்கும் இடம் உண்டு",
   "planFree": "{amount}க்கு இன்னும் இடமில்லை",
   "planTooMuch": "இருப்பதை விட {amount} அதிகம் திட்டமிடப்பட்டுள்ளது",
-  "planSoFar": "இதுவரை {amount} செலவு"
+  "planSoFar": "இதுவரை {amount} செலவு",
+  "lineNewChoose": "புதிய சொல்: வகையைத் தேர்ந்தெடுங்கள்",
+  "notifications": "அறிவிப்புகள்",
+  "notificationsAllowed": "இந்த போனில் ஆனில் உள்ளது",
+  "notificationsBlocked": "இந்த போனில் ஆஃபில் உள்ளது. ஆன் செய்யத் தட்டுங்கள்.",
+  "receiptsSetting": "பகிர்ந்த ரசீதுகள்",
+  "receiptsSettingHint": "பேமெண்ட் ஸ்கிரீன்ஷாட்டை Spendlight உடன் பகிருங்கள், என்ன சேர்ந்தது என்று சொல்லும்",
+  "linkPlanned": "{name}: திட்டமிடப்பட்டது",
+  "linkBack": "Event Counter-க்கு",
+  "saveSoon": "இந்த மாதம் ஒதுக்க வேண்டியவை",
+  "saveBy": "{date}க்குள் தேவை"
 }

@@ -227,6 +227,17 @@ void main() {
         linkFile(
           dates: dates,
           budgets: budgets,
+          goals: [
+            (
+              id: 'g',
+              eventId: 'e#milestone:1000 days',
+              name: 'Gift',
+              target: 300000,
+              saved: 50000,
+              now: 100000,
+              isDone: false,
+            ),
+          ],
           today: today,
           write: (amount) => 'Rs $amount',
         ),
@@ -262,6 +273,17 @@ void main() {
               'eventId': 'f',
               'name': 'Party',
               'spent': 'Rs 4400',
+            },
+          ],
+          'goals': [
+            {
+              'id': 'goal:g',
+              'eventId': 'e#milestone:1000 days',
+              'name': 'Gift',
+              'planned': 'Rs 300000',
+              'saved': 'Rs 50000',
+              'now': 'Rs 100000',
+              'part': 0.16,
             },
           ],
         },

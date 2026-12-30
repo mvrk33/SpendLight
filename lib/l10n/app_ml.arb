@@ -1846,8 +1846,6 @@
   "goalDeletePaid": "ഈ ലക്ഷ്യത്തിൽ നിന്ന് എന്തോ അടച്ചിട്ടുണ്ട്, അതിനാൽ അവസാനിപ്പിക്കാനേ കഴിയൂ.",
   "tabHome": "ഹോം",
   "tabComing": "ഉടൻ",
-  "paceWell": "നന്നായി പോകുന്നു",
-  "paceFast": "പ്ലാനിനേക്കാൾ അല്പം വേഗം",
   "paceUnder": "പ്ലാനിനേക്കാൾ {amount} കുറവ്",
   "paceOver": "പ്ലാനിനേക്കാൾ {amount} കൂടുതൽ",
   "stillSpend": "ഇനി എത്ര ചെലവാക്കാം",
@@ -1863,5 +1861,15 @@
   "planAllPlaced": "ഓരോ രൂപയ്ക്കും ഇടമുണ്ട്",
   "planFree": "{amount}-ന് ഇനിയും ഇടമായിട്ടില്ല",
   "planTooMuch": "ഉള്ളതിനേക്കാൾ {amount} കൂടുതൽ പ്ലാൻ ചെയ്തു",
-  "planSoFar": "ഇതുവരെ {amount} ചെലവ്"
+  "planSoFar": "ഇതുവരെ {amount} ചെലവ്",
+  "lineNewChoose": "പുതിയ വാക്ക്: വിഭാഗം തിരഞ്ഞെടുക്കുക",
+  "notifications": "നോട്ടിഫിക്കേഷനുകൾ",
+  "notificationsAllowed": "ഈ ഫോണിൽ ഓൺ",
+  "notificationsBlocked": "ഈ ഫോണിൽ ഓഫ്. ഓണാക്കാൻ ടാപ്പ് ചെയ്യുക.",
+  "receiptsSetting": "പങ്കിട്ട രസീതുകൾ",
+  "receiptsSettingHint": "പേയ്മെന്റ് സ്ക്രീൻഷോട്ട് Spendlight-ലേക്ക് പങ്കിടുക, എന്താണ് ചേർത്തതെന്ന് അത് പറയും",
+  "linkPlanned": "{name}: പ്ലാൻ ചെയ്തു",
+  "linkBack": "Event Counter-ലേക്ക്",
+  "saveSoon": "ഈ മാസം മാറ്റിവയ്ക്കാൻ",
+  "saveBy": "{date}-നകം വേണം"
 }

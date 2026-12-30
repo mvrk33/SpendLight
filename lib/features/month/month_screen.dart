@@ -16,7 +16,6 @@ import '../../state/providers.dart';
 import '../../state/suggestion_texts.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
-import '../../ui/charts/pace_card.dart';
 import '../../ui/dates.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/hero_page.dart';
@@ -73,7 +72,6 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
     final layout = ref.watch(monthLayoutProvider).value;
     final today = ref.watch(todayProvider);
     final format = ref.watch(moneyFormatProvider);
-    final pace = ref.watch(monthPaceProvider);
 
     if (month.value case final data?) _last = data;
     // What was read before is still right enough. Another month is not.
@@ -122,14 +120,6 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
         ],
         isFlooded: true,
         colour: hasAmounts && summary!.isOver ? CardColours.over : null,
-        overlapping: pace == null || isOld || !hasAmounts || summary!.isOver
-            ? null
-            : PaceCard(
-                pace: pace,
-                period: period,
-                format: format,
-                onTap: () => context.push('/insights'),
-              ),
         folded: hasAmounts
             ? FoldedLamp(summary: summary!, format: format)
             : null,
@@ -220,6 +210,10 @@ class _Top extends ConsumerWidget {
     final isNow = data.period.contains(today);
     final keepsFestivals =
         showsFestivals && ref.watch(areFestivalsKeptProvider(data.period));
+    final pace = ref.watch(monthPaceProvider);
+    // A few days say nothing about a month.
+    final hasPace = pace != null && pace.spent.length >= 7;
+    final ahead = pace == null ? '' : format.roughly(pace.ahead.abs());
     // "Left to spend" would look far too good before the bills are known.
     final top = Lamp(
       summary: summary,
@@ -234,6 +228,12 @@ class _Top extends ConsumerWidget {
                 .read(settingsStoreProvider)
                 .setHideAmounts(!format.isHidden)
                 .ignore(),
+      keepsPace: hasPace,
+      pace: !hasPace || !isNow || summary.isOver
+          ? null
+          : pace.ahead >= 0
+          ? texts.paceUnder(ahead)
+          : texts.paceOver(ahead),
       note: isNow && keepsFestivals ? texts.festivalsKeptNote : null,
       unlit: data.needsSetup
           ? SetupPrompt(data: data, spent: summary.spent)
@@ -395,6 +395,8 @@ class _MonthBody extends ConsumerWidget {
           if (index == friendsAt) friends,
           ...switch (section) {
             MonthSection.goals => [
+              if (!data.needsSetup && isNow)
+                SliverToBoxAdapter(child: GoalsSoon(data: data)),
               if (!data.needsSetup && isNow)
                 SliverToBoxAdapter(
                   child: GoalsWaiting(data: data, summary: summary),

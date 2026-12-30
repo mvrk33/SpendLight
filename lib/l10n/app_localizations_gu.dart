@@ -7043,12 +7043,6 @@ class TextsGu extends Texts {
   String get tabComing => 'આગળ';
 
   @override
-  String get paceWell => 'તમે બરાબર ચાલો છો';
-
-  @override
-  String get paceFast => 'પ્લાન કરતાં થોડું ઝડપી';
-
-  @override
   String paceUnder(String amount) {
     return 'પ્લાન કરતાં $amount ઓછા';
   }
@@ -7115,5 +7109,40 @@ class TextsGu extends Texts {
   @override
   String planSoFar(String amount) {
     return 'અત્યાર સુધી $amount ખર્ચ';
+  }
+
+  @override
+  String get lineNewChoose => 'નવો શબ્દ: કૅટેગરી પસંદ કરો';
+
+  @override
+  String get notifications => 'નોટિફિકેશન';
+
+  @override
+  String get notificationsAllowed => 'આ ફોનમાં ચાલુ';
+
+  @override
+  String get notificationsBlocked => 'આ ફોનમાં બંધ. ચાલુ કરવા ટૅપ કરો.';
+
+  @override
+  String get receiptsSetting => 'શેર કરેલી રસીદો';
+
+  @override
+  String get receiptsSettingHint =>
+      'પેમેન્ટનો સ્ક્રીનશૉટ Spendlight સાથે શેર કરો, શું ઉમેરાયું તે જણાવશે';
+
+  @override
+  String linkPlanned(String name) {
+    return '$name: પ્લાન થઈ ગયો';
+  }
+
+  @override
+  String get linkBack => 'Event Counter પર';
+
+  @override
+  String get saveSoon => 'આ મહિને અલગ રાખવાના';
+
+  @override
+  String saveBy(String date) {
+    return '$date સુધીમાં જોઈએ';
   }
 }

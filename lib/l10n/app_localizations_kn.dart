@@ -7060,12 +7060,6 @@ class TextsKn extends Texts {
   String get tabComing => 'ಮುಂದೆ';
 
   @override
-  String get paceWell => 'ನೀವು ಚೆನ್ನಾಗಿ ಸಾಗುತ್ತಿದ್ದೀರಿ';
-
-  @override
-  String get paceFast => 'ಯೋಜನೆಗಿಂತ ಸ್ವಲ್ಪ ವೇಗ';
-
-  @override
   String paceUnder(String amount) {
     return 'ಯೋಜನೆಗಿಂತ $amount ಕಡಿಮೆ';
   }
@@ -7132,5 +7126,40 @@ class TextsKn extends Texts {
   @override
   String planSoFar(String amount) {
     return 'ಇಲ್ಲಿಯವರೆಗೆ $amount ಖರ್ಚು';
+  }
+
+  @override
+  String get lineNewChoose => 'ಹೊಸ ಪದ: ವರ್ಗ ಆರಿಸಿ';
+
+  @override
+  String get notifications => 'ನೋಟಿಫಿಕೇಶನ್‌ಗಳು';
+
+  @override
+  String get notificationsAllowed => 'ಈ ಫೋನ್‌ನಲ್ಲಿ ಆನ್';
+
+  @override
+  String get notificationsBlocked => 'ಈ ಫೋನ್‌ನಲ್ಲಿ ಆಫ್. ಆನ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ.';
+
+  @override
+  String get receiptsSetting => 'ಹಂಚಿದ ರಸೀದಿಗಳು';
+
+  @override
+  String get receiptsSettingHint =>
+      'ಪಾವತಿಯ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಅನ್ನು Spendlight ಜೊತೆ ಹಂಚಿ, ಏನು ಸೇರಿತು ಎಂದು ಹೇಳುತ್ತದೆ';
+
+  @override
+  String linkPlanned(String name) {
+    return '$name: ಯೋಜಿಸಲಾಗಿದೆ';
+  }
+
+  @override
+  String get linkBack => 'Event Counter ಗೆ';
+
+  @override
+  String get saveSoon => 'ಈ ತಿಂಗಳು ತೆಗೆದಿಡಬೇಕು';
+
+  @override
+  String saveBy(String date) {
+    return '$date ರೊಳಗೆ ಬೇಕು';
   }
 }

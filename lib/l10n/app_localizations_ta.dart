@@ -7108,12 +7108,6 @@ class TextsTa extends Texts {
   String get tabComing => 'வருபவை';
 
   @override
-  String get paceWell => 'நன்றாகப் போகிறது';
-
-  @override
-  String get paceFast => 'திட்டத்தை விட சற்று வேகம்';
-
-  @override
   String paceUnder(String amount) {
     return 'திட்டத்தை விட $amount குறைவு';
   }
@@ -7182,5 +7176,41 @@ class TextsTa extends Texts {
   @override
   String planSoFar(String amount) {
     return 'இதுவரை $amount செலவு';
+  }
+
+  @override
+  String get lineNewChoose => 'புதிய சொல்: வகையைத் தேர்ந்தெடுங்கள்';
+
+  @override
+  String get notifications => 'அறிவிப்புகள்';
+
+  @override
+  String get notificationsAllowed => 'இந்த போனில் ஆனில் உள்ளது';
+
+  @override
+  String get notificationsBlocked =>
+      'இந்த போனில் ஆஃபில் உள்ளது. ஆன் செய்யத் தட்டுங்கள்.';
+
+  @override
+  String get receiptsSetting => 'பகிர்ந்த ரசீதுகள்';
+
+  @override
+  String get receiptsSettingHint =>
+      'பேமெண்ட் ஸ்கிரீன்ஷாட்டை Spendlight உடன் பகிருங்கள், என்ன சேர்ந்தது என்று சொல்லும்';
+
+  @override
+  String linkPlanned(String name) {
+    return '$name: திட்டமிடப்பட்டது';
+  }
+
+  @override
+  String get linkBack => 'Event Counter-க்கு';
+
+  @override
+  String get saveSoon => 'இந்த மாதம் ஒதுக்க வேண்டியவை';
+
+  @override
+  String saveBy(String date) {
+    return '$dateக்குள் தேவை';
   }
 }

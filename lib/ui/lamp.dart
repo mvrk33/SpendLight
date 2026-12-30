@@ -30,6 +30,8 @@ class Lamp extends StatelessWidget {
     this.onHide,
     this.unlit,
     this.note,
+    this.pace,
+    this.keepsPace = false,
     super.key,
   }) : label = null;
 
@@ -46,7 +48,9 @@ class Lamp extends StatelessWidget {
        onTap = null,
        onHide = null,
        unlit = null,
-       note = null;
+       note = null,
+       pace = null,
+       keepsPace = false;
 
   final MonthSummary summary;
   final MoneyFormat format;
@@ -70,6 +74,13 @@ class Lamp extends StatelessWidget {
 
   /// What the amount for a day has taken care of already.
   final String? note;
+
+  /// How the month is going, in a few words. Null when nothing can be said.
+  final String? pace;
+
+  /// Leaves room for [pace] where it says nothing, so that what is below does not
+  /// move from one month to the next.
+  final bool keepsPace;
 
   /// The button at the end of the first line.
   static const _eye = 48.0;
@@ -157,6 +168,16 @@ class Lamp extends StatelessWidget {
                   ?perDay,
                   ?note,
                   ?whole,
+                  if (pace case final pace?)
+                    _Pace(pace)
+                  else if (keepsPace)
+                    const Visibility(
+                      visible: false,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: _Pace(' '),
+                    ),
                 ],
               ),
             ),
@@ -226,8 +247,8 @@ extension on Lamp {
           ? texts.ofSalary(format(whole))
           : texts.ofMoneyIn(format(whole)),
       textAlign: TextAlign.center,
-      style: TextStyles.of(context).sectionNote
-          .copyWith(fontWeight: FontWeight.w400),
+      // As high as the line for each day, which stands here in this month.
+      style: TextStyles.of(context).body.copyWith(fontWeight: FontWeight.w500),
     );
   }
 }
@@ -329,4 +350,33 @@ class FoldedLamp extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Such as "₹755 under plan", on a soft pill.
+class _Pace extends StatelessWidget {
+  const _Pace(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 10),
+    child: DecoratedBox(
+      decoration: const ShapeDecoration(
+        color: Color(0x26000000),
+        shape: StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: TextStyles.of(context).rowDetail.copyWith(
+            color: Palette.of(context).ink,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ),
+  );
 }

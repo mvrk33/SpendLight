@@ -1,10 +1,12 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/event_counter/event_counter.dart';
 import '../domain/event_link.dart';
+import '../domain/models.dart';
 import 'goals.dart';
 import 'loans.dart';
 import 'occasions.dart';
@@ -36,6 +38,11 @@ final eventLinksProvider = StreamProvider<Map<String, String>>(
   (ref) => ref.watch(settingsStoreProvider).watchEventLinks(),
 );
 
+/// The goal that saves for each event.
+final eventGoalsProvider = StreamProvider<Map<String, String>>(
+  (ref) => ref.watch(settingsStoreProvider).watchEventGoals(),
+);
+
 /// What Event Counter may see. [file] is null when that is nothing. [isGone] means
 /// that something is shared with an app that is certainly not there any more.
 typedef LinkPlan = ({Map<String, Object?>? file, bool isGone});
@@ -62,6 +69,7 @@ final linkPlanProvider = Provider.autoDispose<LinkPlan?>((ref) {
   final bills = ref.watch(reminderInputProvider).value;
   final loans = ref.watch(loansProvider).value;
   final links = ref.watch(eventLinksProvider).value;
+  final savings = ref.watch(eventGoalsProvider).value;
   final occasions = ref.watch(occasionsProvider).value;
   // Otherwise the usual currency would be written down for a moment, or the
   // month would be the wrong one.
@@ -69,14 +77,20 @@ final linkPlanProvider = Provider.autoDispose<LinkPlan?>((ref) {
       bills == null ||
       loans == null ||
       links == null ||
+      savings == null ||
       occasions == null ||
       !ref.watch(chosenCurrencyProvider).hasValue ||
       !ref.watch(calendarProvider).hasValue) {
     return null;
   }
-  final goals = ref.watch(goalsProvider(ref.watch(currentPeriodProvider)));
+  final period = ref.watch(currentPeriodProvider);
+  final goals = ref.watch(goalsProvider(period));
   if (!goals.hasValue) return null;
   final today = ref.watch(todayProvider);
+  final shares = {
+    for (final share in ref.watch(goalPlanProvider(period))?.shares ?? const [])
+      share.id: share.needed,
+  };
   return (
     isGone: false,
     file: linkFile(
@@ -106,6 +120,20 @@ final linkPlanProvider = Provider.autoDispose<LinkPlan?>((ref) {
                 name: view.goal.name,
                 day: date,
                 amount: view.goal.target,
+              ),
+      ],
+      goals: [
+        for (final MapEntry(key: eventId, value: id) in savings.entries)
+          for (final view in goals.requireValue)
+            if (view.goal.id == id)
+              (
+                id: id,
+                eventId: eventId,
+                name: view.goal.name,
+                target: view.goal.target,
+                saved: view.saved,
+                now: max((shares[id] ?? 0) - max(view.setAsideNow, 0), 0),
+                isDone: view.goal.state == GoalState.done,
               ),
       ],
       budgets: [

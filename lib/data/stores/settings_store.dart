@@ -47,6 +47,7 @@ class SettingsStore {
   /// Left out of backups, because it is about another app on this phone.
   static const _linkSharing = 'linkSharing';
   static const _eventLinks = 'eventLinks';
+  static const _eventGoals = 'eventGoals';
   static const _payeeBills = 'payeeBills';
   static const _festivalGroups = 'festivalGroups';
   static const _festivalLinks = 'festivalLinks';
@@ -274,6 +275,20 @@ class SettingsStore {
       _db.transaction(() async {
         final id = await add();
         await _write(_eventLinks, {...await eventLinks(), eventId: id});
+        return id;
+      });
+
+  /// The same for the goal that saves for each event, such as a gift.
+  Stream<Map<String, String>> watchEventGoals() =>
+      _watchKindly(_eventGoals).map(eventLinksFrom);
+
+  Future<Map<String, String>> eventGoals() async =>
+      eventLinksFrom(await _readKindly(_eventGoals));
+
+  Future<String> linkEventGoal(String eventId, Future<String> Function() add) =>
+      _db.transaction(() async {
+        final id = await add();
+        await _write(_eventGoals, {...await eventGoals(), eventId: id});
         return id;
       });
 

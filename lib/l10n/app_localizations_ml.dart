@@ -7093,12 +7093,6 @@ class TextsMl extends Texts {
   String get tabComing => 'ഉടൻ';
 
   @override
-  String get paceWell => 'നന്നായി പോകുന്നു';
-
-  @override
-  String get paceFast => 'പ്ലാനിനേക്കാൾ അല്പം വേഗം';
-
-  @override
   String paceUnder(String amount) {
     return 'പ്ലാനിനേക്കാൾ $amount കുറവ്';
   }
@@ -7165,5 +7159,40 @@ class TextsMl extends Texts {
   @override
   String planSoFar(String amount) {
     return 'ഇതുവരെ $amount ചെലവ്';
+  }
+
+  @override
+  String get lineNewChoose => 'പുതിയ വാക്ക്: വിഭാഗം തിരഞ്ഞെടുക്കുക';
+
+  @override
+  String get notifications => 'നോട്ടിഫിക്കേഷനുകൾ';
+
+  @override
+  String get notificationsAllowed => 'ഈ ഫോണിൽ ഓൺ';
+
+  @override
+  String get notificationsBlocked => 'ഈ ഫോണിൽ ഓഫ്. ഓണാക്കാൻ ടാപ്പ് ചെയ്യുക.';
+
+  @override
+  String get receiptsSetting => 'പങ്കിട്ട രസീതുകൾ';
+
+  @override
+  String get receiptsSettingHint =>
+      'പേയ്മെന്റ് സ്ക്രീൻഷോട്ട് Spendlight-ലേക്ക് പങ്കിടുക, എന്താണ് ചേർത്തതെന്ന് അത് പറയും';
+
+  @override
+  String linkPlanned(String name) {
+    return '$name: പ്ലാൻ ചെയ്തു';
+  }
+
+  @override
+  String get linkBack => 'Event Counter-ലേക്ക്';
+
+  @override
+  String get saveSoon => 'ഈ മാസം മാറ്റിവയ്ക്കാൻ';
+
+  @override
+  String saveBy(String date) {
+    return '$date-നകം വേണം';
   }
 }

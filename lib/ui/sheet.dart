@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
@@ -523,3 +524,18 @@ void showOffer(
       ),
     );
 }
+
+/// Says that something from Event Counter was saved, with the way back to it.
+void showPlanned(ScaffoldMessengerState messenger, Texts texts, String name) =>
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(texts.linkPlanned(name)),
+          action: SnackBarAction(
+            label: texts.linkBack,
+            // Android then shows the app from before.
+            onPressed: () => SystemNavigator.pop().ignore(),
+          ),
+        ),
+      );

@@ -68,11 +68,12 @@ phone. See below.
 - **Event Counter (Android):** an app for dates by the same maker. If it is on your
   phone, it can open a form here that is filled in with the name and the day of an
   event. Nothing is saved until you tap Save, and it is not told what you did.
-  It sees nothing of your data unless you turn on *Share dates* in More, Event
+  It sees nothing of your data unless you turn on *Share dates* in Settings, Event
   Counter. Then it sees the name and the next day of each bill, the name of each
   loan and when it should end, the name and the date of your goals, and the names of
-  budgets you made for its events. With *With amounts* it also sees what a bill
-  costs, what a goal needs, and what was planned and spent for those events. It can
+  budgets you made and of gifts you save for with its events. With *With amounts* it also sees what a bill
+  costs, what a goal needs, what was planned and spent for those events, and for gifts
+  how much is saved and still to be put aside this month. It can
   show all this without the PIN of Spendlight. It is kept in a small file outside
   the encrypted database, which is deleted when you turn sharing off, remove Event
   Counter and open Spendlight again, or delete everything. The file

@@ -221,6 +221,7 @@ class LinkFile(context: Context) {
                 .put("version", 1)
                 .put("dates", JSONArray(left))
                 .put("budgets", shared.optJSONArray("budgets") ?: JSONArray())
+                .put("goals", shared.optJSONArray("goals") ?: JSONArray())
                 .toString()
         }
     }

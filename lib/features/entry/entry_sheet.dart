@@ -50,7 +50,6 @@ import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
-import '../../ui/theme.dart';
 import '../../ui/paid_or_planned.dart';
 import 'amount_head.dart';
 import 'category_cards.dart';
@@ -61,6 +60,7 @@ import 'fading_end.dart';
 import 'hint_row.dart';
 import 'line_layout.dart';
 import 'note_field.dart';
+import 'option_bar.dart';
 import 'occasion_choice.dart';
 
 enum _Field { date, note, goal }
@@ -715,11 +715,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
       _nudge.value++;
       return;
     }
-    final saves =
-        _asked == null &&
-        (_chosenId == null ||
-            !(ref.read(quickEntryProvider).value?.hasSaveButton ?? true));
-    if (saves) return _add(category);
+    if (!_savesWithButton) return _add(category);
     HapticFeedback.selectionClick();
     _change(() {
       _categoryId = category.id;
@@ -1442,15 +1438,18 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         ? texts.lineNeedsAmount
         : chosen != null && !_showsAll
         ? texts.lineOther
-        : isAsked || chosen != null && prefs.hasSaveButton
+        : found.isNew && chosen == null
+        ? _savesWithButton
+              ? texts.lineNewChoose
+              : texts.lineNewWord
+        : _savesWithButton
         ? texts.pickCategory
-        : found.isNew
-        ? texts.lineNewWord
         : texts.chooseCategory;
 
-    final pills = [
-      if (hasDate && !_isDayOpen)
-        _LinePill(
+    final options = [
+      if (hasDate)
+        Option(
+          AppIcon.calendar,
           _day == today
               ? texts.today
               : _day == today.addDays(-1)
@@ -1458,30 +1457,23 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
               : shortDate(context, _day),
           label: '${texts.date}: ${fullDate(context, _day)}',
           isChosen: _day != today,
-          onTap: () => setState(() => _isDayOpen = true),
+          onTap: () => setState(() => _isDayOpen = !_isDayOpen),
         ),
-      if (_ready)
-        OccasionChoice(
-          place: _occasion,
-          isNew: true,
-          isInRow: true,
-          padding: const EdgeInsetsDirectional.only(end: 8),
-          onChanged: isSaving ? null : _setOccasion,
-        ),
-      _LinePill(
+      Option(
+        AppIcon.split,
         split == null
-            ? texts.split
+            ? texts.splitBill
             : _splitText(texts, format, split) ??
                   switch (split) {
                     IPaid(:final names) => texts.splitPaidFor(names.join(', ')),
                     SomeonePaid(:final name) => texts.splitPaidBy(name),
                   },
-        label: split == null ? texts.splitBill : null,
         isChosen: split != null,
         onTap: () => _once(_pickSplit),
       ),
       if (hasGoal)
-        _LinePill(
+        Option(
+          AppIcon.flag,
           goal == null
               ? texts.payFromGoal
               : _goalChipText(texts, format, goal.name),
@@ -1489,12 +1481,14 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
           onTap: () => _pickPayer(format),
         ),
       if (!hasDate || !hasGoal && choices.isNotEmpty)
-        _LinePill(
+        Option(
+          AppIcon.dots,
           texts.more,
           onTap: () =>
               setState(() => _shown.addAll([_Field.date, _Field.goal])),
         ),
-      if (!hasAmount) _LinePill(texts.numberKeys, onTap: () => _useKeys(true)),
+      if (!hasAmount)
+        Option(AppIcon.numbers, texts.numberKeys, onTap: () => _useKeys(true)),
     ];
 
     return LineLayout(
@@ -1575,7 +1569,6 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
               child: CategoryCards(
                 likely: likely,
                 chosen: chosen,
-                isMany: chosen == null,
                 onTap: onCategory,
                 onAll: () {
                   _lineFocus.unfocus();
@@ -1583,44 +1576,45 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
                 },
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (hasDate && _isDayOpen)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: OnOneRow(
-                      DayChoice(
-                        day: _day,
-                        today: today,
-                        onChanged: (day) => _change(() {
-                          _day = day;
-                          _isDayOpen = false;
-                        }),
-                        onOther: () async {
-                          await _pickDay(today);
-                          if (mounted) setState(() => _isDayOpen = false);
-                        },
-                      ),
-                    ),
-                  ),
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: pills,
+          const SizedBox(height: 12),
+          OptionBar(options),
+          if (hasDate && _isDayOpen)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              child: OnOneRow(
+                DayChoice(
+                  day: _day,
+                  today: today,
+                  onChanged: (day) => _change(() {
+                    _day = day;
+                    _isDayOpen = false;
+                  }),
+                  onOther: () async {
+                    await _pickDay(today);
+                    if (mounted) setState(() => _isDayOpen = false);
+                  },
                 ),
-              ],
+              ),
             ),
-          ),
+          if (_ready)
+            OccasionChoice(
+              place: _occasion,
+              isNew: true,
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              onChanged: isSaving ? null : _setOccasion,
+            ),
         ],
       ),
       message: saveError,
-      button: hasAmount && chosen != null
+      // Always in its place, so that nobody has to look for it. Without it a tap
+      // on a category saves.
+      button: hasAmount && chosen != null || _savesWithButton
           ? MainButton(
               texts.save,
               height: 56,
-              onPressed: isSaving ? null : () => _add(chosen),
+              onPressed: isSaving || !hasAmount || chosen == null
+                  ? null
+                  : () => _add(chosen),
             )
           : null,
     );
@@ -1665,51 +1659,6 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     return parts.lent > 0
         ? texts.splitShares(format(parts.own), format(parts.lent))
         : texts.debtOweAmount(format(parts.own));
-  }
-}
-
-/// Something else about an expense that is typed in one line. 44 high, and 48 to
-/// the touch.
-class _LinePill extends StatelessWidget {
-  const _LinePill(
-    this.text, {
-    required this.onTap,
-    this.label,
-    this.isChosen = false,
-  });
-
-  final String text;
-
-  /// For a screen reader, when the words do not say enough.
-  final String? label;
-
-  /// Says something out of the ordinary.
-  final bool isChosen;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = Palette.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 8),
-      child: FilledButton(
-        onPressed: onTap,
-        style: tonalButton(context).copyWith(
-          minimumSize: const WidgetStatePropertyAll(Size(64, 44)),
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          ),
-          shape: const WidgetStatePropertyAll(StadiumBorder()),
-          backgroundColor: isChosen
-              ? WidgetStatePropertyAll(palette.chosen)
-              : null,
-          foregroundColor: WidgetStatePropertyAll(
-            isChosen ? palette.onChosen : palette.ink,
-          ),
-        ),
-        child: Text(text, semanticsLabel: label, textAlign: TextAlign.center),
-      ),
-    );
   }
 }
 
@@ -1865,7 +1814,6 @@ class _PageRow extends StatelessWidget {
   );
 }
 
-/// What else can be done with an expense that exists.
 /// The bills of a month that nobody has paid yet, and no goal pays.
 final _openBillsProvider = Provider.autoDispose
     .family<List<FixedItemRow>, String>((ref, monthId) {
@@ -1877,6 +1825,7 @@ final _openBillsProvider = Provider.autoDispose
       ];
     });
 
+/// What else can be done with an expense that exists.
 class _Actions extends StatelessWidget {
   const _Actions({
     required this.isCompact,
@@ -1897,17 +1846,17 @@ class _Actions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: isCompact ? 12 : 16),
-      child: Wrap(
-        spacing: 6,
-        children: [
-          if (onBill case final onBill?)
-            PillButton(texts.paysBill, isNarrow: true, onPressed: onBill),
-          PillButton(texts.addAgain, isNarrow: true, onPressed: onAgain),
-          PillButton(texts.moneyBack, isNarrow: true, onPressed: onMoneyBack),
-          PillButton(texts.delete, isNarrow: true, onPressed: onDelete),
-        ],
+    return OptionBar(
+      [
+        if (onBill case final onBill?)
+          Option(AppIcon.calendar, texts.paysBill, onTap: onBill),
+        Option(AppIcon.repeat, texts.addAgain, onTap: onAgain),
+        Option(AppIcon.cash, texts.moneyBack, onTap: onMoneyBack),
+        Option(AppIcon.trash, texts.delete, onTap: onDelete, isDanger: true),
+      ],
+      margin: EdgeInsets.symmetric(
+        horizontal: isCompact ? 12 : 16,
+        vertical: isCompact ? 4 : 8,
       ),
     );
   }

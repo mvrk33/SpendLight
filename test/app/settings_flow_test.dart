@@ -164,6 +164,17 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('notifications have a place, and are allowed from there', (
+    tester,
+  ) async {
+    final phone = FakeReminders()..allowed = false;
+    await openSettings(tester, reminders: phone, size: const Size(1080, 6000));
+    expect(find.text('Off on this phone. Tap to allow them.'), findsOneWidget);
+    expect(find.text('Bill reminders'), findsOneWidget);
+    await tapText(tester, 'Off on this phone. Tap to allow them.');
+    expect(phone.asked, 1);
+  });
+
   testWidgets('the bar on the Tabs page shows what is chosen', (tester) async {
     await openSettings(tester);
     await tapText(tester, 'Tabs');

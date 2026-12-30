@@ -1,5 +1,6 @@
 package io.github.mvrk33.spendlight
 
+import android.Manifest
 import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
@@ -10,6 +11,7 @@ import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -17,36 +19,72 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.view.WindowManager
 import android.widget.Toast
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodChannel
+import java.lang.ref.WeakReference
 import java.util.concurrent.Executors
 import kotlin.math.max
 
 /**
  * Takes a picture that was shared, such as the receipt of a payment app, and hands it
- * to [ReceiptService]. It shows nothing, so that the user stays in the other app.
+ * to [ReceiptService]. It shows nothing itself, so that the user stays in the other app.
+ *
+ * The first time Android asks whether Spendlight may show notifications. Without them
+ * this stays, unseen and letting every touch through, until the answer was said: a phone
+ * shows no words of an app that is out of sight and may not notify.
  */
 class ReceiptActivity : Activity() {
+    private val main = Handler(Looper.getMainLooper())
+
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
+        // Turned while Android was asking. The answer comes to this one.
+        if (savedInstanceState != null) return
+        val mustAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (mustAsk) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), ASK) else read()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        // Whatever the answer is, the receipt was shared.
+        read()
+    }
+
+    private fun read() {
         val pictures = picturesIn(intent).take(MOST)
-        if (pictures.isNotEmpty()) {
-            val clip = ClipData.newRawUri(null, pictures.first())
-            pictures.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
-            try {
-                // The right to read them goes on to the service.
-                startService(
-                    Intent(this, ReceiptService::class.java).setAction(Intent.ACTION_SEND)
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).apply { clipData = clip },
-                )
-            } catch (_: Exception) {
-                Toast.makeText(this, getString(R.string.receipt_unread), Toast.LENGTH_LONG).show()
-            }
+        if (pictures.isEmpty()) return finish()
+        val clip = ClipData.newRawUri(null, pictures.first())
+        pictures.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
+        val canNotify = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+        if (!canNotify) {
+            left = pictures.size
+            waiting = WeakReference(this)
+            window.addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+            Toast.makeText(this, getString(R.string.receipt_reading), Toast.LENGTH_SHORT).show()
+            main.postDelayed({ finish() }, LONGEST)
         }
-        finish()
+        try {
+            // The right to read them goes on to the service.
+            startService(
+                Intent(this, ReceiptService::class.java).setAction(Intent.ACTION_SEND)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).apply { clipData = clip },
+            )
+            if (canNotify) finish()
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.receipt_unread), Toast.LENGTH_LONG).show()
+            finish()
+        }
+    }
+
+    override fun onDestroy() {
+        main.removeCallbacksAndMessages(null)
+        if (waiting?.get() === this) waiting = null
+        super.onDestroy()
     }
 
     @Suppress("DEPRECATION")
@@ -62,8 +100,21 @@ class ReceiptActivity : Activity() {
         emptyList()
     }
 
-    private companion object {
-        const val MOST = 10
+    companion object {
+        private const val MOST = 10
+        private const val ASK = 1
+        private const val LONGEST = 30_000L
+
+        /** Only touched on the main thread, like [left]. */
+        private var waiting: WeakReference<ReceiptActivity>? = null
+        private var left = 0
+
+        /** Says it over the other app, where no notification can. */
+        fun say(context: Context, text: String) {
+            val here = waiting?.get()
+            Toast.makeText(here ?: context, text, Toast.LENGTH_LONG).show()
+            if (--left <= 0) here?.finish()
+        }
     }
 }
 
@@ -256,7 +307,7 @@ internal class ReceiptNotes(private val context: Context) {
     /** The user is still in the other app, and nothing may stay silent. */
     private fun say(text: String) {
         if (notifications.areNotificationsEnabled()) return
-        Handler(Looper.getMainLooper()).post { Toast.makeText(context, text, Toast.LENGTH_LONG).show() }
+        Handler(Looper.getMainLooper()).post { ReceiptActivity.say(context, text) }
     }
 
     private companion object {

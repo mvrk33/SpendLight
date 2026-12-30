@@ -7016,12 +7016,6 @@ class TextsEn extends Texts {
   String get tabComing => 'Coming up';
 
   @override
-  String get paceWell => 'You are doing well';
-
-  @override
-  String get paceFast => 'A little faster than planned';
-
-  @override
   String paceUnder(String amount) {
     return '$amount under plan';
   }
@@ -7087,5 +7081,40 @@ class TextsEn extends Texts {
   @override
   String planSoFar(String amount) {
     return '$amount spent so far';
+  }
+
+  @override
+  String get lineNewChoose => 'New word: choose its category';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationsAllowed => 'Allowed on this phone';
+
+  @override
+  String get notificationsBlocked => 'Off on this phone. Tap to allow them.';
+
+  @override
+  String get receiptsSetting => 'Shared receipts';
+
+  @override
+  String get receiptsSettingHint =>
+      'Share a payment screenshot with Spendlight, and it says what was added';
+
+  @override
+  String linkPlanned(String name) {
+    return '$name is planned';
+  }
+
+  @override
+  String get linkBack => 'To Event Counter';
+
+  @override
+  String get saveSoon => 'To put aside this month';
+
+  @override
+  String saveBy(String date) {
+    return 'Needed by $date';
   }
 }

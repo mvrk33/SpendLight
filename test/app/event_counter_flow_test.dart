@@ -183,6 +183,61 @@ void main() {
       expect(find.byType(OccasionScreen), findsOneWidget);
     });
 
+    testWidgets('a gift is saved for its milestone, shown, and found again', (
+      tester,
+    ) async {
+      const gift = {
+        'what': 'goal',
+        'name': 'Gift: 1000 days',
+        'day': '2027-09-20',
+        'eventId': 'event-1#milestone:1000 days',
+      };
+      await open(tester);
+      await ask(tester, gift);
+      expect(find.byType(GoalSheet), findsOneWidget);
+      expect(textIn(tester, 'Name'), 'Gift: 1000 days');
+      await tester.enterText(find.byType(TextFormField).at(1), '3,000');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final saved = (await goals.all(april)).single.goal;
+      expect(await settings.eventGoals(), {gift['eventId']: saved.id});
+      // Where it went, and the way back.
+      expect(find.byType(GoalScreen), findsOneWidget);
+      expect(find.text('Gift: 1000 days is planned'), findsOneWidget);
+      expect(find.text('To Event Counter'), findsOneWidget);
+      await back(tester);
+      // What it needs this month is on the first page.
+      expect(find.text('To put aside this month'), findsOneWidget);
+      expect(find.text('Needed by 20 Sept'), findsOneWidget);
+      // Asked again, it opens and no second one is made.
+      await ask(tester, gift);
+      expect(find.byType(GoalSheet), findsNothing);
+      expect(find.byType(GoalScreen), findsOneWidget);
+    });
+
+    testWidgets('the page for what is shared is asked for', (tester) async {
+      await open(tester);
+      await ask(tester, const {'what': 'open', 'id': 'sharing'});
+      expect(find.byType(EventCounterScreen), findsOneWidget);
+    });
+
+    testWidgets('spending for an event counts in its budget', (tester) async {
+      await open(tester);
+      await ask(tester, goa);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final trip = (await occasions.all()).single;
+      await ask(tester, const {
+        'what': 'expense',
+        'name': 'Goa with friends',
+        'eventId': 'event-1',
+      });
+      expect(
+        tester.widget<EntrySheet>(find.byType(EntrySheet)).occasion.id,
+        trip.id,
+      );
+    });
+
     testWidgets('outlives the page of the phone that unlocks, not more', (
       tester,
     ) async {
@@ -543,6 +598,7 @@ void main() {
           'budgets': [
             {'id': 'occasion:$trip', 'eventId': 'event-1', 'name': 'Goa trip'},
           ],
+          'goals': isEmpty,
         },
       );
       expect(jsonEncode(app.file), isNot(contains('₹')));

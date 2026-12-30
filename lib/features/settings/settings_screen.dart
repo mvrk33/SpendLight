@@ -15,6 +15,7 @@ import '../../state/home_widget.dart';
 import '../../state/layout.dart';
 import '../../state/lock.dart';
 import '../../state/providers.dart';
+import '../../state/quick_add.dart';
 import '../../state/reminders.dart';
 import '../../state/shortcuts.dart';
 import '../../state/suggestions.dart';
@@ -54,9 +55,8 @@ class SettingsScreen extends ConsumerWidget {
         ref.watch(choicesProvider).value ?? const SuggestionChoices();
     final hasReminders =
         ref.watch(reminderSettingsProvider).value?.isOn ?? false;
-    final isBlocked =
-        hasReminders &&
-        !(ref.watch(reminderStatusProvider).value?.allowed ?? true);
+    final isAllowed = ref.watch(reminderStatusProvider).value?.allowed ?? true;
+    final isBlocked = hasReminders && !isAllowed;
     final updates = ref.watch(updatesProvider);
 
     // The order and the words of the last two groups are those of Event Counter,
@@ -91,8 +91,19 @@ class SettingsScreen extends ConsumerWidget {
                 value: categories == null ? null : '${categories.length}',
                 onTap: () => context.push('/categories'),
               ),
+            ]),
+            GroupTitle(texts.notifications),
+            group([
               SettingRow(
                 icon: AppIcon.bell,
+                title: texts.notifications,
+                details: isAllowed
+                    ? texts.notificationsAllowed
+                    : texts.notificationsBlocked,
+                onTap: () => _allow(ref, isAllowed: isAllowed),
+              ),
+              SettingRow(
+                icon: AppIcon.calendar,
                 title: texts.reminders,
                 details: isBlocked ? texts.remindersOnBlocked : null,
                 value: isBlocked
@@ -102,6 +113,13 @@ class SettingsScreen extends ConsumerWidget {
                     : texts.lockOff,
                 onTap: () => context.push('/settings/reminders'),
               ),
+              if (ref.watch(quickAddProvider) != null)
+                SettingRow(
+                  icon: AppIcon.receipt,
+                  title: texts.receiptsSetting,
+                  details: texts.receiptsSettingHint,
+                  onTap: () => _allow(ref, isAllowed: isAllowed),
+                ),
             ]),
             const SizedBox(height: 12),
             group([
@@ -260,6 +278,20 @@ class SettingsScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// Asks for the permission where the phone still does that, and otherwise opens
+  /// its page for the notifications of this app.
+  Future<void> _allow(WidgetRef ref, {required bool isAllowed}) async {
+    final scheduler = ref.read(reminderSchedulerProvider);
+    // The page may be gone before the phone has been answered.
+    final container = ProviderScope.containerOf(ref.context, listen: false);
+    if (!isAllowed) {
+      await scheduler.ask();
+      container.invalidate(reminderStatusProvider);
+      if ((await scheduler.status()).allowed) return;
+    }
+    await scheduler.openSettings();
   }
 
   Widget _backup(BuildContext context, WidgetRef ref) {

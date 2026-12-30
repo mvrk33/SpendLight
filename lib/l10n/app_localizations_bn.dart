@@ -6997,12 +6997,6 @@ class TextsBn extends Texts {
   String get tabComing => 'সামনে';
 
   @override
-  String get paceWell => 'আপনি ভালোই চলছেন';
-
-  @override
-  String get paceFast => 'প্ল্যানের চেয়ে একটু দ্রুত';
-
-  @override
   String paceUnder(String amount) {
     return 'প্ল্যানের চেয়ে $amount কম';
   }
@@ -7069,5 +7063,40 @@ class TextsBn extends Texts {
   @override
   String planSoFar(String amount) {
     return 'এখন পর্যন্ত $amount খরচ';
+  }
+
+  @override
+  String get lineNewChoose => 'নতুন শব্দ: ক্যাটাগরি বাছুন';
+
+  @override
+  String get notifications => 'নোটিফিকেশন';
+
+  @override
+  String get notificationsAllowed => 'এই ফোনে চালু';
+
+  @override
+  String get notificationsBlocked => 'এই ফোনে বন্ধ। চালু করতে ট্যাপ করুন।';
+
+  @override
+  String get receiptsSetting => 'শেয়ার করা রসিদ';
+
+  @override
+  String get receiptsSettingHint =>
+      'পেমেন্টের স্ক্রিনশট Spendlight-এ শেয়ার করুন, কী যোগ হলো জানাবে';
+
+  @override
+  String linkPlanned(String name) {
+    return '$name: প্ল্যান হয়েছে';
+  }
+
+  @override
+  String get linkBack => 'Event Counter-এ';
+
+  @override
+  String get saveSoon => 'এই মাসে আলাদা রাখতে হবে';
+
+  @override
+  String saveBy(String date) {
+    return '$date-এর মধ্যে দরকার';
   }
 }

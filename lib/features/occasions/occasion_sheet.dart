@@ -247,6 +247,9 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
   Future<void> _press() async {
     if (!isComplete(_form)) return;
     final router = GoRouter.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final texts = Texts.of(context);
+    final name = _name.text.trim();
     final calendar = ref.read(calendarProvider).value;
     // What comes once in twelve years is planned to save up for it.
     final isForSaving =
@@ -263,6 +266,7 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
     if (_added case final id?) {
       router.push('/occasions/item/$id').ignore();
       if (isForSaving) router.push('/occasions/item/$id/save').ignore();
+      if (_asked != null) showPlanned(messenger, texts, name);
     }
   }
 

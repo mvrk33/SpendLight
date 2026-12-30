@@ -115,7 +115,7 @@ class _EventCounterKeeperState extends ConsumerState<EventCounterKeeper> {
   /// The first time something is planned from there, whether it may see the
   /// result. The app is unlocked by then. Later it is asked no more.
   Future<void> _askOnce(LinkWish wish) async {
-    if (wish is OpenWish) return;
+    if (wish is OpenWish || wish is SharingWish) return;
     final store = ref.read(settingsStoreProvider);
     if (await store.hasLinkAnswer()) return;
     final context = widget.router.routerDelegate.navigatorKey.currentContext;
@@ -137,23 +137,43 @@ class _EventCounterKeeperState extends ConsumerState<EventCounterKeeper> {
           }
         }
         return _form('/occasions/new', wish);
-      case GoalWish():
+      case GoalWish(:final eventId):
+        if (eventId != null) {
+          final goals = await ref.read(settingsStoreProvider).eventGoals();
+          if (goals[eventId] case final id?) {
+            final page = await _goal(id);
+            if (page != null) return page;
+          }
+        }
         return _form('/goals/new', wish);
-      case ExpenseWish():
-        return _form('/entry/new', wish);
+      case ExpenseWish(:final eventId):
+        final form = _form('/entry/new', wish);
+        if (eventId == null || form == null) return form;
+        final links = await ref.read(settingsStoreProvider).eventLinks();
+        final id = links[eventId];
+        // It counts in the budget that was made for the event.
+        return id == null || await _occasion(id) == null
+            ? form
+            : '$form&occasion=$id';
+      case SharingWish():
+        return '/settings/event-counter';
       case OpenWish(kind: LinkKind.occasion, :final id):
         return _occasion(id);
       case OpenWish(kind: LinkKind.goal, :final id):
-        final goal = await ref
-            .read(goalStoreProvider)
-            .one(id, ref.read(currentPeriodProvider));
-        return goal == null ? null : '/goals/item/${goal.goal.id}';
+        return _goal(id);
       case OpenWish(kind: LinkKind.loan, :final id):
         final loan = await ref.read(loanStoreProvider).one(id);
         return loan == null ? null : '/loans/item/${loan.loan.id}';
       case OpenWish(kind: LinkKind.bill, :final id):
         return _bill(id);
     }
+  }
+
+  Future<String?> _goal(String id) async {
+    final goal = await ref
+        .read(goalStoreProvider)
+        .one(id, ref.read(currentPeriodProvider));
+    return goal == null ? null : '/goals/item/${goal.goal.id}';
   }
 
   Future<String?> _occasion(String id) async {
