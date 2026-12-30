@@ -8,6 +8,7 @@ import '../../domain/calendar.dart';
 import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/cloud.dart';
+import '../../state/festivals.dart';
 import '../../state/goals.dart';
 import '../../state/layout.dart';
 import '../../state/month_hints.dart';
@@ -27,6 +28,7 @@ import '../../ui/theme.dart';
 import 'bills_section.dart';
 import 'debts_row.dart';
 import 'decisions.dart';
+import 'festivals_section.dart';
 import 'goals_and_limits.dart';
 import 'month_suggestion.dart';
 import 'setup_prompt.dart';
@@ -132,6 +134,7 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
                   data: data,
                   summary: summary!,
                   offersGoals: layout!.shown.contains(MonthSection.goals),
+                  showsFestivals: layout.shown.contains(MonthSection.festivals),
                 ),
               ),
         slivers: [
@@ -192,11 +195,13 @@ class _MonthCards extends ConsumerWidget {
     required this.data,
     required this.summary,
     required this.offersGoals,
+    required this.showsFestivals,
   });
 
   final MonthData data;
   final MonthSummary summary;
   final bool offersGoals;
+  final bool showsFestivals;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -214,6 +219,8 @@ class _MonthCards extends ConsumerWidget {
         suggested > 0 &&
         suggested <= summary.left;
     final planned = data.goalAmount ?? 0;
+    final keepsFestivals =
+        showsFestivals && ref.watch(areFestivalsKeptProvider(data.period));
     // "Left to spend" would look far too good before the bills are known.
     final front = Lamp(
       summary: summary,
@@ -228,6 +235,7 @@ class _MonthCards extends ConsumerWidget {
                 .read(settingsStoreProvider)
                 .setHideAmounts(!format.isHidden)
                 .ignore(),
+      note: isNow && keepsFestivals ? texts.festivalsKeptNote : null,
       unlit: data.needsSetup
           ? SetupPrompt(data: data, spent: summary.spent)
           : null,
@@ -400,6 +408,12 @@ class _MonthBody extends ConsumerWidget {
               if (!data.needsSetup && isNow)
                 SliverToBoxAdapter(
                   child: GoalsWaiting(data: data, summary: summary),
+                ),
+            ],
+            MonthSection.festivals => [
+              if (!data.needsSetup && data.period.end > today)
+                SliverToBoxAdapter(
+                  child: FestivalsSection(period: data.period, isNow: isNow),
                 ),
             ],
             MonthSection.bills => [

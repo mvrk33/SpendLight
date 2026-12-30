@@ -52,6 +52,10 @@ internal class AppWords(private val context: Context) {
     val hidden: String
         get() = file.getString(HIDDEN, null) ?: context.getString(R.string.widget_hidden)
 
+    /** On a widget that is new, until the app has told what is left. */
+    val open: String
+        get() = file.getString(OPEN, null) ?: context.getString(R.string.widget_open)
+
     val undo: String get() = file.getString(UNDO, null) ?: context.getString(R.string.widget_undo)
 
     /** After something was added. [what] is empty while amounts are hidden. */
@@ -66,6 +70,26 @@ internal class AppWords(private val context: Context) {
     val waiting: String
         get() = file.getString(WAITING, null) ?: context.getString(R.string.widget_waiting)
 
+    // For the smaller widgets, while they may show nothing else.
+
+    fun titleOf(kind: CardKind): String =
+        file.getString(TITLE + kind.key, null) ?: context.getString(TITLES.getValue(kind))
+
+    val tapToSee: String get() = of("tapToSee", R.string.card_tap_to_see)
+    val yes: String get() = of("yes", R.string.card_yes)
+    val no: String get() = of("no", R.string.card_no)
+
+    /** Below what was ticked off, until the app has saved it. */
+    val waits: String get() = of("waits", R.string.card_waits)
+
+    /** Below an amount, as long as something is not counted yet. */
+    val uncounted: String get() = of("uncounted", R.string.card_uncounted)
+    val other: String get() = of("other", R.string.card_other)
+    val list: String get() = of("list", R.string.card_activity)
+
+    private fun of(name: String, english: Int): String =
+        file.getString(name, null) ?: context.getString(english)
+
     /** What is missing in [words] stays English. */
     fun write(words: Map<String, String>) {
         val known = words.filterKeys { it in KNOWN }
@@ -76,6 +100,7 @@ internal class AppWords(private val context: Context) {
         AddExpense.offerShortcut(context)
         // The tile asks for its name each time it comes into sight.
         HomeWidget(context).draw()
+        WidgetCards(context).draw()
     }
 
     /** Back to English. */
@@ -86,11 +111,31 @@ internal class AppWords(private val context: Context) {
     private companion object {
         const val ADD = "add"
         const val HIDDEN = "hidden"
+        const val OPEN = "open"
         const val UNDO = "undo"
         const val ADDED = "added"
         const val ADDED_WHAT = "addedWhat"
         const val WAITING = "waiting"
-        val KNOWN = setOf(ADD, HIDDEN, UNDO, ADDED, ADDED_WHAT, WAITING)
+        const val TITLE = "title."
+        val KNOWN = setOf(
+            ADD, HIDDEN, OPEN, UNDO, ADDED, ADDED_WHAT, WAITING,
+            "tapToSee", "yes", "no", "waits", "uncounted", "other", "list",
+        ) + CardKind.entries.map { TITLE + it.key }
+
+        /** English, whatever the phone speaks. */
+        val TITLES = mapOf(
+            CardKind.TODAY to R.string.card_title_today,
+            CardKind.BILL to R.string.card_title_bill,
+            CardKind.QUICK_ADD to R.string.add_expense,
+            CardKind.GOALS to R.string.card_title_goals,
+            CardKind.OCCASION to R.string.card_title_occasion,
+            CardKind.WEEK to R.string.card_title_week,
+            CardKind.FESTIVALS to R.string.card_title_festivals,
+            CardKind.WHERE_IT_WENT to R.string.card_title_where,
+            CardKind.SPLIT to R.string.card_title_split,
+            CardKind.LOAN to R.string.card_title_loan,
+            CardKind.SLIM to R.string.card_title_slim,
+        )
 
         /** Where a name goes. The app hands it over in the same place. */
         const val PLACE = "{}"

@@ -26,12 +26,22 @@ Future<List<int>> hashPin(String pin, List<int> salt) => Isolate.run(
 );
 
 final class LockSettings {
-  const LockSettings({required this.useBiometrics, required this.delay});
+  const LockSettings({
+    required this.useBiometrics,
+    required this.delay,
+    this.digits = longPin,
+  });
 
   final bool useBiometrics;
 
   /// How long the app can be away before it asks again.
   final Duration delay;
+
+  /// How many the PIN has. Known by the PIN itself, so it is only read.
+  final int digits;
+
+  LockSettings withDigits(int digits) =>
+      LockSettings(useBiometrics: useBiometrics, delay: delay, digits: digits);
 }
 
 sealed class PinResult {
@@ -81,6 +91,7 @@ class AppLock {
     return LockSettings(
       useBiometrics: stored['biometrics'] == true,
       delay: Duration(seconds: stored['delay']! as int),
+      digits: stored['digits'] as int? ?? longPin,
     );
   }
 
@@ -92,6 +103,7 @@ class AppLock {
       'version': 1,
       'salt': base64Encode(salt),
       'hash': base64Encode(hash),
+      'digits': pin.length,
       'biometrics': settings.useBiometrics,
       'delay': settings.delay.inSeconds,
     });

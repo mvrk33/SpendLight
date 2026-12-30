@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One place high and as wide as the screen: what is left, the list and a plus. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/card_blue"
+    android:clipToOutline="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingEnd="10dp">
+
+    <ImageView
+        android:id="@+id/card_picture"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginEnd="10dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/card_title"
+            android:layout_width="match_parent"
+            android:layout_height="15dp"
+            android:autoSizeMaxTextSize="13sp"
+            android:autoSizeMinTextSize="7dp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:gravity="start|center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/card_ink"
+            android:textSize="12dp"
+            tools:targetApi="26" />
+
+        <TextView
+            android:id="@+id/card_big"
+            android:layout_width="match_parent"
+            android:layout_height="25dp"
+            android:autoSizeMaxTextSize="22sp"
+            android:autoSizeMinTextSize="7dp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="start|center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/card_ink"
+            android:textSize="20dp"
+            android:textStyle="bold"
+            tools:targetApi="26" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/slim_list"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/card_button_soft"
+        android:padding="11dp"
+        android:src="@drawable/ic_list"
+        android:tint="@color/card_ink" />
+
+    <ImageView
+        android:id="@+id/slim_add"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/card_plus"
+        android:padding="11dp"
+        android:src="@drawable/ic_add"
+        android:tint="@color/card_on_light" />
+</LinearLayout>

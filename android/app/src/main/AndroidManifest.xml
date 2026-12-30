@@ -88,6 +88,145 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/home_widget"/>
         </receiver>
+        <!-- The smaller ones, each with a place of its own in the list of the phone.
+             A new day, a restart and the like come by way of the one above. -->
+        <receiver
+            android:name=".TodayCard"
+            android:exported="false"
+            android:label="@string/card_today">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/card_today"/>
+        </receiver>
+        <receiver
+            android:name=".BillCard"
+            android:exported="false"
+            android:label="@string/card_bill">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/card_bill"/>
+        </receiver>
+        <receiver
+            android:name=".QuickAddCard"
+            android:exported="false"
+            android:label="@string/card_quick_add">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/card_quick_add"/>
+        </receiver>
+        <receiver
+            android:name=".GoalsCard"
+            android:exported="false"
+            android:label="@string/card_goals">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/card_goals"/>
+        </receiver>
+        <receiver
+            android:name=".OccasionCard"
+            android:exported="false"
+            android:label="@string/card_occasion">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/card_occasion"/>
+        </receiver>
+        <receiver
+            android:name=".WeekCard"
+            android:exported="false"
+            android:label="@string/card_week">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/card_week"/>
+        </receiver>
+        <receiver
+            android:name=".FestivalsCard"
+            android:exported="false"
+            android:label="@string/card_festivals">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/card_festivals"/>
+        </receiver>
+        <receiver
+            android:name=".WhereItWentCard"
+            android:exported="false"
+            android:label="@string/card_where_it_went">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/card_where_it_went"/>
+        </receiver>
+        <receiver
+            android:name=".SplitCard"
+            android:exported="false"
+            android:label="@string/card_split">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/card_split"/>
+        </receiver>
+        <receiver
+            android:name=".LoanCard"
+            android:exported="false"
+            android:label="@string/card_loan">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/card_loan"/>
+        </receiver>
+        <receiver
+            android:name=".SlimCard"
+            android:exported="false"
+            android:label="@string/card_slim">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/card_slim"/>
+        </receiver>
+        <!-- Asks which festival or trip a widget shows. Android opens it when one is
+             added or held. It only opens the page for that in the app. -->
+        <activity
+            android:name=".OccasionCardActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
+            </intent-filter>
+        </activity>
+        <!-- "Paid" and "Got it" on a widget, with the question after it. -->
+        <receiver
+            android:name=".CardTapReceiver"
+            android:exported="false"/>
         <!-- The only way to the page for an expense from outside the app. It
              shows nothing itself, and no other app can start it. -->
         <activity

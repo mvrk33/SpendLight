@@ -29,6 +29,7 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/layout_prefs.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/domain/updates.dart';
+import 'package:spendlight/domain/widget_cards.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/ui/day_field.dart';
 import 'package:spendlight/ui/languages.dart';
@@ -685,7 +686,7 @@ void main() {
     await stage.go('/entry/new');
     await stage.typeAmount('450');
     await stage.shoot('expense');
-    await stage.tap('For Diwali 2027?');
+    await stage.tap('For Diwali?');
     await stage.shoot('expense-for');
     await stage.tap('Clothes');
     await stage.shoot('expense-chosen');
@@ -700,6 +701,65 @@ void main() {
     );
     await stage.go('/occasions/item/$holi');
     await stage.shoot('over');
+  });
+
+  scene('festivals', (stage) async {
+    final home = Household();
+    await home.liveBefore();
+    await home.live();
+    final (:diwali, :dasara, :rama) = await home.liveWithFestivals();
+    await stage.open(home.db);
+    await stage.shoot('month-top');
+    await stage.scroll(300);
+    await stage.shoot('month');
+    await stage.go('/occasions');
+    await stage.shoot('dates');
+    await stage.shootEnd('dates-end');
+    await stage.tap('Which festivals');
+    await stage.shoot('whose');
+    await stage.back();
+    await stage.scroll(-9000);
+    await stage.tap('2028');
+    await stage.shoot('dates-2028');
+    await stage.scroll(-9000);
+    await stage.tap('2027');
+    await stage.scrollTo('Diwali');
+    await stage.tap('Diwali');
+    await stage.shoot('again');
+    await stage.shootEnd('again-end');
+    await stage.tap('Gifts');
+    await stage.shoot('again-amount');
+    await stage.back();
+    await stage.tap('Plan with \u20B914,200');
+    await stage.shoot('planned');
+    await stage.shootEnd('planned-end');
+    await stage.back();
+    await stage.go('/occasions');
+    await stage.scroll(-9000);
+    await stage.scrollTo('Godavari Pushkaralu');
+    await stage.tap('Godavari Pushkaralu');
+    await stage.shoot('new');
+    await stage.shootEnd('new-end');
+    await stage.write('12,000', field: 1);
+    await stage.closeKeyboard();
+    await stage.tap('Save');
+    await stage.shoot('early');
+    await stage.shootEnd('early-end');
+    await stage.tapPart('Set aside');
+    await stage.clearMessages();
+    await stage.scroll(-9000);
+    await stage.shoot('early-done');
+    await stage.go('/occasions/item/$dasara');
+    await stage.shoot('other-day');
+    await stage.go('/occasions/item/$dasara/keep');
+    await stage.closeKeyboard();
+    await stage.shoot('keep');
+    await stage.back();
+    await stage.go('/occasions/new?like=$diwali');
+    await stage.shoot('next');
+    await stage.back();
+    await stage.go('/plan');
+    await stage.shootEnd('plan');
   });
 
   scene('occasion-more', (stage) async {
@@ -1280,6 +1340,27 @@ void main() {
     await stage.shoot('app-hides');
   });
 
+  scene('widgets', (stage) async {
+    final home = Household();
+    await home.liveWithEverything();
+    stage.homeWidget
+      ..isUsed = true
+      ..kinds = {WidgetKind.occasion, WidgetKind.bill}
+      ..occasions = {7: ''};
+    await stage.open(home.db);
+    await stage.go('/settings/widget');
+    await stage.shoot('list');
+    await stage.scroll(560);
+    await stage.shoot('list-end');
+    for (final kind in [WidgetKind.bill, WidgetKind.goals, WidgetKind.week]) {
+      await stage.go('/settings/widget/look/${kind.name}');
+      await stage.shoot('look-${kind.name}');
+      await stage.back();
+    }
+    await stage.go('/settings/widget/occasion?for=7');
+    await stage.shoot('occasion');
+  });
+
   scene('home-usual', (stage) async {
     final home = Household();
     await home.live();
@@ -1827,6 +1908,81 @@ void main() {
       await stage.back();
     }
   });
+
+  // With the last expenses, and over the budget.
+  scene('live-named', (stage) async {
+    final home = Household();
+    final calendar = MonthCalendar(const StartDay(1));
+    final id = await home.occasions.add(
+      name: 'Goa trip',
+      kind: OccasionKind.trip,
+      start: testToday,
+      end: testToday.addDays(3),
+      budget: 300000,
+      costs: const [
+        (name: 'Hotel', categoryId: 'builtin-home', planned: 400000),
+      ],
+    );
+    Future<void> spend(String note, int amount, String category) =>
+        home.ledger.addEntry(
+          amount: amount,
+          day: testToday,
+          calendar: calendar,
+          categoryId: 'builtin-$category',
+          note: note,
+          occasion: (id: id, costId: null),
+        );
+    await spend('Taxi', 30000, 'transport');
+    await spend('Lunch at the beach', 95000, 'eatingOut');
+    await stage.open(home.db);
+    await stage.go('/live/occasion/$id');
+    await stage.tap('Show the last expenses');
+    await stage.shoot('trip-named');
+    await spend('Boat', 200000, 'fun');
+    await stage.rest();
+    await stage.shoot('trip-over');
+  });
+
+  // Names of festivals are long in some languages, beside a number of days.
+  for (final language in spokenLanguages) {
+    if (language == 'en') continue;
+    scene('festivals-$language', looks: const [Look.light, Look.small], (
+      stage,
+    ) async {
+      stage.language.chosen = language;
+      final home = Household(texts: lookupTexts(Locale(language)));
+      await home.live();
+      final (:diwali, :dasara, rama: _) = await home.liveWithFestivals();
+      await stage.open(home.db);
+      await stage.scroll(320);
+      await stage.shoot('month');
+      for (final (path, name) in [
+        ('/occasions', 'dates'),
+        ('/occasions/whose', 'whose'),
+        ('/occasions/again?like=$diwali', 'again'),
+        ('/occasions/item/$dasara', 'other-day'),
+        ('/occasions/item/$dasara/save', 'early'),
+        ('/occasions/item/$dasara/keep', 'keep'),
+      ]) {
+        await stage.go(path);
+        await stage.closeKeyboard();
+        await stage.shoot(name);
+        await stage.back();
+      }
+      // A goal from before the budget was raised.
+      await home.occasions.addGoal(
+        dasara,
+        () => home.goals.add(
+          name: 'Dasara',
+          type: GoalType.want,
+          target: 300000,
+          opening: 50000,
+        ),
+      );
+      await stage.go('/occasions/item/$dasara/save');
+      await stage.shoot('early-goal');
+    });
+  }
 
   // The other languages, as far as their texts are there. Hindi stands above
   // for all of them, so these show what differs: letters and long words.

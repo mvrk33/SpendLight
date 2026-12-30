@@ -8,9 +8,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.graphics.drawable.IconCompat
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -35,7 +38,24 @@ internal data class LiveNote(
     val end: String,
     /** In place of [text] while something from the widget is not counted yet. */
     val waiting: String = "",
+    /** For the card: "₹1,240", "of ₹2,000" and "₹760 left". Empty when amounts are hidden. */
+    val sum: String = "",
+    val measure: String = "",
+    val rest: String = "",
+    /** In place of [rest] while something is not counted yet. */
+    val waitingRest: String = "",
+    /** Where the budget ends in a bar that is full, or null while no more was spent. */
+    val limit: Int? = null,
+    /** One of `assets/icons3d`. */
+    val picture: String = "",
+    val colour: Int = BLUE,
+    val overColour: Int = BLUE,
+    /** Only there if the user wants them in view. */
+    val latest: List<LiveRow> = emptyList(),
+    val next: LiveRow? = null,
 ) {
+    val shownColour: Int get() = if (limit == null) colour else overColour
+
     fun textFor(isWaiting: Boolean) = if (isWaiting && waiting.isNotEmpty()) waiting else text
 
     /** "₹450+", as there is no room for words. */
@@ -49,6 +69,10 @@ internal data class LiveNote(
 
     companion object {
         const val WHOLE = 1000
+
+        /** The one of the app. */
+        const val BLUE = 0xFF4455D6.toInt()
+        private const val MOST_ROWS = 3
 
         /** The most that surely fits into the capsule. */
         const val SHORT = 7
@@ -69,9 +93,72 @@ internal data class LiveNote(
                 add = json.getString("add"),
                 end = json.getString("end"),
                 waiting = json.optString("waiting"),
+                // Versions before this card did not write these.
+                sum = json.optString("sum"),
+                measure = json.optString("measure"),
+                rest = json.optString("rest"),
+                waitingRest = json.optString("waitingRest"),
+                limit = if (json.isNull("limit")) null else json.getInt("limit").coerceIn(1, WHOLE - 1),
+                picture = json.optString("picture").ifEmpty { "wallet" },
+                colour = colourOf(json, "colour"),
+                overColour = colourOf(json, "overColour"),
+                latest = json.optJSONArray("latest")?.let { all ->
+                    (0 until minOf(all.length(), MOST_ROWS)).map { LiveRow.from(all.getJSONObject(it)) }
+                } ?: emptyList(),
+                next = json.optJSONObject("next")?.let(LiveRow::from),
             ).also { it.end() }
         } catch (_: Exception) {
             null
+        }
+
+        private fun colourOf(json: JSONObject, name: String): Int =
+            if (json.isNull(name)) BLUE else json.getInt(name) or 0xFF000000.toInt()
+    }
+}
+
+/** An expense or a cost on the opened card. A cost without a plan has no [amount]. */
+internal data class LiveRow(val name: String, val amount: String, val picture: String) {
+    val all: String get() = if (amount.isEmpty()) name else "$name $amount"
+
+    companion object {
+        fun from(json: JSONObject) =
+            LiveRow(json.getString("name"), json.getString("amount"), json.getString("picture"))
+    }
+}
+
+/**
+ * What Android 16 says at the top of the screen and in a frame of its own, where an
+ * app may only give words, pictures and colours.
+ */
+internal data class LivePromoted(
+    val title: String,
+    val text: String,
+    /** For a note without a bar, which has room for more. */
+    val long: String,
+    /**
+     * The parts of the bar with their colours, or empty without one. Android has no
+     * room for the last expenses beside a bar, and whoever wants them gets them.
+     */
+    val parts: List<Pair<Int, Int>>,
+) {
+    companion object {
+        fun of(note: LiveNote, face: LiveFace): LivePromoted {
+            val text = if (face.isPlain) face.title else listOfNotNull(
+                face.rest.ifEmpty { null }, note.title, face.next?.all,
+            ).joinToString(" · ")
+            return LivePromoted(
+                title = if (face.isPlain) note.title else note.text,
+                text = text,
+                long = (listOf(text) + face.latest.map(LiveRow::all)).joinToString("\n"),
+                parts = when {
+                    face.done == null || face.latest.isNotEmpty() -> emptyList()
+                    note.limit == null -> listOf(LiveNote.WHOLE to note.colour)
+                    // What was planned, and what came on top of it.
+                    else -> listOf(
+                        note.limit to note.colour, LiveNote.WHOLE - note.limit to note.overColour,
+                    )
+                },
+            )
         }
     }
 }
@@ -133,7 +220,7 @@ class LiveSpending(private val context: Context) {
             return@synchronized false
         }
         createChannel(note.channel)
-        if (before != note || !isShown()) keep(stored, note, now) else arm(note)
+        if (before != note || !isRight(note)) keep(stored, note, now) else arm(note)
         true
     }
 
@@ -177,7 +264,31 @@ class LiveSpending(private val context: Context) {
         },
     )
 
-    private fun isShown() = notifications.activeNotifications.any { it.tag == TAG }
+    /** Something from the widget is not counted yet. */
+    private fun isWaiting() = QuickAdd(context).isWaiting()
+
+    private fun isShown() = shown() != null
+
+    private fun shown() = notifications.activeNotifications.firstOrNull { it.tag == TAG }
+
+    /** Not after larger words were chosen, or another way to show it. */
+    private fun isRight(note: LiveNote) = shown()?.notification?.extras?.getInt(DRAWN) ==
+        drawn(note, isWaiting())
+
+    private fun drawn(note: LiveNote, isWaiting: Boolean): Int {
+        val screen = context.resources.configuration
+        return listOf(
+            note, isWaiting, isPromoted(), screen.fontScale, screen.densityDpi, screen.smallestScreenWidthDp,
+        ).hashCode()
+    }
+
+    /**
+     * Whether Android 16 may show it at the top of the screen. It then has to draw it
+     * by itself, without a view of ours and without colouring all of it. The user can
+     * turn this off, and gets the coloured card.
+     */
+    private fun isPromoted() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
+        NotificationManagerCompat.from(context).canPostPromotedNotifications()
 
     /** Another one after each start of the phone and each update of the app. */
     private fun session(): String {
@@ -193,19 +304,19 @@ class LiveSpending(private val context: Context) {
 
     private fun show(note: LiveNote, now: Long) {
         shownAt = SystemClock.elapsedRealtime()
-        val isWaiting = QuickAdd(context).inbox.isWaiting()
-        val text = note.textFor(isWaiting)
-        val short = note.shortFor(isWaiting)
+        val isWaiting = isWaiting()
+        val face = LiveFace.of(note, isWaiting)
+        val words = LivePromoted.of(note, face)
+        val add = AddExpense.pending(context, REQUEST_ADD, AddExpense.ADD_LIVE)
+        val end = broadcast(REQUEST_END, ACTION_END)
         val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_reminder)
-            .setContentTitle(note.title)
-            .setContentText(text)
+            .setColor(note.shownColour)
+            .setContentTitle(words.title)
+            .setContentText(words.text)
             .setContentIntent(AddExpense.pending(context, REQUEST_OPEN, AddExpense.OPEN_LIVE))
-            .addAction(0, note.add, AddExpense.pending(context, REQUEST_ADD, AddExpense.ADD_LIVE))
-            .addAction(0, note.end, broadcast(REQUEST_END, ACTION_END))
             .setDeleteIntent(broadcast(REQUEST_SWIPED, ACTION_SWIPED))
             .setOngoing(true)
-            .setRequestPromotedOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             // It stays on this phone, and does not go on to a watch.
@@ -218,19 +329,32 @@ class LiveSpending(private val context: Context) {
                 else NotificationCompat.VISIBILITY_SECRET,
             )
             .setTimeoutAfter(note.end() - now)
-        if (short.isNotEmpty()) builder.setShortCriticalText(short)
-        val done = note.done
-        when {
-            done == null -> builder.setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA -> builder.setStyle(
-                NotificationCompat.ProgressStyle()
-                    .addProgressSegment(NotificationCompat.ProgressStyle.Segment(LiveNote.WHOLE))
-                    .setProgress(done),
+            .addExtras(Bundle().apply { putInt(DRAWN, drawn(note, isWaiting)) })
+        // The card has its own as long as it fills everything.
+        if (LiveCard.isFramed) builder.addAction(0, note.add, add).addAction(0, note.end, end)
+        if (isPromoted()) {
+            val short = note.shortFor(isWaiting)
+            builder.setRequestPromotedOngoing(true)
+            if (short.isNotEmpty()) builder.setShortCriticalText(short)
+            val pictures = LivePictures(context)
+            builder.setLargeIcon(pictures.tile(note.picture, note.shownColour))
+            builder.setStyle(
+                if (words.parts.isEmpty()) NotificationCompat.BigTextStyle().bigText(words.long)
+                else NotificationCompat.ProgressStyle()
+                    .setProgressSegments(
+                        words.parts.map { (length, colour) ->
+                            NotificationCompat.ProgressStyle.Segment(length).setColor(colour)
+                        },
+                    )
+                    .setProgressTrackerIcon(
+                        IconCompat.createWithBitmap(pictures.tracker(note.picture, note.shownColour)),
+                    )
+                    .setProgress(note.done ?: 0),
             )
-            // As long as it is not opened up, a bar takes the place of the text there.
-            // The amount is what it is for, so that becomes the title.
-            else -> builder.setProgress(LiveNote.WHOLE, done, false)
-                .setContentTitle(text).setContentText(note.title)
+        } else {
+            val card = LiveCard(context, note, face)
+            builder.setCustomContentView(card.folded()).setCustomBigContentView(card.opened(add, end))
+            if (LiveCard.isFramed) builder.setStyle(NotificationCompat.DecoratedCustomViewStyle())
         }
         notifications.notify(TAG, ID, builder.build())
     }
@@ -278,6 +402,7 @@ class LiveSpending(private val context: Context) {
         const val ACTION_SWIPED = "io.github.mvrk33.spendlight.LIVE_SWIPED"
         const val ACTION_OVER = "io.github.mvrk33.spendlight.LIVE_OVER"
         private const val SESSION = "session"
+        private const val DRAWN = "spendlight.drawn"
         private const val REQUEST_OPEN = 31
         private const val REQUEST_ADD = 32
         private const val REQUEST_END = 33

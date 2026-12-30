@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,10 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/stores/occasion_store.dart';
 import '../../domain/calendar.dart';
 import '../../domain/event_link.dart';
+import '../../domain/festivals.dart';
 import '../../domain/models.dart';
 import '../../domain/occasions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/event_counter.dart';
+import '../../state/festivals.dart';
+import '../../state/goals.dart';
 import '../../state/language.dart';
 import '../../state/occasions.dart';
 import '../../state/providers.dart';
@@ -18,6 +23,7 @@ import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
 import '../../ui/chip_label.dart';
 import '../../ui/day_field.dart';
+import '../../ui/festival_look.dart';
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
@@ -35,6 +41,7 @@ class OccasionSheet extends ConsumerStatefulWidget {
     this.occasionId,
     this.likeId,
     this.askedNumber,
+    this.festivalNumber,
     super.key,
   });
 
@@ -45,6 +52,9 @@ class OccasionSheet extends ConsumerStatefulWidget {
 
   /// What a new one is filled in with, see [AskedForms].
   final String? askedNumber;
+
+  /// Which time of which festival it is for, see [FestivalForms].
+  final String? festivalNumber;
 
   @override
   ConsumerState<OccasionSheet> createState() => _OccasionSheetState();
@@ -58,7 +68,10 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
   final _budget = TextEditingController();
   late final Day _today = ref.read(todayProvider);
   late final Day _first = Day(_today.year - 10, 1, 1);
-  late final Day _last = Day(_today.year + 10, 12, 31);
+
+  /// Ten years ahead, or as far as the festival is that was chosen.
+  Day get _last =>
+      Day(math.max(_today.year + 10, _date?.start.year ?? 0), 12, 31);
 
   /// Null until it is chosen. Nobody plans a wedding for today.
   Day? _start;
@@ -67,6 +80,10 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
   OccasionView? _like;
   OccasionWish? _asked;
   Starter? _starter;
+
+  /// The festival it is, and when the list has it next.
+  Festival? _festival;
+  FestivalDate? _date;
 
   /// Costs of [_starter] that are not wanted.
   final _leftOut = <StarterCost>{};
@@ -101,16 +118,24 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
         _end = row.endDay ?? row.startDay;
       } else {
         _like = view;
-        final next = nextOccasion(
-          name: row.name,
-          start: row.startDay,
-          end: row.endDay,
-          today: _today,
-        );
+        final next = await ref
+            .read(festivalActionsProvider)
+            .nextLike(view, date: _asFestival?.date);
+        if (!mounted) return;
+        _festival = next.festival;
+        _date = next.date;
         _name.text = next.name;
         _start = next.start;
         _end = next.end ?? next.start;
       }
+    } else if (_asFestival case (:final festival, :final date)) {
+      _festival = festival;
+      _date = date;
+      final name = festivalName(ref.read(textsProvider), festival.key) ?? '';
+      _name.text = '$name ${date.start.year}';
+      _start = date.start;
+      // Of a month or a year only its first day would be too long.
+      _end = date.hasDay ? date.end : date.start;
     } else if (ref.read(askedFormsProvider)[widget.askedNumber]
         case final OccasionWish asked) {
       _asked = asked;
@@ -126,6 +151,18 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
     }
     setState(() => _isReady = true);
   }
+
+  ({Festival festival, FestivalDate date})? get _asFestival =>
+      ref.read(festivalFormsProvider)[widget.festivalNumber];
+
+  /// What it could need, to begin with.
+  List<StarterCost> get _costs => _like != null
+      ? const []
+      : _starter?.costs ??
+            switch (_festival) {
+              final festival? => costsFor(festival),
+              null => const [],
+            };
 
   @override
   void dispose() {
@@ -185,13 +222,13 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
           _like?.row.kind ??
           _starter?.kind ??
           _asked?.kind ??
-          OccasionKind.other,
+          (_festival == null ? OccasionKind.other : OccasionKind.festival),
       start: start,
       end: _end,
       budget: budget,
       like: _like?.id,
       costs: [
-        for (final cost in _starter?.costs ?? const <StarterCost>[])
+        for (final cost in _costs)
           if (!_leftOut.contains(cost))
             (
               name: starterCostName(texts, cost),
@@ -203,15 +240,30 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
     _added = switch (_asked?.eventId) {
       final eventId? =>
         await ref.read(settingsStoreProvider).linkEvent(eventId, add),
-      null => await add(),
+      null => await ref.read(festivalActionsProvider).add(_festival, add),
     };
   }
 
   Future<void> _press() async {
     if (!isComplete(_form)) return;
     final router = GoRouter.of(context);
+    final calendar = ref.read(calendarProvider).value;
+    // What comes once in twelve years is planned to save up for it.
+    final isForSaving =
+        calendar != null &&
+        _view == null &&
+        (_festival?.isRare ?? false) &&
+        isWorthSavingEarly(
+          calendar,
+          ref.read(currentPeriodProvider),
+          _start!,
+          isRare: true,
+        );
     await saveOnce(_save);
-    if (_added case final id?) router.push('/occasions/item/$id').ignore();
+    if (_added case final id?) {
+      router.push('/occasions/item/$id').ignore();
+      if (isForSaving) router.push('/occasions/item/$id/save').ignore();
+    }
   }
 
   @override
@@ -222,8 +274,8 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
     final palette = Palette.of(context);
     final format = ref.watch(moneyFormatProvider);
     final runSpacing = hasLargeText(context) ? 8.0 : 0.0;
-    final costs = _starter?.costs ?? const <StarterCost>[];
-    final isNew = _view == null && _like == null;
+    final costs = _costs;
+    final isNew = _view == null && _like == null && _festival == null;
 
     Widget title(String text) => Padding(
       padding: const EdgeInsets.only(top: 4, left: 2, right: 2),
@@ -309,10 +361,12 @@ class _OccasionSheetState extends ConsumerState<OccasionSheet> with SavesOnce {
               label: texts.occasionEnd,
               day: _end,
               first: start,
-              last: Day(_today.year + 11, 12, 31),
+              last: Day(_last.year + 1, 12, 31),
               onChanged: (day) => setState(() => _end = day),
             ),
-          if (_like?.row.kind == OccasionKind.festival)
+          if ((_festival, _date) case (final festival?, final date?))
+            note(dayNote(context, festival, date))
+          else if (_like?.row.kind == OccasionKind.festival)
             note(texts.occasionDateMoves),
           AmountField(
             controller: _budget,

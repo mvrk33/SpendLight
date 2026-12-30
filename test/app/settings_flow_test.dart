@@ -106,7 +106,7 @@ void main() {
       expect((await choices(tester)).off, {SuggestionKind.amounts});
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('8 on'), findsOneWidget);
+      expect(find.text('9 on'), findsOneWidget);
 
       for (final kind in SuggestionKind.values) {
         await settings.changeSuggestions(
@@ -194,7 +194,7 @@ void main() {
       settings.watchMonthLayout().first,
     );
     expect(layout.order.last, MonthSection.goals);
-    expect(find.text('Money for goals: now 4 of 4'), findsOneWidget);
+    expect(find.text('Money for goals: now 5 of 5'), findsOneWidget);
   });
 
   testWidgets('a reminder is shown the way the phone will show it', (

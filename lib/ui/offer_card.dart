@@ -16,6 +16,8 @@ class OfferCard extends StatelessWidget {
     required this.body,
     required this.button,
     required this.onPressed,
+    this.other,
+    this.onOther,
     super.key,
   });
 
@@ -24,6 +26,10 @@ class OfferCard extends StatelessWidget {
   final String body;
   final String button;
   final VoidCallback onPressed;
+
+  /// The answer that leaves all as it is, where the card would stay otherwise.
+  final String? other;
+  final VoidCallback? onOther;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +52,15 @@ class OfferCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Balanced(child: Text(body, style: styles.bodySoft)),
                   const SizedBox(height: 8),
-                  PillButton(button, onPressed: onPressed),
+                  Wrap(
+                    spacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      PillButton(button, onPressed: onPressed),
+                      if (other case final other?)
+                        LinkButton(other, onPressed: onOther),
+                    ],
+                  ),
                 ],
               ),
             ),

@@ -351,6 +351,13 @@ class Stage {
     return false;
   }
 
+  /// Down a long list, whose rows are only made when they come into sight.
+  Future<void> scrollTo(String text) async {
+    for (var i = 0; i < 60 && find.text(text).evaluate().isEmpty; i++) {
+      await scroll(250);
+    }
+  }
+
   /// Down to the last line.
   Future<void> scrollToEnd() async {
     for (var i = 0; i < 6; i++) {

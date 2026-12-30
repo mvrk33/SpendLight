@@ -174,8 +174,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('0'), 100);
     await tester.pumpAndSettle();
-    await typePin(tester, '135790');
-    await typePin(tester, '135790');
+    await typePin(tester, '4826');
+    await typePin(tester, '4826');
     expect(find.text('Add salary'), findsOneWidget);
     expect(vault.secrets.keys, contains('lock'));
 
@@ -415,8 +415,8 @@ void main() {
     Future<LockSettings?> choose(WidgetTester tester) async {
       await tester.tap(find.text('Turn on the lock'));
       await tester.pumpAndSettle();
-      await typePin(tester, '135790');
-      await typePin(tester, '135790');
+      await typePin(tester, '4826');
+      await typePin(tester, '4826');
       expect(find.byType(NavBar), findsOneWidget);
       return quickLock(vault).settings();
     }
@@ -437,7 +437,7 @@ void main() {
 
     testWidgets('but there is none without a PIN', (tester) async {
       await toLock(tester);
-      await tester.tap(find.text('6-digit PIN'));
+      await tester.tap(find.text('4-digit PIN'));
       await tester.pumpAndSettle();
       expect(switches(tester), [false, false]);
       await tester.tap(find.text('Turn on the lock'));

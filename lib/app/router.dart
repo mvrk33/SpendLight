@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/layout_prefs.dart';
 import '../domain/models.dart';
+import '../domain/widget_cards.dart';
 import '../features/activity/activity_screen.dart';
 import '../features/bills/bill_sheet.dart';
 import '../features/bills/bills_screen.dart';
@@ -39,12 +40,17 @@ import '../features/month/salary_sheet.dart';
 import '../features/month/salary_status_sheet.dart';
 import '../features/month/update_moment.dart';
 import '../features/new_month/new_month_screen.dart';
+import '../features/occasions/again_screen.dart';
 import '../features/occasions/cost_sheet.dart';
+import '../features/occasions/early_screen.dart';
+import '../features/occasions/events_screen.dart';
+import '../features/occasions/keep_sheet.dart';
 import '../features/occasions/finish_sheet.dart';
 import '../features/occasions/goal_choice_sheet.dart';
 import '../features/occasions/occasion_screen.dart';
 import '../features/occasions/occasion_sheet.dart';
 import '../features/occasions/pick_screen.dart';
+import '../features/occasions/whose_sheet.dart';
 import '../features/people/move_sheet.dart';
 import '../features/people/name_sheet.dart';
 import '../features/people/people_screen.dart';
@@ -58,6 +64,8 @@ import '../features/settings/about_screen.dart';
 import '../features/settings/colour_screen.dart';
 import '../features/settings/event_counter_screen.dart';
 import '../features/settings/home_widget_screen.dart';
+import '../features/settings/widget_list.dart';
+import '../features/settings/widget_occasion_screen.dart';
 import '../features/settings/language_screen.dart';
 import '../features/settings/look_screen.dart';
 import '../features/settings/month_layout_screen.dart';
@@ -139,7 +147,27 @@ GoRouter createRouter() => GoRouter(
     _page('/settings/lock', (_) => const LockSettingsScreen()),
     _page('/settings/reminders', (_) => const RemindersScreen()),
     // Nothing leads here on an iPhone.
-    _page('/settings/widget', (_) => const HomeWidgetScreen()),
+    _page(
+      '/settings/widget',
+      (_) => const HomeWidgetScreen(),
+      routes: [
+        // With `?for` and the number of a widget that is there, or else for one
+        // that is about to be added.
+        _page(
+          'occasion',
+          (state) => WidgetOccasionScreen(
+            widget: int.tryParse(state.uri.queryParameters['for'] ?? ''),
+          ),
+        ),
+        // What one of them looks like.
+        _sheet(
+          'look/:id',
+          (state) => WidgetSampleSheet(
+            WidgetKind.values.asNameMap()[state.id] ?? WidgetKind.today,
+          ),
+        ),
+      ],
+    ),
     _page('/settings/event-counter', (_) => const EventCounterScreen()),
     _sheet('/settings/month-start', (_) => const MonthStartSheet()),
     _page('/confirm', (_) => const ConfirmScreen()),
@@ -195,6 +223,17 @@ GoRouter createRouter() => GoRouter(
       '/goals/item/:id/take',
       (state) => GoalMoveSheet(goalId: state.id, kind: GoalMoveKind.takeOut),
     ),
+    _page('/occasions', (_) => const EventsScreen()),
+    _sheet('/occasions/whose', (_) => const WhoseSheet()),
+    // The one of last time, and with `?festival` the number of what it is for
+    // now, see `FestivalForms`.
+    _page(
+      '/occasions/again',
+      (state) => AgainScreen.next(
+        likeId: state.uri.queryParameters['like']!,
+        festivalNumber: state.uri.queryParameters['festival'],
+      ),
+    ),
     // With `?like` for one that begins as a copy of another. `?asked` is the
     // number of what Event Counter asked for, here and in other forms.
     _sheet(
@@ -202,6 +241,7 @@ GoRouter createRouter() => GoRouter(
       (state) => OccasionSheet(
         likeId: state.uri.queryParameters['like'],
         askedNumber: state.asked,
+        festivalNumber: state.uri.queryParameters['festival'],
       ),
     ),
     _page(
@@ -219,6 +259,18 @@ GoRouter createRouter() => GoRouter(
     _sheet(
       '/occasions/item/:id/goal',
       (state) => OccasionGoalSheet(occasionId: state.id!),
+    ),
+    _page(
+      '/occasions/item/:id/again',
+      (state) => AgainScreen.into(occasionId: state.id!),
+    ),
+    _page(
+      '/occasions/item/:id/save',
+      (state) => EarlyScreen(occasionId: state.id!),
+    ),
+    _sheet(
+      '/occasions/item/:id/keep',
+      (state) => KeepSheet(occasionId: state.id!),
     ),
     _page(
       '/occasions/item/:id/pick',
@@ -300,6 +352,7 @@ GoRouter createRouter() => GoRouter(
           costId: state.uri.queryParameters['cost'],
         ),
         askedNumber: state.asked,
+        builtIn: state.uri.queryParameters['category'],
       ),
     ),
     _sheet(

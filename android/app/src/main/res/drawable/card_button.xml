@@ -1,0 +1,10 @@
+<!-- "Paid", "Got it" and "Yes". -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#334455D6">
+    <item>
+        <shape>
+            <solid android:color="@color/card_ink" />
+            <corners android:radius="13dp" />
+        </shape>
+    </item>
+</ripple>

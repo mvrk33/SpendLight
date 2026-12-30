@@ -28,10 +28,18 @@ import '../../ui/text_styles.dart';
 /// It knows only the words that everybody uses. What the app has learned from the
 /// user is in the database, which is closed here.
 class QuickSheet extends StatefulWidget {
-  const QuickSheet({required this.host, required this.settings, super.key});
+  const QuickSheet({
+    required this.host,
+    required this.settings,
+    this.category,
+    super.key,
+  });
 
   final QuickSheetHost host;
   final QuickSettings settings;
+
+  /// The built-in category that was tapped on the widget "Quick add".
+  final String? category;
 
   @override
   State<QuickSheet> createState() => _QuickSheetState();
@@ -42,7 +50,9 @@ class _QuickSheetState extends State<QuickSheet> {
 
   /// Kept for a second try, so that it cannot be there twice.
   final _id = const Uuid().v4();
-  String? _chosen;
+  late String? _chosen = widget.settings.builtIns.contains(widget.category)
+      ? widget.category
+      : null;
   var _isSaving = false;
   var _hasFailed = false;
 
@@ -201,7 +211,9 @@ class _QuickSheetState extends State<QuickSheet> {
                       _Card(
                         amount: _format(amount ?? 0),
                         said: said,
-                        icon: category == null || amount == null
+                        icon:
+                            category == null ||
+                                (amount == null && _chosen == null)
                             ? null
                             : categoryIcon(builtIn: category),
                       ),

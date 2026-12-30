@@ -579,11 +579,17 @@ void main() {
         .clearSnackBars();
     await tester.pumpAndSettle();
     await tapText(tester, 'Plan the next one');
+    expect(find.text('Plan the same again?'), findsOneWidget);
+    // The form is there as well, with everything as it was planned.
+    await tester.tap(find.byTooltip('Change the name or days'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('what you really paid'), findsOneWidget);
     await tapText(tester, 'Save');
-    final next = (await store.all()).first;
-    expect(next.id, isNot(id));
+    final next = (await store.all()).firstWhere((view) => view.id != id);
+    // It was in April, so it was not the festival itself.
     expect(next.row.startDay, Day(2028, 4, 20));
+    expect(next.row.budget, 2000000);
+    expect(next.costs.first.row.planned, 500000);
     expect(next.costs.first.lastTime, 620000);
     expect(find.text('Planned, ₹6,200 last time'), findsOneWidget);
   });

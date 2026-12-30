@@ -1,0 +1,9 @@
+<!-- 40 to look at and 48 for a finger. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetTop="4dp"
+    android:insetBottom="4dp">
+    <shape>
+        <solid android:color="#FFFFFFFF" />
+        <corners android:radius="12dp" />
+    </shape>
+</inset>

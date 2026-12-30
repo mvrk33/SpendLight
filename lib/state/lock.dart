@@ -197,12 +197,12 @@ class LockNotifier extends AsyncNotifier<AppLockState> {
         state.value?.settings ??
         const LockSettings(useBiometrics: false, delay: Duration(minutes: 1));
     await _lock.setPin(pin, next);
-    _open(next);
+    _open(next.withDigits(pin.length));
   }
 
   Future<void> change(LockSettings settings) async {
     await _lock.change(settings);
-    _open(settings);
+    _open(settings.withDigits(state.value?.settings?.digits ?? longPin));
   }
 
   Future<void> remove() async {

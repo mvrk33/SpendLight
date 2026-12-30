@@ -96,7 +96,7 @@ void main() {
 
   Future<void> openPage(WidgetTester tester) async {
     await openMore(tester);
-    await reachAndTap(tester, find.text('Home screen widget'));
+    await reachAndTap(tester, find.text('Widgets'));
   }
 
   testWidgets('nothing leaves the app before the user wants it', (
@@ -109,7 +109,7 @@ void main() {
     await openPage(tester);
     expect(find.text('Amounts are hidden'), findsOneWidget);
     // Said before the switch is touched.
-    expect(find.textContaining('also while Spendlight is'), findsOneWidget);
+    await reach(tester, find.textContaining('anybody who sees your home'));
     expect(phone.notes, isNull);
 
     await reachAndTap(tester, find.text('Show amounts'));
@@ -124,6 +124,7 @@ void main() {
     expect(phone.notes!.last.line, 'Today is the last day of this month');
     expect(phone.later, 'Open Spendlight');
     // The page shows the same as the home screen.
+    await reach(tester, find.text('₹60,000'));
     expect(find.text('₹60,000'), findsOneWidget);
 
     await reachAndTap(tester, find.text('Show amounts'));
@@ -195,8 +196,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(phone.notes, isNull);
     await openPage(tester);
-    expect(find.textContaining('is on under More'), findsOneWidget);
     expect(find.text('Amounts are hidden'), findsOneWidget);
+    await reach(tester, find.textContaining('is on under More'));
     // The row that leads here does not say otherwise.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -381,6 +382,30 @@ void main() {
     expect(find.text('Spendlight'), findsNothing);
   });
 
+  testWidgets('a first widget is filled while the home screen covers the app', (
+    tester,
+  ) async {
+    await salary();
+    await settings.setHomeAmounts(true);
+    await open(tester);
+    expect(phone.notes, isNull);
+    final before = phone.cleared;
+    leaveApp(tester);
+    await tester.pump();
+    expect(tester.binding.framesEnabled, isFalse);
+    phone.change(isUsed: true);
+    for (var i = 0; i < 25; i++) {
+      // Only what the app has asked for: a pump would draw in any case.
+      await tester.binding.delayed(const Duration(milliseconds: 100));
+      if (tester.binding.hasScheduledFrame) await tester.pump();
+    }
+    expect(phone.notes, isNotEmpty);
+    // Never hidden for a moment first.
+    expect(phone.cleared, before);
+    returnToApp(tester);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('locking leaves the widget alone, and the PIN comes first', (
     tester,
   ) async {
@@ -468,7 +493,7 @@ void main() {
     expect(find.byType(EntrySheet), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Home screen widget'), findsOneWidget);
+    expect(find.text('Widgets'), findsOneWidget);
   });
 
   testWidgets('before the app is set up it only opens', (tester) async {
@@ -512,7 +537,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 7000);
     await tester.pumpAndSettle();
     expect(find.text('Adding expenses'), findsOneWidget);
-    expect(find.text('Home screen widget'), findsNothing);
+    expect(find.text('Widgets'), findsNothing);
   });
 
   for (final scale in [1.0, 2.0]) {

@@ -163,8 +163,8 @@ void main() {
       await open(tester);
       expect(find.byType(LimitBar), findsNothing);
       await tapText(tester, 'Arrange this page');
-      await tester.tap(find.byType(Switch).at(1));
       await tester.tap(find.byType(Switch).at(2));
+      await tester.tap(find.byType(Switch).at(3));
       await tester.pumpAndSettle();
       await tapTip(tester, 'Move Spending');
       await tapText(tester, 'Move to the top');

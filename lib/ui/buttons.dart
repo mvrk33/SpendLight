@@ -176,19 +176,29 @@ class PillButton extends StatelessWidget {
       widthOfText(context, text, TextStyles.of(context).smallButton) +
       2 * tonalButtonSide;
 
+  /// The same for one that [isNarrow].
+  static double narrowWidthOf(BuildContext context, String text) => math.max(
+    _narrowLeast,
+    widthOfText(context, text, _narrowText(context)) + 2 * _narrowSide,
+  );
+
+  static const _narrowLeast = 48.0;
+  static const _narrowSide = 11.0;
+
+  static TextStyle _narrowText(BuildContext context) =>
+      TextStyles.of(context).smallButton.copyWith(fontSize: 14.5);
+
   @override
   Widget build(BuildContext context) {
     final palette = Palette.of(context);
     var style = tonalButton(context);
     if (isNarrow) {
       style = style.copyWith(
-        minimumSize: const WidgetStatePropertyAll(Size(48, 38)),
+        minimumSize: const WidgetStatePropertyAll(Size(_narrowLeast, 38)),
         padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+          EdgeInsets.symmetric(horizontal: _narrowSide, vertical: 6),
         ),
-        textStyle: WidgetStatePropertyAll(
-          TextStyles.of(context).smallButton.copyWith(fontSize: 14.5),
-        ),
+        textStyle: WidgetStatePropertyAll(_narrowText(context)),
       );
     }
     if (isDone) {

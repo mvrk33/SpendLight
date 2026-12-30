@@ -4,9 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/occasion_store.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/festivals.dart';
 import '../../state/occasions.dart';
 import '../../state/providers.dart';
 import '../../ui/cards.dart';
+import '../../ui/dates.dart';
+import '../../ui/festival_look.dart';
 import '../../ui/icons.dart';
 import '../../ui/list_row.dart';
 import '../../ui/money_tint.dart';
@@ -38,7 +41,10 @@ class _OccasionsSectionState extends ConsumerState<OccasionsSection> {
         : null;
     return ListRow(
       key: ValueKey(view.id),
-      leading: IconTile(occasionIcon(view.row.kind)),
+      leading: switch (ref.watch(festivalMatchesProvider)?[view.id]) {
+        final match? => FestivalTile(match.festival),
+        null => IconTile(occasionIcon(view.row.kind)),
+      },
       title: view.name,
       details: [
         if (!view.isDone)
@@ -84,6 +90,15 @@ class _OccasionsSectionState extends ConsumerState<OccasionsSection> {
               onTap: add,
             ),
           for (final view in open) _row(view),
+          if (ref.watch(festivalListProvider).value case final list?
+              when list.festivals.isNotEmpty)
+            ListRow(
+              leading: const IconTile(AppIcon.calendar),
+              title: texts.occasionsAll,
+              details: texts.occasionsAllBody(yearName(context, list.last)),
+              trailing: const RowArrow(),
+              onTap: () => context.push('/occasions'),
+            ),
           if (finished.isNotEmpty)
             MergeSemantics(
               child: Semantics(

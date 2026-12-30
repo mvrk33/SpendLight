@@ -37,9 +37,45 @@ class _LateDevice extends FakeDevice {
     String reason, {
     required bool biometricOnly,
     required DeviceAuthWords words,
+    bool staysOnLeaving = true,
   }) {
     super.ask(reason, biometricOnly: biometricOnly, words: words);
     return now.future;
+  }
+}
+
+/// Shows one prompt at a time, as phones do.
+class _OnePrompt extends FakeDevice {
+  Completer<DeviceAuthResult>? open;
+  var _staysOnLeaving = true;
+
+  @override
+  Future<DeviceAuthResult> ask(
+    String reason, {
+    required bool biometricOnly,
+    required DeviceAuthWords words,
+    bool staysOnLeaving = true,
+  }) async {
+    if (open != null) return DeviceAuthResult.busy;
+    asked.add(biometricOnly);
+    _staysOnLeaving = staysOnLeaving;
+    return (open = Completer()).future;
+  }
+
+  void answerWith(DeviceAuthResult result) {
+    final asking = open!;
+    open = null;
+    asking.complete(result);
+  }
+
+  /// The app is left. The phone may take a moment to end its prompt.
+  void leave({bool isSlow = false}) {
+    if (_staysOnLeaving || open == null) return;
+    if (!isSlow) return answerWith(DeviceAuthResult.cancelled);
+    Timer(
+      const Duration(milliseconds: 700),
+      () => answerWith(DeviceAuthResult.cancelled),
+    );
   }
 }
 
@@ -277,12 +313,12 @@ void main() {
     await tester.tap(find.text('Forgot PIN?'));
     await tester.pumpAndSettle();
     expect(find.textContaining('₹'), findsNothing);
-    await typePin(tester, '123456');
+    await typePin(tester, '1234');
     expect(find.textContaining('easy to guess'), findsOneWidget);
-    await typePin(tester, '246813');
-    await typePin(tester, '246813');
+    await typePin(tester, '4826');
+    await typePin(tester, '4826');
     expect(findLeft('₹60,000'), findsOneWidget);
-    expect(await quickLock(vault).check('246813'), isA<PinRight>());
+    expect(await quickLock(vault).check('4826'), isA<PinRight>());
   });
 
   testWidgets('pressing Forgot twice asks once', (tester) async {
@@ -349,6 +385,157 @@ void main() {
     expect(await quickLock(vault).settings(), isNull);
   });
 
+  testWidgets('what needs the owner asks for the finger first', (tester) async {
+    device.answer = DeviceAuthResult.success;
+    await setLock(biometrics: true);
+    await open(tester);
+    await openMore(tester);
+    device.asked.clear();
+    await reachAndTap(tester, find.text('App lock'));
+    await tester.pumpAndSettle();
+    expect(device.asked, [true]);
+    // No PIN was typed.
+    expect(find.text('Turn off app lock'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Not known by the phone: then the keys are there.
+    device.answer = DeviceAuthResult.lockedOut;
+    await reachAndTap(tester, find.text('App lock'));
+    await tester.pumpAndSettle();
+    expect(find.text('Turn off app lock'), findsNothing);
+    await typePin(tester, pin);
+    expect(find.text('Turn off app lock'), findsOneWidget);
+  });
+
+  testWidgets('whoever comes back to the lock is asked for the finger again', (
+    tester,
+  ) async {
+    await setLock(biometrics: true);
+    await open(tester);
+    expect(device.asked, [true]);
+    leaveApp(tester);
+    await tester.pump();
+    device.answer = DeviceAuthResult.success;
+    returnToApp(tester);
+    await tester.pumpAndSettle();
+    expect(device.asked, [true, true]);
+    expect(findLeft('₹60,000'), findsOneWidget);
+  });
+
+  for (final isSlow in [false, true]) {
+    testWidgets('a lock that comes behind a prompt still takes the finger, '
+        '${isSlow ? 'also if the prompt ends late' : 'when it ends at once'}', (
+      tester,
+    ) async {
+      final phone = _OnePrompt();
+      device = phone;
+      await setLock(biometrics: true, delay: Duration.zero);
+      await open(tester);
+      phone.answerWith(DeviceAuthResult.success);
+      await tester.pumpAndSettle();
+      await openMore(tester);
+      await reachAndTap(tester, find.text('App lock'));
+      await tester.pumpAndSettle();
+      expect(phone.open, isNotNull);
+
+      leaveApp(tester);
+      phone.leave(isSlow: isSlow);
+      await tester.pump();
+      returnToApp(tester);
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+      expect(find.byType(LockScreen), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      expect(phone.open, isNotNull, reason: 'Nobody asks for the finger');
+      phone.answerWith(DeviceAuthResult.success);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(LockScreen), findsNothing);
+      // The page that was open asks again who it is, and then the way is free.
+      phone.answerWith(DeviceAuthResult.success);
+      await tester.pumpAndSettle();
+      expect(find.byType(NavBar), findsOneWidget);
+      expect(phone.open, isNull);
+    });
+  }
+
+  testWidgets('after the phone\'s own page for a forgotten PIN nothing asks', (
+    tester,
+  ) async {
+    final phone = _OnePrompt();
+    device = phone;
+    await setLock(biometrics: true);
+    await open(tester);
+    phone.answerWith(DeviceAuthResult.cancelled);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Forgot PIN?'));
+    await tester.pump();
+    expect(phone.asked, [true, false]);
+    leaveApp(tester);
+    await tester.pump();
+    returnToApp(tester);
+    await tester.pump();
+    phone.answerWith(DeviceAuthResult.success);
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a 4-digit PIN'), findsOneWidget);
+    expect(phone.asked, [true, false]);
+  });
+
+  testWidgets('six digits can be chosen on a phone on its side too', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(NavBar))).go('/settings/lock');
+    await tester.pumpAndSettle();
+    tester.view.physicalSize =
+        const Size(800, 360) * tester.view.devicePixelRatio;
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpAndSettle();
+    await reachAndTap(tester, find.text('Set a PIN'));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.text('6-digit PIN')).bottom, lessThan(360));
+  });
+
+  testWidgets('a PIN has four digits, or six for who wants them', (
+    tester,
+  ) async {
+    await open(tester);
+    await openMore(tester);
+    await reachAndTap(tester, find.text('App lock'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Set a PIN'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a 4-digit PIN'), findsOneWidget);
+    await typePin(tester, '1212');
+    expect(find.textContaining('easy to guess'), findsOneWidget);
+    await typePin(tester, '4826');
+    expect(find.text('6-digit PIN'), findsNothing);
+    await typePin(tester, '4826');
+    expect(find.text('Turn off app lock'), findsOneWidget);
+    expect((await quickLock(vault).settings())!.digits, 4);
+
+    // A change of the settings does not make it a PIN of six.
+    await tester.tap(find.text('Immediately'));
+    await tester.pumpAndSettle();
+    leaveApp(tester);
+    await tester.pump();
+    returnToApp(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(LockScreen), findsOneWidget);
+    await typePin(tester, '4826');
+    expect(find.byType(LockScreen), findsNothing);
+
+    await tester.tap(find.text('Change PIN'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('6-digit PIN'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a 6-digit PIN'), findsOneWidget);
+    await typePin(tester, pin);
+    await typePin(tester, pin);
+    expect((await quickLock(vault).settings())!.digits, 6);
+  });
+
   testWidgets('erasing from settings also asks for the PIN', (tester) async {
     await setLock();
     final app = await open(tester);
@@ -367,11 +554,15 @@ void main() {
     device = phone;
     await setLock(biometrics: true);
     await open(tester);
+    // The PIN is one tap away while the phone asks.
+    await tester.tap(find.text('Enter your PIN'));
+    await tester.pumpAndSettle();
     await typePin(tester, pin);
     await openMore(tester);
-    await reachAndTap(tester, find.text('App lock'));
     phone.asked.clear();
-    // The phone asks once, however often the key is pressed.
+    await reachAndTap(tester, find.text('App lock'));
+    await tester.pump();
+    // The phone asks once by itself, however often the sign is pressed.
     await tester.tap(find.bySemanticsLabel('Use fingerprint or face'));
     await tester.tap(find.bySemanticsLabel('Use fingerprint or face'));
     await tester.pump();
@@ -579,11 +770,11 @@ void main() {
     await open(tester);
     await tester.tap(find.text('Forgot PIN?'));
     await tester.pumpAndSettle();
-    expect(find.text('Choose a 6-digit PIN'), findsOneWidget);
+    expect(find.text('Choose a 4-digit PIN'), findsOneWidget);
     leaveApp(tester);
     returnToApp(tester);
     await tester.pumpAndSettle();
-    expect(find.text('Choose a 6-digit PIN'), findsNothing);
+    expect(find.text('Choose a 4-digit PIN'), findsNothing);
     expectNothingShown();
   });
 

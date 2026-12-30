@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The alarm at midnight draws it. This is only for phones that hold alarms back. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="io.github.mvrk33.spendlight.OccasionCardActivity"
+    android:description="@string/card_occasion_about"
+    android:initialLayout="@layout/card_blank"
+    android:minHeight="110dp"
+    android:minResizeHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:minWidth="110dp"
+    android:previewImage="@drawable/preview_occasion"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="2"
+    android:updatePeriodMillis="43200000"
+    android:widgetCategory="home_screen|not_keyguard"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

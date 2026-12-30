@@ -32,6 +32,7 @@ import 'package:spendlight/data/updates/update_download.dart';
 import 'package:spendlight/data/updates/update_feed.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/quick_entry.dart';
+import 'package:spendlight/domain/widget_cards.dart';
 import 'package:spendlight/features/entry/category_grid.dart';
 import 'package:spendlight/features/entry/amount_head.dart';
 import 'package:spendlight/features/entry/entry_sheet.dart';
@@ -153,6 +154,7 @@ class FakeDevice implements DeviceAuth {
     String reason, {
     required bool biometricOnly,
     required DeviceAuthWords words,
+    bool staysOnLeaving = true,
   }) async {
     asked.add(biometricOnly);
     return answer;
@@ -310,7 +312,88 @@ class FakeHomeWidget implements HomeWidget {
   }
 
   @override
-  Future<HomeWidgetStatus> status() async => (isUsed: isUsed, canAdd: canAdd);
+  Future<HomeWidgetStatus> status() async => (
+    isUsed: isUsed,
+    canAdd: canAdd,
+    kinds: {...kinds},
+    occasions: {...occasions},
+  );
+
+  /// The smaller widgets that are there, and which occasion each one for an
+  /// occasion shows.
+  Set<WidgetKind> kinds = {};
+  Map<int, String> occasions = {};
+
+  /// What they may say, or null.
+  Map<String, Object?>? cards;
+  int cardsReplaced = 0;
+  int cardsCleared = 0;
+  Map<String, String> cardWords = const {};
+  final addedCards = <(WidgetKind, String?)>[];
+  AskedCard? askedCard;
+
+  /// Some were added or removed.
+  void changeCards(
+    Set<WidgetKind> kinds, {
+    Map<int, String> occasions = const {},
+  }) {
+    this.kinds = kinds;
+    this.occasions = occasions;
+    if (kinds.isEmpty) cards = null;
+    _onChanged?.call();
+  }
+
+  /// What the widget [key] says on [day], or null for "Open Spendlight".
+  Map<String, Object?>? cardOn(String key, String day) {
+    final spans = (cards?['cards'] as Map<String, Object?>?)?[key];
+    for (final span in (spans as List<Object?>? ?? const [])) {
+      if (span
+          case {
+            'from': final String from,
+            'until': final String until,
+            'card': final Map<String, Object?> card,
+          }
+          when from.compareTo(day) <= 0 && until.compareTo(day) >= 0) {
+        return card;
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<void> replaceCards(String cards) async {
+    cardsReplaced++;
+    if (isFull) throw StateError('The phone is full');
+    if (kinds.isNotEmpty) {
+      this.cards = jsonDecode(cards) as Map<String, Object?>;
+    }
+  }
+
+  @override
+  Future<void> clearCards() async {
+    cards = null;
+    cardsCleared++;
+  }
+
+  @override
+  Future<void> speakCards(Map<String, String> words) async => cardWords = words;
+
+  @override
+  Future<void> addCard(WidgetKind kind, {String? occasion}) async =>
+      addedCards.add((kind, occasion));
+
+  @override
+  Future<void> chooseOccasion(int widget, String? occasion) async =>
+      occasions = {...occasions, widget: occasion ?? ''};
+
+  @override
+  Future<AskedCard?> takeCard() async => askedCard;
+
+  /// As with a tap on one of them.
+  void openCard(WidgetKind kind, [String? about]) {
+    askedCard = (kind: kind, about: about);
+    askNow(AskedPage.openCard);
+  }
 
   @override
   Future<void> replace(
@@ -337,6 +420,7 @@ class FakeHomeWidget implements HomeWidget {
   Future<void> speak({
     required String add,
     required String hidden,
+    required String open,
     required String undo,
     required String added,
     required String addedWhat,
@@ -364,7 +448,7 @@ class FakeQuickAdd implements QuickAdd {
   int allowed = 0;
 
   /// In the inbox, by ID. Null for one that cannot be read.
-  final inbox = <String, QuickEntry?>{};
+  final inbox = <String, FromHome?>{};
   QuickEntry? held;
 
   /// As when the phone stops the app right after something was saved.
@@ -390,8 +474,12 @@ class FakeQuickAdd implements QuickAdd {
     for (final MapEntry(:key, :value) in inbox.entries) (id: key, entry: value),
   ];
 
+  /// The IDs of some that cannot be finished.
+  final failing = <String>{};
+
   @override
   Future<void> done(List<String> ids) async {
+    if (ids.any(failing.contains)) throw StateError('No storage');
     if (!forgetsDone) ids.forEach(inbox.remove);
   }
 
@@ -753,6 +841,13 @@ Future<void> typePin(WidgetTester tester, String pin) async {
 
 /// Scrolls until [finder] can be tapped, up or down, then taps it.
 Future<void> reachAndTap(WidgetTester tester, Finder finder) async {
+  await reach(tester, finder);
+  await tester.tap(finder.hitTestable().last);
+  await tester.pumpAndSettle();
+}
+
+/// Only scrolls there.
+Future<void> reach(WidgetTester tester, Finder finder) async {
   final list = find.byType(Scrollable).hitTestable().first;
   bool isInSight() {
     try {
@@ -774,8 +869,6 @@ Future<void> reachAndTap(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder.last);
     await tester.pumpAndSettle();
   }
-  await tester.tap(finder.hitTestable().last);
-  await tester.pumpAndSettle();
 }
 
 /// Lets work on other isolates and real files finish, which a test otherwise

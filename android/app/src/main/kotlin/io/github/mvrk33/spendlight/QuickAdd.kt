@@ -48,6 +48,19 @@ internal class QuickAdd(private val context: Context) {
         return mayAdd(JSONObject(settings).optBoolean("withoutPin", false), hasLock)
     }
 
+    /** What is offered on the widget for it: built-in categories, and nothing of the user's own. */
+    internal fun tiles(): List<Tile> {
+        val all = settings()?.let { JSONObject(it).optJSONArray("tiles") } ?: return emptyList()
+        return (0 until all.length()).mapNotNull(all::optJSONObject)
+            .map { Tile(it.optString("key"), it.optString("label"), it.optString("icon")) }
+            .filter { it.key.isNotEmpty() }
+    }
+
+    internal data class Tile(val key: String, val label: String, val icon: String)
+
+    /** Whether what is left is without something that waits here. */
+    fun isWaiting(): Boolean = inbox.isWaiting(except = WidgetCards(context).ticksWithoutEffect(CardKind.TODAY))
+
     fun allow(settings: String) {
         JSONObject(settings)
         try {
@@ -63,13 +76,19 @@ internal class QuickAdd(private val context: Context) {
             file.delete()
             throw e
         }
-        HomeWidget(context).draw()
+        draw()
     }
 
     fun forbid() {
         val kept = listOf(file, temporary).filter { it.exists() && !it.delete() }
         if (kept.isNotEmpty()) throw IllegalStateException("Could not delete")
+        draw()
+    }
+
+    private fun draw() = try {
         HomeWidget(context).draw()
+    } finally {
+        WidgetCards(context).draw()
     }
 
     /** Also what was added and not taken yet. */
@@ -94,6 +113,18 @@ internal class QuickAdd(private val context: Context) {
             // Only for when the phone stops the app before the next line has run.
         }
         Handler(Looper.getMainLooper()).postDelayed({ redraw() }, SHOWN_FOR)
+        return true
+    }
+
+    /**
+     * A bill that was paid, or money that came back. Its ID is that of the tap, see
+     * [CardPlan.entryOf]. The widget says that it waits, with Undo, until the app
+     * has saved it.
+     */
+    fun tick(entry: JSONObject): Boolean {
+        if (!mayAdd()) return false
+        inbox.add(entry.getString("id"), entry.toString(), isAgain = true)
+        redraw()
         return true
     }
 
@@ -126,6 +157,11 @@ internal class QuickAdd(private val context: Context) {
             HomeWidget(context).draw()
         } catch (_: Exception) {
             // It is drawn again a few times a day in any case.
+        }
+        try {
+            WidgetCards(context).draw()
+        } catch (_: Exception) {
+            // The same.
         }
         try {
             LiveSpending(context).check()
@@ -271,6 +307,7 @@ class QuickAddActivity : FlutterActivity() {
                     when (call.method) {
                         // Looked up again: a lock can be new since it was drawn.
                         "settings" -> result.success(if (quick.mayAdd()) quick.settings() else null)
+                        "category" -> result.success(intent.getStringExtra(AddExpense.CATEGORY))
                         "add" -> result.success(
                             quick.add(JSONObject(call.argument<String>("entry")!!), call.argument<String>("said")!!),
                         )

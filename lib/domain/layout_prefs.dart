@@ -10,7 +10,7 @@ enum AppTab { plan, insights, bills, activity }
 
 /// Parts of the Month screen below what is left to spend, which always comes
 /// first together with anything that needs a decision.
-enum MonthSection { goals, bills, limits, spending }
+enum MonthSection { goals, festivals, bills, limits, spending }
 
 List<T> _moved<T>(List<T> list, T item, int to) {
   final result = [...list]..remove(item);

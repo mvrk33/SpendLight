@@ -1,0 +1,10 @@
+<!-- "No", "Undo" and the list. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#33FFFFFF">
+    <item>
+        <shape>
+            <solid android:color="@color/card_track" />
+            <corners android:radius="13dp" />
+        </shape>
+    </item>
+</ripple>

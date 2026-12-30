@@ -89,8 +89,7 @@ class _LockSettingsScreenState extends ConsumerState<LockSettingsScreen> {
           content: Padding(
             padding: const EdgeInsets.only(top: 6),
             child: ChoosePin(
-              onTyped: (digits) =>
-                  setState(() => _light = LampSign.lightFor(digits)),
+              onLight: (light) => setState(() => _light = light),
               onChosen: _setPin,
             ),
           ),

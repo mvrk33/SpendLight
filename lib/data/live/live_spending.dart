@@ -17,6 +17,16 @@ final class LiveNote {
     required this.add,
     required this.end,
     this.waiting = '',
+    this.sum = '',
+    this.measure = '',
+    this.rest = '',
+    this.waitingRest = '',
+    this.limit,
+    required this.picture,
+    required this.colour,
+    required this.overColour,
+    this.latest = const [],
+    this.next,
   });
 
   /// Which start it belongs to.
@@ -43,6 +53,34 @@ final class LiveNote {
   /// Empty where that never counts.
   final String waiting;
 
+  /// For the card: what was spent, large, and below it what that is measured by,
+  /// such as "of ₹2,000". Empty while amounts are hidden.
+  final String sum;
+  final String measure;
+
+  /// "₹760 left" or "over by ₹120". Empty without a budget.
+  final String rest;
+
+  /// In place of [rest] while something waits to be counted.
+  final String waitingRest;
+
+  /// Where the budget ends in a bar that is full, out of 1000. Null while no more
+  /// was spent than that.
+  final int? limit;
+
+  /// Names a picture in `assets/icons3d`.
+  final String picture;
+
+  /// Of the card, as 0xRRGGBB. [overColour] takes its place with a [limit].
+  final int colour;
+  final int overColour;
+
+  /// The last expenses, and the next cost. Only if the user wants them in view.
+  final List<LiveRow> latest;
+  final LiveRow? next;
+
+  bool get isOver => limit != null;
+
   String toJson() => jsonEncode({
     'id': id,
     'until': until,
@@ -55,7 +93,38 @@ final class LiveNote {
     'add': add,
     'end': end,
     'waiting': waiting,
+    'sum': sum,
+    'measure': measure,
+    'rest': rest,
+    'waitingRest': waitingRest,
+    'limit': limit,
+    'picture': picture,
+    'colour': colour,
+    'overColour': overColour,
+    'latest': [for (final row in latest) row.toJson()],
+    'next': next?.toJson(),
   });
+}
+
+/// One expense or cost. Without an [amount] there is only its name.
+final class LiveRow {
+  const LiveRow({
+    required this.name,
+    required this.amount,
+    required this.picture,
+  });
+
+  final String name;
+  final String amount;
+
+  /// Names a picture in `assets/icons3d`.
+  final String picture;
+
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'amount': amount,
+    'picture': picture,
+  };
 }
 
 /// The notification that keeps in view what is being spent right now. What it

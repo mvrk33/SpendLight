@@ -53,6 +53,22 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   was spent on an occasion is worked out each time, after money back, and the link
   stands only on the expense. Its goal pays for a new expense by itself only until
   somebody chose who pays.
+- The days of festivals are in `assets/festivals/festivals.json`, made by
+  `python tool/festivals.py folder-of-event-counter` from the checked list of that app
+  and never fetched. Run it again when that list has changed: it says what is new. Each
+  date is official, expected, or only a month or a year, and `festivalDay` says so
+  everywhere. `matchFestival` finds the festival of an occasion by its name in any
+  language, or by `festivalLinks` in the settings when it was planned from the list, so
+  that none is there twice. By its name alone it has to be near the festival, and words such as
+  "Dev" or "Eve" make another day of it. `betterDate` only offers another day, and `nextOccasion`
+  takes the right one for the next time.
+- "Plan the same again" shows what was really paid (`lastTimeOf`). Without a last time no
+  amount is suggested, ever.
+- "Kept aside" is only said of money in the goal of an occasion (`keptForProvider`), and
+  what one goal holds is shared out, never counted twice. "Keep aside" really sets it aside, so
+  it counts like any other money for goals. Saving early ends with the month before the
+  occasion (`savedBy`), and the amount a month comes from its budget, also when its goal
+  is for more or for less.
 - What is owed on a loan is worked out each time from the last figure of the bank,
   the EMI bills due since then, and extra payments (expenses with a `loanId`).
   `balanceAt` says when that figure was entered: something extra of the same day
@@ -110,6 +126,26 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   back only after a restart or an update of the app, when Android has taken it away.
   "Hide amounts" takes the amounts out of it at once. Unless the user allows more it is
   `VISIBILITY_SECRET`: many phones show what is only private on the lock screen.
+- The last three expenses and the next cost of an occasion are in it, and in the file,
+  only if the user turned that on for this one (`LiveChoice.hasDetails`). A choice that
+  was stored before there was such a question counts as no. While amounts are hidden
+  they are not read at all, and the picture and the colour are the same for everything.
+- It has two looks. Where Android 16 may show it at the top of the screen, Android draws
+  it: a `ProgressStyle` with our words, pictures and colours, because a view of our own or
+  a coloured ground would keep it from there. Everywhere else it is the card of
+  `LiveCard.kt`. Up to Android 11 that is a custom view without a style, and fills the
+  whole notification. From Android 12 on the system puts a frame in its own colour around
+  every custom view, with the sign of the app and its own buttons, so there it is a
+  `DecoratedCustomViewStyle` and only the card within is coloured. `setColorized` would
+  change that only for calls, media and services.
+- Android 16 has no room for the last expenses beside a bar. Where the user wants them it
+  gets a `BigTextStyle` with them and no bar, so nothing is in the file that is not shown.
+- `LiveFit` measures every word of the card with the letters of the phone. A name may be
+  cut, an amount never, nor that something from the widget is not counted yet
+  (`waitingRest`, in place of what is left and of the bar): the words get smaller, and
+  before that the bar goes. The bar is
+  what is spent. When more was spent than planned, the one of Android 16 also shows where
+  the budget ended.
 - Its amounts come from `OccasionStore`, or for shopping from
   `LedgerStore.watchSpentSince`: expenses of today that were added since it began, less
   what came back. Its buttons go the way of `AddExpense` and say only what is wanted,
@@ -129,6 +165,30 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   is never replaced: new expenses get another one, and the old ones are only given up when
   they cannot be read in a second start of the app. Until then the widget says that its amount is without the new
   ones: it never works out an amount itself.
+- The eleven smaller widgets (`WidgetKind`, `CardKind` on Android) follow the same rules.
+  `widget_cards.dart` in `domain` works out what each says on each day, `state` puts it
+  into words, and `widget_cards.json` keeps those words by day. It holds only what the
+  widgets that are there need, and only while amounts are allowed. A day that is not in it
+  says "Open Spendlight". Without the file they show dots and "Tap to see it". What
+  "Quick add" offers is in `quick_add.json`: built-in categories, and which of them are used
+  most only where amounts are allowed.
+- "Paid" and "Got it" on a widget go through the same inbox. The first tap only asks
+  (`Asking`), and an old "Yes" on the home screen asks again. The ID of a tick is worked out
+  from what it is about and from the last one that was saved, so the same thing has the same
+  ID however often it is tapped. `TickStore` saves it with the code of the pages, and
+  remembers its ID in the same transaction. After a late Undo the latest answer holds:
+  a new "Yes" with the same ID takes the Undo back. Where a page would ask on which side
+  of a balance check it was (`isPaidAsked`, `isMoveAsked`), the button opens the app.
+- What does not change with the month, such as a debt or a bill that is late, stays on its
+  widget for 45 days. The next bill can be one of the month before.
+- `CardViews` tells Android 12 and later what to draw for each size that the home screen
+  names. Given more to choose from, Android takes the nearest in size and not the one that
+  shows the most.
+- A widget for a festival or trip shows the one that was chosen for it, or the next one.
+  Its names are encrypted, so Android's page to choose is the app itself, after the PIN.
+- Android's list of widgets speaks the language of the phone, so their names are in
+  `widget_names.xml` as well, written by `tool/widget_names.py`. The pictures there come
+  from `tool/widget_previews_test.dart` and `tool/widget_previews.py`.
 - `MainActivity` never hands on the state that Android kept from an ended process.
   Flutter's view would be put back by a number that each process counts anew, and it is
   another one where the sheet was there first. The app then ran without any view.

@@ -54,6 +54,22 @@ void main() {
     },
   );
 
+  test(
+    'it knows how many digits the PIN has, and older ones have six',
+    () async {
+      await lock.setPin('4826', settings);
+      expect((await create().settings())!.digits, 4);
+      expect(await lock.check('4826'), isA<PinRight>());
+      await lock.change(settings);
+      expect((await create().settings())!.digits, 4);
+      final stored = jsonDecode(
+        utf8.decode(vault.secrets['lock']!),
+      ) as Map<String, Object?>..remove('digits');
+      vault.secrets['lock'] = utf8.encode(jsonEncode(stored));
+      expect((await create().settings())!.digits, 6);
+    },
+  );
+
   test('only the right PIN opens it', () async {
     await lock.setPin('135790', settings);
     expect(await lock.check('135791'), isA<PinWrong>());

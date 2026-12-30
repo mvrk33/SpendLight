@@ -59,10 +59,11 @@ class HomeWidget(private val context: Context) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val provider = ComponentName(context, HomeWidgetProvider::class.java)
     private val words = AppWords(context)
+    private val state = context.getSharedPreferences("home_widget", Context.MODE_PRIVATE)
 
     private fun ids(): IntArray = manager?.getAppWidgetIds(provider) ?: IntArray(0)
 
-    fun status(): Map<String, Boolean> = mapOf(
+    fun status(): Map<String, Any> = mapOf(
         "isUsed" to ids().isNotEmpty(),
         "canAdd" to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             manager?.isRequestPinAppWidgetSupported == true),
@@ -80,6 +81,7 @@ class HomeWidget(private val context: Context) {
         // The last one may have been removed a moment ago.
         if (ids().isEmpty()) return@synchronized clear()
         store(plan)
+        setNew(false)
         draw(now)
     }
 
@@ -88,9 +90,15 @@ class HomeWidget(private val context: Context) {
         try {
             forget()
         } finally {
+            if (ids().isNotEmpty()) setNew(false)
             // What others can see changes in any case.
             show(withNew(HIDDEN))
         }
+    }
+
+    /** The first one is there, and the app has not said yet what it may show. */
+    fun setNew(isNew: Boolean) {
+        if (state.getBoolean(NEW, false) != isNew) state.edit().putBoolean(NEW, isNew).commit()
     }
 
     /** Takes the file and the alarm away and leaves the home screen alone. */
@@ -134,7 +142,11 @@ class HomeWidget(private val context: Context) {
     }
 
     internal fun contentAt(now: Long): Content {
-        val plan = read() ?: return HIDDEN
+        val plan = read() ?: return if (state.getBoolean(NEW, false)) {
+            Content(line = words.open, isLater = true)
+        } else {
+            HIDDEN
+        }
         return try {
             val later = Content(line = plan.getString("later"), isLater = true)
             val today = dayOf(now)
@@ -179,7 +191,7 @@ class HomeWidget(private val context: Context) {
         val hasAmount = content.amount != null
         val just = QuickAdd.justAdded
         return content.copy(
-            label = if (hasAmount && !content.isOver && quick.inbox.isWaiting()) words.waiting else content.label,
+            label = if (hasAmount && !content.isOver && quick.isWaiting()) words.waiting else content.label,
             // Without amounts it does not say what it was either.
             added = just?.let { words.added(if (hasAmount) it.said else "") },
             addedId = just?.id ?: "",
@@ -344,7 +356,7 @@ class HomeWidget(private val context: Context) {
         views.setTextViewText(tile.name, usual.label)
         views.setTextViewText(tile.amount, usual.text)
         views.setContentDescription(tile.root, "${words.add}: ${usual.label} ${usual.text}")
-        val picture = pictureOf(usual.icon)
+        val picture = pictureOf(context, usual.icon)
         views.setViewVisibility(tile.picture, if (picture == null) View.GONE else View.VISIBLE)
         if (picture != null) views.setImageViewBitmap(tile.picture, picture)
         // Another one each time it is drawn, see QuickAdd.entryFrom.
@@ -368,19 +380,6 @@ class HomeWidget(private val context: Context) {
         )
     }
 
-    /** The same pictures as in the app. */
-    private fun pictureOf(icon: String): Bitmap? = pictures.getOrPut(icon) {
-        if (!Regex("^[A-Za-z]+$").matches(icon)) return null
-        try {
-            val whole = context.assets.open("flutter_assets/assets/icons3d/$icon.webp")
-                .use(BitmapFactory::decodeStream)
-            // Every picture is sent to the home screen, which takes only so much.
-            Bitmap.createScaledBitmap(whole, PICTURE, PICTURE, true)
-        } catch (_: Exception) {
-            return null
-        }
-    }
-
     /** The same as a tap on the icon of the app. */
     private fun openIntent() = Intent(context, MainActivity::class.java)
         .setAction(Intent.ACTION_MAIN)
@@ -388,6 +387,7 @@ class HomeWidget(private val context: Context) {
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
 
     internal companion object {
+        private const val NEW = "new"
         const val ACTION_NEXT_DAY = "io.github.mvrk33.spendlight.WIDGET_NEXT_DAY"
         const val WHOLE = 1000
         const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -399,6 +399,19 @@ class HomeWidget(private val context: Context) {
         private const val MOST_USUAL = 3
         private const val PICTURE = 96
         private val pictures = java.util.concurrent.ConcurrentHashMap<String, Bitmap>()
+
+        /** The same pictures as in the app. */
+        fun pictureOf(context: Context, icon: String): Bitmap? = pictures.getOrPut(icon) {
+            if (!Regex("^[A-Za-z0-9]+$").matches(icon)) return null
+            try {
+                val whole = context.assets.open("flutter_assets/assets/icons3d/$icon.webp")
+                    .use(BitmapFactory::decodeStream)
+                // Every picture is sent to the home screen, which takes only so much.
+                Bitmap.createScaledBitmap(whole, PICTURE, PICTURE, true)
+            } catch (_: Exception) {
+                return null
+            }
+        }
 
         private class Tile(val root: Int, val picture: Int, val name: Int, val amount: Int)
 
@@ -482,7 +495,11 @@ class HomeWidgetProvider : AppWidgetProvider() {
                 Intent.ACTION_TIMEZONE_CHANGED,
                 Intent.ACTION_TIME_CHANGED,
                 Intent.ACTION_LOCALE_CHANGED,
-                -> HomeWidget(context.applicationContext).draw()
+                -> try {
+                    HomeWidget(context.applicationContext).draw()
+                } finally {
+                    WidgetCards(context.applicationContext).draw()
+                }
                 else -> super.onReceive(context, intent)
             }
         } catch (_: Exception) {
@@ -499,6 +516,10 @@ class HomeWidgetProvider : AppWidgetProvider() {
     ) = HomeWidget(context.applicationContext).draw()
 
     override fun onEnabled(context: Context) {
+        HomeWidget(context.applicationContext).apply {
+            setNew(true)
+            draw()
+        }
         HomeWidget.onChanged?.invoke()
     }
 
@@ -515,6 +536,7 @@ class HomeWidgetProvider : AppWidgetProvider() {
 /** What the app itself asks of the widget, and hears from outside. */
 class HomeWidgetChannel(private val context: Context) {
     private val widget = HomeWidget(context)
+    private val cards = WidgetCards(context)
     private var channel: MethodChannel? = null
     private val changed: () -> Unit = { channel?.invokeMethod("changed", null) }
 
@@ -524,7 +546,7 @@ class HomeWidgetChannel(private val context: Context) {
             setMethodCallHandler { call, result ->
                 try {
                     when (call.method) {
-                        "status" -> result.success(widget.status())
+                        "status" -> result.success(widget.status() + cards.status())
                         "replace" -> {
                             widget.replace(call.arguments as String)
                             result.success(null)
@@ -543,6 +565,23 @@ class HomeWidgetChannel(private val context: Context) {
                             result.success(null)
                         }
                         "takeAsked" -> result.success(AddExpense.take())
+                        "takeCard" -> result.success(AddExpense.takeCard())
+                        "replaceCards" -> {
+                            cards.replace(call.arguments as String)
+                            result.success(null)
+                        }
+                        "clearCards" -> {
+                            cards.clear()
+                            result.success(null)
+                        }
+                        "addCard" -> {
+                            cards.add(call.argument<String>("kind")!!, call.argument<String>("occasion"))
+                            result.success(null)
+                        }
+                        "chooseOccasion" -> {
+                            cards.choose(call.argument<Int>("widget")!!, call.argument<String>("occasion"))
+                            result.success(null)
+                        }
                         else -> result.notImplemented()
                     }
                 } catch (e: Exception) {

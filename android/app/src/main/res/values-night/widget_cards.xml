@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="plain_ground">#1B1D29</color>
+    <color name="plain_ink">#F1F2FA</color>
+    <color name="plain_track">#34374A</color>
+    <color name="plain_orange">#642D24</color>
+    <color name="plain_green">#16443B</color>
+    <color name="plain_blue">#2C3572</color>
+    <color name="plain_red">#572033</color>
+    <!-- Light enough to stand out from the dark ground. -->
+    <color name="plain_bar_orange">#F0764E</color>
+    <color name="plain_bar_green">#3DBB8C</color>
+    <color name="plain_bar_blue">#8391FF</color>
+    <color name="plain_bar_red">#EE6C89</color>
+</resources>

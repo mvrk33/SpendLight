@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/widget_names.py. -->
+<resources>
+    <string name="card_today">આજે</string>
+    <string name="card_today_about">આજે હજી કેટલું ખર્ચી શકાય</string>
+    <string name="card_bill">હવે પછીનું બિલ</string>
+    <string name="card_bill_about">ત્યાં જ ચૂકવ્યું નોંધો</string>
+    <string name="card_quick_add">ઝટપટ ઉમેરો</string>
+    <string name="card_quick_add_about">રોજિંદા ખર્ચના ચાર પ્રકાર</string>
+    <string name="card_goals">લક્ષ્યો</string>
+    <string name="card_goals_about">દરેક લક્ષ્ય ક્યાં સુધી પહોંચ્યું</string>
+    <string name="card_occasion">તહેવાર કે પ્રવાસ</string>
+    <string name="card_occasion_about">બાકી દિવસ અને બજેટ</string>
+    <string name="card_week">આ અઠવાડિયે</string>
+    <string name="card_week_about">સાત દિવસ, નાની પટ્ટીઓમાં</string>
+    <string name="card_festivals">આ મહિનાના તહેવાર</string>
+    <string name="card_festivals_about">તારીખ અને બજેટ સાથે</string>
+    <string name="card_where_it_went">પૈસા ક્યાં ગયા</string>
+    <string name="card_where_it_went_about">સૌથી વધુ ખર્ચ શેમાં થયો</string>
+    <string name="card_split">લેણ-દેણ</string>
+    <string name="card_split_about">કોણે કોને આપવાના છે</string>
+    <string name="card_loan">લોન</string>
+    <string name="card_loan_about">કેટલી લોન બાકી છે</string>
+    <string name="card_slim">પાતળી પટ્ટી</string>
+    <string name="card_slim_about">બાકી પૈસા, ભરેલી હોમ સ્ક્રીન માટે</string>
+</resources>

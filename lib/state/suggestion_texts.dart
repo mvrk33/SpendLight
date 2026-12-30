@@ -42,6 +42,7 @@ String kindName(Texts texts, SuggestionKind kind) => switch (kind) {
   SuggestionKind.monthly => texts.suggestMonthly,
   SuggestionKind.amounts => texts.suggestAmounts,
   SuggestionKind.yearly => texts.suggestYearly,
+  SuggestionKind.festivals => texts.suggestFestivals,
 };
 
 // Adding an expense

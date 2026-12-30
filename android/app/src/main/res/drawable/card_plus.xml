@@ -1,0 +1,10 @@
+<!-- The plus of the slim one. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#33000000">
+    <item>
+        <shape>
+            <solid android:color="@color/card_light" />
+            <corners android:radius="15dp" />
+        </shape>
+    </item>
+</ripple>

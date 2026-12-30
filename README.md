@@ -130,7 +130,11 @@ Android only. The widget shows what is left, and adds an expense without opening
   </tr>
 </table>
 
-Amounts and names are only on it if you switch that on. With an app lock your PIN comes first,
+Eleven smaller ones are there as well, under More, Widgets:
+
+<img src="docs/images/screens/widgets.png" alt="Eleven widgets: today, the next bill with Paid, quick add with four categories, goals, a festival with the days left, this week as bars, festivals this month, where it went, a split with Got it, a loan, and a slim bar" width="810">
+
+Amounts and names are only on them if you switch that on. With an app lock your PIN comes first,
 unless you allow adding without it.
 
 | Platform | Status |
@@ -149,12 +153,17 @@ unless you allow adding without it.
 - Lent and borrowed: who owes you and whom you owe. Split a bill with friends, so
   that only your share counts as spending.
 - Plan a festival, a wedding or a trip with one budget and its own list of costs.
+- See the days of festivals up to 2040, for those you keep. What nobody has announced yet says so.
+- Plan a festival again from what you really paid the last time, line by line, and keep
+  money aside for it before the month has used it up. The app never makes up an amount.
 - Rank goals such as trips, gifts and yearly costs, and see when each is ready.
 - Optional limits for needs, wants and single categories.
 - See where money went, without scores or advice, and a whole year on one page,
   saved as a PDF if you like.
 - On Android, a home screen widget that adds expenses without opening the app: type
   "petrol 500", or tap what you buy often. It hides amounts until you turn them on.
+- Eleven smaller widgets: what today still has, the next bill, goals, a festival or trip,
+  this week, where it went, who owes whom, and more. Tick off a bill right there.
 - On Android, [keep a trip or your shopping in view](#keep-it-in-view): what is spent, as a
   notification, while it is going on.
 - On Android, works [together with Event Counter](#together-with-event-counter):

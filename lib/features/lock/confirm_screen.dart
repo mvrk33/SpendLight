@@ -20,6 +20,37 @@ class ConfirmScreen extends ConsumerStatefulWidget {
 class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
   var _light = LampSign.resting;
   var _isAsking = false;
+  late var _showsPin = !_usesBiometrics;
+
+  bool get _usesBiometrics =>
+      ref.read(lockProvider).value?.settings?.useBiometrics ?? false;
+
+  AppLifecycleListener? _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_usesBiometrics) {
+      // Leaving ends the prompt. Whoever is back in time is asked again.
+      var wasAway = false;
+      _lifecycle = AppLifecycleListener(
+        onHide: () => wasAway = true,
+        onResume: () {
+          if (wasAway) _askBiometrics();
+          wasAway = false;
+        },
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _askBiometrics();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    super.dispose();
+  }
 
   void _confirmed() {
     // The answer can come after the page was left, or a second time. Closing
@@ -37,11 +68,18 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
       final result = await ref
           .read(deviceAuthProvider)
           .ask(
-            texts.confirmTitle,
+            // The title says already what to do.
+            texts.appName,
             biometricOnly: true,
+            // The app may be locked by then, and this page gone.
+            staysOnLeaving: false,
             words: deviceAuthWords(texts),
           );
-      if (result == DeviceAuthResult.success) _confirmed();
+      if (result == DeviceAuthResult.success) {
+        _confirmed();
+      } else if (mounted) {
+        setState(() => _showsPin = true);
+      }
     } finally {
       _isAsking = false;
     }
@@ -56,20 +94,25 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
         onBack: () => Navigator.maybePop(context),
         backLabel: texts.back,
       ),
-      title: texts.confirmTitle,
+      title: _showsPin ? texts.confirmTitle : texts.deviceAuthTitle,
       light: _light,
       content: Padding(
         padding: const EdgeInsets.only(top: 22),
-        child: CheckPin(
-          onLight: (light) => setState(() => _light = light),
-          onBiometrics: settings?.useBiometrics ?? false
-              ? _askBiometrics
-              : null,
-          check: (pin) async {
-            final result = await ref.read(appLockProvider).check(pin);
-            if (result is PinRight) _confirmed();
-            return result;
-          },
+        child: FingerOrPin(
+          showsPin: _showsPin,
+          onFinger: _askBiometrics,
+          onPin: () => setState(() => _showsPin = true),
+          pin: CheckPin(
+            onLight: (light) => setState(() => _light = light),
+            onBiometrics: settings?.useBiometrics ?? false
+                ? _askBiometrics
+                : null,
+            check: (pin) async {
+              final result = await ref.read(appLockProvider).check(pin);
+              if (result is PinRight) _confirmed();
+              return result;
+            },
+          ),
         ),
       ),
     );

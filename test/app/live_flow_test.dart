@@ -1,3 +1,6 @@
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, DatabaseConnection, QueryExecutor, QueryInterceptor;
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -22,6 +25,21 @@ import '../data/memory_key_vault.dart';
 import 'pump_app.dart';
 
 final calendar = MonthCalendar(const StartDay(1));
+
+/// Answers as late as the real database, which works in the background.
+class SlowReads extends QueryInterceptor {
+  Duration delay = Duration.zero;
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+    return super.runSelect(executor, statement, args);
+  }
+}
 
 void main() {
   late AppDatabase db;
@@ -115,7 +133,12 @@ void main() {
     expect(note.title, 'Goa trip, today');
     expect(note.text, '₹1,250 of ₹3,000 spent');
     expect((note.short, note.done), ('₹1,250', 416));
-    expect(note.waiting, isEmpty);
+    expect((note.waiting, note.waitingRest), ('', ''));
+    expect(
+      (note.sum, note.measure, note.rest),
+      ('₹1,250', 'of ₹3,000', '₹1,750 left'),
+    );
+    expect((note.picture, note.colour, note.limit), ('plane', 0x0F7A55, null));
     expect(note.until, '2027-04-15');
     expect((note.add, note.end), ('Add expense', 'End'));
     expect(note.isOnLockScreen, isFalse);
@@ -126,6 +149,10 @@ void main() {
     note = phone.note!;
     expect(note.text, '₹3,500 of ₹3,000 spent');
     expect((note.short, note.done), ('₹3,500', 1000));
+    expect(
+      (note.rest, note.limit, note.overColour),
+      ('over by ₹500', 857, 0xC23A12),
+    );
     // Something else is not part of it.
     final before = phone.updated;
     await spend(500);
@@ -148,6 +175,10 @@ void main() {
     await start(tester);
     expect(phone.note!.text, '₹1,23,450 spent');
     expect((phone.note!.short, phone.note!.done), ('₹123k', null));
+    expect(
+      (phone.note!.sum, phone.note!.measure, phone.note!.rest),
+      ('₹1,23,450', 'spent', ''),
+    );
   });
 
   testWidgets('on the way there it does not say today', (tester) async {
@@ -201,16 +232,21 @@ void main() {
     await tapInSheet(tester, 'Keep it in view');
     // A limit is needed.
     expect(phone.started, 0);
-    expect(find.text('₹0 spent'), findsOneWidget);
+
+    expect(find.text('₹0'), findsWidgets);
+    expect(find.text('spent'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), '2000');
     await tester.pumpAndSettle();
-    expect(find.text('₹0 of ₹2,000 spent'), findsOneWidget);
+    expect(find.text('of ₹2,000'), findsOneWidget);
+    expect(find.text('₹2,000 left'), findsOneWidget);
     await tapInSheet(tester, 'Show on the lock screen');
     await tapInSheet(tester, 'Keep it in view');
     expect(phone.note!.title, 'Shopping, today');
     expect(phone.note!.text, '₹0 of ₹2,000 spent');
     // What the widget adds counts here, but not for a trip.
     expect(phone.note!.waiting, '₹0 of ₹2,000 spent, without the new ones');
+    expect(phone.note!.waitingRest, 'Without the new ones');
+    expect((phone.note!.picture, phone.note!.colour), ('bag', 0x4455D6));
     expect(phone.note!.until, '$testToday');
     expect(phone.note!.isOnLockScreen, isTrue);
     await spend(45000);
@@ -228,6 +264,47 @@ void main() {
     expect(phone.note, isNull);
     expect(await settings.live(), isNull);
     expect(phone.started, 1);
+  });
+
+  testWidgets('its sheet never says that it is over while it still reads', (
+    tester,
+  ) async {
+    final reads = SlowReads();
+    db = AppDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory().interceptWith(reads),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    ledger = LedgerStore(db);
+    settings = SettingsStore(db);
+    await open(tester);
+    await go(tester, '/live/shopping');
+    await tester.enterText(find.byType(TextFormField), '2000');
+    await tester.pumpAndSettle();
+    await tapInSheet(tester, 'Keep it in view');
+    await spend(45000);
+    await tester.pumpAndSettle();
+    await go(tester, '/live/shopping');
+
+    final sum = find.descendant(
+      of: find.byType(LiveSheet),
+      matching: find.text('₹450'),
+    );
+    reads.delay = const Duration(milliseconds: 5);
+    await tester.tap(find.text('Show the last expenses'));
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 2));
+      expect(find.textContaining('This is over'), findsNothing);
+      expect(sum, findsWidgets);
+    }
+    await tester.pumpAndSettle();
+    expect(phone.note!.latest, hasLength(1));
+    // What has really ended is no longer shown.
+    reads.delay = Duration.zero;
+    phone.endOutside();
+    await tester.pumpAndSettle();
+    expect(sum, findsNothing);
   });
 
   testWidgets('only one is in view at a time', (tester) async {
@@ -262,8 +339,79 @@ void main() {
       ('Amounts are hidden', '', null),
     );
     expect(note.toJson(), isNot(contains('₹')));
+    // Neither the picture nor the colour says that it is a trip, or over.
+    expect(
+      (note.picture, note.colour, note.limit, note.rest),
+      ('wallet', 0x4455D6, null, ''),
+    );
     await reachAndTap(tester, find.text('In view now'));
     expect(find.textContaining('no amounts are shown'), findsOneWidget);
+  });
+
+  testWidgets('what was bought is only named if the user wants that', (
+    tester,
+  ) async {
+    Future<void> pay(String note, int amount, {String? costId}) =>
+        ledger.addEntry(
+          amount: amount,
+          day: testToday,
+          calendar: calendar,
+          categoryId: 'builtin-transport',
+          note: note,
+          occasion: (id: goa, costId: costId),
+        );
+    final tickets = await occasions.addCost(goa, (
+      name: 'Tickets',
+      categoryId: 'builtin-transport',
+      planned: 50000,
+    ));
+    await occasions.addCost(goa, (
+      name: 'Hotel',
+      categoryId: null,
+      planned: 400000,
+    ));
+    await pay('Train', 50000, costId: tickets);
+    await pay('', 4000);
+    await pay('Taxi to  the ${'very ' * 12}far beach', 30000);
+    await open(tester);
+    await start(tester);
+    var note = phone.note!;
+    expect((note.latest.length, note.next), (0, null));
+    expect(note.toJson(), isNot(contains('Train')));
+    expect(note.toJson(), isNot(contains('Hotel')));
+
+    await reachAndTap(tester, find.text('In view now'));
+    await tapInSheet(tester, 'Show the last expenses');
+    note = phone.note!;
+    expect(
+      [for (final row in note.latest) (row.name, row.amount, row.picture)],
+      [
+        ('Taxi to the very very very very very ve…', '₹300', 'bus'),
+        ('Transport', '₹40', 'bus'),
+        ('Train', '₹500', 'bus'),
+      ],
+    );
+    expect((note.next!.name, note.next!.amount), ('Next: Hotel', '₹4,000'));
+    expect(
+      find.descendant(
+        of: find.byType(LiveSheet),
+        matching: find.text('Next: Hotel'),
+      ),
+      findsOneWidget,
+    );
+
+    // Hidden amounts hide them as well.
+    await settings.setHideAmounts(true);
+    await tester.pumpAndSettle();
+    note = phone.note!;
+    expect((note.latest.length, note.next), (0, null));
+    expect(note.toJson(), isNot(contains('Hotel')));
+    await settings.setHideAmounts(false);
+    await tester.pumpAndSettle();
+    expect(phone.note!.latest, hasLength(3));
+    await tapInSheet(tester, 'Show the last expenses');
+    expect(phone.note!.latest, isEmpty);
+    expect(phone.started, 1);
   });
 
   testWidgets(
@@ -424,6 +572,7 @@ void main() {
       await open(tester, textScale: scale);
       for (final path in ['/live/shopping', '/live/occasion/$goa']) {
         await go(tester, path);
+        await tapInSheet(tester, 'Show the last expenses');
         await expectAccessible(tester);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();

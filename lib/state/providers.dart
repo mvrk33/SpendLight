@@ -101,6 +101,9 @@ class OpenResultNotifier extends AsyncNotifier<OpenResult> {
     try {
       await ref.read(homeWidgetProvider)?.clear();
     } on Object catch (_) {}
+    try {
+      await ref.read(homeWidgetProvider)?.clearCards();
+    } on Object catch (_) {}
     // And for what waits in the inbox of the home screen.
     try {
       await ref.read(quickAddProvider)?.erase();

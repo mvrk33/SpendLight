@@ -24,6 +24,7 @@ class BackupStore {
     'homeAmounts',
     'homeUsual',
     'addWithoutPin',
+    'homeTicks',
     'linkSharing',
     'live',
     'backupReminder',

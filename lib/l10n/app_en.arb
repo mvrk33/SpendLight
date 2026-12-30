@@ -1204,7 +1204,14 @@
   "resetReason": "Show that this is your phone, then choose a new PIN",
   "noScreenLockTitle": "The PIN cannot be reset",
   "noScreenLockBody": "This phone has no screen lock, so there is no other way to show that it is yours. You can keep trying, or erase everything and start again.",
-  "choosePin": "Choose a 6-digit PIN",
+  "choosePin": "Choose a {digits}-digit PIN",
+  "@choosePin": {
+    "placeholders": {
+      "digits": {
+        "type": "int"
+      }
+    }
+  },
   "repeatPin": "Enter it once more",
   "pinsDiffer": "The two PINs were different. Choose one again.",
   "pinEasy": "That PIN is easy to guess. Choose another one.",
@@ -2261,6 +2268,339 @@
   },
   "occasionAsk": "What is it for?",
   "occasionNotFor": "Not for an event",
+  "occasionsAll": "All dates",
+  "occasionsAllBody": "Festivals and your events, up to {year}",
+  "@occasionsAllBody": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "festivalsFilled": "The dates come by themselves",
+  "festivalsFilledBody": "From the same checked list as Event Counter",
+  "festivalsWhose": "Which festivals",
+  "festivalsWhoseBody": "Choose whose festivals are listed. What you plan yourself always is.",
+  "festivalsNobody": "None",
+  "festivalsNothing": "Choose whose festivals you keep, or add an event of your own.",
+  "festivalPlan": "Plan",
+  "festivalSave": "Save for it",
+  "festivalPlannedFor": "{amount} planned",
+  "@festivalPlannedFor": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "festivalAround": "around {date}",
+  "@festivalAround": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "festivalExpected": "{date}, expected",
+  "@festivalExpected": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "festivalInDays": "{count, plural, =0{Today} =1{Tomorrow} other{{count} days}}",
+  "@festivalInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "occasionLastSpent": "Last time you spent",
+  "againTitle": "Plan the same again?",
+  "againWith": "Plan with {amount}",
+  "@againWith": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "againPlain": "Plan these",
+  "againEmpty": "Start empty",
+  "againNothing": "Nothing paid last time",
+  "againOffer": "Last time you spent {amount}. You can change every line.",
+  "@againOffer": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "againEdit": "Change the name or days",
+  "againDone": "{name}: planned",
+  "@againDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "earlyMonthly": "{amount} a month until {month}",
+  "@earlyMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "earlyMonths": "{count, plural, =1{Only this month is left for it.} other{{count} months, this one included.}}",
+  "@earlyMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "earlyRare": "It comes once in {years} years, so it is good to begin now.",
+  "@earlyRare": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "earlyNoBudget": "Choose a budget first",
+  "earlyNoBudgetBody": "The app never makes up an amount. From your budget it works out how much to set aside each month.",
+  "earlyBudget": "Choose a budget",
+  "earlyChange": "Change the amount",
+  "earlySetAside": "Set aside {amount} for {month}",
+  "@earlySetAside": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "earlyDone": "This is done for {month}.",
+  "@earlyDone": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "earlyOtherGoal": "Use a goal you have",
+  "earlyGoalLess": "The goal is still for {amount}",
+  "@earlyGoalLess": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "earlyGoalLessBody": "This event needs {amount}.",
+  "@earlyGoalLessBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "earlyGoalRaise": "Make it {amount}",
+  "@earlyGoalRaise": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "earlySaved": "Saved so far",
+  "monthFestivals": "Festivals this month",
+  "monthFestivalsIn": "Festivals in {month}",
+  "@monthFestivalsIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionFestivals": "Festivals",
+  "sectionFestivalsHint": "What you plan, and what is kept aside for it",
+  "festivalKept": "kept aside",
+  "festivalKeep": "Keep aside",
+  "festivalLikeLast": "like last time?",
+  "festivalsKeptNote": "The festivals are kept aside already",
+  "keepTitle": "Keep aside for {name}",
+  "@keepTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepBody": "It goes into a goal for this event, so it is no longer left to spend this month.",
+  "keepAmount": "Keep {amount} aside",
+  "@keepAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "festivalMove": "{name} is on {date}",
+  "@festivalMove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "festivalMoveExpected": "{name} is expected on {date}",
+  "@festivalMoveExpected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "festivalMoveBody": "You planned it for {date}. Move it to the right day?",
+  "@festivalMoveBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "festivalMoveDo": "Move it",
+  "festivalMoveKeep": "Keep my date",
+  "festivalMoved": "{name}: now on {date}",
+  "@festivalMoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "festivalDayKnown": "The day comes from the checked list of festivals.",
+  "festivalDayExpected": "This day is expected and not announced yet, so it can still change.",
+  "festivalDayOpen": "Only this is known so far: {date}. Begin with a day, you can move it later.",
+  "@festivalDayOpen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestFestivals": "Help with festivals",
+  "suggestFestivalsHint": "What you spent last time, money to keep aside, and the right day",
+  "festivalsOfTelugu": "Telugu",
+  "festivalsOfTamil": "Tamil",
+  "festivalsOfKannada": "Kannada",
+  "festivalsOfMalayalam": "Malayalam",
+  "festivalsOfMarathi": "Marathi",
+  "festivalsOfBengali": "Bengali",
+  "festivalsOfHindi": "Hindi",
+  "festivalsOfSikh": "Sikh",
+  "festivalsOfIslam": "Islam",
+  "festivalsOfChristian": "Christian",
+  "festivalsOfBuddhist": "Buddhist",
+  "festivalsOfJain": "Jain",
+  "festivalsOfIndia": "All of India",
+  "festivalsOfWorld": "Around the world",
+  "festivalUgadi": "Ugadi",
+  "festivalGudiPadwa": "Gudi Padwa",
+  "festivalRamaNavami": "Rama Navami",
+  "festivalMahavirJayanti": "Mahavir Jayanti",
+  "festivalAkshayaTritiya": "Akshaya Tritiya",
+  "festivalBuddhaPurnima": "Buddha Purnima",
+  "festivalRathYatra": "Rath Yatra",
+  "festivalBonalu": "Bonalu",
+  "festivalVaralakshmiVratam": "Varalakshmi Vratam",
+  "festivalRakshaBandhan": "Raksha Bandhan",
+  "festivalJanmashtami": "Janmashtami",
+  "festivalHartalikaTeej": "Hartalika Teej",
+  "festivalGaneshChaturthi": "Ganesh Chaturthi",
+  "festivalBathukamma": "Bathukamma",
+  "festivalNavratri": "Navratri",
+  "festivalDurgaPuja": "Durga Puja",
+  "festivalDasara": "Dasara",
+  "festivalKarwaChauth": "Karwa Chauth",
+  "festivalDiwali": "Diwali",
+  "festivalBhaiDooj": "Bhai Dooj",
+  "festivalChhathPuja": "Chhath Puja",
+  "festivalGuruNanakJayanti": "Guru Nanak Jayanti",
+  "festivalGuruGobindSinghJayanti": "Guru Gobind Singh Jayanti",
+  "festivalVasantPanchami": "Vasant Panchami",
+  "festivalMahaShivaratri": "Maha Shivaratri",
+  "festivalHoli": "Holi",
+  "festivalSankranti": "Sankranti",
+  "festivalPongal": "Pongal",
+  "festivalTamilNewYear": "Tamil New Year",
+  "festivalVishu": "Vishu",
+  "festivalVaisakhi": "Vaisakhi",
+  "festivalPohelaBoishakh": "Pohela Boishakh",
+  "festivalOnam": "Onam",
+  "festivalRamadan": "Ramadan",
+  "festivalEidAlFitr": "Eid al-Fitr",
+  "festivalEidAlAdha": "Eid al-Adha",
+  "festivalAshura": "Muharram",
+  "festivalMilad": "Milad un-Nabi",
+  "festivalGoodFriday": "Good Friday",
+  "festivalEaster": "Easter",
+  "festivalLunarNewYear": "Lunar New Year",
+  "festivalHanukkah": "Hanukkah",
+  "festivalParsiNewYear": "Parsi New Year",
+  "festivalMothersDay": "Mother's Day",
+  "festivalFathersDay": "Father's Day",
+  "festivalNewYear": "New Year",
+  "festivalRepublicDay": "Republic Day",
+  "festivalValentinesDay": "Valentine's Day",
+  "festivalWomensDay": "Women's Day",
+  "festivalAmbedkarJayanti": "Ambedkar Jayanti",
+  "festivalMaharashtraDay": "Maharashtra Day",
+  "festivalTelanganaDay": "Telangana Formation Day",
+  "festivalIndependenceDay": "Independence Day",
+  "festivalTeachersDay": "Teachers' Day",
+  "festivalKannadaRajyotsava": "Kannada Rajyotsava",
+  "festivalKeralaPiravi": "Kerala Piravi",
+  "festivalChildrensDay": "Children's Day",
+  "festivalChristmas": "Christmas",
+  "festivalMedaramJatara": "Medaram Jatara",
+  "festivalMahamaham": "Mahamaham",
+  "festivalMahamastakabhisheka": "Mahamastakabhisheka",
+  "festivalKumbhHaridwar": "Kumbh Mela, Haridwar",
+  "festivalKumbhNashik": "Kumbh Mela, Nashik",
+  "festivalKumbhPrayagraj": "Kumbh Mela, Prayagraj",
+  "festivalKumbhUjjain": "Kumbh Mela, Ujjain",
+  "festivalPushkaraluBhima": "Bhima Pushkaralu",
+  "festivalPushkaraluGanga": "Ganga Pushkaralu",
+  "festivalPushkaraluGodavari": "Godavari Pushkaralu",
+  "festivalPushkaraluKaveri": "Kaveri Pushkaralu",
+  "festivalPushkaraluKrishna": "Krishna Pushkaralu",
+  "festivalPushkaraluNarmada": "Narmada Pushkaralu",
+  "festivalPushkaraluPranahita": "Pranahita Pushkaralu",
+  "festivalPushkaraluPushkaravahini": "Pushkaravahini Pushkaralu",
+  "festivalPushkaraluSaraswati": "Saraswati Pushkaralu",
+  "festivalPushkaraluSindhu": "Sindhu Pushkaralu",
+  "festivalPushkaraluTungabhadra": "Tungabhadra Pushkaralu",
+  "festivalPushkaraluYamuna": "Yamuna Pushkaralu",
   "goalCover": "Cover this from a goal",
   "goalTarget": "How much do you need?",
   "goalOpening": "Already saved, if any",
@@ -3458,7 +3798,7 @@
   },
   "chartFree": "Free",
   "remindersOnBlocked": "On, but blocked by your phone",
-  "homeWidget": "Home screen widget",
+  "homeWidget": "Widgets",
   "homeWidgetAmountsOn": "Shows amounts",
   "homeWidgetAmountsOff": "Amounts hidden",
   "homeWidgetLater": "Open Spendlight",
@@ -3470,8 +3810,8 @@
   "homeWidgetIsThere": "It is on your home screen. Hold it there to change its size.",
   "homeWidgetByHand": "To add it, hold an empty place on your home screen, choose Widgets, and then Spendlight.",
   "homeWidgetShow": "Show amounts",
-  "homeWidgetShowHint": "What is left to spend, and how much that is a day",
-  "homeWidgetHiddenNote": "Without amounts, the widget shows only the name and a plus to add an expense.",
+  "homeWidgetShowHint": "Amounts and names, also while Spendlight is locked",
+  "homeWidgetHiddenNote": "Without amounts, widgets show dots instead, and no names.",
   "homeWidgetWarning": "With amounts on, anybody who sees your home screen sees them, also while Spendlight is locked. They are then kept outside your encrypted data.",
   "homeWidgetAppHides": "\"Hide amounts\" is on under More, so the widget hides them as well.",
   "eventCounter": "Event Counter",
@@ -4714,6 +5054,40 @@
   "liveAppHides": "\"Hide amounts\" is on under More, so no amounts are shown.",
   "liveBlocked": "Your phone does not let Spendlight show this. Allow notifications in its settings, then try again.",
   "liveOver": "This is over, so there is nothing to keep in view.",
+  "liveOf": "of {budget}",
+  "@liveOf": {
+    "description": "Below a large amount that was spent: ₹1,240, of ₹2,000",
+    "placeholders": {
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "liveSpentWord": "spent",
+  "@liveSpentWord": {
+    "description": "Below a large amount: ₹1,240, spent"
+  },
+  "liveOverBy": "over by {amount}",
+  "@liveOverBy": {
+    "description": "More was spent than planned: over by ₹120",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "liveNext": "Next: {cost}",
+  "@liveNext": {
+    "description": "What still has to be paid: Next: Hotel",
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "liveDetails": "Show the last expenses",
+  "liveDetailsHint": "Up to three, with names and amounts",
+  "liveDetailsNextHint": "Up to three, with names and amounts, and the next cost",
   "numberKeys": "Number keys",
   "typeLine": "Type in one line",
   "lineExample": "chai 20",
@@ -4738,8 +5112,15 @@
   "protectBody": "We recommend a lock for this app. Only you see your amounts.",
   "fingerprintOrFace": "Fingerprint or face",
   "fingerprintHint": "Opens at a touch",
-  "sixDigitPin": "6-digit PIN",
-  "sixDigitPinHint": "For when the finger does not work",
+  "digitPin": "{digits}-digit PIN",
+  "@digitPin": {
+    "placeholders": {
+      "digits": {
+        "type": "int"
+      }
+    }
+  },
+  "digitPinHint": "For when the finger does not work",
   "turnOnLock": "Turn on the lock",
   "touchOrPin": "Touch the sensor or enter your PIN",
   "homeUsual": "Show what you buy often",
@@ -4786,6 +5167,95 @@
     "placeholders": {
       "text": {
         "type": "String"
+      }
+    }
+  },
+  "liveWaitingRest": "Without the new ones",
+  "@liveWaitingRest": {
+    "description": "The same on a line of its own, in place of ₹760 left, below ₹450 of ₹2,000"
+  },
+  "widgetAdd": "Add",
+  "widgetTodayAbout": "What you can still spend",
+  "widgetBill": "Next bill",
+  "widgetBillAbout": "Mark it as paid right there",
+  "widgetQuick": "Quick add",
+  "widgetQuickAbout": "Four usual kinds of spending",
+  "widgetGoalsAbout": "How far each one is",
+  "widgetOccasion": "Festival or trip",
+  "widgetOccasionAbout": "The days left and the budget",
+  "widgetWeek": "This week",
+  "widgetWeekAbout": "Seven days as small bars",
+  "widgetFestivals": "Festivals this month",
+  "widgetFestivalsAbout": "With their days and budgets",
+  "widgetWhere": "Where it went",
+  "widgetWhereAbout": "What you spent the most on",
+  "widgetWhereIn": "Where it went in {month}",
+  "@widgetWhereIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetSplit": "Split",
+  "@widgetSplit": {
+    "description": "The name of a widget that says who owes whom"
+  },
+  "widgetSplitAbout": "Who owes whom",
+  "widgetLoan": "Loan",
+  "widgetLoanAbout": "What is left of it",
+  "widgetSlim": "Slim bar",
+  "widgetSlimAbout": "What is left, for a full home screen",
+  "widgetTapToSee": "Tap to see it",
+  "widgetLeftOf": "left of {amount}",
+  "@widgetLeftOf": {
+    "description": "Below the amount that can still be spent today: ₹816, left of ₹1,236",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetOverToday": "Over for today",
+  "widgetBillNone": "No open bill",
+  "widgetPaidAsk": "Is it paid?",
+  "widgetGotIt": "Got it",
+  "@widgetGotIt": {
+    "description": "A button: money that somebody owed has come back"
+  },
+  "widgetGotAsk": "Did you get it?",
+  "widgetGaveAsk": "Did you pay it back?",
+  "widgetWaits": "Counts once you open Spendlight",
+  "widgetUncounted": "Without the new ones",
+  "@widgetUncounted": {
+    "description": "Below an amount, while what was added on the home screen is not counted yet"
+  },
+  "widgetGoalsNone": "No goal yet",
+  "widgetOccasionNone": "Nothing planned yet",
+  "widgetPlan": "Plan",
+  "@widgetPlan": {
+    "description": "Beside a festival without a budget. A verb"
+  },
+  "widgetSplitNone": "Nobody owes anything",
+  "widgetLoanNone": "No loan",
+  "widgetLoanNext": "Next on {date}",
+  "@widgetLoanNext": {
+    "description": "The next EMI, on 5 May",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetWhich": "Which one should it show?",
+  "widgetNextOne": "The next one",
+  "widgetNextOneHint": "Changes by itself when one is over",
+  "homeTakenSeveral": "{count, plural, =1{1 thing from your home screen saved} other{{count} things from your home screen saved}}",
+  "@homeTakenSeveral": {
+    "description": "Expenses, bills that were paid and money that came back, together",
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

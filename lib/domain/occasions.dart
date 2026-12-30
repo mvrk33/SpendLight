@@ -152,20 +152,32 @@ Map<String, int> paidLastTime({
 
 final _year = RegExp(r'(?<!\d)[12]\d{3}(?!\d)');
 
+/// The years that are named in [name], such as 2027 in "Diwali 2027".
+Set<int> yearsIn(String name) => {
+  for (final match in _year.allMatches(name)) int.parse(match[0]!),
+};
+
 /// The next occasion after one that started on [start]: a year later, and then
 /// as many more as it takes to be ahead again. Festivals move, so this is only
-/// a day to begin with.
+/// a day to begin with, unless [festival] knows the right one: the day it is on
+/// next, and the day the festival was on then, see `dayLike`.
 ({Day start, Day? end, String name}) nextOccasion({
   required String name,
   required Day start,
   required Day? end,
   required Day today,
+  ({Day day, Day was})? festival,
 }) {
   var years = 1;
   while (Day.clamped(start.year + years, start.month, start.day) < today) {
     years++;
   }
-  final next = Day.clamped(start.year + years, start.month, start.day);
+  var next = Day.clamped(start.year + years, start.month, start.day);
+  if (festival != null) {
+    // Some come twice in a year, and then the year stays.
+    years = festival.day.year - festival.was.year;
+    next = festival.day;
+  }
   // "New Year 2027" begins in 2026, and a trip can end in the next year.
   final named = {start.year, start.year + 1};
   return (

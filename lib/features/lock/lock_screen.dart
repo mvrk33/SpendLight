@@ -33,12 +33,18 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   var _askWhenBack = false;
   var _light = LampSign.resting;
 
+  /// Whether the keys are there, and not the sign for the finger.
+  var _showsPin = false;
+
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
       // Whoever comes back has to show again that the phone is theirs.
       onHide: () {
+        // Whoever comes back is asked for the finger again.
+        // Not after the phone's own page for a forgotten PIN.
+        _askWhenBack = !_isResetting;
         if (!_isChoosing) return;
         setState(() {
           _isChoosing = false;
@@ -46,7 +52,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
         });
       },
       onResume: () {
-        if (_askWhenBack) _askBiometrics();
+        if (_askWhenBack && !_isChoosing && !_isResetting) _askBiometrics();
       },
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -72,10 +78,19 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     if (_isAsking || settings == null || !settings.useBiometrics) return;
     _isAsking = true;
     try {
-      // The PIN stays available whatever the outcome.
-      await ref
-          .read(lockProvider.notifier)
-          .unlockWithBiometrics(Texts.of(context));
+      // A prompt of a page that is gone can take a moment to end.
+      var result = DeviceAuthResult.busy;
+      for (var tries = 0; tries < 10; tries++) {
+        result = await ref
+            .read(lockProvider.notifier)
+            .unlockWithBiometrics(Texts.of(context));
+        if (result != DeviceAuthResult.busy) break;
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        if (!mounted) return;
+      }
+      if (result != DeviceAuthResult.success && mounted) {
+        setState(() => _showsPin = true);
+      }
     } finally {
       _isAsking = false;
     }
@@ -154,8 +169,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
         content: Padding(
           padding: const EdgeInsets.only(top: 6),
           child: ChoosePin(
-            onTyped: (digits) =>
-                setState(() => _light = LampSign.lightFor(digits)),
+            onLight: (light) => setState(() => _light = light),
             onChosen: (pin) => ref.read(lockProvider.notifier).setPin(pin),
           ),
         ),
@@ -179,12 +193,17 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       light: _light,
       content: Padding(
         padding: const EdgeInsets.only(top: 18),
-        child: CheckPin(
-          check: ref.read(lockProvider.notifier).unlockWithPin,
-          onLight: (light) => setState(() => _light = light),
-          onBiometrics: lock?.settings?.useBiometrics ?? false
-              ? _askBiometrics
-              : null,
+        child: FingerOrPin(
+          showsPin: _showsPin || !(lock?.settings?.useBiometrics ?? false),
+          onFinger: _askBiometrics,
+          onPin: () => setState(() => _showsPin = true),
+          pin: CheckPin(
+            check: ref.read(lockProvider.notifier).unlockWithPin,
+            onLight: (light) => setState(() => _light = light),
+            onBiometrics: lock?.settings?.useBiometrics ?? false
+                ? _askBiometrics
+                : null,
+          ),
         ),
       ),
       link: LinkButton(texts.forgotPin, onPressed: _forgot),

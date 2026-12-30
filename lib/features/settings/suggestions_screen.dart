@@ -31,6 +31,7 @@ class SuggestionsScreen extends ConsumerWidget {
     SuggestionKind.monthly,
     SuggestionKind.amounts,
     SuggestionKind.yearly,
+    SuggestionKind.festivals,
   ];
 
   @override
@@ -123,6 +124,7 @@ AppIcon _icon(SuggestionKind kind) => switch (kind) {
   SuggestionKind.monthly => AppIcon.calendar,
   SuggestionKind.amounts => AppIcon.list,
   SuggestionKind.yearly => AppIcon.umbrella,
+  SuggestionKind.festivals => AppIcon.fireworks,
 };
 
 String _hint(Texts texts, SuggestionKind kind) => switch (kind) {
@@ -135,4 +137,5 @@ String _hint(Texts texts, SuggestionKind kind) => switch (kind) {
   SuggestionKind.monthly => texts.suggestMonthlyHint,
   SuggestionKind.amounts => texts.suggestAmountsHint,
   SuggestionKind.yearly => texts.suggestYearlyHint,
+  SuggestionKind.festivals => texts.suggestFestivalsHint,
 };

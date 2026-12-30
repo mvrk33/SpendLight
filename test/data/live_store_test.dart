@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendlight/data/backup/backup_store.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/stores/ledger_store.dart';
+import 'package:spendlight/data/stores/occasion_store.dart';
 import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
@@ -72,15 +73,35 @@ void main() {
     expect(await spent(), 30000);
   });
 
+  test('those that are named are the ones that count', () async {
+    final store = OccasionStore(db);
+    Future<List<int>> named() async => [
+      for (final one in await store.watchAddedSince(1000, on: today).first)
+        one.entry.amount,
+    ];
+    expect(await named(), isEmpty);
+    await spend(50000, at: 999);
+    await spend(4000, at: 1000);
+    final milk = await spend(3000, at: 5000);
+    await spend(9000, at: 5000, day: today.addDays(-1));
+    expect(await named(), [3000, 4000]);
+    await ledger.deleteEntry(milk);
+    expect(await named(), [4000]);
+  });
+
   test('ending one leaves a newer one alone', () async {
     await settings.setLive(const LiveOccasion(id: 2, occasionId: 'goa'));
     await settings.endLive(1);
     expect((await settings.live())?.id, 2);
-    await settings.setLiveOnLockScreen(isShown: true);
+    await settings.changeLive(isOnLockScreen: true);
     expect((await settings.live())?.isOnLockScreen, isTrue);
+    expect((await settings.live())?.hasDetails, isFalse);
+    await settings.changeLive(hasDetails: true);
+    final both = await settings.live();
+    expect((both?.isOnLockScreen, both?.hasDetails), (true, true));
     await settings.endLive(2);
     expect(await settings.live(), isNull);
-    await settings.setLiveOnLockScreen(isShown: true);
+    await settings.changeLive(isOnLockScreen: true);
     expect(await settings.live(), isNull);
   });
 

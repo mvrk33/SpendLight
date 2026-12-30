@@ -1,7 +1,12 @@
 /// When the app locks, and how long to wait after wrong PINs.
 library;
 
-const pinLength = 6;
+/// The digits of a new PIN, unless the user wants [longPin]. Few are enough: after
+/// five wrong ones each further try has to wait, see [waitAfter].
+const shortPin = 4;
+
+/// Also what every PIN had until version 1.7.0.
+const longPin = 6;
 
 /// Whether the app must ask again after being away.
 ///
@@ -32,5 +37,10 @@ bool isEasyPin(String pin) {
   bool everyStep(int step) =>
       [for (var i = 1; i < digits.length; i++) digits[i] - digits[i - 1]]
           .every((difference) => difference == step);
-  return everyStep(0) || everyStep(1) || everyStep(-1);
+  return everyStep(0) ||
+      everyStep(1) ||
+      everyStep(-1) ||
+      // 1212, and the middle row of the keys.
+      (pin.length == shortPin && pin.substring(0, 2) == pin.substring(2)) ||
+      const {'2580', '0852'}.contains(pin);
 }

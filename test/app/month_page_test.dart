@@ -533,7 +533,7 @@ void main() {
       ('Bills', 'No bills in April 2027'),
       ('Split', 'Nothing lent, nothing borrowed'),
       ('Loans', 'Add a loan'),
-      ('Events', 'Add event'),
+      ('Events', 'Festivals and events'),
     ]) {
       await tester.tap(find.text(name).first);
       await tester.pumpAndSettle();

@@ -6,7 +6,7 @@ import '../../domain/quick_entry.dart';
 
 /// One that waited. Without an [entry] it can never be read again, which Android's
 /// side only says after a second start of the app.
-typedef Waiting = ({String id, QuickEntry? entry});
+typedef Waiting = ({String id, FromHome? entry});
 
 /// Adding on the home screen, and the encrypted inbox where new expenses wait
 /// until the database is open.
@@ -44,10 +44,10 @@ class PlatformQuickAdd implements QuickAdd {
 
   static const _channel = MethodChannel('spendlight/quick');
 
-  static QuickEntry? _read(String? json) {
+  static FromHome? _read(String? json) {
     if (json == null) return null;
     try {
-      return QuickEntry.fromJson(jsonDecode(json));
+      return FromHome.fromJson(jsonDecode(json));
     } on FormatException {
       return null;
     }
@@ -91,13 +91,19 @@ class PlatformQuickAdd implements QuickAdd {
 
   @override
   Future<QuickEntry?> takeHeld() async =>
-      _read(await _channel.invokeMethod<String>('takeHeld'));
+      switch (_read(await _channel.invokeMethod<String>('takeHeld'))) {
+        final QuickEntry entry => entry,
+        _ => null,
+      };
 }
 
 /// What the small sheet over the home screen can do. It runs apart from the app.
 abstract interface class QuickSheetHost {
   /// Null when it may not add anything.
   Future<QuickSettings?> settings();
+
+  /// The built-in category that was tapped on the widget "Quick add", or null.
+  Future<String?> category();
 
   /// Puts it into the inbox. [said] is for the widget. False when that is not
   /// allowed any more.
@@ -116,6 +122,9 @@ class PlatformQuickSheetHost implements QuickSheetHost {
     final json = await _channel.invokeMethod<String>('settings');
     return json == null ? null : QuickSettings.fromJson(jsonDecode(json));
   }
+
+  @override
+  Future<String?> category() => _channel.invokeMethod<String>('category');
 
   @override
   Future<bool> add(QuickEntry entry, {required String said}) async =>

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'balanced_text.dart';
@@ -16,7 +18,10 @@ class ListRow extends StatelessWidget {
     this.details,
     this.leading,
     this.amount,
+    this.note,
+    this.noteColour,
     this.trailing,
+    this.trailingWidth,
     this.onTap,
     this.isQuiet = false,
     this.minHeight = 57,
@@ -35,8 +40,18 @@ class ListRow extends StatelessWidget {
   /// Written by a `MoneyFormat`, with a sign in front of it if it needs one.
   final String? amount;
 
+  /// Below the amount, or in its place: what it is, or what a tap does.
+  final String? note;
+
+  /// Quiet unless given.
+  final Color? noteColour;
+
   /// At the end, also with large text.
   final Widget? trailing;
+
+  /// How wide a [trailing] with words of its own is. Where it leaves too little
+  /// for the others, it goes below them.
+  final double? trailingWidth;
   final VoidCallback? onTap;
 
   /// For what is switched off or does not count.
@@ -51,24 +66,45 @@ class ListRow extends StatelessWidget {
     TextStyle seen(TextStyle style) =>
         isQuiet ? style.copyWith(color: quiet) : style;
     final amount = this.amount;
+    final note = this.note;
     // Long ones would push the name away.
     final money = (amount?.length ?? 0) > 11
         ? styles.rowMoneySmall
         : styles.rowMoney;
+    final below = styles.rowDetail.copyWith(
+      color: isQuiet ? quiet : noteColour,
+      fontWeight: FontWeight.w600,
+    );
+    double end() => math.max(
+      amount == null ? 0 : widthOfText(context, amount, money),
+      note == null ? 0 : widthOfText(context, note, below),
+    );
+    final hasEnd = amount != null || note != null;
+    final trailingWidth = this.trailingWidth;
     return _Row(
-      hasRoom: amount == null
+      fitsTrailing: trailingWidth == null
           ? null
-          : (width) => namesFit(
-              context,
-              title,
-              styles.rowTitle,
-              width: width - widthOfText(context, amount, money),
-            ),
-      detailsFit: amount == null || details == null
+          : (width) =>
+                widthOfLongestWord(context, title, styles.rowTitle) <= width &&
+                namesFit(
+                  context,
+                  details ?? '',
+                  styles.rowDetail,
+                  width: width,
+                  lines: 3,
+                ),
+      trailingWidth: trailingWidth ?? _Row.ofSwitch,
+      leadingWidth: IconTile.usual,
+      belowGap: 10,
+      hasRoom: !hasEnd
+          ? null
+          : (width) =>
+                namesFit(context, title, styles.rowTitle, width: width - end()),
+      detailsFit: !hasEnd || details == null
           ? null
           : (width) =>
                 widthOfLongestWord(context, details!, styles.rowDetail) <=
-                width - widthOfText(context, amount, money),
+                width - end(),
       leading: leading,
       title: WholeWords(
         title,
@@ -81,16 +117,36 @@ class ListRow extends StatelessWidget {
         ),
       ),
       details: switch (details) {
+        final details? when trailingWidth != null => WholeWords(
+          details,
+          styles.rowDetail,
+          child: MoneyText(details, style: seen(styles.rowDetail)),
+        ),
         final details? => MoneyText(details, style: seen(styles.rowDetail)),
         null => null,
       },
-      end: switch (amount) {
+      end: switch ([
         // Smaller rather than on two lines, where it reads as two amounts.
-        final amount? => FittedBox(
-          fit: BoxFit.scaleDown,
-          child: MoneyText(amount, style: seen(money)),
+        if (amount != null)
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: MoneyText(amount, style: seen(money)),
+          ),
+        if (note != null)
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: MoneyText(note, style: below),
+          ),
+      ]) {
+        [] => null,
+        [final only] => only,
+        final both => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: hasLargeText(context)
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.end,
+          children: both,
         ),
-        null => null,
       },
       trailing: trailing,
       onTap: onTap,
@@ -260,6 +316,9 @@ class _Row extends StatelessWidget {
     this.trailing,
     this.fitsTrailing,
     this.trailingGap = 12,
+    this.trailingWidth = ofSwitch,
+    this.leadingWidth = 26,
+    this.belowGap = 0,
     this.onTap,
     this.isButton = true,
   });
@@ -289,6 +348,13 @@ class _Row extends StatelessWidget {
   /// they always do. It goes below them otherwise.
   final bool Function(double width)? fitsTrailing;
   final double trailingGap;
+
+  /// Only for [fitsTrailing].
+  final double trailingWidth;
+  final double leadingWidth;
+
+  /// Under [trailing] where it stands below the words.
+  final double belowGap;
   final VoidCallback? onTap;
   final bool isButton;
 
@@ -319,16 +385,16 @@ class _Row extends StatelessWidget {
               isTrailingBelow: !fitsTrailing(
                 box.maxWidth -
                     padding.horizontal -
-                    (leading == null ? 0 : 26 + 12) -
+                    (leading == null ? 0 : leadingWidth + 12) -
                     trailingGap -
-                    _switch,
+                    trailingWidth,
               ),
             ),
           );
   }
 
   /// How wide a switch is.
-  static const _switch = 60.0;
+  static const ofSwitch = 60.0;
 
   Widget _row(
     BuildContext context,
@@ -346,7 +412,12 @@ class _Row extends StatelessWidget {
         child: Padding(
           padding: padding,
           child: _around(
-            below: isTrailingBelow ? trailing : null,
+            below: isTrailingBelow
+                ? Padding(
+                    padding: EdgeInsets.only(bottom: belowGap),
+                    child: trailing,
+                  )
+                : null,
             children: [
               if (leading case final leading?) ...[
                 leading,
@@ -422,7 +493,13 @@ class _Row extends StatelessWidget {
                               : details ?? const SizedBox.shrink(),
                         ),
                         const SizedBox(width: _endGap),
-                        end,
+                        // A long note gets smaller rather than cut off.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.widthOf(context) * 0.55,
+                          ),
+                          child: end,
+                        ),
                       ],
                     )
                   else if (details case final details?) ...[

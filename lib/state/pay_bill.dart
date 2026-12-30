@@ -69,6 +69,11 @@ Future<Moment> _askInOrder(
   return _now;
 }
 
+/// Whether [whenPaid] has to ask.
+bool isPaidAsked(MonthData data, FixedItemRow item, Day today) =>
+    _checkBefore(data, today, amount: item.planned, isIncome: false) != null ||
+    _checkThatMatters(data, today, isIncome: false) != null;
+
 /// When [item] was paid, asking only when the answer changes a number.
 Future<Moment> whenPaid(
   BuildContext context,
@@ -215,6 +220,11 @@ Future<Moment> whenCame(BuildContext context, MonthData data, Day day) =>
       title: Texts.of(context).cameWhenTitle,
       body: Texts.of(context).cameWhenBody,
     );
+
+/// Whether [whenMoved] has to ask.
+bool isMoveAsked(MonthData data, Day day, DebtMoveKind kind) => isIncoming(kind)
+    ? mayBeExtra(data.input(), day)
+    : mayBeMissing(data.input(), day);
 
 /// The same for money between the user and somebody else, which is neither
 /// spending nor income.

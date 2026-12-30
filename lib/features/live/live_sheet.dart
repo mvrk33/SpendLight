@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/live/live_spending.dart';
+import '../../data/stores/occasion_store.dart';
 import '../../domain/live_spending.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/live_spending.dart';
@@ -38,7 +39,11 @@ class _LiveSheetState extends ConsumerState<LiveSheet> with SavesOnce {
   final _limit = TextEditingController();
   final _id = LiveActions.newId();
   var _isOnLockScreen = false;
+  var _hasDetails = false;
   var _isBlocked = false;
+
+  /// What was in view when that was last known.
+  LiveState? _shown;
 
   @override
   void dispose() {
@@ -52,12 +57,14 @@ class _LiveSheetState extends ConsumerState<LiveSheet> with SavesOnce {
       id: _id,
       occasionId: id,
       isOnLockScreen: _isOnLockScreen,
+      hasDetails: _hasDetails,
     ),
     null => LiveShopping(
       id: _id,
       limit: ref.read(moneyFormatProvider).parse(_limit.text) ?? 0,
       day: ref.read(todayProvider),
       isOnLockScreen: _isOnLockScreen,
+      hasDetails: _hasDetails,
     ),
   };
 
@@ -78,17 +85,25 @@ class _LiveSheetState extends ConsumerState<LiveSheet> with SavesOnce {
         final view = (ref.watch(occasionsProvider).value ?? const [])
             .where((o) => o.id == occasionId)
             .firstOrNull;
+        final expenses = choice.hasDetails
+            ? ref.watch(occasionExpensesProvider(occasionId)).value
+            : null;
         return view == null
             ? null
             : LiveState.occasion(
                 choice,
                 name: view.name,
+                kind: view.row.kind,
                 start: view.row.startDay,
                 end: view.row.endDay,
                 isDone: view.isDone,
                 spent: view.sum.spent,
                 budget: view.sum.budget,
                 today: today,
+                details: liveDetails(
+                  expenses ?? const <OccasionExpense>[],
+                  occasion: view,
+                ),
               );
     }
   }
@@ -124,13 +139,16 @@ class _LiveSheetState extends ConsumerState<LiveSheet> with SavesOnce {
     final isRunning = _isAbout(now) && !isSaving;
     // While it is in view, exactly what the phone was told.
     final plan = ref.watch(livePlanProvider);
-    final state = isRunning
-        ? switch (plan) {
-            LiveNow(:final state) => state,
-            _ => null,
-          }
-        : _stateOf(_choice);
+    // Not known for a moment, such as while the last expenses are read, is not over.
+    if (isRunning && plan != null) {
+      _shown = plan is LiveNow ? plan.state : null;
+    }
+    final state = isRunning ? _shown : _stateOf(_choice);
     final isShopping = widget.occasionId == null;
+    final isKnown = isRunning
+        ? plan != null
+        : isShopping || ref.watch(occasionsProvider).hasValue;
+    if (state == null && !isKnown) return const SizedBox(height: 200);
     final title = isShopping ? texts.liveShopping : texts.liveKeep;
     if (state == null) {
       // Over or gone meanwhile.
@@ -200,6 +218,21 @@ class _LiveSheetState extends ConsumerState<LiveSheet> with SavesOnce {
             margin: EdgeInsets.zero,
             children: [
               SwitchRow(
+                icon: AppIcon.receipt,
+                title: texts.liveDetails,
+                details: isShopping
+                    ? texts.liveDetailsHint
+                    : texts.liveDetailsNextHint,
+                isOn: isRunning ? now!.hasDetails : _hasDetails,
+                onChanged: isSaving
+                    ? null
+                    : (isOn) => isRunning
+                          ? ref
+                                .read(settingsStoreProvider)
+                                .changeLive(hasDetails: isOn)
+                          : setState(() => _hasDetails = isOn),
+              ),
+              SwitchRow(
                 icon: AppIcon.lock,
                 title: texts.liveLock,
                 details: texts.liveLockHint,
@@ -209,7 +242,7 @@ class _LiveSheetState extends ConsumerState<LiveSheet> with SavesOnce {
                     : (isOn) => isRunning
                           ? ref
                                 .read(settingsStoreProvider)
-                                .setLiveOnLockScreen(isShown: isOn)
+                                .changeLive(isOnLockScreen: isOn)
                           : setState(() => _isOnLockScreen = isOn),
               ),
             ],

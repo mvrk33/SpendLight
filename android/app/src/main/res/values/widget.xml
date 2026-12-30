@@ -4,6 +4,7 @@
          app, or they would follow the language of the phone. For all but the first and
          the description the app hands over its own words. See AppWords. -->
     <string name="widget_app" translatable="false">Spendlight</string>
+    <string name="widget_open">Open Spendlight</string>
     <string name="widget_hidden">Amounts are hidden</string>
     <string name="widget_description">What is left to spend, and a plus to add an expense</string>
     <string name="add_expense">Add expense</string>
@@ -11,6 +12,26 @@
     <string name="widget_added">Added</string>
     <string name="widget_added_what">{} added</string>
     <string name="widget_waiting">Left, without the new ones</string>
+
+    <!-- The same for the smaller widgets. Their names in the list of the phone are in
+         widget_names.xml, and those are in every language. -->
+    <string name="card_title_today">Today</string>
+    <string name="card_title_bill">Next bill</string>
+    <string name="card_title_goals">Goals</string>
+    <string name="card_title_occasion">Festival or trip</string>
+    <string name="card_title_week">This week</string>
+    <string name="card_title_festivals">Festivals this month</string>
+    <string name="card_title_where">Where it went</string>
+    <string name="card_title_split">Split</string>
+    <string name="card_title_loan">Loan</string>
+    <string name="card_title_slim">Left to spend</string>
+    <string name="card_tap_to_see">Tap to see it</string>
+    <string name="card_yes">Yes</string>
+    <string name="card_no">No</string>
+    <string name="card_waits">Counts once you open Spendlight</string>
+    <string name="card_uncounted">Without the new ones</string>
+    <string name="card_other">Other</string>
+    <string name="card_activity">Activity</string>
 
     <!-- The header of the app, which is blue by day and by night. The same as in
          Palette.header. -->

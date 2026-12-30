@@ -31,6 +31,10 @@ enum SuggestionKind {
 
   /// Costs that come once a year.
   yearly,
+
+  /// What a festival cost the last time, money to keep aside for it, and the day
+  /// it is really on.
+  festivals,
 }
 
 /// The kinds that may ask something on the Month screen, the most important

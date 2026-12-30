@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/lock_rules.dart';
 import '../l10n/app_localizations.dart';
+import 'buttons.dart';
 import 'keypad.dart';
+import 'lamp_page.dart';
 import 'palette.dart';
 import 'text_styles.dart';
 
@@ -14,6 +16,7 @@ import 'text_styles.dart';
 class PinPad extends StatefulWidget {
   const PinPad({
     required this.onEntered,
+    this.digits = longPin,
     this.message,
     this.spokenMessage,
     this.isEnabled = true,
@@ -23,6 +26,9 @@ class PinPad extends StatefulWidget {
   });
 
   final Future<void> Function(String pin) onEntered;
+
+  /// How many the PIN has.
+  final int digits;
 
   /// What went wrong, read out by screen readers.
   final String? message;
@@ -73,7 +79,7 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
     HapticFeedback.selectionClick();
     _isTyping = true;
     _change(_pin + key);
-    if (_pin.length < pinLength) return;
+    if (_pin.length < widget.digits) return;
     setState(() => _isChecking = true);
     try {
       await widget.onEntered(_pin);
@@ -102,7 +108,7 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
       children: [
         Semantics(
           liveRegion: true,
-          label: Texts.of(context).pinProgress(_pin.length, pinLength),
+          label: Texts.of(context).pinProgress(_pin.length, widget.digits),
           child: AnimatedBuilder(
             animation: _shake,
             // Three times to and fro, less each time.
@@ -117,7 +123,7 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 19,
               children: [
-                for (var i = 0; i < pinLength; i++)
+                for (var i = 0; i < widget.digits; i++)
                   _PinDot(isFilled: i < _pin.length),
               ],
             ),
@@ -185,20 +191,22 @@ class _PinDot extends StatelessWidget {
   }
 }
 
-/// Chooses a new PIN by entering it twice.
+/// Chooses a new PIN by entering it twice. Four digits, or six for those who want
+/// them.
 class ChoosePin extends StatefulWidget {
-  const ChoosePin({required this.onChosen, this.onTyped, super.key});
+  const ChoosePin({required this.onChosen, this.onLight, super.key});
 
   final Future<void> Function(String pin) onChosen;
 
-  /// See [PinPad.onTyped].
-  final ValueChanged<int>? onTyped;
+  /// How bright the lamp of the page should be with the digits there are.
+  final ValueChanged<double>? onLight;
 
   @override
   State<ChoosePin> createState() => _ChoosePinState();
 }
 
 class _ChoosePinState extends State<ChoosePin> {
+  var _digits = shortPin;
   String? _first;
   String? _message;
 
@@ -231,22 +239,47 @@ class _ChoosePinState extends State<ChoosePin> {
     }
   }
 
+  void _change(int digits) {
+    setState(() {
+      _digits = digits;
+      _first = null;
+      _message = null;
+    });
+    widget.onLight?.call(LampSign.resting);
+  }
+
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
+    final other = _digits == shortPin ? longPin : shortPin;
+    final choice = LinkButton(
+      texts.digitPin(other),
+      onPressed: () => _change(other),
+    );
+    // Below the keys nobody would see it there.
+    final isLow = MediaQuery.sizeOf(context).height < 480;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Semantics(
           liveRegion: true,
           child: Text(
-            _first == null ? texts.choosePin : texts.repeatPin,
+            _first == null ? texts.choosePin(_digits) : texts.repeatPin,
             textAlign: TextAlign.center,
             style: TextStyles.of(context).rowTitle,
           ),
         ),
-        const SizedBox(height: 18),
-        PinPad(onEntered: _entered, onTyped: widget.onTyped, message: _message),
+        if (_first == null && isLow) choice else const SizedBox(height: 18),
+        PinPad(
+          // Without the digits of the other length.
+          key: ValueKey(_digits),
+          digits: _digits,
+          onEntered: _entered,
+          onTyped: (typed) =>
+              widget.onLight?.call(LampSign.lightFor(typed, of: _digits)),
+          message: _message,
+        ),
+        if (_first == null && !isLow) choice,
       ],
     );
   }

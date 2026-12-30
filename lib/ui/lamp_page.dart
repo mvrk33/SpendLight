@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/lock_rules.dart';
 import 'icons.dart';
 import 'keypad.dart';
 import 'lamp_colours.dart';
@@ -28,9 +27,9 @@ class LampSign extends StatelessWidget {
   /// As bright as it gets.
   static const full = 1.65;
 
-  /// With this many digits of a PIN: a little brighter with each.
-  static double lightFor(int digits) =>
-      resting + (full - resting) * digits / pinLength;
+  /// With this many digits [of] a PIN: a little brighter with each.
+  static double lightFor(int digits, {required int of}) =>
+      resting + (full - resting) * digits / of;
 
   static double widthFor(double height) => height;
 

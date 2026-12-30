@@ -85,6 +85,7 @@ void main() {
         'Expenses that come again',
         'Bill amounts',
         'Yearly costs',
+        'Help with festivals',
       ],
     );
   });

@@ -102,15 +102,36 @@ String monthOfYear(BuildContext context, int year, int month) =>
 String shortDate(BuildContext context, Day day) =>
     DateFormat.MMMd(_locale(context)).format(day.toDateTime());
 
+/// With the day of the week, for what may be read on another day than today.
+String dateWithWeekday(BuildContext context, Day day) =>
+    DateFormat.MMMEd(_locale(context)).format(day.toDateTime());
+
+/// One letter or two, for the foot of a small chart.
+String weekdayLetter(BuildContext context, Day day) =>
+    DateFormat('ccccc', _locale(context)).format(day.toDateTime());
+
+String weekdayName(BuildContext context, Day day) =>
+    DateFormat.E(_locale(context)).format(day.toDateTime());
+
 String fullDate(BuildContext context, Day day) =>
     DateFormat.yMMMd(_locale(context)).format(day.toDateTime());
+
+/// With the weekday and without the year.
+String weekdayDate(BuildContext context, Day day) =>
+    DateFormat.MMMEd(_locale(context)).format(day.toDateTime());
+
+/// One day with its weekday, or the first and the last of several.
+String daysOf(BuildContext context, Day start, Day? end) =>
+    end == null || end <= start
+    ? weekdayDate(context, start)
+    : '${shortDate(context, start)} \u2013 ${shortDate(context, end)}';
 
 String dayName(BuildContext context, Day day, Day today) {
   final texts = Texts.of(context);
   return switch (today.daysSince(day)) {
     0 => texts.today,
     1 => texts.yesterday,
-    _ => DateFormat.MMMEd(_locale(context)).format(day.toDateTime()),
+    _ => weekdayDate(context, day),
   };
 }
 

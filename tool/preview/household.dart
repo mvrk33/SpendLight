@@ -8,9 +8,11 @@ import 'package:spendlight/data/stores/ledger_store.dart';
 import 'package:spendlight/domain/bill_rhythm.dart';
 import 'package:spendlight/data/stores/loan_store.dart';
 import 'package:spendlight/data/stores/occasion_store.dart';
+import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/copy_plan.dart';
 import 'package:spendlight/domain/debts.dart';
+import 'package:spendlight/domain/festivals.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
 
@@ -389,6 +391,84 @@ class Household {
     return planDiwali();
   }
 
+  /// Festivals of a family from Hyderabad: what the last ones cost, one of this
+  /// month with money in its goal, and one that is on a wrong day.
+  Future<({String diwali, String dasara, String rama})>
+  liveWithFestivals() async {
+    await SettingsStore(db).setFestivalGroups({
+      FestivalGroup.telugu,
+      FestivalGroup.hindi,
+      FestivalGroup.india,
+    });
+    Future<String> plan(
+      String name,
+      Day start,
+      List<(String name, String category, int planned, int paid)> costs, {
+      int? budget,
+    }) async {
+      final id = await occasions.add(
+        name: name,
+        kind: OccasionKind.festival,
+        start: start,
+        budget: budget,
+        costs: [
+          for (final (name, category, planned, _) in costs)
+            (name: name, categoryId: 'builtin-$category', planned: planned),
+        ],
+      );
+      final places = (await occasions.one(id))!.costs;
+      for (final (index, (name, category, _, paid)) in costs.indexed) {
+        if (paid == 0) continue;
+        final expense = await spend(
+          paid,
+          start.addDays(-3 - index),
+          category,
+          note: name,
+        );
+        await occasions.place([expense], (id: id, costId: places[index].id));
+      }
+      return id;
+    }
+
+    final diwali = await plan('Diwali 2026', Day(2026, 11, 8), [
+      ('Clothes', 'shopping', 500000, 540000),
+      ('Gifts', 'gifts', 400000, 510000),
+      ('Sweets and snacks', 'groceries', 200000, 205000),
+      ('Lights and decorations', 'home', 130000, 165000),
+      ('Crackers', 'fun', 0, 0),
+    ]);
+    await plan('Akshaya Tritiya 2026', Day(2026, 4, 19), [
+      ('Coin', 'shopping', 0, 620000),
+    ]);
+    await plan('Vaisakhi 2026', Day(2026, 4, 14), [
+      ('Feast', 'groceries', 0, 300000),
+    ]);
+    final rama = await plan('Rama Navami 2027', Day(2027, 4, 15), [
+      ('Puja items', 'family', 90000, 0),
+      ('Sweets and snacks', 'groceries', 60000, 0),
+    ]);
+    await occasions.addGoal(rama, () async {
+      final id = await goals.add(
+        name: 'Rama Navami 2027',
+        type: GoalType.want,
+        target: 150000,
+        date: Day(2027, 4, 15),
+      );
+      return goalIds['Rama Navami'] = id;
+    });
+    await goals.setAside(
+      {goalIds['Rama Navami']!: 150000},
+      period: april,
+      day: Day(2027, 4, 2),
+    );
+    // A year after the last one, as the app did it before it knew the days.
+    final dasara = await plan('Dasara 2027', Day(2027, 10, 20), [
+      ('Clothes', 'shopping', 350000, 0),
+      ('Sweets and snacks', 'groceries', 150000, 0),
+    ]);
+    return (diwali: diwali, dasara: dasara, rama: rama);
+  }
+
   /// A festival in a week, half of it paid, with the one before it.
   Future<String> planDiwali() async {
     Future<String> plan(
@@ -421,14 +501,15 @@ class Household {
       return id;
     }
 
-    final before = await plan('Diwali 2026', Day(2026, 4, 28), [
+    // Without a year in its name, or it would not be Diwali in April.
+    final before = await plan('Diwali', Day(2026, 4, 28), [
       ('Clothes', 'shopping', 700000, 745000),
       ('Sweets and snacks', 'groceries', 300000, 280000),
       ('Gifts', 'gifts', 400000, 510000),
       ('Travel', 'transport', 600000, 625000),
     ]);
     await occasions.setDone(before, isDone: true);
-    final now = await plan('Diwali 2027', Day(2027, 4, 19), [
+    final now = await plan('Diwali', Day(2027, 4, 19), [
       ('Clothes', 'shopping', 800000, 540000),
       ('Sweets and snacks', 'groceries', 300000, 345000),
       ('Gifts', 'gifts', 500000, 0),

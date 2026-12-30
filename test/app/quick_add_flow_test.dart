@@ -46,8 +46,13 @@ class FakeHost implements QuickSheetHost {
   final added = <(QuickEntry, String)>[];
   int closed = 0;
 
+  String? tapped;
+
   @override
   Future<QuickSettings?> settings() async => given;
+
+  @override
+  Future<String?> category() async => tapped;
 
   @override
   Future<bool> add(QuickEntry entry, {required String said}) async {
@@ -286,7 +291,7 @@ void main() {
       await typePin(tester, '135790');
       expect(quick.settings!.withoutPin, isFalse);
       await openMore(tester);
-      await reachAndTap(tester, find.text('Home screen widget'));
+      await reachAndTap(tester, find.text('Widgets'));
       final row = find.text('Add without the PIN');
       await reachAndTap(tester, row);
       // Asked once more, and going back changes nothing.
@@ -343,7 +348,7 @@ void main() {
       expect(widget.notes, isNotNull);
       expect(widget.usual, isEmpty);
       await openMore(tester);
-      await reachAndTap(tester, find.text('Home screen widget'));
+      await reachAndTap(tester, find.text('Widgets'));
       await reachAndTap(tester, find.text('Show what you buy often'));
       final usual = widget.usual.single;
       expect((usual.label, usual.text, usual.amount), ('Chai', '₹20', 2000));
@@ -352,6 +357,7 @@ void main() {
       expect((usual.categoryId, usual.icon), ('builtin-eatingOut', 'fork'));
       expect(widget.addedWhat, '{} added');
       // The page shows the same.
+      await reach(tester, find.text('Chai'));
       expect(find.text('Chai'), findsOneWidget);
       await settings.setHideAmounts(true);
       await tester.pumpAndSettle();
@@ -365,8 +371,8 @@ void main() {
         await open(tester, vault: await locked(), textScale: scale);
         await typePin(tester, '135790');
         await openMore(tester);
-        await reachAndTap(tester, find.text('Home screen widget'));
-        tester.view.physicalSize = const Size(1080, 7000);
+        await reachAndTap(tester, find.text('Widgets'));
+        tester.view.physicalSize = const Size(1080, 14000);
         await tester.pumpAndSettle();
         expect(find.text('Add without the PIN'), findsOneWidget);
         await expectAccessible(tester);
@@ -398,6 +404,27 @@ void main() {
 
     bool canSave(WidgetTester tester) =>
         tester.widget<MainButton>(find.byType(MainButton)).onPressed != null;
+
+    testWidgets('a category that was tapped on the widget is chosen', (
+      tester,
+    ) async {
+      host.tapped = 'shopping';
+      await open(tester);
+      // Only the amount is missing, and other words do not change the choice.
+      await type(tester, 'petrol 250');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final (entry, _) = host.added.single;
+      expect((entry.amount, entry.categoryId), (25000, 'builtin-shopping'));
+      // One that is gone since the widget was drawn is no choice.
+      host = FakeHost(usualSettings)..tapped = 'gone';
+      await tester.pumpWidget(const SizedBox());
+      await open(tester);
+      await type(tester, 'petrol 250');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(host.added.single.$1.categoryId, 'builtin-transport');
+    });
 
     testWidgets('"petrol 500" gives the amount and the category', (
       tester,

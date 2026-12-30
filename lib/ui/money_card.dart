@@ -10,6 +10,9 @@ abstract final class CardColours {
   static const goals = Color(0xFF0F7A55);
   static const bills = Color(0xFFC8431C);
   static const over = Color(0xFFA92440);
+
+  /// For what is saved up early.
+  static const water = Color(0xFF0B6F79);
   static const sky = Color(0xFF2F68CE);
   static const pink = Color(0xFFB53A80);
   static const violet = Color(0xFF6A4BC2);

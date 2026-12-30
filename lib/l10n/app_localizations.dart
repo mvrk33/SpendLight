@@ -2141,8 +2141,8 @@ abstract class Texts {
   /// No description provided for @choosePin.
   ///
   /// In en, this message translates to:
-  /// **'Choose a 6-digit PIN'**
-  String get choosePin;
+  /// **'Choose a {digits}-digit PIN'**
+  String choosePin(int digits);
 
   /// No description provided for @repeatPin.
   ///
@@ -4598,6 +4598,906 @@ abstract class Texts {
   /// **'Not for an event'**
   String get occasionNotFor;
 
+  /// No description provided for @occasionsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All dates'**
+  String get occasionsAll;
+
+  /// No description provided for @occasionsAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Festivals and your events, up to {year}'**
+  String occasionsAllBody(String year);
+
+  /// No description provided for @festivalsFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'The dates come by themselves'**
+  String get festivalsFilled;
+
+  /// No description provided for @festivalsFilledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'From the same checked list as Event Counter'**
+  String get festivalsFilledBody;
+
+  /// No description provided for @festivalsWhose.
+  ///
+  /// In en, this message translates to:
+  /// **'Which festivals'**
+  String get festivalsWhose;
+
+  /// No description provided for @festivalsWhoseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whose festivals are listed. What you plan yourself always is.'**
+  String get festivalsWhoseBody;
+
+  /// No description provided for @festivalsNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get festivalsNobody;
+
+  /// No description provided for @festivalsNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whose festivals you keep, or add an event of your own.'**
+  String get festivalsNothing;
+
+  /// No description provided for @festivalPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get festivalPlan;
+
+  /// No description provided for @festivalSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save for it'**
+  String get festivalSave;
+
+  /// No description provided for @festivalPlannedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} planned'**
+  String festivalPlannedFor(String amount);
+
+  /// No description provided for @festivalAround.
+  ///
+  /// In en, this message translates to:
+  /// **'around {date}'**
+  String festivalAround(String date);
+
+  /// No description provided for @festivalExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, expected'**
+  String festivalExpected(String date);
+
+  /// No description provided for @festivalInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Today} =1{Tomorrow} other{{count} days}}'**
+  String festivalInDays(int count);
+
+  /// No description provided for @occasionLastSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Last time you spent'**
+  String get occasionLastSpent;
+
+  /// No description provided for @againTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan the same again?'**
+  String get againTitle;
+
+  /// No description provided for @againWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan with {amount}'**
+  String againWith(String amount);
+
+  /// No description provided for @againPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan these'**
+  String get againPlain;
+
+  /// No description provided for @againEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Start empty'**
+  String get againEmpty;
+
+  /// No description provided for @againNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing paid last time'**
+  String get againNothing;
+
+  /// No description provided for @againOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Last time you spent {amount}. You can change every line.'**
+  String againOffer(String amount);
+
+  /// No description provided for @againEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the name or days'**
+  String get againEdit;
+
+  /// No description provided for @againDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: planned'**
+  String againDone(String name);
+
+  /// No description provided for @earlyMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month until {month}'**
+  String earlyMonthly(String amount, String month);
+
+  /// No description provided for @earlyMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Only this month is left for it.} other{{count} months, this one included.}}'**
+  String earlyMonths(int count);
+
+  /// No description provided for @earlyRare.
+  ///
+  /// In en, this message translates to:
+  /// **'It comes once in {years} years, so it is good to begin now.'**
+  String earlyRare(int years);
+
+  /// No description provided for @earlyNoBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a budget first'**
+  String get earlyNoBudget;
+
+  /// No description provided for @earlyNoBudgetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app never makes up an amount. From your budget it works out how much to set aside each month.'**
+  String get earlyNoBudgetBody;
+
+  /// No description provided for @earlyBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a budget'**
+  String get earlyBudget;
+
+  /// No description provided for @earlyChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the amount'**
+  String get earlyChange;
+
+  /// No description provided for @earlySetAside.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside {amount} for {month}'**
+  String earlySetAside(String amount, String month);
+
+  /// No description provided for @earlyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'This is done for {month}.'**
+  String earlyDone(String month);
+
+  /// No description provided for @earlyOtherGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a goal you have'**
+  String get earlyOtherGoal;
+
+  /// No description provided for @earlyGoalLess.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal is still for {amount}'**
+  String earlyGoalLess(String amount);
+
+  /// No description provided for @earlyGoalLessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This event needs {amount}.'**
+  String earlyGoalLessBody(String amount);
+
+  /// No description provided for @earlyGoalRaise.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it {amount}'**
+  String earlyGoalRaise(String amount);
+
+  /// No description provided for @earlySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved so far'**
+  String get earlySaved;
+
+  /// No description provided for @monthFestivals.
+  ///
+  /// In en, this message translates to:
+  /// **'Festivals this month'**
+  String get monthFestivals;
+
+  /// No description provided for @monthFestivalsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Festivals in {month}'**
+  String monthFestivalsIn(String month);
+
+  /// No description provided for @sectionFestivals.
+  ///
+  /// In en, this message translates to:
+  /// **'Festivals'**
+  String get sectionFestivals;
+
+  /// No description provided for @sectionFestivalsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you plan, and what is kept aside for it'**
+  String get sectionFestivalsHint;
+
+  /// No description provided for @festivalKept.
+  ///
+  /// In en, this message translates to:
+  /// **'kept aside'**
+  String get festivalKept;
+
+  /// No description provided for @festivalKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep aside'**
+  String get festivalKeep;
+
+  /// No description provided for @festivalLikeLast.
+  ///
+  /// In en, this message translates to:
+  /// **'like last time?'**
+  String get festivalLikeLast;
+
+  /// No description provided for @festivalsKeptNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The festivals are kept aside already'**
+  String get festivalsKeptNote;
+
+  /// No description provided for @keepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep aside for {name}'**
+  String keepTitle(String name);
+
+  /// No description provided for @keepBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes into a goal for this event, so it is no longer left to spend this month.'**
+  String get keepBody;
+
+  /// No description provided for @keepAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {amount} aside'**
+  String keepAmount(String amount);
+
+  /// No description provided for @festivalMove.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on {date}'**
+  String festivalMove(String name, String date);
+
+  /// No description provided for @festivalMoveExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is expected on {date}'**
+  String festivalMoveExpected(String name, String date);
+
+  /// No description provided for @festivalMoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You planned it for {date}. Move it to the right day?'**
+  String festivalMoveBody(String date);
+
+  /// No description provided for @festivalMoveDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move it'**
+  String get festivalMoveDo;
+
+  /// No description provided for @festivalMoveKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my date'**
+  String get festivalMoveKeep;
+
+  /// No description provided for @festivalMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: now on {date}'**
+  String festivalMoved(String name, String date);
+
+  /// No description provided for @festivalDayKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'The day comes from the checked list of festivals.'**
+  String get festivalDayKnown;
+
+  /// No description provided for @festivalDayExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'This day is expected and not announced yet, so it can still change.'**
+  String get festivalDayExpected;
+
+  /// No description provided for @festivalDayOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this is known so far: {date}. Begin with a day, you can move it later.'**
+  String festivalDayOpen(String date);
+
+  /// No description provided for @suggestFestivals.
+  ///
+  /// In en, this message translates to:
+  /// **'Help with festivals'**
+  String get suggestFestivals;
+
+  /// No description provided for @suggestFestivalsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you spent last time, money to keep aside, and the right day'**
+  String get suggestFestivalsHint;
+
+  /// No description provided for @festivalsOfTelugu.
+  ///
+  /// In en, this message translates to:
+  /// **'Telugu'**
+  String get festivalsOfTelugu;
+
+  /// No description provided for @festivalsOfTamil.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil'**
+  String get festivalsOfTamil;
+
+  /// No description provided for @festivalsOfKannada.
+  ///
+  /// In en, this message translates to:
+  /// **'Kannada'**
+  String get festivalsOfKannada;
+
+  /// No description provided for @festivalsOfMalayalam.
+  ///
+  /// In en, this message translates to:
+  /// **'Malayalam'**
+  String get festivalsOfMalayalam;
+
+  /// No description provided for @festivalsOfMarathi.
+  ///
+  /// In en, this message translates to:
+  /// **'Marathi'**
+  String get festivalsOfMarathi;
+
+  /// No description provided for @festivalsOfBengali.
+  ///
+  /// In en, this message translates to:
+  /// **'Bengali'**
+  String get festivalsOfBengali;
+
+  /// No description provided for @festivalsOfHindi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hindi'**
+  String get festivalsOfHindi;
+
+  /// No description provided for @festivalsOfSikh.
+  ///
+  /// In en, this message translates to:
+  /// **'Sikh'**
+  String get festivalsOfSikh;
+
+  /// No description provided for @festivalsOfIslam.
+  ///
+  /// In en, this message translates to:
+  /// **'Islam'**
+  String get festivalsOfIslam;
+
+  /// No description provided for @festivalsOfChristian.
+  ///
+  /// In en, this message translates to:
+  /// **'Christian'**
+  String get festivalsOfChristian;
+
+  /// No description provided for @festivalsOfBuddhist.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddhist'**
+  String get festivalsOfBuddhist;
+
+  /// No description provided for @festivalsOfJain.
+  ///
+  /// In en, this message translates to:
+  /// **'Jain'**
+  String get festivalsOfJain;
+
+  /// No description provided for @festivalsOfIndia.
+  ///
+  /// In en, this message translates to:
+  /// **'All of India'**
+  String get festivalsOfIndia;
+
+  /// No description provided for @festivalsOfWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Around the world'**
+  String get festivalsOfWorld;
+
+  /// No description provided for @festivalUgadi.
+  ///
+  /// In en, this message translates to:
+  /// **'Ugadi'**
+  String get festivalUgadi;
+
+  /// No description provided for @festivalGudiPadwa.
+  ///
+  /// In en, this message translates to:
+  /// **'Gudi Padwa'**
+  String get festivalGudiPadwa;
+
+  /// No description provided for @festivalRamaNavami.
+  ///
+  /// In en, this message translates to:
+  /// **'Rama Navami'**
+  String get festivalRamaNavami;
+
+  /// No description provided for @festivalMahavirJayanti.
+  ///
+  /// In en, this message translates to:
+  /// **'Mahavir Jayanti'**
+  String get festivalMahavirJayanti;
+
+  /// No description provided for @festivalAkshayaTritiya.
+  ///
+  /// In en, this message translates to:
+  /// **'Akshaya Tritiya'**
+  String get festivalAkshayaTritiya;
+
+  /// No description provided for @festivalBuddhaPurnima.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddha Purnima'**
+  String get festivalBuddhaPurnima;
+
+  /// No description provided for @festivalRathYatra.
+  ///
+  /// In en, this message translates to:
+  /// **'Rath Yatra'**
+  String get festivalRathYatra;
+
+  /// No description provided for @festivalBonalu.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonalu'**
+  String get festivalBonalu;
+
+  /// No description provided for @festivalVaralakshmiVratam.
+  ///
+  /// In en, this message translates to:
+  /// **'Varalakshmi Vratam'**
+  String get festivalVaralakshmiVratam;
+
+  /// No description provided for @festivalRakshaBandhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Raksha Bandhan'**
+  String get festivalRakshaBandhan;
+
+  /// No description provided for @festivalJanmashtami.
+  ///
+  /// In en, this message translates to:
+  /// **'Janmashtami'**
+  String get festivalJanmashtami;
+
+  /// No description provided for @festivalHartalikaTeej.
+  ///
+  /// In en, this message translates to:
+  /// **'Hartalika Teej'**
+  String get festivalHartalikaTeej;
+
+  /// No description provided for @festivalGaneshChaturthi.
+  ///
+  /// In en, this message translates to:
+  /// **'Ganesh Chaturthi'**
+  String get festivalGaneshChaturthi;
+
+  /// No description provided for @festivalBathukamma.
+  ///
+  /// In en, this message translates to:
+  /// **'Bathukamma'**
+  String get festivalBathukamma;
+
+  /// No description provided for @festivalNavratri.
+  ///
+  /// In en, this message translates to:
+  /// **'Navratri'**
+  String get festivalNavratri;
+
+  /// No description provided for @festivalDurgaPuja.
+  ///
+  /// In en, this message translates to:
+  /// **'Durga Puja'**
+  String get festivalDurgaPuja;
+
+  /// No description provided for @festivalDasara.
+  ///
+  /// In en, this message translates to:
+  /// **'Dasara'**
+  String get festivalDasara;
+
+  /// No description provided for @festivalKarwaChauth.
+  ///
+  /// In en, this message translates to:
+  /// **'Karwa Chauth'**
+  String get festivalKarwaChauth;
+
+  /// No description provided for @festivalDiwali.
+  ///
+  /// In en, this message translates to:
+  /// **'Diwali'**
+  String get festivalDiwali;
+
+  /// No description provided for @festivalBhaiDooj.
+  ///
+  /// In en, this message translates to:
+  /// **'Bhai Dooj'**
+  String get festivalBhaiDooj;
+
+  /// No description provided for @festivalChhathPuja.
+  ///
+  /// In en, this message translates to:
+  /// **'Chhath Puja'**
+  String get festivalChhathPuja;
+
+  /// No description provided for @festivalGuruNanakJayanti.
+  ///
+  /// In en, this message translates to:
+  /// **'Guru Nanak Jayanti'**
+  String get festivalGuruNanakJayanti;
+
+  /// No description provided for @festivalGuruGobindSinghJayanti.
+  ///
+  /// In en, this message translates to:
+  /// **'Guru Gobind Singh Jayanti'**
+  String get festivalGuruGobindSinghJayanti;
+
+  /// No description provided for @festivalVasantPanchami.
+  ///
+  /// In en, this message translates to:
+  /// **'Vasant Panchami'**
+  String get festivalVasantPanchami;
+
+  /// No description provided for @festivalMahaShivaratri.
+  ///
+  /// In en, this message translates to:
+  /// **'Maha Shivaratri'**
+  String get festivalMahaShivaratri;
+
+  /// No description provided for @festivalHoli.
+  ///
+  /// In en, this message translates to:
+  /// **'Holi'**
+  String get festivalHoli;
+
+  /// No description provided for @festivalSankranti.
+  ///
+  /// In en, this message translates to:
+  /// **'Sankranti'**
+  String get festivalSankranti;
+
+  /// No description provided for @festivalPongal.
+  ///
+  /// In en, this message translates to:
+  /// **'Pongal'**
+  String get festivalPongal;
+
+  /// No description provided for @festivalTamilNewYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil New Year'**
+  String get festivalTamilNewYear;
+
+  /// No description provided for @festivalVishu.
+  ///
+  /// In en, this message translates to:
+  /// **'Vishu'**
+  String get festivalVishu;
+
+  /// No description provided for @festivalVaisakhi.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaisakhi'**
+  String get festivalVaisakhi;
+
+  /// No description provided for @festivalPohelaBoishakh.
+  ///
+  /// In en, this message translates to:
+  /// **'Pohela Boishakh'**
+  String get festivalPohelaBoishakh;
+
+  /// No description provided for @festivalOnam.
+  ///
+  /// In en, this message translates to:
+  /// **'Onam'**
+  String get festivalOnam;
+
+  /// No description provided for @festivalRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan'**
+  String get festivalRamadan;
+
+  /// No description provided for @festivalEidAlFitr.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Fitr'**
+  String get festivalEidAlFitr;
+
+  /// No description provided for @festivalEidAlAdha.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Adha'**
+  String get festivalEidAlAdha;
+
+  /// No description provided for @festivalAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'Muharram'**
+  String get festivalAshura;
+
+  /// No description provided for @festivalMilad.
+  ///
+  /// In en, this message translates to:
+  /// **'Milad un-Nabi'**
+  String get festivalMilad;
+
+  /// No description provided for @festivalGoodFriday.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Friday'**
+  String get festivalGoodFriday;
+
+  /// No description provided for @festivalEaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Easter'**
+  String get festivalEaster;
+
+  /// No description provided for @festivalLunarNewYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar New Year'**
+  String get festivalLunarNewYear;
+
+  /// No description provided for @festivalHanukkah.
+  ///
+  /// In en, this message translates to:
+  /// **'Hanukkah'**
+  String get festivalHanukkah;
+
+  /// No description provided for @festivalParsiNewYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Parsi New Year'**
+  String get festivalParsiNewYear;
+
+  /// No description provided for @festivalMothersDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother\'s Day'**
+  String get festivalMothersDay;
+
+  /// No description provided for @festivalFathersDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Father\'s Day'**
+  String get festivalFathersDay;
+
+  /// No description provided for @festivalNewYear.
+  ///
+  /// In en, this message translates to:
+  /// **'New Year'**
+  String get festivalNewYear;
+
+  /// No description provided for @festivalRepublicDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Republic Day'**
+  String get festivalRepublicDay;
+
+  /// No description provided for @festivalValentinesDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Valentine\'s Day'**
+  String get festivalValentinesDay;
+
+  /// No description provided for @festivalWomensDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Women\'s Day'**
+  String get festivalWomensDay;
+
+  /// No description provided for @festivalAmbedkarJayanti.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambedkar Jayanti'**
+  String get festivalAmbedkarJayanti;
+
+  /// No description provided for @festivalMaharashtraDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Maharashtra Day'**
+  String get festivalMaharashtraDay;
+
+  /// No description provided for @festivalTelanganaDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Telangana Formation Day'**
+  String get festivalTelanganaDay;
+
+  /// No description provided for @festivalIndependenceDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Independence Day'**
+  String get festivalIndependenceDay;
+
+  /// No description provided for @festivalTeachersDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Teachers\' Day'**
+  String get festivalTeachersDay;
+
+  /// No description provided for @festivalKannadaRajyotsava.
+  ///
+  /// In en, this message translates to:
+  /// **'Kannada Rajyotsava'**
+  String get festivalKannadaRajyotsava;
+
+  /// No description provided for @festivalKeralaPiravi.
+  ///
+  /// In en, this message translates to:
+  /// **'Kerala Piravi'**
+  String get festivalKeralaPiravi;
+
+  /// No description provided for @festivalChildrensDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Children\'s Day'**
+  String get festivalChildrensDay;
+
+  /// No description provided for @festivalChristmas.
+  ///
+  /// In en, this message translates to:
+  /// **'Christmas'**
+  String get festivalChristmas;
+
+  /// No description provided for @festivalMedaramJatara.
+  ///
+  /// In en, this message translates to:
+  /// **'Medaram Jatara'**
+  String get festivalMedaramJatara;
+
+  /// No description provided for @festivalMahamaham.
+  ///
+  /// In en, this message translates to:
+  /// **'Mahamaham'**
+  String get festivalMahamaham;
+
+  /// No description provided for @festivalMahamastakabhisheka.
+  ///
+  /// In en, this message translates to:
+  /// **'Mahamastakabhisheka'**
+  String get festivalMahamastakabhisheka;
+
+  /// No description provided for @festivalKumbhHaridwar.
+  ///
+  /// In en, this message translates to:
+  /// **'Kumbh Mela, Haridwar'**
+  String get festivalKumbhHaridwar;
+
+  /// No description provided for @festivalKumbhNashik.
+  ///
+  /// In en, this message translates to:
+  /// **'Kumbh Mela, Nashik'**
+  String get festivalKumbhNashik;
+
+  /// No description provided for @festivalKumbhPrayagraj.
+  ///
+  /// In en, this message translates to:
+  /// **'Kumbh Mela, Prayagraj'**
+  String get festivalKumbhPrayagraj;
+
+  /// No description provided for @festivalKumbhUjjain.
+  ///
+  /// In en, this message translates to:
+  /// **'Kumbh Mela, Ujjain'**
+  String get festivalKumbhUjjain;
+
+  /// No description provided for @festivalPushkaraluBhima.
+  ///
+  /// In en, this message translates to:
+  /// **'Bhima Pushkaralu'**
+  String get festivalPushkaraluBhima;
+
+  /// No description provided for @festivalPushkaraluGanga.
+  ///
+  /// In en, this message translates to:
+  /// **'Ganga Pushkaralu'**
+  String get festivalPushkaraluGanga;
+
+  /// No description provided for @festivalPushkaraluGodavari.
+  ///
+  /// In en, this message translates to:
+  /// **'Godavari Pushkaralu'**
+  String get festivalPushkaraluGodavari;
+
+  /// No description provided for @festivalPushkaraluKaveri.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaveri Pushkaralu'**
+  String get festivalPushkaraluKaveri;
+
+  /// No description provided for @festivalPushkaraluKrishna.
+  ///
+  /// In en, this message translates to:
+  /// **'Krishna Pushkaralu'**
+  String get festivalPushkaraluKrishna;
+
+  /// No description provided for @festivalPushkaraluNarmada.
+  ///
+  /// In en, this message translates to:
+  /// **'Narmada Pushkaralu'**
+  String get festivalPushkaraluNarmada;
+
+  /// No description provided for @festivalPushkaraluPranahita.
+  ///
+  /// In en, this message translates to:
+  /// **'Pranahita Pushkaralu'**
+  String get festivalPushkaraluPranahita;
+
+  /// No description provided for @festivalPushkaraluPushkaravahini.
+  ///
+  /// In en, this message translates to:
+  /// **'Pushkaravahini Pushkaralu'**
+  String get festivalPushkaraluPushkaravahini;
+
+  /// No description provided for @festivalPushkaraluSaraswati.
+  ///
+  /// In en, this message translates to:
+  /// **'Saraswati Pushkaralu'**
+  String get festivalPushkaraluSaraswati;
+
+  /// No description provided for @festivalPushkaraluSindhu.
+  ///
+  /// In en, this message translates to:
+  /// **'Sindhu Pushkaralu'**
+  String get festivalPushkaraluSindhu;
+
+  /// No description provided for @festivalPushkaraluTungabhadra.
+  ///
+  /// In en, this message translates to:
+  /// **'Tungabhadra Pushkaralu'**
+  String get festivalPushkaraluTungabhadra;
+
+  /// No description provided for @festivalPushkaraluYamuna.
+  ///
+  /// In en, this message translates to:
+  /// **'Yamuna Pushkaralu'**
+  String get festivalPushkaraluYamuna;
+
   /// No description provided for @goalCover.
   ///
   /// In en, this message translates to:
@@ -6473,7 +7373,7 @@ abstract class Texts {
   /// No description provided for @homeWidget.
   ///
   /// In en, this message translates to:
-  /// **'Home screen widget'**
+  /// **'Widgets'**
   String get homeWidget;
 
   /// No description provided for @homeWidgetAmountsOn.
@@ -6527,13 +7427,13 @@ abstract class Texts {
   /// No description provided for @homeWidgetShowHint.
   ///
   /// In en, this message translates to:
-  /// **'What is left to spend, and how much that is a day'**
+  /// **'Amounts and names, also while Spendlight is locked'**
   String get homeWidgetShowHint;
 
   /// No description provided for @homeWidgetHiddenNote.
   ///
   /// In en, this message translates to:
-  /// **'Without amounts, the widget shows only the name and a plus to add an expense.'**
+  /// **'Without amounts, widgets show dots instead, and no names.'**
   String get homeWidgetHiddenNote;
 
   /// No description provided for @homeWidgetWarning.
@@ -9229,6 +10129,48 @@ abstract class Texts {
   /// **'This is over, so there is nothing to keep in view.'**
   String get liveOver;
 
+  /// Below a large amount that was spent: ₹1,240, of ₹2,000
+  ///
+  /// In en, this message translates to:
+  /// **'of {budget}'**
+  String liveOf(String budget);
+
+  /// Below a large amount: ₹1,240, spent
+  ///
+  /// In en, this message translates to:
+  /// **'spent'**
+  String get liveSpentWord;
+
+  /// More was spent than planned: over by ₹120
+  ///
+  /// In en, this message translates to:
+  /// **'over by {amount}'**
+  String liveOverBy(String amount);
+
+  /// What still has to be paid: Next: Hotel
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {cost}'**
+  String liveNext(String cost);
+
+  /// No description provided for @liveDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the last expenses'**
+  String get liveDetails;
+
+  /// No description provided for @liveDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to three, with names and amounts'**
+  String get liveDetailsHint;
+
+  /// No description provided for @liveDetailsNextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to three, with names and amounts, and the next cost'**
+  String get liveDetailsNextHint;
+
   /// No description provided for @numberKeys.
   ///
   /// In en, this message translates to:
@@ -9331,17 +10273,17 @@ abstract class Texts {
   /// **'Opens at a touch'**
   String get fingerprintHint;
 
-  /// No description provided for @sixDigitPin.
+  /// No description provided for @digitPin.
   ///
   /// In en, this message translates to:
-  /// **'6-digit PIN'**
-  String get sixDigitPin;
+  /// **'{digits}-digit PIN'**
+  String digitPin(int digits);
 
-  /// No description provided for @sixDigitPinHint.
+  /// No description provided for @digitPinHint.
   ///
   /// In en, this message translates to:
   /// **'For when the finger does not work'**
-  String get sixDigitPinHint;
+  String get digitPinHint;
 
   /// No description provided for @turnOnLock.
   ///
@@ -9432,6 +10374,264 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'{text}, without the new ones'**
   String liveWaiting(String text);
+
+  /// The same on a line of its own, in place of ₹760 left, below ₹450 of ₹2,000
+  ///
+  /// In en, this message translates to:
+  /// **'Without the new ones'**
+  String get liveWaitingRest;
+
+  /// No description provided for @widgetAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get widgetAdd;
+
+  /// No description provided for @widgetTodayAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What you can still spend'**
+  String get widgetTodayAbout;
+
+  /// No description provided for @widgetBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Next bill'**
+  String get widgetBill;
+
+  /// No description provided for @widgetBillAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark it as paid right there'**
+  String get widgetBillAbout;
+
+  /// No description provided for @widgetQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick add'**
+  String get widgetQuick;
+
+  /// No description provided for @widgetQuickAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Four usual kinds of spending'**
+  String get widgetQuickAbout;
+
+  /// No description provided for @widgetGoalsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'How far each one is'**
+  String get widgetGoalsAbout;
+
+  /// No description provided for @widgetOccasion.
+  ///
+  /// In en, this message translates to:
+  /// **'Festival or trip'**
+  String get widgetOccasion;
+
+  /// No description provided for @widgetOccasionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'The days left and the budget'**
+  String get widgetOccasionAbout;
+
+  /// No description provided for @widgetWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get widgetWeek;
+
+  /// No description provided for @widgetWeekAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Seven days as small bars'**
+  String get widgetWeekAbout;
+
+  /// No description provided for @widgetFestivals.
+  ///
+  /// In en, this message translates to:
+  /// **'Festivals this month'**
+  String get widgetFestivals;
+
+  /// No description provided for @widgetFestivalsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'With their days and budgets'**
+  String get widgetFestivalsAbout;
+
+  /// No description provided for @widgetWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it went'**
+  String get widgetWhere;
+
+  /// No description provided for @widgetWhereAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What you spent the most on'**
+  String get widgetWhereAbout;
+
+  /// No description provided for @widgetWhereIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it went in {month}'**
+  String widgetWhereIn(String month);
+
+  /// The name of a widget that says who owes whom
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get widgetSplit;
+
+  /// No description provided for @widgetSplitAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Who owes whom'**
+  String get widgetSplitAbout;
+
+  /// No description provided for @widgetLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan'**
+  String get widgetLoan;
+
+  /// No description provided for @widgetLoanAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What is left of it'**
+  String get widgetLoanAbout;
+
+  /// No description provided for @widgetSlim.
+  ///
+  /// In en, this message translates to:
+  /// **'Slim bar'**
+  String get widgetSlim;
+
+  /// No description provided for @widgetSlimAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What is left, for a full home screen'**
+  String get widgetSlimAbout;
+
+  /// No description provided for @widgetTapToSee.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see it'**
+  String get widgetTapToSee;
+
+  /// Below the amount that can still be spent today: ₹816, left of ₹1,236
+  ///
+  /// In en, this message translates to:
+  /// **'left of {amount}'**
+  String widgetLeftOf(String amount);
+
+  /// No description provided for @widgetOverToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Over for today'**
+  String get widgetOverToday;
+
+  /// No description provided for @widgetBillNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No open bill'**
+  String get widgetBillNone;
+
+  /// No description provided for @widgetPaidAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Is it paid?'**
+  String get widgetPaidAsk;
+
+  /// A button: money that somebody owed has come back
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get widgetGotIt;
+
+  /// No description provided for @widgetGotAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you get it?'**
+  String get widgetGotAsk;
+
+  /// No description provided for @widgetGaveAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you pay it back?'**
+  String get widgetGaveAsk;
+
+  /// No description provided for @widgetWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts once you open Spendlight'**
+  String get widgetWaits;
+
+  /// Below an amount, while what was added on the home screen is not counted yet
+  ///
+  /// In en, this message translates to:
+  /// **'Without the new ones'**
+  String get widgetUncounted;
+
+  /// No description provided for @widgetGoalsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No goal yet'**
+  String get widgetGoalsNone;
+
+  /// No description provided for @widgetOccasionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned yet'**
+  String get widgetOccasionNone;
+
+  /// Beside a festival without a budget. A verb
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get widgetPlan;
+
+  /// No description provided for @widgetSplitNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody owes anything'**
+  String get widgetSplitNone;
+
+  /// No description provided for @widgetLoanNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No loan'**
+  String get widgetLoanNone;
+
+  /// The next EMI, on 5 May
+  ///
+  /// In en, this message translates to:
+  /// **'Next on {date}'**
+  String widgetLoanNext(String date);
+
+  /// No description provided for @widgetWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which one should it show?'**
+  String get widgetWhich;
+
+  /// No description provided for @widgetNextOne.
+  ///
+  /// In en, this message translates to:
+  /// **'The next one'**
+  String get widgetNextOne;
+
+  /// No description provided for @widgetNextOneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes by itself when one is over'**
+  String get widgetNextOneHint;
+
+  /// Expenses, bills that were paid and money that came back, together
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing from your home screen saved} other{{count} things from your home screen saved}}'**
+  String homeTakenSeveral(int count);
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

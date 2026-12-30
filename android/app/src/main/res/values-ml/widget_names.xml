@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/widget_names.py. -->
+<resources>
+    <string name="card_today">ഇന്ന്</string>
+    <string name="card_today_about">ഇന്ന് ഇനി എത്ര ചെലവാക്കാം</string>
+    <string name="card_bill">അടുത്ത ബിൽ</string>
+    <string name="card_bill_about">അവിടെത്തന്നെ അടച്ചതായി രേഖപ്പെടുത്താം</string>
+    <string name="card_quick_add">വേഗം ചേർക്കാം</string>
+    <string name="card_quick_add_about">പതിവായ നാലുതരം ചെലവുകൾ</string>
+    <string name="card_goals">ലക്ഷ്യങ്ങൾ</string>
+    <string name="card_goals_about">ഓരോ ലക്ഷ്യവും എവിടെവരെ എത്തി</string>
+    <string name="card_occasion">ആഘോഷം അല്ലെങ്കിൽ ട്രിപ്പ്</string>
+    <string name="card_occasion_about">ബാക്കി ദിവസവും ബജറ്റും</string>
+    <string name="card_week">ഈ ആഴ്ച</string>
+    <string name="card_week_about">ഏഴു ദിവസം, ചെറിയ ബാറുകളായി</string>
+    <string name="card_festivals">ഈ മാസത്തെ ആഘോഷങ്ങൾ</string>
+    <string name="card_festivals_about">തീയതിയും ബജറ്റും സഹിതം</string>
+    <string name="card_where_it_went">പണം എവിടെ പോയി</string>
+    <string name="card_where_it_went_about">എന്തിനാണ് കൂടുതൽ ചെലവായത്</string>
+    <string name="card_split">കൊടുക്കൽ വാങ്ങൽ</string>
+    <string name="card_split_about">ആര് ആർക്കാണ് കൊടുക്കാനുള്ളത്</string>
+    <string name="card_loan">ലോൺ</string>
+    <string name="card_loan_about">എത്ര ലോൺ ബാക്കിയുണ്ട്</string>
+    <string name="card_slim">നേർത്ത ബാർ</string>
+    <string name="card_slim_about">ബാക്കി, നിറഞ്ഞ ഹോം സ്ക്രീനിന്</string>
+</resources>

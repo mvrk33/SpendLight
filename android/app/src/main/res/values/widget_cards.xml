@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The grounds of the smaller widgets. They are the same by day and by night,
+         and the same as WidgetColours in the app. -->
+    <color name="card_blue">#4455D6</color>
+    <color name="card_green">#0F7A55</color>
+    <color name="card_orange">#C23A12</color>
+    <color name="card_red">#A92440</color>
+    <color name="card_navy">#26357A</color>
+    <color name="card_teal">#0B7A86</color>
+    <color name="card_brown">#8A5A0B</color>
+
+    <!-- What stands on them. -->
+    <color name="card_ink">#FFFFFF</color>
+    <color name="card_soft">#EAF0F0F5</color>
+    <color name="card_track">#40FFFFFF</color>
+    <color name="card_light">#FFCB45</color>
+    <color name="card_on_light">#1F1A17</color>
+    <color name="card_bar_quiet">#66FFFFFF</color>
+
+    <!-- The white ones, which are dark at night, see values-night. -->
+    <color name="plain_ground">#FFFFFF</color>
+    <color name="plain_ink">#14151F</color>
+    <color name="plain_track">#E7E9F4</color>
+    <color name="plain_orange">#F5DFD9</color>
+    <color name="plain_green">#D9EAE4</color>
+    <color name="plain_blue">#E1E4F8</color>
+    <color name="plain_red">#F1DCE0</color>
+    <color name="plain_bar_orange">#C23A12</color>
+    <color name="plain_bar_green">#0F7A55</color>
+    <color name="plain_bar_blue">#4455D6</color>
+    <color name="plain_bar_red">#A92440</color>
+</resources>

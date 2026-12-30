@@ -73,6 +73,7 @@ class EntrySheet extends ConsumerStatefulWidget {
     this.likeId,
     this.occasion = nowhere,
     this.askedNumber,
+    this.builtIn,
     super.key,
   });
 
@@ -87,6 +88,9 @@ class EntrySheet extends ConsumerStatefulWidget {
 
   /// What the note is filled in from, see [AskedForms].
   final String? askedNumber;
+
+  /// The built-in category that a new expense begins with.
+  final String? builtIn;
 
   @override
   ConsumerState<EntrySheet> createState() => _EntrySheetState();
@@ -471,6 +475,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         await _setOccasion(_occasion, view);
         if (!mounted) return;
       }
+      if (widget.builtIn case final key?) _categoryId ??= 'builtin-$key';
     }
     _change(() {
       _ready = true;

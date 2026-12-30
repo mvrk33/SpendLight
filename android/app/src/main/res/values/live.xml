@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The card of what is kept in view, see LiveCard.kt. Before Android 12 it fills
+         the whole notification, and Android cuts its corners. -->
+    <dimen name="live_corner">0dp</dimen>
+    <dimen name="live_folded">64dp</dimen>
+    <dimen name="live_picture">44dp</dimen>
+    <dimen name="live_side">16dp</dimen>
+    <dimen name="live_gap">12dp</dimen>
+</resources>

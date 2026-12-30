@@ -121,7 +121,9 @@ final homeWidgetPlanProvider = Provider.autoDispose<HomeWidgetPlan?>((ref) {
   final mayTell = ref.watch(mayTellPhoneProvider);
   if (mayTell == null) return null;
   if (!mayTell) return const NothingForHome();
-  final isUsed = ref.watch(homeWidgetStatusProvider).value?.isUsed;
+  // While it is asked for again, the old answer may be wrong.
+  final status = ref.watch(homeWidgetStatusProvider);
+  final isUsed = status.isLoading ? null : status.value?.isUsed;
   final isWanted = ref.watch(homeAmountsProvider).value;
   final isHidden = ref.watch(hideAmountsProvider).value;
   if (isUsed == null || isWanted == null || isHidden == null) return null;

@@ -1,0 +1,9 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="@color/card_orange" />
+            <corners android:radius="@dimen/widget_corner" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/widget_waves" />
+</layer-list>

@@ -248,6 +248,10 @@ class _Page extends StatelessWidget {
     MonthSection.goals => [
       _card(p, [_row(p, AppIcon.plane, 110, end: _Line(p.setAside, 90, 34))]),
     ],
+    MonthSection.festivals => [
+      _header(p),
+      _card(p, [_row(p, AppIcon.fireworks, 110, amount: 60)]),
+    ],
     MonthSection.bills => [
       _header(p),
       _card(p, [

@@ -9,7 +9,7 @@
 | Renew the moving diagrams | `python tool/draw_diagrams.py`, and `--check` to see whether they are up to date |
 | Renew the pictures in the README | `flutter test --dart-define=README=true tool/preview_test.dart` |
 | Android key storage, reminders, the widget and updates, on a device | `cd android` then `./gradlew app:connectedDebugAndroidTest -PcheckApp=true` |
-| The link with Event Counter, the live notification and the inbox of the widget, as far as they need no device | `cd android` then `./gradlew app:testDebugUnitTest` |
+| The link with Event Counter, the live notification, the widgets and their inbox, as far as they need no device | `cd android` then `./gradlew app:testDebugUnitTest` |
 | Rules of the cloud database, needs Java and the Firebase tools | `cd firebase` then `firebase emulators:exec --only firestore --project demo-spendlight "cd .. && flutter test tool/cloud_rules_test.dart"` |
 | Release build on a device | See below |
 
@@ -68,6 +68,13 @@ No test can put a widget on a real home screen, so look at these by hand:
   and open the app: the month is there and not a blank page. Then the other way round:
   the sheet first, home, `am kill`, and the app alone.
 - A widget from an older version after the update, in all of its sizes.
+- Each of the eleven smaller widgets, small, large and one place high, by day and by night,
+  and with large text of the phone. `CardViewsTest.kt` puts all of them together on a device.
+- "Paid" and "Got it": the question, "No", "Yes", Undo, and a double tap, which must not
+  answer it. Leave a question on the home screen for a minute and tap "Yes": it asks again.
+  Then open the app: the bill is paid once.
+- A widget for a festival or trip: added in the app and from the home screen, held to
+  choose another one, and two of them with different ones.
 - Each way to add an expense: the plus, the app icon and the quick settings. Try
   each with the app closed, in the background, locked, and with a file picker open.
 - After the plus, and after a tap on a reminder: open a file picker in the app, press
@@ -84,6 +91,11 @@ version as well:
 
 - A trip with a budget and one without, and shopping: the text, the bar, the capsule,
   *Add expense* with Spendlight open, closed and locked, and a tap on the notification.
+- *Show the last expenses* with a budget: on Android 16 they take the place of the bar.
+- An expense from the widget while shopping, without opening Spendlight: all of "Without
+  the new ones" can be read, folded and opened, and there is no bar.
+- Folded on Android 12 to 15 with the text of the phone at its usual size and one step
+  larger: the sum, what is left and the bar.
 - The lock screen with the switch off and on, on a phone that shows all notifications
   there. *Hide amounts*.
 - It ends and stays away after *End*, after a swipe, and at midnight with the app closed

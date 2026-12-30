@@ -55,11 +55,18 @@ internal class QuickInbox(
 
     private class Stored(val file: File, val id: String, val key: Int, val isTaken: Boolean)
 
-    fun add(id: String, json: String) = synchronized(lock) {
+    /**
+     * With [isAgain] the ID can come again after it was undone, and then the latest
+     * answer holds. That is so for what is ticked off, but not for an expense, which
+     * gets a new ID each time.
+     */
+    fun add(id: String, json: String, isAgain: Boolean = false) = synchronized(lock) {
         require(ID.matches(id)) { "Invalid ID" }
         val there = stored()
+        val old = there.filter { it.id == id }
+        val wasUndone = undoneFile(id).exists()
         // Tapped twice, or undone already.
-        if (there.any { it.id == id } || undoneFile(id).exists()) return@synchronized
+        if (wasUndone && !isAgain || old.isNotEmpty() && !wasUndone) return@synchronized
         if (!directory.isDirectory && !directory.mkdirs()) throw IllegalStateException("No storage")
         val (number, key) = keyToSeal(there)
         val cipher = Cipher.getInstance(TRANSFORMATION)
@@ -76,8 +83,13 @@ internal class QuickInbox(
                 out.flush()
                 out.fd.sync()
             }
-            if (!temporary.renameTo(File(directory, nameOf(id, number) + WAITING))) {
-                throw IllegalStateException("Could not store")
+            val file = File(directory, nameOf(id, number) + WAITING)
+            if (!temporary.renameTo(file)) throw IllegalStateException("Could not store")
+            if (wasUndone) {
+                // If the app has saved the old one, it knows the new one by its ID.
+                for (one in old) if (one.file != file) remove(one.file)
+                remove(failedFile(id))
+                remove(undoneFile(id))
             }
         } finally {
             temporary.delete()
@@ -112,10 +124,15 @@ internal class QuickInbox(
         for (id in ids) if (ID.matches(id)) remove(undoneFile(id))
     }
 
-    /** Whether the app has not saved all of them. */
-    fun isWaiting(): Boolean = synchronized(lock) {
+    /** Whether the app has not saved all of them. Those in [except] do not matter. */
+    fun isWaiting(except: Set<String> = emptySet()): Boolean = synchronized(lock) {
         val undone = undone()
-        stored().any { it.id !in undone }
+        stored().any { it.id !in undone && it.id !in except }
+    }
+
+    /** Whether the one with this [id] waits, or is just being saved. */
+    fun has(id: String): Boolean = synchronized(lock) {
+        stored().any { it.id == id } && !undoneFile(id).exists()
     }
 
     /**

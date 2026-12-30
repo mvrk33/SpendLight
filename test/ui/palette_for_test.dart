@@ -221,6 +221,7 @@ void main() {
             CardColours.goals,
             CardColours.bills,
             CardColours.over,
+            CardColours.water,
             ...CardColours.several,
           ]) {
             for (final color in [p.ink, p.muted, p.quiet, p.link]) {

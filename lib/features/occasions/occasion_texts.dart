@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/occasion_store.dart';
 import '../../domain/calendar.dart';
+import '../../domain/festivals.dart';
 import '../../domain/models.dart';
 import '../../domain/occasions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/dates.dart';
+import '../../ui/festival_look.dart';
 import '../../ui/money_format.dart';
 
 String starterName(Texts texts, Starter starter) => switch (starter) {
@@ -149,3 +151,15 @@ String finalLine(Texts texts, int spare, String amount) => spare > 0
     : spare < 0
     ? texts.occasionIsOver(amount)
     : texts.occasionExact;
+
+/// How certain the day of a festival is.
+String dayNote(BuildContext context, Festival festival, FestivalDate date) {
+  final texts = Texts.of(context);
+  return switch (date.certainty) {
+    DateCertainty.official => texts.festivalDayKnown,
+    DateCertainty.expected => texts.festivalDayExpected,
+    DateCertainty.month || DateCertainty.year => texts.festivalDayOpen(
+      festivalDay(context, festival, date),
+    ),
+  };
+}

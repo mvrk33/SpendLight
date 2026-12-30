@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../../domain/calendar.dart';
 import '../../domain/event_link.dart';
+import '../../domain/festivals.dart';
 import '../../domain/layout_prefs.dart';
 import '../../domain/live_spending.dart';
 import '../../domain/look.dart';
@@ -40,9 +41,14 @@ class SettingsStore {
   static const _homeUsual = 'homeUsual';
   static const _addWithoutPin = 'addWithoutPin';
 
+  /// What was ticked off on the home screen lately.
+  static const _homeTicks = 'homeTicks';
+
   /// Left out of backups, because it is about another app on this phone.
   static const _linkSharing = 'linkSharing';
   static const _eventLinks = 'eventLinks';
+  static const _festivalGroups = 'festivalGroups';
+  static const _festivalLinks = 'festivalLinks';
 
   /// Left out of backups, and gone after a restore: nothing is kept in view
   /// that was not started right here.
@@ -203,6 +209,14 @@ class SettingsStore {
   Future<void> setAddWithoutPin(bool isAllowed) =>
       _write(_addWithoutPin, isAllowed);
 
+  /// What was ticked off on the home screen and is saved by now, the latest
+  /// last. See `TickStore`.
+  Stream<Object?> watchHomeTicks() => _watchKindly(_homeTicks);
+
+  Future<Object?> homeTicks() => _readKindly(_homeTicks);
+
+  Future<void> setHomeTicks(List<Object?> ticks) => _write(_homeTicks, ticks);
+
   /// What the live notification is about, or null.
   Stream<LiveChoice?> watchLive() =>
       _watchKindly(_live).map(LiveChoice.fromStored);
@@ -218,11 +232,15 @@ class SettingsStore {
     if ((await live())?.id == id) await setLive(null);
   });
 
-  /// Whether others can read it on the locked phone.
-  Future<void> setLiveOnLockScreen({required bool isShown}) =>
+  /// Whether others can read it on the locked phone, and whether it names the
+  /// last expenses. What is not given stays.
+  Future<void> changeLive({bool? isOnLockScreen, bool? hasDetails}) =>
       _db.transaction(() async {
         final now = await live();
-        if (now != null) await setLive(now.onLockScreen(isShown: isShown));
+        if (now == null) return;
+        await setLive(
+          now.changed(isOnLockScreen: isOnLockScreen, hasDetails: hasDetails),
+        );
       });
 
   /// What Event Counter may see, which is another app and needs no PIN. Nothing
@@ -248,6 +266,36 @@ class SettingsStore {
       _db.transaction(() async {
         final id = await add();
         await _write(_eventLinks, {...await eventLinks(), eventId: id});
+        return id;
+      });
+
+  /// Whose festivals are listed. Null until the user has chosen.
+  Stream<Set<FestivalGroup>?> watchFestivalGroups() =>
+      _watchKindly(_festivalGroups).map(festivalGroupsFrom);
+
+  Future<void> setFestivalGroups(Set<FestivalGroup> groups) =>
+      _write(_festivalGroups, [
+        for (final group in FestivalGroup.values)
+          if (groups.contains(group)) group.name,
+      ]);
+
+  /// Which festival an occasion was planned as, by the ID of the occasion. It
+  /// counts also when the occasion gets another name.
+  Stream<Map<String, String>> watchFestivalLinks() =>
+      _watchKindly(_festivalLinks).map(eventLinksFrom);
+
+  /// Asked for directly, when the next one is about to be planned.
+  Future<Map<String, String>> festivalLinks() async =>
+      eventLinksFrom(await _readKindly(_festivalLinks));
+
+  /// Remembers that the occasion [add] makes is this festival, both or neither.
+  Future<String> linkFestival(String festival, Future<String> Function() add) =>
+      _db.transaction(() async {
+        final id = await add();
+        await _change(
+          _festivalLinks,
+          (now) => {...eventLinksFrom(now), id: festival},
+        );
         return id;
       });
 

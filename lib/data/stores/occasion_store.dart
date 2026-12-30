@@ -471,6 +471,23 @@ class OccasionStore {
     _db.categories,
   ], () => _expenses(_db.entries.occasionId.equals(id)));
 
+  /// The latest [limit] expenses of the day [on] that were added after [since], in
+  /// UTC milliseconds, for an occasion or not. Those that count in
+  /// `LedgerStore.watchSpentSince`.
+  Stream<List<OccasionExpense>> watchAddedSince(
+    int since, {
+    required Day on,
+    int limit = 10,
+  }) => reloading(
+    _db,
+    [_db.entries, _db.categories],
+    () => _expenses(
+      _db.entries.createdAt.isBiggerOrEqualValue(since) &
+          _db.entries.day.equalsValue(on),
+      limit: limit,
+    ),
+  );
+
   /// The latest [limit] expenses that belong to no occasion that is still there,
   /// from any month, newest first.
   Stream<List<OccasionExpense>> watchFree({int limit = 5000}) => reloading(

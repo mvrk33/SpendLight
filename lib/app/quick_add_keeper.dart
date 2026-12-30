@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/db/database_home.dart';
+import '../domain/quick_entry.dart';
 import '../l10n/app_localizations.dart';
 import '../state/layout.dart';
 import '../state/lock.dart';
@@ -54,7 +55,7 @@ class _QuickAddKeeperState extends ConsumerState<QuickAddKeeper> {
     if (!mounted || !_isReady) return;
     final taker = ref.read(quickTakerProvider);
     final taken = await taker.takeAll();
-    if (taken.added.isEmpty && taken.lost == 0) return;
+    if (taken.added.isEmpty && taken.ticked.isEmpty && taken.lost == 0) return;
     // The page that says so may be on its way.
     await WidgetsBinding.instance.endOfFrame;
     if (mounted && _isReady) showTaken(context, taker, taken);
@@ -123,12 +124,16 @@ void showTaken(BuildContext context, QuickTaker taker, Taken taken) {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(texts.homeLost)));
-  } else if (taken.added.isNotEmpty) {
-    showUndo(
-      messenger,
-      texts,
-      texts.homeTaken(taken.added.length),
-      () => taker.undo(taken.added),
-    );
+  } else if (taken.added.isNotEmpty || taken.ticked.isNotEmpty) {
+    showUndo(messenger, texts, _saidOf(texts, taken), () => taker.undo(taken));
   }
 }
+
+String _saidOf(Texts texts, Taken taken) => switch (taken.ticked) {
+  [] => texts.homeTaken(taken.added.length),
+  [(:final tick, :final name)] when taken.added.isEmpty =>
+    tick.kind == TickKind.paid
+        ? texts.billTicked(name)
+        : texts.debtSettledWith(name),
+  final ticked => texts.homeTakenSeveral(taken.added.length + ticked.length),
+};

@@ -26,6 +26,7 @@ class QuickAddApp extends StatefulWidget {
 
 class _QuickAddAppState extends State<QuickAddApp> {
   QuickSettings? _settings;
+  String? _category;
 
   @override
   void initState() {
@@ -36,15 +37,20 @@ class _QuickAddAppState extends State<QuickAddApp> {
 
   Future<void> _open() async {
     QuickSettings? settings;
+    String? category;
     try {
       settings = await widget.host.settings();
+      category = await widget.host.category();
     } on Object {
       settings = null;
     }
     if (!mounted) return;
     // A lock that is new since the tap. The next tap goes through the app.
     if (settings == null) return unawaited(widget.host.close());
-    setState(() => _settings = settings);
+    setState(() {
+      _settings = settings;
+      _category = category;
+    });
   }
 
   @override
@@ -77,7 +83,11 @@ class _QuickAddAppState extends State<QuickAddApp> {
         LookMode.light => ThemeMode.light,
         LookMode.dark => ThemeMode.dark,
       },
-      home: QuickSheet(host: widget.host, settings: settings),
+      home: QuickSheet(
+        host: widget.host,
+        settings: settings,
+        category: _category,
+      ),
     );
   }
 }

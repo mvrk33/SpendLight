@@ -4,8 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/security/app_lock.dart';
+import '../../domain/lock_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/lock.dart';
+import '../../ui/buttons.dart';
+import '../../ui/icons.dart';
 import '../../ui/lamp_page.dart';
 import '../../ui/pin_pad.dart';
 
@@ -104,11 +107,14 @@ class _CheckPinState extends ConsumerState<CheckPin> {
       Texts.of(context)
           .pinWait('${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}');
 
+  /// Those of the PIN there is.
+  int get _digits => ref.read(lockProvider).value?.settings?.digits ?? longPin;
+
   void _typed(int digits) {
     // The digits of a wrong PIN go by themselves, and the lamp stays off.
     if (digits == 0 && (_darkness?.isActive ?? false)) return;
     _darkness?.cancel();
-    if (_wait == null) widget.onLight(LampSign.lightFor(digits));
+    if (_wait == null) widget.onLight(LampSign.lightFor(digits, of: _digits));
   }
 
   void _goDark() {
@@ -155,12 +161,68 @@ class _CheckPinState extends ConsumerState<CheckPin> {
       message = _waitText((wait - _waited.elapsed).inSeconds + 1);
     }
     return PinPad(
+      digits: _digits,
       onEntered: _entered,
       onTyped: _typed,
       message: message,
       spokenMessage: wait == null ? null : _spokenWait,
       isEnabled: wait == null,
       onBiometrics: widget.onBiometrics,
+    );
+  }
+}
+
+/// Asks for the finger or face first where they are used, with the PIN one tap
+/// away. The keys come by themselves once [showsPin], such as after the phone did
+/// not know the finger.
+class FingerOrPin extends StatelessWidget {
+  const FingerOrPin({
+    required this.showsPin,
+    required this.onFinger,
+    required this.onPin,
+    required this.pin,
+    super.key,
+  });
+
+  final bool showsPin;
+  final VoidCallback onFinger;
+  final VoidCallback onPin;
+
+  /// The keys.
+  final Widget pin;
+
+  @override
+  Widget build(BuildContext context) {
+    if (showsPin) return pin;
+    final texts = Texts.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 22,
+      children: [
+        Semantics(
+          button: true,
+          label: texts.useBiometrics,
+          child: Material(
+            color: Colors.white.withValues(alpha: 0.14),
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onFinger,
+              child: const SizedBox.square(
+                dimension: 132,
+                child: Center(
+                  child: LineIcon(
+                    AppIcon.fingerprint,
+                    size: 68,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        LinkButton(texts.enterPin, onPressed: onPin),
+      ],
     );
   }
 }

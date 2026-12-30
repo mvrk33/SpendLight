@@ -1,6 +1,7 @@
 package io.github.mvrk33.spendlight
 
 import java.util.TimeZone
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -66,6 +67,97 @@ class LiveSpendingTest {
         // For a trip those do not count anyway.
         assertEquals(note.text, note.textFor(isWaiting = true))
         assertEquals(note.short, note.shortFor(isWaiting = true))
+    }
+
+    /** As the app writes it since there is a card. */
+    private fun card(change: JSONObject.() -> Unit = {}) = json {
+        put("waiting", "₹1,250 of ₹3,000 spent, without the new ones")
+        put("sum", "₹1,250").put("measure", "of ₹3,000").put("rest", "₹1,750 left")
+        put("waitingRest", "Without the new ones").put("limit", JSONObject.NULL)
+        put("picture", "plane").put("colour", 0x0F7A55).put("overColour", 0xC23A12)
+        put("latest", JSONArray().put(row("Taxi", "₹300")).put(row("Lunch", "₹950")))
+        put("next", row("Next: Hotel", "₹4,000"))
+        change()
+    }.let { LiveNote.from(it)!! }
+
+    private fun row(name: String, amount: String) =
+        JSONObject().put("name", name).put("amount", amount).put("picture", "bus")
+
+    @Test
+    fun oneThatWasWrittenBeforeTheCardStillShowsAllItSaid() {
+        assertEquals(LiveNote.BLUE, note.shownColour)
+        assertEquals("wallet", note.picture)
+        assertTrue(note.latest.isEmpty())
+        val face = LiveFace.of(note, isWaiting = false)
+        assertEquals("Goa trip, today", face.big)
+        assertEquals("₹1,250 of ₹3,000 spent", face.title)
+        assertEquals(416, face.done)
+        assertTrue(face.isPlain)
+    }
+
+    @Test
+    fun theCardSaysWhatIsLeft() {
+        val face = LiveFace.of(card(), isWaiting = false)
+        assertEquals("₹1,250", face.big)
+        assertEquals("₹1,750 left · Goa trip, today", face.line)
+        assertEquals("Goa trip, today. ₹1,250 of ₹3,000 spent. ₹1,750 left", face.spoken)
+        assertEquals(0xFF0F7A55.toInt(), card().shownColour)
+    }
+
+    @Test
+    fun itDoesNotSayWhatIsLeftBeforeAllIsCounted() {
+        val face = LiveFace.of(card(), isWaiting = true)
+        assertEquals("Without the new ones · Goa trip, today", face.line)
+        // A bar without words would look right.
+        assertNull(face.done)
+        assertEquals("Goa trip, today. ₹1,250 of ₹3,000 spent, without the new ones", face.spoken)
+        val words = LivePromoted.of(card(), face)
+        // Android cuts what is too long, so the warning comes first in its line.
+        assertEquals("₹1,250 of ₹3,000 spent", words.title)
+        assertTrue(words.text.startsWith("Without the new ones · "))
+        assertFalse(words.text.contains("left"))
+        assertTrue(words.parts.isEmpty())
+    }
+
+    @Test
+    fun hiddenAmountsAreNowhere() {
+        val hidden = card {
+            put("text", "Amounts are hidden").put("short", "").put("done", JSONObject.NULL)
+            for (name in listOf("sum", "measure", "rest", "waiting", "waitingRest")) put(name, "")
+            put("latest", JSONArray()).put("next", JSONObject.NULL)
+        }
+        val face = LiveFace.of(hidden, isWaiting = true)
+        assertFalse("$face ${LivePromoted.of(hidden, face)}".contains("₹"))
+        assertEquals("Goa trip, today", face.big)
+        assertNull(face.done)
+    }
+
+    @Test
+    fun androidSixteenGetsTheSameInItsOwnFrame() {
+        val quiet = card { put("latest", JSONArray()) }
+        val within = LivePromoted.of(quiet, LiveFace.of(quiet, false))
+        assertEquals("₹1,250 of ₹3,000 spent", within.title)
+        assertEquals("₹1,750 left · Goa trip, today · Next: Hotel ₹4,000", within.text)
+        assertEquals(listOf(1000 to 0xFF0F7A55.toInt()), within.parts)
+
+        // More than was planned: the bar says from where on.
+        val over = card { put("latest", JSONArray()).put("limit", 857).put("done", 1000).put("rest", "over by ₹500") }
+        assertEquals(0xFFC23A12.toInt(), over.shownColour)
+        assertEquals(
+            listOf(857 to 0xFF0F7A55.toInt(), 143 to 0xFFC23A12.toInt()),
+            LivePromoted.of(over, LiveFace.of(over, false)).parts,
+        )
+        val free = card { put("latest", JSONArray()).put("done", JSONObject.NULL) }
+        assertTrue(LivePromoted.of(free, LiveFace.of(free, false)).parts.isEmpty())
+    }
+
+    /** They are kept in the file for this, so they have to be seen. */
+    @Test
+    fun androidSixteenShowsTheLastExpensesInPlaceOfTheBar() {
+        val words = LivePromoted.of(card(), LiveFace.of(card(), false))
+        assertTrue(words.parts.isEmpty())
+        assertEquals("${words.text}\nTaxi ₹300\nLunch ₹950", words.long)
+        assertTrue(words.text.startsWith("₹1,750 left"))
     }
 
     @Test

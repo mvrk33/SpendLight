@@ -1,18 +1,93 @@
-/// An expense that was added on the home screen, and what the small sheet there
-/// has to know. That sheet never sees the database, so both are plain and small.
+/// What was added or ticked off on the home screen, and what the small sheet there
+/// has to know. That sheet never sees the database, so all of it is plain and small.
 library;
 
 import 'calendar.dart';
 import 'look.dart';
 
-final class QuickEntry {
+/// Something that waits in the inbox of the home screen.
+sealed class FromHome {
+  const FromHome({required this.id, required this.day, required this.at});
+
+  /// Null for anything that is not clear.
+  static FromHome? fromJson(Object? json) =>
+      QuickEntry.fromJson(json) ?? HomeTick.fromJson(json);
+
+  /// Nothing with the same one counts twice.
+  final String id;
+  final Day day;
+
+  /// When it happened, in UTC milliseconds.
+  final int at;
+}
+
+/// What can be ticked off on a widget. The names are in the inbox.
+enum TickKind { paid, gotBack, paidBack }
+
+/// A bill that was paid, or money between the user and somebody else that came
+/// or went back.
+final class HomeTick extends FromHome {
+  const HomeTick({
+    required super.id,
+    required this.kind,
+    required this.about,
+    required this.amount,
+    required super.day,
+    required super.at,
+  });
+
+  static HomeTick? fromJson(Object? json) => switch (json) {
+    {
+      'id': final String id,
+      'kind': final String kind,
+      'about': final String about,
+      'amount': final int amount,
+      'day': final String day,
+      'at': final int at,
+    }
+        when id.isNotEmpty && about.isNotEmpty && amount > 0 =>
+      switch ((TickKind.values.asNameMap()[kind], Day.tryParse(day))) {
+        (final kind?, final day?) => HomeTick(
+          id: id,
+          kind: kind,
+          about: about,
+          amount: amount,
+          day: day,
+          at: at,
+        ),
+        _ => null,
+      },
+    _ => null,
+  };
+
+  final TickKind kind;
+
+  /// The ID of the bill or the person.
+  final String about;
+
+  /// What the widget said when it was tapped.
+  final int amount;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'kind': kind.name,
+    'about': about,
+    'amount': amount,
+    'day': '$day',
+    'at': at,
+  };
+}
+
+/// An expense. Its [id] becomes the ID of the expense, so that it can be saved
+/// only once.
+final class QuickEntry extends FromHome {
   const QuickEntry({
-    required this.id,
+    required super.id,
     required this.amount,
     required this.note,
     required this.categoryId,
-    required this.day,
-    required this.at,
+    required super.day,
+    required super.at,
   });
 
   /// Null for anything that is not a clear expense.
@@ -40,15 +115,9 @@ final class QuickEntry {
     _ => null,
   };
 
-  /// Becomes the ID of the expense, so that it can be saved only once.
-  final String id;
   final int amount;
   final String note;
   final String? categoryId;
-  final Day day;
-
-  /// When it was added, in UTC milliseconds.
-  final int at;
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -70,6 +139,7 @@ final class QuickSettings {
     required this.look,
     required this.builtIns,
     required this.withoutPin,
+    this.tiles = const [],
   });
 
   static QuickSettings? fromJson(Object? json) => switch (json) {
@@ -106,6 +176,9 @@ final class QuickSettings {
   /// it, and looks up by itself whether there is a lock.
   final bool withoutPin;
 
+  /// What the widget "Quick add" offers. Only Android reads it.
+  final List<QuickTile> tiles;
+
   Map<String, Object?> toJson() => {
     'currency': currency,
     'region': region,
@@ -113,5 +186,50 @@ final class QuickSettings {
     'look': look.toStored(),
     'builtIns': builtIns,
     'withoutPin': withoutPin,
+    if (tiles.isNotEmpty)
+      'tiles': [
+        for (final (:key, :label, :icon) in tiles)
+          {'key': key, 'label': label, 'icon': icon},
+      ],
   };
+}
+
+/// A built-in category on the widget "Quick add", with its name in the language
+/// of the app and the name of its picture.
+typedef QuickTile = ({String key, String label, String icon});
+
+/// How many of them there are.
+const quickTiles = 4;
+
+/// What is offered before anything is known about the user.
+const firstTiles = ['eatingOut', 'transport', 'shopping', 'health'];
+
+/// The [builtIns] that are used most, in the order they have in the app. [used]
+/// has the category of each expense. Of those that are used as often,
+/// [firstTiles] come first, and without any they are those.
+List<String> usualBuiltIns(
+  List<String> builtIns, {
+  Iterable<String?> used = const [],
+}) {
+  final times = <String?, int>{};
+  for (final id in used) {
+    times[id] = (times[id] ?? 0) + 1;
+  }
+  int of(String key) => times['builtin-$key'] ?? 0;
+  final chosen =
+      ([for (final (index, key) in builtIns.indexed) (index: index, key: key)]
+            ..sort((a, b) {
+              final byUse = of(b.key).compareTo(of(a.key));
+              if (byUse != 0) return byUse;
+              final isFirst = firstTiles.contains(a.key);
+              return isFirst == firstTiles.contains(b.key)
+                  ? a.index.compareTo(b.index)
+                  : isFirst
+                  ? -1
+                  : 1;
+            }))
+          .take(quickTiles)
+          .toList()
+        ..sort((a, b) => a.index.compareTo(b.index));
+  return [for (final one in chosen) one.key];
 }

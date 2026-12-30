@@ -205,6 +205,16 @@ class GoalStore {
   Future<void> setMonthly(String id, int? monthly) =>
       _write(id, GoalsCompanion(monthly: Value(monthly)));
 
+  /// Changes only how much the goal is for.
+  Future<void> setTarget(String id, int target) {
+    if (target <= 0) throw ArgumentError.value(target, 'target');
+    return _write(id, GoalsCompanion(target: Value(target)));
+  }
+
+  /// Changes only by when the goal should be ready.
+  Future<void> setDate(String id, Day? date) =>
+      _write(id, GoalsCompanion(date: Value(date), dueDay: Value(date?.day)));
+
   /// Takes [setMonthly] back, unless the goal has got another amount since.
   Future<void> undoMonthly(String id, {required int? from, required int? to}) =>
       _db.transaction(() async {

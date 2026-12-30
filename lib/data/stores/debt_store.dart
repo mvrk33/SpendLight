@@ -15,6 +15,7 @@ final class PersonView {
     required this.person,
     required this.balance,
     required this.lastDay,
+    required this.version,
   });
 
   final PersonRow person;
@@ -24,6 +25,9 @@ final class PersonView {
 
   /// When something last happened.
   final Day lastDay;
+
+  /// Another one with everything that is added, changed or removed.
+  final String version;
 }
 
 /// One line on the page of a person.
@@ -93,7 +97,9 @@ class DebtStore {
 
   Future<List<PersonView>> all() => _db
       .customSelect(
-        'SELECT p.*, sum($_charge) AS balance, max(m.day) AS last_day '
+        'SELECT p.*, sum($_charge) AS balance, max(m.day) AS last_day, '
+        "(SELECT count(*) || '-' || max(a.updated_at) FROM debt_moves a "
+        'WHERE a.person_id = p.id) AS version '
         'FROM people p JOIN debt_moves m '
         'ON m.person_id = p.id AND m.deleted_at IS NULL '
         'WHERE p.deleted_at IS NULL GROUP BY p.id '
@@ -104,6 +110,7 @@ class DebtStore {
           person: await _db.people.mapFromRow(row),
           balance: row.read<int>('balance'),
           lastDay: Day.parse(row.read<String>('last_day')),
+          version: row.read<String>('version'),
         ),
       )
       .get();
@@ -151,6 +158,13 @@ class DebtStore {
     _db.debtMoves,
   )..where((m) => m.id.equals(id) & m.deletedAt.isNull())).getSingleOrNull();
 
+  /// Whether there ever was one with this [id], also one that was removed.
+  Future<bool> knows(String id) async =>
+      await (_db.select(
+        _db.debtMoves,
+      )..where((m) => m.id.equals(id))).getSingleOrNull() !=
+      null;
+
   Future<PersonRow?> person(String id) =>
       (_db.select(_db.people)..where((p) => p.id.equals(id))).getSingleOrNull();
 
@@ -160,7 +174,9 @@ class DebtStore {
   /// month stays the same. [recordedAt] is now unless it is known to have been
   /// earlier. [personId] says who it is when that is known. By [name] alone it
   /// could be somebody else, because a file can bring in two with the same one.
+  /// With an [id] it can only be there once.
   Future<String> add({
+    String? id,
     required String name,
     String? personId,
     required DebtMoveKind kind,
@@ -173,7 +189,7 @@ class DebtStore {
   }) => _db.transaction(() async {
     final period = calendar.containing(day);
     await LedgerStore(_db).ensureMonth(period);
-    final id = _uuid.v4();
+    final moveId = id ?? _uuid.v4();
     final now = nowMillis();
     final who = personId ?? await _personNamed(name, at: now);
     await _revive(who, at: now);
@@ -181,7 +197,7 @@ class DebtStore {
         .into(_db.debtMoves)
         .insert(
           DebtMovesCompanion.insert(
-            id: id,
+            id: moveId,
             personId: who,
             monthId: period.id,
             kind: kind,
@@ -195,7 +211,7 @@ class DebtStore {
           ),
         );
     await _tidy({who});
-    return id;
+    return moveId;
   });
 
   /// The share of a split bill is changed with its expense, never here.

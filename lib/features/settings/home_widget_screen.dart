@@ -23,6 +23,7 @@ import '../../ui/palette.dart';
 import '../../ui/section_header.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
+import 'widget_list.dart';
 
 /// The widget as it will look, what it may show, and the other ways to add an
 /// expense from outside the app.
@@ -74,6 +75,10 @@ class HomeWidgetScreen extends ConsumerWidget {
         SliverList.list(
           children: [
             const SizedBox(height: 18),
+            if (status != null) ...[
+              WidgetList(status),
+              const SizedBox(height: 14),
+            ],
             GroupedList(
               children: [
                 SwitchRow(

@@ -20,9 +20,8 @@ final eventsPathProvider = Provider.autoDispose<String>((ref) {
       if (!event.isDone) event,
   ];
   return switch (open) {
-    [] => '/occasions/new',
     [final event] => '/occasions/item/${event.id}',
-    // The plan has a list of them.
-    _ => '/plan',
+    // All of them by their day, with the festivals.
+    _ => '/occasions',
   };
 });

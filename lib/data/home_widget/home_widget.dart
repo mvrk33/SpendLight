@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../../domain/widget_cards.dart';
+
 /// What the widget shows on one day, in words that are ready to be shown while
 /// the app is locked.
 final class HomeWidgetNote {
@@ -68,12 +70,24 @@ final class HomeWidgetUsual {
 
 /// [isUsed] says whether the widget is on the home screen, and [canAdd] whether
 /// the phone lets the app offer to put it there.
-typedef HomeWidgetStatus = ({bool isUsed, bool canAdd});
+/// [kinds] are the smaller widgets that are there as well, and [occasions] says
+/// which occasion each widget for one shows, by the number that Android gave it.
+/// An empty text is for whichever comes next.
+typedef HomeWidgetStatus = ({
+  bool isUsed,
+  bool canAdd,
+  Set<WidgetKind> kinds,
+  Map<int, String> occasions,
+});
 
 /// What was asked for from outside the app: an expense, one for what the live
 /// notification keeps in view, only the page of that, or a usual one that was
-/// tapped on the widget and waited for the PIN.
-enum AskedPage { add, addLive, openLive, addUsual }
+/// tapped on the widget and waited for the PIN. [openCard] is for the page of a
+/// smaller widget, see [HomeWidget.takeCard].
+enum AskedPage { add, addLive, openLive, addUsual, openCard }
+
+/// Which of the smaller widgets was tapped, and the ID of what it is about.
+typedef AskedCard = ({WidgetKind kind, String? about});
 
 /// The widget on the home screen, and the other ways to add an expense from
 /// outside the app. What the widget gets is kept outside the encrypted database,
@@ -94,12 +108,14 @@ abstract interface class HomeWidget {
 
   /// Hands over the words that Android shows by itself, which are English
   /// otherwise: [add] on the plus, in the menu of the icon and in the quick
-  /// settings, and [hidden] in place of amounts. After something was added there
+  /// settings, [hidden] in place of amounts, and [open] on a new widget that was
+  /// told nothing yet. After something was added there
   /// it says [added], or [addedWhat] with its name in place of `{}`, and [undo].
   /// Until the app has counted it, [waiting] stands above what is left.
   Future<void> speak({
     required String add,
     required String hidden,
+    required String open,
     required String undo,
     required String added,
     required String addedWhat,
@@ -111,6 +127,27 @@ abstract interface class HomeWidget {
 
   /// What was asked for from outside the app. Only told once.
   Future<AskedPage?> takeAsked();
+
+  /// Goes with [AskedPage.openCard], after it was taken.
+  Future<AskedCard?> takeCard();
+
+  /// Replaces everything that the smaller widgets may say. [cards] is the text of
+  /// the file that is kept for them.
+  Future<void> replaceCards(String cards);
+
+  /// Takes that back. They then show dots.
+  Future<void> clearCards();
+
+  /// Hands over the words that they need without any of that, by their names on
+  /// Android's side.
+  Future<void> speakCards(Map<String, String> words);
+
+  /// Asks the phone to put one of them on the home screen. The user decides.
+  /// [occasion] is for [WidgetKind.occasion]. Without it the next one shows.
+  Future<void> addCard(WidgetKind kind, {String? occasion});
+
+  /// Another occasion for the widget with that number. Null for the next one.
+  Future<void> chooseOccasion(int widget, String? occasion);
 
   /// [onAsked] is called when that happens while the app is running, and
   /// [onChanged] when the first widget was added or the last one removed.
@@ -139,10 +176,20 @@ class PlatformHomeWidget implements HomeWidget {
 
   @override
   Future<HomeWidgetStatus> status() async {
-    final reply = await _channel.invokeMapMethod<String, bool>('status');
+    final reply = await _channel.invokeMapMethod<String, Object?>('status');
+    final kinds = WidgetKind.values.asNameMap();
     return (
-      isUsed: reply?['isUsed'] ?? false,
-      canAdd: reply?['canAdd'] ?? false,
+      isUsed: reply?['isUsed'] == true,
+      canAdd: reply?['canAdd'] == true,
+      kinds: {
+        if (reply?['kinds'] case final List<Object?> names)
+          for (final name in names) ?kinds[name],
+      },
+      occasions: {
+        if (reply?['occasions'] case final Map<Object?, Object?> chosen)
+          for (final MapEntry(:key, :value) in chosen.entries)
+            if (key is int && value is String) key: value,
+      },
     );
   }
 
@@ -177,6 +224,7 @@ class PlatformHomeWidget implements HomeWidget {
   Future<void> speak({
     required String add,
     required String hidden,
+    required String open,
     required String undo,
     required String added,
     required String addedWhat,
@@ -184,6 +232,7 @@ class PlatformHomeWidget implements HomeWidget {
   }) => _channel.invokeMethod('speak', {
     'add': add,
     'hidden': hidden,
+    'open': open,
     'undo': undo,
     'added': added,
     'addedWhat': addedWhat,
@@ -196,4 +245,30 @@ class PlatformHomeWidget implements HomeWidget {
   @override
   Future<AskedPage?> takeAsked() async => AskedPage.values
       .asNameMap()[await _channel.invokeMethod<String>('takeAsked')];
+
+  @override
+  Future<AskedCard?> takeCard() async {
+    final card = await _channel.invokeMapMethod<String, String?>('takeCard');
+    final kind = WidgetKind.values.asNameMap()[card?['kind']];
+    return kind == null ? null : (kind: kind, about: card?['about']);
+  }
+
+  @override
+  Future<void> replaceCards(String cards) =>
+      _channel.invokeMethod('replaceCards', cards);
+
+  @override
+  Future<void> clearCards() => _channel.invokeMethod('clearCards');
+
+  @override
+  Future<void> speakCards(Map<String, String> words) =>
+      _channel.invokeMethod('speak', words);
+
+  @override
+  Future<void> addCard(WidgetKind kind, {String? occasion}) => _channel
+      .invokeMethod('addCard', {'kind': kind.name, 'occasion': occasion});
+
+  @override
+  Future<void> chooseOccasion(int widget, String? occasion) => _channel
+      .invokeMethod('chooseOccasion', {'widget': widget, 'occasion': occasion});
 }

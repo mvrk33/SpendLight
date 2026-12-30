@@ -7,6 +7,9 @@ enum DeviceAuthResult {
   /// The user closed the prompt, or it timed out.
   cancelled,
 
+  /// The phone still asks for something else, such as on a page that is gone.
+  busy,
+
   /// Too many wrong fingerprints or faces.
   lockedOut,
 
@@ -26,11 +29,14 @@ abstract interface class DeviceAuth {
   Future<bool> hasScreenLock();
 
   /// With [biometricOnly] false, the phone's PIN, pattern or password also
-  /// counts.
+  /// counts. With [staysOnLeaving] the phone goes on asking when the app comes
+  /// back. Only for a page that is surely still there then: its prompt would take
+  /// the finger that is meant for another one.
   Future<DeviceAuthResult> ask(
     String reason, {
     required bool biometricOnly,
     required DeviceAuthWords words,
+    bool staysOnLeaving = true,
   });
 }
 
@@ -62,6 +68,7 @@ class PlatformDeviceAuth implements DeviceAuth {
     String reason, {
     required bool biometricOnly,
     required DeviceAuthWords words,
+    bool staysOnLeaving = true,
   }) async {
     try {
       final passed = await _auth.authenticate(
@@ -74,7 +81,7 @@ class PlatformDeviceAuth implements DeviceAuth {
           ),
         ],
         biometricOnly: biometricOnly,
-        persistAcrossBackgrounding: true,
+        persistAcrossBackgrounding: staysOnLeaving,
       );
       return passed ? DeviceAuthResult.success : DeviceAuthResult.cancelled;
     } on LocalAuthException catch (e) {
@@ -82,9 +89,9 @@ class PlatformDeviceAuth implements DeviceAuth {
         LocalAuthExceptionCode.userCanceled ||
         LocalAuthExceptionCode.systemCanceled ||
         LocalAuthExceptionCode.timeout ||
-        LocalAuthExceptionCode.authInProgress ||
         LocalAuthExceptionCode.userRequestedFallback =>
           DeviceAuthResult.cancelled,
+        LocalAuthExceptionCode.authInProgress => DeviceAuthResult.busy,
         LocalAuthExceptionCode.temporaryLockout ||
         LocalAuthExceptionCode.biometricLockout => DeviceAuthResult.lockedOut,
         _ => DeviceAuthResult.unavailable,

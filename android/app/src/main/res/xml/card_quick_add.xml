@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The alarm at midnight draws it. This is only for phones that hold alarms back. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/card_quick_add_about"
+    android:initialLayout="@layout/card_blank"
+    android:minHeight="60dp"
+    android:minResizeHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:minWidth="250dp"
+    android:previewImage="@drawable/preview_quick_add"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="1"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="43200000"
+    android:widgetCategory="home_screen|not_keyguard" />

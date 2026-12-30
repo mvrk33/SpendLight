@@ -6,12 +6,17 @@
 library;
 
 import 'calendar.dart';
+import 'models.dart';
 import 'occasions.dart';
 
 /// What the user wants to keep in view. It holds no amount that was spent, only
 /// where to find that.
 sealed class LiveChoice {
-  const LiveChoice({required this.id, required this.isOnLockScreen});
+  const LiveChoice({
+    required this.id,
+    required this.isOnLockScreen,
+    required this.hasDetails,
+  });
 
   /// When it was started, in UTC milliseconds. No other one has the same.
   final int id;
@@ -19,17 +24,22 @@ sealed class LiveChoice {
   /// Whether others can read it on the locked phone. Not unless the user said so.
   final bool isOnLockScreen;
 
+  /// Whether it also names the last expenses. Not unless the user said so.
+  final bool hasDetails;
+
   /// Reads what [toStored] wrote. What is damaged is no choice.
   static LiveChoice? fromStored(Object? stored) {
     if (stored is! Map) return null;
     final id = stored['id'];
     final isOnLockScreen = stored['lock'] == true;
+    final hasDetails = stored['details'] == true;
     if (id is! int) return null;
     return switch (stored) {
       {'occasion': final String occasionId} => LiveOccasion(
         id: id,
         occasionId: occasionId,
         isOnLockScreen: isOnLockScreen,
+        hasDetails: hasDetails,
       ),
       {'limit': final int limit, 'day': final String day} when limit > 0 =>
         switch (Day.tryParse(day)) {
@@ -38,6 +48,7 @@ sealed class LiveChoice {
             limit: limit,
             day: day,
             isOnLockScreen: isOnLockScreen,
+            hasDetails: hasDetails,
           ),
           null => null,
         },
@@ -47,7 +58,8 @@ sealed class LiveChoice {
 
   Map<String, Object?> toStored();
 
-  LiveChoice onLockScreen({required bool isShown});
+  /// The same one, with another answer to one of the questions.
+  LiveChoice changed({bool? isOnLockScreen, bool? hasDetails});
 }
 
 final class LiveOccasion extends LiveChoice {
@@ -55,6 +67,7 @@ final class LiveOccasion extends LiveChoice {
     required super.id,
     required this.occasionId,
     super.isOnLockScreen = false,
+    super.hasDetails = false,
   });
 
   final String occasionId;
@@ -64,11 +77,17 @@ final class LiveOccasion extends LiveChoice {
     'id': id,
     'occasion': occasionId,
     'lock': isOnLockScreen,
+    'details': hasDetails,
   };
 
   @override
-  LiveOccasion onLockScreen({required bool isShown}) =>
-      LiveOccasion(id: id, occasionId: occasionId, isOnLockScreen: isShown);
+  LiveOccasion changed({bool? isOnLockScreen, bool? hasDetails}) =>
+      LiveOccasion(
+        id: id,
+        occasionId: occasionId,
+        isOnLockScreen: isOnLockScreen ?? this.isOnLockScreen,
+        hasDetails: hasDetails ?? this.hasDetails,
+      );
 }
 
 final class LiveShopping extends LiveChoice {
@@ -77,6 +96,7 @@ final class LiveShopping extends LiveChoice {
     required this.limit,
     required this.day,
     super.isOnLockScreen = false,
+    super.hasDetails = false,
   });
 
   final int limit;
@@ -90,11 +110,18 @@ final class LiveShopping extends LiveChoice {
     'limit': limit,
     'day': '$day',
     'lock': isOnLockScreen,
+    'details': hasDetails,
   };
 
   @override
-  LiveShopping onLockScreen({required bool isShown}) =>
-      LiveShopping(id: id, limit: limit, day: day, isOnLockScreen: isShown);
+  LiveShopping changed({bool? isOnLockScreen, bool? hasDetails}) =>
+      LiveShopping(
+        id: id,
+        limit: limit,
+        day: day,
+        isOnLockScreen: isOnLockScreen ?? this.isOnLockScreen,
+        hasDetails: hasDetails ?? this.hasDetails,
+      );
 }
 
 /// How long before its first day an occasion can be started, for the way there.
@@ -117,16 +144,38 @@ bool mayKeepInView({
   };
 }
 
+/// An expense, or a cost that still has to be paid. Without a [name] it is known
+/// by its category: [categoryName], or else the built-in one. All of them can be
+/// missing.
+typedef LiveExpense = ({
+  String name,
+  String? categoryName,
+  String? builtIn,
+  String? icon,
+  int amount,
+});
+
+/// Up to three expenses, the latest first, and the next cost of an occasion.
+/// Empty unless the user wants them in view.
+typedef LiveDetails = ({List<LiveExpense> latest, LiveExpense? next});
+
+const noLiveDetails = (latest: <LiveExpense>[], next: null);
+
+/// How many of the last expenses there is room for.
+const liveLatest = 3;
+
 /// What there is to show. The amounts come from the stores.
 final class LiveState {
   const LiveState({
     required this.id,
     required this.name,
+    required this.kind,
     required this.hasBegun,
     required this.spent,
     required this.budget,
     required this.until,
     required this.isOnLockScreen,
+    this.details = noLiveDetails,
   });
 
   /// Null when [choice] is over.
@@ -134,16 +183,19 @@ final class LiveState {
     LiveShopping choice, {
     required int spent,
     required Day today,
+    LiveDetails details = noLiveDetails,
   }) => choice.day != today
       ? null
       : LiveState(
           id: choice.id,
           name: null,
+          kind: null,
           hasBegun: true,
           spent: spent,
           budget: choice.limit,
           until: choice.day,
           isOnLockScreen: choice.isOnLockScreen,
+          details: choice.hasDetails ? details : noLiveDetails,
         );
 
   /// Null when it cannot be kept in view any more, such as after it was finished
@@ -151,22 +203,26 @@ final class LiveState {
   static LiveState? occasion(
     LiveOccasion choice, {
     required String name,
+    required OccasionKind kind,
     required Day start,
     required Day? end,
     required bool isDone,
     required int spent,
     required int? budget,
     required Day today,
+    LiveDetails details = noLiveDetails,
   }) => !mayKeepInView(start: start, end: end, isDone: isDone, today: today)
       ? null
       : LiveState(
           id: choice.id,
           name: name,
+          kind: kind,
           hasBegun: start <= today,
           spent: spent,
           budget: budget,
           until: end == null || end < start ? start : end,
           isOnLockScreen: choice.isOnLockScreen,
+          details: choice.hasDetails ? details : noLiveDetails,
         );
 
   /// The parts [done] counts in.
@@ -176,6 +232,9 @@ final class LiveState {
 
   /// Null while shopping.
   final String? name;
+
+  /// Null while shopping.
+  final OccasionKind? kind;
 
   /// False on the way there.
   final bool hasBegun;
@@ -187,6 +246,21 @@ final class LiveState {
   /// The last day.
   final Day until;
   final bool isOnLockScreen;
+  final LiveDetails details;
+
+  /// What is left of the budget. Below zero when more was spent, and null
+  /// without a budget.
+  int? get left => switch (budget) {
+    final budget? when budget > 0 => budget - spent,
+    _ => null,
+  };
+
+  bool get isOver => (left ?? 0) < 0;
+
+  /// Where the budget ends in a bar of [whole] that is full because more was
+  /// spent. Null while it is not.
+  int? get limit =>
+      isOver ? (budget! * whole ~/ spent).clamp(1, whole - 1) : null;
 
   /// How much of the budget is spent, out of [whole]. Null without one.
   int? get done => switch (budget) {

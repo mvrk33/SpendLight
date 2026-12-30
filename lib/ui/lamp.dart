@@ -29,6 +29,7 @@ class Lamp extends StatelessWidget {
     this.onAddSalary,
     this.onHide,
     this.unlit,
+    this.note,
     super.key,
   }) : label = null;
 
@@ -44,7 +45,8 @@ class Lamp extends StatelessWidget {
        today = null,
        onTap = null,
        onHide = null,
-       unlit = null;
+       unlit = null,
+       note = null;
 
   final MonthSummary summary;
   final MoneyFormat format;
@@ -65,6 +67,9 @@ class Lamp extends StatelessWidget {
   /// Stands in place of the amounts, as long as nothing true can be said about
   /// what is left.
   final Widget? unlit;
+
+  /// What the amount for a day has taken care of already.
+  final String? note;
 
   /// Of the eye and the wallet, at the end of the first line.
   static const _eye = 48.0;
@@ -97,6 +102,14 @@ class Lamp extends StatelessWidget {
     };
     final isWide = MediaQuery.widthOf(context) >= 480 && !hasLargeText(context);
     final whole = perDay == null || isWide ? wholeIn(context) : null;
+    final note = perDay == null || this.note == null
+        ? null
+        : Balanced(
+            child: Text(
+              this.note!,
+              style: styles.sectionNote.copyWith(fontWeight: FontWeight.w400),
+            ),
+          );
     // The figures reach up to the wallet, which gives way to them. Large words
     // need its place on a small phone.
     final hasWallet =
@@ -159,7 +172,7 @@ class Lamp extends StatelessWidget {
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [?perDay, ?whole],
+                                children: [?perDay, ?note, ?whole],
                               ),
                             ),
                           ),
@@ -180,6 +193,7 @@ class Lamp extends StatelessWidget {
                           if (perDay != null || whole != null)
                             const SizedBox(height: 10),
                           ?perDay,
+                          ?note,
                           ?whole,
                         ],
                       ),

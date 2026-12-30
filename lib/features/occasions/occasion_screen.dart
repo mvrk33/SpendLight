@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/stores/goal_store.dart';
 import '../../data/stores/occasion_store.dart';
+import '../../domain/festivals.dart';
 import '../../domain/live_spending.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/category_look_of.dart';
+import '../../state/festivals.dart';
 import '../../state/goals.dart';
 import '../../state/live_spending.dart';
 import '../../state/occasions.dart';
@@ -19,6 +21,7 @@ import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
 import '../../ui/dates.dart';
 import '../../ui/empty_state.dart';
+import '../../ui/festival_look.dart';
 import '../../ui/goal_look.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
@@ -113,6 +116,33 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
     if (mounted) closeSheet(context);
   });
 
+  Future<void> _move(OccasionView view, FestivalDate date) => _once(() async {
+    final texts = Texts.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final day = fullDate(context, date.start);
+    final undo = await ref.read(festivalActionsProvider).move(view, date);
+    showUndo(messenger, texts, texts.festivalMoved(view.name, day), undo);
+  });
+
+  Future<void> _keepDate(OccasionView view, FestivalDate date) =>
+      _once(() => ref.read(festivalActionsProvider).keepDate(view, date));
+
+  /// With what was paid this time, unless nothing was. The next one of a festival
+  /// may be planned already, and then a second one would only split its expenses.
+  Future<void> _next(OccasionView view) => _once(() async {
+    final there = await ref.read(festivalActionsProvider).plannedAfter(view);
+    if (!mounted) return;
+    context
+        .push(
+          there != null
+              ? '/occasions/item/$there'
+              : view.sum.spent > 0
+              ? '/occasions/again?like=${view.id}'
+              : '/occasions/new?like=${view.id}',
+        )
+        .ignore();
+  });
+
   void _spend([CostView? cost]) => context.push(
     '/entry/new?occasion=${widget.occasionId}'
     '${cost == null ? '' : '&cost=${cost.id}'}',
@@ -166,6 +196,28 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
           today: today,
         );
 
+    final match = ref.watch(festivalMatchesProvider)?[view.id];
+    final better = ref.watch(betterDateProvider(view.id));
+    final last = ref.watch(lastTimeProvider(view.id));
+    // Only as long as nobody has said what it should cost.
+    final canPlanAgain =
+        last != null &&
+        !view.isDone &&
+        !isOver &&
+        view.row.budget == null &&
+        view.sum.planned == 0 &&
+        ref.watch(wantsFestivalHelpProvider);
+    final calendar = ref.watch(calendarProvider).value;
+    final canSaveEarly =
+        calendar != null &&
+        !view.isDone &&
+        isWorthSavingEarly(
+          calendar,
+          ref.watch(currentPeriodProvider),
+          view.row.startDay,
+          isRare: match?.festival.isRare ?? false,
+        );
+
     return HeroPage(
       title: view.name,
       actions: [
@@ -175,17 +227,17 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
           onGoal: () => context.push('$_path/goal'),
           onFinish: () => context.push('$_path/finish'),
           onReopen: () => _reopen(view),
-          onNext: () => context.push('/occasions/new?like=${view.id}'),
+          onNext: () => _next(view),
           onDelete: () => _delete(view),
         ),
       ],
       space: 22,
-      hero: _Hero(view: view, format: format),
+      hero: _Hero(view: view, festival: match?.festival, format: format),
       footer: view.isDone
           ? MainButton(
               texts.occasionNext,
               height: 56,
-              onPressed: () => context.push('/occasions/new?like=${view.id}'),
+              onPressed: () => _next(view),
             )
           : MainButton(texts.add, height: 56, onPressed: _spend),
       slivers: [
@@ -197,6 +249,26 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
               body: texts.occasionOverBody,
               button: texts.occasionFinishShort,
               onPressed: () => context.push('$_path/finish'),
+            ),
+          ),
+        if (better != null)
+          SliverToBoxAdapter(
+            child: _OtherDay(
+              view: view,
+              festival: match!.festival,
+              date: better,
+              onMove: () => _move(view, better),
+              onKeep: () => _keepDate(view, better),
+            ),
+          ),
+        if (canPlanAgain)
+          SliverToBoxAdapter(
+            child: OfferCard(
+              icon: AppIcon.repeat,
+              title: texts.againTitle,
+              body: texts.againOffer(format(last.sum.spent)),
+              button: texts.occasionCostUseLast,
+              onPressed: () => context.push('$_path/again'),
             ),
           ),
         if (canKeepInView)
@@ -238,14 +310,25 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
         _costs(texts, view, format),
         // Nobody begins to save for what is over.
         if (goal != null || !view.isDone && !isOver)
-          SliverToBoxAdapter(child: _saving(texts, goal, format)),
+          SliverToBoxAdapter(
+            child: _saving(texts, goal, format, isEarly: canSaveEarly),
+          ),
         ..._expenses(texts, view, format),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(28, 18, 28, 0),
             child: Balanced(
               child: Text(
-                texts.occasionOnlyGroups,
+                [
+                  // As long as it is the day of the list, and only expected.
+                  if (match?.date case final date?
+                      when date.hasDay &&
+                          date.certainty != DateCertainty.official &&
+                          date.start == view.row.startDay &&
+                          date.end >= today)
+                    dayNote(context, match!.festival, date),
+                  texts.occasionOnlyGroups,
+                ].join('\n\n'),
                 textAlign: TextAlign.center,
                 style: TextStyles.of(context).rowDetail,
               ),
@@ -336,7 +419,13 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
     );
   }
 
-  Widget _saving(Texts texts, GoalView? goal, MoneyFormat format) => Section(
+  /// With [isEarly] there are months to save up in, which has a page of its own.
+  Widget _saving(
+    Texts texts,
+    GoalView? goal,
+    MoneyFormat format, {
+    required bool isEarly,
+  }) => Section(
     header: SectionHeader(title: texts.occasionSaving),
     child: GroupedList(
       children: [
@@ -346,7 +435,7 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
             title: texts.occasionSave,
             details: texts.occasionSaveBody,
             trailing: const RowArrow(),
-            onTap: () => context.push('$_path/goal'),
+            onTap: () => context.push(isEarly ? '$_path/save' : '$_path/goal'),
           )
         else
           ListRow(
@@ -361,7 +450,11 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
                 texts.goalHolds(format(goal.balance)),
             ].join('\n'),
             trailing: const RowArrow(),
-            onTap: () => context.push('/goals/item/${goal.goal.id}'),
+            onTap: () => context.push(
+              isEarly && goal.isActive
+                  ? '$_path/save'
+                  : '/goals/item/${goal.goal.id}',
+            ),
           ),
       ],
     ),
@@ -438,9 +531,14 @@ class _OccasionScreenState extends ConsumerState<OccasionScreen> {
 
 /// What was spent of the budget, and how it will probably end.
 class _Hero extends ConsumerWidget {
-  const _Hero({required this.view, required this.format});
+  const _Hero({
+    required this.view,
+    required this.festival,
+    required this.format,
+  });
 
   final OccasionView view;
+  final Festival? festival;
   final MoneyFormat format;
 
   @override
@@ -463,7 +561,10 @@ class _Hero extends ConsumerWidget {
             children: [
               // Large words would leave it alone on a line.
               if (!hasLargeText(context))
-                LineIcon(occasionIcon(row.kind), size: 22),
+                if (festival case final festival?)
+                  FestivalPicture(festival, size: 26)
+                else
+                  LineIcon(occasionIcon(row.kind), size: 22),
               Text(
                 occasionDates(context, row.startDay, row.endDay),
                 style: styles.label,
@@ -521,6 +622,42 @@ class _Hero extends ConsumerWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Offers the day that the list has. Nothing moves before a tap.
+class _OtherDay extends StatelessWidget {
+  const _OtherDay({
+    required this.view,
+    required this.festival,
+    required this.date,
+    required this.onMove,
+    required this.onKeep,
+  });
+
+  final OccasionView view;
+  final Festival festival;
+  final FestivalDate date;
+  final VoidCallback onMove;
+  final VoidCallback onKeep;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final day = weekdayDate(context, date.start);
+    return OfferCard(
+      icon: AppIcon.calendar,
+      title: date.certainty == DateCertainty.official
+          ? texts.festivalMove(view.name, day)
+          : texts.festivalMoveExpected(view.name, day),
+      body: texts.festivalMoveBody(
+        occasionDates(context, view.row.startDay, view.row.endDay),
+      ),
+      button: texts.festivalMoveDo,
+      onPressed: onMove,
+      other: texts.festivalMoveKeep,
+      onOther: onKeep,
     );
   }
 }

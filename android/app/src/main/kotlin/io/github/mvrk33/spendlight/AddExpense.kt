@@ -40,8 +40,19 @@ internal object AddExpense {
     /** In the small sheet, or in the app where the PIN comes first. */
     const val QUICK = "quick"
 
+    /** The page of a smaller widget, see [askCard]. */
+    const val OPEN_CARD = "openCard"
+
+    /** Which widget that is, and the ID of what it is about. */
+    const val CARD = "card"
+    const val ABOUT = "about"
+
+    /** The built-in category that was tapped, for [QUICK]. */
+    const val CATEGORY = "category"
+
     private var askedAt: Long? = null
     private var what = ADD
+    private var card: Map<String, String?>? = null
 
     val isAsked: Boolean
         get() = askedAt?.let { SystemClock.elapsedRealtime() - it < LASTS } ?: false
@@ -51,6 +62,16 @@ internal object AddExpense {
         this.what = if (what == ADD_LIVE || what == OPEN_LIVE || what == ADD_USUAL) what else ADD
         askedAt = SystemClock.elapsedRealtime()
     }
+
+    /** Only the kind of a widget and an ID: the app looks up everything else after the PIN. */
+    fun askCard(kind: String?, about: String?) {
+        card = mapOf("kind" to kind, "about" to about)
+        what = OPEN_CARD
+        askedAt = SystemClock.elapsedRealtime()
+    }
+
+    /** Goes with [OPEN_CARD], after that was taken. */
+    fun takeCard(): Map<String, String?>? = card.also { card = null }
 
     /** What was asked for, only once. Null when nothing was. */
     fun take(): String? = (if (isAsked) what else null).also { askedAt = null }
@@ -106,13 +127,21 @@ class AddExpenseActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val quick = QuickAdd(applicationContext)
+        val category = intent.getStringExtra(AddExpense.CATEGORY)
         when {
             intent.action == AddExpense.QUICK && quick.mayAdd() -> {
                 startActivity(
-                    Intent(this, QuickAddActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    Intent(this, QuickAddActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        .putExtra(AddExpense.CATEGORY, category),
                 )
                 return finish()
             }
+            intent.action == AddExpense.QUICK && category != null ->
+                AddExpense.askCard(CardKind.QUICK_ADD.key, category)
+            intent.action == AddExpense.OPEN_CARD ->
+                AddExpense.askCard(
+                    intent.getStringExtra(AddExpense.CARD), intent.getStringExtra(AddExpense.ABOUT),
+                )
             intent.action == AddExpense.ADD_USUAL -> {
                 val key = intent.getStringExtra(QuickAddReceiver.EXTRA) ?: ""
                 // After a slip the app only opens. It has the first one, or still

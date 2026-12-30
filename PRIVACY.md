@@ -40,6 +40,11 @@ phone. See below.
   deleted when you turn amounts off, hide amounts in the app, remove the last
   widget or delete everything. With *Show what you buy often* that file also has the
   names and prices of up to three such things, and the widget shows them.
+- **Smaller widgets (Android):** the same switch counts for all of them. Without it they
+  show dots and no names. With it a second file holds what the widgets that you have added
+  show on the coming days, such as the name of your next bill, of a goal or of somebody who
+  owes you. It goes with the last of them, or when you switch amounts off. "Paid" and "Got
+  it" wait encrypted, like an expense that you add there.
 - **Adding on the home screen (Android):** what you add with the widget waits, encrypted,
   outside the database until you open Spendlight, and is deleted there once it is saved.
   A small file with your currency, language, colours and the built-in categories lets it

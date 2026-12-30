@@ -8,13 +8,17 @@ import '../data/db/database_home.dart';
 import '../data/home_widget/home_widget.dart';
 import '../domain/home_widget_plan.dart';
 import '../domain/live_spending.dart';
+import '../domain/widget_cards.dart';
 import '../l10n/app_localizations.dart';
 import '../state/home_widget.dart';
 import '../state/language.dart';
 import '../state/occasions.dart';
 import '../state/quick_add.dart';
 import '../state/providers.dart';
+import '../state/reminders.dart';
 import '../state/updates.dart';
+import '../state/widget_cards.dart';
+import 'card_teller.dart';
 import 'quick_add_keeper.dart';
 import 'waiting_wish.dart';
 
@@ -47,6 +51,9 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
   /// The words it was told last.
   Object? _spoken;
 
+  /// The same for the smaller widgets.
+  late final _cards = CardTeller(ref.read(homeWidgetProvider));
+
   /// Waits until the app is unlocked.
   late final _wish = WaitingWish<AskedPage>(ref.read(clockProvider));
 
@@ -77,7 +84,24 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
   void _onChanged() {
     if (!mounted) return;
     ref.invalidate(homeWidgetStatusProvider);
-    setState(() => _told = null);
+    setState(() {
+      _told = null;
+      _cards.forget();
+    });
+    _drawUnseen().ignore();
+  }
+
+  /// A widget is added while the home screen covers the app, and an app that
+  /// cannot be seen draws nothing by itself. What the widget needs is worked out
+  /// while drawing, so a few frames are asked for until it was told.
+  Future<void> _drawUnseen() async {
+    final binding = WidgetsBinding.instance;
+    for (var i = 0; i < 20; i++) {
+      final hasTold = _told != null && _cards.hasTold;
+      if (!mounted || binding.framesEnabled || hasTold) return;
+      binding.scheduleForcedFrame();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
   }
 
   Future<void> _takeAsked() async {
@@ -125,13 +149,40 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
       if (mounted && _isOpen) showTaken(context, taker, taken);
       return;
     }
-    final page = wish == AskedPage.add ? _addPage : await _livePage(wish);
+    final page = switch (wish) {
+      AskedPage.add => _addPage,
+      AskedPage.openCard => await _cardPage(),
+      _ => await _livePage(wish),
+    };
     // It may have been locked meanwhile.
     if (page == null || !mounted || !_isOpen) return;
     // One that is being typed is not covered with an empty one.
     final path = Uri.parse(page).path;
     if (_pages.any((open) => open.matchedLocation == path)) return;
     unawaited(widget.router.push(page));
+  }
+
+  Future<String?> _cardPage() async {
+    final card = await ref.read(homeWidgetProvider)?.takeCard();
+    if (card == null) return null;
+    if (card case (kind: WidgetKind.bill, about: final id?)) {
+      await _showMonthOf(id);
+    }
+    return pathOfCard(card);
+  }
+
+  /// The page of bills opens on a month, and a bill can be of another one.
+  Future<void> _showMonthOf(String billId) async {
+    final bill = await ref.read(ledgerStoreProvider).fixedItem(billId);
+    if (bill == null || !mounted || !_isOpen) return;
+    final calendar = await ref.read(settingsStoreProvider).calendar();
+    if (!mounted) return;
+    final offset = monthOffsetOf(
+      'bills/${bill.monthId}',
+      calendar,
+      ref.read(todayProvider),
+    );
+    if (offset != null) ref.read(monthOffsetProvider.notifier).show(offset);
   }
 
   /// For what the live notification keeps in view. It can have ended a moment
@@ -199,6 +250,7 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
     final words = (
       add: texts.add,
       hidden: texts.homeWidgetHidden,
+      open: texts.homeWidgetLater,
       undo: texts.undo,
       added: texts.homeAdded,
       addedWhat: texts.homeAddedWhat('{}'),
@@ -212,6 +264,7 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
           ?.speak(
             add: words.add,
             hidden: words.hidden,
+            open: words.open,
             undo: words.undo,
             added: words.added,
             addedWhat: words.addedWhat,
@@ -247,7 +300,16 @@ class _HomeWidgetKeeperState extends ConsumerState<HomeWidgetKeeper> {
     // Or English would be told for a moment before the chosen one is known.
     if (ref.watch(chosenLanguageProvider).hasValue) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _speak();
+        if (!mounted) return;
+        _speak();
+        _cards.speak(Texts.of(context)).ignore();
+      });
+    }
+    final cards = ref.watch(cardPlanProvider);
+    if (cards != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _cards.tell(context, cards, ref.read(moneyFormatProvider)).ignore();
       });
     }
     final plan = ref.watch(homeWidgetPlanProvider);

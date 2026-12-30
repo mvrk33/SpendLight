@@ -4,21 +4,23 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/security/app_lock.dart';
 import '../../data/stores/settings_store.dart';
 import '../../domain/calendar.dart';
+import '../../domain/lock_rules.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
 import '../../l10n/app_localizations.dart';
-import '../../state/lock.dart';
 import '../../state/cloud.dart';
+import '../../state/lock.dart';
 import '../../state/providers.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/app_page.dart';
+import '../../ui/balanced_text.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
 import '../../ui/category_look.dart';
+import '../../ui/google_button.dart';
 import '../../ui/hero_page.dart';
 import '../../ui/icons.dart';
 import '../../ui/lamp.dart';
-import '../../ui/google_button.dart';
 import '../../ui/lamp_page.dart';
 import '../../ui/large_text.dart';
 import '../../ui/list_row.dart';
@@ -27,14 +29,13 @@ import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/pin_pad.dart';
 import '../../ui/problem_text.dart';
-import '../../ui/sheet.dart';
 import '../../ui/room_sheet.dart';
+import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
 import '../../ui/text_styles.dart';
 import '../../ui/theme.dart';
 import '../../ui/wallet_picture.dart';
 import 'pickers.dart';
-import '../../ui/balanced_text.dart';
 
 /// A welcome and three short questions, the last of them about the lock, each of
 /// which can be skipped. Everything
@@ -462,8 +463,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           margin: EdgeInsets.zero,
           children: [
             SwitchRow(
-              title: texts.sixDigitPin,
-              details: _hasBiometrics ?? false ? texts.sixDigitPinHint : null,
+              title: texts.digitPin(shortPin),
+              details: _hasBiometrics ?? false ? texts.digitPinHint : null,
               isOn: hasPin,
               onChanged: (on) => setState(() => _hasPin = on),
             ),
@@ -730,8 +731,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             ChoosePin(
               // Starts again when nothing could be saved.
               key: ValueKey(_failed),
-              onTyped: (digits) =>
-                  setState(() => _light = LampSign.lightFor(digits)),
+              onLight: (light) => setState(() => _light = light),
               onChosen: _locked,
             ),
           ],
