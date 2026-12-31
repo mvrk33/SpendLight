@@ -161,16 +161,6 @@ class TextsHi extends Texts {
   String get perDayLast => 'आज इस महीने का आखिरी दिन है';
 
   @override
-  String ofSalary(String amount) {
-    return '$amount की सैलरी में से';
-  }
-
-  @override
-  String ofMoneyIn(String amount) {
-    return 'इस महीने के $amount में से';
-  }
-
-  @override
   String get salaryNotIn => 'अभी नहीं आई';
 
   @override
@@ -3940,9 +3930,6 @@ class TextsHi extends Texts {
   String get stateNothingLogged => 'कोई खर्च नहीं जोड़ा';
 
   @override
-  String get trendLater => 'दूसरे महीने में कुछ जुड़ने पर यहाँ चार्ट दिखेगा।';
-
-  @override
   String openMonth(String month) {
     return '$month खोलें';
   }
@@ -7084,7 +7071,7 @@ class TextsHi extends Texts {
   String get planPay => 'आपकी सैलरी';
 
   @override
-  String get planPayments => 'भुगतान';
+  String get planPayments => 'बिल';
 
   @override
   String get planLater => 'बाद के लिए';
@@ -7357,4 +7344,35 @@ class TextsHi extends Texts {
 
   @override
   String get setupOwnBill => 'अपना बिल जोड़ें';
+
+  @override
+  String get lampIn => 'आया';
+
+  @override
+  String get lampOut => 'गया, बिल सहित';
+
+  @override
+  String get overMore => 'जितना आया, उससे ज़्यादा गया';
+
+  @override
+  String get planUnsorted => 'कार्ड बिल और नकद';
+
+  @override
+  String countedTwicePaid(String amount) {
+    return 'क्योंकि $amount का बिल भी चुकाया हुआ है, इसलिए दोनों गिने जा रहे हैं।';
+  }
+
+  @override
+  String get entryFor => 'किसके लिए';
+
+  @override
+  String entryBefore(String name) {
+    return 'पहले: $name';
+  }
+
+  @override
+  String get entryChange => 'रकम बदलें';
+
+  @override
+  String get addAgainShort => 'फिर से जोड़ें';
 }

@@ -123,7 +123,9 @@ class SixMonths extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(heading(index), style: styles.rowTitle),
+                          // The page says which month it is.
+                          if (isTrend)
+                            Text(heading(index), style: styles.rowTitle),
                           if (!month.isEmpty)
                             for (final (name, _, of) in groups)
                               ChartRow(name, format(of(month.summary))),
@@ -136,8 +138,7 @@ class SixMonths extends StatelessWidget {
                     ),
                   ),
                 ),
-            if (!isTrend) note(texts.trendLater),
-            note(texts.trendGroups),
+            if (isTrend) note(texts.trendGroups),
           ],
         ),
       );

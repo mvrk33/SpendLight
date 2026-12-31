@@ -70,22 +70,6 @@
     }
   },
   "perDayLast": "Today is the last day of this month",
-  "ofSalary": "of {amount} salary",
-  "@ofSalary": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "ofMoneyIn": "of {amount} this month",
-  "@ofMoneyIn": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "salaryNotIn": "Not in yet",
   "addSalaryHint": "Add your salary to see what is left to spend.",
   "addSalary": "Add salary",
@@ -3217,7 +3201,6 @@
     }
   },
   "stateNothingLogged": "no spending logged",
-  "trendLater": "This becomes a chart once a second month has something in it.",
   "openMonth": "Open {month}",
   "@openMonth": {
     "placeholders": {
@@ -5483,10 +5466,10 @@
   },
   "comingNone": "Nothing more to pay before your next pay",
   "planPay": "Your pay",
-  "planPayments": "Payments",
+  "planPayments": "Bills",
   "planLater": "For later",
   "planAllPlaced": "Every rupee has a place",
-  "planFree": "{amount} has no place yet",
+  "planFree": "{amount} is not planned yet",
   "@planFree": {
     "placeholders": {
       "amount": {
@@ -5494,7 +5477,7 @@
       }
     }
   },
-  "planTooMuch": "{amount} more planned than there is",
+  "planTooMuch": "{amount} more than you have",
   "@planTooMuch": {
     "placeholders": {
       "amount": {
@@ -5731,5 +5714,28 @@
   "setupMoney": "Money in",
   "setupPay": "Your pay",
   "setupMorePay": "Another pay",
-  "setupOwnBill": "Your own bill"
+  "setupOwnBill": "Your own bill",
+  "lampIn": "Money in",
+  "lampOut": "Money out, with bills",
+  "overMore": "More went out than came in",
+  "planUnsorted": "Card bills and cash",
+  "countedTwicePaid": "Because the bill of {amount} is ticked as paid too, so both are counted.",
+  "@countedTwicePaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "entryFor": "For",
+  "entryBefore": "{name} before",
+  "@entryBefore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "entryChange": "Change the amount",
+  "addAgainShort": "Add again"
 }

@@ -399,7 +399,11 @@ mixin SavesOnce<T extends StatefulWidget> on State<T> {
     }
   }
 
-  Future<void> saveOnce(Future<void> Function() save) async {
+  /// With [stays] the page is there again afterwards, for the next change.
+  Future<void> saveOnce(
+    Future<void> Function() save, {
+    bool stays = false,
+  }) async {
     if (isSaving) return;
     setState(() {
       isSaving = true;
@@ -407,6 +411,10 @@ mixin SavesOnce<T extends StatefulWidget> on State<T> {
     });
     try {
       await save();
+      if (stays) {
+        if (mounted) setState(() => isSaving = false);
+        return;
+      }
       // Still saving as far as this sheet is concerned, so that a tap while it
       // slides away does nothing.
       if (mounted) closeSheet(context);

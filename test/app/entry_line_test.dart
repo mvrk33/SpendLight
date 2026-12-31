@@ -402,8 +402,14 @@ void main() {
     await write(tester, 'Dinner 600');
     await tester.tap(here('Today'));
     await tester.pumpAndSettle();
-    await tester.tap(here('Yesterday'));
+    // Straight to the calendar, at today.
+    expect(find.text('Yesterday'), findsNothing);
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    await tester.tap(find.text('11'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(here('Yesterday'), findsOneWidget);
     await tester.tap(here('Pay from a goal'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Goa trip').last);
@@ -466,10 +472,26 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(await hasKeys(tester), isTrue);
+    expect(find.text('Type in one line'), findsNothing);
     await tester.tap(find.byTooltip('Type in one line'));
     await rest(tester);
     expect(lineOf(tester), 'Petrol 7');
     expect(save, findsOneWidget);
+    expect(await hasKeys(tester), isFalse);
+  });
+
+  testWidgets('number keys say how to get back to the line', (tester) async {
+    await open(tester);
+    await add(tester);
+    await tester.tap(here('Number keys'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    await add(tester);
+    expect(find.byType(Keypad), findsOneWidget);
+    await tester.tap(find.byTooltip('Type in one line'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Keypad), findsNothing);
     expect(await hasKeys(tester), isFalse);
   });
 
@@ -578,6 +600,12 @@ void main() {
       tester.view.viewInsets = FakeViewPadding.zero;
       await write(tester, 'Kunafa 240');
       if (size.height > 600) {
+        // Whole, and not half beneath the title.
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, 400),
+        );
+        await tester.pumpAndSettle();
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       }
       handle.dispose();
@@ -610,13 +638,13 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('editing keeps its number keys and its button', (tester) async {
+  testWidgets('one that exists has a page of its own', (tester) async {
     await spend(9000, note: 'Coffee');
     final id = (await entries()).single.id;
     await open(tester);
     GoRouter.of(tester.element(find.byType(NavBar))).go('/entry/$id');
     await tester.pumpAndSettle();
-    expect(find.text('Edit expense'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
     expect(find.byTooltip('Type in one line'), findsNothing);
     expect(find.text('Money back'), findsOneWidget);
   });

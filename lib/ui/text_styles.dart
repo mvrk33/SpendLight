@@ -8,7 +8,7 @@ import 'scripts.dart';
 const fontName = 'Poppins';
 
 /// Its letters are larger than those of most fonts at the same size.
-const _shown = 0.92;
+const _shown = 0.86;
 
 /// A text in the font of the app. All texts are made here.
 ///
@@ -82,7 +82,7 @@ class TextStyles extends ThemeExtension<TextStyles> {
   // Amounts.
 
   /// What is left to spend.
-  late final heroMoney = _money(44, 51);
+  late final heroMoney = _money(42, 48);
 
   /// The amount being typed. 54 on small phones.
   late final typedMoney = _money(72, 79, spacing: -1.6);
@@ -122,7 +122,7 @@ class TextStyles extends ThemeExtension<TextStyles> {
 
   // Titles.
 
-  late final monthTitle = _text(27, 30, 640, spacing: -0.2);
+  late final monthTitle = _text(25, 29, 640, spacing: -0.2);
   late final lockTitle = _text(28, 31, 640, spacing: -0.2);
 
   /// Pages with a back button.
@@ -168,8 +168,8 @@ class TextStyles extends ThemeExtension<TextStyles> {
   late final mainButton = _text(18, 22, 640);
   late final smallButton = _text(15, 19, 600);
   late final categoryName = _text(13.5, 17, 530);
-  late final tab = _text(13, 15, 500, color: muted);
-  late final tabChosen = _text(13, 15, 640, color: link);
+  late final tab = _text(12.5, 15, 500, color: muted);
+  late final tabChosen = _text(12.5, 15, 640, color: link);
   late final today = _text(13, 16, 600);
   late final chart = _text(13.5, 17, 500, color: muted);
   late final chartNow = _text(13.5, 17, 620);

@@ -293,9 +293,8 @@ void main() {
       // An expense that exists shows everything it says.
       expect(id, isNotEmpty);
       await tapText(tester, 'Bag');
-      expect(find.byType(TextField), findsOneWidget);
-      expect(find.text('Yesterday'), findsOneWidget);
-      expect(find.byTooltip('More'), findsNothing);
+      expect(find.text('Date'), findsOneWidget);
+      expect(find.text('Note'), findsOneWidget);
     });
 
     testWidgets('typing a note keeps the keyboard', (tester) async {

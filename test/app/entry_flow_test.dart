@@ -1,6 +1,5 @@
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendlight/data/db/app_database.dart';
 import 'package:spendlight/data/db/database_home.dart';
@@ -16,7 +15,6 @@ import 'package:spendlight/features/entry/hint_row.dart';
 import 'package:spendlight/ui/beam.dart';
 import 'package:spendlight/ui/buttons.dart';
 import 'package:spendlight/ui/keypad.dart';
-import 'package:spendlight/ui/nav_bar.dart';
 
 import '../../tool/preview_test.dart' show loadFonts;
 import 'pump_app.dart';
@@ -200,45 +198,16 @@ void main() {
       expect(find.text('This will be saved in April 2027'), findsOneWidget);
     });
 
-    testWidgets('of an expense that exists is not counted twice', (
-      tester,
-    ) async {
-      await spend(100000, note: 'Dinner');
-      await open(tester);
-      await reachAndTap(tester, find.text('Dinner'));
-      expect(find.text('Edit expense'), findsOneWidget);
-      expect(here('₹59,000 left'), findsOneWidget);
-      // The first digit begins a new amount. Added to the old one, 350 that
-      // should be 530 would be saved as 350,530.
-      await type(tester, '10000');
-      expect(here('₹50,000 left'), findsOneWidget);
-      // The eraser changes the one that is there.
-      await type(tester, '<');
-      expect(here('₹59,000 left'), findsOneWidget);
-    });
-
     testWidgets('a change can be taken back', (tester) async {
       await spend(100000, note: 'Dinner');
       await open(tester);
       await reachAndTap(tester, find.text('Dinner'));
-      await type(tester, '700');
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
+      await changeAmount(tester, '700');
       expect((await db.select(db.entries).get()).single.amount, 70000);
-      await tester.tap(find.text('Undo'));
+      await tester.tap(find.text('Undo').last);
       await tester.pumpAndSettle();
       final entry = (await db.select(db.entries).get()).single;
       expect((entry.amount, entry.note), (100000, 'Dinner'));
-    });
-
-    testWidgets('the eraser changes a saved amount digit by digit', (
-      tester,
-    ) async {
-      await spend(100000, note: 'Dinner');
-      await open(tester);
-      await reachAndTap(tester, find.text('Dinner'));
-      await type(tester, '<5');
-      expect(here('₹58,995 left'), findsOneWidget);
     });
 
     testWidgets('is not taken off twice when it explains missing money', (
@@ -271,12 +240,6 @@ void main() {
         ).sizes(6000000, smallest: 0).last;
         expect(gold, closeTo(800000, 1));
       }
-
-      await reachAndTap(tester, find.text('Dinner'));
-      expect(here('₹8,000 left'), findsOneWidget);
-      expectBar(typed: 50000);
-      await tester.tap(find.byTooltip('Close'));
-      await tester.pumpAndSettle();
 
       // A new one for a day before the check only explains more of it.
       await add(tester);
@@ -525,9 +488,8 @@ void main() {
     }
     await open(tester);
     await reachAndTap(tester, find.text('Blinkit').first);
+    await tapFact(tester, 'Category');
     await tester.tap(category('Groceries'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Moved to Groceries. 2 more'), findsOneWidget);
     await tester.tap(find.text('Move them too'));
@@ -558,7 +520,7 @@ void main() {
       'category': null,
     });
     await reachAndTap(tester, find.text('Coffee'));
-    await tester.tap(find.text('Add again today'));
+    await tester.tap(find.text('Add again'));
     await tester.pumpAndSettle();
     expect(find.text('Add expense'), findsOneWidget);
     expect(here('₹90.50'), findsOneWidget);
@@ -732,19 +694,6 @@ void main() {
         await type(tester, '50');
         await tester.tap(chooseButton);
         await tester.pumpAndSettle();
-        expectAllInSight(
-          tester,
-          above: find.widgetWithText(MainButton, 'Save'),
-        );
-      });
-
-      testWidgets('$name, for an expense that exists', (tester) async {
-        final id = await spend(9000, note: 'Coffee', category: 'loans');
-        await openOn(tester, size);
-        GoRouter.of(tester.element(find.byType(NavBar))).go('/entry/$id');
-        await tester.pumpAndSettle();
-        expect(find.text('Edit expense'), findsOneWidget);
-        // Or the chosen one could be out of sight.
         expectAllInSight(
           tester,
           above: find.widgetWithText(MainButton, 'Save'),

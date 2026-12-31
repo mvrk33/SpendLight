@@ -306,15 +306,13 @@ void main() {
     );
     await open(tester);
     await reachAndTap(tester, find.text('Kurta'));
-    await tapText(tester, 'For Diwali?');
+    await tapText(tester, 'More');
+    await tapText(tester, 'For an event?');
     await tapText(tester, 'Clothes');
-    await tapText(tester, 'Save');
     expect((await view(id)).costs.first.sum.spent, 40000);
 
-    await reachAndTap(tester, find.text('Kurta'));
-    await tapText(tester, 'For Diwali: Clothes');
+    await tapText(tester, 'Diwali, Clothes');
     await tapText(tester, 'Not for an event');
-    await tapText(tester, 'Save');
     expect((await view(id)).sum.spent, 0);
     expect((await ledger.entry(expense))!.amount, 40000);
   });

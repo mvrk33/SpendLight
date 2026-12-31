@@ -733,9 +733,7 @@ void main() {
       await tester.pumpAndSettle();
       await openMore(tester);
       await expectAccessible(tester);
-      await tester.scrollUntilVisible(find.text('App lock'), 200);
-      await tester.tap(find.text('App lock'));
-      await tester.pumpAndSettle();
+      await reachAndTap(tester, find.text('App lock'));
       await expectAccessible(tester);
       handle.dispose();
     });

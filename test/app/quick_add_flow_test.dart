@@ -315,7 +315,10 @@ void main() {
         await open(tester);
         expect((await item(coaching)).status, FixedStatus.open);
         await reachAndTap(tester, find.text('Ravi Kumar'));
-        await reachAndTap(tester, find.text('Pays a bill'));
+        await tester.tap(find.text('More'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Pays a bill'));
+        await tester.pumpAndSettle();
         expect(find.textContaining('receipt of Ravi Kumar'), findsOneWidget);
         await tester.tap(find.text('Coaching, ₹2,000'));
         await tester.pumpAndSettle();

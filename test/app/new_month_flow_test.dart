@@ -11,6 +11,7 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/copy_plan.dart';
 import 'package:spendlight/features/new_month/bill_row.dart';
 import 'package:spendlight/ui/buttons.dart';
+import 'package:spendlight/ui/big_amount.dart';
 import 'package:spendlight/ui/lamp.dart';
 
 import 'pump_app.dart';
@@ -21,8 +22,10 @@ final april = calendar.containing(testToday);
 final march = calendar.before(april);
 
 /// What the lamp says is left. The same stands ready in its short form.
-Finder inLamp(String amount) =>
-    find.descendant(of: find.byType(Lamp), matching: find.text(amount));
+Finder inLamp(String amount) => find.descendant(
+  of: find.descendant(of: find.byType(Lamp), matching: find.byType(BigAmount)),
+  matching: find.text(amount),
+);
 
 void main() {
   late AppDatabase db;

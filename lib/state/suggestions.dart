@@ -8,6 +8,7 @@ import '../data/stores/settings_store.dart';
 import '../domain/bill_habits.dart';
 import '../domain/calendar.dart';
 import '../domain/double_check.dart';
+import '../domain/models.dart';
 import '../domain/note_key.dart';
 import '../domain/note_memory.dart';
 import '../domain/spending_history.dart';
@@ -237,6 +238,11 @@ class SuggestionActions {
   Future<Undo?> samePayment(CountedTwice pair) async {
     final ledger = _ledger;
     _answered(true);
+    if (pair.bill.status == FixedStatus.paid) {
+      // It is ticked already, so only the expense goes.
+      final removed = await ledger.deleteEntry(pair.expense.id);
+      return () => ledger.restoreEntries(removed);
+    }
     final paid = await ledger.payWithEntry(
       billId: pair.bill.id,
       entryId: pair.expense.id,

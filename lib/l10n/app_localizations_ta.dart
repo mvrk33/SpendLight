@@ -161,16 +161,6 @@ class TextsTa extends Texts {
   String get perDayLast => 'இன்று இந்த மாதத்தின் கடைசி நாள்';
 
   @override
-  String ofSalary(String amount) {
-    return '$amount சம்பளத்தில்';
-  }
-
-  @override
-  String ofMoneyIn(String amount) {
-    return 'இந்த மாதம் வந்த $amount-இல்';
-  }
-
-  @override
   String get salaryNotIn => 'இன்னும் வரவில்லை';
 
   @override
@@ -3972,10 +3962,6 @@ class TextsTa extends Texts {
   String get stateNothingLogged => 'செலவு பதிவு செய்யவில்லை';
 
   @override
-  String get trendLater =>
-      'இரண்டாவது மாதத்திலும் ஏதாவது பதிவானதும், இது சார்ட்டாக மாறும்.';
-
-  @override
   String openMonth(String month) {
     return '$month மாதத்தைத் திற';
   }
@@ -7152,7 +7138,7 @@ class TextsTa extends Texts {
   String get planPay => 'உங்கள் சம்பளம்';
 
   @override
-  String get planPayments => 'கட்டணங்கள்';
+  String get planPayments => 'பில்கள்';
 
   @override
   String get planLater => 'பிறகுக்காக';
@@ -7425,4 +7411,35 @@ class TextsTa extends Texts {
 
   @override
   String get setupOwnBill => 'உங்கள் சொந்த பில்';
+
+  @override
+  String get lampIn => 'வந்தது';
+
+  @override
+  String get lampOut => 'சென்றது, பில்களுடன்';
+
+  @override
+  String get overMore => 'வந்ததை விட அதிகம் சென்றது';
+
+  @override
+  String get planUnsorted => 'கார்டு பில் மற்றும் ரொக்கம்';
+
+  @override
+  String countedTwicePaid(String amount) {
+    return 'ஏனெனில் $amount பில்லும் கட்டியதாக உள்ளது, அதனால் இரண்டும் கணக்கிடப்படுகின்றன.';
+  }
+
+  @override
+  String get entryFor => 'யாருக்கு';
+
+  @override
+  String entryBefore(String name) {
+    return 'முன்பு: $name';
+  }
+
+  @override
+  String get entryChange => 'தொகையை மாற்று';
+
+  @override
+  String get addAgainShort => 'மீண்டும் சேர்';
 }

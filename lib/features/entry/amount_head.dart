@@ -36,7 +36,6 @@ class AmountHead extends ConsumerStatefulWidget {
     required this.day,
     required this.nudge,
     this.partsOf,
-    this.entry,
     this.goal,
     this.categoryId,
     this.goesTo,
@@ -62,9 +61,6 @@ class AmountHead extends ConsumerStatefulWidget {
 
   /// Counts up whenever something was tapped that needs an amount first.
   final ValueListenable<int> nudge;
-
-  /// The expense that is being changed. Null for a new one.
-  final EntryRow? entry;
 
   /// The name of the goal that pays.
   final String? goal;
@@ -162,13 +158,8 @@ class _AmountHeadState extends ConsumerState<AmountHead>
     final texts = Texts.of(context);
     final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
-    final calendar = ref.watch(calendarProvider).value;
-    final current = ref.watch(currentPeriodProvider);
-    final entry = widget.entry;
-    // A new expense is always held against the month that is running.
-    final period = entry == null || calendar == null
-        ? current
-        : calendar.containing(widget.day);
+    // It is always held against the month that is running.
+    final period = ref.watch(currentPeriodProvider);
     final data = _lastData =
         ref.watch(monthDataProvider(period)).value ?? _lastData;
     final _Line? goesTo = switch (widget.goesTo) {
@@ -181,22 +172,19 @@ class _AmountHeadState extends ConsumerState<AmountHead>
 
     final fromGoal = widget.fromGoalOf(typed);
     final isHere = data.period.contains(widget.day);
-    final summary = data.summary(today, without: entry?.id);
+    final summary = data.summary(today);
     // The bar shows the month with the expense in it. Taking the amount off what
     // is left would be wrong when it only explains money that was missing.
     final after = isHere && amount > 0
         ? data.summary(
             today,
-            without: entry?.id,
             trying: Entry(
-              id: entry?.id ?? '',
+              id: '',
               kind: EntryKind.expense,
               amount: amount,
               day: widget.day,
               fromGoal: fromGoal,
-              recordedAt:
-                  entry?.createdAt ??
-                  ref.read(clockProvider)().millisecondsSinceEpoch,
+              recordedAt: ref.read(clockProvider)().millisecondsSinceEpoch,
             ),
             lending: lending,
           )
@@ -234,17 +222,6 @@ class _AmountHeadState extends ConsumerState<AmountHead>
       return (text: texts.perDay(amount, pace.days), strong: [amount]);
     }
 
-    if (entry != null) {
-      // Only a part of a card bill is saved, and that is asked later.
-      if (widget.categoryId == 'builtin-cardBill' &&
-          entry.categoryId != widget.categoryId) {
-        return say(null);
-      }
-      return after.isOver
-          ? say(line(texts.beamOver, -after.left))
-          : say(line(texts.amountLeft, after.left), perDay(after));
-    }
-
     if (amount > 0) {
       final leaves = ref.watch(
         whatItLeavesProvider((
@@ -266,7 +243,8 @@ class _AmountHeadState extends ConsumerState<AmountHead>
         );
       }
     }
-    if (summary.isOver) return say(line(texts.beamOver, -summary.left));
+    // With what is being typed, or it reads as if that were in it already.
+    if (summary.isOver) return say(line(texts.beamOver, -after.left));
     return amount > 0
         ? say(line(texts.leftBefore, summary.left))
         : say(line(texts.amountLeft, summary.left), perDay(summary));
@@ -402,7 +380,6 @@ class _AmountHeadState extends ConsumerState<AmountHead>
     }
     final height = AmountHead.amountHeight(context, isCompact: isCompact);
     final side = isCompact ? 18.0 : 22.0;
-
     return Stack(
       children: [
         Padding(
@@ -501,9 +478,6 @@ enum AmountKeys {
 
   /// It begins a new amount in place of the one that was saved.
   replacing,
-
-  /// The keys are not there until the amount is tapped.
-  away,
 }
 
 /// The amount with the line where the next digit goes.
@@ -529,6 +503,8 @@ class _Typed extends ConsumerWidget {
         // Digits run the same way everywhere.
         textDirection: TextDirection.ltr,
         children: [
+          // As wide as the line at the other side, so that it is in the middle.
+          const SizedBox(width: 9.5),
           Flexible(
             child: DecoratedBox(
               // Like text that is selected.
@@ -548,24 +524,12 @@ class _Typed extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 7),
-          if (keys == AmountKeys.away)
-            // As narrow as the line, so that the amount stays where it is.
-            SizedBox(
-              width: 2.5,
-              height: 20,
-              child: OverflowBox(
-                maxWidth: 20,
-                alignment: Alignment.centerLeft,
-                child: LineIcon(AppIcon.pencil, size: 20, color: ink),
-              ),
-            )
-          else
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: keys == AmountKeys.typing ? ink : null,
-              ),
-              child: SizedBox(width: 2.5, height: isCompact ? 42 : 54),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: keys == AmountKeys.typing ? ink : null,
             ),
+            child: SizedBox(width: 2.5, height: isCompact ? 42 : 54),
+          ),
         ],
       ),
     );

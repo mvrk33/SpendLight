@@ -8,6 +8,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendlight/features/entry/expense_slip.dart';
 import 'package:spendlight/app/app.dart';
 import 'package:spendlight/data/backup/cloud/cloud_config.dart';
 import 'package:spendlight/data/backup/cloud/google_account.dart';
@@ -49,6 +50,7 @@ import 'package:spendlight/state/quick_add.dart';
 import 'package:spendlight/state/updates.dart';
 import 'package:spendlight/ui/icons.dart';
 import 'package:spendlight/ui/keypad.dart';
+import 'package:spendlight/ui/big_amount.dart';
 import 'package:spendlight/ui/lamp.dart';
 import 'package:spendlight/ui/nav_bar.dart';
 
@@ -751,8 +753,10 @@ Future<FakeOpen> pumpApp(
 
 /// The amount under the lamp of the Month screen. The short form of the lamp has
 /// it too, and other parts of the page may show the same amount.
-Finder findLeft(String amount) =>
-    find.descendant(of: find.byType(Lamp), matching: find.text(amount));
+Finder findLeft(String amount) => find.descendant(
+  of: find.descendant(of: find.byType(Lamp), matching: find.byType(BigAmount)),
+  matching: find.text(amount),
+);
 
 /// Taps a button on a tile of "Coming up", which may first have to be scrolled
 /// into sight sideways.
@@ -790,6 +794,28 @@ Future<void> numberKeys(AppDatabase db) =>
     SettingsStore(db).changeQuickEntry((now) => now.change(hasKeys: true));
 
 /// Brings the keys back on the page for an expense, by a tap on the amount.
+/// Gives the expense on the page another amount, which is saved at once.
+Future<void> changeAmount(WidgetTester tester, String amount) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(ExpenseSlip),
+      matching: find.byType(BigAmount),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextFormField).last, amount);
+  await tester.tap(find.text('Save').last);
+  await tester.pumpAndSettle();
+}
+
+/// Taps a fact of the expense on the page, such as its category.
+Future<void> tapFact(WidgetTester tester, String label) async {
+  await tester.tap(
+    find.descendant(of: find.byType(ExpenseSlip), matching: find.text(label)),
+  );
+  await tester.pumpAndSettle();
+}
+
 Future<void> showKeys(WidgetTester tester) async {
   if (find.byType(Keypad).hitTestable().evaluate().isNotEmpty) return;
   await tester.tap(find.byType(AmountHead));

@@ -113,15 +113,15 @@ void main() {
           today: Day(2027, 5, 2),
         );
     const taken = GoalMove(kind: GoalMoveKind.takeOut, amount: 1000000);
-    for (final (summary, left, whole) in [
-      (after(moves: [taken]), '₹70,000', 'of ₹70,000 this month'),
-      (after(back: 50000), '₹60,500', 'of ₹60,500 this month'),
-      (after(), '₹60,000', 'of ₹60,000 salary'),
+    for (final (summary, left) in [
+      (after(moves: [taken]), '₹70,000'),
+      (after(back: 50000), '₹60,500'),
+      (after(), '₹60,000'),
     ]) {
       // Once it is over, nothing is said for each day.
       await show(tester, month(summary, on: Day(2027, 5, 2)), width: 800);
-      expect(find.text(left), findsOneWidget);
-      expect(find.text(whole), findsOneWidget);
+      // What is left, and the same as what came in.
+      expect(find.text(left), findsNWidgets(2));
     }
   });
 
@@ -136,7 +136,9 @@ void main() {
     expect(
       tester.getSemantics(find.text('Left to spend')),
       isSemantics(
-        label: 'Left to spend\n₹23,410.50\n₹1,236 a day for 19 days',
+        label:
+            'Left to spend\n₹23,410.50\n₹1,236 a day for 19 days\n'
+            'Money in\n₹60,000\nMoney out, with bills\n₹36,589.50',
         isButton: true,
         hasTapAction: true,
       ),
@@ -221,7 +223,7 @@ void main() {
   testWidgets('says in words that it is over the plan', (tester) async {
     final handle = tester.ensureSemantics();
     await show(tester, month(sampleMonth(spent: 3250000)));
-    expect(spoken(tester), contains('Over your plan\n₹4,500'));
+    expect(spoken(tester), contains('More went out than came in'));
     expect(find.textContaining('a day'), findsNothing);
     handle.dispose();
   });

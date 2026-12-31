@@ -12,6 +12,7 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/features/month/breakdown_sheet.dart';
 import 'package:spendlight/ui/amount_field.dart';
+import 'package:spendlight/ui/money_format.dart';
 
 import 'pump_app.dart';
 
@@ -376,8 +377,11 @@ void main() {
     expect(inSum('₹200'), findsOneWidget);
     expect(inSum('Over your plan'), findsOneWidget);
     await closeSheetOnTop(tester);
-    expect(findLeft('₹200'), findsOneWidget);
-    expect(find.text('Over your plan'), findsOneWidget);
+    expect(
+      findLeft(MoneyFormat('INR', const Locale('en', 'IN'))(-20000)),
+      findsOneWidget,
+    );
+    expect(find.text('More went out than came in'), findsOneWidget);
   });
 
   testWidgets('a finished month can only lose its check', (tester) async {
@@ -406,10 +410,13 @@ void main() {
     await spend(900000);
     await open(tester);
     await tapText(tester, 'Dinner');
+    await tapFact(tester, 'Category');
     await tapText(tester, 'Card bill');
-    await tapText(tester, 'Save');
     await tester.enterText(find.byType(TextFormField), '7500');
     await tapText(tester, 'Save');
+    // The page stays for the next change.
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
     expect(findLeft('₹58,500'), findsOneWidget);
   });
 

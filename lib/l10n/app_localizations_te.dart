@@ -160,16 +160,6 @@ class TextsTe extends Texts {
   String get perDayLast => 'ఈ నెలకు ఈరోజే చివరి రోజు';
 
   @override
-  String ofSalary(String amount) {
-    return '$amount జీతంలో';
-  }
-
-  @override
-  String ofMoneyIn(String amount) {
-    return 'ఈ నెల వచ్చిన $amountలో';
-  }
-
-  @override
   String get salaryNotIn => 'ఇంకా రాలేదు';
 
   @override
@@ -3950,10 +3940,6 @@ class TextsTe extends Texts {
   String get stateNothingLogged => 'ఖర్చు నమోదు చేయలేదు';
 
   @override
-  String get trendLater =>
-      'రెండో నెలలో కూడా ఏదైనా నమోదయ్యాక ఇది చార్ట్‌గా మారుతుంది.';
-
-  @override
   String openMonth(String month) {
     return '$month నెలను తెరవండి';
   }
@@ -7119,7 +7105,7 @@ class TextsTe extends Texts {
   String get planPay => 'మీ జీతం';
 
   @override
-  String get planPayments => 'చెల్లింపులు';
+  String get planPayments => 'బిల్లులు';
 
   @override
   String get planLater => 'తర్వాత కోసం';
@@ -7392,4 +7378,35 @@ class TextsTe extends Texts {
 
   @override
   String get setupOwnBill => 'మీ సొంత బిల్లు';
+
+  @override
+  String get lampIn => 'వచ్చినవి';
+
+  @override
+  String get lampOut => 'పోయినవి, బిల్లులతో';
+
+  @override
+  String get overMore => 'వచ్చిన దానికంటే ఎక్కువ పోయింది';
+
+  @override
+  String get planUnsorted => 'కార్డ్ బిల్లు, నగదు';
+
+  @override
+  String countedTwicePaid(String amount) {
+    return 'ఎందుకంటే $amount బిల్లు కూడా కట్టినట్లు ఉంది, కాబట్టి రెండూ లెక్కలోకి వస్తున్నాయి.';
+  }
+
+  @override
+  String get entryFor => 'ఎవరికి';
+
+  @override
+  String entryBefore(String name) {
+    return 'ఇంతకు ముందు: $name';
+  }
+
+  @override
+  String get entryChange => 'మొత్తం మార్చండి';
+
+  @override
+  String get addAgainShort => 'మళ్లీ చేర్చండి';
 }

@@ -160,16 +160,6 @@ class TextsKn extends Texts {
   String get perDayLast => 'ಇಂದು ಈ ತಿಂಗಳ ಕೊನೆಯ ದಿನ';
 
   @override
-  String ofSalary(String amount) {
-    return '$amount ಸಂಬಳದ ಪೈಕಿ';
-  }
-
-  @override
-  String ofMoneyIn(String amount) {
-    return 'ಈ ತಿಂಗಳ $amount ಪೈಕಿ';
-  }
-
-  @override
   String get salaryNotIn => 'ಇನ್ನೂ ಬಂದಿಲ್ಲ';
 
   @override
@@ -3943,10 +3933,6 @@ class TextsKn extends Texts {
   String get stateNothingLogged => 'ಖರ್ಚು ದಾಖಲಿಸಿಲ್ಲ';
 
   @override
-  String get trendLater =>
-      'ಎರಡನೇ ತಿಂಗಳಲ್ಲೂ ಏನಾದರೂ ಸೇರಿದ ಮೇಲೆ ಇದು ಚಾರ್ಟ್ ಆಗುತ್ತದೆ.';
-
-  @override
   String openMonth(String month) {
     return '$month ತಿಂಗಳು ತೆರೆಯಿರಿ';
   }
@@ -7102,7 +7088,7 @@ class TextsKn extends Texts {
   String get planPay => 'ನಿಮ್ಮ ಸಂಬಳ';
 
   @override
-  String get planPayments => 'ಪಾವತಿಗಳು';
+  String get planPayments => 'ಬಿಲ್‌ಗಳು';
 
   @override
   String get planLater => 'ಮುಂದಕ್ಕಾಗಿ';
@@ -7374,4 +7360,35 @@ class TextsKn extends Texts {
 
   @override
   String get setupOwnBill => 'ನಿಮ್ಮ ಸ್ವಂತ ಬಿಲ್';
+
+  @override
+  String get lampIn => 'ಬಂದದ್ದು';
+
+  @override
+  String get lampOut => 'ಹೋದದ್ದು, ಬಿಲ್ ಸೇರಿ';
+
+  @override
+  String get overMore => 'ಬಂದದ್ದಕ್ಕಿಂತ ಹೆಚ್ಚು ಹೋಗಿದೆ';
+
+  @override
+  String get planUnsorted => 'ಕಾರ್ಡ್ ಬಿಲ್ ಮತ್ತು ನಗದು';
+
+  @override
+  String countedTwicePaid(String amount) {
+    return 'ಏಕೆಂದರೆ $amount ಬಿಲ್ ಕೂಡ ಪಾವತಿಯಾಗಿದೆ, ಆದ್ದರಿಂದ ಎರಡೂ ಲೆಕ್ಕಕ್ಕೆ ಬರುತ್ತಿವೆ.';
+  }
+
+  @override
+  String get entryFor => 'ಯಾರಿಗೆ';
+
+  @override
+  String entryBefore(String name) {
+    return 'ಹಿಂದೆ: $name';
+  }
+
+  @override
+  String get entryChange => 'ಮೊತ್ತ ಬದಲಿಸಿ';
+
+  @override
+  String get addAgainShort => 'ಮತ್ತೆ ಸೇರಿಸಿ';
 }

@@ -255,10 +255,10 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       // Fixed, so that a list of names keeps its room.
-      expect(tester.getSize(find.byType(IconTile).first).width, 44);
-      expect(tester.getSize(find.byType(IconTile).at(1)).width, 56);
+      expect(tester.getSize(find.byType(IconTile).first).width, 40);
+      expect(tester.getSize(find.byType(IconTile).at(1)).width, 50);
       expect(tester.getSize(find.byType(IconTile).last).width, 42);
-      expect(tester.getSize(find.byType(NewTile)).width, 56);
+      expect(tester.getSize(find.byType(NewTile)).width, 50);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));

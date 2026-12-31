@@ -12,7 +12,6 @@ import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/ui/amount_stepper.dart';
 import 'package:spendlight/ui/big_amount.dart';
 import 'package:spendlight/ui/buttons.dart';
-import 'package:spendlight/ui/keypad.dart';
 
 import 'pump_app.dart';
 
@@ -220,7 +219,7 @@ void main() {
       categoryId: 'builtin-fun',
     );
     await tester.pumpAndSettle();
-    expect(find.text('Over your plan'), findsOneWidget);
+    expect(find.text('More went out than came in'), findsOneWidget);
     await tapText(tester, 'Cover this from a goal');
     // Exactly what is missing is filled in.
     expect(find.text('4,000'), findsOneWidget);
@@ -256,7 +255,7 @@ void main() {
     await goals.setAside({id: 100000}, period: april, day: testToday);
     await tester.pumpAndSettle();
     await reachAndTap(tester, find.text('Today, ₹300 from a goal'));
-    await tapText(tester, 'Save');
+    await changeAmount(tester, '500');
     expect((await view(id)).balance, 100000);
     expect(await left(), 5880000);
   });
@@ -659,16 +658,7 @@ void main() {
     // As high as a phone again, or the keys would not be where they are.
     tester.view.physicalSize = const Size(1080, 2400);
     await tester.pumpAndSettle();
-    await showKeys(tester);
-    await reachAndTap(
-      tester,
-      find
-          .descendant(of: find.byType(Keypad), matching: find.byType(InkWell))
-          .last,
-    );
-    await tester.tap(find.widgetWithText(InkWell, '1').last);
-    await tester.pumpAndSettle();
-    await tapText(tester, 'Save');
+    await changeAmount(tester, '10001');
     expect((await view(id)).balance, 0);
     expect(await left(), 5700000 - 100);
   });
@@ -822,12 +812,7 @@ void main() {
     await open(tester);
     await tapText(tester, 'Bag');
     // 100 becomes 1,001.
-    await showKeys(tester);
-    for (final key in ['1', '0', '0', '1']) {
-      await tester.tap(find.widgetWithText(InkWell, key).last);
-      await tester.pumpAndSettle();
-    }
-    await tapText(tester, 'Save');
+    await changeAmount(tester, '1001');
     expect((await view(id)).balance, 27000);
     expect(await left(), 6000000 - 100100 + 3000);
   });

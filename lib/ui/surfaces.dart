@@ -66,7 +66,10 @@ extension Surfaces on Palette {
         ];
 
   /// The bar with the tabs, over the full width.
-  BoxDecoration get barBox => _barWith(BorderRadius.circular(28));
+  BoxDecoration get barBox => BoxDecoration(
+    color: bar,
+    border: Border(top: BorderSide(color: isDark ? edge : line)),
+  );
 
   /// The same for buttons that stand on the lower edge of the screen.
   BoxDecoration get footBox =>

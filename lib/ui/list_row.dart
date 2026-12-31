@@ -24,7 +24,7 @@ class ListRow extends StatelessWidget {
     this.trailingWidth,
     this.onTap,
     this.isQuiet = false,
-    this.minHeight = 57,
+    this.minHeight = 54,
     this.padding = const EdgeInsetsDirectional.only(start: 13, end: 17),
     super.key,
   });

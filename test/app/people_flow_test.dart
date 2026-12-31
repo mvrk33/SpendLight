@@ -11,6 +11,7 @@ import 'package:spendlight/data/stores/settings_store.dart';
 import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/debts.dart';
 import 'package:spendlight/domain/models.dart';
+import 'package:spendlight/features/entry/expense_slip.dart';
 import 'package:spendlight/features/entry/entry_sheet.dart';
 import 'package:spendlight/ui/amount_field.dart';
 import 'package:spendlight/ui/beam.dart';
@@ -446,10 +447,8 @@ void main() {
       // As high as a phone again, or the keys would not be where they are.
       tester.view.physicalSize = const Size(1080, 2400);
       await tester.pumpAndSettle();
-      await type(tester, '12000');
+      await changeAmount(tester, '12000');
       expect(here('Your share ₹3,000, lent ₹9,000'), findsOneWidget);
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
       expect(await balances(), {'Anu': 300000, 'Ravi': 300000, 'Sam': 300000});
 
       await go(tester, '/entry/$id');
@@ -457,8 +456,6 @@ void main() {
       await tester.pumpAndSettle();
       await tap(tester, find.byTooltip('Take out Sam'));
       await tester.tap(find.text('Done'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(await balances(), {'Anu': 400000, 'Ravi': 400000});
 
@@ -475,11 +472,9 @@ void main() {
       expect(await balances(), {'Anu': 400000, 'Ravi': 400000});
 
       await go(tester, '/entry/$id');
-      await tester.tap(find.byTooltip('Split a bill'));
+      await tester.tap(here('Split').first);
       await tester.pumpAndSettle();
       await tap(tester, find.text('Do not split'));
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
       expect(await balances(), isEmpty);
       expect((await ledger.entry(id))!.amount, 1200000);
     });
@@ -745,7 +740,7 @@ void main() {
     expect(find.text('Lent, Bus, from before'), findsOneWidget);
     await tester.tap(find.text('Ravi'));
     await tester.pumpAndSettle();
-    expect(find.text('Edit expense'), findsOneWidget);
+    expect(find.byType(ExpenseSlip), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Zoe'));

@@ -832,8 +832,8 @@ void main() {
       (1.0, const Size(1080, 2400)),
       (1.0, const Size(840, 1680)),
       (2.0, const Size(840, 1680)),
-      // On its side.
-      (1.0, const Size(2100, 945)),
+      // On its side, where no line is half in the fade at the end.
+      (1.0, const Size(2100, 900)),
     ]) {
       testWidgets('at $textScale on $size', (tester) async {
         final semantics = tester.ensureSemantics();

@@ -101,10 +101,11 @@ AlreadyThere? alreadyThere(
   final key = noteKey(note);
   AlreadyThere? found;
   for (final expense in history.on(day, amount)) {
-    // Two different notes are two different things.
+    // Two different notes are two different things. An amount such as 21,194
+    // does not come twice on a day by chance, whatever the category is.
     if (key.isNotEmpty && expense.key.isNotEmpty
         ? key == expense.key
-        : categoryId == expense.categoryId) {
+        : categoryId == expense.categoryId || _isRare(amount)) {
       found = AlreadyAdded(expense);
       break;
     }
@@ -114,7 +115,11 @@ AlreadyThere? alreadyThere(
     for (final bill in month.fixed) {
       final paidAt = bill.paidAt;
       if (bill.status != FixedStatus.paid || paidAt == null) continue;
-      if (bill.cost != amount || !_isSameThing(bill, key, categoryId)) continue;
+      if (bill.cost != amount ||
+          !(_isSameThing(bill, key, categoryId) ||
+              key.isEmpty && _isRare(amount))) {
+        continue;
+      }
       final paidOn = Day.of(DateTime.fromMillisecondsSinceEpoch(paidAt));
       final away = day.daysSince(paidOn).abs();
       if (away > 7 || (nearest != null && away >= nearest)) continue;
@@ -135,7 +140,9 @@ final class CountedTwice {
 }
 
 /// The latest expense of the current month that looks like a bill which is
-/// still open. A pair counts only when neither side fits anything else.
+/// still open, or else one with nearly the amount of a bill, whatever it is
+/// called and also when that was ticked: a transfer for an EMI has the name of
+/// whoever got it. A pair counts only when neither side fits anything else.
 CountedTwice? countedTwice(
   MonthInput month,
   SpendingHistory history, {
@@ -146,6 +153,21 @@ CountedTwice? countedTwice(
   if (!month.period.contains(today)) return null;
 
   final open = _open(month).toList();
+  final all = [
+    for (final bill in month.fixed)
+      if (bill.status != FixedStatus.skipped) bill,
+  ];
+  return _onlyPair(month, history, choices, open, _isPaymentOf) ??
+      _onlyPair(month, history, choices, all, _isSameSum);
+}
+
+CountedTwice? _onlyPair(
+  MonthInput month,
+  SpendingHistory history,
+  SuggestionChoices choices,
+  List<FixedItem> bills,
+  bool Function(FixedItem bill, PastExpense expense) isSame,
+) {
   final pairs = [
     for (final expense in history.newestFirst)
       if (expense.monthId == month.period.id &&
@@ -155,8 +177,8 @@ CountedTwice? countedTwice(
           !expense.isForLoan &&
           !expense.isSplit)
         for (final bill in _nearest([
-          for (final bill in open)
-            if (_isPaymentOf(bill, expense)) bill,
+          for (final bill in bills)
+            if (isSame(bill, expense)) bill,
         ], expense.day))
           CountedTwice(bill: bill, expense: expense),
   ];
@@ -200,6 +222,13 @@ bool _isPaymentOf(FixedItem bill, PastExpense expense) {
       _isSameThing(bill, expense.key, expense.categoryId);
 }
 
+/// Within a hundredth, for amounts that do not come twice by chance: large ones
+/// that are not a round hundred, or the very same.
+bool _isSameSum(FixedItem bill, PastExpense expense) =>
+    bill.cost >= 200000 &&
+    (expense.amount - bill.cost).abs() * 100 <= bill.cost &&
+    (expense.amount % 10000 != 0 || expense.amount == bill.cost);
+
 Iterable<FixedItem> _open(MonthInput month) =>
     month.fixed.where((bill) => bill.status == FixedStatus.open);
 
@@ -240,6 +269,9 @@ bool _isCommon(SpendingHistory history, int amount, Day today) =>
         .take(2)
         .length ==
     2;
+
+/// A thousand or more, and not a round hundred.
+bool _isRare(int amount) => amount >= 100000 && amount % 10000 != 0;
 
 /// Two equal bus fares a day are normal for some.
 bool _isOftenTwice(

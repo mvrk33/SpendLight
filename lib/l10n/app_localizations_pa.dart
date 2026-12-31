@@ -161,16 +161,6 @@ class TextsPa extends Texts {
   String get perDayLast => 'ਅੱਜ ਇਸ ਮਹੀਨੇ ਦਾ ਆਖਰੀ ਦਿਨ ਹੈ';
 
   @override
-  String ofSalary(String amount) {
-    return '$amount ਤਨਖਾਹ ਵਿੱਚੋਂ';
-  }
-
-  @override
-  String ofMoneyIn(String amount) {
-    return 'ਇਸ ਮਹੀਨੇ ਦੇ $amount ਵਿੱਚੋਂ';
-  }
-
-  @override
   String get salaryNotIn => 'ਅਜੇ ਨਹੀਂ ਆਈ';
 
   @override
@@ -3946,9 +3936,6 @@ class TextsPa extends Texts {
   String get stateNothingLogged => 'ਕੋਈ ਖਰਚਾ ਨਹੀਂ ਜੋੜਿਆ';
 
   @override
-  String get trendLater => 'ਦੂਜੇ ਮਹੀਨੇ ਵਿੱਚ ਕੁਝ ਜੁੜਨ ’ਤੇ ਇਹ ਚਾਰਟ ਬਣ ਜਾਵੇਗਾ।';
-
-  @override
   String openMonth(String month) {
     return '$month ਖੋਲ੍ਹੋ';
   }
@@ -7093,7 +7080,7 @@ class TextsPa extends Texts {
   String get planPay => 'ਤੁਹਾਡੀ ਤਨਖਾਹ';
 
   @override
-  String get planPayments => 'ਭੁਗਤਾਨ';
+  String get planPayments => 'ਬਿੱਲ';
 
   @override
   String get planLater => 'ਬਾਅਦ ਲਈ';
@@ -7364,4 +7351,35 @@ class TextsPa extends Texts {
 
   @override
   String get setupOwnBill => 'ਆਪਣਾ ਬਿੱਲ';
+
+  @override
+  String get lampIn => 'ਆਏ';
+
+  @override
+  String get lampOut => 'ਗਏ, ਬਿੱਲਾਂ ਸਮੇਤ';
+
+  @override
+  String get overMore => 'ਜਿੰਨੇ ਆਏ, ਉਸ ਤੋਂ ਵੱਧ ਗਏ';
+
+  @override
+  String get planUnsorted => 'ਕਾਰਡ ਬਿੱਲ ਤੇ ਨਕਦ';
+
+  @override
+  String countedTwicePaid(String amount) {
+    return 'ਕਿਉਂਕਿ $amount ਦਾ ਬਿੱਲ ਵੀ ਭਰਿਆ ਹੋਇਆ ਹੈ, ਇਸ ਲਈ ਦੋਵੇਂ ਗਿਣੇ ਜਾ ਰਹੇ ਹਨ।';
+  }
+
+  @override
+  String get entryFor => 'ਕਿਸ ਲਈ';
+
+  @override
+  String entryBefore(String name) {
+    return 'ਪਹਿਲਾਂ: $name';
+  }
+
+  @override
+  String get entryChange => 'ਰਕਮ ਬਦਲੋ';
+
+  @override
+  String get addAgainShort => 'ਫਿਰ ਜੋੜੋ';
 }

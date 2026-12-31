@@ -230,6 +230,9 @@ The [README](../README.md#how-it-works) explains the rest of the app in pictures
   Null is everyone. Without members no page asks (`FamilyFaces` is not there). A tap
   counts more than the words, the words more than what the same note was for before
   (`memberFor`). What was for somebody who is removed is for everyone again.
+- An expense that exists is an `ExpenseSlip`. Each change is saved by `_saveNow` and the page
+  stays, also after Undo. Only a new expense has a Save button.
+- The rows of Plan make up the whole pay. Whatever counts in `MonthSummary` needs one.
 - Everything there is to do when a month starts is on one card, `StartCard`. The other
   questions about money wait until it is gone, unless only the due of a card is missing.
 - Insights compares equal numbers of finished days and says nothing when a

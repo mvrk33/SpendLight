@@ -172,17 +172,10 @@ void main() {
         day: testToday,
       );
       await tester.pumpAndSettle();
-      await showKeys(tester);
-      for (final key in ['9', '0', '0', '0']) {
-        await tester.tap(
-          find.descendant(of: find.byType(Keypad), matching: find.text(key)),
-        );
-      }
-      await tester.pumpAndSettle();
+      await changeAmount(tester, '9000');
       expect(here('Your share ₹3,000, lent ₹6,000'), findsOneWidget);
-      expect(here('Paid from Lamp money: ₹1,000'), findsOneWidget);
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
+      expect(here('Paid from Lamp money'), findsOneWidget);
+      expect(here('₹1,000'), findsOneWidget);
       expect(await inGoal(goal), 0);
       expect((await view(id)).sum.spent, 300000);
       expect([for (final p in await debts.all()) p.balance], [300000, 300000]);

@@ -160,16 +160,6 @@ class TextsEn extends Texts {
   String get perDayLast => 'Today is the last day of this month';
 
   @override
-  String ofSalary(String amount) {
-    return 'of $amount salary';
-  }
-
-  @override
-  String ofMoneyIn(String amount) {
-    return 'of $amount this month';
-  }
-
-  @override
   String get salaryNotIn => 'Not in yet';
 
   @override
@@ -3912,10 +3902,6 @@ class TextsEn extends Texts {
   String get stateNothingLogged => 'no spending logged';
 
   @override
-  String get trendLater =>
-      'This becomes a chart once a second month has something in it.';
-
-  @override
   String openMonth(String month) {
     return 'Open $month';
   }
@@ -7057,7 +7043,7 @@ class TextsEn extends Texts {
   String get planPay => 'Your pay';
 
   @override
-  String get planPayments => 'Payments';
+  String get planPayments => 'Bills';
 
   @override
   String get planLater => 'For later';
@@ -7067,12 +7053,12 @@ class TextsEn extends Texts {
 
   @override
   String planFree(String amount) {
-    return '$amount has no place yet';
+    return '$amount is not planned yet';
   }
 
   @override
   String planTooMuch(String amount) {
-    return '$amount more planned than there is';
+    return '$amount more than you have';
   }
 
   @override
@@ -7327,4 +7313,35 @@ class TextsEn extends Texts {
 
   @override
   String get setupOwnBill => 'Your own bill';
+
+  @override
+  String get lampIn => 'Money in';
+
+  @override
+  String get lampOut => 'Money out, with bills';
+
+  @override
+  String get overMore => 'More went out than came in';
+
+  @override
+  String get planUnsorted => 'Card bills and cash';
+
+  @override
+  String countedTwicePaid(String amount) {
+    return 'Because the bill of $amount is ticked as paid too, so both are counted.';
+  }
+
+  @override
+  String get entryFor => 'For';
+
+  @override
+  String entryBefore(String name) {
+    return '$name before';
+  }
+
+  @override
+  String get entryChange => 'Change the amount';
+
+  @override
+  String get addAgainShort => 'Add again';
 }

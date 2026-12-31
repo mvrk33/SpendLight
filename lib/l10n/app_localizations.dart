@@ -368,18 +368,6 @@ abstract class Texts {
   /// **'Today is the last day of this month'**
   String get perDayLast;
 
-  /// No description provided for @ofSalary.
-  ///
-  /// In en, this message translates to:
-  /// **'of {amount} salary'**
-  String ofSalary(String amount);
-
-  /// No description provided for @ofMoneyIn.
-  ///
-  /// In en, this message translates to:
-  /// **'of {amount} this month'**
-  String ofMoneyIn(String amount);
-
   /// No description provided for @salaryNotIn.
   ///
   /// In en, this message translates to:
@@ -6122,12 +6110,6 @@ abstract class Texts {
   /// **'no spending logged'**
   String get stateNothingLogged;
 
-  /// No description provided for @trendLater.
-  ///
-  /// In en, this message translates to:
-  /// **'This becomes a chart once a second month has something in it.'**
-  String get trendLater;
-
   /// No description provided for @openMonth.
   ///
   /// In en, this message translates to:
@@ -11254,7 +11236,7 @@ abstract class Texts {
   /// No description provided for @planPayments.
   ///
   /// In en, this message translates to:
-  /// **'Payments'**
+  /// **'Bills'**
   String get planPayments;
 
   /// No description provided for @planLater.
@@ -11272,13 +11254,13 @@ abstract class Texts {
   /// No description provided for @planFree.
   ///
   /// In en, this message translates to:
-  /// **'{amount} has no place yet'**
+  /// **'{amount} is not planned yet'**
   String planFree(String amount);
 
   /// No description provided for @planTooMuch.
   ///
   /// In en, this message translates to:
-  /// **'{amount} more planned than there is'**
+  /// **'{amount} more than you have'**
   String planTooMuch(String amount);
 
   /// No description provided for @planSoFar.
@@ -11670,6 +11652,60 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Your own bill'**
   String get setupOwnBill;
+
+  /// No description provided for @lampIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get lampIn;
+
+  /// No description provided for @lampOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Money out, with bills'**
+  String get lampOut;
+
+  /// No description provided for @overMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More went out than came in'**
+  String get overMore;
+
+  /// No description provided for @planUnsorted.
+  ///
+  /// In en, this message translates to:
+  /// **'Card bills and cash'**
+  String get planUnsorted;
+
+  /// No description provided for @countedTwicePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Because the bill of {amount} is ticked as paid too, so both are counted.'**
+  String countedTwicePaid(String amount);
+
+  /// No description provided for @entryFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For'**
+  String get entryFor;
+
+  /// No description provided for @entryBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} before'**
+  String entryBefore(String name);
+
+  /// No description provided for @entryChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the amount'**
+  String get entryChange;
+
+  /// No description provided for @addAgainShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add again'**
+  String get addAgainShort;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

@@ -94,7 +94,7 @@ class Lamp extends StatelessWidget {
     final texts = Texts.of(context);
     final styles = TextStyles.of(context);
     final number = BigAmount(
-      summary.left.abs(),
+      label == null ? summary.left : summary.left.abs(),
       format: format,
       style: styles.heroMoney,
       isShort: onTap != null,
@@ -115,7 +115,7 @@ class Lamp extends StatelessWidget {
     };
     // The page of a month has it in the middle, that of a new month at the side.
     final isMonth = label == null;
-    final whole = perDay == null ? wholeIn(context) : null;
+    final flow = flowIn(context);
     final note = perDay == null || this.note == null
         ? null
         : Balanced(
@@ -163,12 +163,22 @@ class Lamp extends StatelessWidget {
                     const SizedBox(height: 8),
                     Beam(summary: summary, format: format, hasLegend: false),
                   ],
-                  if (perDay != null || whole != null)
+                  if (perDay != null || isMonth)
                     SizedBox(height: isMonth ? 2 : 10),
-                  ?perDay,
+                  if (perDay != null)
+                    perDay
+                  else if (isMonth)
+                    // Always one line, so that nothing moves from one month to
+                    // the next.
+                    Text(
+                      summary.isOver && !keepsPace ? texts.overMore : ' ',
+                      textAlign: TextAlign.center,
+                      style: styles.body.copyWith(fontWeight: FontWeight.w500),
+                    ),
                   ?note,
-                  ?whole,
-                  if (pace case final pace?)
+                  if (isMonth && summary.isOver && keepsPace)
+                    _Pace(texts.overMore)
+                  else if (pace case final pace?)
                     _Pace(pace)
                   else if (keepsPace)
                     const Visibility(
@@ -178,6 +188,7 @@ class Lamp extends StatelessWidget {
                       maintainState: true,
                       child: _Pace(' '),
                     ),
+                  ?flow,
                 ],
               ),
             ),
@@ -215,8 +226,7 @@ extension on Lamp {
 
   String labelIn(Texts texts) {
     if (label case final label?) return label;
-    if (summary.isOver) return texts.overPlan;
-    if (summary.daysLeft != null) return texts.leftToSpend;
+    if (summary.isOver || summary.daysLeft != null) return texts.leftToSpend;
     return period!.end <= today! ? texts.leftAtEnd : texts.leftPlanned;
   }
 
@@ -236,18 +246,54 @@ extension on Lamp {
     );
   }
 
-  /// All the money of the month, where nothing is said for each day.
-  Widget? wholeIn(BuildContext context) {
+  /// What came in and what went out, which makes the amount above them.
+  Widget? flowIn(BuildContext context) {
     final whole = summary.moneyToUse;
     if (label != null || whole <= 0) return null;
     final texts = Texts.of(context);
-    return MoneyText(
-      whole == summary.salaryCounted
-          ? texts.ofSalary(format(whole))
-          : texts.ofMoneyIn(format(whole)),
-      textAlign: TextAlign.center,
-      // As high as the line for each day, which stands here in this month.
-      style: TextStyles.of(context).body.copyWith(fontWeight: FontWeight.w500),
+    final styles = TextStyles.of(context);
+    Widget part(String name, int amount) => Expanded(
+      child: Column(
+        children: [
+          LayoutBuilder(
+            builder: (context, box) => Text(
+              name,
+              textAlign: TextAlign.center,
+              textScaler: scalerForWholeWords(
+                context,
+                name,
+                styles.rowDetail,
+                width: box.maxWidth,
+              ),
+              style: styles.rowDetail.copyWith(color: styles.ink),
+            ),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: MoneyText(format(amount), style: styles.rowMoney),
+          ),
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: DecoratedBox(
+        decoration: const ShapeDecoration(
+          color: Color(0x26000000),
+          shape: Radii.buttonShape,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 10,
+            children: [
+              part(texts.lampIn, whole),
+              part(texts.lampOut, whole - summary.left),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -328,7 +374,7 @@ class FoldedLamp extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              summary.isOver ? texts.overPlan : texts.leftToSpend,
+              texts.leftToSpend,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: styles.label,

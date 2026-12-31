@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -21,12 +22,14 @@ import '../../domain/models.dart';
 import '../../domain/note_key.dart';
 import '../../domain/occasions.dart';
 import '../../domain/quick_line.dart';
+import '../../domain/spending_history.dart';
 import '../../domain/suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/entry_hints.dart';
 import '../../state/family.dart';
 import '../../state/event_counter.dart';
 import '../../state/goals.dart';
+import '../../state/insights.dart';
 import '../../state/layout.dart';
 import '../../state/occasions.dart';
 import '../../state/pay_bill.dart';
@@ -35,11 +38,13 @@ import '../../state/providers.dart';
 import '../../state/search.dart';
 import '../../state/suggestion_texts.dart';
 import '../../state/suggestions.dart';
+import '../../ui/amount_field.dart';
 import '../../ui/buttons.dart';
 import '../../ui/cards.dart';
 import '../../ui/category_look.dart';
 import '../../ui/dates.dart';
 import '../../ui/day_choice.dart';
+import '../../ui/field_label.dart';
 import '../../ui/goal_field.dart';
 import '../../ui/goal_look.dart';
 import '../../ui/icons.dart';
@@ -54,12 +59,14 @@ import '../../ui/money_tint.dart';
 import '../../ui/palette.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surfaces.dart';
+import '../../ui/text_styles.dart';
 import '../../ui/paid_or_planned.dart';
 import 'amount_head.dart';
 import 'category_cards.dart';
 import 'category_grid.dart';
 import 'entry_layout.dart';
 import 'entry_questions.dart';
+import 'expense_slip.dart';
 import 'fading_end.dart';
 import 'hint_row.dart';
 import 'line_layout.dart';
@@ -121,7 +128,6 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
 
   /// Whether all categories stand in place of the likely ones.
   var _showsAll = false;
-  var _isDayOpen = false;
 
   /// Number keys for this once, because the note has numbers of its own.
   var _needsKeys = false;
@@ -827,23 +833,6 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(Texts.of(context).cardNothing)));
 
-  void _updateTapped(EntryRow entry) => _once(() async {
-    var amount = _amount;
-    if (_owedFor(amount) == null) return _pickSplit();
-    if (_categoryId == 'builtin-cardBill' &&
-        entry.categoryId != _categoryId &&
-        _split == null) {
-      final rest = await _askCard();
-      if (rest == null || !mounted) return;
-      if (rest <= 0) {
-        _sayNothingAdded();
-        return saveOnce(() => _delete(entry));
-      }
-      amount = rest;
-    }
-    await saveOnce(() => _update(entry, amount));
-  });
-
   Future<void> _saveNew(
     CategoryRow category,
     int typed,
@@ -1178,12 +1167,26 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
         _change(() => _day = today);
       }
     });
-    final entry = _entry;
-    final title = widget.entryId == null ? texts.add : texts.editExpense;
+    if (widget.entryId != null) {
+      final entry = _entry;
+      // Undo changes it from outside, and so does the other half of it.
+      ref.listen(historyProvider, (_, _) {
+        if (!_isBusy && _ready) unawaited(_reload());
+      });
+      if (entry == null || calendar == null) {
+        return ColoredBox(color: Palette.of(context).background);
+      }
+      return _slipBuild(
+        texts: texts,
+        format: format,
+        entry: entry,
+        calendar: calendar,
+      );
+    }
     final knowsHow = ref.watch(quickEntryProvider.select((q) => !q.isLoading));
     if (calendar == null || !knowsHow || (!_ready && !_hasDraft)) {
       return EntryLayout(
-        title: title,
+        title: texts.add,
         head: const SizedBox(height: 160),
         fields: const SizedBox(height: 500, width: double.infinity),
         keypad: const SizedBox(),
@@ -1195,9 +1198,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final period = calendar.containing(_day);
     // Where it goes without saying: the month on the screen, or for an expense
     // that exists, its own.
-    final usual = entry == null
-        ? ref.watch(shownPeriodProvider)
-        : calendar.containing(entry.day);
+    final usual = ref.watch(shownPeriodProvider);
     final hasDate = _shows(
       _Field.date,
       isWanted: prefs.hasDate,
@@ -1261,7 +1262,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     // hints then says it, and the button above opens it.
     final isShort = EntryLayout.isShort(context);
     final split = _split;
-    final planned = hasButton || !hasAmount || entry != null
+    final planned = hasButton || !hasAmount
         ? null
         : categories.where((c) => c.id == _categoryOfCost).firstOrNull;
     final splitRow = split == null
@@ -1298,14 +1299,14 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final sidePadding = EdgeInsets.symmetric(horizontal: isCompact ? 12 : 16);
     OccasionChoice occasionChoice({bool isInRow = false}) => OccasionChoice(
       place: _occasion,
-      isNew: entry == null,
+      isNew: true,
       isInRow: isInRow,
       padding: isInRow ? EdgeInsets.zero : sidePadding,
       onChanged: isSaving ? null : _setOccasion,
     );
 
     return EntryLayout(
-      title: title,
+      title: texts.add,
       actions: [
         // A third button would leave no room for the title of a small phone. The
         // last one makes way for it.
@@ -1346,12 +1347,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
               partsOf: _split?.of,
               day: _day,
               nudge: _nudge,
-              keys: _isFolded && entry != null
-                  ? AmountKeys.away
-                  : _isSavedAmount
-                  ? AmountKeys.replacing
-                  : AmountKeys.typing,
-              entry: entry,
+              keys: _isSavedAmount ? AmountKeys.replacing : AmountKeys.typing,
               goal: goal?.name,
               categoryId: hasButton ? _categoryId : null,
               goesTo: period == usual
@@ -1417,7 +1413,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
                   _FactChip(
                     icon: splitRow.icon,
                     // The row for hints has the shares where this is short.
-                    text: isShort && entry == null
+                    text: isShort
                         ? splitRow.title
                         : splitRow.details ?? splitRow.title,
                     onTap: splitRow.onTap,
@@ -1432,41 +1428,60 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
           SizedBox(height: isCompact ? 1 : 3),
           if (!_ready)
             const SizedBox(height: 48)
-          else if (entry != null)
-            _Actions(
-              isCompact: isCompact,
-              onBill:
-                  isSaving ||
-                      !(ref.watch(_mayPayBillProvider(entry)).value ?? false) ||
-                      ref.watch(_openBillsProvider(entry.monthId)).isEmpty
-                  ? null
-                  : () => _once(() => _linkBill(entry)),
-              onAgain: () =>
-                  context.pushReplacement('/entry/new?like=${entry.id}'),
-              onMoneyBack: () =>
-                  context.pushReplacement('/entry/${entry.id}/back'),
-              onDelete: () => _once(() => saveOnce(() => _delete(entry))),
-            )
           else
-            HintRow(
-              typing: _typing,
-              sentence: isShort && hasAmount && split != null
-                  ? _splitText(texts, format, split)!
-                  : hasButton
-                  ? texts.pickCategory
-                  : hasAmount
-                  ? texts.chooseCategory
-                  : texts.typeAmount,
-              // The shares are said nowhere else on such a small phone.
-              planned: isShort && split != null ? null : planned,
-              plannedFor: _costName,
-              onNote: _takeNote,
-              onBill: _payBill,
-              onCategory: _tapped,
-              onUsual: _takeUsual,
+            Row(
+              children: [
+                Expanded(
+                  child: HintRow(
+                    typing: _typing,
+                    sentence: isShort && hasAmount && split != null
+                        ? _splitText(texts, format, split)!
+                        : hasButton
+                        ? texts.pickCategory
+                        : hasAmount
+                        ? texts.chooseCategory
+                        : texts.typeAmount,
+                    // The shares are said nowhere else on such a small phone.
+                    planned: isShort && split != null ? null : planned,
+                    plannedFor: _costName,
+                    onNote: _takeNote,
+                    onBill: _payBill,
+                    onCategory: _tapped,
+                    onUsual: _takeUsual,
+                  ),
+                ),
+                // The way back to the line, in words, as the line offers the
+                // keys. Once something is typed the pencil above is enough.
+                if (_hasDraft &&
+                    !hasAmount &&
+                    // Where both fit. The pencil is always there.
+                    widthOfText(
+                              context,
+                              hasButton ? texts.pickCategory : texts.typeAmount,
+                              TextStyles.of(context).label,
+                            ) +
+                            widthOfText(
+                              context,
+                              texts.typeLine,
+                              TextStyles.of(context).linkText,
+                            ) +
+                            76 <=
+                        MediaQuery.widthOf(context))
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: LinkButton(
+                          texts.typeLine,
+                          icon: AppIcon.pencil,
+                          onPressed: () => _useKeys(false),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          // What can be done with it comes first where there is hardly room.
-          if (isShort && !isFolded && entry != null) ?splitRow,
           SizedBox(height: isCompact ? 0 : 3),
           ?_faces(
             EdgeInsets.fromLTRB(sidePadding.left, 0, sidePadding.right, 6),
@@ -1495,11 +1510,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
           : null,
       button: !hasButton
           ? null
-          : canSave &&
-                entry == null &&
-                chosen == null &&
-                !isBeside &&
-                !_isFolded
+          : canSave && chosen == null && !isBeside && !_isFolded
           ? MainButton(
               texts.pickCategory,
               onPressed: () => setState(() => _isFolded = true),
@@ -1508,13 +1519,424 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
               texts.save,
               onPressed: !canSave
                   ? null
-                  : entry != null
-                  ? () => _updateTapped(entry)
                   : chosen == null
                   ? null
                   : () => _add(chosen),
             ),
     );
+  }
+
+  /// An expense that exists, as a slip. Each change is saved at once, and the page
+  /// stays for the next one.
+  Widget _slipBuild({
+    required Texts texts,
+    required MoneyFormat format,
+    required EntryRow entry,
+    required MonthCalendar calendar,
+  }) {
+    final category = (ref.watch(allCategoriesProvider).value ?? const [])
+        .where((c) => c.id == entry.categoryId)
+        .firstOrNull;
+    final categoryTitle = category == null
+        ? texts.noCategory
+        : categoryName(texts, name: category.name, builtIn: category.builtIn);
+    final split = _split;
+    final choices = _choices;
+    final goal = choices.where((g) => g.id == _goalId).firstOrNull;
+    final events = ref.watch(occasionsProvider).value ?? const <OccasionView>[];
+    final event = events.where((e) => e.id == _occasion.id).firstOrNull;
+    final offersEvent = events.any((e) => !e.isDone);
+    final paysBill =
+        (ref.watch(_mayPayBillProvider(entry)).value ?? false) &&
+        ref.watch(_openBillsProvider(entry.monthId)).isNotEmpty;
+    final face = ref
+        .watch(facesProvider)
+        .where((f) => f.id == entry.memberId)
+        .firstOrNull;
+    final note = entry.note.trim();
+    final isBusy = isSaving || !_ready;
+    VoidCallback? tap(Future<void> Function() then) =>
+        isBusy ? null : () => _once(then);
+    final at = DateTime.fromMillisecondsSinceEpoch(entry.createdAt);
+    final more = [
+      if (choices.isNotEmpty && goal == null)
+        (texts.payFromGoal, () => _once(() => _pickGoal(format))),
+      if (offersEvent && event == null)
+        (texts.occasionForAny, () => _once(_pickEvent)),
+      if (paysBill) (texts.paysBill, () => _once(() => _linkBill(entry))),
+    ];
+    final like = [
+      ?_likeIt(entry, calendar, categoryTitle),
+      ?_before(texts, entry),
+    ];
+    return ExpenseSlip(
+      icon: categoryIcon(icon: category?.icon, builtIn: category?.builtIn),
+      name: note.isEmpty ? categoryTitle : note,
+      when: [
+        fullDate(context, entry.day),
+        // Only then its time says when it was.
+        if (Day.of(at) == entry.day)
+          timeName(context, hour: at.hour, minute: at.minute),
+      ].join(', '),
+      // The whole bill, and below it who has which part of it.
+      amount: split == null ? entry.amount : _amount,
+      format: format,
+      details: split == null ? null : _splitText(texts, format, split),
+      message: saveError,
+      onAmount: tap(_pickAmount),
+      onDelete: isBusy
+          ? null
+          : () => _once(() => saveOnce(() => _delete(entry))),
+      lines: [
+        (
+          label: texts.category,
+          value: categoryTitle,
+          onTap: tap(_pickCategory),
+        ),
+        (
+          label: texts.date,
+          value: fullDate(context, entry.day),
+          onTap: tap(() async {
+            await _pickDay(ref.read(todayProvider));
+            await _saveNow();
+          }),
+        ),
+        if (ref.watch(facesProvider).isNotEmpty)
+          (
+            label: texts.entryFor,
+            value: face?.name ?? texts.everyone,
+            onTap: tap(_pickMember),
+          ),
+        (
+          label: texts.note,
+          value: note.isEmpty ? '–' : note,
+          onTap: tap(_pickNote),
+        ),
+        if (split != null)
+          (
+            label: texts.split,
+            value: switch (split) {
+              IPaid(:final names) => texts.splitPaidFor(names.join(', ')),
+              SomeonePaid(:final name) => texts.splitPaidBy(name),
+            },
+            onTap: tap(() async {
+              await _pickSplit();
+              await _saveNow();
+            }),
+          ),
+        if (goal != null)
+          (
+            label: texts.paidFrom(goal.name),
+            value: format(entry.fromGoal),
+            onTap: tap(() => _pickGoal(format)),
+          ),
+        if (event != null)
+          (
+            label: texts.shortcutEvents,
+            value: [
+              event.name,
+              ?event.costs
+                  .where((c) => c.id == _occasion.costId)
+                  .firstOrNull
+                  ?.name,
+            ].join(', '),
+            onTap: tap(_pickEvent),
+          ),
+      ],
+      actions: [
+        (
+          icon: AppIcon.split,
+          name: texts.split,
+          onTap: tap(() async {
+            await _pickSplit();
+            await _saveNow();
+          }),
+        ),
+        (
+          icon: AppIcon.undo,
+          name: texts.moneyBack,
+          onTap: isBusy
+              ? null
+              : () => context.pushReplacement('/entry/${entry.id}/back'),
+        ),
+        (
+          icon: AppIcon.repeat,
+          name: texts.addAgainShort,
+          onTap: isBusy
+              ? null
+              : () => context.pushReplacement('/entry/new?like=${entry.id}'),
+        ),
+        if (more.isNotEmpty)
+          (
+            icon: AppIcon.dots,
+            name: texts.more,
+            onTap: isBusy ? null : () => _askMore(texts, more),
+          ),
+      ],
+      charts: like.isNotEmpty ? like : [?_ofMonth(texts, entry, calendar)],
+    );
+  }
+
+  /// What its category cost in the last months. While there is only one, what
+  /// else that category had in it.
+  SlipChart? _likeIt(EntryRow entry, MonthCalendar calendar, String title) {
+    final month = calendar.containing(entry.day);
+    final months = ref.watch(
+      categoryMonthsProvider((last: month, categoryId: entry.categoryId)),
+    );
+    if (months.isNotEmpty) {
+      return (
+        title: title,
+        bars: [
+          for (final one in months)
+            (
+              name: tinyMonthName(context, one.period),
+              amount: one.amount,
+              isNow: one == months.last,
+            ),
+        ],
+      );
+    }
+    final history = ref.watch(historyProvider).value;
+    if (history == null) return null;
+    final others = [
+      for (final one in history.newestFirst)
+        if (one.categoryId == entry.categoryId && month.contains(one.day)) one,
+    ];
+    return _bars('$title, ${shortMonthName(context, month)}', entry, others);
+  }
+
+  /// Its category beside the largest others of the month, for an expense like
+  /// which there was none.
+  SlipChart? _ofMonth(Texts texts, EntryRow entry, MonthCalendar calendar) {
+    final month = calendar.containing(entry.day);
+    final data = ref.watch(monthDataProvider(month)).value;
+    if (data == null) return null;
+    final sums =
+        data
+            .summary(ref.watch(todayProvider))
+            .byCategory
+            .entries
+            .where((e) => e.value > 0)
+            .toList()
+          ..sort((a, b) => b.value.compareTo(a.value));
+    final own = sums.where((e) => e.key == entry.categoryId);
+    final others = sums.where((e) => e.key != entry.categoryId).take(4);
+    if (own.isEmpty || others.isEmpty) return null;
+    final shown = [...own, ...others]
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return (
+      title: monthName(context, month),
+      bars: [
+        for (final MapEntry(key: id, value: amount) in shown)
+          (
+            name: switch (data.categories[id]) {
+              null => texts.noCategory,
+              final category => categoryName(
+                texts,
+                name: category.name,
+                builtIn: category.builtIn,
+              ),
+            },
+            amount: amount,
+            isNow: id == entry.categoryId,
+          ),
+      ],
+    );
+  }
+
+  /// What was paid under the same name before it.
+  SlipChart? _before(Texts texts, EntryRow entry) {
+    final key = noteKey(entry.note);
+    final history = ref.watch(historyProvider).value;
+    if (key.isEmpty || history == null) return null;
+    return _bars(texts.entryBefore(entry.note.trim()), entry, [
+      for (final one in history.withKey(key))
+        if (one.day <= entry.day) one,
+    ]);
+  }
+
+  /// The expense beside the latest of [others]. Null when it is alone.
+  SlipChart? _bars(String title, EntryRow entry, List<PastExpense> others) {
+    final all = [
+      for (final one in others)
+        if (one.id != entry.id) one,
+    ].take(5).toList()..sort((a, b) => a.day.compareTo(b.day));
+    if (all.isEmpty) return null;
+    return (
+      title: title,
+      bars: [
+        for (final one in all)
+          (name: shortDate(context, one.day), amount: one.amount, isNow: false),
+        (
+          name: shortDate(context, entry.day),
+          amount: entry.amount,
+          isNow: true,
+        ),
+      ],
+    );
+  }
+
+  /// Saves what was just changed, if anything was, and shows it as it is stored.
+  /// Also after a question about it was closed, where nothing is.
+  Future<void> _saveNow() async {
+    final entry = _entry;
+    if (entry == null || !mounted) return;
+    final owed = _owedFor(_amount);
+    final saved = await ref.read(debtStoreProvider).sharesOf(entry.id);
+    if (!mounted) return;
+    final isSame =
+        owed != null &&
+        listEquals(owed, saved) &&
+        _ownOf(_amount) == entry.amount &&
+        _day == entry.day &&
+        _categoryId == entry.categoryId &&
+        _note.text.trim() == entry.note.trim() &&
+        _goalId == entry.goalId &&
+        _member == entry.memberId &&
+        _occasion == _placeOf(entry);
+    if (isSame) return;
+    var amount = _amount;
+    if (owed == null) {
+      await _pickSplit();
+      if (!mounted || _owedFor(_amount) == null) return _reload();
+      amount = _amount;
+    }
+    if (_categoryId == 'builtin-cardBill' &&
+        entry.categoryId != _categoryId &&
+        _split == null) {
+      final rest = await _askCard();
+      if (!mounted) return;
+      if (rest == null) return _reload();
+      if (rest <= 0) {
+        _sayNothingAdded();
+        return saveOnce(() => _delete(entry));
+      }
+      amount = rest;
+    }
+    await saveOnce(() => _update(entry, amount), stays: true);
+    await _reload();
+  }
+
+  /// As it is stored, such as after Undo.
+  Future<void> _reload() async {
+    if (!mounted || isSaving) return;
+    _isGoalNew = false;
+    _goalOfOccasion = null;
+    try {
+      await _load();
+    } on Object {
+      // It is there already, only older.
+    }
+  }
+
+  Future<T?> _ask<T>(Widget sheet) => showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: sheet,
+    ),
+  );
+
+  Future<void> _pickAmount() async {
+    final format = ref.read(moneyFormatProvider);
+    final amount = await _ask<int>(
+      _AmountSheet(amount: _amount, format: format),
+    );
+    if (amount == null || !mounted) return;
+    _change(() => _typed.value = _typedFrom(amount));
+    await _saveNow();
+  }
+
+  Future<void> _pickNote() async {
+    final note = await _ask<String>(_NoteSheet(note: _note.text));
+    if (note == null || !mounted) return;
+    _change(() => _note.text = note);
+    await _saveNow();
+  }
+
+  Future<void> _pickMember() async {
+    final texts = Texts.of(context);
+    final picked = await _ask<({String? id})>(
+      SheetBody(
+        title: texts.forWhom,
+        children: [
+          Builder(
+            builder: (context) => FamilyFaces(
+              family: ref.read(facesProvider),
+              chosen: _member,
+              onChanged: (id) => Navigator.pop(context, (id: id)),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    _setMember(picked.id);
+    await _saveNow();
+  }
+
+  Future<void> _pickGoal(MoneyFormat format) async {
+    await _pickPayer(format);
+    await _saveNow();
+  }
+
+  Future<void> _pickEvent() async {
+    final offered = [
+      for (final view
+          in ref.read(occasionsProvider).value ?? const <OccasionView>[])
+        if (view.id == _occasion.id || !view.isDone) view,
+    ];
+    final chosen = await askOccasion(
+      context,
+      choices: offered,
+      chosen: _occasion,
+    );
+    if (chosen == null || !mounted) return;
+    await _setOccasion(
+      chosen,
+      offered.where((o) => o.id == chosen.id).firstOrNull,
+    );
+    await _saveNow();
+  }
+
+  /// What is seldom needed.
+  Future<void> _askMore(Texts texts, List<(String, VoidCallback)> more) async {
+    final chosen = await _ask<VoidCallback>(
+      SheetBody(
+        title: texts.more,
+        children: [
+          GroupedList(
+            margin: EdgeInsets.zero,
+            children: [
+              for (final (name, onTap) in more)
+                Builder(
+                  builder: (context) => ListRow(
+                    title: name,
+                    trailing: const RowArrow(),
+                    onTap: () => Navigator.pop(context, onTap),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+    chosen?.call();
+  }
+
+  Future<void> _pickCategory() async {
+    final picked = await showModalBottomSheet<CategoryRow>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => _CategorySheet(chosen: _categoryId),
+    );
+    if (picked == null || !mounted) return;
+    _tapped(picked);
+    await _saveNow();
   }
 
   Widget _lineBuild({
@@ -1565,7 +1987,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
               : shortDate(context, _day),
           label: '${texts.date}: ${fullDate(context, _day)}',
           isChosen: _day != today,
-          onTap: () => setState(() => _isDayOpen = !_isDayOpen),
+          onTap: () => _once(() => _pickDay(today)),
         ),
       Option(
         AppIcon.split,
@@ -1689,24 +2111,6 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
             ),
           const SizedBox(height: 12),
           OptionBar(options),
-          if (hasDate && _isDayOpen)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: OnOneRow(
-                DayChoice(
-                  day: _day,
-                  today: today,
-                  onChanged: (day) => _change(() {
-                    _day = day;
-                    _isDayOpen = false;
-                  }),
-                  onOther: () async {
-                    await _pickDay(today);
-                    if (mounted) setState(() => _isDayOpen = false);
-                  },
-                ),
-              ),
-            ),
           if (_ready)
             OccasionChoice(
               place: _occasion,
@@ -1941,39 +2345,131 @@ final _openBillsProvider = Provider.autoDispose
       ];
     });
 
-/// What else can be done with an expense that exists.
-class _Actions extends StatelessWidget {
-  const _Actions({
-    required this.isCompact,
-    required this.onBill,
-    required this.onAgain,
-    required this.onMoneyBack,
-    required this.onDelete,
-  });
+class _AmountSheet extends StatefulWidget {
+  const _AmountSheet({required this.amount, required this.format});
 
-  final bool isCompact;
+  final int amount;
+  final MoneyFormat format;
 
-  /// Null where no bill is open.
-  final VoidCallback? onBill;
-  final VoidCallback onAgain;
-  final VoidCallback onMoneyBack;
-  final VoidCallback onDelete;
+  @override
+  State<_AmountSheet> createState() => _AmountSheetState();
+}
+
+class _AmountSheetState extends State<_AmountSheet> {
+  final _form = GlobalKey<FormState>();
+  late final _amount = TextEditingController(
+    text: widget.format.plain(widget.amount),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    // The first digit begins a new one.
+    _amount.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _amount.text.length,
+    );
+  }
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    return OptionBar(
-      [
-        if (onBill case final onBill?)
-          Option(AppIcon.calendar, texts.paysBill, onTap: onBill),
-        Option(AppIcon.repeat, texts.addAgain, onTap: onAgain),
-        Option(AppIcon.cash, texts.moneyBack, onTap: onMoneyBack),
-        Option(AppIcon.trash, texts.delete, onTap: onDelete, isDanger: true),
-      ],
-      margin: EdgeInsets.symmetric(
-        horizontal: isCompact ? 12 : 16,
-        vertical: isCompact ? 4 : 8,
+    return Form(
+      key: _form,
+      child: SheetBody(
+        title: texts.entryChange,
+        button: MainButton(
+          texts.save,
+          onPressed: () {
+            if (!isComplete(_form)) return;
+            Navigator.pop(context, widget.format.parse(_amount.text));
+          },
+        ),
+        children: [
+          AmountField(
+            controller: _amount,
+            format: widget.format,
+            label: texts.amount,
+            allowZero: false,
+            autofocus: true,
+            isMain: true,
+          ),
+        ],
       ),
     );
   }
+}
+
+class _NoteSheet extends StatefulWidget {
+  const _NoteSheet({required this.note});
+
+  final String note;
+
+  @override
+  State<_NoteSheet> createState() => _NoteSheetState();
+}
+
+class _NoteSheetState extends State<_NoteSheet> {
+  late final _note = TextEditingController(text: widget.note);
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  void _done() => Navigator.pop(context, _note.text.trim());
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    return SheetBody(
+      title: texts.note,
+      button: MainButton(texts.save, onPressed: _done),
+      children: [
+        TextField(
+          controller: _note,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _done(),
+          // Keyboards learn from what is typed. Notes should stay private.
+          enableSuggestions: false,
+          autocorrect: false,
+          enableIMEPersonalizedLearning: false,
+          inputFormatters: [LengthLimitingTextInputFormatter(200)],
+          decoration: InputDecoration(label: FieldLabel(texts.note)),
+        ),
+      ],
+    );
+  }
+}
+
+/// All categories, to give an expense that exists another one.
+class _CategorySheet extends ConsumerWidget {
+  const _CategorySheet({required this.chosen});
+
+  final String? chosen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SheetBody(
+    title: Texts.of(context).pickCategory,
+    children: [
+      CategoryGrid(
+        categories: ref.watch(categoriesProvider).value ?? const [],
+        columns: ref.watch(quickEntryProvider).value?.columns ?? 4,
+        isCompact: false,
+        isReady: true,
+        selected: chosen,
+        onTap: (category) => Navigator.pop(context, category),
+        onNew: () => context.push('/categories/new'),
+      ),
+    ],
+  );
 }

@@ -947,12 +947,12 @@ class IconTile extends StatelessWidget {
   const IconTile.category(
     this.icon, {
     this.tint = MoneyTint.neutral,
-    this.size = 56,
+    this.size = 50,
     super.key,
   }) : _isRaised = true;
 
   /// How large it is in a row.
-  static const usual = 44.0;
+  static const usual = 40.0;
 
   final AppIcon icon;
 
@@ -984,7 +984,7 @@ class IconTile extends StatelessWidget {
 
 /// The tile for a category that does not exist yet.
 class NewTile extends StatelessWidget {
-  const NewTile({this.size = 56, super.key});
+  const NewTile({this.size = 50, super.key});
 
   final double size;
 

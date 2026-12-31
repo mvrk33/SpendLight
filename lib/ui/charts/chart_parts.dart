@@ -8,7 +8,6 @@ import '../../l10n/app_localizations.dart';
 import '../drawing.dart';
 import '../icons.dart';
 import '../money_text.dart';
-import '../palette.dart';
 import '../text_styles.dart';
 
 /// Lays out text the way [Text] would, to measure it or to paint it in a chart.
@@ -167,7 +166,6 @@ class ChartRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final styles = TextStyles.of(context);
-    final palette = Palette.of(context);
     return MergeSemantics(
       child: InkWell(
         onTap: onTap,
@@ -182,7 +180,7 @@ class ChartRow extends StatelessWidget {
                 if (icon case final icon?)
                   ExcludeSemantics(
                     child: colour == null
-                        ? LineIcon(icon, size: 24, color: palette.muted)
+                        ? IconTile(icon, size: 34)
                         : DecoratedBox(
                             position: DecorationPosition.foreground,
                             decoration: BoxDecoration(

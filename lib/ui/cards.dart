@@ -70,7 +70,7 @@ class GroupedList extends StatelessWidget {
 
   /// Where the lines start, so that they stand under the names: below rows with
   /// an [IconTile], and below settings with their small icon.
-  static const tileLine = 69.0;
+  static const tileLine = 65.0;
   static const settingLine = 53.0;
 
   final List<Widget> children;

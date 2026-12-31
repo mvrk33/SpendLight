@@ -143,12 +143,10 @@ final class Somebody {
   /// The large amount at the top of Home, in whole rupees.
   int? left() {
     final all = page();
-    for (final (words, sign) in [
-      ('Left to spend', 1),
-      ('Over your plan', -1),
-    ]) {
-      final at = all.indexOf(words);
-      if (at < 0) continue;
+    final at = all.indexOf('Left to spend');
+    if (at >= 0) {
+      // A minus of any kind.
+      final sign = all[at + 1].startsWith(RegExp('[-\u2212\u200E]')) ? -1 : 1;
       final digits = all[at + 1]
           .split('.')
           .first

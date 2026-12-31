@@ -234,9 +234,9 @@ void main() {
     await open(tester);
     await reachAndTap(tester, find.text('Shop in 2027-02'));
     expect(find.byType(YearScreen), findsNothing);
-    // In its field, and once more to be drawn while nobody types.
-    expect(find.text('Shop in 2027-02'), findsWidgets);
-    expect(find.byType(EditableText), findsWidgets);
+    // Its name, and its note.
+    expect(find.text('Shop in 2027-02'), findsNWidgets(2));
+    expect(find.text('Delete'), findsOneWidget);
   });
 
   testWidgets('with nothing saved it says so', (tester) async {

@@ -231,12 +231,7 @@ void main() {
     await scroll(tester, -400);
     expect(find.text('So far: ₹900'), findsOneWidget);
     await scroll(tester);
-    expect(
-      find.text(
-        'This becomes a chart once a second month has something in it.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Needs, wants and savings'), findsOneWidget);
   });
 
   testWidgets('hidden amounts hide shapes and order as well', (tester) async {

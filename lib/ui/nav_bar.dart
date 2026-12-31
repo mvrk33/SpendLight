@@ -17,8 +17,8 @@ typedef NavTab = ({AppIcon icon, String name});
 double roomBelow(BuildContext context) =>
     math.max(24, MediaQuery.paddingOf(context).bottom);
 
-/// The tabs on a card of their own above the lower edge, each with a picture,
-/// and Add in their middle. Add is an action, not a place, so it is not a tab.
+/// The tabs along the lower edge, each with a picture, and Add in their middle.
+/// Add is an action, not a place, so it is not a tab.
 ///
 /// Belongs in a [Scaffold] with `extendBody`, because the pages scroll on beneath
 /// it.
@@ -39,8 +39,8 @@ class NavBar extends StatelessWidget {
   final VoidCallback onAdd;
   final bool isLeftHanded;
 
-  static const _height = 76.0;
-  static const _add = 58.0;
+  static const _height = 62.0;
+  static const _add = 46.0;
 
   /// A phone on its side has little height to give away.
   static bool _isLow(BuildContext context) =>
@@ -53,71 +53,37 @@ class NavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = Palette.of(context);
     final edge = MediaQuery.paddingOf(context).bottom;
-    final isLow = _isLow(context);
-    final height = isLow ? 58.0 : _height;
-    final above = isLow ? 4.0 : 10.0;
-    final below = math.max(edge, isLow ? 6.0 : 12.0);
-    final whole = above + height + below;
+    final height = _isLow(context) ? 52.0 : _height;
     // In the middle, or under the left thumb.
     final before = isLeftHanded ? 0 : (tabs.length + 1) ~/ 2;
-    return Stack(
-      children: [
-        // What scrolls beneath the bar fades out, and is not cut off.
-        Positioned.fill(
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  // Behind the bar itself. Half a line above it would be too
-                  // faint to read, and nothing shows below it.
-                  stops: [
-                    (above + height * 0.3) / whole,
-                    (above + height * 0.9) / whole,
-                  ],
-                  colors: [
-                    palette.background.withValues(alpha: 0),
-                    palette.background,
-                  ],
+    return DecoratedBox(
+      decoration: palette.barBox,
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(4, 0, 4, edge),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _widest),
+              child: SizedBox(
+                height: height,
+                child: LayoutBuilder(
+                  builder: (context, size) =>
+                      _content(context, size.maxWidth, before),
                 ),
               ),
             ),
           ),
         ),
-        SafeArea(
-          top: false,
-          bottom: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(14, above, 14, below),
-            child: Center(
-              heightFactor: 1,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: _widest),
-                child: DecoratedBox(
-                  decoration: palette.barBox,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: SizedBox(
-                      height: height,
-                      child: LayoutBuilder(
-                        builder: (context, size) =>
-                            _content(context, size.maxWidth, before),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
   Widget _content(BuildContext context, double width, int before) {
     final isLow = _isLow(context);
-    final size = isLow ? 48.0 : _add;
+    final size = isLow ? 40.0 : _add;
     final gap = size + 12;
     final scale = _nameScale(context, width - gap);
     final places = MaterialLocalizations.of(context);
@@ -149,7 +115,7 @@ class NavBar extends StatelessWidget {
         ),
         // Not one of the tabs, also for a screen reader.
         PositionedDirectional(
-          top: ((isLow ? 58 : _height) - size) / 2,
+          top: ((isLow ? 52 : _height) - size) / 2,
           start: (width - gap) * before / tabs.length + (gap - size) / 2,
           child: _AddButton(size: size, onPressed: onAdd),
         ),
@@ -160,7 +126,7 @@ class NavBar extends StatelessWidget {
   /// The bar keeps its height, so names grow to about one and a half times at
   /// most.
   double _wantedScale(BuildContext context) =>
-      (MediaQuery.textScalerOf(context).scale(13) / 13).clamp(
+      (MediaQuery.textScalerOf(context).scale(12.5) / 12.5).clamp(
         0.8,
         _isLow(context) ? 1.2 : 1.46,
       );
@@ -212,36 +178,41 @@ class _Tab extends StatelessWidget {
       child: Semantics(
         role: SemanticsRole.tab,
         selected: isSelected,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: 1,
-            vertical: NavBar._isLow(context) ? 3 : 6,
-          ),
-          child: Material(
-            color: isSelected
-                ? Palette.of(context).tonal
-                : Palette.of(context).tonal.withValues(alpha: 0),
-            borderRadius: BorderRadius.circular(22),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 1,
-                children: [
-                  IconPicture(tab.icon, size: NavBar._isLow(context) ? 24 : 30),
-                  Text(
-                    tab.name,
-                    semanticsLabel: '${tab.name}\n$place',
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.fade,
-                    textAlign: TextAlign.center,
-                    textScaler: TextScaler.linear(nameScale),
-                    style: style,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: NavBar._isLow(context) ? 0 : 2,
+              children: [
+                DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: isSelected
+                        ? Palette.of(context).tonal
+                        : Palette.of(context).tonal.withValues(alpha: 0),
+                    shape: const StadiumBorder(),
                   ),
-                ],
-              ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 3,
+                    ),
+                    child: IconPicture(tab.icon, size: 23),
+                  ),
+                ),
+                Text(
+                  tab.name,
+                  semanticsLabel: '${tab.name}\n$place',
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                  textAlign: TextAlign.center,
+                  textScaler: TextScaler.linear(nameScale),
+                  style: style,
+                ),
+              ],
             ),
           ),
         ),
@@ -262,17 +233,16 @@ class _AddButton extends StatelessWidget {
     style: ButtonStyle(
       fixedSize: WidgetStatePropertyAll(Size.square(size)),
       padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-      shadowColor: WidgetStatePropertyAll(Palette.of(context).accent),
-      elevation: const WidgetStatePropertyAll(8),
+      elevation: const WidgetStatePropertyAll(0),
       shape: const WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(21)),
+          borderRadius: BorderRadius.all(Radius.circular(16)),
         ),
       ),
       // Otherwise the colour of icons on a page wins over that of the button.
       foregroundColor: WidgetStatePropertyAll(Palette.of(context).onAccent),
     ),
-    icon: const LineIcon(AppIcon.plus, size: 26),
+    icon: const LineIcon(AppIcon.plus, size: 24),
     tooltip: Texts.of(context).add,
   );
 }

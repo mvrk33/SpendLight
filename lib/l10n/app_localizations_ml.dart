@@ -161,16 +161,6 @@ class TextsMl extends Texts {
   String get perDayLast => 'ഇന്ന് ഈ മാസത്തെ അവസാന ദിവസമാണ്';
 
   @override
-  String ofSalary(String amount) {
-    return '$amount ശമ്പളത്തിൽ നിന്ന്';
-  }
-
-  @override
-  String ofMoneyIn(String amount) {
-    return 'ഈ മാസത്തെ $amount-ൽ നിന്ന്';
-  }
-
-  @override
   String get salaryNotIn => 'ഇതുവരെ വന്നില്ല';
 
   @override
@@ -3963,10 +3953,6 @@ class TextsMl extends Texts {
   String get stateNothingLogged => 'ചെലവുകൾ ചേർത്തിട്ടില്ല';
 
   @override
-  String get trendLater =>
-      'രണ്ടാമതൊരു മാസത്തിൽ കൂടി എന്തെങ്കിലും ചേർത്താൽ ഇത് ചാർട്ടാകും.';
-
-  @override
   String openMonth(String month) {
     return '$month തുറക്കുക';
   }
@@ -7135,7 +7121,7 @@ class TextsMl extends Texts {
   String get planPay => 'നിങ്ങളുടെ ശമ്പളം';
 
   @override
-  String get planPayments => 'പേയ്മെന്റുകൾ';
+  String get planPayments => 'ബില്ലുകൾ';
 
   @override
   String get planLater => 'പിന്നത്തേക്ക്';
@@ -7406,4 +7392,35 @@ class TextsMl extends Texts {
 
   @override
   String get setupOwnBill => 'നിങ്ങളുടെ സ്വന്തം ബിൽ';
+
+  @override
+  String get lampIn => 'വന്നത്';
+
+  @override
+  String get lampOut => 'പോയത്, ബില്ലുകൾ ഉൾപ്പെടെ';
+
+  @override
+  String get overMore => 'വന്നതിനേക്കാൾ കൂടുതൽ പോയി';
+
+  @override
+  String get planUnsorted => 'കാർഡ് ബില്ലും പണവും';
+
+  @override
+  String countedTwicePaid(String amount) {
+    return 'കാരണം $amount ബില്ലും അടച്ചതായി ഉണ്ട്, അതിനാൽ രണ്ടും കണക്കാക്കുന്നു.';
+  }
+
+  @override
+  String get entryFor => 'ആർക്ക്';
+
+  @override
+  String entryBefore(String name) {
+    return 'മുമ്പ്: $name';
+  }
+
+  @override
+  String get entryChange => 'തുക മാറ്റുക';
+
+  @override
+  String get addAgainShort => 'വീണ്ടും ചേർക്കുക';
 }

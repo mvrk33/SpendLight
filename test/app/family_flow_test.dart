@@ -146,10 +146,11 @@ void main() {
     // Changed later, with Undo.
     final id = (await entry()).id;
     await reachAndTap(tester, find.text('medicine papa').first);
-    await reachAndTap(tester, face('Everyone'));
-    await save(tester);
+    await tapFact(tester, 'For');
+    await tester.tap(face('Everyone'));
+    await tester.pumpAndSettle();
     expect((await store.entry(id))!.memberId, isNull);
-    await tester.tap(find.text('Undo'));
+    await tester.tap(find.text('Undo').last);
     await tester.pumpAndSettle();
     expect((await store.entry(id))!.memberId, diya);
   });

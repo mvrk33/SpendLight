@@ -13,6 +13,9 @@ final class PayPlan {
     required this.needs,
     required this.wants,
     required this.later,
+    required this.unsorted,
+    required this.untracked,
+    required this.lent,
     required this.needsSpent,
     required this.wantsSpent,
     required this.rest,
@@ -38,13 +41,19 @@ final class PayPlan {
     final needs = part(needsSpent, needLimit, needBills);
     final wants = part(wantsSpent, wantLimit, wantBills);
     final later = math.max(summary.goals, goalAmount ?? 0);
-    final others = summary.spent - needsSpent - wantsSpent;
+    final unsorted =
+        summary.spent - summary.untracked - needsSpent - wantsSpent;
+    final others = math.max(unsorted, 0);
+    final lent = math.max(summary.lent, 0);
     return PayPlan(
       total: summary.moneyToUse,
       payments: summary.fixed,
       needs: needs,
       wants: wants,
       later: later,
+      unsorted: others,
+      untracked: summary.untracked,
+      lent: lent,
       needsSpent: needsSpent,
       wantsSpent: wantsSpent,
       rest:
@@ -53,8 +62,9 @@ final class PayPlan {
           needs -
           wants -
           later -
-          math.max<int>(others, 0) -
-          math.max<int>(summary.lent, 0),
+          others -
+          summary.untracked -
+          lent,
     );
   }
 
@@ -63,6 +73,13 @@ final class PayPlan {
   final int needs;
   final int wants;
   final int later;
+
+  /// What is neither need nor want, such as the bill of a card.
+  final int unsorted;
+
+  /// Spending that was not logged.
+  final int untracked;
+  final int lent;
 
   /// Everyday things only, without bills.
   final int needsSpent;

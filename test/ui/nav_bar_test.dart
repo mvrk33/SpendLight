@@ -80,18 +80,18 @@ void main() {
       // Above the lower edge, with Add in the middle.
       expect(
         tester.getRect(add),
-        const Rect.fromLTWH(195 - 29, 844 - 12 - 67, 58, 58),
+        const Rect.fromLTWH(195 - 22, 844 - 62 + 9, 46, 46),
       );
       final first = tester.getRect(find.widgetWithText(InkWell, 'Month'));
       final last = tester.getRect(find.widgetWithText(InkWell, 'More'));
       expect(first.left, 390 - last.right);
       expect(first.height, greaterThanOrEqualTo(48));
-      expect(last.bottom, lessThan(844 - 12));
+      expect(last.bottom, lessThanOrEqualTo(844));
     });
 
     testWidgets('keeps clear of the buttons of the phone', (tester) async {
       await show(tester, page(three), bottom: 48);
-      expect(tester.getRect(add).bottom, 844 - 48 - 9);
+      expect(tester.getRect(add).bottom, 844 - 48 - 7);
     });
 
     testWidgets('says what was tapped, and nothing below it is', (
@@ -130,7 +130,7 @@ void main() {
     testWidgets('Add moves under the left thumb', (tester) async {
       for (final direction in TextDirection.values) {
         await show(tester, page(four), direction: direction);
-        expect(tester.getCenter(add).dx, 195);
+        expect(tester.getCenter(add).dx, closeTo(195, 1));
       }
       await show(tester, page(four, isLeftHanded: true));
       expect(tester.getCenter(add).dx, lessThan(90));

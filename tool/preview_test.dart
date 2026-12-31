@@ -537,6 +537,7 @@ void main() {
     await stage.closeKeyboard();
     await stage.tap('Today');
     await stage.shoot('day');
+    await stage.tap('Cancel');
     await stage.tap('Save');
     await stage.shoot('saved');
   });

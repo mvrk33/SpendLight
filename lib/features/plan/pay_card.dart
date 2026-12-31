@@ -103,6 +103,10 @@ class PayCard extends StatelessWidget {
                           (plan.needs, palette.need),
                           (plan.wants, palette.want),
                           (plan.later, palette.saving),
+                          (
+                            plan.unsorted + plan.untracked + plan.lent,
+                            palette.quiet,
+                          ),
                           (math.max(plan.rest, 0), palette.track),
                         ],
                         isRightToLeft:
@@ -173,7 +177,9 @@ class PayCard extends StatelessWidget {
               AppIcon.basket,
               MoneyTint.need,
               texts.needs,
-              texts.planSoFar(format(plan.needsSpent)),
+              plan.needsSpent == plan.needs
+                  ? null
+                  : texts.planSoFar(format(plan.needsSpent)),
               plan.needs,
               '/budget',
             ),
@@ -181,7 +187,9 @@ class PayCard extends StatelessWidget {
               AppIcon.ticket,
               MoneyTint.want,
               texts.wants,
-              texts.planSoFar(format(plan.wantsSpent)),
+              plan.wantsSpent == plan.wants
+                  ? null
+                  : texts.planSoFar(format(plan.wantsSpent)),
               plan.wants,
               '/budget',
             ),
@@ -193,6 +201,14 @@ class PayCard extends StatelessWidget {
               plan.later,
               '/goals/amount',
             ),
+            // So that the rows always make up the whole.
+            for (final (icon, name, amount, path) in [
+              (AppIcon.card, texts.planUnsorted, plan.unsorted, '/activity'),
+              (AppIcon.dots, texts.lineUntracked, plan.untracked, '/balance'),
+              (AppIcon.split, texts.lineLent, plan.lent, '/people'),
+            ])
+              if (amount > 0)
+                row(icon, MoneyTint.neutral, name, null, amount, path),
           ],
         ),
       ],

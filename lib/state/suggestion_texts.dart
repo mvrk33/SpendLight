@@ -10,6 +10,7 @@ import '../domain/bill_habits.dart';
 import '../domain/calendar.dart';
 import '../domain/double_check.dart';
 import '../domain/month_range.dart';
+import '../domain/models.dart';
 import '../domain/note_key.dart';
 import '../domain/note_memory.dart';
 import '../domain/suggestions.dart';
@@ -187,7 +188,9 @@ CardWords cardWords(BuildContext context, MonthCard card, MoneyFormat format) {
           shortDate(context, expense.day),
           bill.name,
         ),
-        reason: texts.countedTwiceReason(format(bill.planned)),
+        reason: bill.status == FixedStatus.paid
+            ? texts.countedTwicePaid(format(bill.cost))
+            : texts.countedTwiceReason(format(bill.planned)),
         yes: texts.countedTwiceYes,
         done: texts.countedTwiceDone(bill.name),
       );

@@ -111,3 +111,33 @@ InsightMonth insightMonth(MonthData month, Day today) {
     },
   );
 }
+
+/// What a category cost in a month.
+typedef CategoryMonth = ({Period period, int amount});
+
+/// What a category cost in the last months up to [last], the oldest first and
+/// from the first one that has anything. Empty while that is only one.
+final categoryMonthsProvider = Provider.autoDispose
+    .family<List<CategoryMonth>, ({Period last, String? categoryId})>((
+      ref,
+      asked,
+    ) {
+      final data = ref.watch(_dataProvider(asked.last)).value;
+      if (data == null) return const [];
+      final today = ref.watch(todayProvider);
+      final all = [
+        for (final month in data.months)
+          (
+            period: month.period,
+            amount: math.max(
+              month.summary(today).byCategory[asked.categoryId] ?? 0,
+              0,
+            ),
+          ),
+      ];
+      final months = all
+          .sublist(math.max(all.length - 6, 0))
+          .skipWhile((month) => month.amount == 0)
+          .toList();
+      return months.length < 2 ? const [] : months;
+    });

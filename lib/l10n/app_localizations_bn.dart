@@ -159,16 +159,6 @@ class TextsBn extends Texts {
   String get perDayLast => 'আজ এই মাসের শেষ দিন';
 
   @override
-  String ofSalary(String amount) {
-    return 'মাইনের $amount থেকে';
-  }
-
-  @override
-  String ofMoneyIn(String amount) {
-    return 'এই মাসের $amount থেকে';
-  }
-
-  @override
   String get salaryNotIn => 'এখনও আসেনি';
 
   @override
@@ -3908,9 +3898,6 @@ class TextsBn extends Texts {
   String get stateNothingLogged => 'কোনো খরচ যোগ করা হয়নি';
 
   @override
-  String get trendLater => 'আরেকটি মাসে কিছু যোগ হলে এখানে চার্ট দেখা যাবে।';
-
-  @override
   String openMonth(String month) {
     return '$month মাস খুলুন';
   }
@@ -7039,7 +7026,7 @@ class TextsBn extends Texts {
   String get planPay => 'আপনার বেতন';
 
   @override
-  String get planPayments => 'পেমেন্ট';
+  String get planPayments => 'বিল';
 
   @override
   String get planLater => 'পরের জন্য';
@@ -7311,4 +7298,35 @@ class TextsBn extends Texts {
 
   @override
   String get setupOwnBill => 'নিজের বিল';
+
+  @override
+  String get lampIn => 'এসেছে';
+
+  @override
+  String get lampOut => 'গেছে, বিল সহ';
+
+  @override
+  String get overMore => 'যত এসেছে, তার চেয়ে বেশি গেছে';
+
+  @override
+  String get planUnsorted => 'কার্ড বিল ও নগদ';
+
+  @override
+  String countedTwicePaid(String amount) {
+    return 'কারণ $amount এর বিলও দেওয়া হয়েছে, তাই দুটোই গোনা হচ্ছে।';
+  }
+
+  @override
+  String get entryFor => 'কার জন্য';
+
+  @override
+  String entryBefore(String name) {
+    return 'আগে: $name';
+  }
+
+  @override
+  String get entryChange => 'টাকার অঙ্ক বদলান';
+
+  @override
+  String get addAgainShort => 'আবার যোগ করুন';
 }

@@ -404,6 +404,25 @@ void main() {
       return pair == null ? null : (pair.bill.id, pair.expense.id);
     }
 
+    test('finds a large sum that is nearly a bill, ticked or not', () {
+      final emi = bill('Home loan EMI', 5650000, status: FixedStatus.paid);
+      for (final (amount, isFound) in [
+        (5645500, true),
+        (5650000, true),
+        // A round one is something else, and so is one further away.
+        (5640000, false),
+        (5545500, false),
+      ]) {
+        final expense = spent(amount, note: 'Ravi', category: 'other');
+        expect(
+          found([emi], [expense]),
+          isFound ? ('Home loan EMI', expense.id) : null,
+          reason: '$amount',
+        );
+      }
+      expect(found([bill('Bus', 1000)], [spent(1001, note: 'x')]), isNull);
+    });
+
     test('finds a bill that was also added as an expense', () {
       final power = bill('Electricity', 2500);
       for (final (expense, isFound) in [
