@@ -4502,11 +4502,6 @@ class TextsTe extends Texts {
   }
 
   @override
-  String leftBefore(String amount) {
-    return 'దీనికి ముందు $amount మిగిలి ఉన్నాయి';
-  }
-
-  @override
   String get typeAmount => 'అమౌంట్ టైప్ చేసి, కేటగిరీని నొక్కండి';
 
   @override
@@ -5385,23 +5380,8 @@ class TextsTe extends Texts {
   }
 
   @override
-  String leaves(String amount) {
-    return '$amount మిగులుతాయి';
-  }
-
-  @override
-  String leavesPerDay(String perDay) {
-    return 'రేపటి నుండి రోజుకు సుమారు $perDay';
-  }
-
-  @override
   String leavesTooMuch(String amount) {
     return 'మిగిలిన దానికంటే $amount ఎక్కువ';
-  }
-
-  @override
-  String leavesGoalPays(String goal) {
-    return 'ఇది ఈ లక్ష్యం నుండి చెల్లిస్తారు: $goal. ఈ నెల డబ్బు తగ్గదు.';
   }
 
   @override
@@ -7409,4 +7389,13 @@ class TextsTe extends Texts {
 
   @override
   String get addAgainShort => 'మళ్లీ చేర్చండి';
+
+  @override
+  String get sumsNow => 'బ్యాలెన్స్';
+
+  @override
+  String get sumsAfter => 'మిగిలేది';
+
+  @override
+  String get openBillsNone => 'ప్రతి నెలా కడతారా? అయితే టిక్ చేస్తే చాలు.';
 }

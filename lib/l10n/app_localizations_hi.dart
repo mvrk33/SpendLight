@@ -4487,11 +4487,6 @@ class TextsHi extends Texts {
   }
 
   @override
-  String leftBefore(String amount) {
-    return 'इससे पहले $amount बचे थे';
-  }
-
-  @override
   String get typeAmount => 'रकम लिखें, फिर कैटेगरी पर टैप करें';
 
   @override
@@ -5368,23 +5363,8 @@ class TextsHi extends Texts {
   }
 
   @override
-  String leaves(String amount) {
-    return '$amount बचेंगे';
-  }
-
-  @override
-  String leavesPerDay(String perDay) {
-    return 'कल से रोज़ करीब $perDay';
-  }
-
-  @override
   String leavesTooMuch(String amount) {
     return 'बचे पैसों से $amount ज़्यादा';
-  }
-
-  @override
-  String leavesGoalPays(String goal) {
-    return 'पैसे इस लक्ष्य से जाएँगे: $goal। इस महीने से कुछ नहीं घटेगा।';
   }
 
   @override
@@ -7375,4 +7355,13 @@ class TextsHi extends Texts {
 
   @override
   String get addAgainShort => 'फिर से जोड़ें';
+
+  @override
+  String get sumsNow => 'बैलेंस';
+
+  @override
+  String get sumsAfter => 'बाकी';
+
+  @override
+  String get openBillsNone => 'हर महीने देना है? तो बस टिक करना होगा।';
 }

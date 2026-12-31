@@ -4517,11 +4517,6 @@ class TextsMl extends Texts {
   }
 
   @override
-  String leftBefore(String amount) {
-    return 'ഇതിന് മുമ്പ് $amount ബാക്കി';
-  }
-
-  @override
   String get typeAmount => 'തുക ടൈപ്പ് ചെയ്ത്, ഒരു കാറ്റഗറി ടാപ്പ് ചെയ്യൂ';
 
   @override
@@ -5406,23 +5401,8 @@ class TextsMl extends Texts {
   }
 
   @override
-  String leaves(String amount) {
-    return '$amount ബാക്കിയാകും';
-  }
-
-  @override
-  String leavesPerDay(String perDay) {
-    return 'നാളെ മുതൽ ദിവസം ഏകദേശം $perDay';
-  }
-
-  @override
   String leavesTooMuch(String amount) {
     return 'ബാക്കിയുള്ളതിലും $amount കൂടുതൽ';
-  }
-
-  @override
-  String leavesGoalPays(String goal) {
-    return 'ഇതിന്റെ പണം ഈ ലക്ഷ്യത്തിൽ നിന്നാണ്: $goal. ഈ മാസത്തിൽ നിന്ന് ഒന്നും കുറയില്ല.';
   }
 
   @override
@@ -7423,4 +7403,14 @@ class TextsMl extends Texts {
 
   @override
   String get addAgainShort => 'വീണ്ടും ചേർക്കുക';
+
+  @override
+  String get sumsNow => 'ബാലൻസ്';
+
+  @override
+  String get sumsAfter => 'ബാക്കി';
+
+  @override
+  String get openBillsNone =>
+      'എല്ലാ മാസവും അടയ്ക്കുന്നതാണോ? എങ്കിൽ ടിക്ക് ചെയ്താൽ മതി.';
 }

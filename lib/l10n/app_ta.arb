@@ -1149,7 +1149,6 @@
   "more": "மேலும்",
   "pickCategory": "ஒரு வகையைத் தேர்ந்தெடு",
   "amountLeft": "{amount} மீதம்",
-  "leftBefore": "இதற்கு முன் {amount} மீதம்",
   "typeAmount": "தொகையை டைப் செய்து, ஒரு வகையைத் தட்டுங்கள்",
   "newCategory": "புதிது",
   "paidFrom": "பணம் வந்த இலக்கு: {goal}",
@@ -1388,10 +1387,7 @@
   "movedMoreIn": "“{to}” வகைக்கு மாற்றப்பட்டது. {count, plural, =0{{month} மாதம் “{from}” வகையில் வேறு “{note}” செலவு இல்லை} =1{{month} மாதம் “{from}” வகையில் இன்னும் 1 “{note}” செலவு உள்ளது} other{{month} மாதம் “{from}” வகையில் இன்னும் {count} “{note}” செலவுகள் உள்ளன}}.",
   "moveThemToo": "{count, plural, =0{மாற்ற எதுவும் இல்லை} =1{அதையும் மாற்று} other{அவற்றையும் மாற்று}}",
   "movedTogether": "“{to}” வகைக்கு மாற்றிய செலவுகள்: {count}",
-  "leaves": "மீதம் {amount}",
-  "leavesPerDay": "நாளை முதல் தினமும் சுமார் {perDay}",
   "leavesTooMuch": "மீதத்தை விட {amount} அதிகம்",
-  "leavesGoalPays": "“{goal}” இலக்கிலிருந்து இதற்கான பணம் வரும். இந்த மாதத்திலிருந்து எதுவும் குறையாது.",
   "search": "தேடு",
   "searchHint": "குறிப்பு, பில் அல்லது தொகையைத் தேடுங்கள்",
   "searchOften": "அடிக்கடி",
@@ -1930,5 +1926,8 @@
   "entryFor": "யாருக்கு",
   "entryBefore": "முன்பு: {name}",
   "entryChange": "தொகையை மாற்று",
-  "addAgainShort": "மீண்டும் சேர்"
+  "addAgainShort": "மீண்டும் சேர்",
+  "sumsNow": "இருப்பு",
+  "sumsAfter": "மீதம்",
+  "openBillsNone": "ஒவ்வொரு மாதமும் கட்டுகிறீர்களா? அப்படியானால் டிக் செய்தால் போதும்."
 }

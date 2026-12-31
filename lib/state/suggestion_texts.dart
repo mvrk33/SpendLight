@@ -15,7 +15,6 @@ import '../domain/note_key.dart';
 import '../domain/note_memory.dart';
 import '../domain/suggestions.dart';
 import '../domain/usual_expenses.dart';
-import '../domain/what_it_leaves.dart';
 import '../domain/yearly_costs.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/category_look.dart';
@@ -86,38 +85,6 @@ String rememberedText(Texts texts, CategoryHint hint) {
     MemoryReason.mostly => texts.noteWasMostly(about, category),
     MemoryReason.word => texts.noteWord(about),
   };
-}
-
-/// What an expense leaves, and below it what that is for each day. The amounts
-/// stand out in their line. [goal] is the name of the goal that pays.
-({String text, String? amount, String? perDayText, String? perDay}) leavesText(
-  Texts texts,
-  WhatItLeaves leaves,
-  MoneyFormat format, {
-  String? goal,
-}) {
-  final WhatItLeaves(:kind, :left, :over) = leaves;
-  if (kind == Leaves.goalPays && goal != null) {
-    return (
-      text: texts.leavesGoalPays(goal),
-      amount: null,
-      perDayText: null,
-      perDay: null,
-    );
-  }
-  final amount = format(kind == Leaves.tooMuch ? over : left);
-  final perDay = switch (leaves.perDay) {
-    final perDay? => format.roughly(perDay),
-    null => null,
-  };
-  return (
-    text: kind == Leaves.tooMuch
-        ? texts.leavesTooMuch(amount)
-        : texts.leaves(amount),
-    amount: amount,
-    perDayText: perDay == null ? null : texts.leavesPerDay(perDay),
-    perDay: perDay,
-  );
 }
 
 /// Goes on from [saved], such as "₹450 for Groceries saved".

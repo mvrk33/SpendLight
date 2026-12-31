@@ -1149,7 +1149,6 @@
   "more": "ਹੋਰ",
   "pickCategory": "ਕੈਟੇਗਰੀ ਚੁਣੋ",
   "amountLeft": "{amount} ਬਾਕੀ",
-  "leftBefore": "ਇਸ ਤੋਂ ਪਹਿਲਾਂ {amount} ਬਾਕੀ",
   "typeAmount": "ਰਕਮ ਲਿਖੋ, ਫਿਰ ਕੈਟੇਗਰੀ ’ਤੇ ਟੈਪ ਕਰੋ",
   "newCategory": "ਨਵੀਂ",
   "paidFrom": "ਇਸ ਟੀਚੇ ਵਿੱਚੋਂ ਦਿੱਤੇ: {goal}",
@@ -1388,10 +1387,7 @@
   "movedMoreIn": "ਕੈਟੇਗਰੀ ਹੁਣ {to} ਹੈ। {count, plural, =0{{month} ਵਿੱਚ “{note}” ਦੇ {count} ਹੋਰ ਖਰਚੇ ਕੈਟੇਗਰੀ {from} ਵਿੱਚ ਹਨ} =1{{month} ਵਿੱਚ “{note}” ਦਾ 1 ਹੋਰ ਖਰਚਾ ਕੈਟੇਗਰੀ {from} ਵਿੱਚ ਹੈ} other{{month} ਵਿੱਚ “{note}” ਦੇ {count} ਹੋਰ ਖਰਚੇ ਕੈਟੇਗਰੀ {from} ਵਿੱਚ ਹਨ}}।",
   "moveThemToo": "{count, plural, =0{ਉਹਨਾਂ ਨੂੰ ਵੀ ਭੇਜੋ} =1{ਉਸ ਨੂੰ ਵੀ ਭੇਜੋ} other{ਉਹਨਾਂ ਨੂੰ ਵੀ ਭੇਜੋ}}",
   "movedTogether": "{count} ਦੀ ਕੈਟੇਗਰੀ ਹੁਣ {to} ਹੈ",
-  "leaves": "{amount} ਬਚਣਗੇ",
-  "leavesPerDay": "ਕੱਲ੍ਹ ਤੋਂ ਰੋਜ਼ ਲਗਭਗ {perDay}",
   "leavesTooMuch": "ਬਾਕੀ ਪੈਸਿਆਂ ਤੋਂ {amount} ਵੱਧ",
-  "leavesGoalPays": "ਪੈਸੇ ਇਸ ਟੀਚੇ ਵਿੱਚੋਂ ਜਾਣਗੇ: {goal}। ਇਸ ਮਹੀਨੇ ਵਿੱਚੋਂ ਕੁਝ ਨਹੀਂ ਘਟੇਗਾ।",
   "search": "ਖੋਜੋ",
   "searchHint": "ਨੋਟ, ਬਿੱਲ ਜਾਂ ਰਕਮ ਖੋਜੋ",
   "searchOften": "ਅਕਸਰ",
@@ -1930,5 +1926,8 @@
   "entryFor": "ਕਿਸ ਲਈ",
   "entryBefore": "ਪਹਿਲਾਂ: {name}",
   "entryChange": "ਰਕਮ ਬਦਲੋ",
-  "addAgainShort": "ਫਿਰ ਜੋੜੋ"
+  "addAgainShort": "ਫਿਰ ਜੋੜੋ",
+  "sumsNow": "ਬੈਲੈਂਸ",
+  "sumsAfter": "ਬਾਕੀ",
+  "openBillsNone": "ਹਰ ਮਹੀਨੇ ਭਰਦੇ ਹੋ? ਫਿਰ ਬੱਸ ਟਿਕ ਕਰਨਾ ਹੈ।"
 }

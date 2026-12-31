@@ -71,6 +71,7 @@ import 'fading_end.dart';
 import 'hint_row.dart';
 import 'line_layout.dart';
 import 'note_field.dart';
+import 'open_bills.dart';
 import 'option_bar.dart';
 import 'occasion_choice.dart';
 
@@ -202,6 +203,40 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     _memberId = id;
     _isMemberChosen = true;
   });
+
+  /// The open bills of [category], where that is paid by ticking them.
+  Widget? _openBills(CategoryRow? category, EdgeInsets padding) {
+    if (!_ready || _amount == 0 || !isPaidByBill(category)) return null;
+    final month = ref
+        .watch(monthDataProvider(ref.watch(currentPeriodProvider)))
+        .value;
+    if (month == null || !month.period.contains(_day)) return null;
+    final bills = [
+      for (final bill in month.fixed)
+        if (bill.categoryId == category!.id) bill,
+    ];
+    final open = [
+      for (final bill in bills)
+        if (bill.status == FixedStatus.open && bill.fromGoal == 0) bill,
+    ];
+    // All are ticked, so this is something else.
+    if (bills.isNotEmpty && open.isEmpty) return null;
+    return OpenBills(
+      bills: open,
+      padding: padding,
+      onTick: isSaving ? null : _payBill,
+      onAdd: isSaving
+          ? null
+          : () => context.pushReplacement(
+              '/bills/new',
+              extra: (
+                name: _note.text.trim(),
+                amount: _amount,
+                categoryId: category!.id,
+              ),
+            ),
+    );
+  }
 
   /// Null without a family, where nobody is asked.
   Widget? _faces(EdgeInsets padding) {
@@ -787,6 +822,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     }
     if (!_savesWithButton) return _add(category);
     HapticFeedback.selectionClick();
+    // Its bills are below, where the keyboard would be.
+    if (isPaidByBill(category)) _lineFocus.unfocus();
     _change(() {
       _categoryId = category.id;
       _showsAll = false;
@@ -1238,26 +1275,6 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
     final isCompact = EntryLayout.isCompact(context, hasButton: hasButton);
     final isBeside = EntryLayout.isBeside(context);
     final goal = choices.where((g) => g.id == _goalId).firstOrNull;
-    // On a small phone the words below the amount are enough for a goal that
-    // pays by itself. They are missing while amounts are hidden, for example, and
-    // say what is lent when others share it.
-    final isPayerSaid =
-        isCompact &&
-        goal != null &&
-        _split == null &&
-        goal.id == _goalOfOccasion &&
-        ref.watch(
-              whatItLeavesProvider((
-                amount: max(_amount, 1),
-                day: _day,
-                fromGoal: _fromGoal(_ownOf(max(_amount, 1))),
-                categoryId: hasButton ? _categoryId : null,
-                // Only whether there is something to say matters here.
-                lending: 0,
-              )),
-            ) !=
-            null;
-
     // On a small phone it would leave no room for the categories. The row for
     // hints then says it, and the button above opens it.
     final isShort = EntryLayout.isShort(context);
@@ -1278,7 +1295,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
             onTap: () => _once(_pickSplit),
           );
 
-    final goalRow = goal == null || isPayerSaid
+    final goalRow = goal == null
         ? null
         : _PageRow(
             tint: MoneyTint.saving,
@@ -1454,6 +1471,8 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
                 // keys. Once something is typed the pencil above is enough.
                 if (_hasDraft &&
                     !hasAmount &&
+                    // A note brings suggestions, which need the whole row.
+                    _note.text.trim().isEmpty &&
                     // Where both fit. The pencil is always there.
                     widthOfText(
                               context,
@@ -1472,6 +1491,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
                       padding: const EdgeInsetsDirectional.only(end: 8),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerEnd,
                         child: LinkButton(
                           texts.typeLine,
                           icon: AppIcon.pencil,
@@ -1486,6 +1506,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
           ?_faces(
             EdgeInsets.fromLTRB(sidePadding.left, 0, sidePadding.right, 6),
           ),
+          if (hasButton) ?_openBills(chosen, sidePadding.copyWith(bottom: 6)),
           CategoryGrid(
             categories: categories,
             columns: prefs.columns,
@@ -2109,6 +2130,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> with SavesOnce {
                 },
               ),
             ),
+          ?_openBills(chosen, const EdgeInsets.fromLTRB(16, 14, 16, 0)),
           const SizedBox(height: 12),
           OptionBar(options),
           if (_ready)

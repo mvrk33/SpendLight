@@ -8,7 +8,6 @@ import '../domain/note_memory.dart';
 import '../domain/spending_history.dart';
 import '../domain/suggestions.dart';
 import '../domain/usual_expenses.dart';
-import '../domain/what_it_leaves.dart';
 import 'goals.dart';
 import 'providers.dart';
 import 'suggestions.dart';
@@ -270,28 +269,3 @@ final likelyCategoriesProvider = Provider.autoDispose<List<CategoryRow>>((ref) {
       categories[id]!,
   ];
 });
-
-/// What the month would have left after a new expense that is not saved yet.
-/// Always about the current month, whichever one is on the Month screen. Null
-/// when nothing should be said.
-final whatItLeavesProvider = Provider.autoDispose
-    .family<
-      WhatItLeaves?,
-      ({int amount, Day day, int fromGoal, String? categoryId, int lending})
-    >((ref, expense) {
-      if (ref.watch(moneyFormatProvider).isHidden) return null;
-      final choices = ref.watch(choicesProvider).value;
-      if (!(choices?.wants(SuggestionKind.leaves) ?? false)) return null;
-      return ref
-          .watch(monthDataProvider(ref.watch(currentPeriodProvider)))
-          .value
-          ?.whatItLeaves(
-            amount: expense.amount,
-            day: expense.day,
-            today: ref.watch(todayProvider),
-            at: ref.read(clockProvider)().millisecondsSinceEpoch,
-            fromGoal: expense.fromGoal,
-            lending: expense.lending,
-            categoryId: expense.categoryId,
-          );
-    });

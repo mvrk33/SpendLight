@@ -4492,11 +4492,6 @@ class TextsPa extends Texts {
   }
 
   @override
-  String leftBefore(String amount) {
-    return 'ਇਸ ਤੋਂ ਪਹਿਲਾਂ $amount ਬਾਕੀ';
-  }
-
-  @override
   String get typeAmount => 'ਰਕਮ ਲਿਖੋ, ਫਿਰ ਕੈਟੇਗਰੀ ’ਤੇ ਟੈਪ ਕਰੋ';
 
   @override
@@ -5374,23 +5369,8 @@ class TextsPa extends Texts {
   }
 
   @override
-  String leaves(String amount) {
-    return '$amount ਬਚਣਗੇ';
-  }
-
-  @override
-  String leavesPerDay(String perDay) {
-    return 'ਕੱਲ੍ਹ ਤੋਂ ਰੋਜ਼ ਲਗਭਗ $perDay';
-  }
-
-  @override
   String leavesTooMuch(String amount) {
     return 'ਬਾਕੀ ਪੈਸਿਆਂ ਤੋਂ $amount ਵੱਧ';
-  }
-
-  @override
-  String leavesGoalPays(String goal) {
-    return 'ਪੈਸੇ ਇਸ ਟੀਚੇ ਵਿੱਚੋਂ ਜਾਣਗੇ: $goal। ਇਸ ਮਹੀਨੇ ਵਿੱਚੋਂ ਕੁਝ ਨਹੀਂ ਘਟੇਗਾ।';
   }
 
   @override
@@ -7382,4 +7362,13 @@ class TextsPa extends Texts {
 
   @override
   String get addAgainShort => 'ਫਿਰ ਜੋੜੋ';
+
+  @override
+  String get sumsNow => 'ਬੈਲੈਂਸ';
+
+  @override
+  String get sumsAfter => 'ਬਾਕੀ';
+
+  @override
+  String get openBillsNone => 'ਹਰ ਮਹੀਨੇ ਭਰਦੇ ਹੋ? ਫਿਰ ਬੱਸ ਟਿਕ ਕਰਨਾ ਹੈ।';
 }

@@ -1149,7 +1149,6 @@
   "more": "మరిన్ని",
   "pickCategory": "కేటగిరీ ఎంచుకోండి",
   "amountLeft": "{amount} మిగిలాయి",
-  "leftBefore": "దీనికి ముందు {amount} మిగిలి ఉన్నాయి",
   "typeAmount": "అమౌంట్ టైప్ చేసి, కేటగిరీని నొక్కండి",
   "newCategory": "కొత్తది",
   "paidFrom": "లక్ష్యం నుండి చెల్లించారు: {goal}",
@@ -1388,10 +1387,7 @@
   "movedMoreIn": "కేటగిరీ ఇప్పుడు {to}. {count, plural, =0{{month} నెలలో “{note}” ఖర్చులు మరో {count}, ఈ కేటగిరీలో ఉన్నాయి: {from}} =1{{month} నెలలో “{note}” ఖర్చు మరొకటి, ఈ కేటగిరీలో ఉంది: {from}} other{{month} నెలలో “{note}” ఖర్చులు మరో {count}, ఈ కేటగిరీలో ఉన్నాయి: {from}}}.",
   "moveThemToo": "{count, plural, =0{వాటిని కూడా మార్చండి} =1{దాన్ని కూడా మార్చండి} other{వాటిని కూడా మార్చండి}}",
   "movedTogether": "{count} ఖర్చుల కేటగిరీ ఇప్పుడు {to}",
-  "leaves": "{amount} మిగులుతాయి",
-  "leavesPerDay": "రేపటి నుండి రోజుకు సుమారు {perDay}",
   "leavesTooMuch": "మిగిలిన దానికంటే {amount} ఎక్కువ",
-  "leavesGoalPays": "ఇది ఈ లక్ష్యం నుండి చెల్లిస్తారు: {goal}. ఈ నెల డబ్బు తగ్గదు.",
   "search": "వెతకండి",
   "searchHint": "నోట్స్, బిల్లులు లేదా అమౌంట్‌లు వెతకండి",
   "searchOften": "తరచుగా",
@@ -1930,5 +1926,8 @@
   "entryFor": "ఎవరికి",
   "entryBefore": "ఇంతకు ముందు: {name}",
   "entryChange": "మొత్తం మార్చండి",
-  "addAgainShort": "మళ్లీ చేర్చండి"
+  "addAgainShort": "మళ్లీ చేర్చండి",
+  "sumsNow": "బ్యాలెన్స్",
+  "sumsAfter": "మిగిలేది",
+  "openBillsNone": "ప్రతి నెలా కడతారా? అయితే టిక్ చేస్తే చాలు."
 }

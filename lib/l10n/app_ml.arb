@@ -1149,7 +1149,6 @@
   "more": "കൂടുതൽ",
   "pickCategory": "കാറ്റഗറി തിരഞ്ഞെടുക്കുക",
   "amountLeft": "{amount} ബാക്കി",
-  "leftBefore": "ഇതിന് മുമ്പ് {amount} ബാക്കി",
   "typeAmount": "തുക ടൈപ്പ് ചെയ്ത്, ഒരു കാറ്റഗറി ടാപ്പ് ചെയ്യൂ",
   "newCategory": "പുതിയത്",
   "paidFrom": "പണം എടുത്തത്: {goal}",
@@ -1388,10 +1387,7 @@
   "movedMoreIn": "കാറ്റഗറി മാറ്റി: {to}. {count, plural, =0{{month} മാസത്തിൽ “{note}” എന്ന മറ്റ് ചെലവുകളൊന്നും “{from}” കാറ്റഗറിയിലില്ല} =1{{month} മാസത്തിൽ “{note}” എന്ന 1 ചെലവ് കൂടി “{from}” കാറ്റഗറിയിലുണ്ട്} other{{month} മാസത്തിൽ “{note}” എന്ന {count} ചെലവുകൾ കൂടി “{from}” കാറ്റഗറിയിലുണ്ട്}}.",
   "moveThemToo": "{count, plural, =0{മാറ്റാൻ ഒന്നുമില്ല} =1{അതും മാറ്റുക} other{അവയും മാറ്റുക}}",
   "movedTogether": "{count} എണ്ണത്തിന്റെ കാറ്റഗറി മാറ്റി: {to}",
-  "leaves": "{amount} ബാക്കിയാകും",
-  "leavesPerDay": "നാളെ മുതൽ ദിവസം ഏകദേശം {perDay}",
   "leavesTooMuch": "ബാക്കിയുള്ളതിലും {amount} കൂടുതൽ",
-  "leavesGoalPays": "ഇതിന്റെ പണം ഈ ലക്ഷ്യത്തിൽ നിന്നാണ്: {goal}. ഈ മാസത്തിൽ നിന്ന് ഒന്നും കുറയില്ല.",
   "search": "തിരയുക",
   "searchHint": "കുറിപ്പുകളോ ബില്ലുകളോ തുകകളോ തിരയൂ",
   "searchOften": "പതിവ്",
@@ -1930,5 +1926,8 @@
   "entryFor": "ആർക്ക്",
   "entryBefore": "മുമ്പ്: {name}",
   "entryChange": "തുക മാറ്റുക",
-  "addAgainShort": "വീണ്ടും ചേർക്കുക"
+  "addAgainShort": "വീണ്ടും ചേർക്കുക",
+  "sumsNow": "ബാലൻസ്",
+  "sumsAfter": "ബാക്കി",
+  "openBillsNone": "എല്ലാ മാസവും അടയ്ക്കുന്നതാണോ? എങ്കിൽ ടിക്ക് ചെയ്താൽ മതി."
 }

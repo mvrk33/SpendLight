@@ -134,11 +134,11 @@ void main() {
     // Ready to type, without number keys.
     expect(tester.testTextInput.isVisible, isTrue);
     expect(find.byType(Keypad), findsNothing);
-    expect(card('₹60,000 left'), findsOneWidget);
+    expect(card('₹60,000'), findsNWidgets(2));
     expectSaveOff(tester);
     await write(tester, 'petrol 500');
     expect(card('₹500'), findsOneWidget);
-    expect(card('Leaves ₹59,500'), findsOneWidget);
+    expect(card('₹59,500'), findsOneWidget);
     expect(card('Transport'), findsOneWidget);
     expect(await entries(), isEmpty);
     await tester.tap(save);

@@ -3612,14 +3612,6 @@
       }
     }
   },
-  "leftBefore": "{amount} left before this",
-  "@leftBefore": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "typeAmount": "Type an amount, then tap a category",
   "newCategory": "New",
   "paidFrom": "Paid from {goal}",
@@ -4195,35 +4187,10 @@
       }
     }
   },
-  "leaves": "Leaves {amount}",
-  "@leaves": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "leavesPerDay": "about {perDay} a day from tomorrow",
-  "@leavesPerDay": {
-    "description": "Stands below: Leaves 18,410",
-    "placeholders": {
-      "perDay": {
-        "type": "String"
-      }
-    }
-  },
   "leavesTooMuch": "{amount} more than is left",
   "@leavesTooMuch": {
     "placeholders": {
       "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "leavesGoalPays": "{goal} pays this. Nothing leaves this month.",
-  "@leavesGoalPays": {
-    "placeholders": {
-      "goal": {
         "type": "String"
       }
     }
@@ -5737,5 +5704,8 @@
     }
   },
   "entryChange": "Change the amount",
-  "addAgainShort": "Add again"
+  "addAgainShort": "Add again",
+  "sumsNow": "Balance",
+  "sumsAfter": "Remaining",
+  "openBillsNone": "Pay it every month? Then you only have to tick it."
 }

@@ -1149,7 +1149,6 @@
   "more": "आणखी",
   "pickCategory": "कॅटेगरी निवडा",
   "amountLeft": "{amount} शिल्लक",
-  "leftBefore": "याआधी {amount} शिल्लक होते",
   "typeAmount": "रक्कम टाका, मग कॅटेगरीवर टॅप करा",
   "newCategory": "नवीन",
   "paidFrom": "या ध्येयातून दिले: {goal}",
@@ -1388,10 +1387,7 @@
   "movedMoreIn": "कॅटेगरी आता {to}. {count, plural, =0{{month} मध्ये “{note}” चे आणखी {count} खर्च या कॅटेगरीत आहेत: {from}} =1{{month} मध्ये “{note}” चा आणखी 1 खर्च या कॅटेगरीत आहे: {from}} other{{month} मध्ये “{note}” चे आणखी {count} खर्च या कॅटेगरीत आहेत: {from}}}.",
   "moveThemToo": "{count, plural, =0{तेही हलवा} =1{तोही हलवा} other{तेही हलवा}}",
   "movedTogether": "{count} हलवले, आता कॅटेगरी: {to}",
-  "leaves": "{amount} उरतील",
-  "leavesPerDay": "उद्यापासून रोज अंदाजे {perDay}",
   "leavesTooMuch": "शिल्लक रकमेपेक्षा {amount} जास्त",
-  "leavesGoalPays": "हे पैसे या ध्येयातून जातील: {goal}. या महिन्यातून काहीही जाणार नाही.",
   "search": "शोधा",
   "searchHint": "नोट, बिल किंवा रक्कम शोधा",
   "searchOften": "नेहमीचे",
@@ -1930,5 +1926,8 @@
   "entryFor": "कोणासाठी",
   "entryBefore": "आधी: {name}",
   "entryChange": "रक्कम बदला",
-  "addAgainShort": "पुन्हा जोडा"
+  "addAgainShort": "पुन्हा जोडा",
+  "sumsNow": "बॅलन्स",
+  "sumsAfter": "उरतील",
+  "openBillsNone": "दर महिन्याला भरता? मग फक्त टिक करावे लागेल."
 }

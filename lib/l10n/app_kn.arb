@@ -1149,7 +1149,6 @@
   "more": "ಇನ್ನಷ್ಟು",
   "pickCategory": "ಕೆಟಗರಿ ಆರಿಸಿ",
   "amountLeft": "{amount} ಉಳಿದಿದೆ",
-  "leftBefore": "ಇದಕ್ಕೆ ಮೊದಲು {amount} ಉಳಿದಿತ್ತು",
   "typeAmount": "ಮೊತ್ತ ಟೈಪ್ ಮಾಡಿ, ನಂತರ ಕೆಟಗರಿ ಟ್ಯಾಪ್ ಮಾಡಿ",
   "newCategory": "ಹೊಸದು",
   "paidFrom": "ಪಾವತಿ ಮಾಡಿದ ಗುರಿ: {goal}",
@@ -1388,10 +1387,7 @@
   "movedMoreIn": "ಈಗ ಕೆಟಗರಿ: {to}. {count, plural, =0{{month} ತಿಂಗಳ ಇನ್ನೂ {count} “{note}” ಖರ್ಚುಗಳು {from} ಕೆಟಗರಿಯಲ್ಲಿವೆ} =1{{month} ತಿಂಗಳ ಇನ್ನೂ 1 “{note}” ಖರ್ಚು {from} ಕೆಟಗರಿಯಲ್ಲಿದೆ} other{{month} ತಿಂಗಳ ಇನ್ನೂ {count} “{note}” ಖರ್ಚುಗಳು {from} ಕೆಟಗರಿಯಲ್ಲಿವೆ}}.",
   "moveThemToo": "{count, plural, =0{ಅವುಗಳನ್ನೂ ಸರಿಸಿ} =1{ಅದನ್ನೂ ಸರಿಸಿ} other{ಅವುಗಳನ್ನೂ ಸರಿಸಿ}}",
   "movedTogether": "{count} ಖರ್ಚು {to} ಕೆಟಗರಿಗೆ ಸರಿಸಲಾಗಿದೆ",
-  "leaves": "{amount} ಉಳಿಯುತ್ತದೆ",
-  "leavesPerDay": "ನಾಳೆಯಿಂದ ದಿನಕ್ಕೆ ಸುಮಾರು {perDay}",
   "leavesTooMuch": "ಉಳಿದ ಹಣಕ್ಕಿಂತ {amount} ಹೆಚ್ಚು",
-  "leavesGoalPays": "ಇದು “{goal}” ಗುರಿಯಿಂದ ಪಾವತಿಯಾಗುತ್ತದೆ. ಈ ತಿಂಗಳ ಹಣ ಕಡಿಮೆಯಾಗುವುದಿಲ್ಲ.",
   "search": "ಹುಡುಕಿ",
   "searchHint": "ಟಿಪ್ಪಣಿ, ಬಿಲ್ ಅಥವಾ ಮೊತ್ತ ಹುಡುಕಿ",
   "searchOften": "ಆಗಾಗ್ಗೆ",
@@ -1930,5 +1926,8 @@
   "entryFor": "ಯಾರಿಗೆ",
   "entryBefore": "ಹಿಂದೆ: {name}",
   "entryChange": "ಮೊತ್ತ ಬದಲಿಸಿ",
-  "addAgainShort": "ಮತ್ತೆ ಸೇರಿಸಿ"
+  "addAgainShort": "ಮತ್ತೆ ಸೇರಿಸಿ",
+  "sumsNow": "ಬ್ಯಾಲೆನ್ಸ್",
+  "sumsAfter": "ಉಳಿಯುವುದು",
+  "openBillsNone": "ಪ್ರತಿ ತಿಂಗಳು ಕಟ್ಟುತ್ತೀರಾ? ಹಾಗಾದರೆ ಟಿಕ್ ಮಾಡಿದರೆ ಸಾಕು."
 }

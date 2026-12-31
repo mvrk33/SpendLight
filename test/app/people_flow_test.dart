@@ -346,7 +346,7 @@ void main() {
 
       expect(here('You paid for Anu, Ravi, Sam'), findsOneWidget);
       expect(here('Your share ₹300, lent ₹900'), findsOneWidget);
-      expect(find.text('Leaves ₹58,800', findRichText: true), findsOneWidget);
+      expect(here('₹58,800'), findsOneWidget);
       final beam = tester.widget<Beam>(find.byType(Beam).last);
       expect((beam.typed, beam.summary.lent), (30000, 90000));
       expect(await db.select(db.entries).get(), isEmpty);

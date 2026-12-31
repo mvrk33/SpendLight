@@ -4455,11 +4455,6 @@ class TextsEn extends Texts {
   }
 
   @override
-  String leftBefore(String amount) {
-    return '$amount left before this';
-  }
-
-  @override
   String get typeAmount => 'Type an amount, then tap a category';
 
   @override
@@ -5331,23 +5326,8 @@ class TextsEn extends Texts {
   }
 
   @override
-  String leaves(String amount) {
-    return 'Leaves $amount';
-  }
-
-  @override
-  String leavesPerDay(String perDay) {
-    return 'about $perDay a day from tomorrow';
-  }
-
-  @override
   String leavesTooMuch(String amount) {
     return '$amount more than is left';
-  }
-
-  @override
-  String leavesGoalPays(String goal) {
-    return '$goal pays this. Nothing leaves this month.';
   }
 
   @override
@@ -7344,4 +7324,14 @@ class TextsEn extends Texts {
 
   @override
   String get addAgainShort => 'Add again';
+
+  @override
+  String get sumsNow => 'Balance';
+
+  @override
+  String get sumsAfter => 'Remaining';
+
+  @override
+  String get openBillsNone =>
+      'Pay it every month? Then you only have to tick it.';
 }

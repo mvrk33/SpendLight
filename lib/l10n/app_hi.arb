@@ -1149,7 +1149,6 @@
   "more": "और",
   "pickCategory": "कैटेगरी चुनें",
   "amountLeft": "{amount} बचे",
-  "leftBefore": "इससे पहले {amount} बचे थे",
   "typeAmount": "रकम लिखें, फिर कैटेगरी पर टैप करें",
   "newCategory": "नई",
   "paidFrom": "लक्ष्य से चुकाया: {goal}",
@@ -1388,10 +1387,7 @@
   "movedMoreIn": "कैटेगरी अब {to} है। {count, plural, =0{{month} में “{note}” के {count} और खर्च कैटेगरी {from} में हैं} =1{{month} में “{note}” का 1 और खर्च कैटेगरी {from} में है} other{{month} में “{note}” के {count} और खर्च कैटेगरी {from} में हैं}}।",
   "moveThemToo": "{count, plural, =0{उन्हें भी बदलें} =1{उसे भी बदलें} other{उन्हें भी बदलें}}",
   "movedTogether": "{count} की कैटेगरी अब {to} है",
-  "leaves": "{amount} बचेंगे",
-  "leavesPerDay": "कल से रोज़ करीब {perDay}",
   "leavesTooMuch": "बचे पैसों से {amount} ज़्यादा",
-  "leavesGoalPays": "पैसे इस लक्ष्य से जाएँगे: {goal}। इस महीने से कुछ नहीं घटेगा।",
   "search": "खोजें",
   "searchHint": "नोट, बिल या रकम खोजें",
   "searchOften": "अक्सर",
@@ -1930,5 +1926,8 @@
   "entryFor": "किसके लिए",
   "entryBefore": "पहले: {name}",
   "entryChange": "रकम बदलें",
-  "addAgainShort": "फिर से जोड़ें"
+  "addAgainShort": "फिर से जोड़ें",
+  "sumsNow": "बैलेंस",
+  "sumsAfter": "बाकी",
+  "openBillsNone": "हर महीने देना है? तो बस टिक करना होगा।"
 }

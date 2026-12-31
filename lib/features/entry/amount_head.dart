@@ -10,16 +10,17 @@ import '../../domain/calendar.dart';
 import '../../domain/debts.dart';
 import '../../domain/models.dart';
 import '../../domain/month_rules.dart';
+import '../../domain/suggestions.dart';
 import '../../l10n/app_localizations.dart';
-import '../../state/entry_hints.dart';
 import '../../state/goals.dart';
 import '../../state/providers.dart';
-import '../../state/suggestion_texts.dart';
+import '../../state/suggestions.dart';
 import '../../ui/beam.dart';
 import '../../ui/big_amount.dart';
 import '../../ui/category_look.dart';
 import '../../ui/icons.dart';
 import '../../ui/large_text.dart';
+import '../../ui/money_format.dart';
 import '../../ui/money_text.dart';
 import '../../ui/palette.dart';
 import '../../ui/text_styles.dart';
@@ -147,8 +148,8 @@ class _AmountHeadState extends ConsumerState<AmountHead>
     if (!MediaQuery.disableAnimationsOf(context)) _shake.forward(from: 0);
   }
 
-  /// The bar and the words, as [amount] changes them.
-  ({MonthSummary? summary, int typed, _Line? first, _Line? second}) _month(
+  /// The bar and what stands below it, as [typed] changes them.
+  ({MonthSummary? summary, int typed, _Line? line, _Sums? sums}) _month(
     int typed,
   ) {
     // Only the own share is spending. The rest is lent.
@@ -156,7 +157,6 @@ class _AmountHeadState extends ConsumerState<AmountHead>
     final amount = parts?.own ?? typed;
     final lending = parts?.lent ?? 0;
     final texts = Texts.of(context);
-    final format = ref.watch(moneyFormatProvider);
     final today = ref.watch(todayProvider);
     // It is always held against the month that is running.
     final period = ref.watch(currentPeriodProvider);
@@ -167,7 +167,7 @@ class _AmountHeadState extends ConsumerState<AmountHead>
       null => null,
     };
     if (data == null) {
-      return (summary: null, typed: 0, first: goesTo, second: null);
+      return (summary: null, typed: 0, line: goesTo, sums: null);
     }
 
     final fromGoal = widget.fromGoalOf(typed);
@@ -189,65 +189,30 @@ class _AmountHeadState extends ConsumerState<AmountHead>
             lending: lending,
           )
         : summary;
-    ({MonthSummary? summary, int typed, _Line? first, _Line? second}) say(
-      _Line? first, [
-      _Line? second,
-    ]) {
-      // The wrong month matters more than what is left of this one.
-      final hasOne = first == null || (widget.isShort && goesTo != null);
-      return (
-        summary: after,
-        typed: isHere ? amount - fromGoal : 0,
-        first: hasOne ? goesTo : first,
-        second: hasOne ? null : goesTo ?? second,
-      );
-    }
+    ({MonthSummary? summary, int typed, _Line? line, _Sums? sums}) say({
+      _Line? line,
+      _Sums? sums,
+    }) => (
+      summary: after,
+      typed: isHere ? amount - fromGoal : 0,
+      line: line,
+      sums: sums,
+    );
 
-    _Line line(String Function(String amount) text, int minor) {
-      final amount = format(minor);
-      return (text: text(amount), strong: [amount]);
-    }
-
-    if (!isHere) return say(null);
+    if (!isHere) return say(line: goesTo);
     if (!summary.hasSalary) {
-      return say((text: texts.addSalaryHint, strong: const []));
+      return say(line: goesTo ?? (text: texts.addSalaryHint, strong: const []));
     }
-    if (format.isHidden) return say(line(texts.amountLeft, 0));
-
-    _Line? perDay(MonthSummary summary) {
-      final MonthSummary(:daysLeft, :pace) = summary;
-      if (pace == null || pace.amount <= 0) return null;
-      if (daysLeft == 1) return (text: texts.perDayLast, strong: const []);
-      final amount = format.roughly(pace.amount);
-      return (text: texts.perDay(amount, pace.days), strong: [amount]);
+    // There is one line then, and the wrong month matters more.
+    if (goesTo != null && widget.isShort) {
+      return say(line: goesTo);
     }
-
-    if (amount > 0) {
-      final leaves = ref.watch(
-        whatItLeavesProvider((
-          amount: amount,
-          day: widget.day,
-          fromGoal: fromGoal,
-          categoryId: widget.categoryId,
-          lending: lending,
-        )),
-      );
-      if (leaves != null) {
-        final words = leavesText(texts, leaves, format, goal: widget.goal);
-        return say(
-          (text: words.text, strong: [?words.amount]),
-          switch (words.perDayText) {
-            final text? => (text: text, strong: [?words.perDay]),
-            null => null,
-          },
-        );
-      }
-    }
-    // With what is being typed, or it reads as if that were in it already.
-    if (summary.isOver) return say(line(texts.beamOver, -after.left));
-    return amount > 0
-        ? say(line(texts.leftBefore, summary.left))
-        : say(line(texts.amountLeft, summary.left), perDay(summary));
+    final hasAfter =
+        ref.watch(choicesProvider).value?.wants(SuggestionKind.leaves) ?? false;
+    return say(
+      line: goesTo,
+      sums: (now: summary.left, after: hasAfter ? after.left : null),
+    );
   }
 
   Widget _shaken(Widget child) => AnimatedBuilder(
@@ -262,15 +227,10 @@ class _AmountHeadState extends ConsumerState<AmountHead>
     child: child,
   );
 
-  Widget _card({required String typed, _Line? first, _Line? second}) {
+  Widget _card({required String typed, _Line? line, _Sums? sums}) {
     final styles = TextStyles.of(context);
     final isCompact = widget.isCompact;
     final isLarge = hasLargeText(context);
-    // Beside a category there is only room for what matters most.
-    final hasSecond =
-        second != null && !isCompact && (widget.category == null || isLarge);
-    Widget line(_Line line) =>
-        MoneyText(line.text, strong: line.strong, style: styles.body);
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -297,8 +257,14 @@ class _AmountHeadState extends ConsumerState<AmountHead>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (first != null) line(first),
-              if (hasSecond) line(second),
+              if (line != null)
+                MoneyText(line.text, strong: line.strong, style: styles.body),
+              if (sums != null)
+                _SumsRow(
+                  sums,
+                  format: ref.watch(moneyFormatProvider),
+                  isOneLine: isCompact || line != null,
+                ),
             ],
           ),
         ),
@@ -373,10 +339,10 @@ class _AmountHeadState extends ConsumerState<AmountHead>
     final format = ref.watch(moneyFormatProvider);
     final typed = widget.typed.value;
     final amount = widget.amountOf(typed);
-    final (:summary, typed: slice, :first, :second) = _month(amount);
+    final (:summary, typed: slice, :line, :sums) = _month(amount);
     final isCompact = widget.isCompact;
     if (widget.isCard) {
-      return _card(typed: typed, first: first, second: second);
+      return _card(typed: typed, line: line, sums: sums);
     }
     final height = AmountHead.amountHeight(context, isCompact: isCompact);
     final side = isCompact ? 18.0 : 22.0;
@@ -422,26 +388,22 @@ class _AmountHeadState extends ConsumerState<AmountHead>
                 padding: EdgeInsets.symmetric(horizontal: side),
                 child: Column(
                   children: [
-                    if (first != null)
+                    if (line != null)
                       _OneLine(
                         isOn: widget.isShort,
                         child: MoneyText(
-                          first.text,
-                          strong: first.strong,
+                          line.text,
+                          strong: line.strong,
                           textAlign: TextAlign.center,
-                          // Whole sentences need two lines, and then there is
-                          // no second one below them.
-                          style: first.text.length > 34
-                              ? styles.label
-                              : styles.sized(styles.label, 18, line: 23),
+                          style: styles.label,
                         ),
                       ),
-                    if (second != null && !widget.isShort)
-                      MoneyText(
-                        second.text,
-                        strong: second.strong,
-                        textAlign: TextAlign.center,
-                        style: styles.bodySoft,
+                    if (sums != null)
+                      _SumsRow(
+                        sums,
+                        format: format,
+                        isOneLine: widget.isShort || line != null,
+                        isCentred: true,
                       ),
                   ],
                 ),
@@ -449,6 +411,64 @@ class _AmountHeadState extends ConsumerState<AmountHead>
             ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+/// What there is, and what there is after this expense, below zero as well. Null
+/// for somebody who does not want to be told.
+typedef _Sums = ({int now, int? after});
+
+class _SumsRow extends StatelessWidget {
+  const _SumsRow(
+    this.sums, {
+    required this.format,
+    required this.isOneLine,
+    this.isCentred = false,
+  });
+
+  final _Sums sums;
+  final MoneyFormat format;
+
+  /// Name and amount beside each other, where there is hardly any height.
+  final bool isOneLine;
+  final bool isCentred;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final styles = TextStyles.of(context);
+    Widget part(String name, int amount) {
+      final words = [
+        Text(name, style: styles.rowDetail.copyWith(color: styles.ink)),
+        MoneyText(format(amount), style: styles.rowMoney),
+      ];
+      return Expanded(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: isCentred
+              ? Alignment.center
+              : AlignmentDirectional.centerStart,
+          child: MergeSemantics(
+            child: isOneLine
+                ? Row(spacing: 6, children: words)
+                : Column(
+                    crossAxisAlignment: isCentred
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
+                    children: words,
+                  ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      spacing: 12,
+      children: [
+        part(texts.sumsNow, sums.now),
+        if (sums.after case final after?) part(texts.sumsAfter, after),
       ],
     );
   }

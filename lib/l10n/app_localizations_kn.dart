@@ -4493,11 +4493,6 @@ class TextsKn extends Texts {
   }
 
   @override
-  String leftBefore(String amount) {
-    return 'ಇದಕ್ಕೆ ಮೊದಲು $amount ಉಳಿದಿತ್ತು';
-  }
-
-  @override
   String get typeAmount => 'ಮೊತ್ತ ಟೈಪ್ ಮಾಡಿ, ನಂತರ ಕೆಟಗರಿ ಟ್ಯಾಪ್ ಮಾಡಿ';
 
   @override
@@ -5373,23 +5368,8 @@ class TextsKn extends Texts {
   }
 
   @override
-  String leaves(String amount) {
-    return '$amount ಉಳಿಯುತ್ತದೆ';
-  }
-
-  @override
-  String leavesPerDay(String perDay) {
-    return 'ನಾಳೆಯಿಂದ ದಿನಕ್ಕೆ ಸುಮಾರು $perDay';
-  }
-
-  @override
   String leavesTooMuch(String amount) {
     return 'ಉಳಿದ ಹಣಕ್ಕಿಂತ $amount ಹೆಚ್ಚು';
-  }
-
-  @override
-  String leavesGoalPays(String goal) {
-    return 'ಇದು “$goal” ಗುರಿಯಿಂದ ಪಾವತಿಯಾಗುತ್ತದೆ. ಈ ತಿಂಗಳ ಹಣ ಕಡಿಮೆಯಾಗುವುದಿಲ್ಲ.';
   }
 
   @override
@@ -7391,4 +7371,14 @@ class TextsKn extends Texts {
 
   @override
   String get addAgainShort => 'ಮತ್ತೆ ಸೇರಿಸಿ';
+
+  @override
+  String get sumsNow => 'ಬ್ಯಾಲೆನ್ಸ್';
+
+  @override
+  String get sumsAfter => 'ಉಳಿಯುವುದು';
+
+  @override
+  String get openBillsNone =>
+      'ಪ್ರತಿ ತಿಂಗಳು ಕಟ್ಟುತ್ತೀರಾ? ಹಾಗಾದರೆ ಟಿಕ್ ಮಾಡಿದರೆ ಸಾಕು.';
 }

@@ -13,7 +13,6 @@ import 'package:spendlight/domain/note_memory.dart';
 import 'package:spendlight/domain/spending_history.dart';
 import 'package:spendlight/domain/suggestions.dart';
 import 'package:spendlight/domain/usual_expenses.dart';
-import 'package:spendlight/domain/what_it_leaves.dart';
 import 'package:spendlight/domain/yearly_costs.dart';
 import 'package:spendlight/l10n/app_localizations.dart';
 import 'package:spendlight/state/entry_hints.dart';
@@ -298,48 +297,6 @@ void main() {
         yes: 'Save for it',
         done: null,
       ),
-    );
-  });
-
-  testWidgets('what an expense leaves', (tester) async {
-    await start(tester);
-    String? said({
-      required int amount,
-      int fromGoal = 0,
-      Day? today,
-      String? goal,
-    }) {
-      final now = today ?? testToday;
-      final entry = Entry(
-        id: 'e',
-        kind: EntryKind.expense,
-        amount: amount,
-        day: now,
-        fromGoal: fromGoal,
-      );
-      MonthInput month(List<Entry> entries) =>
-          MonthInput(period: april, salary: 2000000, entries: entries);
-      final leaves = WhatItLeaves.of(
-        before: month(const []),
-        after: month([entry]),
-        expense: entry,
-        today: now,
-      );
-      if (leaves == null) return null;
-      final words = leavesText(texts, leaves, rupees, goal: goal);
-      return [words.text, ?words.perDayText].join(', ');
-    }
-
-    expect(
-      said(amount: 159000),
-      'Leaves ₹18,410, about ₹1,022 a day from tomorrow',
-    );
-    expect(said(amount: 159000, today: april.lastDay), 'Leaves ₹18,410');
-    expect(said(amount: 2000000), 'Leaves ₹0');
-    expect(said(amount: 2120000), '₹1,200 more than is left');
-    expect(
-      said(amount: 159000, fromGoal: 159000, goal: 'Goa trip'),
-      'Goa trip pays this. Nothing leaves this month.',
     );
   });
 

@@ -524,13 +524,11 @@ void main() {
     }
 
     await spendSome();
-    expect(find.textContaining('Lamp money pays this'), findsOneWidget);
-    expect(find.text('Paid from Lamp money'), findsNothing);
+    expect(find.text('Paid from Lamp money'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await SettingsStore(db).setHideAmounts(true);
     await tester.pumpAndSettle();
     await spendSome();
-    expect(find.textContaining('Lamp money pays this'), findsNothing);
     expect(find.text('Paid from Lamp money'), findsOneWidget);
   });
 

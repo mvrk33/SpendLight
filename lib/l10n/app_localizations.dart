@@ -7004,12 +7004,6 @@ abstract class Texts {
   /// **'{amount} left'**
   String amountLeft(String amount);
 
-  /// No description provided for @leftBefore.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} left before this'**
-  String leftBefore(String amount);
-
   /// No description provided for @typeAmount.
   ///
   /// In en, this message translates to:
@@ -8449,29 +8443,11 @@ abstract class Texts {
   /// **'{count} moved to {to}'**
   String movedTogether(int count, String to);
 
-  /// No description provided for @leaves.
-  ///
-  /// In en, this message translates to:
-  /// **'Leaves {amount}'**
-  String leaves(String amount);
-
-  /// Stands below: Leaves 18,410
-  ///
-  /// In en, this message translates to:
-  /// **'about {perDay} a day from tomorrow'**
-  String leavesPerDay(String perDay);
-
   /// No description provided for @leavesTooMuch.
   ///
   /// In en, this message translates to:
   /// **'{amount} more than is left'**
   String leavesTooMuch(String amount);
-
-  /// No description provided for @leavesGoalPays.
-  ///
-  /// In en, this message translates to:
-  /// **'{goal} pays this. Nothing leaves this month.'**
-  String leavesGoalPays(String goal);
 
   /// No description provided for @search.
   ///
@@ -11706,6 +11682,24 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Add again'**
   String get addAgainShort;
+
+  /// No description provided for @sumsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get sumsNow;
+
+  /// No description provided for @sumsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get sumsAfter;
+
+  /// No description provided for @openBillsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay it every month? Then you only have to tick it.'**
+  String get openBillsNone;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

@@ -4492,11 +4492,6 @@ class TextsMr extends Texts {
   }
 
   @override
-  String leftBefore(String amount) {
-    return 'याआधी $amount शिल्लक होते';
-  }
-
-  @override
   String get typeAmount => 'रक्कम टाका, मग कॅटेगरीवर टॅप करा';
 
   @override
@@ -5373,23 +5368,8 @@ class TextsMr extends Texts {
   }
 
   @override
-  String leaves(String amount) {
-    return '$amount उरतील';
-  }
-
-  @override
-  String leavesPerDay(String perDay) {
-    return 'उद्यापासून रोज अंदाजे $perDay';
-  }
-
-  @override
   String leavesTooMuch(String amount) {
     return 'शिल्लक रकमेपेक्षा $amount जास्त';
-  }
-
-  @override
-  String leavesGoalPays(String goal) {
-    return 'हे पैसे या ध्येयातून जातील: $goal. या महिन्यातून काहीही जाणार नाही.';
   }
 
   @override
@@ -7381,4 +7361,13 @@ class TextsMr extends Texts {
 
   @override
   String get addAgainShort => 'पुन्हा जोडा';
+
+  @override
+  String get sumsNow => 'बॅलन्स';
+
+  @override
+  String get sumsAfter => 'उरतील';
+
+  @override
+  String get openBillsNone => 'दर महिन्याला भरता? मग फक्त टिक करावे लागेल.';
 }

@@ -1149,7 +1149,6 @@
   "more": "আরও",
   "pickCategory": "ক্যাটেগরি বাছুন",
   "amountLeft": "হাতে {amount}",
-  "leftBefore": "এর আগে হাতে {amount}",
   "typeAmount": "টাকার অঙ্ক লিখুন, তারপর ক্যাটেগরিতে ট্যাপ করুন",
   "newCategory": "নতুন",
   "paidFrom": "দেওয়া হয়েছে এখান থেকে: {goal}",
@@ -1388,10 +1387,7 @@
   "movedMoreIn": "এখন ক্যাটেগরি {to}। {count, plural, =0{{month}-এ “{note}” নামে আর কোনো খরচ এই ক্যাটেগরিতে নেই: {from}} other{{month}-এ “{note}” নামে আরও {count}টি খরচ এই ক্যাটেগরিতে আছে: {from}}}।",
   "moveThemToo": "{count, plural, =0{সেগুলোও সরান} =1{সেটিও সরান} other{সেগুলোও সরান}}",
   "movedTogether": "{count}টি সরানো হয়েছে: {to}",
-  "leaves": "হাতে থাকবে {amount}",
-  "leavesPerDay": "কাল থেকে দিনে প্রায় {perDay}",
   "leavesTooMuch": "হাতে যা আছে তার চেয়ে {amount} বেশি",
-  "leavesGoalPays": "এই লক্ষ্য থেকে দেওয়া হবে: {goal}। এই মাস থেকে কিছু কমবে না।",
   "search": "খুঁজুন",
   "searchHint": "নোট, বিল বা টাকার অঙ্ক খুঁজুন",
   "searchOften": "প্রায়ই",
@@ -1930,5 +1926,8 @@
   "entryFor": "কার জন্য",
   "entryBefore": "আগে: {name}",
   "entryChange": "টাকার অঙ্ক বদলান",
-  "addAgainShort": "আবার যোগ করুন"
+  "addAgainShort": "আবার যোগ করুন",
+  "sumsNow": "ব্যালেন্স",
+  "sumsAfter": "বাকি থাকবে",
+  "openBillsNone": "প্রতি মাসে দেন? তাহলে শুধু টিক দিলেই হবে।"
 }

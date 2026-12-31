@@ -1149,7 +1149,6 @@
   "more": "વધુ",
   "pickCategory": "કેટેગરી પસંદ કરો",
   "amountLeft": "{amount} બચ્યા",
-  "leftBefore": "આ પહેલાં {amount} બચ્યા હતા",
   "typeAmount": "રકમ લખો, પછી કેટેગરી પર ટેપ કરો",
   "newCategory": "નવી",
   "paidFrom": "આમાંથી ચૂકવ્યા: {goal}",
@@ -1388,10 +1387,7 @@
   "movedMoreIn": "કેટેગરી હવે {to} છે. {count, plural, =0{{month}માં “{note}” ના બીજા કોઈ ખર્ચ આ કેટેગરીમાં નથી: {from}} =1{{month}માં “{note}” નો બીજો 1 ખર્ચ આ કેટેગરીમાં છે: {from}} other{{month}માં “{note}” ના બીજા {count} ખર્ચ આ કેટેગરીમાં છે: {from}}}.",
   "moveThemToo": "{count, plural, =0{કંઈ ખસેડવાનું નથી} =1{તેને પણ ખસેડો} other{તેમને પણ ખસેડો}}",
   "movedTogether": "{count} ખસેડ્યા, હવે કેટેગરી {to}",
-  "leaves": "{amount} બચશે",
-  "leavesPerDay": "આવતીકાલથી રોજના લગભગ {perDay}",
   "leavesTooMuch": "બચ્યા છે તેના કરતાં {amount} વધારે",
-  "leavesGoalPays": "આ લક્ષ્યમાંથી ચૂકવાશે: {goal}. આ મહિનામાંથી કંઈ નહીં જાય.",
   "search": "શોધો",
   "searchHint": "નોંધ, બિલ કે રકમ શોધો",
   "searchOften": "વારંવાર",
@@ -1930,5 +1926,8 @@
   "entryFor": "કોના માટે",
   "entryBefore": "પહેલાં: {name}",
   "entryChange": "રકમ બદલો",
-  "addAgainShort": "ફરી ઉમેરો"
+  "addAgainShort": "ફરી ઉમેરો",
+  "sumsNow": "બેલેન્સ",
+  "sumsAfter": "બાકી રહેશે",
+  "openBillsNone": "દર મહિને ચૂકવો છો? તો ફક્ત ટિક કરવાનું રહેશે."
 }

@@ -135,17 +135,17 @@ void main() {
     ) async {
       await open(tester);
       await add(tester);
-      expect(here('₹60,000 left'), findsOneWidget);
-      expect(here('₹3,157 a day for 19 days'), findsOneWidget);
+      expect(here('Balance'), findsOneWidget);
+      expect(here('₹60,000'), findsNWidgets(2));
       await type(tester, '180');
       // No waiting: one frame after the key.
       expect(here('₹180'), findsOneWidget);
-      expect(find.text('Leaves ₹59,820'), findsOneWidget);
-      expect(find.text('about ₹3,323 a day from tomorrow'), findsOneWidget);
+      expect(here('₹60,000'), findsOneWidget);
+      expect(here('₹59,820'), findsOneWidget);
       expect(tester.widget<Beam>(find.byType(Beam).last).typed, 18000);
       await type(tester, '00000');
       // 1,80,00,000 is typed, and 60,000 is there.
-      expect(here('₹1,79,40,000 more than is left'), findsOne);
+      expect(here('\u2212₹1,79,40,000'), findsOne);
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(await entries(), isEmpty);
@@ -194,7 +194,7 @@ void main() {
       await add(tester);
       await type(tester, '5');
       // It is about the month that is running, and says so.
-      expect(find.text('Leaves ₹59,995'), findsOneWidget);
+      expect(here('₹59,995'), findsOneWidget);
       expect(find.text('This will be saved in April 2027'), findsOneWidget);
     });
 

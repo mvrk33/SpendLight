@@ -4485,11 +4485,6 @@ class TextsGu extends Texts {
   }
 
   @override
-  String leftBefore(String amount) {
-    return 'આ પહેલાં $amount બચ્યા હતા';
-  }
-
-  @override
   String get typeAmount => 'રકમ લખો, પછી કેટેગરી પર ટેપ કરો';
 
   @override
@@ -5365,23 +5360,8 @@ class TextsGu extends Texts {
   }
 
   @override
-  String leaves(String amount) {
-    return '$amount બચશે';
-  }
-
-  @override
-  String leavesPerDay(String perDay) {
-    return 'આવતીકાલથી રોજના લગભગ $perDay';
-  }
-
-  @override
   String leavesTooMuch(String amount) {
     return 'બચ્યા છે તેના કરતાં $amount વધારે';
-  }
-
-  @override
-  String leavesGoalPays(String goal) {
-    return 'આ લક્ષ્યમાંથી ચૂકવાશે: $goal. આ મહિનામાંથી કંઈ નહીં જાય.';
   }
 
   @override
@@ -7374,4 +7354,13 @@ class TextsGu extends Texts {
 
   @override
   String get addAgainShort => 'ફરી ઉમેરો';
+
+  @override
+  String get sumsNow => 'બેલેન્સ';
+
+  @override
+  String get sumsAfter => 'બાકી રહેશે';
+
+  @override
+  String get openBillsNone => 'દર મહિને ચૂકવો છો? તો ફક્ત ટિક કરવાનું રહેશે.';
 }

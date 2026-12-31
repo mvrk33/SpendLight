@@ -14,7 +14,6 @@ import 'package:spendlight/domain/calendar.dart';
 import 'package:spendlight/domain/double_check.dart';
 import 'package:spendlight/domain/models.dart';
 import 'package:spendlight/domain/suggestions.dart';
-import 'package:spendlight/domain/what_it_leaves.dart';
 import 'package:spendlight/state/cloud.dart';
 import 'package:spendlight/state/entry_hints.dart';
 import 'package:spendlight/state/goals.dart';
@@ -594,32 +593,6 @@ void main() {
       await actions().turn(SuggestionKind.twice, on: false);
       await settle();
       expect(repeated(), isNull);
-    });
-
-    test('what it leaves, unless hidden or off', () async {
-      await salary();
-      final leaves = await show(
-        whatItLeavesProvider((
-          amount: 100000,
-          day: testToday,
-          fromGoal: 0,
-          categoryId: null,
-          lending: 0,
-        )),
-      );
-      expect(leaves()!.kind, Leaves.enough);
-      expect(leaves()!.left, 5900000);
-      // It is about this month, whichever one is on the screen.
-      container.read(monthOffsetProvider.notifier).move(-1);
-      await settle();
-      expect(leaves()!.left, 5900000);
-      await settings.setHideAmounts(true);
-      await settle();
-      expect(leaves(), isNull);
-      await settings.setHideAmounts(false);
-      await actions().turn(SuggestionKind.leaves, on: false);
-      await settle();
-      expect(leaves(), isNull);
     });
 
     test('others with the same note are offered once', () async {

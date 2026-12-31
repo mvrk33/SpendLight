@@ -4527,11 +4527,6 @@ class TextsTa extends Texts {
   }
 
   @override
-  String leftBefore(String amount) {
-    return 'இதற்கு முன் $amount மீதம்';
-  }
-
-  @override
   String get typeAmount => 'தொகையை டைப் செய்து, ஒரு வகையைத் தட்டுங்கள்';
 
   @override
@@ -5416,23 +5411,8 @@ class TextsTa extends Texts {
   }
 
   @override
-  String leaves(String amount) {
-    return 'மீதம் $amount';
-  }
-
-  @override
-  String leavesPerDay(String perDay) {
-    return 'நாளை முதல் தினமும் சுமார் $perDay';
-  }
-
-  @override
   String leavesTooMuch(String amount) {
     return 'மீதத்தை விட $amount அதிகம்';
-  }
-
-  @override
-  String leavesGoalPays(String goal) {
-    return '“$goal” இலக்கிலிருந்து இதற்கான பணம் வரும். இந்த மாதத்திலிருந்து எதுவும் குறையாது.';
   }
 
   @override
@@ -7442,4 +7422,14 @@ class TextsTa extends Texts {
 
   @override
   String get addAgainShort => 'மீண்டும் சேர்';
+
+  @override
+  String get sumsNow => 'இருப்பு';
+
+  @override
+  String get sumsAfter => 'மீதம்';
+
+  @override
+  String get openBillsNone =>
+      'ஒவ்வொரு மாதமும் கட்டுகிறீர்களா? அப்படியானால் டிக் செய்தால் போதும்.';
 }
