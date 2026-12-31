@@ -17,9 +17,9 @@ widget, bills that are not monthly, and a whole year on one page.
 Since version 1.2.0 it can update itself: if you say yes, it looks at GitHub once
 a day, shows what is new, and installs it once you agree.
 
-<a href="https://github.com/mvrk33/SpendLight/releases/download/v1.10.1/spendlight-1.10.1-arm64.apk"><img src="docs/images/download.svg" width="250" alt="Download Spendlight for most phones"></a>
-<a href="https://github.com/mvrk33/SpendLight/releases/download/v1.10.1/spendlight-1.10.1-older-phones.apk"><img src="docs/images/download-older.svg" width="250" alt="Download Spendlight: Older phones, 32-bit"></a>
-<a href="https://github.com/mvrk33/SpendLight/releases/download/v1.10.1/spendlight-1.10.1-emulator.apk"><img src="docs/images/download-x86.svg" width="250" alt="Download Spendlight: Emulator, or Chromebook (x86)"></a>
+<a href="https://github.com/mvrk33/SpendLight/releases/download/v1.10.2/spendlight-1.10.2-arm64.apk"><img src="docs/images/download.svg" width="250" alt="Download Spendlight for most phones"></a>
+<a href="https://github.com/mvrk33/SpendLight/releases/download/v1.10.2/spendlight-1.10.2-older-phones.apk"><img src="docs/images/download-older.svg" width="250" alt="Download Spendlight: Older phones, 32-bit"></a>
+<a href="https://github.com/mvrk33/SpendLight/releases/download/v1.10.2/spendlight-1.10.2-emulator.apk"><img src="docs/images/download-x86.svg" width="250" alt="Download Spendlight: Emulator, or Chromebook (x86)"></a>
 
 They need Android 7 or newer. The download starts right away (about 35 MB). Then open the file and allow the installation.
 Not sure which one? Take the first. If the phone says that the app does not fit, take the second.
